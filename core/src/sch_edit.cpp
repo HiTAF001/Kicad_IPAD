@@ -1581,7 +1581,8 @@ void dragEnd( Geo& g, size_t i, bool aEndA, const Pt& aNew, std::vector<Pt>& aBe
     GSeg&    s = g.segs[i];
     const Pt F = aEndA ? s.b : s.a;
     const Pt M = aEndA ? s.a : s.b;
-    const bool h = horizontal( F, M ), v = vertical( F, M );
+    const bool zero = same( F, M ); // a new wire: it may start either way
+    const bool h = zero || horizontal( F, M ), v = zero || vertical( F, M );
 
     auto set = [&]( const Pt& aEnd )
     {
@@ -1748,9 +1749,13 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
         }
 
         // the connection model follows
-        for( GAnchor& a : g.anchors )
+        std::vector<bool> anchorMoves( g.anchors.size(), false );
+        std::set<PtKey>   busMoving; // old places of moving bus labels and bus ends
+
+        for( size_t k = 0; k < g.anchors.size(); ++k )
         {
-            bool m = false;
+            GAnchor& a = g.anchors[k];
+            bool     m = false;
 
             switch( a.kind )
             {
@@ -1768,6 +1773,10 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
                 if( a.kind != GAnchor::NO_CONNECT )
                     moving.push_back( a.p );
 
+                if( a.kind == GAnchor::BUS_LABEL )
+                    busMoving.insert( key( a.p ) );
+
+                anchorMoves[k] = true;
                 a.p = movePt( a.p );
             }
         }
@@ -1778,6 +1787,13 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
             {
                 moving.push_back( s.a );
                 moving.push_back( s.b );
+
+                if( s.bus )
+                {
+                    busMoving.insert( key( s.a ) );
+                    busMoving.insert( key( s.b ) );
+                }
+
                 s.a = movePt( s.a );
                 s.b = movePt( s.b );
             }
@@ -1814,8 +1830,9 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
                     j.p = movePt( j.p0 );
             }
 
-            for( GAnchor& a : g.anchors )
+            for( size_t k = 0; k < g.anchors.size(); ++k )
             {
+                GAnchor& a = g.anchors[k];
                 bool label = a.kind == GAnchor::LABEL || a.kind == GAnchor::BUS_LABEL || a.kind == GAnchor::PORT_LABEL;
 
                 if( ( label && !sel.labels.count( a.owner ) ) || ( a.kind == GAnchor::NO_CONNECT && !sel.noConnects.count( a.owner ) ) )
@@ -1823,6 +1840,7 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
                     if( m.count( key( a.p ) ) )
                     {
                         translateItem( c, label ? sc.labels[(size_t) a.owner].item : sc.noConnects[(size_t) a.owner].item, d, done );
+                        anchorMoves[k] = true;
                         a.p = movePt( a.p );
                     }
                 }
@@ -1855,6 +1873,54 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
             {
                 const Pt old = endA ? g.segs[i].a : g.segs[i].b;
                 dragEnd( g, i, endA, movePt( old ), bends );
+                touched.push_back( g.segs[i].a );
+                touched.push_back( g.segs[i].b );
+            }
+
+            // a moving point that leaves a pin, a sheet pin, a bus entry or the middle of a wire
+            // behind gets a new wire from there to its new place (KiCad
+            // SCH_MOVE_TOOL::getConnectedDragItems adds one for items touching without a wire)
+            auto leftBehind = [&]( const Pt& p, bool aBus )
+            {
+                for( size_t k = 0; k < g.anchors.size(); ++k )
+                {
+                    const GAnchor& a = g.anchors[k];
+
+                    if( anchorMoves[k] || !same( a.p, p ) )
+                        continue;
+
+                    if( a.kind == GAnchor::SHEET_PIN || a.kind == GAnchor::ENTRY || ( a.kind == GAnchor::PIN && !aBus ) )
+                        return true;
+                }
+
+                for( const GSeg& s : g.segs )
+                {
+                    if( s.line >= 0 && s.bus == aBus && alive( s ) && same( s.a, s.a0 ) && same( s.b, s.b0 )
+                        && inside( p, s.a, s.b ) )
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+
+            std::set<PtKey> linked;
+
+            for( const Pt& p : moving )
+            {
+                const bool bus = busMoving.count( key( p ) ) > 0;
+
+                if( !linked.insert( key( p ) ).second || !leftBehind( p, bus ) )
+                    continue;
+
+                GSeg w;
+                w.a = w.b = p;
+                w.bus = bus;
+                g.segs.push_back( w );
+
+                const size_t i = g.segs.size() - 1;
+                dragEnd( g, i, false, movePt( p ), bends );
                 touched.push_back( g.segs[i].a );
                 touched.push_back( g.segs[i].b );
             }
@@ -2142,14 +2208,15 @@ bool SchDeleteItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, st
             if( di < 0 )
                 continue;
 
-            ItemTree           tree( c.body( di ) );
-            std::vector<Patch> p;
-            int                k = 0;
+            ItemTree                tree( c.body( di ) );
+            std::vector<Patch>      p;
+            int                     k = 0;
+            const std::vector<int>& gone = pins; // C++17 lambdas cannot capture structured bindings
 
             tree.root.each( "pin",
                             [&]( N pinNode )
                             {
-                                if( std::find( pins.begin(), pins.end(), k++ ) != pins.end() )
+                                if( std::find( gone.begin(), gone.end(), k++ ) != gone.end() )
                                     removeNode( p, tree, pinNode );
                             } );
 

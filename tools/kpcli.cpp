@@ -1184,7 +1184,8 @@ static int cmdSheets( const char* aPath )
  *   ops: move ITEM DX DY | drag ITEM DX DY | rotate ITEM | mirror ITEM x|y | delete ITEM |
  *        field REF NAME VALUE | labeltext ITEM TEXT | label X Y TEXT [global|hier] [ANGLE] |
  *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
- *        route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) | sheet N | undo | redo
+ *        route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) | sheet N | undo | redo |
+ *        save DIR (all files as they are now, to outdir/DIR)
  *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
  *        picked there) with KIND symbol, pin, wire, junction, label, sheet, note, sheetpin;
  *        several items joined with "+".
@@ -1331,6 +1332,24 @@ static int cmdSchEdit( int argc, char** argv )
         return !aOut.empty();
     };
 
+    // the schematic files to a folder under their relative names: all of them or the changed ones
+    auto writeFiles = [&]( const fs::path& aDir, bool aAll )
+    {
+        for( int f = 0; f < kp_sch_doc_file_count( doc ); ++f )
+        {
+            if( !aAll && !kp_sch_doc_file_modified( doc, f ) )
+                continue;
+
+            size_t      len = 0;
+            const char* text = kp_sch_doc_file_text( doc, f, &len );
+            fs::path    out = aDir / kp_sch_doc_file_name( doc, f );
+            fs::create_directories( out.parent_path(), ec );
+            std::ofstream o( out, std::ios::binary );
+            o.write( text, (std::streamsize) len );
+            printf( "wrote %s (%zu bytes%s)\n", out.string().c_str(), len, kp_sch_doc_file_modified( doc, f ) ? ", modified" : "" );
+        }
+    };
+
     int failures = 0;
 
     while( i < argc )
@@ -1449,6 +1468,12 @@ static int cmdSchEdit( int argc, char** argv )
             sheet = atoi( argv[i++] );
             ok = 1;
         }
+        else if( op == "save" && need( 1 ) )
+        {
+            desc += std::string( " " ) + argv[i];
+            writeFiles( outDir / argv[i++], true );
+            ok = 1;
+        }
         else if( op == "undo" )
         {
             desc += std::string( " (" ) + kp_sch_doc_undo_label( doc ) + ")";
@@ -1465,7 +1490,7 @@ static int cmdSchEdit( int argc, char** argv )
             return 2;
         }
 
-        if( ok && op != "undo" && op != "redo" && op != "sheet" )
+        if( ok && op != "undo" && op != "redo" && op != "sheet" && op != "save" )
             desc += std::string( " [" ) + kp_sch_doc_undo_label( doc ) + "]";
 
         printf( "%s: %s %s\n", desc.c_str(), ok ? "ok" : "FAILED", err );
@@ -1491,19 +1516,10 @@ static int cmdSchEdit( int argc, char** argv )
     {
         size_t      len = 0;
         const char* text = kp_sch_doc_file_text( doc, f, &len );
-        std::string name = kp_sch_doc_file_name( doc, f );
-        kp_fab_input_add( again, name.c_str(), text, len );
-
-        if( !all && !kp_sch_doc_file_modified( doc, f ) )
-            continue;
-
-        fs::path out = outDir / name;
-        fs::create_directories( out.parent_path(), ec );
-        std::ofstream o( out, std::ios::binary );
-        o.write( text, (std::streamsize) len );
-        printf( "wrote %s (%zu bytes%s)\n", out.string().c_str(), len, kp_sch_doc_file_modified( doc, f ) ? ", modified" : "" );
+        kp_fab_input_add( again, kp_sch_doc_file_name( doc, f ), text, len );
     }
 
+    writeFiles( outDir, all );
     kp_board* check = kp_board_load_sch( again, 0, 0, err, sizeof( err ) );
     kp_fab_input_free( again );
 
@@ -1573,6 +1589,10 @@ int main( int argc, char** argv )
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
-                     "             addvia X Y SIZE DRILL NET | undo | redo)\n" );
+                     "             addvia X Y SIZE DRILL NET | undo | redo)\n"
+                     "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
+                     "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
+                     "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"
+                     "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n" );
     return 2;
 }
