@@ -186,6 +186,8 @@
 "View from bottom" = "Вид снизу";
 "Draw from a pad, via or track end · Two fingers move the board" = "Рисуйте от площадки, переходного отверстия или конца дорожки · Двумя пальцами двигайте плату";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Рисуйте Apple Pencil от площадки, переходного отверстия или конца дорожки · Пальцы двигают плату";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Перетащите для перемещения по сетке 1,27 мм; подключённые провода следуют";
+"Editing: select a symbol, label or wire" = "Правка: выберите символ, метку или провод";
 "Text position and size stay the same; only the text changes." = "Положение и размер текста не меняются; меняется только текст.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Меняется только выбранный сегмент дорожки. Медные зоны не пересчитываются; перезалейте их в KiCad (B).";
 "Diameter" = "Диаметр";

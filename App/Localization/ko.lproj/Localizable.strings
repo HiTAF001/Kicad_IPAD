@@ -186,6 +186,8 @@
 "View from bottom" = "아래에서 보기";
 "Draw from a pad, via or track end · Two fingers move the board" = "패드, 비아 또는 트랙 끝에서 그리세요 · 두 손가락으로 보드 이동";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Apple Pencil로 패드, 비아 또는 트랙 끝에서 그리세요 · 손가락으로 보드 이동";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "드래그해서 1.27 mm 그리드로 이동합니다. 연결된 와이어가 따라옵니다";
+"Editing: select a symbol, label or wire" = "편집: 심볼, 레이블 또는 와이어를 선택하세요";
 "Text position and size stay the same; only the text changes." = "텍스트 위치와 크기는 그대로이고 내용만 바뀝니다.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "선택한 트랙 구간만 바뀝니다. 구리 영역은 다시 계산되지 않으니 KiCad에서 다시 채우세요 (B).";
 "Diameter" = "지름";

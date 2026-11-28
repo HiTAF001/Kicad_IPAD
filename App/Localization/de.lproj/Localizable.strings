@@ -186,6 +186,8 @@
 "View from bottom" = "Von unten ansehen";
 "Draw from a pad, via or track end · Two fingers move the board" = "Von einem Pad, Via oder Leiterbahnende aus zeichnen · Zwei Finger bewegen die Platine";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Mit dem Apple Pencil von einem Pad, Via oder Leiterbahnende aus zeichnen · Finger bewegen die Platine";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Zum Verschieben im 1,27-mm-Raster ziehen; verbundene Drähte folgen";
+"Editing: select a symbol, label or wire" = "Bearbeiten: Symbol, Label oder Draht auswählen";
 "Text position and size stay the same; only the text changes." = "Position und Größe des Textes bleiben gleich; nur der Text ändert sich.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Nur das ausgewählte Leiterbahnsegment ändert sich. Kupferflächen werden nicht neu berechnet; in KiCad neu füllen (B).";
 "Diameter" = "Durchmesser";

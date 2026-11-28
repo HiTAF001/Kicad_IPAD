@@ -1,7 +1,7 @@
 # Netloom — Claude Code devir notu
 
 Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-11-28,
-sürüm 0.6.0, `main` = Faz 6 bitti, Faz 7 yarım (ayrı dallarda).
+sürüm 0.8.0, `main` = Faz 6; Faz 7 + 8 `phase7` dalında bitti (push'lu, CI yeşil, main'e alınmadı).
 
 ## Kullanıcı tercihleri (önce bunlar)
 
@@ -34,7 +34,7 @@ tools/kpcli.cpp    Masaüstü test aracı (stats, render, pick, edit, drc, fab, 
 tools/i18n/        ui.tsv + core.tsv (çeviri tablosu), generate.py, deepseek_review.py
 tools/oracle/      KiCad'e karşı doğrulama betikleri (aşağıda)
 samples/           pic_programmer.{kicad_pcb,kicad_sch}, pic_sockets.kicad_sch, ecc83-pp.kicad_pcb
-project.yml        XcodeGen tanımı (MARKETING_VERSION 0.6.0); Xcode projesi CI'da üretilir
+project.yml        XcodeGen tanımı (MARKETING_VERSION 0.8.0); Xcode projesi CI'da üretilir
 ```
 
 ## Derleme ve test
@@ -98,9 +98,13 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 ## CI
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 27 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 32 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
+- CI `main`'e ve `phase*` dallarına push'ta çalışır; faz dalının görüntüleri `ci-screenshots-<dal>`
+  dalına gider (`latest` sürümü yalnız main'den). Yerelde `gh` yok: durum için REST
+  (`api.github.com/repos/HiTAF001/Kicad_IPAD/actions/runs?branch=phase7`, kimliksiz saatte 60 istek —
+  çabuk biter), bitişi `ci-screenshots-<dal>` dalının son commit mesajındaki SHA'dan anlamak daha ucuz.
 - `gh release` (GraphQL) bu ortamda engelliydi; REST kullan:
   `gh api -H "Accept: application/octet-stream" repos/HiTAF001/Kicad_IPAD/releases/assets/<id> > Netloom.ipa`
 - Runner kuyruğu yüzünden iptal olan iş: `gh run rerun <id> --failed`.
@@ -112,36 +116,25 @@ imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 27 ekra
 seçim/vurgu/arama, alt sayfalar, proje modu (klasörde hem kart hem şema varsa geçiş; diğer görünüm
 `ParkedView` olarak düzenlemeleriyle bekler). Son düzeltme: `decodeBase64` UB (UBSan buldu).
 
-### Faz 7 — şema düzenleme + "Update PCB from Schematic" (YARIM)
+### Faz 7 + 8 — `phase7` dalı (2026-11-28, push'lu, main'e alınmadı)
 
-Ajanlarla başlandı, kullanıcı ajanları yarıda kesti. İş üç WIP dalında (hepsi push'lu, hiçbiri
-main'e alınmadı, hepsi derleniyor ve ctest geçiyor):
+`phase7` = main + `phase7-schedit` + `phase7-sch2pcb` birleşimi + Faz 8 + uygulama ekranları.
+Eski WIP dalları (`phase7-schedit`, `-alt`, `-sch2pcb`) artık yalnız tarih; silinebilir (sor).
+- Çekirdek: şema belgesi/düzenleme (`sch_document.*`, `sch_edit.*`, `kpcli schedit`), "Update PCB
+  from Schematic" (`sch_to_pcb.*`, `kpcli sch2pcb [--fp-dir]`, oracle 27/27), Faz 8 (`place.*`, oracle
+  417 footprint 0 fark). Ayrıntı: yukarıdaki betikler ve `kpcore.h`'deki Phase 7 / Phase 8 blokları.
+- Uygulama: `SchematicDocument.swift` (kp_sch_doc), `FootprintLibrary.swift` (seçilen klasör yer
+  imiyle hatırlanır + paketteki örnek .kicad_mod'lar), `PlacementViews.swift` (yeni kart, kenar,
+  kütüphane tarayıcı, Update PCB sayfası), `SchematicEditBar` (`EditViews.swift`). Şemada "Düzenle"
+  dosyalardan kp_sch_doc kurar (proje / örnek / tek dosya); `schDocument` yalnız şema görünürken
+  `BoardStore`'da, kart görünümündeyken `ParkedView` içinde durur. Kayıt: proje klasörüne (klasörden
+  açıldıysa) ya da tek dosyanın üzerine, yoksa "Farklı kaydet" bütün sayfaları klasöre çıkarır.
+- CI ekran görüntüleri 28–32 (yeni kart, kütüphane, Update PCB, Türkçe kütüphane, şema düzenleme).
 
-| Dal | Ne | Durum |
-|---|---|---|
-| `phase7-schedit` (temel `83df3e2`) | `sch_document.*`, `sch_edit.*` (~4200 satır): `kp_sch_doc_*` (çok dosyalı kayıpsız belge, tek undo), `kp_sch_edit_move/rotate/mirror/delete/set_field/set_label_text/add_wire/add_label/add_no_connect/add_junction/route`; `kpcli schedit <kök.kicad_sch> <çıkış-klasörü> ops...` (ops: move, drag, rotate, mirror, delete, field, labeltext, wire, label local/global/hier, junction, note, symbol, sheet, sheetpin, pin) | **Asıl aday.** move/rotate çalışıyor (move KiCad'deki M gibi bağlantıyı koparır — beklenen). 2026-11-08: drag hatası düzeltildi — sürüklenen noktada hareketsiz pin / güç sembolü / sayfa pini / bus girişi / tel ortası kalırsa oradan yeni yere tel eklenir (KiCad `getConnectedDragItems`); `main` birleştirildi; `sch_edit_undo_roundtrip` ve `sch_edit_nets` ctest'leri, `kpcli schedit ... save DIR` op'u, usage metni ve eksik 21 core.tsv satırı eklendi (`generate.py --check` bu dalda düşüyordu). Çıkış klasörüne yalnız değişen dosyalar yazılır; tümü için `--all`. |
-| `phase7-schedit-alt` (temel `6fdcc48`) | İlk, daha küçük deneme (~1400 satır) + `tools/sch_edit_roundtrip.cmake` + core.tsv satırları | Yedek. Roundtrip testi ve çeviri satırları `phase7-schedit`'e taşınabilir; geri kalanı büyük olasılıkla atılır. |
-| `phase7-sch2pcb` (temel `83df3e2`, main birleştirildi) | `sch_to_pcb.*`: `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi, `kp_edit_update_from_schematic(...)`; `kpcli sch2pcb`; KiCad 10 kuralları: değer/referans/yol, alanlar, DNP/BOM/konum nitelikleri, pad netleri, pin işlevi/tipi, pistler/via'lar pad'leriyle birlikte (bağlantı adaları), ölü netlerdeki bölgeler, sembolsüz footprint'in yolu silinir | **Doğrulandı:** `tools/oracle/sch_pcb_update.py` (KiCad 10.0.4 pcbnew + parity DRC) 27/27 senaryo; ctest `sch2pcb_roundtrip`. Bilinçli fark: yol tutmazsa referansla eşleşir (KiCad'in Re-link seçeneği). 2026-11-28: eksik footprint kütüphaneden eklenir (`--fp-dir`, `kp_pcb_update_set_footprint`), oracle `--fp-dir` ile de 27/27 ve eksik-footprint senaryolarında KiCad parity 0. Açık: footprint değiştirme (kütüphane kimliği değişince), sayfa DNP bayrakları, alternatif pin tipi. |
-
-Drag hatasını yeniden üretmek:
-```sh
-git switch phase7-schedit && cmake --build build
-./build/kpcli netlist samples/pic_programmer.kicad_sch > /tmp/n0.txt
-./build/kpcli schedit samples/pic_programmer.kicad_sch /tmp/se drag R2 2.54 0
-cp samples/pic_sockets.kicad_sch /tmp/se/ && ./build/kpcli netlist /tmp/se/pic_programmer.kicad_sch | diff /tmp/n0.txt -
-# beklenen: fark yok (drag bağlantıyı korumalı)
-```
-
-Faz 7 yapılacaklar (sırayla öneri):
-1. `phase7-schedit`: ~~drag teli~~, ~~op başına netlist testi~~, ~~undo/redo bayt bayt~~,
-   ~~kicad-cli netlist/ERC oracle (KiCad 10)~~ — 2026-11-08 yapıldı. Kalan: ASan/UBSan korpus
-   taraması (Linux/macOS'ta; korpus yerelde yok).
-2. ~~`phase7-sch2pcb`: KiCad ile karşılaştır~~ — bitti (27/27, yukarıdaki tablo); iki dal yerel
-   `phase7` dalında birleştirildi (2026-11-28).
-3. Uygulama: şema görünümünde düzenleme modu (taşı/döndür/sil/alan), Pencil ile tel çizme,
-   etiket ekleme; proje modunda "Update PCB" düğmesi + değişiklik önizleme sayfası; şema
-   dosyalarını klasöre geri kaydetme (`kp_sch_doc_file_text` + `file_modified`).
-4. Çeviriler (10 dil), CI ekran görüntüleri (28+), README Faz 7 bölümü, sürüm 0.7.0.
+Kalan (öneri sırası): main'e birleştirme (Fatih'e sor), uygulamada şemaya tel/etiket çizme (çekirdekte
+`kp_sch_edit_route/add_wire/add_label` hazır), arka yüze yerleştirme (flip), kütüphane kimliği
+değişince footprint değiştirme, KiCad 11 (affine) kartlarına yerleştirme, çizerek kart kenarı,
+ASan korpus taraması (Linux/macOS).
 
 ### Çeviri incelemesi (DeepSeek) — beklemede
 
@@ -167,9 +160,5 @@ gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
 - `.kicad_dru` özel DRC kuralları yok; Gerber'de eski (deprecated) görüntü komutları yok.
-- Şema şu an yalnız görüntüleme (Faz 7 bitene kadar).
-- Faz 8 çekirdeği yerelde bitti (2026-11-28, `place.*`): `kp_doc_create_new_board` (KiCad 10 boş kart),
-  `kp_edit_add_outline` (Edge.Cuts dikdörtgen/çokgen), `kp_edit_add_footprint` (.kicad_mod → kart footprint'i,
-  KiCad 8–10 kartları), `kp_footprint_preview`, `kp_fp_lib_table_*`; kpcli `newboard`, `edit outline/place`,
-  `sch2pcb --fp-dir`. Yok: arka yüze yerleştirme (flip), footprint değiştirme, KiCad 11 (affine) kartları.
-  Uygulama ekranları (yeni kart, kenar çizme, kütüphane tarayıcı, yerleştirme) yazılmadı — CI gerekir.
+- Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
+- Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.

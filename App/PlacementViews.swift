@@ -150,6 +150,7 @@ private struct FootprintBrowser: View {
     @State private var footprint: LibraryFootprint?
     @State private var preview: LoadedBoard?
     @State private var previewToken = 0
+    @State private var previewBounds: BoardBounds?
     @State private var previewError: String?
     @State private var reference = ""
     @State private var value = ""
@@ -293,7 +294,8 @@ private struct FootprintBrowser: View {
                             onDragBegin: { _, _ in false },
                             onDragSnap: { $0 },
                             onDragEnd: { _ in },
-                            keepFitted: true)
+                            keepFitted: true,
+                            fitBounds: previewBounds)
                     .frame(height: 260)
 
                 Form {
@@ -332,6 +334,16 @@ private struct FootprintBrowser: View {
         }
     }
 
+    /// The board bounds miss the footprint's texts; fit both.
+    private static func fitBox(_ board: LoadedBoard) -> BoardBounds {
+        let b = board.bounds
+
+        guard let f = board.bounds(of: .footprint(0), wholeNet: false) else { return b }
+
+        return BoardBounds(minX: min(b.minX, f.minX), minY: min(b.minY, f.minY),
+                           maxX: max(b.maxX, f.maxX), maxY: max(b.maxY, f.maxY))
+    }
+
     private func trimmed(_ s: String) -> String {
         s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -366,6 +378,7 @@ private struct FootprintBrowser: View {
             case .success(let (fp, board)):
                 footprint = fp
                 preview = board
+                previewBounds = Self.fitBox(board)
                 previewToken += 1
             case .failure(let error):
                 footprint = nil

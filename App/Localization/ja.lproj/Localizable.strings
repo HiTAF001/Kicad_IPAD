@@ -186,6 +186,8 @@
 "View from bottom" = "裏面から表示";
 "Draw from a pad, via or track end · Two fingers move the board" = "パッド、ビア、配線の端から描きます · 2 本指で基板を移動";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Apple Pencil でパッド、ビア、配線の端から描きます · 指で基板を移動";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "ドラッグで 1.27 mm グリッド上を移動。接続されたワイヤーも追従します";
+"Editing: select a symbol, label or wire" = "編集: シンボル、ラベル、ワイヤーを選択してください";
 "Text position and size stay the same; only the text changes." = "テキストの位置とサイズはそのままで、文字だけが変わります。";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "選択した配線セグメントだけが変わります。銅ゾーンは再計算されないので、KiCad で再充填してください (B)。";
 "Diameter" = "直径";

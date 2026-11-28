@@ -8,11 +8,13 @@ Netloom, KiCad'in `.kicad_pcb` dosyalarını iPad'de açan ve düzenleyen, `.kic
 gösteren, yerel (native) bir uygulamadır.
 Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşınabilir C++17 ile yazıldı.
 
-> Durum: **Faz 1–6: görüntüleyici, inceleme, düzenleme, Apple Pencil ile pist çizme, tasarım
-> kontrolü (DRC), üretim dosyaları, Gerber görüntüleyici ve şema görüntüleyici.** Kartı açar, KiCad
-> renkleri ve yazı tipiyle çizer; seçim, net vurgulama, arama, ölçüm, düzenleme, kayıpsız kaydetme,
-> ratsnest var. Faz 6 ile KiCad 6–10 şemaları (hiyerarşik sayfalar, netler, sayfalar arası net
-> takibi) ve proje klasöründen kart ↔ şema geçişi geldi. Şema düzenleme sonraki fazda.
+> Durum: **Faz 1–8: görüntüleyici, inceleme, düzenleme, Apple Pencil ile pist çizme, tasarım
+> kontrolü (DRC), üretim dosyaları, Gerber görüntüleyici, şema görüntüleme ve düzenleme, kartı
+> şemadan güncelleme ve sıfırdan kart.** Kartı açar, KiCad renkleri ve yazı tipiyle çizer; seçim,
+> net vurgulama, arama, ölçüm, düzenleme, kayıpsız kaydetme, ratsnest var. Faz 7 ile şemada
+> sembol/etiket/tel taşıma, döndürme, aynalama, silme ve alan değiştirme, KiCad'in "Update PCB from
+> Schematic" işlemi; Faz 8 ile yeni kart, kart kenarı ve KiCad footprint kütüphanesinden yerleştirme
+> geldi.
 
 | Üstten | Alttan görünüm | Katman paneli |
 |---|---|---|
@@ -25,6 +27,8 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
 | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/16-route.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/19-turkish-drc.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/20-gerber.png) |
 | **Şema görüntüleyici** | **Şemada net vurgulama** | **Alt sayfa** |
 | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/22-schematic.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/23-schematic-net.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/25-schematic-subsheet.png) |
+| **Şema düzenleme** | **Kartı şemadan güncelle** | **Footprint kütüphanesi** |
+| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/32-schematic-edit.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/30-pcb-update.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/31-turkish-library.png) |
 
 *Ekran görüntüleri her derlemede CI tarafından iPad simülatöründe çekilir (`ci-screenshots` dalı).*
 
@@ -91,6 +95,21 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
     vurgulama ve netin devam ettiği diğer sayfalara atlama.
   - **Arama:** bütün sayfalardaki semboller ve netler.
   - **Kart ↔ şema:** klasörde ikisi de varsa araç çubuğundan geçilir; karttaki düzenlemeler korunur.
+- **Şema düzenleme (Faz 7):** sembol, etiket ve teli parmakla sürükle (1,27 mm ızgara; bağlı teller
+  takip eder), sembol ve etiketi döndür / iki yönde aynala, sil, referans ve değeri değiştir; geri al /
+  yinele. **Kaydet** değişen sayfa dosyalarını proje klasörüne geri yazar (tek dosya açıldıysa onun
+  üzerine); **Farklı kaydet** bütün sayfa dosyalarını seçilen klasöre çıkarır. Dosyaların geri kalanı
+  bayt bayt aynı kalır.
+- **Kartı şemadan güncelle (Faz 7):** KiCad'in "Update PCB from Schematic" işlemi, varsayılan
+  ayarlarıyla: referans, değer, alanlar, sembol bağı, üretim nitelikleri, pad netleri, pin işlevleri,
+  net ekleme/yeniden adlandırma/silme, pad'leriyle birlikte başka nete geçen pist/via/bölgeler; tek
+  adımda geri alınır. Karttaki eksik footprint'ler seçilen kütüphane klasöründen eklenir. KiCad 10'un
+  kendi güncellemesiyle 27 senaryoda karşılaştırıldı (`tools/oracle/sch_pcb_update.py`).
+- **Sıfırdan kart (Faz 8):** 2, 4 veya 6 bakır katmanlı yeni KiCad 10 kartı, Edge.Cuts üzerinde
+  dikdörtgen kart kenarı; KiCad footprint klasöründen (`<Kütüphane>.pretty` klasörleri) ya da
+  uygulamadaki örneklerden önizlemeli footprint seçip yerleştirme (KiCad gibi kartın altına konur,
+  sonra sürüklenir). Yerleştirme KiCad 10'un kendi yerleştirmesiyle 417 footprint'te 1 nm'ye kadar
+  aynı çıktı (`tools/oracle/place_check.py`).
 - **11 dil:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Fince, Rusça, Japonca,
   Korece, Çince (basitleştirilmiş). Uygulama cihazın diline göre açılır; listede olmayan dillerde
   İngilizce başlar. Bilgi kartındaki öğe açıklamaları ve hata mesajları da çevrilidir.
@@ -156,6 +175,16 @@ Gerber setleri için aynı düğmeyle dosyaların hepsini birden, klasörlerini 
 açılır, araç çubuğunda **Kart / Şema** geçişi belirir. Tek bir `.kicad_sch` dosyası da açılır, ama
 iPadOS başka dosyalara izin vermediği için yalnız o sayfa görünür. Şemada sol üstteki yığın simgesi
 sayfaları listeler; sayfa kutusuna dokunup **Sayfayı aç**, geri dönmek için **Üst sayfa**.
+
+Şemayı düzenlemek için şemadayken kalem simgesine dokun; çubukta geri al / yinele, döndür, aynala,
+sil, referans/değer ve kaydet var. Proje klasöründen açılan şema yerinde kaydedilir. Kart görünümünde
+döngü simgesi (**Kartı şemadan güncelle**) şemadaki değişiklikleri karta aktarır; eksik
+footprint'ler için KiCad'in `footprints` klasörünü (ya da içinde `.pretty` klasörleri olan herhangi
+bir klasörü) bir kez seçmen yeter, uygulama hatırlar.
+
+Yeni kart için sol üstteki **Yeni kart** düğmesi: katman sayısı ve kart ölçüsü sorulur, kart
+düzenleme modunda açılır. Çubuktaki **Footprint ekle** kütüphaneyi, **Kart kenarı** yeni bir kenar
+dikdörtgenini açar. Yeni kart ilk kayıtta "Farklı kaydet" ile bir yere yazılır.
 
 ## Mimari
 
@@ -285,8 +314,11 @@ open Netloom.xcodeproj
 - ~~Faz 4: düzenleme ve kaydetme (taşıma, döndürme, silme, alanlar, ratsnest)~~ ✓
 - ~~Faz 5: kalemle pist ve via çizme, DRC, üretim dosyaları (Gerber/Excellon/BOM/CPL), Gerber görüntüleyici~~ ✓
 - ~~Faz 6: şematik görüntüleyici (`.kicad_sch`)~~ ✓
-- Faz 7: şematik düzenleme ve PCB'ye aktarma (netlist güncelleme)
-- Faz 8: sıfırdan proje: kart kenarı, footprint kütüphanesi, yerleştirme
+- ~~Faz 7: şematik düzenleme ve PCB'ye aktarma (netlist güncelleme)~~ ✓
+- ~~Faz 8: sıfırdan proje: kart kenarı, footprint kütüphanesi, yerleştirme~~ ✓
+- Sonra: şemada tel/etiket çizme ve yeni sembol (çekirdekte tel/etiket/bağlantı noktası hazır),
+  arka yüze yerleştirme, kütüphane kimliği değişince footprint değiştirme, KiCad 11 kartlarına
+  yerleştirme, çizerek kart kenarı
 
 ## Lisans
 

@@ -186,6 +186,8 @@
 "View from bottom" = "从底面查看";
 "Draw from a pad, via or track end · Two fingers move the board" = "从焊盘、过孔或走线端点开始绘制 · 双指移动电路板";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "用 Apple Pencil 从焊盘、过孔或走线端点开始绘制 · 手指移动电路板";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "拖动以在 1.27 mm 网格上移动；相连的导线会跟随";
+"Editing: select a symbol, label or wire" = "编辑：选择一个符号、标签或导线";
 "Text position and size stay the same; only the text changes." = "文字的位置和大小保持不变，只更改内容。";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "只更改所选走线段。覆铜不会重新计算，请在 KiCad 中重新填充 (B)。";
 "Diameter" = "直径";

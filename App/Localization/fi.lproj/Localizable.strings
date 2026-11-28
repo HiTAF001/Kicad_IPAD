@@ -186,6 +186,8 @@
 "View from bottom" = "Näytä alta";
 "Draw from a pad, via or track end · Two fingers move the board" = "Piirrä padista, viasta tai johtimen päästä · Kaksi sormea siirtää levyä";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Piirrä Apple Pencilillä padista, viasta tai johtimen päästä · Sormet siirtävät levyä";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Vedä siirtääksesi 1,27 mm:n ruudukossa; kytketyt johtimet seuraavat";
+"Editing: select a symbol, label or wire" = "Muokkaus: valitse symboli, nimiö tai johdin";
 "Text position and size stay the same; only the text changes." = "Tekstin sijainti ja koko säilyvät; vain teksti muuttuu.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Vain valittu johdinosa muuttuu. Kuparialueita ei lasketa uudelleen; täytä ne KiCadissa (B).";
 "Diameter" = "Halkaisija";

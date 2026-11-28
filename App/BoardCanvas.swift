@@ -34,6 +34,8 @@ struct BoardCanvas: UIViewRepresentable {
     var demoStroke: [SIMD2<Double>]? = nil
     /// Fit the board again whenever the view changes size (small previews inside sheets).
     var keepFitted = false
+    /// What a fit shows instead of the board bounds (a footprint with its texts).
+    var fitBounds: BoardBounds? = nil
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -55,6 +57,7 @@ struct BoardCanvas: UIViewRepresentable {
         renderer.onRouteFinished = onRouteFinished
         renderer.onPencil = onPencil
         renderer.keepFitted = keepFitted
+        renderer.fitBounds = fitBounds
         renderer.update(board: board,
                         visibleSlots: visibleSlots,
                         hiddenKinds: hiddenKinds,

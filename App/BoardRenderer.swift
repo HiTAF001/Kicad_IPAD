@@ -233,6 +233,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var needsFit = true
     /// Refit on every size change (set by BoardCanvas).
     var keepFitted = false
+    /// Shown by a fit instead of the board bounds (set by BoardCanvas).
+    var fitBounds: BoardBounds?
     private var pendingFocus: FocusRequest?
 
     var onTap: (@MainActor (SIMD2<Double>, Double) -> Void)?
@@ -678,11 +680,12 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private func fit(drawableSize size: CGSize) {
         guard let board, size.width > 0, size.height > 0 else { return }
 
-        let bw = max(board.bounds.width, 1.0)
-        let bh = max(board.bounds.height, 1.0)
+        let b = fitBounds ?? board.bounds
+        let bw = max(b.width, 1.0)
+        let bh = max(b.height, 1.0)
         zoom = min(Double(size.width) / (bw * 1.08), Double(size.height) / (bh * 1.08))
         fitZoom = zoom
-        center = SIMD2(board.bounds.midX, board.bounds.midY)
+        center = SIMD2(b.midX, b.midY)
         needsFit = false
     }
 

@@ -2020,7 +2020,7 @@ extern "C" const char* kp_fab_warning( const kp_fab* fab, int32_t i )
 
 extern "C" const char* kp_core_version( void )
 {
-    return "0.6.0";
+    return "0.8.0";
 }
 
 

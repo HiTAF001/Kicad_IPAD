@@ -186,6 +186,8 @@
 "View from bottom" = "Ver desde abajo";
 "Draw from a pad, via or track end · Two fingers move the board" = "Dibuje desde un pad, una vía o un extremo de pista · Dos dedos mueven la placa";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Dibuje con el Apple Pencil desde un pad, una vía o un extremo de pista · Los dedos mueven la placa";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Arrastre para mover en la cuadrícula de 1,27 mm; los cables conectados la siguen";
+"Editing: select a symbol, label or wire" = "Edición: seleccione un símbolo, una etiqueta o un cable";
 "Text position and size stay the same; only the text changes." = "La posición y el tamaño del texto no cambian; solo cambia el texto.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Solo cambia el tramo de pista seleccionado. Las zonas de cobre no se recalculan; vuelve a rellenarlas en KiCad (B).";
 "Diameter" = "Diámetro";

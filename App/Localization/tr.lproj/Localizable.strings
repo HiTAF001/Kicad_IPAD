@@ -186,6 +186,8 @@
 "View from bottom" = "Alttan bak";
 "Draw from a pad, via or track end · Two fingers move the board" = "Bir pad, via veya pist ucundan başlayarak çizin · İki parmak kartı kaydırır";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Apple Pencil ile bir pad, via veya pist ucundan başlayarak çizin · Parmaklar kartı kaydırır";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Sürükleyerek 1,27 mm ızgarada taşı; bağlı teller takip eder";
+"Editing: select a symbol, label or wire" = "Düzenleme: bir sembol, etiket ya da tel seçin";
 "Text position and size stay the same; only the text changes." = "Yazı konumu ve boyutu değişmez; yalnız metin güncellenir.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Yalnız seçili pist parçası değişir. Bakır bölge dolguları yeniden hesaplanmaz; KiCad'de dolguyu yenile (B).";
 "Diameter" = "Çap";

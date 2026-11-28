@@ -396,6 +396,11 @@ struct ContentView: View {
                 Text(store.fingerDrawing
                      ? "Draw from a pad, via or track end · Two fingers move the board" as LocalizedStringKey
                      : "Draw with Apple Pencil from a pad, via or track end · Fingers move the board")
+            } else if store.editMode && store.isSchematicView {
+                Image(systemName: "hand.draw")
+                Text(store.schematicEditItem != nil
+                     ? "Drag it to move it on the 1.27 mm grid; connected wires follow" as LocalizedStringKey
+                     : "Editing: select a symbol, label or wire")
             } else if store.editMode && store.editFootprint != nil {
                 Image(systemName: "hand.draw")
                 Text("Drag the footprint to move it · \(gridTitle(store.gridStep))")

@@ -186,6 +186,8 @@
 "View from bottom" = "View from bottom";
 "Draw from a pad, via or track end · Two fingers move the board" = "Draw from a pad, via or track end · Two fingers move the board";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Draw with Apple Pencil from a pad, via or track end · Fingers move the board";
+"Drag it to move it on the 1.27 mm grid; connected wires follow" = "Drag it to move it on the 1.27 mm grid; connected wires follow";
+"Editing: select a symbol, label or wire" = "Editing: select a symbol, label or wire";
 "Text position and size stay the same; only the text changes." = "Text position and size stay the same; only the text changes.";
 "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." = "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B).";
 "Diameter" = "Diameter";
