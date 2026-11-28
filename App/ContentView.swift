@@ -6,11 +6,13 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject private var store: BoardStore
+    @EnvironmentObject private var licence: LicenseStore
     @State private var showImporter = false
     @State private var showLayers = false
     @State private var showInfo = false
     @State private var showHelp = false
     @State private var showSearch = false
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
@@ -124,6 +126,10 @@ struct ContentView: View {
             .sheet(isPresented: $showHelp) {
                 HelpView()
             }
+            .sheet(isPresented: $showPro) {
+                ProSheet()
+                    .environmentObject(licence)
+            }
             .sheet(isPresented: $showSearch) {
                 SearchView()
                     .environmentObject(store)
@@ -186,6 +192,13 @@ struct ContentView: View {
             }
             .task {
                 store.handleLaunchArguments()
+                licence.start()
+
+                // -NetloomPanel pro (CI screenshot): the Pro sheet over the welcome screen
+                if licence.featureEnabled, UserDefaults.standard.string(forKey: "NetloomPanel") == "pro" {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    showPro = true
+                }
             }
             .onChange(of: store.autoPanel) { panel in
                 guard let panel else { return }
@@ -345,6 +358,14 @@ struct ContentView: View {
                     showInfo = true
                 } label: {
                     Label("Info", systemImage: "info.circle")
+                }
+            }
+
+            if licence.featureEnabled {
+                Button {
+                    showPro = true
+                } label: {
+                    Label("Netloom Pro", systemImage: "star.circle")
                 }
             }
 

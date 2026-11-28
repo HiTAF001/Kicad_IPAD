@@ -1,0 +1,23 @@
+{
+  "name": "netloom-license",
+  "private": true,
+  "type": "module",
+  "description": "Netloom licence server: email sign-in codes, signed offline licence tokens, student licences (Cloudflare Workers + D1)",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/license.test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "keygen": "node scripts/keygen.mjs",
+    "dev": "wrangler dev --local --port 8788",
+    "db:migrate:local": "wrangler d1 migrations apply netloom_license --local",
+    "db:migrate": "wrangler d1 migrations apply netloom_license --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "wrangler": "4.148.0"
+  }
+}

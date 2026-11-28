@@ -1,0 +1,31 @@
+# Netloom licence server (Cloudflare Workers + D1). Setup and deploy steps: README.md.
+name = "netloom-license"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "netloom_license"
+database_id = "00000000-0000-0000-0000-000000000000"   # from `npx wrangler d1 create netloom_license`
+migrations_dir = "migrations"
+
+# daily clean-up of expired codes, rate-limit windows and old sessions
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+EMAIL_PROVIDER = "resend"                 # "resend" | "cloudflare" ("log" only with DEV_MODE = "1")
+MAIL_FROM = "Netloom <code@example.com>"  # an address on a domain verified with the provider
+STUDENT_MAX_YEARS = "8"
+ACADEMIC_EXTRA = ""                       # e.g. "tum.de, ethz.ch"
+ACADEMIC_BLOCKED = ""
+REVIEW_EMAIL = ""                         # App Review demo account; its code is the REVIEW_CODE secret
+DEV_MODE = "0"
+
+# Secrets (npx wrangler secret put NAME): LICENSE_SIGNING_KEY, OTP_PEPPER, RESEND_API_KEY,
+# ADMIN_TOKEN, REVIEW_CODE. For local development put them in .dev.vars (git ignores it).
+
+# For EMAIL_PROVIDER = "cloudflare" (Cloudflare Email Service; sending to any address needs Workers Paid):
+# [[send_email]]
+# name = "EMAIL"

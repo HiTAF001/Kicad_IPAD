@@ -1,0 +1,38 @@
+{
+  "identifier" : "5B0E4C1A",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "6E2D9A47",
+      "localizations" : [
+        {
+          "description" : "Unlocks Netloom Pro for life. One-time purchase, no subscription.",
+          "displayName" : "Netloom Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.seyhanlabs.netloom.pro",
+      "referenceName" : "Netloom Pro (lifetime)",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

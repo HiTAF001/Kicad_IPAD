@@ -9,6 +9,10 @@ options:
   createIntermediateGroups: true
   developmentLanguage: en
 
+# in the project but in no target: StoreKit test configuration for runs from Xcode
+fileGroups:
+  - Support/Netloom.storekit
+
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -26,6 +30,8 @@ schemes:
     build:
       targets:
         Netloom: all
+    run:
+      storeKitConfiguration: Support/Netloom.storekit
     archive:
       config: Release
 
@@ -94,6 +100,13 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false
+        # Netloom Pro (App/License.swift). Keep NetloomProEnabled false until a real Pro feature
+        # exists (App Review rejects an in-app purchase that unlocks nothing). The licence server
+        # URL (https) and its Ed25519 public keys (base64url, server/license: npm run keygen) turn on
+        # signing in; keep old keys in the list after a key change.
+        NetloomProEnabled: false
+        NetloomLicenseServer: ""
+        NetloomLicensePublicKeys: []
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: org.kicad.pcb
             UTTypeDescription: KiCad PCB

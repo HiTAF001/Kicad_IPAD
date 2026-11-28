@@ -56,12 +56,46 @@ github.com/HiTAF001/Kicad_IPAD → Settings → Secrets and variables → Action
 
 1. App Store sekmesi: `docs/appstore/metadata.md`'deki metinleri İngilizce ve Türkçe sayfalara
    yapıştır, ekran görüntülerini yükle (iPad 13", 2064 × 2752).
-2. **App Privacy** → Data Not Collected. **Age Rating** → hepsi "None" → 4+. Fiyat: Free.
+2. **App Privacy** → Data Not Collected (Netloom Pro'nun hesabı açılınca değişir, bkz. 6). **Age Rating** → hepsi "None" → 4+. Fiyat: Free.
 3. **Digital Services Act (AB):** App Store Connect "trader" durumunu sorar. Gelir elde
    etmeyen bireysel geliştirici olarak "not a trader" seçilebilir; "trader" seçersen adres,
    telefon ve e-posta AB'de herkese görünür. AB dışında kalmak da mümkün (Availability).
 4. Build'i seç → **Add for Review** → **Submit**. İnceleme genelde 24–48 saat. Onaydan sonra
    elle ya da otomatik yayınla.
+
+## 6. Netloom Pro (uygulama içi satın alma ve hesap) — bir Pro özelliği hazır olunca
+
+Kod hazır ama kapalı (`project.yml` → `NetloomProEnabled: false`): Apple, hiçbir şey açmayan bir
+uygulama içi satın almayı reddeder. Açmadan önce:
+
+1. **Paid Apps sözleşmesi:** App Store Connect → Business → Paid Apps; banka hesabı ve vergi
+   formları (W-8BEN). Onaylanmadan satın alma test bile edilemez.
+2. **Ürün:** App Store Connect → uygulama → Monetization → In-App Purchases → **+** →
+   Non-Consumable, Product ID `com.seyhanlabs.netloom.pro` (koddaki ve `Support/Netloom.storekit`
+   ile aynı), Reference Name "Netloom Pro (lifetime)", fiyat, İngilizce + Türkçe ad/açıklama,
+   inceleme için Pro ekranının görüntüsü (CI'daki `33-netloom-pro`). İlk ürün uygulamanın bir
+   sürümüyle birlikte incelemeye gönderilir.
+3. **Lisans sunucusu:** `server/license/README.md` → Kurulum ve yayın. Sonra `project.yml`'de
+   `NetloomLicenseServer` (https adresi) ve `NetloomLicensePublicKeys` (açık anahtar) doldur.
+   E-posta sağlayıcının adını `PRIVACY.md`'deki "Service providers" maddesine yaz ve
+   "not available yet" başlıklarını kaldır.
+4. **App Privacy** (App Store Connect) "Data Not Collected"tan şuna döner: Contact Info → **Email
+   Address** ve Identifiers → **User ID** (hesap kimliği); ikisi de App Functionality, kullanıcıya
+   bağlı (Linked), takip yok. Aynısını `Support/PrivacyInfo.xcprivacy` →
+   `NSPrivacyCollectedDataTypes`'a ekle (`NSPrivacyCollectedDataTypeEmailAddress`,
+   `NSPrivacyCollectedDataTypeUserID`, linked true, tracking false, purpose
+   `NSPrivacyCollectedDataTypePurposeAppFunctionality`). Gizlilik politikası adresi değişmez.
+5. **İnceleme hesabı:** sunucuda `REVIEW_EMAIL` (wrangler.toml) ve `REVIEW_CODE` (sır, 6 rakam)
+   ayarla, yönetici ucuyla bu adrese Pro ver. App Review Information → Sign-in required: kullanıcı
+   adı = `REVIEW_EMAIL`, parola alanına kodu yaz; notlara "Netloom Pro → Account → Send code, then
+   enter the code above; no email is sent to this address" yaz. Bu adrese e-posta gitmez.
+6. **Kurallar:** uygulamada web satışına ya da öğrenci sayfasına bağlantı/yönlendirme yok
+   (3.1.1); dışarıda alınmış lisans yalnız girişle gelir ve aynı Pro App Store'da da satılır
+   (3.1.3(b)); hesap uygulamadan silinebilir (5.1.1(v)); "Restore purchases" düğmesi var. Giriş
+   kendi e-posta kodumuzla olduğu için "Sign in with Apple" zorunlu değil (4.8 yalnız üçüncü taraf
+   girişlerde ister).
+7. Sonra `NetloomProEnabled: true`, sürüm numarasını artır, TestFlight'ta Sandbox hesabıyla satın
+   al / geri yükle / giriş / çıkış / hesap silmeyi dene.
 
 ## Dikkat
 

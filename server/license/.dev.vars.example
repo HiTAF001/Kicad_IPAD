@@ -1,0 +1,8 @@
+# Local development only (npm run dev). Copy to .dev.vars, which git ignores; never commit real keys.
+LICENSE_SIGNING_KEY=<contents of a local signing-key.pkcs8.b64>
+OTP_PEPPER=<any random string of 16+ characters>
+ADMIN_TOKEN=<any random string of 24+ characters>
+EMAIL_PROVIDER=log
+DEV_MODE=1
+REVIEW_EMAIL=review@netloom.test
+REVIEW_CODE=246810

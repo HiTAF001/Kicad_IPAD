@@ -34,6 +34,7 @@ tools/kpcli.cpp    Masaüstü test aracı (stats, render, pick, edit, drc, fab, 
 tools/i18n/        ui.tsv + core.tsv (çeviri tablosu), generate.py, deepseek_review.py
 tools/oracle/      KiCad'e karşı doğrulama betikleri (aşağıda)
 samples/           pic_programmer.{kicad_pcb,kicad_sch}, pic_sockets.kicad_sch, ecc83-pp.kicad_pcb
+server/license/    Netloom Pro lisans sunucusu (Cloudflare Worker + D1, TypeScript; kendi README'si)
 project.yml        XcodeGen tanımı (MARKETING_VERSION 0.8.0); Xcode projesi CI'da üretilir
 ```
 
@@ -44,6 +45,9 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
                                                     # sch2pcb_roundtrip, place_roundtrip
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
+
+# lisans sunucusu (Node 24; global kurulum yok)
+cd server/license && npm ci && npm test && npm run typecheck
 
 # ASan/UBSan (seçenek adı NETLOOM_SANITIZE — eski KIPAD_SANITIZE YOK, o ad sessizce yok sayılır)
 cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNETLOOM_SANITIZE=ON && cmake --build build-asan
@@ -97,9 +101,11 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 ## CI
 
-`.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 32 ekran görüntüsü
-(`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle).
+`.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
+testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 33 ekran görüntüsü
+(`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
+33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
 - CI `main`'e ve `phase*` dallarına push'ta çalışır; faz dalının görüntüleri `ci-screenshots-<dal>`
   dalına gider (`latest` sürümü yalnız main'den). Yerelde `gh` yok: durum için REST
@@ -146,6 +152,32 @@ Kalan (öneri sırası): uygulamada şemaya tel/etiket çizme (çekirdekte
 `kp_sch_edit_route/add_wire/add_label` hazır), arka yüze yerleştirme (flip), kütüphane kimliği
 değişince footprint değiştirme, KiCad 11 (affine) kartlarına yerleştirme, çizerek kart kenarı,
 ASan korpus taraması (Linux/macOS).
+
+### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
+
+Kararlar (Gemini sohbeti + Fatih): KiCad eşdeğeri çekirdek hep ücretsiz; Pro **tek seferlik, ömür
+boyu** (abonelik yok); öğrenciler okurken ücretsiz; ücretsiz kullanıcı hesap açmaz, hesap yalnız
+Pro / öğrenci için (e-posta kodu, şifre yok); kendi sunucumuz Cloudflare'de.
+- `App/License.swift`: `LicenseStore` — StoreKit 2 non-consumable `com.seyhanlabs.netloom.pro`
+  (hesapsız satın alma, `AppStore.sync` ile geri yükleme, `Transaction.updates`), isteğe bağlı
+  e-posta girişi, oturum + lisans belirteci Keychain'de, belirteç CryptoKit Ed25519 ile çevrimdışı
+  doğrulanır. `isPro` = App Store || geçerli belirteç; şu an hiçbir şeyi kilitlemiyor.
+- `App/ProViews.swift`: Pro sayfası (durum, satın al, geri yükle, giriş, çıkış, hesabı sil);
+  araç çubuğunda Yardım'ın yanında. `project.yml`: `NetloomProEnabled: false` (gerçek Pro özelliği
+  olana kadar **kapalı** kalmalı: Apple hiçbir şey açmayan IAP'yi reddeder), `NetloomLicenseServer`
+  ve `NetloomLicensePublicKeys` boş. `-NetloomPro YES` (CI) açar. `Support/Netloom.storekit` = Xcode testi.
+- `server/license`: Worker + D1; kod girişi (hash'li, 10 dk, 5 deneme, 60 sn bekleme, IP/adres hız
+  sınırı, hesap sızdırmayan yanıt), Ed25519 imzalı belirteç (60 gün), yenile/çıkış/hesap sil,
+  öğrenci lisansı **yalnız web sayfasında** (`/ogrenci`, akademik alan adı, yıllık), yönetici ucu
+  (`ADMIN_TOKEN`, web satışı/hediye), App Review hesabı (`REVIEW_EMAIL` + `REVIEW_CODE`).
+  Testler `node:test` + `node:sqlite` D1 taklidi (vitest yerine: indirme gerektirmiyor); ayrıca
+  `wrangler dev` (workerd + yerel D1) üzerinde duman testi geçti.
+- Uygulama web satışına / öğrenci sayfasına bağlantı göstermez (3.1.1). Hesap uygulamadan silinir (5.1.1(v)).
+- **Bekleyen (Fatih'e sor):** e-posta için alan adı + sağlayıcı (Resend ücretsiz / Cloudflare Email
+  Workers Paid), Cloudflare D1 + Worker oluşturma ve yayın, sırlar (sohbete yapıştırılmaz),
+  Paid Apps sözleşmesi, Pro fiyatı, ilk gerçek Pro özelliği (öneri: datasheet → kütüphane).
+  Adımlar: `server/license/README.md`, `docs/appstore/CHECKLIST.md` bölüm 6.
+- Sunucu başka bir projenin Worker'ına ya da alt alanına bağlı değil; kendi alan adıyla yayınlanacak.
 
 ### Çeviri incelemesi (DeepSeek) — beklemede
 

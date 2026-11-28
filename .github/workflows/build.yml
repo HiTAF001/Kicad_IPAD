@@ -52,6 +52,35 @@ jobs:
           name: previews
           path: previews/*.png
 
+  license-server:
+    name: Licence server (Worker tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server/license
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/license/package-lock.json
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Tests (node:test on an in-memory D1)
+        run: npm test
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Bundle the Worker (no deploy)
+        run: npx wrangler deploy --dry-run --outdir dist
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
   ios:
     name: iPad app (unsigned IPA)
     runs-on: macos-15
@@ -239,6 +268,8 @@ jobs:
           shoot 30-pcb-update -NetloomOpenSample pic_programmer -NetloomDemo pcbupdate
           shoot 31-turkish-library -NetloomDemo newboard -NetloomPanel library -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 32-schematic-edit -NetloomOpenSample pic_programmer_sch -NetloomDemo schedit
+          # Netloom Pro is switched off in store builds; -NetloomPro YES shows it
+          shoot 33-netloom-pro -NetloomPro YES -NetloomPanel pro
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 
