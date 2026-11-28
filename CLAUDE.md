@@ -41,12 +41,19 @@ project.yml        XcodeGen tanımı (MARKETING_VERSION 0.6.0); Xcode projesi CI
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
-ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, fab_gerber_roundtrip
+ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # ASan/UBSan (seçenek adı NETLOOM_SANITIZE — eski KIPAD_SANITIZE YOK, o ad sessizce yok sayılır)
 cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNETLOOM_SANITIZE=ON && cmake --build build-asan
 ```
+
+Kullanıcının Windows PC'sinde derleyici/CMake/WSL/gh yok: geçici bir Python venv'ine pip ile
+`cmake`, `ninja`, `ziglang` kurulur, zlib 1.3.1 `zig cc` ile derlenir, CMake
+`CXX="<zig.exe> c++"`, `-DCMAKE_AR`/`-DCMAKE_RANLIB` (`zig ar`/`zig ranlib` .cmd sarmalayıcıları),
+`-DZLIB_INCLUDE_DIR`/`-DZLIB_LIBRARY` ile yapılandırılır (ASan yok). Ev ağı bağlantı başına
+~45 KB/s: büyük indirmeler paralel aralık istekleriyle (+ sha256 kontrolü). Yerelde KiCad 10.0.4 var:
+`C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` (oracle için).
 
 Sık kullanılan: `./build/kpcli netlist samples/pic_programmer.kicad_sch`,
 `./build/kpcli render samples/pic_programmer.kicad_sch sch.png 1600 --sheet 1`,
@@ -57,6 +64,10 @@ Sık kullanılan: `./build/kpcli netlist samples/pic_programmer.kicad_sch`,
 Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cli çıktıları vb.).
 - `sch_net_compare.py` — şema netlerini KiCad referans netlistleriyle / `kicad-cli sch export netlist`
   ile karşılaştırır (son durum: master referanslarında 22/23, KiCad 7 ile 106/112; farklar README'de).
+- `sch_edit_nets.py` — `kpcli schedit` op'larını uygular; kicad-cli netlisti önce/sonra aynı mı
+  (`--expect-diff` ile farklı mı) ve düzenlenmiş dosyada kpcli netlisti KiCad'inkiyle aynı mı.
+- `sch_drag_sweep.py` — her sayfadaki her sembolü 4 yönde sürükler; KiCad'e göre kopan bağlantı
+  sayar (2026-11-08, KiCad 10: 500 drag, 0 kopan; düzeltme öncesi 484'ün 196'sı kopuyordu).
 - `sch_compare.py` — şema çizimini `kicad-cli sch export svg` ile piksel maskesi olarak karşılaştırır.
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
 - `fab_compare.py`, `gerber_roundtrip.py`, `gerbv_corpus.py` — üretim dosyaları ve Gerber okuyucu.
@@ -102,7 +113,7 @@ main'e alınmadı, hepsi derleniyor ve ctest geçiyor):
 
 | Dal | Ne | Durum |
 |---|---|---|
-| `phase7-schedit` (temel `83df3e2`) | `sch_document.*`, `sch_edit.*` (~4200 satır): `kp_sch_doc_*` (çok dosyalı kayıpsız belge, tek undo), `kp_sch_edit_move/rotate/mirror/delete/set_field/set_label_text/add_wire/add_label/add_no_connect/add_junction/route`; `kpcli schedit <kök.kicad_sch> <çıkış-klasörü> ops...` (ops: move, drag, rotate, mirror, delete, field, labeltext, wire, label local/global/hier, junction, note, symbol, sheet, sheetpin, pin) | **Asıl aday.** move/rotate çalışıyor (move KiCad'deki M gibi bağlantıyı koparır — beklenen). **Hata:** `drag R2 2.54 0` R2:2'nin GND bağlantısını kaybediyor (`unconnected-(R2-Pad2)`); büyük olasılıkla pin doğrudan başka pine/güç sembolüne değiyor ve drag bu durumda tel eklemiyor (KiCad ekler). Kontrol: aşağıdaki test. kpcli usage metnine schedit eklenmemiş. Çıkış klasörüne yalnız değişen dosyalar yazılıyor (netlist için alt sayfaları da kopyala). |
+| `phase7-schedit` (temel `83df3e2`) | `sch_document.*`, `sch_edit.*` (~4200 satır): `kp_sch_doc_*` (çok dosyalı kayıpsız belge, tek undo), `kp_sch_edit_move/rotate/mirror/delete/set_field/set_label_text/add_wire/add_label/add_no_connect/add_junction/route`; `kpcli schedit <kök.kicad_sch> <çıkış-klasörü> ops...` (ops: move, drag, rotate, mirror, delete, field, labeltext, wire, label local/global/hier, junction, note, symbol, sheet, sheetpin, pin) | **Asıl aday.** move/rotate çalışıyor (move KiCad'deki M gibi bağlantıyı koparır — beklenen). 2026-11-08: drag hatası düzeltildi — sürüklenen noktada hareketsiz pin / güç sembolü / sayfa pini / bus girişi / tel ortası kalırsa oradan yeni yere tel eklenir (KiCad `getConnectedDragItems`); `main` birleştirildi; `sch_edit_undo_roundtrip` ve `sch_edit_nets` ctest'leri, `kpcli schedit ... save DIR` op'u, usage metni ve eksik 21 core.tsv satırı eklendi (`generate.py --check` bu dalda düşüyordu). Çıkış klasörüne yalnız değişen dosyalar yazılır; tümü için `--all`. |
 | `phase7-schedit-alt` (temel `6fdcc48`) | İlk, daha küçük deneme (~1400 satır) + `tools/sch_edit_roundtrip.cmake` + core.tsv satırları | Yedek. Roundtrip testi ve çeviri satırları `phase7-schedit`'e taşınabilir; geri kalanı büyük olasılıkla atılır. |
 | `phase7-sch2pcb` (temel `83df3e2`) | `sch_to_pcb.*` (~1800 satır): `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi (sayılar, satırlar, çevrilmiş metin), `kp_edit_update_from_schematic(doc, kart, şema, ...)`; `kpcli sch2pcb`; core.tsv'ye 27 satır | pic_programmer'da 63/63 footprint yol (path) ile eşleşti, 0 değişiklik (doğru). Değişiklik içeren senaryolar (yeni sembol, silinen sembol, değer/footprint değişimi, net adı değişimi) **test edilmedi**. |
 
@@ -116,10 +127,9 @@ cp samples/pic_sockets.kicad_sch /tmp/se/ && ./build/kpcli netlist /tmp/se/pic_p
 ```
 
 Faz 7 yapılacaklar (sırayla öneri):
-1. `phase7-schedit`: drag'de pin-pin / pin-güç sembolü temasında tel ekle; her op için
-   "düzenle → netlist aynı mı / beklenen fark mı" testi; undo ile bayt bayt geri dönüş (ctest,
-   `sch_edit_roundtrip.cmake` alt daldan); KiCad 7 ile açılıp `kicad-cli sch export netlist`
-   aynı mı (oracle); ASan korpus taraması.
+1. `phase7-schedit`: ~~drag teli~~, ~~op başına netlist testi~~, ~~undo/redo bayt bayt~~,
+   ~~kicad-cli netlist/ERC oracle (KiCad 10)~~ — 2026-11-08 yapıldı. Kalan: ASan/UBSan korpus
+   taraması (Linux/macOS'ta; korpus yerelde yok).
 2. `phase7-sch2pcb`: değişiklikli senaryolar için test şemaları üret, KiCad'in "Update PCB from
    Schematic" sonucuyla karşılaştır (pcbnew Python ile); `main`'e birleştir.
 3. Uygulama: şema görünümünde düzenleme modu (taşı/döndür/sil/alan), Pencil ile tel çizme,
