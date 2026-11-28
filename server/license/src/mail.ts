@@ -50,7 +50,11 @@ export function mailerFromEnv(env: Env, openSocket: SocketFactory = workersSocke
 
     if (provider === "smtp") {
         const user = env.SMTP_USER?.trim();
-        const password = env.SMTP_PASSWORD;
+        const host = env.SMTP_HOST?.trim() || "smtp.gmail.com";
+
+        // Google shows app passwords in groups of four ("abcd efgh ijkl mnop"); the spaces are not
+        // part of the password, so a pasted copy still works
+        const password = host === "smtp.gmail.com" ? env.SMTP_PASSWORD?.replace(/\s+/g, "") : env.SMTP_PASSWORD;
 
         if (!user || !password) {
             return null;
@@ -59,7 +63,7 @@ export function mailerFromEnv(env: Env, openSocket: SocketFactory = workersSocke
         // Gmail sends only as the signed-in mailbox (or its verified aliases)
         const sender = parseFrom(from || user);
         const port = Number.parseInt(env.SMTP_PORT ?? "465", 10);
-        const config = { host: env.SMTP_HOST?.trim() || "smtp.gmail.com", port: Number.isFinite(port) ? port : 465,
+        const config = { host, port: Number.isFinite(port) ? port : 465,
                          user, password, fromName: sender.name, fromAddress: sender.email };
 
         return {
