@@ -108,7 +108,7 @@ targets:
         # GitHub buttons (App Review guideline 4.8), when the server has them switched on.
         NetloomProEnabled: false
         NetloomLicenseServer: ""
-        NetloomLicensePublicKeys: []
+        NetloomLicensePublicKeys: ["nfiCtFcACYwT1tUb7dqElHb49SXDhGv220dzL8C2rPI"]  # kid ad4b0383686479d0, 2026-11-29
         NetloomSignInWithApple: false
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: org.kicad.pcb

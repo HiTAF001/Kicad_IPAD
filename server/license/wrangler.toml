@@ -7,7 +7,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "netloom_license"
-database_id = "00000000-0000-0000-0000-000000000000"   # from `npx wrangler d1 create netloom_license`
+database_id = "b8fda265-3110-4635-9c89-5f6052497101"
 migrations_dir = "migrations"
 
 # daily clean-up of expired codes, rate-limit windows and old sessions
