@@ -695,6 +695,45 @@ bool FootprintItemText( const Board& aBoard, const NewFootprint& aFp, const std:
         }
     }
 
+    // fabrication attributes from the symbol, in KiCad's token order
+    if( aFp.setAttributes )
+    {
+        N           attr = fp.find( "attr" );
+        std::string type;
+        bool        boardOnly = false, noCourtyard = false, bridges = false;
+
+        for( N k = attr ? attr.arg( 0 ) : N(); k; k = k.next() )
+        {
+            std::string_view w = k.text();
+
+            if( w == "smd" || w == "through_hole" )
+                type = std::string( w );
+            else if( w == "board_only" )
+                boardOnly = true;
+            else if( w == "allow_missing_courtyard" )
+                noCourtyard = true;
+            else if( w == "allow_soldermask_bridges" )
+                bridges = true;
+        }
+
+        std::string t = "(attr";
+        t += type.empty() ? "" : " " + type;
+        t += boardOnly ? " board_only" : "";
+        t += aFp.excludeFromPosFiles ? " exclude_from_pos_files" : "";
+        t += aFp.excludeFromBom ? " exclude_from_bom" : "";
+        t += noCourtyard ? " allow_missing_courtyard" : "";
+        t += aFp.dnp ? " dnp" : "";
+        t += bridges ? " allow_soldermask_bridges" : "";
+        t += ")";
+
+        if( attr && t == "(attr)" )
+            removeChild( tree, attr, patches );
+        else if( attr )
+            patches.push_back( { attr.begin(), attr.end(), t } );
+        else if( t != "(attr)" )
+            extra += ind + t;
+    }
+
     if( !extra.empty() )
     {
         size_t pos = lastProperty ? lastProperty.end() : ( layer ? layer.end() : name.end() );

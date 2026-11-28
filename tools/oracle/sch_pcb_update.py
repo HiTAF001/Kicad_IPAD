@@ -13,13 +13,14 @@ schematic (text edits) and/or the board (KiCad's pcbnew module), and then:
 A case passes when the update ran, after it KiCad's parity check finds only what the plan
 reports as not done (missing footprints, other footprint ids, footprints without a symbol),
 and nothing was lost. Gaps against KiCad's own update with its default options are listed
-separately: KiCad also adds missing footprints and replaces footprints, which needs the
-footprint libraries. Last run (2026-11-08, KiCad 10.0.4): 27/27 cases pass.
+separately (KiCad also replaces footprints whose library id changed). With --fp-dir (KiCad's
+footprints folder) missing footprints are added from their libraries, and then KiCad must
+find none. Last run (2026-11-28, KiCad 10.0.4): 27/27 cases pass, with and without --fp-dir.
 
 Run with KiCad's Python, which has pcbnew (Windows):
   & "C:\\Program Files\\KiCad\\10.0\\bin\\python.exe" tools/oracle/sch_pcb_update.py `
       build/kpcli samples/pic_programmer.kicad_sch samples/pic_programmer.kicad_pcb out
-  options: --case NAME (repeatable), --kicad-cli PATH, --verbose
+  options: --case NAME (repeatable), --kicad-cli PATH, --fp-dir DIR, --verbose
 """
 import argparse
 import json
@@ -404,7 +405,8 @@ def plan_of(text):
 KIND = {1: "match-ref", 2: "reference", 3: "value", 4: "association", 5: "footprint-differs", 6: "connect",
         7: "reconnect", 8: "disconnect", 9: "no-pin", 10: "net-add", 11: "net-rename", 12: "net-remove",
         13: "net-items-stay", 14: "net-kept", 15: "missing", 16: "extra", 17: "incomplete",
-        18: "items-reconnect", 19: "zone-reconnect", 20: "fields", 21: "attribute", 22: "pin-functions"}
+        18: "items-reconnect", 19: "zone-reconnect", 20: "fields", 21: "attribute", 22: "pin-functions",
+        23: "add-footprint"}
 
 
 def lib_id_message(desc, ids):
@@ -443,7 +445,7 @@ def check_case(a, name, sch_ops, pcb_ops):
     root = os.path.join(case, stem + ".kicad_sch")
     updated = os.path.join(out, stem + ".kicad_pcb")
 
-    plan_run = run([a.kpcli, "sch2pcb", root, board, updated], timeout=300)
+    plan_run = run([a.kpcli, "sch2pcb", root, board, updated] + (["--fp-dir", a.fp_dir] if a.fp_dir else []), timeout=300)
     lines, changes = plan_of(plan_run.stdout)
     problems, gaps = [], []
     if plan_run.returncode != 0:
@@ -477,6 +479,8 @@ def check_case(a, name, sch_ops, pcb_ops):
             problems.append("after the update KiCad still finds %s: %s [%s]" % (typ, desc, items))
 
     for k in ("footprints", "tracks", "vias", "zones"):
+        if k == "footprints" and f1[k] == f0[k] + kinds["add-footprint"]:
+            continue  # added from the libraries (--fp-dir)
         if f0[k] != f1[k]:
             problems.append("%s: %d before, %d after" % (k, f0[k], f1[k]))
 
@@ -534,6 +538,7 @@ def main():
     ap.add_argument("--kicad-cli", default=shutil.which("kicad-cli")
                     or r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--fp-dir", help="KiCad footprint libraries (<Lib>.pretty folders): missing footprints are added")
     a = ap.parse_args()
     a.kpcli = os.path.abspath(a.kpcli)
     os.makedirs(a.workdir, exist_ok=True)

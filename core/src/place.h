@@ -61,6 +61,8 @@ struct NewFootprint
     std::string reference, value;      ///< empty = keep the library's
     std::vector<std::pair<std::string, std::string>> fields; ///< set or added (hidden on F.Fab)
     std::string path, sheetName, sheetFile;                   ///< symbol association, empty = none
+    bool        setAttributes = false;                         ///< set the three flags below
+    bool        dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
     std::vector<PadNet> pads;
 };
 

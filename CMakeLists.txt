@@ -91,6 +91,7 @@ add_test( NAME sch2pcb_roundtrip
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DSCH=${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch
                   -DPCB=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/sch2pcb_roundtrip
+                  -DFPLIB=${CMAKE_SOURCE_DIR}/samples/testlib
                   -P ${CMAKE_SOURCE_DIR}/tools/sch2pcb_roundtrip.cmake )
 
 add_test( NAME place_roundtrip

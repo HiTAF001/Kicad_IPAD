@@ -11,8 +11,8 @@
  * what would change (references, values, symbol associations, fields, the "do not place" /
  * "exclude from BOM" / "exclude from position files" attributes, pad nets, pin functions and
  * types, nets, and the tracks, vias and zones that KiCad's connectivity moves with their pads)
- * and what is only reported (footprints that are missing on the board or have no symbol, other
- * footprint library ids: adding and replacing footprints needs the footprint libraries).
+ * and what is only reported (footprints that have no symbol, other footprint library ids).
+ * Missing footprints are added when their library files are given (ResolveMissingFootprints).
  * One deliberate difference: a footprint without a matching symbol path is matched by its
  * reference designator, like KiCad's "Re-link footprints to schematic symbols" option.
  * The plan is applied to the board's Document in one undo step; only the touched items are
@@ -23,8 +23,10 @@
 
 #include "board.h"
 #include "edit.h"
+#include "place.h"
 #include "schematic.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -55,7 +57,8 @@ enum class UpdateKind : int
     ZONE_RECONNECT = 19,     ///< a zone on a net the schematic no longer has moves to another net
     FIELDS = 20,             ///< footprint fields (datasheet, description, user fields) change
     ATTRIBUTE = 21,          ///< "do not place", "exclude from BOM" or "exclude from position files" changes
-    PIN_FUNCTIONS = 22       ///< pad pin functions / pin types change
+    PIN_FUNCTIONS = 22,      ///< pad pin functions / pin types change
+    ADD_FOOTPRINT = 23       ///< a missing footprint is added from its library
 };
 
 enum class UpdateSeverity : int
@@ -97,6 +100,7 @@ struct UpdateCounts
     int fieldUpdates = 0;        ///< footprints whose fields change
     int attributeChanges = 0;
     int pinUpdates = 0;          ///< pads whose pin function or pin type changes
+    int footprintsAdded = 0;     ///< missing footprints added from the libraries
     int warnings = 0;
     int changes = 0;             ///< edits an update would make (0 = the board is up to date)
 };
@@ -152,10 +156,26 @@ struct PcbUpdate
     std::vector<ItemChange>      items;
     std::vector<std::string>     addedNets;   ///< in the order the pads need them
     std::vector<std::string>     removedNets; ///< declared nets that nothing uses any more
+
+    /// A symbol without footprint on the board. With its library text (ResolveMissingFootprints)
+    /// the update adds it, else it is only reported.
+    struct MissingFootprint
+    {
+        int          line = -1; ///< its line in lines
+        NewFootprint footprint; ///< libText empty = not found
+    };
+
+    std::vector<MissingFootprint> missing;
 };
 
 /// Compare the schematic (with its nets built, see BuildSchematicNets) with the board.
 void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan );
+
+/// Give missing footprints their library text: aLoad("Lib:Name") returns the .kicad_mod text or
+/// "" when the library has none. Found ones become ADD_FOOTPRINT actions, placed like KiCad
+/// places new footprints (below the board outline), with the nets their pins need.
+void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
+                               const std::function<std::string( const std::string& )>& aLoad );
 
 /// Apply a plan to the document in one undo step. aPlan must come from the board in aTarget.
 bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& aError );

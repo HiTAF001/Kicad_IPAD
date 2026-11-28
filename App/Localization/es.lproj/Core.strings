@@ -323,6 +323,8 @@
 "Update PCB from schematic" = "Actualizar la placa desde el esquema";
 "The footprint {0} cannot be updated: its pads in the file do not match the board model" = "No se puede actualizar la huella {0}: sus pads en el archivo no coinciden con el modelo de la placa";
 "A track, via or zone was not found in the file" = "No se encontró una pista, vía o zona en el archivo";
+"{0} cannot be added: {1}" = "No se puede añadir {0}: {1}";
+"Add {0} (footprint {1})." = "Añadir {0} (huella {1}).";
 "{0} (line {1})" = "{0} (línea {1})";
 "This is a project file (.kicad_pro). Please choose the .kicad_pcb file in the same folder." = "Es un archivo de proyecto (.kicad_pro). Elige el archivo .kicad_pcb de la misma carpeta.";
 "This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pcb file inside." = "Es un archivo ZIP. Ábrelo primero en la app Archivos y luego elige el archivo .kicad_pcb que contiene.";

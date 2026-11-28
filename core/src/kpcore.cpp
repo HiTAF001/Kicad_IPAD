@@ -25,6 +25,7 @@
 #include "sexpr.h"
 
 #include <algorithm>
+#include <map>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -2397,6 +2398,22 @@ extern "C" int32_t kp_sch_edit_route( const kp_board* board, const double* xy, i
 struct kp_pcb_update
 {
     kp::PcbUpdate plan;
+    std::map<std::string, std::string> libraries; ///< fpid -> .kicad_mod text
+    std::vector<std::string> needed;              ///< fpids still without text
+
+    void listNeeded()
+    {
+        needed.clear();
+
+        for( const kp::PcbUpdate::MissingFootprint& m : plan.missing )
+        {
+            const std::string& id = m.footprint.fpid;
+
+            if( m.footprint.libText.empty() && !id.empty() && !libraries.count( id )
+                && std::find( needed.begin(), needed.end(), id ) == needed.end() )
+                needed.push_back( id );
+        }
+    }
 };
 
 
@@ -2407,6 +2424,7 @@ extern "C" kp_pcb_update* kp_sch_pcb_plan( const kp_board* schematic, const kp_b
 
     kp_pcb_update* u = new kp_pcb_update();
     kp::PlanPcbUpdate( *schematic->sch, board->board, u->plan );
+    u->listNeeded();
     return u;
 }
 
@@ -2453,6 +2471,7 @@ extern "C" void kp_pcb_update_get_counts( const kp_pcb_update* update, kp_pcb_up
     out->field_updates = c.fieldUpdates;
     out->attribute_changes = c.attributeChanges;
     out->pin_updates = c.pinUpdates;
+    out->footprints_added = c.footprintsAdded;
 }
 
 
@@ -2542,6 +2561,49 @@ extern "C" int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, co
 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::AddFootprints( t, { f }, label, err ); } );
+}
+
+
+extern "C" int32_t kp_pcb_update_library_count( const kp_pcb_update* update )
+{
+    return update ? (int32_t) update->needed.size() : 0;
+}
+
+
+extern "C" const char* kp_pcb_update_library_id( const kp_pcb_update* update, int32_t index )
+{
+    return update && index >= 0 && index < (int32_t) update->needed.size() ? update->needed[(size_t) index].c_str() : "";
+}
+
+
+extern "C" void kp_pcb_update_set_footprint( kp_pcb_update* update, const kp_board* board, const char* fpid,
+                                             const char* lib_text, size_t lib_length )
+{
+    if( !update || !board || !fpid || !lib_text )
+        return;
+
+    update->libraries[fpid] = std::string( lib_text, lib_length );
+    kp::ResolveMissingFootprints( update->plan, board->board,
+                                  [&]( const std::string& id )
+                                  {
+                                      auto it = update->libraries.find( id );
+                                      return it == update->libraries.end() ? std::string() : it->second;
+                                  } );
+    update->listNeeded();
+}
+
+
+extern "C" int32_t kp_edit_apply_pcb_update( kp_doc* doc, const kp_board* board, const kp_pcb_update* update,
+                                             char* error, size_t error_size )
+{
+    if( !update )
+    {
+        copyError( error, error_size, kp::Tr( "No document" ) );
+        return 0;
+    }
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::ApplyPcbUpdate( t, update->plan, err ); } );
 }
 
 

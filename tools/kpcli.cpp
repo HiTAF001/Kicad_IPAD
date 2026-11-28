@@ -990,6 +990,20 @@ static int cmdEdit( int argc, char** argv )
 /// Schematic"; with an output file the update is applied and the board saved.
 static int cmdSch2Pcb( int argc, char** argv )
 {
+    const char*        fpDir = nullptr; // --fp-dir DIR: library folders <Lib>.pretty
+    std::vector<char*> args;
+
+    for( int i = 0; i < argc; ++i )
+    {
+        if( !strcmp( argv[i], "--fp-dir" ) && i + 1 < argc )
+            fpDir = argv[++i];
+        else
+            args.push_back( argv[i] );
+    }
+
+    argc = (int) args.size();
+    argv = args.data();
+
     static const char* severity[] = { "action", "info", "warning" };
     std::string        data;
 
@@ -1020,6 +1034,31 @@ static int cmdSch2Pcb( int argc, char** argv )
     }
 
     kp_pcb_update* update = kp_sch_pcb_plan( sch, board );
+
+    // missing footprints from <fp-dir>/<Lib>.pretty/<Name>.kicad_mod
+    if( fpDir )
+    {
+        for( bool more = true; more; )
+        {
+            more = false;
+
+            for( int i = 0; i < kp_pcb_update_library_count( update ); ++i )
+            {
+                std::string id = kp_pcb_update_library_id( update, i ), text;
+                size_t      colon = id.find( ':' );
+                std::string path = std::string( fpDir ) + "/" + id.substr( 0, colon ) + ".pretty/"
+                                   + id.substr( colon + 1 ) + ".kicad_mod";
+
+                if( colon != std::string::npos && readFile( path.c_str(), text ) )
+                {
+                    kp_pcb_update_set_footprint( update, board, id.c_str(), text.data(), text.size() );
+                    more = true;
+                    break;
+                }
+            }
+        }
+    }
+
     kp_pcb_update_counts c;
     kp_pcb_update_get_counts( update, &c );
 
@@ -1034,14 +1073,14 @@ static int cmdSch2Pcb( int argc, char** argv )
             c.matched_by_path, c.matched_by_reference );
     printf( "changes %d: reference %d, value %d, association %d, pads connected %d, reconnected %d, disconnected %d, "
             "nets added %d, renamed %d, removed %d, tracks and vias reconnected %d, zones reconnected %d, "
-            "fields %d, attributes %d, pin functions %d\n",
+            "fields %d, attributes %d, pin functions %d, footprints added %d\n",
             c.changes, c.reference_changes, c.value_changes, c.association_changes, c.pads_connected,
             c.pads_reconnected, c.pads_disconnected, c.nets_added, c.nets_renamed, c.nets_removed,
-            c.items_reconnected, c.zones_reconnected, c.field_updates, c.attribute_changes, c.pin_updates );
+            c.items_reconnected, c.zones_reconnected, c.field_updates, c.attribute_changes, c.pin_updates,
+            c.footprints_added );
     printf( "report only: missing footprints %d, extra footprints %d, other footprint ids %d, nets with items left %d, "
             "warnings %d\n",
             c.missing_footprints, c.extra_footprints, c.footprint_differs, c.nets_with_items_left, c.warnings );
-    kp_pcb_update_free( update );
     int rc = 0;
 
     if( argc >= 3 )
@@ -1050,7 +1089,7 @@ static int cmdSch2Pcb( int argc, char** argv )
         {
             printf( "nothing to change, %s not written\n", argv[2] );
         }
-        else if( !kp_edit_update_from_schematic( doc, board, sch, err, sizeof( err ) ) )
+        else if( !kp_edit_apply_pcb_update( doc, board, update, err, sizeof( err ) ) )
         {
             fprintf( stderr, "%s\n", err );
             rc = 1;
@@ -1073,6 +1112,7 @@ static int cmdSch2Pcb( int argc, char** argv )
         }
     }
 
+    kp_pcb_update_free( update );
     kp_board_free( sch );
     kp_board_free( board );
     kp_doc_free( doc );
@@ -1738,7 +1778,7 @@ int main( int argc, char** argv )
                      "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"
                      "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n"
-                     "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb]  (plan of Update PCB from Schematic;\n"
+                     "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb] [--fp-dir DIR]  (plan of Update PCB from Schematic;\n"
                      "             with out.kicad_pcb the update is applied and the board saved)\n" );
     return 2;
 }

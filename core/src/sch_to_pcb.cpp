@@ -358,6 +358,7 @@ struct Component
     std::vector<std::pair<std::string, std::string>> fields;
     bool                     dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
     std::string              path;  ///< "/sheet uuids/symbol uuid" of the primary unit as the file spells it
+    std::string              sheetName, sheetFile; ///< "/" or "/A/B/", and the sheet's file name
     std::vector<std::string> keys;  ///< normalised paths of all its units
     std::vector<PinNet>      pins;  ///< sorted by net name, like the netlist
     std::unordered_map<std::string, std::vector<size_t>> byPad;
@@ -488,6 +489,13 @@ Collected collectComponents( const Schematic& aSch )
             Component c;
             c.ref = p.ref;
             c.path = ( node.path == "/" ? std::string() : node.path ) + "/" + sym.uuid;
+            c.sheetName = "/";
+
+            for( int n = (int) si; n >= 0 && aSch.sheets[(size_t) n].parent >= 0; n = aSch.sheets[(size_t) n].parent )
+                c.sheetName = "/" + aSch.sheets[(size_t) n].name + c.sheetName;
+
+            size_t slash = sc.fileName.find_last_of( "/\\" );
+            c.sheetFile = slash == std::string::npos ? sc.fileName : sc.fileName.substr( slash + 1 );
 
             for( const SchField& f : sym.fields )
             {
@@ -1359,6 +1367,31 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
                 add( UpdateKind::MISSING_FOOTPRINT, UpdateSeverity::INFO, -1,
                      TrF( "Symbol {0} has no footprint on the board ({1}).", { comp.ref, comp.footprint } ) );
 
+            // what KiCad's updater gives a footprint it adds (addNewFootprint and the updates after it)
+            PcbUpdate::MissingFootprint m;
+            m.line = (int) aPlan.lines.size() - 1;
+            NewFootprint& nf = m.footprint;
+            nf.fpid = comp.footprint;
+            nf.reference = comp.ref;
+            nf.value = comp.value;
+            nf.fields = comp.fields;
+            nf.path = comp.path;
+            nf.sheetName = comp.sheetName;
+            nf.sheetFile = comp.sheetFile;
+            nf.setAttributes = true;
+            nf.dnp = comp.dnp;
+            nf.excludeFromBom = comp.excludeFromBom;
+            nf.excludeFromPosFiles = comp.excludeFromPosFiles;
+
+            for( const auto& [pad, indices] : comp.byPad )
+            {
+                if( const PinNet* pn = comp.NetOf( pad ) )
+                    nf.pads.push_back( { pad, pn->net, -1, pn->function, pn->type } );
+            }
+
+            std::sort( nf.pads.begin(), nf.pads.end(),
+                       []( const NewFootprint::PadNet& a, const NewFootprint::PadNet& b ) { return a.number < b.number; } );
+            aPlan.missing.push_back( std::move( m ) );
             continue;
         }
     }
@@ -2486,6 +2519,30 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
                     doc.Remove( d.item );
             }
         }
+
+        // missing footprints from their libraries, with their pads' nets
+        std::string nl = DocumentNewline( doc );
+
+        for( const PcbUpdate::MissingFootprint& m : aPlan.missing )
+        {
+            if( m.footprint.libText.empty() )
+                continue;
+
+            NewFootprint nf = m.footprint;
+
+            for( NewFootprint::PadNet& pn : nf.pads )
+            {
+                auto code = codeOf.find( pn.net );
+                pn.code = code == codeOf.end() ? -1 : code->second;
+            }
+
+            std::string text, err;
+
+            if( !FootprintItemText( board, nf, nl, text, err ) )
+                throw std::runtime_error( err );
+
+            doc.Append( text, nl + "\t" );
+        }
     }
     catch( const std::exception& e )
     {
@@ -2496,6 +2553,127 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
 
     doc.Commit();
     return true;
+}
+
+
+void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
+                               const std::function<std::string( const std::string& )>& aLoad )
+{
+    if( aPlan.incomplete )
+        return;
+
+    // KiCad (estimateFootprintInsertionPosition): below the board outline, the page centre on
+    // an empty board, else the origin
+    Pt   where( 0, 0 );
+    BBox box = aBoard.OutlineBBox();
+
+    if( box.valid() )
+        where = Pt( ( box.minX + box.maxX ) / 2, box.maxY + 10 );
+    else if( aBoard.footprints.empty() && aBoard.tracks.empty() && aBoard.arcs.empty() && aBoard.vias.empty()
+             && aBoard.zones.empty() && aBoard.shapes.empty() && aBoard.texts.empty() )
+        where = Pt( 297.0 / 2, 210.0 / 2 ); // A4
+
+    std::set<std::string> known;
+
+    for( size_t n = 1; n < aBoard.nets.size(); ++n )
+        known.insert( aBoard.nets[n] );
+
+    for( const PcbUpdate::NetRename& r : aPlan.renames )
+        known.insert( r.to );
+
+    known.insert( aPlan.addedNets.begin(), aPlan.addedNets.end() );
+    std::set<std::string> keep; // removed nets an added footprint needs after all
+    UpdateCounts&         cnt = aPlan.counts;
+
+    for( PcbUpdate::MissingFootprint& m : aPlan.missing )
+    {
+        NewFootprint& nf = m.footprint;
+
+        if( !nf.libText.empty() || nf.fpid.empty() )
+            continue;
+
+        std::string text = aLoad( nf.fpid );
+
+        if( text.empty() )
+            continue;
+
+        NewFootprint probe = nf;
+        probe.libText = text;
+        probe.pads.clear();
+        std::string out, err;
+
+        if( !FootprintItemText( aBoard, probe, "\n", out, err ) )
+        {
+            aPlan.lines.push_back( { UpdateKind::MISSING_FOOTPRINT, UpdateSeverity::WARNING, -1,
+                                     TrF( "{0} cannot be added: {1}", { nf.reference, err } ) } );
+            ++cnt.warnings;
+            continue;
+        }
+
+        nf.libText = std::move( text );
+        nf.pos = where;
+        UpdateLine& line = aPlan.lines[(size_t) m.line];
+        line.kind = UpdateKind::ADD_FOOTPRINT;
+        line.severity = UpdateSeverity::ACTION;
+        line.text = TrF( "Add {0} (footprint {1}).", { nf.reference, nf.fpid } );
+        ++cnt.footprintsAdded;
+        --cnt.missingFootprints;
+        ++cnt.changes;
+
+        for( const NewFootprint::PadNet& pn : nf.pads )
+        {
+            if( pn.net.empty() )
+                continue;
+
+            if( std::find( aPlan.removedNets.begin(), aPlan.removedNets.end(), pn.net ) != aPlan.removedNets.end() )
+            {
+                keep.insert( pn.net );
+            }
+            else if( !known.count( pn.net ) )
+            {
+                known.insert( pn.net );
+                aPlan.addedNets.push_back( pn.net );
+                ++cnt.netsAdded;
+                ++cnt.changes;
+                aPlan.lines.push_back( { UpdateKind::NET_ADD, UpdateSeverity::ACTION, -1,
+                                         TrF( "Add net {0}.", { shown( pn.net ) } ) } );
+            }
+        }
+    }
+
+    if( keep.empty() )
+        return;
+
+    // nets the added footprints use are not removed after all
+    std::set<std::string> dropText;
+
+    for( const std::string& name : keep )
+    {
+        aPlan.removedNets.erase( std::remove( aPlan.removedNets.begin(), aPlan.removedNets.end(), name ),
+                                 aPlan.removedNets.end() );
+        dropText.insert( TrF( "Remove unused net {0}.", { shown( name ) } ) );
+        --cnt.netsRemoved;
+        --cnt.changes;
+    }
+
+    std::vector<int>        newIndex( aPlan.lines.size(), -1 );
+    std::vector<UpdateLine> lines;
+
+    for( size_t i = 0; i < aPlan.lines.size(); ++i )
+    {
+        const UpdateLine& l = aPlan.lines[i];
+
+        if( l.kind == UpdateKind::NET_REMOVE && dropText.count( l.text ) )
+            continue;
+
+        newIndex[i] = (int) lines.size();
+        lines.push_back( l );
+    }
+
+    aPlan.lines = std::move( lines );
+
+    for( PcbUpdate::MissingFootprint& m : aPlan.missing )
+        m.line = m.line >= 0 ? newIndex[(size_t) m.line] : -1;
 }
 
 

@@ -40,3 +40,23 @@ string( FIND "${text}" "changes 0:" at )
 if( NOT rc EQUAL 0 OR at EQUAL -1 )
     message( FATAL_ERROR "the updated board should be up to date:\n${text}" )
 endif()
+
+# a deleted footprint comes back from the library (samples/testlib) with its nets and fields
+execute_process( COMMAND ${KPCLI} edit ${PCB} ${OUT}/noR3.kicad_pcb delete R3 RESULT_VARIABLE rc OUTPUT_VARIABLE text )
+execute_process( COMMAND ${KPCLI} sch2pcb ${SCH} ${OUT}/noR3.kicad_pcb ${OUT}/withR3.kicad_pcb --fp-dir ${FPLIB}
+                 RESULT_VARIABLE rc OUTPUT_VARIABLE text ERROR_VARIABLE err )
+
+foreach( expect "Add R3 (footprint Resistor_THT:" "footprints added 1" "saved " )
+    string( FIND "${text}" "${expect}" at )
+
+    if( NOT rc EQUAL 0 OR at EQUAL -1 )
+        message( FATAL_ERROR "missing \"${expect}\" (exit ${rc}):\n${text}\n${err}" )
+    endif()
+endforeach()
+
+execute_process( COMMAND ${KPCLI} sch2pcb ${SCH} ${OUT}/withR3.kicad_pcb RESULT_VARIABLE rc OUTPUT_VARIABLE text )
+string( FIND "${text}" "changes 0:" at )
+
+if( NOT rc EQUAL 0 OR at EQUAL -1 )
+    message( FATAL_ERROR "the board with the added footprint should be up to date:\n${text}" )
+endif()

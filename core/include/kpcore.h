@@ -598,7 +598,8 @@ enum
     KP_UPDATE_ZONE_RECONNECT = 19,   /**< a zone on a net the schematic no longer has moves to another net */
     KP_UPDATE_FIELDS = 20,           /**< footprint fields (datasheet, description, user fields) change */
     KP_UPDATE_ATTRIBUTE = 21,        /**< 'do not place', 'exclude from BOM' or 'exclude from position files' changes */
-    KP_UPDATE_PIN_FUNCTIONS = 22     /**< pad pin functions / pin types change */
+    KP_UPDATE_PIN_FUNCTIONS = 22,    /**< pad pin functions / pin types change */
+    KP_UPDATE_ADD_FOOTPRINT = 23     /**< a missing footprint is added from its library */
 };
 
 enum
@@ -635,6 +636,7 @@ typedef struct
     int32_t field_updates;        /**< footprints whose fields change */
     int32_t attribute_changes;    /**< fabrication attributes added or removed */
     int32_t pin_updates;          /**< pads whose pin function or pin type changes */
+    int32_t footprints_added;     /**< missing footprints added from their libraries */
 } kp_pcb_update_counts;
 
 typedef struct
@@ -675,6 +677,17 @@ int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* l
                                const char* value, char* error, size_t error_size );
 
 /** A board holding just the footprint at (0, 0), for library previews. */
+/** Library footprints the plan still needs ("Lib:Name", once each): the app reads each
+ *  .kicad_mod through the fp-lib-table and hands it over with kp_pcb_update_set_footprint,
+ *  which turns those symbols' lines into "Add ..." actions. Apply with kp_edit_apply_pcb_update. */
+int32_t     kp_pcb_update_library_count( const kp_pcb_update* update );
+const char* kp_pcb_update_library_id( const kp_pcb_update* update, int32_t index );
+void        kp_pcb_update_set_footprint( kp_pcb_update* update, const kp_board* board, const char* fpid,
+                                         const char* lib_text, size_t lib_length );
+/** Apply a plan made for this board view (kp_sch_pcb_plan) in one undo step. */
+int32_t     kp_edit_apply_pcb_update( kp_doc* doc, const kp_board* board, const kp_pcb_update* update, char* error,
+                                      size_t error_size );
+
 kp_board* kp_footprint_preview( const char* lib_text, size_t lib_length, char* error, size_t error_size );
 
 typedef struct kp_fp_lib_table kp_fp_lib_table;

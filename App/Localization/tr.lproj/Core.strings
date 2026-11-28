@@ -323,6 +323,8 @@
 "Update PCB from schematic" = "PCB'yi şemadan güncelle";
 "The footprint {0} cannot be updated: its pads in the file do not match the board model" = "{0} footprint'i güncellenemiyor: dosyadaki padleri kart modeliyle uyuşmuyor";
 "A track, via or zone was not found in the file" = "Bir pist, via ya da bölge dosyada bulunamadı";
+"{0} cannot be added: {1}" = "{0} eklenemiyor: {1}";
+"Add {0} (footprint {1})." = "{0} ekle (footprint {1}).";
 "{0} (line {1})" = "{0} (satır {1})";
 "This is a project file (.kicad_pro). Please choose the .kicad_pcb file in the same folder." = "Bu bir proje dosyası (.kicad_pro). Lütfen aynı klasördeki .kicad_pcb dosyasını seç.";
 "This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pcb file inside." = "Bu bir ZIP arşivi. Önce Dosyalar uygulamasında aç, sonra içindeki .kicad_pcb dosyasını seç.";

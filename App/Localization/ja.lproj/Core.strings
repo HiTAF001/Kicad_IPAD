@@ -323,6 +323,8 @@
 "Update PCB from schematic" = "回路図から基板を更新";
 "The footprint {0} cannot be updated: its pads in the file do not match the board model" = "フットプリント {0} を更新できません: ファイル内のパッドが基板モデルと一致しません";
 "A track, via or zone was not found in the file" = "ファイル内に配線、ビア、またはゾーンが見つかりません";
+"{0} cannot be added: {1}" = "{0} を追加できません: {1}";
+"Add {0} (footprint {1})." = "{0} を追加 (フットプリント {1})。";
 "{0} (line {1})" = "{0} ({1} 行目)";
 "This is a project file (.kicad_pro). Please choose the .kicad_pcb file in the same folder." = "これはプロジェクトファイル (.kicad_pro) です。同じフォルダの .kicad_pcb ファイルを選んでください。";
 "This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pcb file inside." = "これは ZIP アーカイブです。先に「ファイル」App で開き、中の .kicad_pcb ファイルを選んでください。";
