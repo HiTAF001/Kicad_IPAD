@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "Näher als 0,2 mm an anderem Kupfer";
 "Apple Pencil draws; fingers move the board" = "Der Apple Pencil zeichnet, die Finger bewegen die Platine";
 "Saved %@" = "%@ gesichert";
-"New board" = "Neue Platine";
-"The schematic could not be compared with the board." = "Der Schaltplan konnte nicht mit der Platine verglichen werden.";
-"The board was updated from the schematic." = "Die Platine wurde aus dem Schaltplan aktualisiert.";
 "Saved: %@" = "Gespeichert: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Speichern fehlgeschlagen: %@. Mit „Speichern unter“ an anderem Ort sichern.";
 "Could not save: %@" = "Speichern fehlgeschlagen: %@";
+"New board" = "Neue Platine";
+"The schematic could not be compared with the board." = "Der Schaltplan konnte nicht mit der Platine verglichen werden.";
+"The board was updated from the schematic." = "Die Platine wurde aus dem Schaltplan aktualisiert.";
 "The file could not be read." = "Die Datei konnte nicht gelesen werden.";
 "The selected files are too large." = "Die ausgewählten Dateien sind zu groß.";
 "The folder is empty." = "Der Ordner ist leer.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Via-Durchmesser und Bohrung";
 "Add footprint" = "Footprint hinzufügen";
 "Board outline" = "Platinenumriss";
+"Mirror left to right" = "Links-rechts spiegeln";
+"Mirror top to bottom" = "Oben-unten spiegeln";
 "Stop drawing tracks" = "Leiterbahnen zeichnen beenden";
 "Save…" = "Sichern…";
 "Save (unsaved changes)" = "Sichern (ungesicherte Änderungen)";

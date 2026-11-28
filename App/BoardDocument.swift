@@ -110,6 +110,14 @@ struct DocumentState: Equatable {
         undoLabel = canUndo ? doc.undoLabel : ""
         redoLabel = canRedo ? doc.redoLabel : ""
     }
+
+    init(_ doc: SchematicDocument) {
+        modified = doc.isModified
+        canUndo = doc.canUndo
+        canRedo = doc.canRedo
+        undoLabel = canUndo ? doc.undoLabel : ""
+        redoLabel = canRedo ? doc.redoLabel : ""
+    }
 }
 
 /// File wrapper for "Save as" (fileExporter).

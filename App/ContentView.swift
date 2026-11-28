@@ -69,7 +69,11 @@ struct ContentView: View {
 
                     if store.editMode {
                         VStack(spacing: 6) {
-                            EditBar()
+                            if store.isSchematicView {
+                                SchematicEditBar()
+                            } else {
+                                EditBar()
+                            }
 
                             if store.drawTool {
                                 RouteToolBar()
@@ -275,13 +279,16 @@ struct ContentView: View {
                     .disabled(!store.canEdit)
                 }
 
-                if !store.isViewOnly {
+                if !store.isViewOnly || store.canEditSchematic {
                     Button {
                         store.editMode.toggle()
                     } label: {
                         Label(store.editMode ? "Finish editing" as LocalizedStringKey : "Edit",
                               systemImage: store.editMode ? "pencil.circle.fill" : "pencil.circle")
                     }
+                }
+
+                if !store.isViewOnly {
 
                     Button {
                         store.showDRC = true

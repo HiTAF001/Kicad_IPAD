@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "他の銅箔まで 0.2 mm 未満";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil で描画、指で基板を移動";
 "Saved %@" = "%@ を保存しました";
-"New board" = "新しい基板";
-"The schematic could not be compared with the board." = "回路図を基板と比較できませんでした。";
-"The board was updated from the schematic." = "回路図から基板を更新しました。";
 "Saved: %@" = "保存しました: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "保存できませんでした: %@。「別名で保存」で別の場所に保存できます。";
 "Could not save: %@" = "保存できませんでした: %@";
+"New board" = "新しい基板";
+"The schematic could not be compared with the board." = "回路図を基板と比較できませんでした。";
+"The board was updated from the schematic." = "回路図から基板を更新しました。";
 "The file could not be read." = "ファイルを読み込めませんでした。";
 "The selected files are too large." = "選択したファイルが大きすぎます。";
 "The folder is empty." = "フォルダーが空です。";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "ビアの直径と穴";
 "Add footprint" = "フットプリントを追加";
 "Board outline" = "基板外形";
+"Mirror left to right" = "左右反転";
+"Mirror top to bottom" = "上下反転";
 "Stop drawing tracks" = "配線の描画を終了";
 "Save…" = "保存…";
 "Save (unsaved changes)" = "保存 (未保存の変更あり)";

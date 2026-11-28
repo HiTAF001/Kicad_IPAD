@@ -568,10 +568,10 @@ int32_t kp_sch_edit_route( const kp_board* board, const double* xy, int32_t poin
  * changes references, values, symbol associations, footprint fields, fabrication attributes
  * (do not place, exclude from BOM / position files), pad nets, pin functions and pin types,
  * the nets of tracks, vias and zones that follow their pads, and net declarations of the
- * board's document in ONE undo step. Footprints are neither added, replaced nor deleted (that needs the footprint
- * libraries); what only needs a look (missing footprints, footprints without symbol, other
- * footprint library ids, tracks that stay on a net while touching pads now on another net)
- * is reported.
+ * board's document in ONE undo step. Missing footprints are added once the app hands over
+ * their library files (kp_pcb_update_set_footprint); footprints are neither replaced nor
+ * deleted. What only needs a look (footprints without symbol, other footprint library ids,
+ * tracks that stay on a net while touching pads now on another net) is reported.
  * ------------------------------------------------------------------------------------------ */
 typedef struct kp_pcb_update kp_pcb_update;
 

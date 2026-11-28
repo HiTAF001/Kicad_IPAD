@@ -167,6 +167,127 @@ struct EditBar: View {
     }
 }
 
+/// Floating bar at the top of a schematic sheet while editing.
+struct SchematicEditBar: View {
+    @EnvironmentObject private var store: BoardStore
+
+    var body: some View {
+        HStack(spacing: 4) {
+            barButton(store.docState.undoLabel.isEmpty ? String(localized: "Undo")
+                                                       : String(localized: "Undo: \(store.docState.undoLabel)"),
+                      "arrow.uturn.left", enabled: store.docState.canUndo) { store.undo() }
+
+            barButton(store.docState.redoLabel.isEmpty ? String(localized: "Redo")
+                                                       : String(localized: "Redo: \(store.docState.redoLabel)"),
+                      "arrow.uturn.right", enabled: store.docState.canRedo) { store.redo() }
+
+            separator
+
+            barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate) {
+                store.rotateSchematicSelection()
+            }
+
+            barButton(String(localized: "Mirror left to right"), "arrow.left.and.right.righttriangle.left.righttriangle.right",
+                      enabled: store.schematicCanRotate) {
+                store.mirrorSchematicSelection(vertical: false)
+            }
+
+            barButton(String(localized: "Mirror top to bottom"), "arrow.up.and.down.righttriangle.up.righttriangle.down",
+                      enabled: store.schematicCanRotate) {
+                store.mirrorSchematicSelection(vertical: true)
+            }
+
+            barButton(String(localized: "Delete"), "trash", enabled: store.schematicEditItem != nil, role: .destructive) {
+                store.deleteSchematicSelection()
+            }
+
+            if store.editFootprint != nil {
+                barButton(String(localized: "Reference and value"), "character.cursor.ibeam", enabled: true) {
+                    store.activeSheet = .fields
+                }
+            }
+
+            separator
+
+            Menu {
+                Button {
+                    store.save()
+                } label: {
+                    Label(store.canSaveInPlace ? "Save" as LocalizedStringKey : "Save…", systemImage: "square.and.arrow.down")
+                }
+
+                Button {
+                    store.saveAs()
+                } label: {
+                    Label("Save as…", systemImage: "square.and.arrow.down.on.square")
+                }
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "square.and.arrow.down")
+                        .frame(minWidth: 40, minHeight: 36)
+
+                    if store.docState.modified {
+                        Circle()
+                            .fill(Color.orange)
+                            .frame(width: 8, height: 8)
+                            .offset(x: -4, y: 4)
+                    }
+                }
+            } primaryAction: {
+                store.save()
+            }
+            .disabled(!store.canEdit)
+            .accessibilityLabel(store.docState.modified ? "Save (unsaved changes)" as LocalizedStringKey : "Save")
+
+            if store.isRebuilding || !store.canEdit {
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(width: 28)
+                    .accessibilityLabel("Updating the board")
+            }
+
+            Button {
+                store.editMode = false
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .frame(minWidth: 36, minHeight: 36)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Finish editing")
+        }
+        .font(.title3)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Color(uiColor: .systemBackground).opacity(0.96), in: Capsule())
+        .overlay(Capsule().stroke(Color.accentColor.opacity(0.5)))
+        .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
+        .padding(.top, 10)
+        .fileExporter(isPresented: $store.showSchematicExporter, documents: store.schematicExportFiles,
+                      contentType: .kicadSchematic) { result in
+            store.schematicExportFinished(result)
+        }
+    }
+
+    private var separator: some View {
+        Rectangle()
+            .fill(Color(uiColor: .separator))
+            .frame(width: 1, height: 24)
+            .padding(.horizontal, 4)
+    }
+
+    private func barButton(_ title: String, _ icon: String, enabled: Bool, role: ButtonRole? = nil,
+                           action: @escaping () -> Void) -> some View {
+        Button(role: role, action: action) {
+            Image(systemName: icon)
+                .frame(minWidth: 40, minHeight: 36)
+        }
+        .disabled(!enabled || !store.canEdit)
+        .help(title)
+        .accessibilityLabel(title)
+    }
+}
+
 // MARK: - Sheets
 
 /// Accepts "0,25" as well as "0.25".

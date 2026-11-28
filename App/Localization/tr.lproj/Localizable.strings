@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "Başka bakıra 0,2 mm'den yakın";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil çizer; parmaklar kartı kaydırır";
 "Saved %@" = "%@ kaydedildi";
-"New board" = "Yeni kart";
-"The schematic could not be compared with the board." = "Şema kartla karşılaştırılamadı.";
-"The board was updated from the schematic." = "Kart şemadan güncellendi.";
 "Saved: %@" = "Kaydedildi: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Kaydedilemedi: %@. \"Farklı kaydet\" ile başka bir yere kaydedebilirsin.";
 "Could not save: %@" = "Kaydedilemedi: %@";
+"New board" = "Yeni kart";
+"The schematic could not be compared with the board." = "Şema kartla karşılaştırılamadı.";
+"The board was updated from the schematic." = "Kart şemadan güncellendi.";
 "The file could not be read." = "Dosya okunamadı.";
 "The selected files are too large." = "Seçilen dosyalar çok büyük.";
 "The folder is empty." = "Klasör boş.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Via çapı ve deliği";
 "Add footprint" = "Footprint ekle";
 "Board outline" = "Kart kenarı";
+"Mirror left to right" = "Sağ-sol aynala";
+"Mirror top to bottom" = "Alt-üst aynala";
 "Stop drawing tracks" = "Pist çizmeyi bitir";
 "Save…" = "Kaydet…";
 "Save (unsaved changes)" = "Kaydet (kaydedilmemiş değişiklik var)";

@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "Alle 0,2 mm päässä muusta kuparista";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil piirtää, sormet siirtävät piirilevyä";
 "Saved %@" = "%@ tallennettu";
-"New board" = "Uusi piirilevy";
-"The schematic could not be compared with the board." = "Piirikaaviota ei voitu verrata piirilevyyn.";
-"The board was updated from the schematic." = "Piirilevy päivitettiin piirikaaviosta.";
 "Saved: %@" = "Tallennettu: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Tallennus epäonnistui: %@. Tallenna muualle valitsemalla ”Tallenna nimellä”.";
 "Could not save: %@" = "Tallennus epäonnistui: %@";
+"New board" = "Uusi piirilevy";
+"The schematic could not be compared with the board." = "Piirikaaviota ei voitu verrata piirilevyyn.";
+"The board was updated from the schematic." = "Piirilevy päivitettiin piirikaaviosta.";
 "The file could not be read." = "Tiedostoa ei voitu lukea.";
 "The selected files are too large." = "Valitut tiedostot ovat liian suuria.";
 "The folder is empty." = "Kansio on tyhjä.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Vian halkaisija ja reikä";
 "Add footprint" = "Lisää footprint";
 "Board outline" = "Piirilevyn ääriviiva";
+"Mirror left to right" = "Peilaa vaakasuunnassa";
+"Mirror top to bottom" = "Peilaa pystysuunnassa";
 "Stop drawing tracks" = "Lopeta johtimien piirtäminen";
 "Save…" = "Tallenna…";
 "Save (unsaved changes)" = "Tallenna (tallentamattomia muutoksia)";

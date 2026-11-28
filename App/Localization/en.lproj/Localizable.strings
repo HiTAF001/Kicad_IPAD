@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "Closer than 0.2 mm to other copper";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil draws; fingers move the board";
 "Saved %@" = "Saved %@";
-"New board" = "New board";
-"The schematic could not be compared with the board." = "The schematic could not be compared with the board.";
-"The board was updated from the schematic." = "The board was updated from the schematic.";
 "Saved: %@" = "Saved: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Could not save: %@. Use \"Save as\" to save it somewhere else.";
 "Could not save: %@" = "Could not save: %@";
+"New board" = "New board";
+"The schematic could not be compared with the board." = "The schematic could not be compared with the board.";
+"The board was updated from the schematic." = "The board was updated from the schematic.";
 "The file could not be read." = "The file could not be read.";
 "The selected files are too large." = "The selected files are too large.";
 "The folder is empty." = "The folder is empty.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Via diameter and hole";
 "Add footprint" = "Add footprint";
 "Board outline" = "Board outline";
+"Mirror left to right" = "Mirror left to right";
+"Mirror top to bottom" = "Mirror top to bottom";
 "Stop drawing tracks" = "Stop drawing tracks";
 "Save…" = "Save…";
 "Save (unsaved changes)" = "Save (unsaved changes)";

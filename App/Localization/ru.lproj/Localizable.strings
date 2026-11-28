@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "Ближе 0,2 мм к другой меди";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil рисует, пальцы двигают плату";
 "Saved %@" = "%@ сохранён";
-"New board" = "Новая плата";
-"The schematic could not be compared with the board." = "Не удалось сравнить схему с платой.";
-"The board was updated from the schematic." = "Плата обновлена по схеме.";
 "Saved: %@" = "Сохранено: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Не удалось сохранить: %@. Используйте «Сохранить как», чтобы сохранить в другое место.";
 "Could not save: %@" = "Не удалось сохранить: %@";
+"New board" = "Новая плата";
+"The schematic could not be compared with the board." = "Не удалось сравнить схему с платой.";
+"The board was updated from the schematic." = "Плата обновлена по схеме.";
 "The file could not be read." = "Не удалось прочитать файл.";
 "The selected files are too large." = "Выбранные файлы слишком велики.";
 "The folder is empty." = "Папка пуста.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Диаметр и отверстие переходного отверстия";
 "Add footprint" = "Добавить посадочное место";
 "Board outline" = "Контур платы";
+"Mirror left to right" = "Отразить слева направо";
+"Mirror top to bottom" = "Отразить сверху вниз";
 "Stop drawing tracks" = "Закончить рисование дорожек";
 "Save…" = "Сохранить…";
 "Save (unsaved changes)" = "Сохранить (есть несохранённые изменения)";

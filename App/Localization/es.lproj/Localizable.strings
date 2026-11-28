@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "A menos de 0,2 mm de otro cobre";
 "Apple Pencil draws; fingers move the board" = "El Apple Pencil dibuja; los dedos mueven la placa";
 "Saved %@" = "%@ guardado";
-"New board" = "Nueva placa";
-"The schematic could not be compared with the board." = "No se pudo comparar el esquema con la placa.";
-"The board was updated from the schematic." = "La placa se ha actualizado desde el esquema.";
 "Saved: %@" = "Guardado: %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "No se pudo guardar: %@. Usa «Guardar como» para guardarlo en otro lugar.";
 "Could not save: %@" = "No se pudo guardar: %@";
+"New board" = "Nueva placa";
+"The schematic could not be compared with the board." = "No se pudo comparar el esquema con la placa.";
+"The board was updated from the schematic." = "La placa se ha actualizado desde el esquema.";
 "The file could not be read." = "No se pudo leer el archivo.";
 "The selected files are too large." = "Los archivos seleccionados son demasiado grandes.";
 "The folder is empty." = "La carpeta está vacía.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Diámetro y taladro de la vía";
 "Add footprint" = "Añadir huella";
 "Board outline" = "Contorno de la placa";
+"Mirror left to right" = "Reflejar izquierda-derecha";
+"Mirror top to bottom" = "Reflejar arriba-abajo";
 "Stop drawing tracks" = "Dejar de dibujar pistas";
 "Save…" = "Guardar…";
 "Save (unsaved changes)" = "Guardar (cambios sin guardar)";

@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "与其他铜的距离小于 0.2 mm";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil 用于绘制，手指用于移动电路板";
 "Saved %@" = "已保存 %@";
-"New board" = "新建电路板";
-"The schematic could not be compared with the board." = "无法将原理图与电路板进行比较。";
-"The board was updated from the schematic." = "已从原理图更新电路板。";
 "Saved: %@" = "已保存：%@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "无法保存：%@。请使用“另存为”保存到其他位置。";
 "Could not save: %@" = "无法保存：%@";
+"New board" = "新建电路板";
+"The schematic could not be compared with the board." = "无法将原理图与电路板进行比较。";
+"The board was updated from the schematic." = "已从原理图更新电路板。";
 "The file could not be read." = "无法读取文件。";
 "The selected files are too large." = "所选文件太大。";
 "The folder is empty." = "文件夹为空。";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "过孔直径和孔径";
 "Add footprint" = "添加封装";
 "Board outline" = "电路板外形";
+"Mirror left to right" = "左右镜像";
+"Mirror top to bottom" = "上下镜像";
 "Stop drawing tracks" = "停止绘制走线";
 "Save…" = "保存…";
 "Save (unsaved changes)" = "保存（有未保存的更改）";

@@ -69,6 +69,7 @@ struct ParkedView {
     let document: BoardDocument?
     let fileURL: URL?
     let docState: DocumentState
+    var schDocument: SchematicDocument? = nil
 }
 
 /// What to do once another sheet is open.
@@ -182,9 +183,18 @@ final class BoardStore: ObservableObject {
     // editing
     @Published var editMode = false {
         didSet {
-            if editMode && isViewOnly {
-                editMode = false // Gerber files and schematics are for viewing only
+            if editMode && isFabricationView {
+                editMode = false // Gerber files are for viewing only
                 return
+            }
+
+            if editMode && isSchematicView && schDocument == nil {
+                guard canEditSchematic else {
+                    editMode = false
+                    return
+                }
+
+                beginSchematicEditing() // edits need the schematic's files as a document
             }
 
             if editMode && measureMode {
@@ -290,6 +300,17 @@ final class BoardStore: ObservableObject {
     @Published private(set) var pcbUpdateError: String?
     private var pcbPlan: PcbUpdatePlan?
 
+    // schematic editing (only while a sheet of it is shown; parked with the view otherwise)
+    private var schDocument: SchematicDocument?
+    /// Where an edited schematic goes: the project folder, or the one schematic file opened.
+    private var projectFolderURL: URL?
+    private var pendingFolderURL: URL?
+    private var schematicFileURL: URL?
+    private var schematicDemo = false
+    private var pendingSchematicEdit: ((LoadedBoard, SchematicDocument) throws -> Void)?
+    @Published var showSchematicExporter = false
+    @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
+
     let samples = [
         SampleBoard(id: "pic_programmer", title: String(localized: "PIC programmer (2 layers)"),
                     schematics: ["pic_programmer", "pic_sockets"]),
@@ -325,7 +346,7 @@ final class BoardStore: ObservableObject {
     var editFootprint: Int? {
         guard let item = selection?.item else { return nil }
 
-        if item.itemType == .footprint {
+        if item.itemType == .footprint || item.itemType == .schSymbol {
             return Int(item.index)
         }
 
@@ -333,9 +354,9 @@ final class BoardStore: ObservableObject {
     }
 
     /// Plain-file boards (samples) can only be saved under a new name.
-    var canSaveInPlace: Bool { fileURL != nil }
+    var canSaveInPlace: Bool { schDocument != nil ? schematicSaveTarget != nil : fileURL != nil }
 
-    var canEdit: Bool { document != nil && board != nil && !isRebuilding && !isLoading }
+    var canEdit: Bool { (document != nil || schDocument != nil) && board != nil && !isRebuilding && !isLoading }
 
     var documentName: String { board?.name ?? "board" }
     /// The open board came from Gerber / drill files (no editing, checks or exports).
@@ -471,6 +492,11 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
+        case "schedit":
+            // edit mode on a schematic, a small symbol dragged down with its wires
+            schematicDemo = true
+            editMode = true
+
         case "fab":
             showFab = true
             makeFabrication()
@@ -537,6 +563,7 @@ final class BoardStore: ObservableObject {
         isLoading = true
         loadingName = name
         errorMessage = nil
+        pendingFolderURL = urls.count == 1 && urls[0].hasDirectoryPath ? urls[0] : nil
 
         Task.detached(priority: .userInitiated) {
             let outcome: Result<(BoardDocument?, LoadedBoard), Error>
@@ -706,6 +733,9 @@ final class BoardStore: ObservableObject {
         case .success(let (doc, loaded)):
             self.project = project
             parkedView = nil
+            projectFolderURL = project != nil ? pendingFolderURL : nil
+            schematicFileURL = loaded.isSchematic && project == nil ? url : nil
+            pendingFolderURL = nil
             present(ParkedView(board: loaded, document: doc, fileURL: doc == nil ? nil : url,
                                docState: doc.map { DocumentState($0) } ?? DocumentState()))
             flipped = pendingFlip && !loaded.isSchematic
@@ -736,6 +766,7 @@ final class BoardStore: ObservableObject {
     private func present(_ view: ParkedView, keepLayers: Bool = false) {
         rebuildGeneration += 1 // a rebuild of the previous document must not land here
         document = view.document
+        schDocument = view.schDocument
         fileURL = view.fileURL
         docState = view.docState
         dragPreview = nil
@@ -773,7 +804,8 @@ final class BoardStore: ObservableObject {
     func switchView() {
         guard canSwitchView, let current = board, let project else { return }
 
-        let parked = ParkedView(board: current, document: document, fileURL: fileURL, docState: docState)
+        let parked = ParkedView(board: current, document: document, fileURL: fileURL, docState: docState,
+                                schDocument: schDocument)
 
         if let other = parkedView {
             parkedView = parked
@@ -836,25 +868,40 @@ final class BoardStore: ObservableObject {
         isLoading = true
         loadingName = current.sheets[index].title
 
+        let schDocument = self.schDocument
+        let editing = editMode
+
         Task.detached(priority: .userInitiated) {
             let outcome: Result<LoadedBoard, Error>
 
             do {
-                outcome = .success(try current.openSheet(index))
+                if let schDocument {
+                    outcome = .success(try LoadedBoard.load(schematic: schDocument, sheet: index, name: current.name))
+                } else {
+                    outcome = .success(try current.openSheet(index))
+                }
             } catch {
                 outcome = .failure(error)
             }
 
-            await self.finishSheet(outcome, then: followUp)
+            await self.finishSheet(outcome, then: followUp, schDocument: schDocument, editing: editing)
         }
     }
 
-    private func finishSheet(_ outcome: Result<LoadedBoard, Error>, then followUp: SheetFollowUp) {
+    private func finishSheet(_ outcome: Result<LoadedBoard, Error>, then followUp: SheetFollowUp,
+                             schDocument: SchematicDocument?, editing: Bool) {
         isLoading = false
 
         switch outcome {
         case .success(let loaded):
-            present(ParkedView(board: loaded, document: nil, fileURL: nil, docState: DocumentState()), keepLayers: true)
+            present(ParkedView(board: loaded, document: nil, fileURL: nil,
+                               docState: schDocument.map { DocumentState($0) } ?? DocumentState(),
+                               schDocument: schDocument), keepLayers: true)
+
+            if editing && schDocument != nil {
+                editMode = true
+            }
+
             runFollowUp(followUp)
         case .failure(let error):
             showToast(error.localizedDescription, isError: true)
@@ -924,6 +971,9 @@ final class BoardStore: ObservableObject {
         parkedView = nil
         board = nil
         document = nil
+        schDocument = nil
+        projectFolderURL = nil
+        schematicFileURL = nil
         fileURL = nil
         docState = DocumentState()
         cursorText = nil
@@ -1062,7 +1112,7 @@ final class BoardStore: ObservableObject {
                               hiddenKinds: hiddenKindMask(), flipped: flipped)
 
         if editMode {
-            hits = editCandidates(hits)
+            hits = isSchematicView ? schematicEditCandidates(hits) : editCandidates(hits)
         }
 
         guard let first = hits.first else {
@@ -1090,7 +1140,7 @@ final class BoardStore: ObservableObject {
     }
 
     private func promoteSelectionForEditing() {
-        guard editMode, let board, let sel = selection, sel.item.itemType != .footprint,
+        guard editMode, !isSchematicView, let board, let sel = selection, sel.item.itemType != .footprint,
               sel.item.footprint >= 0 else { return }
 
         let item = PickedItem.footprint(sel.item.footprint)
@@ -1247,21 +1297,30 @@ final class BoardStore: ObservableObject {
     }
 
     private func rebuild(_ reselect: Reselect, retryAfterFailure: Bool = true) {
-        guard let document, let board else { return }
+        guard let board, document != nil || schDocument != nil else { return }
 
-        docState = DocumentState(document)
+        let document = self.document
+        let schDocument = board.isSchematic ? self.schDocument : nil
+        docState = schDocument.map { DocumentState($0) } ?? document.map { DocumentState($0) } ?? DocumentState()
         isRebuilding = true
         rebuildGeneration += 1
 
         let generation = rebuildGeneration
         let name = board.name
         let size = board.fileSize
+        let sheet = board.sheetIndex
 
         Task.detached(priority: .userInitiated) {
             let outcome: Result<LoadedBoard, Error>
 
             do {
-                outcome = .success(try LoadedBoard.load(document: document, name: name, fileSize: size))
+                if let schDocument {
+                    outcome = .success(try LoadedBoard.load(schematic: schDocument, sheet: sheet, name: name))
+                } else if let document {
+                    outcome = .success(try LoadedBoard.load(document: document, name: name, fileSize: size))
+                } else {
+                    throw NetloomError.message(String(localized: "The board could not be built."))
+                }
             } catch {
                 outcome = .failure(error)
             }
@@ -1290,11 +1349,20 @@ final class BoardStore: ObservableObject {
                 focusOnSelection()
             }
 
+            if let next = pendingSchematicEdit {
+                pendingSchematicEdit = nil
+                performSchematic(reselect, next)
+            }
+
         case .failure(let error):
             // keep the old board on screen and take the edit back
             showToast(String(localized: "The board could not be updated: \(error.localizedDescription)"), isError: true)
 
-            if retryAfterFailure, let document, document.undo() {
+            pendingSchematicEdit = nil
+            let undone = retryAfterFailure
+                && (board?.isSchematic == true ? (schDocument?.undo() ?? false) : (document?.undo() ?? false))
+
+            if undone {
                 rebuild(.none, retryAfterFailure: false)
             }
         }
@@ -1343,6 +1411,11 @@ final class BoardStore: ObservableObject {
     }
 
     func rotateSelection(by degrees: Double) {
+        if isSchematicView {
+            rotateSchematicSelection()
+            return
+        }
+
         guard let fp = editFootprint else { return }
 
         perform(.item(.footprint(Int32(fp)))) { board, doc in
@@ -1370,6 +1443,11 @@ final class BoardStore: ObservableObject {
     }
 
     func deleteSelection() {
+        if isSchematicView {
+            deleteSchematicSelection()
+            return
+        }
+
         guard let target = deleteTarget else { return }
 
         if perform(.none, { board, doc in try board.delete(target.item, in: doc) }) {
@@ -1379,6 +1457,11 @@ final class BoardStore: ObservableObject {
     }
 
     func setFields(reference: String, value: String) {
+        if isSchematicView {
+            setSchematicFields(reference: reference, value: value)
+            return
+        }
+
         guard let fp = editFootprint, let board, fp < board.footprints.count else { return }
 
         let entry = board.footprints[fp]
@@ -1409,17 +1492,17 @@ final class BoardStore: ObservableObject {
     }
 
     private var undoReselect: Reselect {
-        guard let board, let fp = editFootprint, fp < board.footprints.count else { return .none }
+        guard !isSchematicView, let board, let fp = editFootprint, fp < board.footprints.count else { return .none }
         return .footprint(reference: board.footprints[fp].reference, index: fp)
     }
 
     func undo() {
-        guard canEdit, let document else { return }
+        guard canEdit else { return }
 
         let label = docState.undoLabel
         let reselect = undoReselect
 
-        guard document.undo() else { return }
+        guard schDocument?.undo() ?? document?.undo() ?? false else { return }
 
         rebuild(reselect)
 
@@ -1429,12 +1512,12 @@ final class BoardStore: ObservableObject {
     }
 
     func redo() {
-        guard canEdit, let document else { return }
+        guard canEdit else { return }
 
         let label = docState.redoLabel
         let reselect = undoReselect
 
-        guard document.redo() else { return }
+        guard schDocument?.redo() ?? document?.redo() ?? false else { return }
 
         rebuild(reselect)
 
@@ -1446,6 +1529,10 @@ final class BoardStore: ObservableObject {
     // MARK: - Dragging footprints
 
     func dragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool {
+        if isSchematicView {
+            return schematicDragCanBegin(at: point, tolerance: tolerance)
+        }
+
         guard editMode, !drawTool, canEdit, let board, let fp = editFootprint else { return false }
 
         let hits = board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
@@ -1456,6 +1543,10 @@ final class BoardStore: ObservableObject {
 
     /// Offset that puts the footprint anchor on the grid.
     func dragSnapped(_ raw: SIMD2<Double>) -> SIMD2<Double> {
+        if isSchematicView {
+            return (raw / 1.27).rounded(.toNearestOrAwayFromZero) * 1.27 // KiCad's 50 mil schematic grid
+        }
+
         guard gridStep > 0, let board, let fp = editFootprint, let pose = board.footprintPose(fp) else {
             return raw
         }
@@ -1466,6 +1557,11 @@ final class BoardStore: ObservableObject {
     }
 
     func dragEnded(_ raw: SIMD2<Double>) {
+        if isSchematicView {
+            schematicDragEnded(raw)
+            return
+        }
+
         guard let fp = editFootprint else { return }
 
         let delta = dragSnapped(raw)
@@ -1699,6 +1795,258 @@ final class BoardStore: ObservableObject {
 
     // MARK: - Saving
 
+    // MARK: - Schematic editing
+
+    /// A schematic whose files can be edited: a project, a sample or one sheet file.
+    var canEditSchematic: Bool {
+        isSchematicView && (schDocument != nil || project?.hasSchematic == true || schematicFileURL != nil)
+    }
+
+    /// What schematic edits apply to: the selected item, a pin standing for its symbol.
+    var schematicEditItem: PickedItem? {
+        guard isSchematicView, let item = selection?.item else { return nil }
+
+        switch item.itemType {
+        case .schPin:
+            return item.footprint >= 0 ? .symbol(item.footprint) : nil
+        case .schSymbol, .schWire, .schJunction, .schLabel, .schSheet, .schNote, .schSheetPin:
+            return item
+        default:
+            return nil
+        }
+    }
+
+    /// Symbols and labels turn and mirror.
+    var schematicCanRotate: Bool {
+        guard let type = schematicEditItem?.itemType else { return false }
+
+        return type == .schSymbol || type == .schLabel
+    }
+
+    private var schematicSaveTarget: (url: URL, isFolder: Bool)? {
+        if let projectFolderURL {
+            return (projectFolderURL, true)
+        }
+
+        if let schematicFileURL {
+            return (schematicFileURL, false)
+        }
+
+        return nil
+    }
+
+    /// Turns the shown schematic into an editable document, staying on the same sheet.
+    private func beginSchematicEditing() {
+        guard schDocument == nil, let current = board, current.isSchematic, !isLoading else { return }
+
+        let files = project?.hasSchematic == true ? project?.schematic : nil
+        let fileURL = schematicFileURL
+        let sheet = current.sheetIndex
+        let name = current.name
+        isLoading = true
+        loadingName = name
+
+        Task.detached(priority: .userInitiated) {
+            let outcome: Result<(SchematicDocument, LoadedBoard), Error>
+
+            do {
+                var input = files ?? []
+
+                if input.isEmpty, let fileURL {
+                    input = [(name: fileURL.lastPathComponent, data: try FileReader.read(url: fileURL))]
+                }
+
+                let doc = try SchematicDocument.create(files: input)
+                outcome = .success((doc, try LoadedBoard.load(schematic: doc, sheet: sheet, name: name)))
+            } catch {
+                outcome = .failure(error)
+            }
+
+            await self.finishSchematicEditing(outcome)
+        }
+    }
+
+    private func finishSchematicEditing(_ outcome: Result<(SchematicDocument, LoadedBoard), Error>) {
+        isLoading = false
+
+        switch outcome {
+        case .success(let (doc, loaded)):
+            present(ParkedView(board: loaded, document: nil, fileURL: nil, docState: DocumentState(doc),
+                               schDocument: doc), keepLayers: true)
+            editMode = true
+
+            if schematicDemo {
+                schematicDemo = false
+                runSchematicDemo()
+            }
+
+        case .failure(let error):
+            editMode = false
+            showToast(error.localizedDescription, isError: true)
+        }
+    }
+
+    private func runSchematicDemo() {
+        guard let board else { return }
+
+        let small = board.footprints.filter { board.footprintPadCount($0.id) == 2 }.first ?? board.footprints.first
+
+        guard let symbol = small else { return }
+
+        let item = PickedItem.symbol(Int32(symbol.id))
+        select(item, candidates: [item], tapPoint: nil)
+        performSchematic(.item(item)) { board, doc in try board.schMove([item], by: SIMD2(0, 5.08), in: doc) }
+    }
+
+    private func schematicEditCandidates(_ hits: [PickedItem]) -> [PickedItem] {
+        var out: [PickedItem] = []
+
+        for h in hits {
+            let item = h.itemType == .schPin && h.footprint >= 0 ? PickedItem.symbol(h.footprint) : h
+
+            if !out.contains(where: { $0.type == item.type && $0.index == item.index }) {
+                out.append(item)
+            }
+        }
+
+        return out
+    }
+
+    /// Runs one edit against the open sheet, then rebuilds it in the background.
+    @discardableResult
+    private func performSchematic(_ reselect: Reselect, _ op: (LoadedBoard, SchematicDocument) throws -> Void) -> Bool {
+        guard let board, board.isSchematic, let schDocument, !isRebuilding else { return false }
+
+        do {
+            try op(board, schDocument)
+        } catch {
+            showToast(error.localizedDescription, isError: true)
+            return false
+        }
+
+        rebuild(reselect)
+        return true
+    }
+
+    func rotateSchematicSelection() {
+        guard schematicCanRotate, let item = schematicEditItem else { return }
+
+        performSchematic(.item(item)) { board, doc in try board.schRotate(item, in: doc) }
+    }
+
+    func mirrorSchematicSelection(vertical: Bool) {
+        guard schematicCanRotate, let item = schematicEditItem else { return }
+
+        performSchematic(.item(item)) { board, doc in try board.schMirror(item, vertical: vertical, in: doc) }
+    }
+
+    func deleteSchematicSelection() {
+        guard let item = schematicEditItem else { return }
+
+        let title = selection?.info.title ?? ""
+
+        if performSchematic(.none, { board, doc in try board.schDelete([item], in: doc) }) {
+            selection = nil
+            showToast(String(localized: "\(title) deleted"), offersUndo: true)
+        }
+    }
+
+    /// Reference and value of the selected symbol (one edit each; the second follows the rebuild).
+    private func setSchematicFields(reference: String, value: String) {
+        guard let symbol = editFootprint, let board, symbol < board.footprints.count else { return }
+
+        let entry = board.footprints[symbol]
+        var edits: [(LoadedBoard, SchematicDocument) throws -> Void] = []
+
+        if reference != entry.reference {
+            edits.append { board, doc in try board.schSetField(symbol, name: "Reference", value: reference, in: doc) }
+        }
+
+        if value != entry.value {
+            edits.append { board, doc in try board.schSetField(symbol, name: "Value", value: value, in: doc) }
+        }
+
+        guard let first = edits.first else { return }
+
+        if performSchematic(.item(.symbol(Int32(symbol))), first), edits.count > 1 {
+            pendingSchematicEdit = edits[1]
+        }
+    }
+
+    private func schematicDragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool {
+        guard editMode, canEdit, let board, let item = schematicEditItem else { return false }
+
+        let hits = schematicEditCandidates(board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
+                                                      hiddenKinds: hiddenKindMask(), flipped: false))
+        return hits.contains { $0.type == item.type && $0.index == item.index }
+    }
+
+    private func schematicDragEnded(_ raw: SIMD2<Double>) {
+        guard let item = schematicEditItem else { return }
+
+        let delta = dragSnapped(raw)
+
+        guard simd_length(delta) > 1e-6 else { return }
+
+        performSchematic(.item(item)) { board, doc in try board.schMove([item], by: delta, in: doc) }
+    }
+
+    /// Writes the changed sheet files back: into the project folder, or over the one file opened.
+    private func saveSchematic() {
+        guard let schDocument, !isRebuilding else { return }
+
+        guard let target = schematicSaveTarget else {
+            saveSchematicAs()
+            return
+        }
+
+        let scoped = target.url.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                target.url.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        do {
+            for file in 0..<schDocument.fileCount where schDocument.isFileModified(file) {
+                let url = target.isFolder ? target.url.appendingPathComponent(schDocument.fileName(file)) : target.url
+                try FileWriter.write(schDocument.fileText(file), to: url)
+                schDocument.markSaved(file)
+            }
+
+            docState = DocumentState(schDocument)
+            showToast(String(localized: "Saved: \(target.url.lastPathComponent)"))
+        } catch {
+            docState = DocumentState(schDocument)
+            showToast(String(localized: "Could not save: \(error.localizedDescription). Use \"Save as\" to save it somewhere else."),
+                      isError: true)
+        }
+    }
+
+    /// Every sheet file, into a folder the user picks.
+    private func saveSchematicAs() {
+        guard let schDocument, !isRebuilding else { return }
+
+        schematicExportFiles = schDocument.allFiles().map { KiCadSchematicFile(name: $0.name, data: $0.data) }
+        showSchematicExporter = true
+    }
+
+    func schematicExportFinished(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            schDocument?.markSaved()
+
+            if let schDocument {
+                docState = DocumentState(schDocument)
+            }
+
+            showToast(String(localized: "Saved: \(urls.first?.lastPathComponent ?? "")"))
+
+        case .failure(let error):
+            showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
+        }
+    }
+
     // MARK: - Boards from scratch and library footprints
 
     /// Starts a new KiCad 10 board with a rectangular outline in the middle of the A4 page.
@@ -1855,6 +2203,11 @@ final class BoardStore: ObservableObject {
     }
 
     func save() {
+        if schDocument != nil {
+            saveSchematic()
+            return
+        }
+
         guard let document, !isRebuilding else { return }
 
         guard let url = fileURL else {
@@ -1874,6 +2227,11 @@ final class BoardStore: ObservableObject {
     }
 
     func saveAs() {
+        if schDocument != nil {
+            saveSchematicAs()
+            return
+        }
+
         guard let document, !isRebuilding else { return }
 
         exportFile = KiCadBoardFile(data: document.text())

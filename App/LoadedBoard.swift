@@ -611,6 +611,34 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// One sheet of an editable schematic, built from the document's current state (background task).
+    static func load(schematic document: SchematicDocument, sheet: Int, name: String) throws -> LoadedBoard {
+        guard let device = MetalContext.shared.device else {
+            throw NetloomError.message(String(localized: "This device does not support Metal graphics."))
+        }
+
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+        let handle = errorBuffer.withUnsafeMutableBufferPointer { errPtr -> OpaquePointer? in
+            kp_sch_doc_board(document.handle, Int32(sheet), errPtr.baseAddress, errorSize)
+        }
+
+        guard let handle else {
+            let message = errorBuffer.withUnsafeBufferPointer { ptr -> String in
+                guard let base = ptr.baseAddress else { return "" }
+                return String(cString: base)
+            }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The sheet could not be opened.") : message)
+        }
+
+        do {
+            return try LoadedBoard(name: name, fileSize: 0, handle: handle, device: device, lineage: document.lineage)
+        } catch {
+            kp_board_free(handle)
+            throw error
+        }
+    }
+
     /// Another sheet of the same schematic (no parsing; background task).
     func openSheet(_ index: Int) throws -> LoadedBoard {
         guard let device = MetalContext.shared.device else {
@@ -957,6 +985,72 @@ final class LoadedBoard: @unchecked Sendable {
                                                   raw.count, f, position.x, position.y, angle, r, v, err, size)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // MARK: - Schematic edits (main thread; items as picked on this sheet)
+
+    private func schEdit(_ document: SchematicDocument,
+                         _ body: (OpaquePointer, OpaquePointer, UnsafeMutablePointer<CChar>?, Int) -> Int32) throws {
+        let errorSize = 512
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+        let ok = errorBuffer.withUnsafeMutableBufferPointer { errPtr -> Int32 in
+            body(document.handle, handle, errPtr.baseAddress, errorSize)
+        }
+
+        if ok == 0 {
+            let message = errorBuffer.withUnsafeBufferPointer { ptr -> String in
+                guard let base = ptr.baseAddress else { return "" }
+                return String(cString: base)
+            }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The edit could not be made.") : message)
+        }
+    }
+
+    /// Moves items; wires on their connection points follow.
+    func schMove(_ items: [PickedItem], by delta: SIMD2<Double>, in document: SchematicDocument) throws {
+        let c = items.map { $0.cItem }
+
+        try schEdit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer { p in
+                kp_sch_edit_move(doc, board, p.baseAddress, Int32(c.count), delta.x, delta.y, 1, err, size)
+            }
+        }
+    }
+
+    /// 90 degrees counter-clockwise (KiCad's R).
+    func schRotate(_ item: PickedItem, in document: SchematicDocument) throws {
+        var c = item.cItem
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_rotate(doc, board, &c, err, size)
+        }
+    }
+
+    /// vertical: top and bottom swap (KiCad's X), else left and right (Y).
+    func schMirror(_ item: PickedItem, vertical: Bool, in document: SchematicDocument) throws {
+        var c = item.cItem
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_mirror(doc, board, &c, vertical ? 1 : 0, err, size)
+        }
+    }
+
+    func schDelete(_ items: [PickedItem], in document: SchematicDocument) throws {
+        let c = items.map { $0.cItem }
+
+        try schEdit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer { p in
+                kp_sch_edit_delete(doc, board, p.baseAddress, Int32(c.count), err, size)
+            }
+        }
+    }
+
+    func schSetField(_ symbol: Int, name: String, value: String, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            name.withCString { n in
+                value.withCString { v in
+                    kp_sch_edit_set_field(doc, board, Int32(symbol), n, v, err, size)
                 }
             }
         }

@@ -76,12 +76,12 @@
 "Closer than 0.2 mm to other copper" = "À moins de 0,2 mm d’un autre cuivre";
 "Apple Pencil draws; fingers move the board" = "L’Apple Pencil dessine ; les doigts déplacent la carte";
 "Saved %@" = "%@ enregistré";
-"New board" = "Nouvelle carte";
-"The schematic could not be compared with the board." = "Impossible de comparer le schéma avec la carte.";
-"The board was updated from the schematic." = "La carte a été mise à jour depuis le schéma.";
 "Saved: %@" = "Enregistré : %@";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Échec de l’enregistrement : %@. Utilisez « Enregistrer sous » pour l’enregistrer ailleurs.";
 "Could not save: %@" = "Échec de l’enregistrement : %@";
+"New board" = "Nouvelle carte";
+"The schematic could not be compared with the board." = "Impossible de comparer le schéma avec la carte.";
+"The board was updated from the schematic." = "La carte a été mise à jour depuis le schéma.";
 "The file could not be read." = "Impossible de lire le fichier.";
 "The selected files are too large." = "Les fichiers sélectionnés sont trop volumineux.";
 "The folder is empty." = "Le dossier est vide.";
@@ -211,6 +211,8 @@
 "Via diameter and hole" = "Diamètre et perçage du via";
 "Add footprint" = "Ajouter une empreinte";
 "Board outline" = "Contour de la carte";
+"Mirror left to right" = "Miroir gauche-droite";
+"Mirror top to bottom" = "Miroir haut-bas";
 "Stop drawing tracks" = "Arrêter de tracer des pistes";
 "Save…" = "Enregistrer…";
 "Save (unsaved changes)" = "Enregistrer (modifications non enregistrées)";
