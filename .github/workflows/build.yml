@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'phase*']
   pull_request:
   workflow_dispatch:
 
@@ -217,13 +217,16 @@ jobs:
           name: simulator-screenshots
           path: shots/
 
+      # main -> ci-screenshots, a phase branch -> ci-screenshots-<branch>
       - name: Push screenshots to the ci-screenshots branch
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase')
         run: |
+          TARGET=ci-screenshots
+          [ "$GITHUB_REF_NAME" = main ] || TARGET="ci-screenshots-$GITHUB_REF_NAME"
           cd shots
           git init -q
           git config user.name "github-actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Simulator screenshots for ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-screenshots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"$TARGET"
