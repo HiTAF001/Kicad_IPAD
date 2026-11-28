@@ -102,6 +102,7 @@
 "Draw track" = "Draw track";
 "The schematic view is not up to date yet; wait a moment and try again" = "The schematic view is not up to date yet; wait a moment and try again";
 "No schematic" = "No schematic";
+"Add {0}" = "Add {0}";
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Total track length";
 "Copper zones" = "Copper zones";
 "Components" = "Components";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Placing footprints needs a KiCad 8, 9 or 10 board";
+"The library file is not a footprint" = "The library file is not a footprint";
+"Net {0} is not on the board" = "Net {0} is not on the board";
+"A board outline needs at least two points" = "A board outline needs at least two points";
+"The board has no Edge.Cuts layer" = "The board has no Edge.Cuts layer";
+"The board outline is too small" = "The board outline is too small";
+"Add board outline" = "Add board outline";
 "Choose a copper layer to draw tracks on" = "Choose a copper layer to draw tracks on";
 "The stroke is too short" = "The stroke is too short";
 "The stroke starts and ends on the same spot" = "The stroke starts and ends on the same spot";

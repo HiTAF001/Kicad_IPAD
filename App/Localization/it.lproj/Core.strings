@@ -102,6 +102,7 @@
 "Draw track" = "Disegna pista";
 "The schematic view is not up to date yet; wait a moment and try again" = "La vista dello schema non è ancora aggiornata; attendi un momento e riprova";
 "No schematic" = "Nessuno schema";
+"Add {0}" = "Aggiungi {0}";
 "Hole walls" = "Pareti dei fori";
 "Holes" = "Fori";
 "Labels ({0})" = "Etichette ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Lunghezza totale delle piste";
 "Copper zones" = "Zone di rame";
 "Components" = "Componenti";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Per posizionare i footprint serve una scheda di KiCad 8, 9 o 10";
+"The library file is not a footprint" = "Il file di libreria non è un footprint";
+"Net {0} is not on the board" = "La rete {0} non è sulla scheda";
+"A board outline needs at least two points" = "Un contorno scheda richiede almeno due punti";
+"The board has no Edge.Cuts layer" = "La scheda non ha il layer Edge.Cuts";
+"The board outline is too small" = "Il contorno della scheda è troppo piccolo";
+"Add board outline" = "Aggiungi contorno scheda";
 "Choose a copper layer to draw tracks on" = "Scegli uno strato di rame su cui disegnare";
 "The stroke is too short" = "Il tratto è troppo corto";
 "The stroke starts and ends on the same spot" = "Il tratto inizia e finisce nello stesso punto";

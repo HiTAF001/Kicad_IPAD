@@ -102,6 +102,7 @@
 "Draw track" = "Провести дорожку";
 "The schematic view is not up to date yet; wait a moment and try again" = "Вид схемы ещё не обновлён; подождите немного и повторите";
 "No schematic" = "Нет схемы";
+"Add {0}" = "Добавить {0}";
 "Hole walls" = "Стенки отверстий";
 "Holes" = "Отверстия";
 "Labels ({0})" = "Подписи ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Общая длина дорожек";
 "Copper zones" = "Медные зоны";
 "Components" = "Компоненты";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Для размещения посадочных мест нужна плата KiCad 8, 9 или 10";
+"The library file is not a footprint" = "Файл библиотеки не является посадочным местом";
+"Net {0} is not on the board" = "Цепи {0} нет на плате";
+"A board outline needs at least two points" = "Для контура платы нужно не меньше двух точек";
+"The board has no Edge.Cuts layer" = "У платы нет слоя Edge.Cuts";
+"The board outline is too small" = "Контур платы слишком мал";
+"Add board outline" = "Добавить контур платы";
 "Choose a copper layer to draw tracks on" = "Выберите слой меди для рисования дорожек";
 "The stroke is too short" = "Штрих слишком короткий";
 "The stroke starts and ends on the same spot" = "Штрих начинается и заканчивается в одной точке";

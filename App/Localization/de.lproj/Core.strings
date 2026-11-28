@@ -102,6 +102,7 @@
 "Draw track" = "Leiterbahn zeichnen";
 "The schematic view is not up to date yet; wait a moment and try again" = "Die Schaltplanansicht ist noch nicht aktuell; kurz warten und erneut versuchen";
 "No schematic" = "Kein Schaltplan";
+"Add {0}" = "{0} hinzufügen";
 "Hole walls" = "Bohrungswände";
 "Holes" = "Bohrungen";
 "Labels ({0})" = "Beschriftungen ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Gesamte Leiterbahnlänge";
 "Copper zones" = "Kupferflächen";
 "Components" = "Bauteile";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Zum Platzieren von Footprints ist eine Platine aus KiCad 8, 9 oder 10 nötig";
+"The library file is not a footprint" = "Die Bibliotheksdatei ist kein Footprint";
+"Net {0} is not on the board" = "Netz {0} ist nicht auf der Platine";
+"A board outline needs at least two points" = "Ein Platinenumriss braucht mindestens zwei Punkte";
+"The board has no Edge.Cuts layer" = "Die Platine hat keine Edge.Cuts-Lage";
+"The board outline is too small" = "Der Platinenumriss ist zu klein";
+"Add board outline" = "Platinenumriss hinzufügen";
 "Choose a copper layer to draw tracks on" = "Wählen Sie eine Kupferlage zum Zeichnen";
 "The stroke is too short" = "Der Strich ist zu kurz";
 "The stroke starts and ends on the same spot" = "Der Strich beginnt und endet an derselben Stelle";

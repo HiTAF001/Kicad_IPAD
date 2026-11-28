@@ -102,6 +102,7 @@
 "Draw track" = "Piirrä johdin";
 "The schematic view is not up to date yet; wait a moment and try again" = "Piirikaavionäkymä ei ole vielä ajan tasalla; odota hetki ja yritä uudelleen";
 "No schematic" = "Ei piirikaaviota";
+"Add {0}" = "Lisää {0}";
 "Hole walls" = "Reikien seinämät";
 "Holes" = "Reiät";
 "Labels ({0})" = "Nimiöt ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Johtimien kokonaispituus";
 "Copper zones" = "Kuparialueet";
 "Components" = "Komponentit";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Footprintien sijoittaminen vaatii KiCad 8-, 9- tai 10-piirilevyn";
+"The library file is not a footprint" = "Kirjastotiedosto ei ole footprint";
+"Net {0} is not on the board" = "Verkkoa {0} ei ole piirilevyllä";
+"A board outline needs at least two points" = "Piirilevyn ääriviiva tarvitsee vähintään kaksi pistettä";
+"The board has no Edge.Cuts layer" = "Piirilevyllä ei ole Edge.Cuts-kerrosta";
+"The board outline is too small" = "Piirilevyn ääriviiva on liian pieni";
+"Add board outline" = "Lisää piirilevyn ääriviiva";
 "Choose a copper layer to draw tracks on" = "Valitse kuparikerros, jolle piirretään";
 "The stroke is too short" = "Viiva on liian lyhyt";
 "The stroke starts and ends on the same spot" = "Viiva alkaa ja päättyy samaan kohtaan";

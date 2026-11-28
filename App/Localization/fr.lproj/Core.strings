@@ -102,6 +102,7 @@
 "Draw track" = "Tracer une piste";
 "The schematic view is not up to date yet; wait a moment and try again" = "La vue du schéma n’est pas encore à jour ; patientez un instant et réessayez";
 "No schematic" = "Aucun schéma";
+"Add {0}" = "Ajouter {0}";
 "Hole walls" = "Parois des trous";
 "Holes" = "Trous";
 "Labels ({0})" = "Étiquettes ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Longueur totale des pistes";
 "Copper zones" = "Zones de cuivre";
 "Components" = "Composants";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Placer des empreintes nécessite une carte KiCad 8, 9 ou 10";
+"The library file is not a footprint" = "Le fichier de bibliothèque n'est pas une empreinte";
+"Net {0} is not on the board" = "Le réseau {0} n'est pas sur la carte";
+"A board outline needs at least two points" = "Un contour de carte nécessite au moins deux points";
+"The board has no Edge.Cuts layer" = "La carte n'a pas de couche Edge.Cuts";
+"The board outline is too small" = "Le contour de la carte est trop petit";
+"Add board outline" = "Ajouter le contour de la carte";
 "Choose a copper layer to draw tracks on" = "Choisissez une couche cuivre pour tracer";
 "The stroke is too short" = "Le trait est trop court";
 "The stroke starts and ends on the same spot" = "Le trait commence et finit au même endroit";

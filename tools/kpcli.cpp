@@ -853,6 +853,30 @@ static int cmdEdit( int argc, char** argv )
                     argv[i + 5], argv[i + 6], ok ? "ok" : "FAILED", err );
             i += 7;
         }
+        else if( op == "outline" && i < argc )
+        {
+            // outline N x0 y0 x1 y1 ... (2 points = rectangle)
+            int                 n = atoi( argv[i++] );
+            std::vector<double> xy;
+
+            for( int k = 0; k < 2 * n && i < argc; ++k )
+                xy.push_back( atof( argv[i++] ) );
+
+            ok = kp_edit_add_outline( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
+            printf( "outline %d points: %s %s\n", n, ok ? "ok" : "FAILED", err );
+        }
+        else if( op == "place" && i + 5 < argc + 0 )
+        {
+            // place FILE.kicad_mod FPID REF X Y ANGLE
+            std::string lib;
+            ok = readFile( argv[i], lib )
+                 && kp_edit_add_footprint( doc, b, lib.data(), lib.size(), argv[i + 1], atof( argv[i + 3] ),
+                                           atof( argv[i + 4] ), atof( argv[i + 5] ), argv[i + 2], nullptr, err,
+                                           sizeof( err ) );
+            printf( "place %s %s at %s,%s %s: %s %s\n", argv[i + 1], argv[i + 2], argv[i + 3], argv[i + 4],
+                    argv[i + 5], ok ? "ok" : "FAILED", err );
+            i += 6;
+        }
         else if( op == "addvia" && i + 4 < argc + 0 )
         {
             // addvia X Y SIZE DRILL NET
@@ -1643,6 +1667,27 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "sch2pcb" ) )
         return cmdSch2Pcb( argc - 2, argv + 2 );
 
+    if( argc >= 3 && !strcmp( argv[1], "newboard" ) )
+    {
+        char    err[512] = { 0 };
+        kp_doc* doc = kp_doc_create_new_board( argc >= 4 ? atoi( argv[3] ) : 2, err, sizeof( err ) );
+        size_t  len = 0;
+        const char* text = doc ? kp_doc_text( doc, &len ) : nullptr;
+        FILE*   f = text ? fopen( argv[2], "wb" ) : nullptr;
+
+        if( !f )
+        {
+            fprintf( stderr, "cannot write %s %s\n", argv[2], err );
+            return 1;
+        }
+
+        fwrite( text, 1, len, f );
+        fclose( f );
+        kp_doc_free( doc );
+        printf( "wrote %s (%zu bytes)\n", argv[2], len );
+        return 0;
+    }
+
     if( argc >= 4 && !strcmp( argv[1], "fab" ) )
         return cmdFab( argc - 2, argv + 2 );
 
@@ -1686,7 +1731,9 @@ int main( int argc, char** argv )
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
-                     "             addvia X Y SIZE DRILL NET | undo | redo)\n"
+                     "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
+                     "             undo | redo)\n"
+                     "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
                      "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"

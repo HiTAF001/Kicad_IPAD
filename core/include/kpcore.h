@@ -657,6 +657,36 @@ const char* kp_pcb_update_text( const kp_pcb_update* update, int32_t index ); /*
 int32_t kp_edit_update_from_schematic( kp_doc* doc, const kp_board* board, const kp_board* schematic, char* error,
                                        size_t error_size );
 
+/* ------------------------------------------------------------------------------------------
+ * Phase 8: boards from scratch. A new board document (KiCad 10 format), a board outline on
+ * Edge.Cuts, footprint library tables and footprints placed from library files (.kicad_mod
+ * text; the app reads the files). Placing works on KiCad 8, 9 and 10 boards.
+ */
+kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, size_t error_size );
+
+/** Board outline: 2 points (x0 y0 x1 y1) = rectangle, 3 or more = closed polygon. */
+int32_t kp_edit_add_outline( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                             char* error, size_t error_size );
+
+/** Place a library footprint (front side). fpid "Lib:Name" (NULL = the name in the file);
+ *  reference / value NULL or "" = keep the library's. */
+int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
+                               const char* fpid, double x, double y, double angle, const char* reference,
+                               const char* value, char* error, size_t error_size );
+
+/** A board holding just the footprint at (0, 0), for library previews. */
+kp_board* kp_footprint_preview( const char* lib_text, size_t lib_length, char* error, size_t error_size );
+
+typedef struct kp_fp_lib_table kp_fp_lib_table;
+
+kp_fp_lib_table* kp_fp_lib_table_parse( const char* data, size_t length );
+void             kp_fp_lib_table_free( kp_fp_lib_table* table );
+int32_t          kp_fp_lib_table_count( const kp_fp_lib_table* table );
+/** Row fields, valid while the table lives: name, type, uri (unexpanded), description. */
+const char*      kp_fp_lib_table_name( const kp_fp_lib_table* table, int32_t index );
+const char*      kp_fp_lib_table_uri( const kp_fp_lib_table* table, int32_t index );
+const char*      kp_fp_lib_table_descr( const kp_fp_lib_table* table, int32_t index );
+
 #ifdef __cplusplus
 }
 #endif

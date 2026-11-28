@@ -102,6 +102,7 @@
 "Draw track" = "绘制走线";
 "The schematic view is not up to date yet; wait a moment and try again" = "原理图视图尚未更新；请稍候再试";
 "No schematic" = "没有原理图";
+"Add {0}" = "添加 {0}";
 "Hole walls" = "孔壁";
 "Holes" = "孔";
 "Labels ({0})" = "标签（{0}）";
@@ -188,6 +189,13 @@
 "Total track length" = "走线总长度";
 "Copper zones" = "覆铜区域";
 "Components" = "元件";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "放置封装需要 KiCad 8、9 或 10 的电路板";
+"The library file is not a footprint" = "库文件不是封装";
+"Net {0} is not on the board" = "网络 {0} 不在电路板上";
+"A board outline needs at least two points" = "板框至少需要两个点";
+"The board has no Edge.Cuts layer" = "电路板没有 Edge.Cuts 层";
+"The board outline is too small" = "板框太小";
+"Add board outline" = "添加板框";
 "Choose a copper layer to draw tracks on" = "请选择要绘制走线的铜层";
 "The stroke is too short" = "笔画太短";
 "The stroke starts and ends on the same spot" = "笔画起点与终点相同";

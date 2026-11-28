@@ -102,6 +102,7 @@
 "Draw track" = "配線を描く";
 "The schematic view is not up to date yet; wait a moment and try again" = "回路図の表示がまだ更新されていません。少し待ってからもう一度お試しください";
 "No schematic" = "回路図がありません";
+"Add {0}" = "{0} を追加";
 "Hole walls" = "穴の壁面";
 "Holes" = "穴";
 "Labels ({0})" = "ラベル ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "配線総延長";
 "Copper zones" = "銅ゾーン";
 "Components" = "部品";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "フットプリントの配置には KiCad 8、9、10 の基板が必要です";
+"The library file is not a footprint" = "ライブラリファイルはフットプリントではありません";
+"Net {0} is not on the board" = "ネット {0} は基板にありません";
+"A board outline needs at least two points" = "基板外形には 2 点以上が必要です";
+"The board has no Edge.Cuts layer" = "基板に Edge.Cuts レイヤーがありません";
+"The board outline is too small" = "基板外形が小さすぎます";
+"Add board outline" = "基板外形を追加";
 "Choose a copper layer to draw tracks on" = "配線を描く銅箔層を選んでください";
 "The stroke is too short" = "線が短すぎます";
 "The stroke starts and ends on the same spot" = "線の始点と終点が同じ位置です";

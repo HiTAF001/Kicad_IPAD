@@ -2501,3 +2501,123 @@ extern "C" int32_t kp_edit_update_from_schematic( kp_doc* doc, const kp_board* b
                     [&]( kp::EditTarget& t, std::string& err )
                     { return kp::UpdatePcbFromSchematic( t, *schematic->sch, err ); } );
 }
+
+
+// ---- Phase 8: boards from scratch
+
+#include "place.h"
+
+extern "C" kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, size_t error_size )
+{
+    std::string text = kp::NewBoardText( copper_layers );
+    return kp_doc_create( text.data(), text.size(), error, error_size );
+}
+
+
+extern "C" int32_t kp_edit_add_outline( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                                        char* error, size_t error_size )
+{
+    std::vector<kp::Pt> pts;
+
+    for( int32_t i = 0; xy && i < point_count; ++i )
+        pts.emplace_back( xy[2 * i], xy[2 * i + 1] );
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::AddBoardOutline( t, pts, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
+                                          const char* fpid, double x, double y, double angle, const char* reference,
+                                          const char* value, char* error, size_t error_size )
+{
+    kp::NewFootprint f;
+    f.libText.assign( lib_text ? lib_text : "", lib_text ? lib_length : 0 );
+    f.fpid = fpid ? fpid : "";
+    f.pos = kp::Pt( x, y );
+    f.angle = angle;
+    f.reference = reference ? reference : "";
+    f.value = value ? value : "";
+    std::string label = kp::TrF( "Add {0}", { f.reference.empty() ? f.fpid : f.reference } );
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::AddFootprints( t, { f }, label, err ); } );
+}
+
+
+extern "C" kp_board* kp_footprint_preview( const char* lib_text, size_t lib_length, char* error, size_t error_size )
+{
+    kp_doc* doc = kp_doc_create_new_board( 2, error, error_size );
+
+    if( !doc )
+        return nullptr;
+
+    kp_board* empty = kp_board_load_doc( doc, error, error_size );
+    kp_board* out = nullptr;
+
+    if( empty && kp_edit_add_footprint( doc, empty, lib_text, lib_length, nullptr, 0, 0, 0, nullptr, nullptr, error,
+                                        error_size ) )
+    {
+        size_t      len = 0;
+        const char* text = kp_doc_text( doc, &len );
+        out = kp_board_load( text, len, error, error_size );
+    }
+
+    if( empty )
+        kp_board_free( empty );
+
+    kp_doc_free( doc );
+    return out;
+}
+
+
+struct kp_fp_lib_table
+{
+    std::vector<kp::FpLibRow> rows;
+};
+
+extern "C" kp_fp_lib_table* kp_fp_lib_table_parse( const char* data, size_t length )
+{
+    auto* t = new kp_fp_lib_table;
+
+    try
+    {
+        t->rows = kp::ParseFpLibTable( std::string( data ? data : "", data ? length : 0 ) );
+    }
+    catch( const std::exception& )
+    {
+        t->rows.clear();
+    }
+
+    return t;
+}
+
+extern "C" void kp_fp_lib_table_free( kp_fp_lib_table* table )
+{
+    delete table;
+}
+
+extern "C" int32_t kp_fp_lib_table_count( const kp_fp_lib_table* table )
+{
+    return table ? (int32_t) table->rows.size() : 0;
+}
+
+static const kp::FpLibRow* fpRow( const kp_fp_lib_table* t, int32_t i )
+{
+    return t && i >= 0 && i < (int32_t) t->rows.size() ? &t->rows[(size_t) i] : nullptr;
+}
+
+extern "C" const char* kp_fp_lib_table_name( const kp_fp_lib_table* t, int32_t i )
+{
+    return fpRow( t, i ) ? fpRow( t, i )->name.c_str() : "";
+}
+
+extern "C" const char* kp_fp_lib_table_uri( const kp_fp_lib_table* t, int32_t i )
+{
+    return fpRow( t, i ) ? fpRow( t, i )->uri.c_str() : "";
+}
+
+extern "C" const char* kp_fp_lib_table_descr( const kp_fp_lib_table* t, int32_t i )
+{
+    return fpRow( t, i ) ? fpRow( t, i )->descr.c_str() : "";
+}

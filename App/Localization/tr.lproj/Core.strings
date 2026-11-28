@@ -102,6 +102,7 @@
 "Draw track" = "Pist çiz";
 "The schematic view is not up to date yet; wait a moment and try again" = "Şema görünümü henüz güncel değil; biraz bekleyip tekrar dene";
 "No schematic" = "Şema yok";
+"Add {0}" = "{0} ekle";
 "Hole walls" = "Delik duvarları";
 "Holes" = "Delikler";
 "Labels ({0})" = "Etiketler ({0})";
@@ -188,6 +189,13 @@
 "Total track length" = "Toplam pist uzunluğu";
 "Copper zones" = "Bakır bölgeler";
 "Components" = "Bağlı elemanlar";
+"Placing footprints needs a KiCad 8, 9 or 10 board" = "Footprint yerleştirmek için KiCad 8, 9 ya da 10 kartı gerekir";
+"The library file is not a footprint" = "Kütüphane dosyası bir footprint değil";
+"Net {0} is not on the board" = "{0} neti kartta yok";
+"A board outline needs at least two points" = "Kart dış hattı için en az iki nokta gerekir";
+"The board has no Edge.Cuts layer" = "Kartta Edge.Cuts katmanı yok";
+"The board outline is too small" = "Kart dış hattı çok küçük";
+"Add board outline" = "Kart dış hattı ekle";
 "Choose a copper layer to draw tracks on" = "Pist çizmek için bir bakır katman seçin";
 "The stroke is too short" = "Çizgi çok kısa";
 "The stroke starts and ends on the same spot" = "Çizgi aynı noktada başlayıp bitiyor";
