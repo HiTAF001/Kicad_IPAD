@@ -7,11 +7,16 @@
  * version 3 of the License, or (at your option) any later version.
  *
  * "Update PCB from Schematic". The schematic's symbols and nets are compared with a board the
- * way KiCad's BOARD_NETLIST_UPDATER does it with its default options, which gives a plan: what
- * would change (references, values, symbol associations, pad nets, nets) and what is only
- * reported (footprints that are missing on the board or have no symbol, other footprint library
- * ids). The plan is applied to the board's Document in one undo step; only the touched pads,
- * footprints and net declarations are rewritten, in the file's own format.
+ * way KiCad 10's BOARD_NETLIST_UPDATER does it with its default options, which gives a plan:
+ * what would change (references, values, symbol associations, fields, the "do not place" /
+ * "exclude from BOM" / "exclude from position files" attributes, pad nets, pin functions and
+ * types, nets, and the tracks, vias and zones that KiCad's connectivity moves with their pads)
+ * and what is only reported (footprints that are missing on the board or have no symbol, other
+ * footprint library ids: adding and replacing footprints needs the footprint libraries).
+ * One deliberate difference: a footprint without a matching symbol path is matched by its
+ * reference designator, like KiCad's "Re-link footprints to schematic symbols" option.
+ * The plan is applied to the board's Document in one undo step; only the touched items are
+ * rewritten, in the file's own format. tools/oracle/sch_pcb_update.py checks it against KiCad.
  */
 #ifndef NETLOOM_SCH_TO_PCB_H
 #define NETLOOM_SCH_TO_PCB_H
@@ -45,7 +50,12 @@ enum class UpdateKind : int
     NET_KEPT = 14,           ///< a net without pads is kept because tracks, vias or zones use it
     MISSING_FOOTPRINT = 15,  ///< a symbol has no footprint on the board (report only)
     EXTRA_FOOTPRINT = 16,    ///< a footprint has no symbol (report only, it is kept)
-    INCOMPLETE = 17          ///< the schematic is incomplete (sub-sheets missing)
+    INCOMPLETE = 17,         ///< the schematic is incomplete (sub-sheets missing)
+    ITEMS_RECONNECT = 18,    ///< tracks and vias move to another net with their pads
+    ZONE_RECONNECT = 19,     ///< a zone on a net the schematic no longer has moves to another net
+    FIELDS = 20,             ///< footprint fields (datasheet, description, user fields) change
+    ATTRIBUTE = 21,          ///< "do not place", "exclude from BOM" or "exclude from position files" changes
+    PIN_FUNCTIONS = 22       ///< pad pin functions / pin types change
 };
 
 enum class UpdateSeverity : int
@@ -82,6 +92,11 @@ struct UpdateCounts
     int missingFootprints = 0;
     int extraFootprints = 0;
     int netsWithItemsLeft = 0;   ///< nets whose tracks, vias or zones stay put although pads moved
+    int itemsReconnected = 0;    ///< tracks, arcs and vias that move to another net
+    int zonesReconnected = 0;
+    int fieldUpdates = 0;        ///< footprints whose fields change
+    int attributeChanges = 0;
+    int pinUpdates = 0;          ///< pads whose pin function or pin type changes
     int warnings = 0;
     int changes = 0;             ///< edits an update would make (0 = the board is up to date)
 };
@@ -95,12 +110,23 @@ struct PcbUpdate
         std::string net;         ///< new net name, empty = no net
     };
 
+    struct PinChange
+    {
+        int         pad = -1;           ///< index in Board::pads
+        std::string function, type;     ///< empty = none
+    };
+
     struct FootprintChange
     {
         int         footprint = -1; ///< index in Board::footprints
-        bool        setReference = false, setValue = false, setPath = false;
+        bool        setReference = false, setValue = false, setPath = false; ///< setPath with no path: remove it
         std::string reference, value, path;
         std::vector<PadChange> pads;
+        bool        setFields = false;  ///< set (or add) every field of the symbol
+        std::vector<std::pair<std::string, std::string>> fields;
+        bool        setAttributes = false;
+        bool        dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
+        std::vector<PinChange> pins;
     };
 
     struct NetRename
@@ -108,11 +134,22 @@ struct PcbUpdate
         std::string from, to;
     };
 
+    /// A track, arc, via or zone that moves to another net.
+    struct ItemChange
+    {
+        enum Kind : int { TRACK, ARC, VIA, ZONE };
+
+        Kind        kind = TRACK;
+        int         index = -1; ///< index in Board::tracks / arcs / vias / zones
+        std::string net;        ///< new net name
+    };
+
     std::vector<UpdateLine>      lines;
     UpdateCounts                 counts;
     bool                         incomplete = false; ///< sub-sheet files are missing: do not apply
     std::vector<FootprintChange> footprints;
     std::vector<NetRename>       renames;
+    std::vector<ItemChange>      items;
     std::vector<std::string>     addedNets;   ///< in the order the pads need them
     std::vector<std::string>     removedNets; ///< declared nets that nothing uses any more
 };

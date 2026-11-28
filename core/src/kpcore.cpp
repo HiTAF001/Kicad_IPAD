@@ -2081,6 +2081,11 @@ extern "C" void kp_pcb_update_get_counts( const kp_pcb_update* update, kp_pcb_up
     out->warnings = c.warnings;
     out->changes = c.changes;
     out->incomplete = update->plan.incomplete ? 1 : 0;
+    out->items_reconnected = c.itemsReconnected;
+    out->zones_reconnected = c.zonesReconnected;
+    out->field_updates = c.fieldUpdates;
+    out->attribute_changes = c.attributeChanges;
+    out->pin_updates = c.pinUpdates;
 }
 
 

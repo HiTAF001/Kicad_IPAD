@@ -69,3 +69,10 @@ add_test( NAME fab_gerber_roundtrip
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/fab_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/fab_roundtrip.cmake )
+
+# Update PCB from Schematic: nothing to do on the sample; an edit is applied and then up to date.
+add_test( NAME sch2pcb_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DSCH=${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch
+                  -DPCB=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/sch2pcb_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch2pcb_roundtrip.cmake )

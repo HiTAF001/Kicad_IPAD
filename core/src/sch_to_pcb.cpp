@@ -13,6 +13,7 @@
  * nets reach the board.
  */
 #include "sch_to_pcb.h"
+#include "connectivity.h"
 #include "i18n.h"
 #include "sexpr.h"
 
@@ -321,12 +322,41 @@ struct PinNet
     std::string pad;
     std::string net;
     bool        noConnect = false; ///< KiCad's "no_connect" pin type (pin type or a no-connect flag)
+    std::string function;          ///< the netlist's "pinfunction" ("name_number"), empty = none
+    std::string type;              ///< the netlist's "pintype", e.g. "passive" or "input+no_connect"
 };
+
+
+/// KiCad's canonical electrical type names (ElectricalPinType).
+const char* pinTypeName( PinType aType )
+{
+    switch( aType )
+    {
+    case PinType::INPUT: return "input";
+    case PinType::OUTPUT: return "output";
+    case PinType::BIDI: return "bidirectional";
+    case PinType::TRISTATE: return "tri_state";
+    case PinType::PASSIVE: return "passive";
+    case PinType::UNSPECIFIED: return "unspecified";
+    case PinType::POWER_IN: return "power_in";
+    case PinType::POWER_OUT: return "power_out";
+    case PinType::OPEN_COLLECTOR: return "open_collector";
+    case PinType::OPEN_EMITTER: return "open_emitter";
+    case PinType::NO_CONNECT: return "no_connect";
+    case PinType::FREE: return "free";
+    }
+
+    return "unspecified";
+}
 
 
 struct Component
 {
     std::string              ref, value, footprint;
+    /// the netlist's fields without reference, value and footprint: user fields, then
+    /// "Datasheet" and "Description"
+    std::vector<std::pair<std::string, std::string>> fields;
+    bool                     dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
     std::string              path;  ///< "/sheet uuids/symbol uuid" of the primary unit as the file spells it
     std::vector<std::string> keys;  ///< normalised paths of all its units
     std::vector<PinNet>      pins;  ///< sorted by net name, like the netlist
@@ -473,6 +503,56 @@ Collected collectComponents( const Schematic& aSch )
                 c.keys.push_back( normalizePath( ( node.path == "/" ? std::string() : node.path ) + "/" + unit.uuid ) );
             }
 
+            // fields as the netlist exporter gives them (addSymbolFields): user fields, then
+            // datasheet and description, each from the lowest unit that has a value
+            std::vector<const SchSymbol*> units;
+
+            for( size_t m : groups[lowerAscii( p.ref )] )
+                units.push_back( &sc.symbols[placed[m].symbol] );
+
+            std::stable_sort( units.begin(), units.end(),
+                              []( const SchSymbol* a, const SchSymbol* b ) { return a->unit < b->unit; } );
+
+            std::string datasheet, description;
+
+            for( const SchSymbol* u : units )
+            {
+                for( const SchField& f : u->fields )
+                {
+                    std::string v = aSch.FieldValue( node, *u, f );
+
+                    // the updater leaves reference, value, footprint and component classes alone
+                    if( f.name == "Reference" || f.name == "Value" || f.name == "Footprint"
+                        || f.name == "Component Class" )
+                        continue;
+
+                    if( f.name == "Datasheet" )
+                    {
+                        if( v == "~" ) // KiCad 10 reads "~" as no datasheet
+                            v.clear();
+
+                        if( datasheet.empty() )
+                            datasheet = v;
+                    }
+                    else if( f.name == "Description" )
+                    {
+                        if( description.empty() )
+                            description = v;
+                    }
+                    else if( std::none_of( c.fields.begin(), c.fields.end(),
+                                           [&]( const auto& kv ) { return kv.first == f.name; } ) )
+                    {
+                        c.fields.emplace_back( f.name, v );
+                    }
+                }
+            }
+
+            c.fields.emplace_back( "Datasheet", datasheet );
+            c.fields.emplace_back( "Description", description );
+            c.dnp = sym.dnp;
+            c.excludeFromBom = !sym.inBom;
+            c.excludeFromPosFiles = !sym.inPosFiles;
+
             firstOfRef.emplace( c.ref, out.comps.size() );
             out.comps.push_back( std::move( c ) );
         }
@@ -491,6 +571,8 @@ Collected collectComponents( const Schematic& aSch )
         std::string number;  ///< the pin's number as the symbol writes it (before stacked pin expansion)
         std::string name;
         int64_t     x, y;    ///< connection point on the sheet, in 1/1000 mm
+        std::string function; ///< the netlist's pinfunction
+        PinType     type;
     };
 
     std::vector<Raw> raws;
@@ -524,10 +606,29 @@ Collected collectComponents( const Schematic& aSch )
             Pt            tip, root;
             SchematicPinPoints( sym, pin, tip, root );
 
-            for( const std::string& pad : expandStackedPins( pin.number ) )
+            // pinfunction: the shown name ("~" is none, an alternate replaces it) and the
+            // number, written when there is a name or the pin is stacked
+            std::string shownName = pin.name == "~" ? std::string() : pin.name;
+            auto        alt = sym.pinAlternates.find( pin.number );
+
+            if( alt != sym.pinAlternates.end() && !alt->second.empty() )
+                shownName = alt->second;
+
+            const std::vector<std::string> nums = expandStackedPins( pin.number );
+
+            for( const std::string& pad : nums )
+            {
+                std::string function;
+
+                if( !shownName.empty() )
+                    function = shownName + "_" + pad;
+                else if( nums.size() > 1 )
+                    function = pad;
+
                 raws.push_back( { comp->second, pad, net.name, sn.pin[flat], pin.type == PinType::NO_CONNECT, pl,
                                   pin.number, pin.name, (int64_t) std::llround( tip.x * 1000.0 ),
-                                  (int64_t) std::llround( tip.y * 1000.0 ) } );
+                                  (int64_t) std::llround( tip.y * 1000.0 ), function, pin.type } );
+            }
         }
     }
 
@@ -567,6 +668,12 @@ Collected collectComponents( const Schematic& aSch )
         pn.pad = r.pad;
         pn.net = r.net;
         pn.noConnect = r.pinNc || flaggedNets.count( r.netIndex ) > 0;
+        pn.function = r.function;
+        pn.type = pinTypeName( r.type );
+
+        if( flaggedNets.count( r.netIndex ) )
+            pn.type += "+no_connect";
+
         out.comps[r.comp].pins.push_back( pn );
         out.netNames.insert( r.net );
     }
@@ -665,7 +772,22 @@ struct FootprintDecision
     bool   byReference = false;
     bool   setReference = false, setValue = false, setPath = false, differs = false;
     std::vector<PadDecision> pads; ///< pads whose net changes, and pads without a pin
+    bool   setFields = false;
+    bool   bomDiffers = false, dnpDiffers = false, posDiffers = false;
+    std::vector<PcbUpdate::PinChange> pins; ///< pads whose pin function or pin type changes
 };
+
+
+/// Board file versions: KiCad 6 has pin types and the BOM / position file attributes, KiCad 8
+/// keeps footprint fields as properties and has the "dnp" attribute.
+constexpr int kKicad6Version = 20211014;
+constexpr int kKicad8Version = 20240108;
+
+
+bool hasAttr( const Footprint& aFp, const char* aName )
+{
+    return std::find( aFp.attrs.begin(), aFp.attrs.end(), aName ) != aFp.attrs.end();
+}
 
 } // anonymous namespace
 
@@ -870,7 +992,45 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
 
             if( target != current || noPin )
                 d.pads.push_back( { pi, current, target, noPin } );
+
+            // a pad without a net has no pin function; the pin type stays
+            if( aBoard.version >= kKicad6Version )
+            {
+                std::string function = pin && onCopper ? pin->function : std::string();
+                std::string type = pin ? pin->type : std::string();
+
+                if( function != pad.pinFunction || type != pad.pinType )
+                    d.pins.push_back( { pi, function, type } );
+            }
         }
+
+        std::sort( d.pins.begin(), d.pins.end(),
+                   []( const PcbUpdate::PinChange& a, const PcbUpdate::PinChange& b ) { return a.pad < b.pad; } );
+
+        // fields: every symbol field must be on the footprint with the same text; footprint
+        // fields the symbol does not have are kept (KiCad's default)
+        if( aBoard.version >= kKicad8Version )
+        {
+            for( const auto& [name, value] : comp.fields )
+            {
+                auto it = fp.fields.find( name );
+
+                if( it == fp.fields.end() || it->second != value )
+                {
+                    d.setFields = true;
+                    break;
+                }
+            }
+        }
+
+        if( aBoard.version >= kKicad6Version )
+        {
+            d.bomDiffers = comp.excludeFromBom != hasAttr( fp, "exclude_from_bom" );
+            d.posDiffers = comp.excludeFromPosFiles != hasAttr( fp, "exclude_from_pos_files" );
+        }
+
+        if( aBoard.version >= kKicad8Version )
+            d.dnpDiffers = comp.dnp != hasAttr( fp, "dnp" );
 
         std::sort( d.pads.begin(), d.pads.end(), []( const PadDecision& a, const PadDecision& b ) { return a.pad < b.pad; } );
         decisions.push_back( std::move( d ) );
@@ -936,26 +1096,252 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
     for( const auto& [target, old] : bestFor )
         renamed[old.first] = target;
 
-    // net ids of the board for the item counts
-    std::vector<int> tracksOn( aBoard.nets.size(), 0 ), viasOn( aBoard.nets.size(), 0 ), zonesOn( aBoard.nets.size(), 0 );
-
-    auto bump = [&]( std::vector<int>& v, int net )
+    // ---- tracks, arcs, vias and zones. KiCad's updateCopperZoneNets gives vias and zones on a
+    // net the schematic no longer has the new net of their pads; when the update is committed,
+    // net propagation (CN_CONNECTIVITY_ALGO::PropagateNets) moves the tracks and vias of each
+    // copper island to the net of its pads if they all agree. A renamed net takes its items along.
+    auto afterRename = [&]( int aNet )
     {
-        if( net > 0 && net < (int) v.size() )
-            ++v[(size_t) net];
+        std::string n = netNameOf( aBoard, aNet );
+        auto        r = renamed.find( n );
+        return r == renamed.end() ? n : r->second;
     };
 
-    for( const Track& t : aBoard.tracks )
-        bump( tracksOn, t.net );
+    std::vector<std::string> trackNet( aBoard.tracks.size() ), arcNet( aBoard.arcs.size() ),
+            viaNet( aBoard.vias.size() ), zoneNet( aBoard.zones.size() );
 
-    for( const ArcTrack& t : aBoard.arcs )
-        bump( tracksOn, t.net );
+    for( size_t i = 0; i < aBoard.tracks.size(); ++i )
+        trackNet[i] = afterRename( aBoard.tracks[i].net );
 
-    for( const Via& v : aBoard.vias )
-        bump( viasOn, v.net );
+    for( size_t i = 0; i < aBoard.arcs.size(); ++i )
+        arcNet[i] = afterRename( aBoard.arcs[i].net );
 
-    for( const Zone& z : aBoard.zones )
-        bump( zonesOn, z.net );
+    for( size_t i = 0; i < aBoard.vias.size(); ++i )
+        viaNet[i] = afterRename( aBoard.vias[i].net );
+
+    for( size_t i = 0; i < aBoard.zones.size(); ++i )
+        zoneNet[i] = afterRename( aBoard.zones[i].net );
+
+    const std::vector<std::string> trackNet0 = trackNet, arcNet0 = arcNet, viaNet0 = viaNet, zoneNet0 = zoneNet;
+
+    // the net a pad left for another one, the last pad wins (KiCad's m_oldToNewNets)
+    std::unordered_map<std::string, std::string> oldToNew;
+
+    for( const FootprintDecision& d : decisions )
+    {
+        std::vector<const PadDecision*> order;
+
+        for( const PadDecision& p : d.pads )
+        {
+            if( !p.noPin )
+                order.push_back( &p );
+        }
+
+        std::stable_sort( order.begin(), order.end(),
+                          [&]( const PadDecision* a, const PadDecision* b )
+                          {
+                              return normalizeKiid( aBoard.pads[(size_t) a->pad].uuid )
+                                     < normalizeKiid( aBoard.pads[(size_t) b->pad].uuid );
+                          } );
+
+        for( const PadDecision* p : order )
+        {
+            if( !p->current.empty() && !p->target.empty() )
+                oldToNew[p->current] = p->target;
+        }
+    }
+
+    for( std::string& n : viaNet )
+    {
+        auto o = oldToNew.find( n );
+
+        if( !n.empty() && !col.netNames.count( n ) && o != oldToNew.end() )
+            n = o->second;
+    }
+
+    // zones: KiCad also takes a zone net that starts with a schematic net name as in the schematic
+    auto inSchematic = [&]( const std::string& aName )
+    {
+        if( col.netNames.count( aName ) )
+            return true;
+
+        for( const std::string& s : col.netNames )
+        {
+            if( !s.empty() && aName.compare( 0, s.size(), s ) == 0 )
+                return true;
+        }
+
+        return false;
+    };
+
+    std::vector<std::vector<int>> zonePads;
+    bool                          haveZonePads = false;
+
+    auto padsOfZone = [&]( size_t aZone ) -> const std::vector<int>&
+    {
+        if( !haveZonePads )
+        {
+            ComputeZonePads( aBoard, zonePads );
+            haveZonePads = true;
+        }
+
+        return zonePads[aZone];
+    };
+
+    auto onCopper = [&]( const Zone& z )
+    {
+        for( int l : z.layers )
+        {
+            if( l >= 0 && l < (int) aBoard.layers.size() && aBoard.layers[(size_t) l].kind == LayerKind::COPPER )
+                return true;
+        }
+
+        return false;
+    };
+
+    for( size_t i = 0; i < aBoard.zones.size(); ++i )
+    {
+        const Zone&        z = aBoard.zones[i];
+        const std::string& n = zoneNet[i];
+
+        if( z.keepout || z.footprint >= 0 || n.empty() || !onCopper( z ) || inSchematic( n ) )
+            continue;
+
+        // the new net of the first pad it touched that changes, else where the net's pads went
+        std::string target;
+
+        for( int pi : padsOfZone( i ) )
+        {
+            if( finalNet[(size_t) pi] != n )
+            {
+                target = finalNet[(size_t) pi];
+                break;
+            }
+        }
+
+        auto o = oldToNew.find( n );
+
+        if( target.empty() && o != oldToNew.end() )
+            target = o->second;
+
+        if( !target.empty() )
+            zoneNet[i] = target;
+    }
+
+    // islands with a pad whose net changes (a rename aside), and the one net of their pads
+    CopperIslands isl;
+    ComputeCopperIslands( aBoard, isl );
+    std::vector<char>        touched( (size_t) isl.count, 0 ), conflict( (size_t) isl.count, 0 );
+    std::vector<std::string> islandNet( (size_t) isl.count );
+
+    for( const FootprintDecision& d : decisions )
+    {
+        for( const PadDecision& p : d.pads )
+        {
+            auto rn = renamed.find( p.current );
+
+            if( p.noPin || ( rn != renamed.end() && rn->second == p.target ) )
+                continue;
+
+            if( isl.pads[(size_t) p.pad] >= 0 )
+                touched[(size_t) isl.pads[(size_t) p.pad]] = 1;
+        }
+    }
+
+    for( size_t i = 0; i < aBoard.pads.size(); ++i )
+    {
+        int is = isl.pads[i];
+
+        if( is < 0 || !touched[(size_t) is] || finalNet[i].empty() )
+            continue;
+
+        std::string& n = islandNet[(size_t) is];
+
+        if( n.empty() )
+            n = finalNet[i];
+        else if( n != finalNet[i] )
+            conflict[(size_t) is] = 1;
+    }
+
+    auto follows = [&]( int aIsland )
+    {
+        return aIsland >= 0 && touched[(size_t) aIsland] && !conflict[(size_t) aIsland]
+               && !islandNet[(size_t) aIsland].empty();
+    };
+
+    for( size_t i = 0; i < trackNet.size(); ++i )
+    {
+        if( follows( isl.tracks[i] ) )
+            trackNet[i] = islandNet[(size_t) isl.tracks[i]];
+    }
+
+    for( size_t i = 0; i < arcNet.size(); ++i )
+    {
+        if( follows( isl.arcs[i] ) )
+            arcNet[i] = islandNet[(size_t) isl.arcs[i]];
+    }
+
+    for( size_t i = 0; i < viaNet.size(); ++i )
+    {
+        if( follows( isl.vias[i] ) )
+            viaNet[i] = islandNet[(size_t) isl.vias[i]];
+    }
+
+    // items per net afterwards, and those that stay on their net although they touch pads that
+    // left it (conflicting islands: KiCad leaves them alone too, DRC reports the short)
+    struct ItemCount
+    {
+        int tracks = 0, vias = 0, zones = 0;
+        int total() const { return tracks + vias + zones; }
+    };
+
+    std::unordered_map<std::string, ItemCount> itemsAfter, itemsStay;
+
+    for( size_t i = 0; i < trackNet.size(); ++i )
+    {
+        ++itemsAfter[trackNet[i]].tracks;
+
+        if( isl.tracks[i] >= 0 && touched[(size_t) isl.tracks[i]] && conflict[(size_t) isl.tracks[i]] )
+            ++itemsStay[trackNet[i]].tracks;
+    }
+
+    for( size_t i = 0; i < arcNet.size(); ++i )
+    {
+        ++itemsAfter[arcNet[i]].tracks;
+
+        if( isl.arcs[i] >= 0 && touched[(size_t) isl.arcs[i]] && conflict[(size_t) isl.arcs[i]] )
+            ++itemsStay[arcNet[i]].tracks;
+    }
+
+    for( size_t i = 0; i < viaNet.size(); ++i )
+    {
+        ++itemsAfter[viaNet[i]].vias;
+
+        if( isl.vias[i] >= 0 && touched[(size_t) isl.vias[i]] && conflict[(size_t) isl.vias[i]] )
+            ++itemsStay[viaNet[i]].vias;
+    }
+
+    for( size_t i = 0; i < zoneNet.size(); ++i )
+    {
+        const Zone& z = aBoard.zones[i];
+
+        if( z.keepout || zoneNet[i].empty() )
+            continue;
+
+        ++itemsAfter[zoneNet[i]].zones;
+
+        if( zoneNet[i] != zoneNet0[i] || z.footprint >= 0 )
+            continue;
+
+        for( int pi : padsOfZone( i ) )
+        {
+            if( finalNet[(size_t) pi] != zoneNet[i] )
+            {
+                ++itemsStay[zoneNet[i]].zones;
+                break;
+            }
+        }
+    }
 
     // ---- lines, footprint by footprint
     for( size_t c = 0; c < comps.size(); ++c )
@@ -1031,6 +1417,52 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
                       { comp.ref, fp.libId, comp.footprint } ) );
         }
 
+        if( d.setFields )
+        {
+            ++cnt.fieldUpdates;
+            change.setFields = true;
+            change.fields = comp.fields;
+            add( UpdateKind::FIELDS, UpdateSeverity::ACTION, d.footprint, TrF( "Update {0} fields.", { comp.ref } ) );
+        }
+
+        if( d.bomDiffers || d.dnpDiffers || d.posDiffers )
+        {
+            change.setAttributes = true;
+            change.dnp = comp.dnp;
+            change.excludeFromBom = comp.excludeFromBom;
+            change.excludeFromPosFiles = comp.excludeFromPosFiles;
+
+            // without the "dnp" attribute (older boards) the footprint keeps what it has
+            if( aBoard.version < kKicad8Version )
+                change.dnp = hasAttr( fp, "dnp" );
+        }
+
+        if( d.bomDiffers )
+        {
+            ++cnt.attributeChanges;
+            add( UpdateKind::ATTRIBUTE, UpdateSeverity::ACTION, d.footprint,
+                 comp.excludeFromBom
+                         ? TrF( "Add {0} 'exclude from BOM' fabrication attribute.", { comp.ref } )
+                         : TrF( "Remove {0} 'exclude from BOM' fabrication attribute.", { comp.ref } ) );
+        }
+
+        if( d.dnpDiffers )
+        {
+            ++cnt.attributeChanges;
+            add( UpdateKind::ATTRIBUTE, UpdateSeverity::ACTION, d.footprint,
+                 comp.dnp ? TrF( "Add {0} 'Do not place' fabrication attribute.", { comp.ref } )
+                          : TrF( "Remove {0} 'Do not place' fabrication attribute.", { comp.ref } ) );
+        }
+
+        if( d.posDiffers )
+        {
+            ++cnt.attributeChanges;
+            add( UpdateKind::ATTRIBUTE, UpdateSeverity::ACTION, d.footprint,
+                 comp.excludeFromPosFiles
+                         ? TrF( "Add {0} 'exclude from position files' fabrication attribute.", { comp.ref } )
+                         : TrF( "Remove {0} 'exclude from position files' fabrication attribute.", { comp.ref } ) );
+        }
+
         for( const PadDecision& p : d.pads )
         {
             const Pad& pad = aBoard.pads[(size_t) p.pad];
@@ -1069,7 +1501,17 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
             }
         }
 
-        if( change.setReference || change.setValue || change.setPath || !change.pads.empty() )
+        if( !d.pins.empty() )
+        {
+            cnt.pinUpdates += (int) d.pins.size();
+            change.pins = d.pins;
+            add( UpdateKind::PIN_FUNCTIONS, UpdateSeverity::ACTION, d.footprint,
+                 TrF( "Update the pin functions and pin types of {0} ({1} pads).",
+                      { comp.ref, std::to_string( d.pins.size() ) } ) );
+        }
+
+        if( change.setReference || change.setValue || change.setPath || !change.pads.empty() || change.setFields
+            || change.setAttributes || !change.pins.empty() )
             aPlan.footprints.push_back( std::move( change ) );
     }
 
@@ -1098,6 +1540,58 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
         }
     }
 
+    // ---- tracks, vias and zones that move to another net
+    std::map<std::pair<std::string, std::string>, ItemCount> moved;
+
+    auto moveItem = [&]( PcbUpdate::ItemChange::Kind aKind, size_t aIndex, const std::string& aFrom,
+                         const std::string& aTo )
+    {
+        if( aFrom == aTo )
+            return;
+
+        aPlan.items.push_back( { aKind, (int) aIndex, aTo } );
+
+        if( aKind == PcbUpdate::ItemChange::VIA )
+            ++moved[{ aFrom, aTo }].vias;
+        else
+            ++moved[{ aFrom, aTo }].tracks;
+    };
+
+    for( size_t i = 0; i < trackNet.size(); ++i )
+        moveItem( PcbUpdate::ItemChange::TRACK, i, trackNet0[i], trackNet[i] );
+
+    for( size_t i = 0; i < arcNet.size(); ++i )
+        moveItem( PcbUpdate::ItemChange::ARC, i, arcNet0[i], arcNet[i] );
+
+    for( size_t i = 0; i < viaNet.size(); ++i )
+        moveItem( PcbUpdate::ItemChange::VIA, i, viaNet0[i], viaNet[i] );
+
+    for( const auto& [nets, count] : moved )
+    {
+        cnt.itemsReconnected += count.tracks + count.vias;
+        add( UpdateKind::ITEMS_RECONNECT, UpdateSeverity::ACTION, -1,
+             TrF( "Reconnect tracks and vias from {0} to {1} ({2} tracks, {3} vias).",
+                  { shown( nets.first ), shown( nets.second ), std::to_string( count.tracks ),
+                    std::to_string( count.vias ) } ) );
+    }
+
+    for( size_t i = 0; i < zoneNet.size(); ++i )
+    {
+        if( zoneNet[i] == zoneNet0[i] )
+            continue;
+
+        const Zone& z = aBoard.zones[i];
+        aPlan.items.push_back( { PcbUpdate::ItemChange::ZONE, (int) i, zoneNet[i] } );
+        ++cnt.zonesReconnected;
+
+        if( z.name.empty() )
+            add( UpdateKind::ZONE_RECONNECT, UpdateSeverity::ACTION, -1,
+                 TrF( "Reconnect copper zone from {0} to {1}.", { shown( zoneNet0[i] ), shown( zoneNet[i] ) } ) );
+        else
+            add( UpdateKind::ZONE_RECONNECT, UpdateSeverity::ACTION, -1,
+                 TrF( "Reconnect copper zone {0} from {1} to {2}.", { z.name, shown( zoneNet0[i] ), shown( zoneNet[i] ) } ) );
+    }
+
     for( size_t n = 1; n < aBoard.nets.size(); ++n )
     {
         const std::string& name = aBoard.nets[n];
@@ -1105,16 +1599,17 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
         if( name.empty() || renamed.count( name ) )
             continue;
 
-        const bool items = tracksOn[n] + viasOn[n] + zonesOn[n] > 0;
+        auto            after = itemsAfter.find( name );
+        const ItemCount left = after == itemsAfter.end() ? ItemCount() : after->second;
 
         if( !usedAfter.count( name ) )
         {
-            if( items )
+            if( left.total() > 0 )
             {
                 add( UpdateKind::NET_KEPT, UpdateSeverity::WARNING, -1,
                      TrF( "Net {0} has no pads left but is still used by {1} tracks, {2} vias and {3} zones; it is kept.",
-                          { shown( name ), std::to_string( tracksOn[n] ), std::to_string( viasOn[n] ),
-                            std::to_string( zonesOn[n] ) } ) );
+                          { shown( name ), std::to_string( left.tracks ), std::to_string( left.vias ),
+                            std::to_string( left.zones ) } ) );
             }
             else if( aBoard.netTable )
             {
@@ -1126,34 +1621,46 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
             continue;
         }
 
-        bool lost = false;
+        auto stay = itemsStay.find( name );
 
-        for( int pi : padsOnNet[name] )
-            lost |= finalNet[(size_t) pi] != name;
-
-        if( lost && items )
+        if( stay != itemsStay.end() && stay->second.total() > 0 )
         {
             ++cnt.netsWithItemsLeft;
             add( UpdateKind::NET_ITEMS_STAY, UpdateSeverity::INFO, -1,
                  TrF( "Pads moved away from net {0}, but its {1} tracks, {2} vias and {3} zones stay on it.",
-                      { shown( name ), std::to_string( tracksOn[n] ), std::to_string( viasOn[n] ),
-                        std::to_string( zonesOn[n] ) } ) );
+                      { shown( name ), std::to_string( stay->second.tracks ), std::to_string( stay->second.vias ),
+                        std::to_string( stay->second.zones ) } ) );
         }
     }
 
-    // ---- footprints without a symbol stay as they are
+    // ---- footprints without a symbol stay, but lose their symbol association (KiCad clears the
+    // path of a footprint no symbol claims)
     for( size_t i = 0; i < aBoard.footprints.size(); ++i )
     {
         if( fpUsed[i] )
             continue;
 
+        const Footprint& fp = aBoard.footprints[i];
         ++cnt.extraFootprints;
         add( UpdateKind::EXTRA_FOOTPRINT, UpdateSeverity::INFO, (int) i,
-             TrF( "Footprint {0} has no symbol in the schematic; it is kept.", { footprintLabel( aBoard.footprints[i] ) } ) );
+             TrF( "Footprint {0} has no symbol in the schematic; it is kept.", { footprintLabel( fp ) } ) );
+
+        if( !fp.path.empty() )
+        {
+            PcbUpdate::FootprintChange change;
+            change.footprint = (int) i;
+            change.setPath = true;
+            aPlan.footprints.push_back( std::move( change ) );
+            ++cnt.associationChanges;
+            add( UpdateKind::ASSOCIATION, UpdateSeverity::ACTION, (int) i,
+                 TrF( "Remove the symbol association of {0}.", { footprintLabel( fp ) } ) );
+        }
     }
 
     cnt.changes = cnt.referenceChanges + cnt.valueChanges + cnt.associationChanges + cnt.padsConnected
-                  + cnt.padsReconnected + cnt.padsDisconnected + cnt.netsAdded + cnt.netsRenamed + cnt.netsRemoved;
+                  + cnt.padsReconnected + cnt.padsDisconnected + cnt.netsAdded + cnt.netsRenamed + cnt.netsRemoved
+                  + cnt.itemsReconnected + cnt.zonesReconnected + cnt.fieldUpdates + cnt.attributeChanges
+                  + cnt.pinUpdates;
 }
 
 
@@ -1321,6 +1828,176 @@ std::string netNodeText( const NetStyle& aStyle, int aCode, const std::string& a
     return "(net " + std::to_string( aCode ) + " " + name + ")";
 }
 
+
+/// Remove a child node together with the white space in front of it.
+void removeChild( const ItemTree& aTree, N aParent, N aChild, std::vector<Patch>& aPatches )
+{
+    (void) aTree;
+    size_t prevEnd = aParent.begin() + 1;
+
+    for( N c = aParent.first(); c; c = c.next() )
+    {
+        if( c.begin() == aChild.begin() )
+            break;
+
+        prevEnd = c.end();
+    }
+
+    aPatches.push_back( { prevEnd, aChild.end(), std::string() } );
+}
+
+
+/// The net of a track, arc, via or zone item: "(net N)", "(net N name)" or "(net name)" in the
+/// file's style, and a zone's "(net_name name)".
+void setItemNet( const ItemTree& aTree, const NetStyle& aStyle, int aCode, const std::string& aName,
+                 std::vector<Patch>& aPatches )
+{
+    N net = aTree.root.find( "net" );
+
+    if( net )
+    {
+        N        a0 = net.arg( 0 );
+        NetStyle here = aStyle;
+        here.namesOnly = !( a0 && a0.isNumber() );
+
+        if( !here.namesOnly && !net.arg( 1 ) )
+            aPatches.push_back( { net.begin(), net.end(), "(net " + std::to_string( aCode ) + ")" } );
+        else
+            aPatches.push_back( { net.begin(), net.end(), netNodeText( here, aCode, aName ) } );
+    }
+    else
+    {
+        // an item without a net: right before its uuid, where KiCad writes the net
+        N anchor;
+
+        for( N c = aTree.root.arg( 0 ); c && !anchor; c = c.next() )
+        {
+            if( isHead( c, { "uuid", "tstamp" } ) )
+                anchor = c;
+        }
+
+        const std::string text = netNodeText( aStyle, aCode, aName );
+
+        if( anchor )
+            aPatches.push_back( { anchor.begin(), anchor.begin(), text + spaceBefore( aTree, aTree.root, anchor ) } );
+        else
+            aPatches.push_back( { aTree.root.end() - 1, aTree.root.end() - 1, " " + text } );
+    }
+
+    N netName = aTree.root.find( "net_name" );
+
+    if( netName && netName.arg( 0 ) )
+        aPatches.push_back( { netName.arg( 0 ).begin(), netName.arg( 0 ).end(), QuoteString( aName ) } );
+}
+
+
+/// Insert aText as a child of aParent in front of the first child whose head is in aBefore,
+/// else after its last child list, with the white space of the child it goes next to.
+void insertChild( const ItemTree& aTree, N aParent, std::initializer_list<const char*> aBefore,
+                  const std::string& aText, std::vector<Patch>& aPatches )
+{
+    N anchor;
+
+    for( N c = aParent.arg( 0 ); c && !anchor; c = c.next() )
+    {
+        if( isHead( c, aBefore ) )
+            anchor = c;
+    }
+
+    if( anchor )
+    {
+        aPatches.push_back( { anchor.begin(), anchor.begin(), aText + spaceBefore( aTree, aParent, anchor ) } );
+        return;
+    }
+
+    N last;
+
+    for( N c = aParent.first(); c; c = c.next() )
+    {
+        if( c.isList() )
+            last = c;
+    }
+
+    if( last )
+        aPatches.push_back( { last.end(), last.end(), spaceBefore( aTree, aParent, last ) + aText } );
+    else
+        aPatches.push_back( { aParent.end() - 1, aParent.end() - 1, " " + aText } );
+}
+
+
+/// Remove a child node and the white space after it (before it when it is the last child), so
+/// that an insertion in front of it stays intact.
+void removeChildForward( const ItemTree& aTree, N aParent, N aChild, std::vector<Patch>& aPatches )
+{
+    N next = aChild.next();
+
+    if( next )
+        aPatches.push_back( { aChild.begin(), next.begin(), std::string() } );
+    else
+        removeChild( aTree, aParent, aChild, aPatches );
+}
+
+
+/// A new footprint field the way KiCad adds one in an update: hidden, on the fabrication layer
+/// of the footprint's side, at the footprint's origin, turned with it. aTemplate is a field of
+/// the same footprint whose layout (one node per line or one line) is copied.
+std::string newFieldText( const ItemTree& aTree, N aTemplate, const std::string& aName, const std::string& aValue,
+                          const Footprint& aFp )
+{
+    double angle = std::fmod( aFp.angle, 360.0 );
+
+    if( angle < 0 )
+        angle += 360.0;
+
+    const std::string head = "(property " + QuoteString( aName ) + " " + QuoteString( aValue );
+    const std::vector<std::string> parts = { "(at 0 0 " + FormatNumber( angle ) + ")",
+                                             "(layer " + QuoteString( aFp.back ? "B.Fab" : "F.Fab" ) + ")",
+                                             "(hide yes)", "(uuid " + QuoteString( NewUuid() ) + ")" };
+    std::string ws, inner;
+
+    if( aTemplate )
+    {
+        ws = spaceBefore( aTree, aTree.root, aTemplate );
+
+        for( N c = aTemplate.first(); c && inner.empty(); c = c.next() )
+        {
+            if( c.isList() )
+                inner = spaceBefore( aTree, aTemplate, c );
+        }
+    }
+
+    if( inner.find( '\n' ) == std::string::npos )
+    {
+        std::string text = head;
+
+        for( const std::string& p : parts )
+            text += " " + p;
+
+        return text + " (effects (font (size 1 1) (thickness 0.15))))";
+    }
+
+    // one node per line: the step is what the template's children are indented more than it
+    size_t nl = ws.rfind( '\n' );
+
+    if( nl != std::string::npos && nl > 0 && ws[nl - 1] == '\r' )
+        --nl; // CRLF files
+
+    const std::string own = nl == std::string::npos ? std::string( "\n" ) : ws.substr( nl );
+    std::string       step = "\t";
+
+    if( inner.size() > own.size() && inner.compare( 0, own.size(), own ) == 0 )
+        step = inner.substr( own.size() );
+
+    const std::string in1 = own + step, in2 = in1 + step, in3 = in2 + step;
+    std::string       text = head;
+
+    for( const std::string& p : parts )
+        text += in1 + p;
+
+    text += in1 + "(effects" + in2 + "(font" + in3 + "(size 1 1)" + in3 + "(thickness 0.15)" + in2 + ")" + in1 + ")";
+    return text + own + ")";
+}
+
 } // anonymous namespace
 
 
@@ -1478,7 +2155,13 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
             if( fc.setValue )
                 setText( "Value", fc.value );
 
-            if( fc.setPath )
+            if( fc.setPath && fc.path.empty() )
+            {
+                // no symbol: KiCad writes no path at all
+                if( N pathNode = tree.root.find( "path" ) )
+                    removeChild( tree, tree.root, pathNode, patches );
+            }
+            else if( fc.setPath )
             {
                 N pathNode = tree.root.find( "path" );
 
@@ -1510,9 +2193,117 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
                 }
             }
 
-            if( !fc.pads.empty() )
+            if( fc.setFields )
             {
-                std::vector<N> padNodes;
+                // the last field (a property with a position and a layer, not a key/value pair):
+                // new fields go after it
+                N lastField;
+
+                for( N c = tree.root.arg( 0 ); c; c = c.next() )
+                {
+                    if( isHead( c, { "property" } ) && c.arg( 2 ) )
+                        lastField = c;
+                }
+
+                for( const auto& [name, value] : fc.fields )
+                {
+                    N node;
+
+                    for( N c = tree.root.arg( 0 ); c && !node; c = c.next() )
+                    {
+                        if( isHead( c, { "property" } ) && c.arg( 1 ) && c.str( 0 ) == name )
+                            node = c;
+                    }
+
+                    if( node )
+                    {
+                        auto have = fp.fields.find( name );
+                        N    v = node.arg( 1 );
+
+                        if( v.isAtom() && ( have == fp.fields.end() || have->second != value ) )
+                            patches.push_back( { v.begin(), v.end(), textToken( v, value ) } );
+                    }
+                    else if( lastField )
+                    {
+                        patches.push_back( { lastField.end(), lastField.end(),
+                                             spaceBefore( tree, tree.root, lastField )
+                                                     + newFieldText( tree, lastField, name, value, fp ) } );
+                    }
+                    else
+                    {
+                        insertChild( tree, tree.root, { "path", "sheetname", "sheetfile", "attr", "fp_line", "pad" },
+                                     newFieldText( tree, N(), name, value, fp ), patches );
+                    }
+                }
+            }
+
+            if( fc.setAttributes )
+            {
+                N                        attr = tree.root.find( "attr" );
+                std::vector<std::string> tokens;
+
+                if( attr )
+                {
+                    for( N a = attr.arg( 0 ); a; a = a.next() )
+                        tokens.emplace_back( a.text() );
+                }
+
+                auto setToken = [&]( const char* aToken, bool aOn )
+                {
+                    tokens.erase( std::remove( tokens.begin(), tokens.end(), aToken ), tokens.end() );
+
+                    if( aOn )
+                        tokens.emplace_back( aToken );
+                };
+
+                setToken( "exclude_from_bom", fc.excludeFromBom );
+                setToken( "dnp", fc.dnp );
+                setToken( "exclude_from_pos_files", fc.excludeFromPosFiles );
+
+                // KiCad's order; tokens it does not know stay at the end
+                static const char* const kOrder[] = { "smd", "through_hole", "board_only", "exclude_from_pos_files",
+                                                      "exclude_from_bom", "allow_missing_courtyard", "dnp",
+                                                      "allow_soldermask_bridges" };
+                std::string text = "(attr";
+                bool        any = false;
+
+                for( const char* o : kOrder )
+                {
+                    if( std::find( tokens.begin(), tokens.end(), o ) != tokens.end() )
+                    {
+                        text += std::string( " " ) + o;
+                        any = true;
+                    }
+                }
+
+                for( const std::string& t : tokens )
+                {
+                    if( std::none_of( std::begin( kOrder ), std::end( kOrder ), [&]( const char* o ) { return t == o; } ) )
+                    {
+                        text += " " + t;
+                        any = true;
+                    }
+                }
+
+                text += ")";
+
+                if( attr && any )
+                    patches.push_back( { attr.begin(), attr.end(), text } );
+                else if( attr )
+                    removeChild( tree, tree.root, attr, patches );
+                else if( any )
+                    insertChild( tree, tree.root,
+                                 { "duplicate_pad_numbers_are_jumpers", "net_tie_pad_groups", "jumper_pad_groups",
+                                   "private_layers", "fp_line", "fp_arc", "fp_circle", "fp_rect", "fp_poly", "fp_curve",
+                                   "fp_text", "fp_text_box", "pad", "zone", "group", "embedded_fonts", "model" },
+                                 text, patches );
+            }
+
+            std::vector<N>                  padNodes;
+            std::unordered_map<int, size_t> position;
+
+            if( !fc.pads.empty() || !fc.pins.empty() )
+            {
                 tree.root.each( "pad", [&]( N p ) { padNodes.push_back( p ); } );
 
                 if( padNodes.size() != padsOf[(size_t) fc.footprint].size() )
@@ -1520,11 +2311,12 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
                             TrF( "The footprint {0} cannot be updated: its pads in the file do not match the board model",
                                  { fp.reference } ) );
 
-                std::unordered_map<int, size_t> position;
-
                 for( size_t k = 0; k < padsOf[(size_t) fc.footprint].size(); ++k )
                     position[padsOf[(size_t) fc.footprint][k]] = k;
+            }
 
+            if( !fc.pads.empty() )
+            {
                 for( const PcbUpdate::PadChange& pc : fc.pads )
                 {
                     N pad = padNodes[position.at( pc.pad )];
@@ -1604,8 +2396,77 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
                 }
             }
 
+            // pin functions and pin types, after the pad's net (insertions in front of the same
+            // node keep their order: net, then pin function, then pin type)
+            for( const PcbUpdate::PinChange& pc : fc.pins )
+            {
+                N pad = padNodes[position.at( pc.pad )];
+
+                auto setPinNode = [&]( const char* aHead, const std::string& aValue,
+                                       std::initializer_list<const char*> aBefore )
+                {
+                    N node = pad.find( aHead );
+
+                    if( aValue.empty() )
+                    {
+                        if( node )
+                            removeChildForward( tree, pad, node, patches );
+
+                        return;
+                    }
+
+                    const std::string text = std::string( "(" ) + aHead + " " + QuoteString( aValue ) + ")";
+
+                    if( node )
+                    {
+                        if( node.str( 0 ) != aValue )
+                            patches.push_back( { node.begin(), node.end(), text } );
+                    }
+                    else
+                    {
+                        insertChild( tree, pad, aBefore, text, patches );
+                    }
+                };
+
+                setPinNode( "pinfunction", pc.function,
+                            { "pintype", "die_length", "die_delay", "solder_mask_margin", "solder_paste_margin",
+                              "solder_paste_margin_ratio", "clearance", "zone_connect", "thermal_width",
+                              "thermal_bridge_width", "thermal_gap", "thermal_bridge_angle", "teardrops", "options",
+                              "primitives", "tstamp", "uuid", "property", "padstack", "net_tie" } );
+                setPinNode( "pintype", pc.type,
+                            { "die_length", "die_delay", "solder_mask_margin", "solder_paste_margin",
+                              "solder_paste_margin_ratio", "clearance", "zone_connect", "thermal_width",
+                              "thermal_bridge_width", "thermal_gap", "thermal_bridge_angle", "teardrops", "options",
+                              "primitives", "tstamp", "uuid", "property", "padstack", "net_tie" } );
+            }
+
             if( !patches.empty() )
                 doc.Replace( di, applyPatches( tree.body, patches ) );
+        }
+
+        // tracks, arcs, vias and zones that move to another net
+        for( const PcbUpdate::ItemChange& ic : aPlan.items )
+        {
+            int item = -1;
+
+            switch( ic.kind )
+            {
+            case PcbUpdate::ItemChange::TRACK: item = board.tracks.at( (size_t) ic.index ).docItem; break;
+            case PcbUpdate::ItemChange::ARC: item = board.arcs.at( (size_t) ic.index ).docItem; break;
+            case PcbUpdate::ItemChange::VIA: item = board.vias.at( (size_t) ic.index ).docItem; break;
+            case PcbUpdate::ItemChange::ZONE: item = board.zones.at( (size_t) ic.index ).docItem; break;
+            }
+
+            int di = item >= 0 && item < (int) aTarget.docMap.size() ? aTarget.docMap[(size_t) item] : -1;
+            auto code = codeOf.find( ic.net );
+
+            if( di < 0 || ( !style.namesOnly && code == codeOf.end() ) )
+                throw std::runtime_error( Tr( "A track, via or zone was not found in the file" ) );
+
+            ItemTree           tree( doc.Item( (size_t) di ).body );
+            std::vector<Patch> patches;
+            setItemNet( tree, style, code == codeOf.end() ? 0 : code->second, ic.net, patches );
+            doc.Replace( di, applyPatches( tree.body, patches ) );
         }
 
         // new nets are declared next to the others, before anything refers to them

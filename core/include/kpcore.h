@@ -478,10 +478,13 @@ const char* kp_core_version( void );
 /* ------------------------------------------------------------------------------------------
  * Phase 7: update PCB from schematic (KiCad's "Update PCB from Schematic" with its default
  * options). The plan compares the schematic's symbols and nets with a board; applying it
- * changes references, values, symbol associations, pad nets and net declarations of the
- * board's document in ONE undo step. Footprints are neither added, replaced nor deleted;
- * what only needs a look (missing footprints, footprints without symbol, other footprint
- * library ids, tracks that stay on a net whose pads moved) is reported.
+ * changes references, values, symbol associations, footprint fields, fabrication attributes
+ * (do not place, exclude from BOM / position files), pad nets, pin functions and pin types,
+ * the nets of tracks, vias and zones that follow their pads, and net declarations of the
+ * board's document in ONE undo step. Footprints are neither added, replaced nor deleted (that needs the footprint
+ * libraries); what only needs a look (missing footprints, footprints without symbol, other
+ * footprint library ids, tracks that stay on a net while touching pads now on another net)
+ * is reported.
  * ------------------------------------------------------------------------------------------ */
 typedef struct kp_pcb_update kp_pcb_update;
 
@@ -503,7 +506,12 @@ enum
     KP_UPDATE_NET_KEPT = 14,         /**< a net without pads is kept because items still use it (warning) */
     KP_UPDATE_MISSING_FOOTPRINT = 15,/**< a symbol has no footprint on the board (report only) */
     KP_UPDATE_EXTRA_FOOTPRINT = 16,  /**< a footprint has no symbol, it is kept (report only) */
-    KP_UPDATE_INCOMPLETE = 17        /**< the schematic is incomplete (sub-sheets missing), nothing is applied */
+    KP_UPDATE_INCOMPLETE = 17,       /**< the schematic is incomplete (sub-sheets missing), nothing is applied */
+    KP_UPDATE_ITEMS_RECONNECT = 18,  /**< tracks and vias move to another net with their pads */
+    KP_UPDATE_ZONE_RECONNECT = 19,   /**< a zone on a net the schematic no longer has moves to another net */
+    KP_UPDATE_FIELDS = 20,           /**< footprint fields (datasheet, description, user fields) change */
+    KP_UPDATE_ATTRIBUTE = 21,        /**< 'do not place', 'exclude from BOM' or 'exclude from position files' changes */
+    KP_UPDATE_PIN_FUNCTIONS = 22     /**< pad pin functions / pin types change */
 };
 
 enum
@@ -535,6 +543,11 @@ typedef struct
     int32_t warnings;
     int32_t changes;              /**< edits an update makes; 0 = the board is up to date */
     int32_t incomplete;           /**< 1 = sub-sheet files are missing, the update is refused */
+    int32_t items_reconnected;    /**< tracks, arcs and vias that move to another net */
+    int32_t zones_reconnected;
+    int32_t field_updates;        /**< footprints whose fields change */
+    int32_t attribute_changes;    /**< fabrication attributes added or removed */
+    int32_t pin_updates;          /**< pads whose pin function or pin type changes */
 } kp_pcb_update_counts;
 
 typedef struct

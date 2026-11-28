@@ -1009,9 +1009,11 @@ static int cmdSch2Pcb( int argc, char** argv )
     printf( "symbols %d, footprints %d: matched by path %d, by reference %d\n", c.symbols, c.footprints,
             c.matched_by_path, c.matched_by_reference );
     printf( "changes %d: reference %d, value %d, association %d, pads connected %d, reconnected %d, disconnected %d, "
-            "nets added %d, renamed %d, removed %d\n",
+            "nets added %d, renamed %d, removed %d, tracks and vias reconnected %d, zones reconnected %d, "
+            "fields %d, attributes %d, pin functions %d\n",
             c.changes, c.reference_changes, c.value_changes, c.association_changes, c.pads_connected,
-            c.pads_reconnected, c.pads_disconnected, c.nets_added, c.nets_renamed, c.nets_removed );
+            c.pads_reconnected, c.pads_disconnected, c.nets_added, c.nets_renamed, c.nets_removed,
+            c.items_reconnected, c.zones_reconnected, c.field_updates, c.attribute_changes, c.pin_updates );
     printf( "report only: missing footprints %d, extra footprints %d, other footprint ids %d, nets with items left %d, "
             "warnings %d\n",
             c.missing_footprints, c.extra_footprints, c.footprint_differs, c.nets_with_items_left, c.warnings );

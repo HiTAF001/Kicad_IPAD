@@ -303,8 +303,17 @@ public:
     }
 
     void Run( Connectivity& out );
+    void Islands( CopperIslands& out );
+    void ZonePads( std::vector<std::vector<int>>& out );
 
 private:
+    /// The copper items; aIslands: items of any net and none, no zones (net propagation).
+    void collect( bool aIslands );
+    int  netOf( const CItem& it ) const;
+    /// Union the touching items among aIds, found through a grid hash; aIslands: two pads of
+    /// different nets never join (KiCad: neither can change its net).
+    void uniteTouching( const std::vector<int>& aIds, bool aIslands );
+
     uint64_t layerBit( int layer ) const
     {
         if( layer < 0 || layer >= (int) m_b.layers.size() )
@@ -593,16 +602,15 @@ void Solver::anchors( const CItem& it, std::vector<Pt>& out ) const
 }
 
 
-void Solver::Run( Connectivity& out )
+void Solver::collect( bool aIslands )
 {
-    out = Connectivity();
+    m_items.clear();
 
-    // ---- items
     for( size_t i = 0; i < m_b.pads.size(); ++i )
     {
         const Pad& p = m_b.pads[i];
 
-        if( p.net <= 0 || p.attr == PadAttr::NPTH )
+        if( ( p.net <= 0 && !aIslands ) || p.attr == PadAttr::NPTH )
             continue;
 
         uint64_t layers = 0;
@@ -622,7 +630,7 @@ void Solver::Run( Connectivity& out )
     {
         const Via& v = m_b.vias[i];
 
-        if( v.net <= 0 )
+        if( v.net <= 0 && !aIslands )
             continue;
 
         int oa = 0, ob = (int) m_b.copperStack.size() - 1;
@@ -654,7 +662,7 @@ void Solver::Run( Connectivity& out )
         const Track& t = m_b.tracks[i];
         uint64_t     layers = layerBit( t.layer );
 
-        if( t.net <= 0 || !layers )
+        if( ( t.net <= 0 && !aIslands ) || !layers )
             continue;
 
         CItem it { C_TRACK, (int) i, layers, {}, {}, nullptr };
@@ -668,7 +676,7 @@ void Solver::Run( Connectivity& out )
         const ArcTrack& a = m_b.arcs[i];
         uint64_t        layers = layerBit( a.layer );
 
-        if( a.net <= 0 || !layers )
+        if( ( a.net <= 0 && !aIslands ) || !layers )
             continue;
 
         CItem it { C_ARC, (int) i, layers, {}, {}, nullptr };
@@ -680,7 +688,7 @@ void Solver::Run( Connectivity& out )
         m_items.push_back( std::move( it ) );
     }
 
-    for( size_t i = 0; i < m_b.zones.size(); ++i )
+    for( size_t i = 0; i < m_b.zones.size() && !aIslands; ++i )
     {
         const Zone& z = m_b.zones[i];
 
@@ -706,20 +714,170 @@ void Solver::Run( Connectivity& out )
             }
         }
     }
+}
 
-    auto netOf = [&]( const CItem& it ) -> int
+
+int Solver::netOf( const CItem& it ) const
+{
+    switch( it.type )
     {
+    case C_PAD: return m_b.pads[(size_t) it.index].net;
+    case C_VIA: return m_b.vias[(size_t) it.index].net;
+    case C_TRACK: return m_b.tracks[(size_t) it.index].net;
+    case C_ARC: return m_b.arcs[(size_t) it.index].net;
+    case C_ZONE: return m_b.zones[(size_t) it.index].net;
+    }
+
+    return 0;
+}
+
+
+void Solver::uniteTouching( const std::vector<int>& aIds, bool aIslands )
+{
+    const double CELL = 2.0;
+    std::unordered_map<uint64_t, std::vector<int>> grid;
+
+    auto cellKey = []( int64_t x, int64_t y )
+    { return ( (uint64_t) ( x & 0xFFFFFFFF ) << 32 ) | (uint64_t) ( y & 0xFFFFFFFF ); };
+
+    for( int id : aIds )
+    {
+        const BBox& bb = m_items[(size_t) id].bb;
+        int64_t     x0 = (int64_t) std::floor( bb.minX / CELL ), x1 = (int64_t) std::floor( bb.maxX / CELL );
+        int64_t     y0 = (int64_t) std::floor( bb.minY / CELL ), y1 = (int64_t) std::floor( bb.maxY / CELL );
+
+        for( int64_t x = x0; x <= x1; ++x )
+        {
+            for( int64_t y = y0; y <= y1; ++y )
+                grid[cellKey( x, y )].push_back( id );
+        }
+    }
+
+    std::unordered_set<uint64_t> tested;
+
+    for( auto& [key, cell] : grid )
+    {
+        (void) key;
+
+        for( size_t i = 0; i < cell.size(); ++i )
+        {
+            for( size_t j = i + 1; j < cell.size(); ++j )
+            {
+                int a = cell[i], b = cell[j];
+
+                if( find( a ) == find( b ) )
+                    continue;
+
+                uint64_t pk = ( (uint64_t) std::min( a, b ) << 32 ) | (uint64_t) std::max( a, b );
+
+                if( !tested.insert( pk ).second )
+                    continue;
+
+                const CItem& A = m_items[(size_t) a];
+                const CItem& B = m_items[(size_t) b];
+
+                if( A.bb.maxX < B.bb.minX || B.bb.maxX < A.bb.minX || A.bb.maxY < B.bb.minY
+                    || B.bb.maxY < A.bb.minY )
+                {
+                    continue;
+                }
+
+                if( aIslands && A.type == C_PAD && B.type == C_PAD && netOf( A ) != netOf( B ) )
+                    continue;
+
+                if( touches( A, B ) )
+                    unite( a, b );
+            }
+        }
+    }
+}
+
+
+void Solver::Islands( CopperIslands& out )
+{
+    collect( true );
+    m_parent.resize( m_items.size() );
+    std::iota( m_parent.begin(), m_parent.end(), 0 );
+
+    std::vector<int> all( m_items.size() );
+    std::iota( all.begin(), all.end(), 0 );
+    uniteTouching( all, true );
+
+    out = CopperIslands();
+    out.pads.assign( m_b.pads.size(), -1 );
+    out.vias.assign( m_b.vias.size(), -1 );
+    out.tracks.assign( m_b.tracks.size(), -1 );
+    out.arcs.assign( m_b.arcs.size(), -1 );
+
+    std::unordered_map<int, int> idOf;
+
+    for( size_t i = 0; i < m_items.size(); ++i )
+    {
+        const CItem& it = m_items[i];
+        int          id = idOf.emplace( find( (int) i ), (int) idOf.size() ).first->second;
+
         switch( it.type )
         {
-        case C_PAD: return m_b.pads[(size_t) it.index].net;
-        case C_VIA: return m_b.vias[(size_t) it.index].net;
-        case C_TRACK: return m_b.tracks[(size_t) it.index].net;
-        case C_ARC: return m_b.arcs[(size_t) it.index].net;
-        case C_ZONE: return m_b.zones[(size_t) it.index].net;
+        case C_PAD: out.pads[(size_t) it.index] = id; break;
+        case C_VIA: out.vias[(size_t) it.index] = id; break;
+        case C_TRACK: out.tracks[(size_t) it.index] = id; break;
+        case C_ARC: out.arcs[(size_t) it.index] = id; break;
+        case C_ZONE: break;
         }
+    }
 
-        return 0;
-    };
+    out.count = (int) idOf.size();
+}
+
+
+void Solver::ZonePads( std::vector<std::vector<int>>& out )
+{
+    collect( false );
+    out.assign( m_b.zones.size(), {} );
+
+    std::vector<std::vector<int>> padsOfNet( m_b.nets.size() );
+
+    for( size_t i = 0; i < m_items.size(); ++i )
+    {
+        int n = netOf( m_items[i] );
+
+        if( m_items[i].type == C_PAD && n > 0 && n < (int) padsOfNet.size() )
+            padsOfNet[(size_t) n].push_back( (int) i );
+    }
+
+    for( const CItem& z : m_items )
+    {
+        if( z.type != C_ZONE )
+            continue;
+
+        std::vector<int>& pads = out[(size_t) z.index];
+        int               n = m_b.zones[(size_t) z.index].net;
+
+        if( n <= 0 || n >= (int) padsOfNet.size() )
+            continue;
+
+        for( int pi : padsOfNet[(size_t) n] )
+        {
+            const CItem& p = m_items[(size_t) pi];
+
+            if( !( p.layers & z.layers ) || p.bb.maxX < z.bb.minX || z.bb.maxX < p.bb.minX
+                || p.bb.maxY < z.bb.minY || z.bb.maxY < p.bb.minY )
+                continue;
+
+            if( std::find( pads.begin(), pads.end(), p.index ) == pads.end() && zoneTouches( z, p ) )
+                pads.push_back( p.index );
+        }
+    }
+
+    for( std::vector<int>& pads : out )
+        std::sort( pads.begin(), pads.end() );
+}
+
+
+void Solver::Run( Connectivity& out )
+{
+    out = Connectivity();
+    collect( false );
 
     m_parent.resize( m_items.size() );
     std::iota( m_parent.begin(), m_parent.end(), 0 );
@@ -734,8 +892,6 @@ void Solver::Run( Connectivity& out )
             byNet[(size_t) n].push_back( (int) i );
     }
 
-    const double CELL = 2.0;
-
     for( size_t net = 1; net < byNet.size(); ++net )
     {
         const std::vector<int>& ids = byNet[net];
@@ -743,59 +899,7 @@ void Solver::Run( Connectivity& out )
         if( ids.size() < 2 )
             continue;
 
-        // ---- union touching items, using a grid hash to find candidates
-        std::unordered_map<uint64_t, std::vector<int>> grid;
-
-        auto cellKey = []( int64_t x, int64_t y )
-        { return ( (uint64_t) ( x & 0xFFFFFFFF ) << 32 ) | (uint64_t) ( y & 0xFFFFFFFF ); };
-
-        for( int id : ids )
-        {
-            const BBox& bb = m_items[(size_t) id].bb;
-            int64_t     x0 = (int64_t) std::floor( bb.minX / CELL ), x1 = (int64_t) std::floor( bb.maxX / CELL );
-            int64_t     y0 = (int64_t) std::floor( bb.minY / CELL ), y1 = (int64_t) std::floor( bb.maxY / CELL );
-
-            for( int64_t x = x0; x <= x1; ++x )
-            {
-                for( int64_t y = y0; y <= y1; ++y )
-                    grid[cellKey( x, y )].push_back( id );
-            }
-        }
-
-        std::unordered_set<uint64_t> tested;
-
-        for( auto& [key, cell] : grid )
-        {
-            (void) key;
-
-            for( size_t i = 0; i < cell.size(); ++i )
-            {
-                for( size_t j = i + 1; j < cell.size(); ++j )
-                {
-                    int a = cell[i], b = cell[j];
-
-                    if( find( a ) == find( b ) )
-                        continue;
-
-                    uint64_t pk = ( (uint64_t) std::min( a, b ) << 32 ) | (uint64_t) std::max( a, b );
-
-                    if( !tested.insert( pk ).second )
-                        continue;
-
-                    const CItem& A = m_items[(size_t) a];
-                    const CItem& B = m_items[(size_t) b];
-
-                    if( A.bb.maxX < B.bb.minX || B.bb.maxX < A.bb.minX || A.bb.maxY < B.bb.minY
-                        || B.bb.maxY < A.bb.minY )
-                    {
-                        continue;
-                    }
-
-                    if( touches( A, B ) )
-                        unite( a, b );
-                }
-            }
-        }
+        uniteTouching( ids, false );
 
         // ---- islands of this net
         std::unordered_map<int, int>  clusterOf;
@@ -945,6 +1049,20 @@ void ComputeConnectivity( const Board& aBoard, Connectivity& aOut )
 {
     Solver s( aBoard );
     s.Run( aOut );
+}
+
+
+void ComputeCopperIslands( const Board& aBoard, CopperIslands& aOut )
+{
+    Solver s( aBoard );
+    s.Islands( aOut );
+}
+
+
+void ComputeZonePads( const Board& aBoard, std::vector<std::vector<int>>& aOut )
+{
+    Solver s( aBoard );
+    s.ZonePads( aOut );
 }
 
 } // namespace kp

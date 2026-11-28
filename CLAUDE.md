@@ -61,6 +61,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
 - `fab_compare.py`, `gerber_roundtrip.py`, `gerbv_corpus.py` — üretim dosyaları ve Gerber okuyucu.
 - `verify_edit.py`, `edit_sweep.py`, `route_test.py`, `route_viz.py`, `add_track_test.py` — düzenleme/rota.
+- `sch_pcb_update.py` — sch2pcb'yi KiCad 10'a karşı sınar: şema/kart düzenler, `kpcli sch2pcb` uygular,
+  önce/sonra parity DRC + pcbnew ile pin/nitelik/alan karşılaştırır (KiCad'in python.exe'siyle çalıştır).
 - `asan_corpus.sh` — tüm korpusu ASan derlemesiyle açar (son: 451 kart + 482 şema temiz).
 - `apply_review.py` — tarayıcıda toplanan çeviri düzeltmelerini TSV'ye uygular.
 Bulut oturumunda KiCad 7 (`kicad-cli`, `pcbnew` Python) ve KiCad deposu kurulmuştu; yerelde
@@ -104,7 +106,7 @@ main'e alınmadı, hepsi derleniyor ve ctest geçiyor):
 |---|---|---|
 | `phase7-schedit` (temel `83df3e2`) | `sch_document.*`, `sch_edit.*` (~4200 satır): `kp_sch_doc_*` (çok dosyalı kayıpsız belge, tek undo), `kp_sch_edit_move/rotate/mirror/delete/set_field/set_label_text/add_wire/add_label/add_no_connect/add_junction/route`; `kpcli schedit <kök.kicad_sch> <çıkış-klasörü> ops...` (ops: move, drag, rotate, mirror, delete, field, labeltext, wire, label local/global/hier, junction, note, symbol, sheet, sheetpin, pin) | **Asıl aday.** move/rotate çalışıyor (move KiCad'deki M gibi bağlantıyı koparır — beklenen). **Hata:** `drag R2 2.54 0` R2:2'nin GND bağlantısını kaybediyor (`unconnected-(R2-Pad2)`); büyük olasılıkla pin doğrudan başka pine/güç sembolüne değiyor ve drag bu durumda tel eklemiyor (KiCad ekler). Kontrol: aşağıdaki test. kpcli usage metnine schedit eklenmemiş. Çıkış klasörüne yalnız değişen dosyalar yazılıyor (netlist için alt sayfaları da kopyala). |
 | `phase7-schedit-alt` (temel `6fdcc48`) | İlk, daha küçük deneme (~1400 satır) + `tools/sch_edit_roundtrip.cmake` + core.tsv satırları | Yedek. Roundtrip testi ve çeviri satırları `phase7-schedit`'e taşınabilir; geri kalanı büyük olasılıkla atılır. |
-| `phase7-sch2pcb` (temel `83df3e2`) | `sch_to_pcb.*` (~1800 satır): `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi (sayılar, satırlar, çevrilmiş metin), `kp_edit_update_from_schematic(doc, kart, şema, ...)`; `kpcli sch2pcb`; core.tsv'ye 27 satır | pic_programmer'da 63/63 footprint yol (path) ile eşleşti, 0 değişiklik (doğru). Değişiklik içeren senaryolar (yeni sembol, silinen sembol, değer/footprint değişimi, net adı değişimi) **test edilmedi**. |
+| `phase7-sch2pcb` (temel `83df3e2`, main birleştirildi) | `sch_to_pcb.*`: `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi, `kp_edit_update_from_schematic(...)`; `kpcli sch2pcb`; KiCad 10 kuralları: değer/referans/yol, alanlar, DNP/BOM/konum nitelikleri, pad netleri, pin işlevi/tipi, pistler/via'lar pad'leriyle birlikte (bağlantı adaları), ölü netlerdeki bölgeler, sembolsüz footprint'in yolu silinir | **Doğrulandı:** `tools/oracle/sch_pcb_update.py` (KiCad 10.0.4 pcbnew + parity DRC) 27/27 senaryo; ctest `sch2pcb_roundtrip`. Bilinçli fark: yol tutmazsa referansla eşleşir (KiCad'in Re-link seçeneği). Açık: eksik footprint ekleme / footprint değiştirme (kütüphane gerekir → Faz 8), sayfa DNP bayrakları, alternatif pin tipi, sheetname/sheetfile. |
 
 Drag hatasını yeniden üretmek:
 ```sh
@@ -120,8 +122,7 @@ Faz 7 yapılacaklar (sırayla öneri):
    "düzenle → netlist aynı mı / beklenen fark mı" testi; undo ile bayt bayt geri dönüş (ctest,
    `sch_edit_roundtrip.cmake` alt daldan); KiCad 7 ile açılıp `kicad-cli sch export netlist`
    aynı mı (oracle); ASan korpus taraması.
-2. `phase7-sch2pcb`: değişiklikli senaryolar için test şemaları üret, KiCad'in "Update PCB from
-   Schematic" sonucuyla karşılaştır (pcbnew Python ile); `main`'e birleştir.
+2. ~~`phase7-sch2pcb`: KiCad ile karşılaştır~~ — bitti (27/27, yukarıdaki tablo); `main`'e birleştirilecek.
 3. Uygulama: şema görünümünde düzenleme modu (taşı/döndür/sil/alan), Pencil ile tel çizme,
    etiket ekleme; proje modunda "Update PCB" düğmesi + değişiklik önizleme sayfası; şema
    dosyalarını klasöre geri kaydetme (`kp_sch_doc_file_text` + `file_modified`).
