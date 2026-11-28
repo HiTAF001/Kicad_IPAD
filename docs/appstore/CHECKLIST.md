@@ -75,27 +75,42 @@ uygulama içi satın almayı reddeder. Açmadan önce:
    ile aynı), Reference Name "Netloom Pro (lifetime)", fiyat, İngilizce + Türkçe ad/açıklama,
    inceleme için Pro ekranının görüntüsü (CI'daki `33-netloom-pro`). İlk ürün uygulamanın bir
    sürümüyle birlikte incelemeye gönderilir.
-3. **Lisans sunucusu:** `server/license/README.md` → Kurulum ve yayın. Sonra `project.yml`'de
-   `NetloomLicenseServer` (https adresi) ve `NetloomLicensePublicKeys` (açık anahtar) doldur.
-   E-posta sağlayıcının adını `PRIVACY.md`'deki "Service providers" maddesine yaz ve
-   "not available yet" başlıklarını kaldır.
+3. **Lisans sunucusu:** `server/license/README.md` → Kurulum ve yayın (Gmail uygulama şifresi,
+   D1, sırlar, master anahtar özetleri, isteğe bağlı Google / GitHub / Apple). Sonra
+   `project.yml`'de `NetloomLicenseServer` (`https://netloom-license.seyhanlabs.workers.dev`) ve
+   `NetloomLicensePublicKeys` (açık anahtar) doldur. `PRIVACY.md`'deki "not available yet" /
+   "henüz yok" başlıklarını kaldır; e-posta Gmail'den başka bir hizmetle gidecekse "Service
+   providers" maddesini de düzelt.
 4. **App Privacy** (App Store Connect) "Data Not Collected"tan şuna döner: Contact Info → **Email
-   Address** ve Identifiers → **User ID** (hesap kimliği); ikisi de App Functionality, kullanıcıya
-   bağlı (Linked), takip yok. Aynısını `Support/PrivacyInfo.xcprivacy` →
-   `NSPrivacyCollectedDataTypes`'a ekle (`NSPrivacyCollectedDataTypeEmailAddress`,
-   `NSPrivacyCollectedDataTypeUserID`, linked true, tracking false, purpose
-   `NSPrivacyCollectedDataTypePurposeAppFunctionality`). Gizlilik politikası adresi değişmez.
+   Address** ve Identifiers → **User ID** (hesap kimliği; Apple / Google / GitHub kullanıcı kimliği
+   de buna girer); ikisi de App Functionality, kullanıcıya bağlı (Linked), takip yok. Aynısını
+   `Support/PrivacyInfo.xcprivacy` → `NSPrivacyCollectedDataTypes`'a ekle
+   (`NSPrivacyCollectedDataTypeEmailAddress`, `NSPrivacyCollectedDataTypeUserID`, linked true,
+   tracking false, purpose `NSPrivacyCollectedDataTypePurposeAppFunctionality`). Gizlilik
+   politikası adresi değişmez.
 5. **İnceleme hesabı:** sunucuda `REVIEW_EMAIL` (wrangler.toml) ve `REVIEW_CODE` (sır, 6 rakam)
-   ayarla, yönetici ucuyla bu adrese Pro ver. App Review Information → Sign-in required: kullanıcı
-   adı = `REVIEW_EMAIL`, parola alanına kodu yaz; notlara "Netloom Pro → Account → Send code, then
-   enter the code above; no email is sent to this address" yaz. Bu adrese e-posta gitmez.
-6. **Kurallar:** uygulamada web satışına ya da öğrenci sayfasına bağlantı/yönlendirme yok
+   ayarla. Master anahtarları yüklerken inceleme anahtarını `--bind <etiket>=<REVIEW_EMAIL>` ile bu
+   adrese bağla (ya da yönetici ucuyla bu adrese Pro ver). Apple'a anahtar verilmez. App Review
+   Information → Sign-in required: kullanıcı adı = `REVIEW_EMAIL`, parola alanına kodu yaz;
+   notlara "Netloom Pro → Account → Send code, then enter the code above; no email is sent to this
+   address" yaz. Bu adrese e-posta gitmez. **İnceleme bitince** anahtarı iptal et
+   (`/v1/admin/master-keys/revoke`).
+6. **Kurallar:** uygulamada web satışına, öğrenci ya da anahtar sayfasına bağlantı/yönlendirme yok
    (3.1.1); dışarıda alınmış lisans yalnız girişle gelir ve aynı Pro App Store'da da satılır
-   (3.1.3(b)); hesap uygulamadan silinebilir (5.1.1(v)); "Restore purchases" düğmesi var. Giriş
-   kendi e-posta kodumuzla olduğu için "Sign in with Apple" zorunlu değil (4.8 yalnız üçüncü taraf
-   girişlerde ister).
-7. Sonra `NetloomProEnabled: true`, sürüm numarasını artır, TestFlight'ta Sandbox hesabıyla satın
-   al / geri yükle / giriş / çıkış / hesap silmeyi dene.
+   (3.1.3(b)); hesap uygulamadan silinebilir, Apple ile giriş bağı da Apple'da iptal edilir
+   (5.1.1(v)); "Restore purchases" düğmesi var. **4.8:** Google / GitHub girişi üçüncü taraf
+   giriştir, yanında eşdeğer bir seçenek olarak "Sign in with Apple" olmak zorunda. Kod bunu
+   kendisi sağlar: Google / GitHub düğmeleri yalnız Apple ile giriş düğmesi görünürken çıkar
+   (`NetloomSignInWithApple: true` ve sunucuda `APPLE_*` dolu). Apple ile giriş kapalıyken
+   uygulamada yalnız kendi e-posta kodumuz kalır; o zaman 4.8 bir şey istemez.
+7. **Apple ile giriş** (Google / GitHub'ı uygulamada da göstermek için): developer.apple.com →
+   Identifiers → `com.seyhanlabs.netloom` → Sign in with Apple yeteneğini aç; Keys → **+** → Sign
+   in with Apple anahtarı (.p8) → sunucuya `APPLE_*` (README adım 8). Uygulamaya yetki dosyası
+   ekle: `project.yml` → hedefe `entitlements: { path: Support/Netloom.entitlements, properties:
+   { com.apple.developer.applesignin: [Default] } }`, sonra `NetloomSignInWithApple: true`.
+   Kendi alan adına geçilirse Google / GitHub'daki dönüş adreslerini de değiştir.
+8. Sonra `NetloomProEnabled: true`, sürüm numarasını artır, TestFlight'ta Sandbox hesabıyla satın
+   al / geri yükle / giriş (kod, Apple, Google, GitHub) / çıkış / hesap silmeyi dene.
 
 ## Dikkat
 

@@ -41,6 +41,11 @@ export async function sha256Hex(text: string): Promise<string> {
     return toHex(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
 }
 
+/** base64url SHA-256: the challenge that goes with a verifier (as in PKCE). */
+export async function sha256Base64Url(text: string): Promise<string> {
+    return base64UrlEncode(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
+}
+
 export function base64UrlEncode(bytes: ArrayBuffer | Uint8Array): string {
     const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     let binary = "";
@@ -63,6 +68,42 @@ export function base64Decode(text: string): Uint8Array {
     }
 
     return out;
+}
+
+const SEP = String.fromCharCode(0);
+
+function sealKey(secret: string, purpose: string): Promise<CryptoKey> {
+    return crypto.subtle.digest("SHA-256", encoder.encode(["seal", purpose, secret].join(SEP)))
+        .then((raw) => crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]));
+}
+
+/** AES-GCM with a key derived from `secret` and `purpose`; base64url(iv || ciphertext). */
+export async function sealText(secret: string, purpose: string, text: string): Promise<string> {
+    const iv = randomBytes(12);
+    const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv as BufferSource },
+                                               await sealKey(secret, purpose), encoder.encode(text));
+    const out = new Uint8Array(iv.length + sealed.byteLength);
+
+    out.set(iv);
+    out.set(new Uint8Array(sealed), iv.length);
+    return base64UrlEncode(out);
+}
+
+/** The text sealed by sealText, or null when it does not open with this secret. */
+export async function openText(secret: string, purpose: string, sealed: string): Promise<string | null> {
+    try {
+        const bytes = base64Decode(sealed);
+
+        if (bytes.length < 12 + 16 + 1) {
+            return null;
+        }
+
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) as BufferSource },
+                                                  await sealKey(secret, purpose), bytes.slice(12) as BufferSource);
+        return new TextDecoder().decode(plain);
+    } catch {
+        return null;
+    }
 }
 
 /** Compares two strings in time that depends only on their lengths. */

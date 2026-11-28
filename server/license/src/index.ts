@@ -10,7 +10,7 @@ const now = () => Math.floor(Date.now() / 1000);
 
 export default {
     fetch(request: Request, env: Env): Promise<Response> {
-        return handle(request, env, { now, mailer: mailerFromEnv(env) });
+        return handle(request, env, { now, mailer: mailerFromEnv(env), fetch: (input, init) => fetch(input, init) });
     },
 
     async scheduled(_event: unknown, env: Env): Promise<void> {

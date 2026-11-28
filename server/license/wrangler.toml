@@ -15,16 +15,27 @@ migrations_dir = "migrations"
 crons = ["17 3 * * *"]
 
 [vars]
-EMAIL_PROVIDER = "resend"                 # "resend" | "cloudflare" ("log" only with DEV_MODE = "1")
-MAIL_FROM = "Netloom <code@example.com>"  # an address on a domain verified with the provider
+EMAIL_PROVIDER = "smtp"                   # "smtp" | "resend" | "cloudflare" ("log" only with DEV_MODE = "1")
+SMTP_USER = ""                            # the mailbox that sends the codes, e.g. a Gmail address
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = "465"                         # TLS from the start (Workers block only port 25)
+MAIL_FROM = ""                            # "Netloom <same address as SMTP_USER>"; empty = SMTP_USER
 STUDENT_MAX_YEARS = "8"
 ACADEMIC_EXTRA = ""                       # e.g. "tum.de, ethz.ch"
 ACADEMIC_BLOCKED = ""
 REVIEW_EMAIL = ""                         # App Review demo account; its code is the REVIEW_CODE secret
+PUBLIC_URL = "https://netloom-license.seyhanlabs.workers.dev"   # where Google and GitHub send people back
+GOOGLE_CLIENT_ID = ""                     # sign-in providers stay off until their ID and secret are set
+GITHUB_CLIENT_ID = ""
+APPLE_CLIENT_ID = ""                      # com.seyhanlabs.netloom (needs the paid Apple Developer Program)
+APPLE_TEAM_ID = ""
+APPLE_KEY_ID = ""
 DEV_MODE = "0"
 
-# Secrets (npx wrangler secret put NAME): LICENSE_SIGNING_KEY, OTP_PEPPER, RESEND_API_KEY,
-# ADMIN_TOKEN, REVIEW_CODE. For local development put them in .dev.vars (git ignores it).
+# Secrets (npx wrangler secret put NAME): LICENSE_SIGNING_KEY, OTP_PEPPER, ADMIN_TOKEN, REVIEW_CODE,
+# SMTP_PASSWORD (or RESEND_API_KEY), GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, APPLE_PRIVATE_KEY.
+# For local development put them in .dev.vars (git ignores it). OTP_PEPPER must never change: every
+# stored hash and the encrypted Apple tokens depend on it.
 
 # For EMAIL_PROVIDER = "cloudflare" (Cloudflare Email Service; sending to any address needs Workers Paid):
 # [[send_email]]

@@ -172,12 +172,34 @@ Pro / öğrenci için (e-posta kodu, şifre yok); kendi sunucumuz Cloudflare'de.
   (`ADMIN_TOKEN`, web satışı/hediye), App Review hesabı (`REVIEW_EMAIL` + `REVIEW_CODE`).
   Testler `node:test` + `node:sqlite` D1 taklidi (vitest yerine: indirme gerektirmiyor); ayrıca
   `wrangler dev` (workerd + yerel D1) üzerinde duman testi geçti.
-- Uygulama web satışına / öğrenci sayfasına bağlantı göstermez (3.1.1). Hesap uygulamadan silinir (5.1.1(v)).
-- **Bekleyen (Fatih'e sor):** e-posta için alan adı + sağlayıcı (Resend ücretsiz / Cloudflare Email
-  Workers Paid), Cloudflare D1 + Worker oluşturma ve yayın, sırlar (sohbete yapıştırılmaz),
-  Paid Apps sözleşmesi, Pro fiyatı, ilk gerçek Pro özelliği (öneri: datasheet → kütüphane).
+- Uygulama web satışına / öğrenci / anahtar sayfasına bağlantı göstermez (3.1.1). Hesap uygulamadan
+  silinir, Apple ile giriş bağı Apple'da iptal edilir (5.1.1(v)).
+- **Master anahtarlar** (plan `master`: bütün özellikler, sonradan gelenler de, süresiz, cihaz
+  sınırı yok): `NLM-` + 25 Crockford karakteri; sunucuda yalnız normalize anahtarın sha256'sı.
+  İlk bağlandığı adrese ait, etiketle iptal, yalnız web sayfasında (`/anahtar`, `/key`) bağlanır.
+  Özetler `scripts/seed-master-keys.mjs` (çıktı `*.seed.sql`, git dışı) ya da
+  `/v1/admin/master-keys` ile yüklenir. **Anahtarlar, özetleri ve gerçek etiketleri repoya
+  girmez**; Fatih'in özet dosyası PROJELER'de, repo dışında; testlerde/belgelerde genel etiketler.
+  İnceleme anahtarı `REVIEW_EMAIL`'e önceden bağlanır, Apple'a anahtar verilmez, incelemeden sonra
+  iptal.
+- **Sosyal giriş:** Google (kimlik belirteci Worker'da JWKS ile), GitHub (OAuth App, birincil
+  doğrulanmış adres), Apple (JWKS + nonce; yenileme belirteci `OTP_PEPPER`'dan türeyen anahtarla
+  AES-GCM şifreli, yalnız silmede iptal için). Hesaplar doğrulanmış adresle birleşir; e-posta kodu
+  yedek olarak kalır. Akış: doğrulayıcı + sha256 meydan okuması, 10 dk durum, 5 dk tek kullanımlık
+  bilet (`netloom://auth?ticket=` ya da `/<sayfa>#ticket=`). Uygulamada Google/GitHub düğmeleri
+  yalnız Apple ile giriş görünürken çıkar (4.8); `NetloomSignInWithApple: false` (ücretli hesap +
+  entitlement gerekir). **`OTP_PEPPER` asla değişmemeli.**
+- **E-posta:** Worker → Gmail SMTP 465 (`EMAIL_PROVIDER="smtp"`, ayrı Gmail hesabı + uygulama
+  şifresi `SMTP_PASSWORD` sırrı; alan adı gerekmez, günde ~500). Oracle VM'de posta sunucusu
+  olmaz (25. port kapalı, PTR yok); VPS reddedildi. Resend / Cloudflare alan adı gelince.
+- Adres: `https://netloom-license.seyhanlabs.workers.dev` (`PUBLIC_URL`); hesapta başka Worker /
+  D1 yok. wrangler `server/license`'ta yerel (`npx wrangler`), global kurulum yok.
+- Testler: `test/license.test.ts` + `test/sign-in.test.ts` (48; sahte Google/GitHub/Apple `fetch`,
+  sahte SMTP sunucusu), ortak `test/harness.ts`. Swift tarafı Windows'ta derlenmedi: CI (macOS) derler.
+- **Bekleyen (Fatih'e sor):** push; Gmail hesabı + uygulama şifresi (sırrı kendisi girer);
+  Cloudflare D1 + Worker oluşturma ve yayın; Google / GitHub OAuth uygulamaları; Paid Apps
+  sözleşmesi, Pro fiyatı, ilk gerçek Pro özelliği (öneri: datasheet → kütüphane).
   Adımlar: `server/license/README.md`, `docs/appstore/CHECKLIST.md` bölüm 6.
-- Sunucu başka bir projenin Worker'ına ya da alt alanına bağlı değil; kendi alan adıyla yayınlanacak.
 
 ### Çeviri incelemesi (DeepSeek) — beklemede
 

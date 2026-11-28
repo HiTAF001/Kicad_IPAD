@@ -1,18 +1,20 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
 
+import AuthenticationServices
 import SwiftUI
 
 /// Netloom Pro: status, the one-time purchase, restoring it, and the optional account (sign in
-/// with an emailed code, sign out, delete the account). Shown only while
-/// `LicenseStore.featureEnabled` is on.
+/// with an emailed code, Sign in with Apple, Google or GitHub; sign out; delete the account).
+/// Shown only while `LicenseStore.featureEnabled` is on.
 ///
 /// The app never grants a licence by itself and does not point to other ways of buying (App Review
-/// guideline 3.1.1); a licence from elsewhere (a web sale, a gift, the student licence) is only
-/// brought to this iPad by signing in.
+/// guideline 3.1.1); a licence from elsewhere (a web sale, a gift, the student licence, a master
+/// key) is only brought to this iPad by signing in.
 struct ProSheet: View {
     @EnvironmentObject private var licence: LicenseStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var email = ""
     @State private var code = ""
     @State private var confirmDelete = false
@@ -81,6 +83,10 @@ struct ProSheet: View {
         }
 
         if let license = licence.license, licence.isPro {
+            if license.plan == .master {
+                return String(localized: "Every Netloom feature, for \(license.email)")
+            }
+
             if license.plan == .student, let until = license.until {
                 return String(localized: "Student licence until \(until.formatted(date: .long, time: .omitted))")
             }
@@ -182,6 +188,34 @@ struct ProSheet: View {
                     licence.phase = .idle
                 }
             } else {
+                if licence.showsAppleSignIn {
+                    SignInWithAppleButton(.signIn) { request in
+                        request.requestedScopes = [.email]
+                        request.nonce = licence.appleRequestNonce()
+                    } onCompletion: { result in
+                        switch result {
+                        case .success(let authorization):
+                            let credential = authorization.credential as? ASAuthorizationAppleIDCredential
+                            let token = credential?.identityToken.flatMap { String(data: $0, encoding: .utf8) }
+                            let grant = credential?.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+                            Task { await licence.signInWithApple(identityToken: token, authorizationCode: grant) }
+                        case .failure(let error):
+                            licence.appleSignInFailed(error)
+                        }
+                    }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(height: 44)
+                }
+
+                ForEach(licence.webProviders) { provider in
+                    Button {
+                        Task { await licence.signIn(with: provider) }
+                    } label: {
+                        Label(provider == .google ? "Continue with Google" as LocalizedStringKey : "Continue with GitHub",
+                              systemImage: "person.crop.circle")
+                    }
+                }
+
                 TextField("Email address", text: $email)
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
@@ -210,6 +244,8 @@ struct ProSheet: View {
 
     private func planName(_ license: LicenseStore.License) -> String {
         switch license.plan {
+        case .master:
+            return String(localized: "Every feature (master key)")
         case .pro:
             return String(localized: "Pro (lifetime)")
         case .student:

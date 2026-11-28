@@ -1,8 +1,11 @@
 // Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
 //
-// Sending the sign-in and student codes: Resend (HTTP API) or Cloudflare Email Service (binding).
-// Both need a sender domain that is verified with the provider.
+// Sending the sign-in, student and master-key codes: a mailbox over SMTP (free, e.g. a Gmail
+// account with an app password), Resend (HTTP API) or Cloudflare Email Service (binding). Resend
+// and Cloudflare need a sender domain verified with the provider; SMTP needs only the mailbox.
 
+import { sendSmtp, workersSocket } from "./smtp.ts";
+import type { SocketFactory } from "./smtp.ts";
 import type { Env } from "./types.ts";
 
 export interface MailMessage {
@@ -28,7 +31,7 @@ export function parseFrom(from: string): { name: string; email: string } {
 }
 
 /** The mailer the vars and secrets ask for, or null when it is not set up. */
-export function mailerFromEnv(env: Env): Mailer | null {
+export function mailerFromEnv(env: Env, openSocket: SocketFactory = workersSocket): Mailer | null {
     const provider = (env.EMAIL_PROVIDER ?? "resend").trim().toLowerCase();
     const from = env.MAIL_FROM?.trim();
 
@@ -41,6 +44,27 @@ export function mailerFromEnv(env: Env): Mailer | null {
         return {
             async send(message) {
                 console.log(`[dev mail] to ${message.to}: ${message.subject}`);
+            },
+        };
+    }
+
+    if (provider === "smtp") {
+        const user = env.SMTP_USER?.trim();
+        const password = env.SMTP_PASSWORD;
+
+        if (!user || !password) {
+            return null;
+        }
+
+        // Gmail sends only as the signed-in mailbox (or its verified aliases)
+        const sender = parseFrom(from || user);
+        const port = Number.parseInt(env.SMTP_PORT ?? "465", 10);
+        const config = { host: env.SMTP_HOST?.trim() || "smtp.gmail.com", port: Number.isFinite(port) ? port : 465,
+                         user, password, fromName: sender.name, fromAddress: sender.email };
+
+        return {
+            async send(message) {
+                await sendSmtp(openSocket, config, message);
             },
         };
     }
@@ -92,17 +116,21 @@ export function mailerFromEnv(env: Env): Mailer | null {
     return null;
 }
 
-export type CodePurpose = "app" | "student";
+export type CodePurpose = "app" | "student" | "master";
 
 /** The email with a code, in Turkish or English. */
 export function codeMail(lang: "tr" | "en", purpose: CodePurpose, code: string): Omit<MailMessage, "to"> {
     const tr = lang === "tr";
-    const subject = purpose === "student"
-        ? (tr ? `Netloom öğrenci doğrulama kodun: ${code}` : `Your Netloom student verification code: ${code}`)
-        : (tr ? `Netloom giriş kodun: ${code}` : `Your Netloom sign-in code: ${code}`);
-    const lead = purpose === "student"
-        ? (tr ? "Netloom öğrenci lisansı için doğrulama kodun:" : "Your code for the Netloom student licence:")
-        : (tr ? "Netloom'a giriş kodun:" : "Your code for signing in to Netloom:");
+    const texts = {
+        app: tr ? ["Netloom giriş kodun", "Netloom'a giriş kodun:"]
+            : ["Your Netloom sign-in code", "Your code for signing in to Netloom:"],
+        student: tr ? ["Netloom öğrenci doğrulama kodun", "Netloom öğrenci lisansı için doğrulama kodun:"]
+            : ["Your Netloom student verification code", "Your code for the Netloom student licence:"],
+        master: tr ? ["Netloom anahtar doğrulama kodun", "Netloom anahtarını bu adrese bağlamak için kodun:"]
+            : ["Your Netloom key verification code", "Your code for linking the Netloom key to this address:"],
+    };
+    const [title, lead] = texts[purpose];
+    const subject = `${title}: ${code}`;
     const note = tr
         ? "Kod 10 dakika geçerli. Sen istemediysen bu e-postayı yok sayabilirsin."
         : "It expires in 10 minutes. If you did not ask for it, you can ignore this email.";

@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test --test-reporter=spec test/license.test.ts",
+    "test": "node --test --test-reporter=spec test/license.test.ts test/sign-in.test.ts",
     "typecheck": "tsc -p tsconfig.json",
     "keygen": "node scripts/keygen.mjs",
     "dev": "wrangler dev --local --port 8788",

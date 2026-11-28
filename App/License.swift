@@ -1,6 +1,7 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
 
+import AuthenticationServices
 import CryptoKit
 import Foundation
 import Security
@@ -10,8 +11,9 @@ import UIKit
 /// Netloom Pro and the optional account.
 ///
 /// Pro comes from the one-time in-app purchase (StoreKit 2, no account needed) or from a licence
-/// issued by the Netloom licence server (server/license): a web sale, a gift or the student
-/// licence. Signing in with an emailed code only brings such a licence to this device; it never
+/// issued by the Netloom licence server (server/license): a web sale, a gift, the student licence
+/// or a master key (every feature, redeemed on the server's web page). Signing in - with an emailed
+/// code, Sign in with Apple, Google or GitHub - only brings such a licence to this device; it never
 /// grants anything by itself. The server signs the licence with Ed25519 and the app checks it
 /// offline against the public keys in Info.plist (NetloomLicensePublicKeys), so Pro keeps working
 /// without a network until the token expires (60 days; refreshed whenever the app is online).
@@ -24,7 +26,22 @@ final class LicenseStore: ObservableObject {
     static let proProductID = "com.seyhanlabs.netloom.pro"
 
     enum Plan: String {
-        case free, student, pro
+        case free, student, pro, master
+    }
+
+    /// Providers whose sign-in page opens in a web sheet; the server exchanges their code.
+    enum WebProvider: String, CaseIterable, Identifiable {
+        case google, github
+
+        var id: String { rawValue }
+    }
+
+    /// The ways of signing in the server has switched on (GET /v1/providers).
+    struct Providers: Equatable {
+        var email = true
+        var apple = false
+        var google = false
+        var github = false
     }
 
     /// What a verified licence token says.
@@ -48,21 +65,30 @@ final class LicenseStore: ObservableObject {
     @Published private(set) var license: License?
     @Published private(set) var busy = false
     @Published var phase: SignInPhase = .idle
+    @Published private(set) var providers = Providers()
     @Published var errorMessage: String?
     @Published var notice: String?
 
     let featureEnabled: Bool
     let serverURL: URL?
+    /// Info.plist NetloomSignInWithApple: the build has the Sign in with Apple entitlement
+    let appleSignInEnabled: Bool
     private let publicKeys: [Curve25519.Signing.PublicKey]
     private let keychain = KeychainStrings(service: "com.seyhanlabs.netloom.license")
     private var started = false
     /// App Store transaction listener; lives as long as the app (the store is never released)
     private var updates: Task<Void, Never>?
     private var lastRefresh: Date?
+    /// the nonce of the Sign in with Apple request in progress
+    private var appleNonce: String?
+    /// the web sign-in in progress and the window it is shown over
+    private var webSession: ASWebAuthenticationSession?
+    private var webAnchor: PresentationAnchor?
 
     init(bundle: Bundle = .main, defaults: UserDefaults = .standard) {
         featureEnabled = (bundle.object(forInfoDictionaryKey: "NetloomProEnabled") as? Bool ?? false)
             || defaults.bool(forKey: "NetloomPro")
+        appleSignInEnabled = bundle.object(forInfoDictionaryKey: "NetloomSignInWithApple") as? Bool ?? false
 
         if let text = bundle.object(forInfoDictionaryKey: "NetloomLicenseServer") as? String,
            let url = URL(string: text.trimmingCharacters(in: .whitespaces)), url.scheme == "https", url.host != nil {
@@ -93,7 +119,19 @@ final class LicenseStore: ObservableObject {
         license != nil
     }
 
-    /// Pro from either source; a student licence counts while it lasts.
+    /// Sign in with Apple needs the app's entitlement (paid Apple Developer Program) and the server's key.
+    var showsAppleSignIn: Bool {
+        canSignIn && appleSignInEnabled && providers.apple
+    }
+
+    /// Google and GitHub are offered only next to Sign in with Apple (App Review guideline 4.8).
+    var webProviders: [WebProvider] {
+        guard showsAppleSignIn else { return [] }
+
+        return WebProvider.allCases.filter { $0 == .google ? providers.google : providers.github }
+    }
+
+    /// Pro from either source; a student licence counts while it lasts, a master key always.
     var isPro: Bool {
         if purchased {
             return true
@@ -132,6 +170,7 @@ final class LicenseStore: ObservableObject {
         Task {
             await loadProduct()
             await updateEntitlements()
+            await loadProviders()
             await refresh()
         }
     }
@@ -239,25 +278,167 @@ final class LicenseStore: ObservableObject {
 
         do {
             let digits = code.filter(\.isNumber)
-            let json = try await post("v1/auth/verify",
-                                      body: ["email": email, "code": digits, "device": UIDevice.current.model])
-
-            guard let session = json["session"] as? String, let token = json["license"] as? String,
-                  let verified = verify(token) else {
-                throw ServerError(code: "bad_license", status: 0)
-            }
-
-            keychain.set(session, for: "session")
-            keychain.set(token, for: "license")
-            license = verified
-            lastRefresh = Date()
-            phase = .idle
+            try adopt(try await post("v1/auth/verify",
+                                     body: ["email": email, "code": digits, "device": UIDevice.current.model]))
         } catch let error as ServerError where error.code == "code_expired" || error.code == "too_many_attempts" {
             phase = .idle
             errorMessage = message(for: error)
         } catch {
             errorMessage = message(for: error)
         }
+    }
+
+    /// Google or GitHub: their page opens in a web sheet; the server sends back a one-time ticket
+    /// that only works with the verifier kept here (as in PKCE).
+    func signIn(with provider: WebProvider) async {
+        guard webProviders.contains(provider), let serverURL, !busy,
+              var components = URLComponents(url: serverURL.appendingPathComponent("v1/oauth/\(provider.rawValue)/start"),
+                                             resolvingAgainstBaseURL: false) else { return }
+
+        let verifier = Self.randomToken()
+        components.queryItems = [URLQueryItem(name: "challenge", value: Self.challenge(for: verifier)),
+                                 URLQueryItem(name: "return", value: "app")]
+
+        guard let url = components.url else { return }
+
+        busy = true
+        defer { busy = false }
+
+        do {
+            let callback = try await openWebSignIn(url)
+            let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+
+            if let code = items.first(where: { $0.name == "error" })?.value {
+                if code != "cancelled" {
+                    errorMessage = message(for: ServerError(code: code, status: 0))
+                }
+
+                return
+            }
+
+            guard let ticket = items.first(where: { $0.name == "ticket" })?.value else {
+                throw ServerError(code: "invalid_ticket", status: 0)
+            }
+
+            try adopt(try await post("v1/auth/ticket",
+                                     body: ["ticket": ticket, "verifier": verifier, "device": UIDevice.current.model]))
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            return
+        } catch {
+            errorMessage = message(for: error)
+        }
+    }
+
+    /// The nonce for a Sign in with Apple request: Apple gets its SHA-256 (hex), the server the
+    /// nonce itself, so a token cannot be replayed from another request.
+    func appleRequestNonce() -> String {
+        let nonce = Self.randomToken()
+        appleNonce = nonce
+        return SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Finishes Sign in with Apple: the server checks the identity token and keeps the
+    /// authorization code's refresh token only to revoke it when the account is deleted.
+    func signInWithApple(identityToken: String?, authorizationCode: String?) async {
+        guard let nonce = appleNonce else { return }
+
+        appleNonce = nil
+
+        guard showsAppleSignIn, !busy else { return }
+
+        guard let identityToken else {
+            errorMessage = String(localized: "Sign in with Apple did not work. Try again or use another way.")
+            return
+        }
+
+        busy = true
+        defer { busy = false }
+
+        var body: [String: Any] = ["identity_token": identityToken, "nonce": nonce, "device": UIDevice.current.model]
+
+        if let authorizationCode {
+            body["authorization_code"] = authorizationCode
+        }
+
+        do {
+            try adopt(try await post("v1/auth/apple", body: body))
+        } catch {
+            errorMessage = message(for: error)
+        }
+    }
+
+    func appleSignInFailed(_ error: Error) {
+        appleNonce = nil
+
+        if let error = error as? ASAuthorizationError, error.code == .canceled {
+            return
+        }
+
+        errorMessage = String(localized: "Sign in with Apple did not work. Try again or use another way.")
+    }
+
+    /// Keeps the session and the licence of a successful sign-in.
+    private func adopt(_ json: [String: Any]) throws {
+        guard let session = json["session"] as? String, let token = json["license"] as? String,
+              let verified = verify(token) else {
+            throw ServerError(code: "bad_license", status: 0)
+        }
+
+        keychain.set(session, for: "session")
+        keychain.set(token, for: "license")
+        license = verified
+        lastRefresh = Date()
+        phase = .idle
+    }
+
+    /// Opens the provider's page; returns the netloom://auth?... address the server sent back.
+    private func openWebSignIn(_ url: URL) async throws -> URL {
+        let waiter = OnceContinuation<URL>()
+        let anchor = PresentationAnchor(window: Self.keyWindow())
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "netloom") { callback, error in
+            if let callback {
+                waiter.finish(.success(callback))
+            } else {
+                waiter.finish(.failure(error ?? ASWebAuthenticationSessionError(.canceledLogin)))
+            }
+        }
+
+        session.presentationContextProvider = anchor
+        webSession = session
+        webAnchor = anchor
+
+        defer {
+            webSession = nil
+            webAnchor = nil
+        }
+
+        return try await withCheckedThrowingContinuation { continuation in
+            waiter.continuation = continuation
+
+            if !session.start() {
+                waiter.finish(.failure(ServerError(code: "web_session", status: 0)))
+            }
+        }
+    }
+
+    private static func keyWindow() -> UIWindow {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return windows.first(where: \.isKeyWindow) ?? windows.first ?? UIWindow()
+    }
+
+    /// Asks the server which ways of signing in are switched on; offline the defaults stay.
+    private func loadProviders() async {
+        guard canSignIn, let serverURL else { return }
+
+        var request = URLRequest(url: serverURL.appendingPathComponent("v1/providers"))
+        request.timeoutInterval = 20
+
+        guard let result = try? await URLSession.shared.data(for: request),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200,
+              let json = (try? JSONSerialization.jsonObject(with: result.0)) as? [String: Any] else { return }
+
+        providers = Providers(email: json["email"] as? Bool ?? true, apple: json["apple"] as? Bool ?? false,
+                              google: json["google"] as? Bool ?? false, github: json["github"] as? Bool ?? false)
     }
 
     /// Fetches a fresh licence (new plan, later expiry). Offline it keeps the stored one.
@@ -366,6 +547,20 @@ final class LicenseStore: ObservableObject {
         return Data(base64Encoded: normal)
     }
 
+    static func base64URLEncode(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    /// 32 random bytes, base64url: verifiers and nonces.
+    private static func randomToken() -> String {
+        base64URLEncode(Data((0..<32).map { _ in UInt8.random(in: .min ... .max) }))
+    }
+
+    private static func challenge(for verifier: String) -> String {
+        base64URLEncode(Data(SHA256.hash(data: Data(verifier.utf8))))
+    }
+
     // MARK: - Server
 
     private struct ServerError: Error {
@@ -431,9 +626,42 @@ final class LicenseStore: ObservableObject {
             return String(localized: "Too many wrong tries. Ask for a new code.")
         case "mail_failed", "mail_unavailable":
             return String(localized: "The email could not be sent. Try again a little later.")
+        case "invalid_ticket", "web_session":
+            return String(localized: "Signing in was not completed. Try again.")
+        case "provider_failed", "provider_disabled":
+            return String(localized: "This way of signing in is not working right now. Try another one.")
+        case "email_unverified":
+            return String(localized: "This account has no verified email address. Try another way of signing in.")
+        case "email_required":
+            return String(localized: "Netloom needs an email address for your licence. Share one when signing in with Apple, or use another way.")
+        case "invalid_token":
+            return String(localized: "Sign in with Apple did not work. Try again or use another way.")
         default:
             return String(localized: "The licence server could not complete the request. Try again later.")
         }
+    }
+}
+
+/// Resumes a continuation once, with whichever result comes first.
+private final class OnceContinuation<T> {
+    var continuation: CheckedContinuation<T, Error>?
+
+    func finish(_ result: Result<T, Error>) {
+        continuation?.resume(with: result)
+        continuation = nil
+    }
+}
+
+/// The window a web sign-in sheet is shown over, captured on the main actor before it opens.
+private final class PresentationAnchor: NSObject, ASWebAuthenticationPresentationContextProviding {
+    let window: UIWindow
+
+    init(window: UIWindow) {
+        self.window = window
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        window
     }
 }
 

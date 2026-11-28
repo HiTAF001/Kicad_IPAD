@@ -103,10 +103,13 @@ targets:
         # Netloom Pro (App/License.swift). Keep NetloomProEnabled false until a real Pro feature
         # exists (App Review rejects an in-app purchase that unlocks nothing). The licence server
         # URL (https) and its Ed25519 public keys (base64url, server/license: npm run keygen) turn on
-        # signing in; keep old keys in the list after a key change.
+        # signing in; keep old keys in the list after a key change. NetloomSignInWithApple needs the
+        # Sign in with Apple entitlement (paid Apple Developer Program); it also shows the Google and
+        # GitHub buttons (App Review guideline 4.8), when the server has them switched on.
         NetloomProEnabled: false
         NetloomLicenseServer: ""
         NetloomLicensePublicKeys: []
+        NetloomSignInWithApple: false
         UTImportedTypeDeclarations:
           - UTTypeIdentifier: org.kicad.pcb
             UTTypeDescription: KiCad PCB

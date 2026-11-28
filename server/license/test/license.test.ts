@@ -1,99 +1,17 @@
 // Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
 //
-// End-to-end tests of the Worker's handler on an in-memory D1 (node:sqlite), a fake clock and a
-// fake mailer. Run: npm test (Node 24 runs the TypeScript directly).
+// End-to-end tests of the Worker's handler (email codes, student licence, admin) on an in-memory D1,
+// a fake clock and a fake mailer. Run: npm test (Node 24 runs the TypeScript directly).
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { isAcademicDomain, parseDomainList } from "../src/academic.ts";
-import { CODE_TTL, MAX_SESSIONS, RENEW_WINDOW, STUDENT_TERM, TOKEN_TTL, cleanup, handle,
+import { CODE_TTL, MAX_SESSIONS, RENEW_WINDOW, STUDENT_TERM, TOKEN_TTL, cleanup,
          normalizeEmail } from "../src/app.ts";
 import { base64UrlEncode, randomCode, timingSafeEqual, verifyToken } from "../src/crypto.ts";
 import { codeMail, mailerFromEnv, parseFrom } from "../src/mail.ts";
-import type { MailMessage } from "../src/mail.ts";
-import type { Env } from "../src/types.ts";
 import { SqliteD1 } from "./d1-sqlite.ts";
-
-const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
-const SIGNING_KEY = Buffer.from(await crypto.subtle.exportKey("pkcs8", pair.privateKey)).toString("base64");
-const PUBLIC_KEY = base64UrlEncode(await crypto.subtle.exportKey("raw", pair.publicKey) as ArrayBuffer);
-const PEPPER = "test-pepper-0123456789abcdef";
-const ADMIN = "admin-token-0123456789abcdef";
-const T0 = 1_800_000_000;
-
-interface Call {
-    status: number;
-    body: any;
-    headers: Headers;
-}
-
-function setup(vars: Partial<Env> = {}, options: { mailer?: "ok" | "fail" | "none" } = {}) {
-    const db = new SqliteD1();
-    const env: Env = { DB: db, LICENSE_SIGNING_KEY: SIGNING_KEY, OTP_PEPPER: PEPPER, ...vars };
-    const clock = { t: T0 };
-    const mail: MailMessage[] = [];
-    const mode = options.mailer ?? "ok";
-    const mailer = mode === "none" ? null : {
-        async send(message: MailMessage) {
-            if (mode === "fail") {
-                throw new Error("provider down");
-            }
-
-            mail.push(message);
-        },
-    };
-    let ip = "203.0.113.5";
-
-    async function call(method: string, path: string, body?: unknown, headers: Record<string, string> = {}):
-        Promise<Call> {
-        const request = new Request(`https://license.test${path}`, {
-            method,
-            headers: { "content-type": "application/json", "cf-connecting-ip": ip, ...headers },
-            body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
-        });
-        const response = await handle(request, env, { now: () => clock.t, mailer });
-        const text = await response.text();
-        let parsed: unknown = text;
-
-        try {
-            parsed = JSON.parse(text);
-        } catch {
-            // HTML
-        }
-
-        return { status: response.status, body: parsed, headers: response.headers };
-    }
-
-    function lastCode(): string {
-        const message = mail.at(-1);
-        assert.ok(message, "no email was sent");
-        const match = /\b(\d{6})\b/.exec(message.text);
-        assert.ok(match, "no code in the email");
-        return match[1];
-    }
-
-    async function signIn(email: string, device = "iPad"): Promise<Call> {
-        const start = await call("POST", "/v1/auth/start", { email });
-        assert.equal(start.status, 200, JSON.stringify(start.body));
-        const verify = await call("POST", "/v1/auth/verify", { email, code: lastCode(), device });
-        assert.equal(verify.status, 200, JSON.stringify(verify.body));
-        return verify;
-    }
-
-    async function student(email: string): Promise<Call> {
-        const start = await call("POST", "/v1/student/start", { email });
-        assert.equal(start.status, 200, JSON.stringify(start.body));
-        return call("POST", "/v1/student/verify", { email, code: lastCode() });
-    }
-
-    const bearer = (session: string) => ({ authorization: `Bearer ${session}` });
-    const setIp = (value: string) => { ip = value; };
-
-    return { db, env, clock, mail, call, lastCode, signIn, student, bearer, setIp };
-}
-
-/** A wrong code that is surely not `code`. */
-const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+import { ADMIN, PUBLIC_KEY, T0, setup, wrong } from "./harness.ts";
 
 describe("helpers", () => {
     test("school domains", () => {
