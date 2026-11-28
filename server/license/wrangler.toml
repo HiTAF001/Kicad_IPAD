@@ -16,10 +16,10 @@ crons = ["17 3 * * *"]
 
 [vars]
 EMAIL_PROVIDER = "smtp"                   # "smtp" | "resend" | "cloudflare" ("log" only with DEV_MODE = "1")
-SMTP_USER = ""                            # the mailbox that sends the codes, e.g. a Gmail address
+SMTP_USER = "seyhanlabs@gmail.com"       # the mailbox that sends the codes (app password: SMTP_PASSWORD secret)
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = "465"                         # TLS from the start (Workers block only port 25)
-MAIL_FROM = ""                            # "Netloom <same address as SMTP_USER>"; empty = SMTP_USER
+MAIL_FROM = "Netloom <seyhanlabs@gmail.com>"  # Gmail sends only from its own address
 STUDENT_MAX_YEARS = "8"
 ACADEMIC_EXTRA = ""                       # e.g. "tum.de, ethz.ch"
 ACADEMIC_BLOCKED = ""
