@@ -182,6 +182,17 @@ int Document::InsertBefore( int aItem, const std::string& aBody, const std::stri
 }
 
 
+int Document::InsertAfter( int aAnchor, const std::string& aBody, const std::string& aWhitespace )
+{
+    auto it = std::find( m_order.begin(), m_order.end(), aAnchor );
+
+    if( it == m_order.end() )
+        return Append( aBody, aWhitespace );
+
+    return insertAt( (size_t) ( it - m_order.begin() ) + 1, aBody, aWhitespace );
+}
+
+
 int Document::insertAt( size_t aOrderPos, const std::string& aBody, const std::string& aWhitespace )
 {
     bool autoStep = !m_inStep;

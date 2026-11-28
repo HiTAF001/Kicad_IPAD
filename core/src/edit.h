@@ -69,6 +69,9 @@ std::string ViaText( const Board& aBoard, const NewVia& aVia );
 /// KiCad style number formatting (up to 6 decimals, no trailing zeros).
 std::string FormatNumber( double aValue );
 
+/// A new random (version 4) UUID, lower case with hyphens.
+std::string NewUuid();
+
 /// KiCad style quoted string.
 std::string QuoteString( const std::string& aText );
 

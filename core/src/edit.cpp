@@ -971,4 +971,9 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
     return true;
 }
 
+std::string NewUuid()
+{
+    return newUuid();
+}
+
 } // namespace kp

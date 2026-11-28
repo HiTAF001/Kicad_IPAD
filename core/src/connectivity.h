@@ -34,6 +34,21 @@ struct Connectivity
 
 void ComputeConnectivity( const Board& aBoard, Connectivity& aOut );
 
+/// Copper islands the way KiCad's net propagation sees them (clusters searched in
+/// CSM_PROPAGATE mode): pads, vias, tracks and arcs that touch, whatever their net (also none),
+/// except two pads of different nets; zones are left out. When KiCad commits a change it moves
+/// the tracks and vias of an island to the net of its pads if all of them agree.
+struct CopperIslands
+{
+    std::vector<int> pads, vias, tracks, arcs; ///< island of each item, -1 = none (not on copper)
+    int              count = 0;
+};
+
+void ComputeCopperIslands( const Board& aBoard, CopperIslands& aOut );
+
+/// Per zone: the pads of its net its fill touches (KiCad CONNECTIVITY_DATA::GetConnectedPads).
+void ComputeZonePads( const Board& aBoard, std::vector<std::vector<int>>& aOut );
+
 } // namespace kp
 
 #endif

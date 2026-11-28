@@ -849,6 +849,8 @@ private:
                 s.inBom = n.flag( "in_bom", true );
             else if( k == "on_board" )
                 s.onBoard = n.flag( "on_board", true );
+            else if( k == "in_pos_files" )
+                s.inPosFiles = n.flag( "in_pos_files", true );
             else if( k == "dnp" )
                 s.dnp = n.flag( "dnp" );
             else if( k == "exclude_from_sim" )

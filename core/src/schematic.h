@@ -162,6 +162,7 @@ struct SchSymbol
     bool         dnp = false;
     bool         inBom = true;
     bool         onBoard = true;
+    bool         inPosFiles = true;
     bool         excludeFromSim = false;
     bool         fieldsAutoplaced = false;
     std::string  uuid;
