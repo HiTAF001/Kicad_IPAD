@@ -108,8 +108,9 @@ borudan okur, ekrana yazmaz.
    App Review için: `wrangler.toml`'da `REVIEW_EMAIL`, sır olarak `REVIEW_CODE` (6 rakam).
    `OTP_PEPPER` sonradan değişirse bekleyen kodlar ve hız sınırı sayaçları geçersiz olur
    (hesaplar ve oturumlar etkilenmez).
-6. **Yayın:** `npm run deploy`. İstersen Workers → netloom-license → Settings → Domains & Routes
-   → Custom domain: `license.<alan adı>`.
+6. **Yayın:** `npm run deploy` (wrangler bu klasörde yerel kurulu; `npx wrangler login` bir kez).
+   Adres `https://netloom-license.seyhanlabs.workers.dev` olur. İstersen Workers → netloom-license
+   → Settings → Domains & Routes → Custom domain: `license.<alan adı>`.
 7. **Uygulama:** `project.yml` → `NetloomLicenseServer: "https://license.<alan adı>"`. Pro ekranı
    (`NetloomProEnabled`) gerçek bir Pro özelliği olana kadar kapalı kalır.
 
