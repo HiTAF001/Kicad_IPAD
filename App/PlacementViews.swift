@@ -292,8 +292,9 @@ private struct FootprintBrowser: View {
                             onTap: { _, _ in },
                             onDragBegin: { _, _ in false },
                             onDragSnap: { $0 },
-                            onDragEnd: { _ in })
-                    .frame(minHeight: 240)
+                            onDragEnd: { _ in },
+                            keepFitted: true)
+                    .frame(height: 260)
 
                 Form {
                     Section {

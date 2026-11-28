@@ -32,6 +32,8 @@ struct BoardCanvas: UIViewRepresentable {
     var drcFocus: SIMD2<Double>? = nil
     /// A scripted stroke (CI screenshots).
     var demoStroke: [SIMD2<Double>]? = nil
+    /// Fit the board again whenever the view changes size (small previews inside sheets).
+    var keepFitted = false
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -52,6 +54,7 @@ struct BoardCanvas: UIViewRepresentable {
         renderer.routeBuilder = routeBuilder
         renderer.onRouteFinished = onRouteFinished
         renderer.onPencil = onPencil
+        renderer.keepFitted = keepFitted
         renderer.update(board: board,
                         visibleSlots: visibleSlots,
                         hiddenKinds: hiddenKinds,

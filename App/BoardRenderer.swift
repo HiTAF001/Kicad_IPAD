@@ -231,6 +231,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var zoom: Double = 1
     private var fitZoom: Double = 1
     private var needsFit = true
+    /// Refit on every size change (set by BoardCanvas).
+    var keepFitted = false
     private var pendingFocus: FocusRequest?
 
     var onTap: (@MainActor (SIMD2<Double>, Double) -> Void)?
@@ -894,7 +896,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     // MARK: - MTKViewDelegate
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
-        if needsFit {
+        if needsFit || keepFitted {
             fit(drawableSize: size)
         }
 
