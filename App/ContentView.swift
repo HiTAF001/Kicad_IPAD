@@ -88,7 +88,7 @@ struct ContentView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 } else {
-                    WelcomeView(openFile: { showImporter = true })
+                    WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true })
                 }
 
                 if store.isLoading {
@@ -130,6 +130,23 @@ struct ContentView: View {
             }
             .sheet(isPresented: $store.showFab) {
                 FabView()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showNewBoard) {
+                NewBoardSheet()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showOutline) {
+                OutlineSheet()
+                    .environmentObject(store)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $store.showLibrary) {
+                FootprintBrowserSheet()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showPcbUpdate) {
+                PcbUpdateSheet()
                     .environmentObject(store)
             }
             .sheet(item: $store.activeSheet) { sheet in
@@ -182,6 +199,8 @@ struct ContentView: View {
                         store.activeSheet = .fields
                     } else if panel == "help" {
                         showHelp = true
+                    } else if panel == "library" {
+                        store.showLibrary = true
                     }
                 }
             }
@@ -224,6 +243,12 @@ struct ContentView: View {
                 Label("Samples", systemImage: "square.grid.2x2")
             }
 
+            Button {
+                store.showNewBoard = true
+            } label: {
+                Label("New board", systemImage: "doc.badge.plus")
+            }
+
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
                 Button {
                     store.switchView()
@@ -241,6 +266,15 @@ struct ContentView: View {
 
         ToolbarItemGroup(placement: .navigationBarTrailing) {
             if store.board != nil {
+                if store.canUpdateFromSchematic {
+                    Button {
+                        store.planPcbUpdate()
+                    } label: {
+                        Label("Update PCB from schematic", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .disabled(!store.canEdit)
+                }
+
                 if !store.isViewOnly {
                     Button {
                         store.editMode.toggle()
@@ -404,6 +438,7 @@ struct ContentView: View {
 struct WelcomeView: View {
     @EnvironmentObject private var store: BoardStore
     let openFile: () -> Void
+    let newBoard: () -> Void
 
     var body: some View {
         ScrollView {
@@ -427,6 +462,13 @@ struct WelcomeView: View {
                         .frame(maxWidth: 360)
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+
+                Button(action: newBoard) {
+                    Label("New board", systemImage: "doc.badge.plus")
+                        .frame(maxWidth: 360)
+                }
+                .buttonStyle(.bordered)
                 .controlSize(.large)
 
                 Text("Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.")

@@ -271,6 +271,8 @@ final class LoadedBoard: @unchecked Sendable {
     let slots: [LayerSlot]
     let groups: [DrawGroup]
     let bounds: BoardBounds
+    /// false for an empty board (bounds are then the A4 page).
+    let hasContent: Bool
     let warnings: [String]
     let footprints: [FootprintEntry]
     let nets: [NetEntry]
@@ -396,7 +398,9 @@ final class LoadedBoard: @unchecked Sendable {
 
         var x0 = 0.0, y0 = 0.0, x1 = 100.0, y1 = 100.0
         kp_board_bounds(handle, &x0, &y0, &x1, &y1)
-        bounds = BoardBounds(minX: x0, minY: y0, maxX: x1, maxY: y1)
+        hasContent = x0 <= x1 && y0 <= y1
+        bounds = hasContent ? BoardBounds(minX: x0, minY: y0, maxX: x1, maxY: y1)
+                            : BoardBounds(minX: 0, minY: 0, maxX: 297, maxY: 210)
 
         var warn: [String] = []
 
@@ -511,6 +515,38 @@ final class LoadedBoard: @unchecked Sendable {
             return try LoadedBoard(name: name, fileSize: data.count, handle: handle, device: device, lineage: 0)
         } catch {
             // init threw before taking ownership through deinit
+            kp_board_free(handle)
+            throw error
+        }
+    }
+
+    /// A board holding one library footprint (.kicad_mod text) at (0, 0), for the library preview.
+    static func loadFootprintPreview(_ text: Data, name: String) throws -> LoadedBoard {
+        guard let device = MetalContext.shared.device else {
+            throw NetloomError.message(String(localized: "This device does not support Metal graphics."))
+        }
+
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+
+        let handle: OpaquePointer? = text.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> OpaquePointer? in
+            guard let base = raw.baseAddress, raw.count > 0 else { return nil }
+            return errorBuffer.withUnsafeMutableBufferPointer { errPtr -> OpaquePointer? in
+                kp_footprint_preview(base.assumingMemoryBound(to: CChar.self), raw.count, errPtr.baseAddress, errorSize)
+            }
+        }
+
+        guard let handle else {
+            let message = errorBuffer.withUnsafeBufferPointer { ptr -> String in
+                guard let base = ptr.baseAddress else { return "" }
+                return String(cString: base)
+            }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The file could not be opened.") : message)
+        }
+
+        do {
+            return try LoadedBoard(name: name, fileSize: text.count, handle: handle, device: device, lineage: 0)
+        } catch {
             kp_board_free(handle)
             throw error
         }
@@ -896,6 +932,132 @@ final class LoadedBoard: @unchecked Sendable {
         try edit(document) { doc, board, err, size in
             kp_edit_set_via(doc, board, Int32(index), viaSize, drill, err, size)
         }
+    }
+
+    /// Board outline on Edge.Cuts: two corners = rectangle, three or more points = polygon.
+    func addOutline(_ points: [SIMD2<Double>], in document: BoardDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+
+        try edit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_edit_add_outline(doc, board, p.baseAddress, Int32(points.count), err, size)
+            }
+        }
+    }
+
+    /// Places a library footprint on the front side; an empty reference or value keeps the library's.
+    func addFootprint(_ footprint: LibraryFootprint, at position: SIMD2<Double>, angle: Double,
+                      reference: String, value: String, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            footprint.text.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Int32 in
+                footprint.id.withCString { f in
+                    reference.withCString { r in
+                        value.withCString { v in
+                            kp_edit_add_footprint(doc, board, raw.baseAddress?.assumingMemoryBound(to: CChar.self),
+                                                  raw.count, f, position.x, position.y, angle, r, v, err, size)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Update PCB from Schematic (any thread; the boards are not changed)
+
+    /// Compares this board with a schematic of the same project; nil if either is the wrong kind.
+    func planUpdate(from schematic: LoadedBoard) -> PcbUpdatePlan? {
+        guard let plan = kp_sch_pcb_plan(schematic.handle, handle) else { return nil }
+
+        return PcbUpdatePlan(handle: plan, board: self, schematic: schematic)
+    }
+
+    /// Hands the plan a library footprint it asked for; its line becomes an "Add" action.
+    func resolve(_ plan: PcbUpdatePlan, with footprint: LibraryFootprint) {
+        footprint.text.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            footprint.id.withCString { f in
+                kp_pcb_update_set_footprint(plan.handle, handle, f, raw.baseAddress?.assumingMemoryBound(to: CChar.self),
+                                            raw.count)
+            }
+        }
+    }
+
+    /// Applies a plan made for this board view, in one undo step.
+    func apply(_ plan: PcbUpdatePlan, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            kp_edit_apply_pcb_update(doc, board, plan.handle, err, size)
+        }
+    }
+}
+
+/// A planned "Update PCB from Schematic" (kp_pcb_update), applied to the board view it was made for.
+final class PcbUpdatePlan: @unchecked Sendable {
+    fileprivate let handle: OpaquePointer
+    let board: LoadedBoard
+    let schematic: LoadedBoard
+
+    fileprivate init(handle: OpaquePointer, board: LoadedBoard, schematic: LoadedBoard) {
+        self.handle = handle
+        self.board = board
+        self.schematic = schematic
+    }
+
+    deinit {
+        kp_pcb_update_free(handle)
+    }
+
+    var counts: kp_pcb_update_counts {
+        var c = kp_pcb_update_counts()
+        kp_pcb_update_get_counts(handle, &c)
+        return c
+    }
+
+    /// Library footprints the plan still needs ("Library:Name").
+    var neededFootprints: [String] {
+        (0..<Int(kp_pcb_update_library_count(handle))).compactMap { i in
+            kp_pcb_update_library_id(handle, Int32(i)).map { String(cString: $0) }
+        }
+    }
+
+    var lines: [PcbUpdateLine] {
+        (0..<Int(kp_pcb_update_count(handle))).map { i in
+            var line = kp_pcb_update_line()
+            kp_pcb_update_get(handle, Int32(i), &line)
+            let text = kp_pcb_update_text(handle, Int32(i)).map { String(cString: $0) } ?? ""
+            return PcbUpdateLine(id: i, kind: Int(line.kind), severity: Int(line.severity), text: text)
+        }
+    }
+}
+
+/// One line of the update report.
+struct PcbUpdateLine: Identifiable, Equatable {
+    let id: Int
+    let kind: Int
+    let severity: Int
+    let text: String
+
+    var isAction: Bool { severity == Int(KP_UPDATE_ACTION) }
+    var isWarning: Bool { severity == Int(KP_UPDATE_WARNING) }
+}
+
+/// What the update sheet shows (read on the main actor).
+struct PcbUpdateReport: Equatable {
+    let symbols: Int
+    let footprints: Int
+    let changes: Int
+    let missingFootprints: Int
+    let footprintsAdded: Int
+    let incomplete: Bool
+    let lines: [PcbUpdateLine]
+
+    init(_ plan: PcbUpdatePlan) {
+        let c = plan.counts
+        symbols = Int(c.symbols)
+        footprints = Int(c.footprints)
+        changes = Int(c.changes)
+        missingFootprints = Int(c.missing_footprints)
+        footprintsAdded = Int(c.footprints_added)
+        incomplete = c.incomplete != 0
+        lines = plan.lines
     }
 }
 

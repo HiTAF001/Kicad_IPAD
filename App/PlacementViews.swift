@@ -1,0 +1,484 @@
+// Netloom - PCB design for iPad
+// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+//
+// Boards from scratch: a new board, its outline, footprints placed from a library, and
+// "Update PCB from Schematic" for a project that has both files.
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Layer count and outline size of a new board.
+struct NewBoardSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var layers = 2
+    @State private var width = "100"
+    @State private var height = "80"
+
+    private var size: (width: Double, height: Double)? {
+        guard let w = parseMillimetres(width), let h = parseMillimetres(height),
+              w >= 1, h >= 1, w <= 1000, h <= 1000 else { return nil }
+
+        return (w, h)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Copper layers", selection: $layers) {
+                        ForEach([2, 4, 6], id: \.self) { n in
+                            Text(verbatim: "\(n)").tag(n)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } footer: {
+                    Text("The board is saved in KiCad 10 format.")
+                }
+
+                Section {
+                    TextField("Width (mm)", text: $width)
+                        .keyboardType(.decimalPad)
+                    TextField("Height (mm)", text: $height)
+                        .keyboardType(.decimalPad)
+                } header: {
+                    Text("Board outline")
+                } footer: {
+                    Text("A rectangle on Edge.Cuts, in the middle of the page.")
+                }
+            }
+            .navigationTitle("New board")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Create") {
+                        if let size {
+                            store.newBoard(layers: layers, width: size.width, height: size.height)
+                        }
+                        dismiss()
+                    }
+                    .disabled(size == nil)
+                }
+            }
+        }
+    }
+}
+
+/// A rectangular board outline added to the open board.
+struct OutlineSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var x = ""
+    @State private var y = ""
+    @State private var width = ""
+    @State private var height = ""
+    @State private var loaded = false
+
+    private var rect: (x: Double, y: Double, width: Double, height: Double)? {
+        guard let x0 = parseMillimetres(x), let y0 = parseMillimetres(y),
+              let w = parseMillimetres(width), let h = parseMillimetres(height), w >= 1, h >= 1 else { return nil }
+
+        return (x0, y0, w, h)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Left edge X (mm)", text: $x)
+                        .keyboardType(.numbersAndPunctuation)
+                    TextField("Top edge Y (mm)", text: $y)
+                        .keyboardType(.numbersAndPunctuation)
+                    TextField("Width (mm)", text: $width)
+                        .keyboardType(.decimalPad)
+                    TextField("Height (mm)", text: $height)
+                        .keyboardType(.decimalPad)
+                } footer: {
+                    Text("Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.")
+                }
+            }
+            .navigationTitle("Board outline")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Apply") {
+                        if let rect {
+                            store.addOutline(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+                        }
+                        dismiss()
+                    }
+                    .disabled(rect == nil)
+                }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                let r = store.outlineSuggestion
+                x = formatMillimetres(r.x)
+                y = formatMillimetres(r.y)
+                width = formatMillimetres(r.width)
+                height = formatMillimetres(r.height)
+            }
+        }
+    }
+}
+
+// MARK: - Footprint library
+
+/// Pick a footprint from a library, preview it and place it on the board.
+struct FootprintBrowserSheet: View {
+    @EnvironmentObject private var store: BoardStore
+
+    var body: some View {
+        FootprintBrowser(library: store.library)
+    }
+}
+
+private struct FootprintBrowser: View {
+    @EnvironmentObject private var store: BoardStore
+    @ObservedObject var library: FootprintLibrary
+    @Environment(\.dismiss) private var dismiss
+    @State private var libraryName = ""
+    @State private var search = ""
+    @State private var selected: String?
+    @State private var footprint: LibraryFootprint?
+    @State private var preview: LoadedBoard?
+    @State private var previewToken = 0
+    @State private var previewError: String?
+    @State private var reference = ""
+    @State private var value = ""
+    @State private var angle = 0.0
+    @State private var showFolderPicker = false
+
+    init(library: FootprintLibrary) {
+        _library = ObservedObject(wrappedValue: library)
+    }
+
+    private var entry: FootprintLibraryEntry? { library.libraries.first { $0.name == libraryName } }
+
+    private var names: [String] {
+        guard let entry else { return [] }
+
+        let all = library.footprints(in: entry)
+        return search.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(search) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            HStack(spacing: 0) {
+                listColumn
+                    .frame(minWidth: 260, idealWidth: 320, maxWidth: 360)
+                Divider()
+                detailColumn
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .navigationTitle("Add footprint")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Place") {
+                        if let footprint {
+                            store.placeFootprint(footprint, reference: trimmed(reference), value: trimmed(value),
+                                                 angle: angle)
+                        }
+                        dismiss()
+                    }
+                    .disabled(footprint == nil || !store.canEdit)
+                }
+            }
+            .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result {
+                    library.choose(url)
+                    libraryName = library.firstLibraryName
+                    selected = nil
+                }
+            }
+        }
+        .onAppear {
+            if libraryName.isEmpty {
+                libraryName = library.firstLibraryName
+            }
+
+            if selected == nil {
+                selected = names.first
+            }
+        }
+        .onChange(of: selected) { _ in
+            loadSelected()
+        }
+        .onChange(of: libraryName) { _ in
+            search = ""
+            selected = names.first
+        }
+    }
+
+    private var listColumn: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Picker("Library", selection: $libraryName) {
+                    ForEach(library.libraries) { lib in
+                        Text(lib.url == nil ? String(localized: "Examples") : lib.name).tag(lib.name)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                Spacer()
+
+                Button {
+                    showFolderPicker = true
+                } label: {
+                    Label("Choose library folder", systemImage: "folder.badge.plus")
+                        .labelStyle(.iconOnly)
+                }
+                .accessibilityLabel("Choose library folder")
+            }
+
+            if let folder = library.folderName {
+                Text("Folder: \(folder)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let problem = library.problem {
+                Text(problem)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            TextField("Search footprints", text: $search)
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+
+            List(names, id: \.self) { name in
+                Button {
+                    selected = name
+                } label: {
+                    Text(verbatim: name)
+                        .font(.callout)
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(2)
+                }
+                .listRowBackground(selected == name ? Color.accentColor.opacity(0.18) : Color.clear)
+            }
+            .listStyle(.plain)
+        }
+        .padding([.horizontal, .top], 12)
+    }
+
+    @ViewBuilder
+    private var detailColumn: some View {
+        if let preview {
+            VStack(spacing: 0) {
+                BoardCanvas(board: preview,
+                            visibleSlots: Set(preview.slots.filter { $0.defaultVisible }.map { $0.id }),
+                            hiddenKinds: [],
+                            flipped: false,
+                            fitToken: previewToken,
+                            highlight: nil,
+                            measureA: nil,
+                            measureB: nil,
+                            focus: nil,
+                            dragPreview: nil,
+                            onTap: { _, _ in },
+                            onDragBegin: { _, _ in false },
+                            onDragSnap: { $0 },
+                            onDragEnd: { _ in })
+                    .frame(minHeight: 240)
+
+                Form {
+                    Section {
+                        if let footprint {
+                            Text(verbatim: footprint.id)
+                                .font(.callout.monospaced())
+                                .foregroundStyle(.secondary)
+                        }
+
+                        TextField("Reference (e.g. R12)", text: $reference)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                        TextField("Value (e.g. 10k)", text: $value)
+                            .autocorrectionDisabled()
+                        Picker("Rotation", selection: $angle) {
+                            ForEach([0.0, 90.0, 180.0, 270.0], id: \.self) { a in
+                                Text(verbatim: "\(Int(a))°").tag(a)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    } footer: {
+                        Text("Placed on the front side below the board outline; drag it into place.")
+                    }
+                }
+                .frame(maxHeight: 300)
+            }
+        } else if let previewError {
+            Text(previewError)
+                .foregroundStyle(.orange)
+                .padding()
+        } else {
+            Text("Pick a footprint from the list.")
+                .foregroundStyle(.secondary)
+                .padding()
+        }
+    }
+
+    private func trimmed(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func loadSelected() {
+        guard let name = selected, let entry else {
+            footprint = nil
+            preview = nil
+            return
+        }
+
+        let source = library.source
+        let lib = entry.name
+        previewError = nil
+
+        Task {
+            let outcome = await Task.detached(priority: .userInitiated) { () -> Result<(LibraryFootprint, LoadedBoard), Error> in
+                guard let fp = source.read(library: lib, name: name) else {
+                    return .failure(NetloomError.message(String(localized: "The file could not be opened.")))
+                }
+
+                do {
+                    return .success((fp, try LoadedBoard.loadFootprintPreview(fp.text, name: name)))
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+
+            guard selected == name else { return }
+
+            switch outcome {
+            case .success(let (fp, board)):
+                footprint = fp
+                preview = board
+                previewToken += 1
+            case .failure(let error):
+                footprint = nil
+                preview = nil
+                previewError = error.localizedDescription
+            }
+        }
+    }
+}
+
+// MARK: - Update PCB from Schematic
+
+/// The changes the schematic asks for, and the button that makes them.
+struct PcbUpdateSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var showFolderPicker = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if store.pcbUpdateRunning {
+                    VStack(spacing: 12) {
+                        ProgressView()
+                        Text("Comparing the schematic with the board…")
+                            .foregroundStyle(.secondary)
+                    }
+                } else if let report = store.pcbUpdate {
+                    reportList(report)
+                } else if let error = store.pcbUpdateError {
+                    Text(error)
+                        .foregroundStyle(.orange)
+                        .padding()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationTitle("Update PCB from schematic")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Update PCB") {
+                        store.applyPcbUpdate()
+                    }
+                    .disabled(!(store.pcbUpdate.map { $0.changes > 0 && !$0.incomplete } ?? false) || !store.canEdit)
+                }
+            }
+            .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result {
+                    store.library.choose(url)
+                    store.planPcbUpdate()
+                }
+            }
+        }
+        .onDisappear {
+            store.closePcbUpdate()
+        }
+    }
+
+    private func reportList(_ r: PcbUpdateReport) -> some View {
+        List {
+            Section {
+                if r.incomplete {
+                    Label("Some sub-sheet files are missing; open the whole project folder to update the board.",
+                          systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                } else if r.changes == 0 {
+                    Label("The board is up to date with the schematic.", systemImage: "checkmark.circle")
+                        .foregroundStyle(.green)
+                } else {
+                    Text("Changes to make: \(Int(r.changes))")
+                        .font(.headline)
+                }
+
+                Text("Symbols: \(Int(r.symbols))")
+                Text("Footprints on the board: \(Int(r.footprints))")
+            }
+
+            if r.missingFootprints > 0 || r.footprintsAdded > 0 {
+                Section {
+                    if let folder = store.library.folderName {
+                        Text("Folder: \(folder)")
+                    } else {
+                        Text("No library folder chosen.")
+                    }
+
+                    Button {
+                        showFolderPicker = true
+                    } label: {
+                        Label("Choose library folder", systemImage: "folder.badge.plus")
+                    }
+                } header: {
+                    Text("Footprint libraries")
+                } footer: {
+                    Text("Missing footprints are added from a KiCad footprints folder that holds Library.pretty folders.")
+                }
+            }
+
+            Section {
+                ForEach(r.lines) { line in
+                    Label {
+                        Text(verbatim: line.text)
+                            .font(.callout)
+                    } icon: {
+                        Image(systemName: line.isWarning ? "exclamationmark.triangle"
+                                                         : line.isAction ? "arrow.right.circle" : "info.circle")
+                            .foregroundStyle(line.isWarning ? Color.orange : line.isAction ? Color.accentColor : Color.secondary)
+                    }
+                }
+            } header: {
+                Text("Changes and messages")
+            }
+        }
+    }
+}

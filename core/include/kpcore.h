@@ -676,7 +676,6 @@ int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* l
                                const char* fpid, double x, double y, double angle, const char* reference,
                                const char* value, char* error, size_t error_size );
 
-/** A board holding just the footprint at (0, 0), for library previews. */
 /** Library footprints the plan still needs ("Lib:Name", once each): the app reads each
  *  .kicad_mod through the fp-lib-table and hands it over with kp_pcb_update_set_footprint,
  *  which turns those symbols' lines into "Add ..." actions. Apply with kp_edit_apply_pcb_update. */
@@ -688,6 +687,7 @@ void        kp_pcb_update_set_footprint( kp_pcb_update* update, const kp_board* 
 int32_t     kp_edit_apply_pcb_update( kp_doc* doc, const kp_board* board, const kp_pcb_update* update, char* error,
                                       size_t error_size );
 
+/** A board holding just the footprint at (0, 0), for library previews. */
 kp_board* kp_footprint_preview( const char* lib_text, size_t lib_length, char* error, size_t error_size );
 
 typedef struct kp_fp_lib_table kp_fp_lib_table;

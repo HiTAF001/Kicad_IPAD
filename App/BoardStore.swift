@@ -123,6 +123,7 @@ enum PendingAction {
     case open(URL)
     case openFiles([URL])
     case openSample(SampleBoard)
+    case newBoard(layers: Int, width: Double, height: Double)
     case close
 }
 
@@ -275,6 +276,20 @@ final class BoardStore: ObservableObject {
     /// Set from launch arguments (used by the CI screenshot job).
     @Published var autoPanel: String?
 
+    // boards from scratch and library footprints
+    @Published var showNewBoard = false
+    @Published var showOutline = false
+    @Published var showLibrary = false
+    let library = FootprintLibrary()
+    private var focusAfterRebuild = false
+
+    // update PCB from schematic
+    @Published var showPcbUpdate = false
+    @Published private(set) var pcbUpdate: PcbUpdateReport?
+    @Published private(set) var pcbUpdateRunning = false
+    @Published private(set) var pcbUpdateError: String?
+    private var pcbPlan: PcbUpdatePlan?
+
     let samples = [
         SampleBoard(id: "pic_programmer", title: String(localized: "PIC programmer (2 layers)"),
                     schematics: ["pic_programmer", "pic_sockets"]),
@@ -358,6 +373,10 @@ final class BoardStore: ObservableObject {
             }
 
             openSample(sample)
+        } else if defaults.string(forKey: "NetloomDemo") == "newboard" {
+            pendingPanel = defaults.string(forKey: "NetloomPanel")
+            pendingActions.append("newboard")
+            newBoard(layers: 2, width: 60, height: 40)
         }
     }
 
@@ -441,6 +460,16 @@ final class BoardStore: ObservableObject {
         case "drc":
             runDRC()
             showDRC = true
+
+        case "newboard":
+            // a new board with an example footprint placed below its outline
+            if let fp = library.source.read(library: FootprintLibrary.builtInName,
+                                            name: "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal") {
+                placeFootprint(fp, reference: "R1", value: "10k", angle: 0, focus: false)
+            }
+
+        case "pcbupdate":
+            planPcbUpdate()
 
         case "fab":
             showFab = true
@@ -918,6 +947,7 @@ final class BoardStore: ObservableObject {
         case .open(let url): open(url: url)
         case .openFiles(let urls): open(urls: urls)
         case .openSample(let sample): openSample(sample)
+        case .newBoard(let layers, let width, let height): newBoard(layers: layers, width: width, height: height)
         case .close: close()
         }
     }
@@ -1254,6 +1284,11 @@ final class BoardStore: ObservableObject {
             board = loaded
             visibleSlots = visibleSlots.filter { $0 < slotCount }
             restoreSelection(reselect, on: loaded)
+
+            if focusAfterRebuild {
+                focusAfterRebuild = false
+                focusOnSelection()
+            }
 
         case .failure(let error):
             // keep the old board on screen and take the edit back
@@ -1663,6 +1698,161 @@ final class BoardStore: ObservableObject {
     }
 
     // MARK: - Saving
+
+    // MARK: - Boards from scratch and library footprints
+
+    /// Starts a new KiCad 10 board with a rectangular outline in the middle of the A4 page.
+    func newBoard(layers: Int, width: Double, height: Double) {
+        if unsavedEdits {
+            pendingAction = .newBoard(layers: layers, width: width, height: height)
+            return
+        }
+
+        guard !isLoading else { return }
+
+        let name = String(localized: "New board")
+        isLoading = true
+        loadingName = name
+        errorMessage = nil
+
+        Task.detached(priority: .userInitiated) {
+            let outcome: Result<(BoardDocument?, LoadedBoard), Error>
+
+            do {
+                let doc = try BoardDocument.createNew(copperLayers: layers)
+                let empty = try LoadedBoard.load(document: doc, name: name, fileSize: 0)
+                let x0 = (148.5 - width / 2).rounded(), y0 = (105 - height / 2).rounded()
+                try empty.addOutline([SIMD2(x0, y0), SIMD2(x0 + width, y0 + height)], in: doc)
+                outcome = .success((doc, try LoadedBoard.load(document: doc, name: name, fileSize: doc.text().count)))
+            } catch {
+                outcome = .failure(error)
+            }
+
+            await self.finishNewBoard(outcome)
+        }
+    }
+
+    private func finishNewBoard(_ outcome: Result<(BoardDocument?, LoadedBoard), Error>) {
+        finish(outcome, url: nil)
+
+        if document != nil {
+            editMode = true
+        }
+    }
+
+    /// Outline rectangle to start from: around what is on the board, else 100 x 80 mm mid-page.
+    var outlineSuggestion: (x: Double, y: Double, width: Double, height: Double) {
+        guard let board, board.hasContent, board.bounds.width >= 1, board.bounds.height >= 1 else {
+            return (98.5, 65, 100, 80)
+        }
+
+        let b = board.bounds
+        let x0 = (b.minX - 2).rounded(.down), y0 = (b.minY - 2).rounded(.down)
+        return (x0, y0, (b.maxX + 2).rounded(.up) - x0, (b.maxY + 2).rounded(.up) - y0)
+    }
+
+    func addOutline(x: Double, y: Double, width: Double, height: Double) {
+        perform(.none) { board, doc in
+            try board.addOutline([SIMD2(x, y), SIMD2(x + width, y + height)], in: doc)
+        }
+    }
+
+    /// Places a library footprint below the board (as KiCad does), selected for moving.
+    func placeFootprint(_ footprint: LibraryFootprint, reference: String, value: String, angle: Double,
+                        focus: Bool = true) {
+        guard let board else { return }
+
+        let b = board.bounds
+        let position = board.hasContent ? SIMD2(b.midX.rounded(), (b.maxY + 10).rounded()) : SIMD2(148.5, 105)
+        let index = board.footprints.count
+        focusAfterRebuild = focus
+
+        let placed = perform(.footprint(reference: reference, index: index)) { board, doc in
+            try board.addFootprint(footprint, at: position, angle: angle, reference: reference, value: value, in: doc)
+        }
+
+        if !placed {
+            focusAfterRebuild = false
+        }
+    }
+
+    // MARK: - Update PCB from Schematic
+
+    /// The board of a project that also has its schematic.
+    var canUpdateFromSchematic: Bool {
+        project?.hasSchematic == true && document != nil && board?.isSchematic == false
+    }
+
+    /// Compares the project's schematic with the open board; missing footprints come from the library folder.
+    func planPcbUpdate() {
+        guard canUpdateFromSchematic, let project, let board, !pcbUpdateRunning, !isRebuilding else { return }
+
+        pcbUpdateRunning = true
+        pcbUpdateError = nil
+        showPcbUpdate = true
+
+        let parkedSchematic = parkedView?.board.isSchematic == true ? parkedView?.board : nil
+        let source = library.source
+
+        Task.detached(priority: .userInitiated) {
+            let outcome: Result<PcbUpdatePlan, Error>
+
+            do {
+                let schematic = try parkedSchematic ?? LoadedBoard.loadSchematic(files: project.schematic, name: project.name)
+
+                guard let plan = board.planUpdate(from: schematic) else {
+                    throw NetloomError.message(String(localized: "The schematic could not be compared with the board."))
+                }
+
+                for id in plan.neededFootprints {
+                    if let fp = source.read(id) {
+                        board.resolve(plan, with: fp)
+                    }
+                }
+
+                outcome = .success(plan)
+            } catch {
+                outcome = .failure(error)
+            }
+
+            await self.finishPcbPlan(outcome)
+        }
+    }
+
+    private func finishPcbPlan(_ outcome: Result<PcbUpdatePlan, Error>) {
+        pcbUpdateRunning = false
+
+        switch outcome {
+        case .success(let plan):
+            pcbPlan = plan
+            pcbUpdate = PcbUpdateReport(plan)
+        case .failure(let error):
+            pcbPlan = nil
+            pcbUpdate = nil
+            pcbUpdateError = error.localizedDescription
+        }
+    }
+
+    func applyPcbUpdate() {
+        guard let plan = pcbPlan, let board, plan.board === board else {
+            planPcbUpdate() // the board changed since the plan was made
+            return
+        }
+
+        if perform(.none, { board, doc in try board.apply(plan, in: doc) }) {
+            showPcbUpdate = false
+            closePcbUpdate()
+            showToast(String(localized: "The board was updated from the schematic."), offersUndo: true)
+        }
+    }
+
+    func closePcbUpdate() {
+        guard !pcbUpdateRunning else { return }
+
+        pcbPlan = nil
+        pcbUpdate = nil
+        pcbUpdateError = nil
+    }
 
     func save() {
         guard let document, !isRebuilding else { return }

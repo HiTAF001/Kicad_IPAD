@@ -64,6 +64,16 @@ struct EditBar: View {
 
             separator
 
+            barButton(String(localized: "Add footprint"), "plus.square.on.square", enabled: true) {
+                store.showLibrary = true
+            }
+
+            barButton(String(localized: "Board outline"), "square.dashed", enabled: true) {
+                store.showOutline = true
+            }
+
+            separator
+
             Menu {
                 Picker("Grid", selection: $store.gridStep) {
                     ForEach(gridSteps, id: \.self) { step in

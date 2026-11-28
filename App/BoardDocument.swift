@@ -54,6 +54,25 @@ final class BoardDocument: @unchecked Sendable {
         return BoardDocument(handle: handle)
     }
 
+    /// An empty KiCad 10 board with 2, 4 or 6 copper layers.
+    static func createNew(copperLayers: Int) throws -> BoardDocument {
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+        let handle = errorBuffer.withUnsafeMutableBufferPointer { errPtr -> OpaquePointer? in
+            kp_doc_create_new_board(Int32(copperLayers), errPtr.baseAddress, errorSize)
+        }
+
+        guard let handle else {
+            let message = errorBuffer.withUnsafeBufferPointer { ptr -> String in
+                guard let base = ptr.baseAddress else { return "" }
+                return String(cString: base)
+            }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The board could not be built.") : message)
+        }
+
+        return BoardDocument(handle: handle)
+    }
+
     var isModified: Bool { kp_doc_modified(handle) != 0 }
     var canUndo: Bool { kp_doc_can_undo(handle) != 0 }
     var canRedo: Bool { kp_doc_can_redo(handle) != 0 }
