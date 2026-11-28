@@ -1,6 +1,6 @@
 # Netloom — Claude Code devir notu
 
-Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-11-04,
+Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-11-28,
 sürüm 0.6.0, `main` = Faz 6 bitti, Faz 7 yarım (ayrı dallarda).
 
 ## Kullanıcı tercihleri (önce bunlar)
@@ -41,7 +41,8 @@ project.yml        XcodeGen tanımı (MARKETING_VERSION 0.6.0); Xcode projesi CI
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
-ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip
+ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
+                                                    # sch2pcb_roundtrip, place_roundtrip
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # ASan/UBSan (seçenek adı NETLOOM_SANITIZE — eski KIPAD_SANITIZE YOK, o ad sessizce yok sayılır)
@@ -72,6 +73,9 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
 - `fab_compare.py`, `gerber_roundtrip.py`, `gerbv_corpus.py` — üretim dosyaları ve Gerber okuyucu.
 - `verify_edit.py`, `edit_sweep.py`, `route_test.py`, `route_viz.py`, `add_track_test.py` — düzenleme/rota.
+- `place_check.py` — Faz 8: `kpcli newboard` + `edit outline/place` ile KiCad 10 kütüphanesinden rastgele
+  footprint'ler (bölge/grup/metin kutulu olanlar dahil) 10 açıda yerleştirir; pcbnew'in kendi yerleştirmesiyle
+  pad/alan/metin/çizim/bölge 1 nm'ye kadar karşılaştırır (2026-11-28: 417 footprint, 0 fark).
 - `sch_pcb_update.py` — sch2pcb'yi KiCad 10'a karşı sınar: şema/kart düzenler, `kpcli sch2pcb` uygular,
   önce/sonra parity DRC + pcbnew ile pin/nitelik/alan karşılaştırır (KiCad'in python.exe'siyle çalıştır).
 - `asan_corpus.sh` — tüm korpusu ASan derlemesiyle açar (son: 451 kart + 482 şema temiz).
@@ -117,7 +121,7 @@ main'e alınmadı, hepsi derleniyor ve ctest geçiyor):
 |---|---|---|
 | `phase7-schedit` (temel `83df3e2`) | `sch_document.*`, `sch_edit.*` (~4200 satır): `kp_sch_doc_*` (çok dosyalı kayıpsız belge, tek undo), `kp_sch_edit_move/rotate/mirror/delete/set_field/set_label_text/add_wire/add_label/add_no_connect/add_junction/route`; `kpcli schedit <kök.kicad_sch> <çıkış-klasörü> ops...` (ops: move, drag, rotate, mirror, delete, field, labeltext, wire, label local/global/hier, junction, note, symbol, sheet, sheetpin, pin) | **Asıl aday.** move/rotate çalışıyor (move KiCad'deki M gibi bağlantıyı koparır — beklenen). 2026-11-08: drag hatası düzeltildi — sürüklenen noktada hareketsiz pin / güç sembolü / sayfa pini / bus girişi / tel ortası kalırsa oradan yeni yere tel eklenir (KiCad `getConnectedDragItems`); `main` birleştirildi; `sch_edit_undo_roundtrip` ve `sch_edit_nets` ctest'leri, `kpcli schedit ... save DIR` op'u, usage metni ve eksik 21 core.tsv satırı eklendi (`generate.py --check` bu dalda düşüyordu). Çıkış klasörüne yalnız değişen dosyalar yazılır; tümü için `--all`. |
 | `phase7-schedit-alt` (temel `6fdcc48`) | İlk, daha küçük deneme (~1400 satır) + `tools/sch_edit_roundtrip.cmake` + core.tsv satırları | Yedek. Roundtrip testi ve çeviri satırları `phase7-schedit`'e taşınabilir; geri kalanı büyük olasılıkla atılır. |
-| `phase7-sch2pcb` (temel `83df3e2`, main birleştirildi) | `sch_to_pcb.*`: `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi, `kp_edit_update_from_schematic(...)`; `kpcli sch2pcb`; KiCad 10 kuralları: değer/referans/yol, alanlar, DNP/BOM/konum nitelikleri, pad netleri, pin işlevi/tipi, pistler/via'lar pad'leriyle birlikte (bağlantı adaları), ölü netlerdeki bölgeler, sembolsüz footprint'in yolu silinir | **Doğrulandı:** `tools/oracle/sch_pcb_update.py` (KiCad 10.0.4 pcbnew + parity DRC) 27/27 senaryo; ctest `sch2pcb_roundtrip`. Bilinçli fark: yol tutmazsa referansla eşleşir (KiCad'in Re-link seçeneği). Açık: eksik footprint ekleme / footprint değiştirme (kütüphane gerekir → Faz 8), sayfa DNP bayrakları, alternatif pin tipi, sheetname/sheetfile. |
+| `phase7-sch2pcb` (temel `83df3e2`, main birleştirildi) | `sch_to_pcb.*`: `kp_sch_pcb_plan(şema, kart)` → değişiklik listesi, `kp_edit_update_from_schematic(...)`; `kpcli sch2pcb`; KiCad 10 kuralları: değer/referans/yol, alanlar, DNP/BOM/konum nitelikleri, pad netleri, pin işlevi/tipi, pistler/via'lar pad'leriyle birlikte (bağlantı adaları), ölü netlerdeki bölgeler, sembolsüz footprint'in yolu silinir | **Doğrulandı:** `tools/oracle/sch_pcb_update.py` (KiCad 10.0.4 pcbnew + parity DRC) 27/27 senaryo; ctest `sch2pcb_roundtrip`. Bilinçli fark: yol tutmazsa referansla eşleşir (KiCad'in Re-link seçeneği). 2026-11-28: eksik footprint kütüphaneden eklenir (`--fp-dir`, `kp_pcb_update_set_footprint`), oracle `--fp-dir` ile de 27/27 ve eksik-footprint senaryolarında KiCad parity 0. Açık: footprint değiştirme (kütüphane kimliği değişince), sayfa DNP bayrakları, alternatif pin tipi. |
 
 Drag hatasını yeniden üretmek:
 ```sh
@@ -164,4 +168,8 @@ gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
 - `.kicad_dru` özel DRC kuralları yok; Gerber'de eski (deprecated) görüntü komutları yok.
 - Şema şu an yalnız görüntüleme (Faz 7 bitene kadar).
-- Faz 8 (sıfırdan proje: kart kenarı, footprint kütüphanesi, yerleştirme) başlamadı.
+- Faz 8 çekirdeği yerelde bitti (2026-11-28, `place.*`): `kp_doc_create_new_board` (KiCad 10 boş kart),
+  `kp_edit_add_outline` (Edge.Cuts dikdörtgen/çokgen), `kp_edit_add_footprint` (.kicad_mod → kart footprint'i,
+  KiCad 8–10 kartları), `kp_footprint_preview`, `kp_fp_lib_table_*`; kpcli `newboard`, `edit outline/place`,
+  `sch2pcb --fp-dir`. Yok: arka yüze yerleştirme (flip), footprint değiştirme, KiCad 11 (affine) kartları.
+  Uygulama ekranları (yeni kart, kenar çizme, kütüphane tarayıcı, yerleştirme) yazılmadı — CI gerekir.
