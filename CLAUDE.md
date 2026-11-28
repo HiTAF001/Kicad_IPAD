@@ -1,7 +1,7 @@
 # Netloom — Claude Code devir notu
 
 Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-11-28,
-sürüm 0.8.0, `main` = Faz 6; Faz 7 + 8 `phase7` dalında bitti (push'lu, CI yeşil, main'e alınmadı).
+sürüm 0.8.0, `main` (`9eb4f7c`) = Faz 8 bitti; Faz 7 + 8 `phase7`'den birleştirildi, CI yeşil.
 
 ## Kullanıcı tercihleri (önce bunlar)
 
@@ -112,14 +112,15 @@ imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 32 ekra
 
 ## Durum
 
-**main** (`83df3e2`): Faz 6 tamam — şema görüntüleyici, KiCad master kurallarıyla şema netleri,
+**Faz 6** (`83df3e2`): tamam — şema görüntüleyici, KiCad master kurallarıyla şema netleri,
 seçim/vurgu/arama, alt sayfalar, proje modu (klasörde hem kart hem şema varsa geçiş; diğer görünüm
 `ParkedView` olarak düzenlemeleriyle bekler). Son düzeltme: `decodeBase64` UB (UBSan buldu).
 
-### Faz 7 + 8 — `phase7` dalı (2026-11-28, push'lu, main'e alınmadı)
+### Faz 7 + 8 — `main`'de (2026-11-28, `phase7`'den fast-forward, `latest` IPA 0.8.0)
 
 `phase7` = main + `phase7-schedit` + `phase7-sch2pcb` birleşimi + Faz 8 + uygulama ekranları.
-Eski WIP dalları (`phase7-schedit`, `-alt`, `-sch2pcb`) artık yalnız tarih; silinebilir (sor).
+Eski dallar (`phase7`, `phase7-schedit`, `-alt`, `-sch2pcb`, `ci-screenshots-phase7`) artık yalnız
+tarih; silinebilir (sor).
 - Çekirdek: şema belgesi/düzenleme (`sch_document.*`, `sch_edit.*`, `kpcli schedit`), "Update PCB
   from Schematic" (`sch_to_pcb.*`, `kpcli sch2pcb [--fp-dir]`, oracle 27/27), Faz 8 (`place.*`, oracle
   417 footprint 0 fark). Ayrıntı: yukarıdaki betikler ve `kpcore.h`'deki Phase 7 / Phase 8 blokları.
@@ -131,7 +132,7 @@ Eski WIP dalları (`phase7-schedit`, `-alt`, `-sch2pcb`) artık yalnız tarih; s
   açıldıysa) ya da tek dosyanın üzerine, yoksa "Farklı kaydet" bütün sayfaları klasöre çıkarır.
 - CI ekran görüntüleri 28–32 (yeni kart, kütüphane, Update PCB, Türkçe kütüphane, şema düzenleme).
 
-Kalan (öneri sırası): main'e birleştirme (Fatih'e sor), uygulamada şemaya tel/etiket çizme (çekirdekte
+Kalan (öneri sırası): uygulamada şemaya tel/etiket çizme (çekirdekte
 `kp_sch_edit_route/add_wire/add_label` hazır), arka yüze yerleştirme (flip), kütüphane kimliği
 değişince footprint değiştirme, KiCad 11 (affine) kartlarına yerleştirme, çizerek kart kenarı,
 ASan korpus taraması (Linux/macOS).
