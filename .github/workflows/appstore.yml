@@ -1,0 +1,155 @@
+name: App Store
+
+# Signed build uploaded to App Store Connect (TestFlight, then App Store review).
+# Run it from Actions -> "App Store" -> Run workflow. It needs four repository secrets
+# (Settings -> Secrets and variables -> Actions):
+#   APPLE_TEAM_ID   10-character Team ID (developer.apple.com -> Account -> Membership details)
+#   ASC_KEY_ID      App Store Connect API key ID (Users and Access -> Integrations, role Admin)
+#   ASC_ISSUER_ID   Issuer ID shown above the key list
+#   ASC_KEY_P8      the whole text of the downloaded AuthKey_<KEY_ID>.p8 file
+# Signing is automatic and cloud-managed: no certificate or profile files are needed, but the
+# team must have at least one registered device (developer.apple.com -> Devices).
+# Without the secrets, and on pushes, it only makes an unsigned archive and checks the bundle.
+
+on:
+  workflow_dispatch:
+    inputs:
+      device_family:
+        description: "2 = iPad only, 1,2 = iPhone and iPad"
+        type: choice
+        default: "2"
+        options: ["2", "1,2"]
+  push:
+    branches: [main]
+    paths:
+      - project.yml
+      - Support/**
+      - .github/workflows/appstore.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Archive (and upload)
+    runs-on: macos-15
+    env:
+      FAMILY: ${{ inputs.device_family || '2' }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # App Store uploads must be built with a recent SDK: use the newest stable Xcode
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') SDK $(xcrun --sdk iphoneos --show-sdk-version)"
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Upload or dry run
+        id: mode
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -n "$TEAM" ] && [ -n "$KEY_ID" ] \
+              && [ -n "$ISSUER" ] && [ -n "$KEY_P8" ]; then
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo "::warning title=App Store::APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID or ASC_KEY_P8 is not set; dry run only (unsigned archive, no upload)."
+            fi
+          fi
+
+      - name: API key
+        if: steps.mode.outputs.upload == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+
+      - name: Archive
+        run: |
+          ARGS=(-project Netloom.xcodeproj -scheme Netloom -configuration Release
+                -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Netloom.xcarchive"
+                TARGETED_DEVICE_FAMILY="$FAMILY" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER")
+          if [ "${{ steps.mode.outputs.upload }}" = true ]; then
+            ARGS+=(DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates
+                   -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+                   -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          else
+            ARGS+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="")
+          fi
+          set +e
+          xcodebuild archive "${ARGS[@]}" > archive.log 2>&1
+          status=$?
+          if [ $status -ne 0 ]; then
+            grep -E "error: " archive.log | sort -u | head -40 | while IFS= read -r line; do
+              echo "::error title=archive::${line//'%'/'%25'}"
+            done
+            tail -80 archive.log
+            exit $status
+          fi
+
+      - name: Check the bundle
+        run: |
+          APP="$RUNNER_TEMP/Netloom.xcarchive/Products/Applications/Netloom.app"
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          P=/usr/libexec/PlistBuddy
+          VERSION=$($P -c "Print CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$($P -c "Print CFBundleVersion" "$APP/Info.plist")
+          FAMILIES=$($P -c "Print UIDeviceFamily" "$APP/Info.plist" | tr -d ' \n')
+          CRYPTO=$($P -c "Print ITSAppUsesNonExemptEncryption" "$APP/Info.plist")
+          SDK=$($P -c "Print DTSDKName" "$APP/Info.plist")
+          echo "::notice title=Bundle::$VERSION ($BUILD), device family $FAMILIES, $SDK, non-exempt encryption $CRYPTO, privacy manifest ok"
+
+      - name: Export and upload to App Store Connect
+        if: steps.mode.outputs.upload == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          set +e
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Netloom.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1
+          status=$?
+          grep -E "error|Upload succeeded|EXPORT SUCCEEDED|EXPORT FAILED" export.log | sort -u | head -40
+          if [ $status -ne 0 ]; then
+            tail -60 export.log
+            exit $status
+          fi
+          echo "::notice title=App Store Connect::build $GITHUB_RUN_NUMBER uploaded; it shows up in TestFlight after processing"
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

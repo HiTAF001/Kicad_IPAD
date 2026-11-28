@@ -20,6 +20,15 @@ settings:
     MARKETING_VERSION: "0.8.0"
     CURRENT_PROJECT_VERSION: "1"
 
+# shared scheme for `xcodebuild archive` (.github/workflows/appstore.yml)
+schemes:
+  Netloom:
+    build:
+      targets:
+        Netloom: all
+    archive:
+      config: Release
+
 targets:
   Netloom:
     type: application
@@ -29,6 +38,8 @@ targets:
       - path: core/src
       - path: core/include
       - path: samples
+        buildPhase: resources
+      - path: Support/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
       - sdk: libz.tbd

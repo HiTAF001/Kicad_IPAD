@@ -108,6 +108,16 @@ imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 32 ekra
 - `gh release` (GraphQL) bu ortamda engelliydi; REST kullan:
   `gh api -H "Accept: application/octet-stream" repos/HiTAF001/Kicad_IPAD/releases/assets/<id> > Netloom.ipa`
 - Runner kuyruğu yüzünden iptal olan iş: `gh run rerun <id> --failed`.
+- **Sürüm yayınlama:** `project.yml` `MARKETING_VERSION` + `docs/release-notes/v<sürüm>.md`, sonra
+  `v<sürüm>` etiketini push et → `build.yml` kalıcı sürümü `Netloom-<sürüm>.ipa` ve SHA-256 ile
+  yayınlar (etiket ≠ MARKETING_VERSION ise hata; etikette ekran görüntüsü işi çalışmaz).
+  Etiket push'u da dışa dönük: önce Fatih'e sor. İlk sürüm v0.8.0 (2026-11-28).
+- `appstore.yml`: elle çalıştırılır. 4 sır (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  `ASC_KEY_P8`) varsa bulut imzalı arşiv + App Store Connect'e yükleme (varsayılan yalnız iPad);
+  yoksa, ve `project.yml` / `Support/` değişen main push'larında, imzasız arşiv + paket kontrolü.
+  İmzalı kısım hesap olmadan denenmedi. Fatih'in ücretli Apple hesabı yok (2026-11-28); adımlar
+  `docs/appstore/CHECKLIST.md`, mağaza metinleri `docs/appstore/metadata.md`, gizlilik
+  `PRIVACY.md` + `Support/PrivacyInfo.xcprivacy` (yeni "required reason" API kullanırsan ekle).
 - `translations.yml`: elle çalıştırılan DeepSeek çeviri incelemesi (`DEEPSEEK_API_KEY` sırrı **yok**, şu an çalışmaz).
 
 ## Durum

@@ -118,9 +118,10 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
 
 ## iPad'e kurulum (Mac gerekmez)
 
-GitHub Actions her `main` push'unda imzasız bir `Netloom.ipa` üretir:
+Kararlı sürümler **Releases**'ta, sürüm notlarıyla: ör. **v0.8.0** → `Netloom-0.8.0.ipa`.
+Ayrıca GitHub Actions her `main` push'unda imzasız bir `Netloom.ipa` üretir:
 
-- **Releases → "latest"** sayfasında `Netloom.ipa` olarak, ya da
+- **Releases → "latest"** (son derleme, ön sürüm) sayfasında `Netloom.ipa` olarak, ya da
 - **Actions → son çalışma → Artifacts → `Netloom-ipa`** olarak indirilebilir.
 
 İmzasız IPA'yı kendi Apple ID'nle imzalayıp yüklemek için Windows'ta iki yol var:
@@ -140,6 +141,9 @@ AltStore → My Apps → **+** ile seç.
 
 > Ücretsiz Apple ID ile imzalanan uygulamalar **7 gün** çalışır, sonra yeniden imzalamak gerekir
 > (Sideloadly/AltStore bunu tek tıkla yapar). Yıllık ücretli geliştirici hesabında süre 1 yıldır.
+
+Netloom veri toplamaz ve internete bağlanmaz ([gizlilik politikası](PRIVACY.md)). App Store
+hazırlığı: [`docs/appstore/CHECKLIST.md`](docs/appstore/CHECKLIST.md).
 
 ## Kullanım
 

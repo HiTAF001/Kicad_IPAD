@@ -36,8 +36,12 @@ were composed or drawn for Netloom.
 `tools/stb_image_write.h` - Sean Barrett, public domain / MIT (dual). Used only by the `kpcli`
 desktop tool, not by the app.
 
-## Example boards
+## Example boards and schematics
 
-`samples/pic_programmer.kicad_pcb`, `samples/ecc83-pp.kicad_pcb` - KiCad demo projects,
+`samples/pic_programmer.kicad_pcb`, `samples/pic_programmer.kicad_sch`,
+`samples/pic_sockets.kicad_sch` and `samples/ecc83-pp.kicad_pcb` - KiCad demo projects,
 © KiCad developers, licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged as example files.
+
+The example footprints `samples/netloom_test.kicad_mod` and `samples/testlib/` were made for
+Netloom and are covered by the Netloom licence.

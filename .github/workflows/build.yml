@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main, 'phase*']
+    # v<MARKETING_VERSION> -> a release with the IPA and docs/release-notes/<tag>.md
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -112,6 +114,7 @@ jobs:
           cp -R "$APP" Payload/
           zip -qry Netloom.ipa Payload
           ls -lh Netloom.ipa
+          test -f "$APP/PrivacyInfo.xcprivacy"
           /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist"
           lipo -info "$APP/Netloom"
 
@@ -132,11 +135,33 @@ jobs:
             --title "Netloom (son derleme)" \
             --notes "İmzasız iPad derlemesi, commit ${GITHUB_SHA::7}. Kurulum için README'ye bak (Sideloadly / AltStore)."
 
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          MARKETING=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)".*/\1/p' project.yml)
+          if [ "$VERSION" != "$MARKETING" ]; then
+            echo "::error title=Release::tag $GITHUB_REF_NAME does not match MARKETING_VERSION $MARKETING"
+            exit 1
+          fi
+          NOTES="docs/release-notes/$GITHUB_REF_NAME.md"
+          test -f "$NOTES"
+          cp Netloom.ipa "Netloom-$VERSION.ipa"
+          SUM=$(shasum -a 256 "Netloom-$VERSION.ipa" | cut -d' ' -f1)
+          { cat "$NOTES"; printf '\n---\n\nSHA-256 (`Netloom-%s.ipa`): `%s`\n' "$VERSION" "$SUM"; } > notes.md
+          gh release create "$GITHUB_REF_NAME" "Netloom-$VERSION.ipa" \
+            --verify-tag \
+            --latest \
+            --title "Netloom $VERSION" \
+            --notes-file notes.md
+
   screenshots:
     name: iPad simulator screenshots
     runs-on: macos-15
     needs: core
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
