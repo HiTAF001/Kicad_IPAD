@@ -223,43 +223,52 @@ private struct ProjectRow: View {
                 .foregroundStyle(.tint)
                 .frame(width: 28)
 
+            // Concrete colours: inside a List button the hierarchical .primary /
+            // .secondary styles resolve to the tint, which made every row red.
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
 
-                HStack(spacing: 6) {
-                    if entry.hasBoard {
-                        Text("Board")
-                    }
-
-                    if entry.hasSchematic {
-                        Text("Schematic")
-                    }
-
-                    if !entry.relativePath.isEmpty {
-                        Text(verbatim: "· " + entry.relativePath)
-                            .lineLimit(1)
-                            .truncationMode(.head)
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Text(verbatim: summary)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
 
             Spacer(minLength: 8)
 
             if entry.inCloud {
                 Image(systemName: "icloud.and.arrow.down")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .accessibilityLabel("Not downloaded yet")
             }
 
             if let modified = entry.modified {
                 Text(modified.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
             }
         }
+    }
+
+    /// "Board · Schematic · folder/path" on one line.
+    private var summary: String {
+        var parts: [String] = []
+
+        if entry.hasBoard {
+            parts.append(String(localized: "Board"))
+        }
+
+        if entry.hasSchematic {
+            parts.append(String(localized: "Schematic"))
+        }
+
+        if !entry.relativePath.isEmpty {
+            parts.append(entry.relativePath)
+        }
+
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -276,11 +285,11 @@ private struct RecentRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
 
                 Text(locations.placeName(of: item))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .lineLimit(1)
             }
 
@@ -288,7 +297,7 @@ private struct RecentRow: View {
 
             Text(item.opened.formatted(date: .abbreviated, time: .omitted))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondary)
         }
     }
 }
