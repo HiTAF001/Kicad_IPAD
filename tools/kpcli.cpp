@@ -1694,6 +1694,55 @@ static int cmdSchEdit( int argc, char** argv )
 }
 
 
+/// kpcli convert <in.brd|in.sch> <outdir>: an Eagle board or schematic as KiCad 10 files.
+static int cmdConvert( const char* aIn, const char* aOutDir )
+{
+    namespace fs = std::filesystem;
+    std::string data;
+
+    if( !readFile( aIn, data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", aIn );
+        return 1;
+    }
+
+    char          err[512] = { 0 };
+    std::string   base = fs::path( aIn ).stem().string();
+    kp_fab_input* out = kp_eagle_convert( data.data(), data.size(), base.c_str(), err, sizeof( err ) );
+
+    if( !out )
+    {
+        fprintf( stderr, "%s: %s\n", aIn, err );
+        return 1;
+    }
+
+    std::error_code ec;
+    fs::create_directories( aOutDir, ec );
+
+    for( int32_t i = 0; i < kp_fab_input_count( out ); ++i )
+    {
+        size_t      len = 0;
+        const char* text = kp_fab_input_data( out, i, &len );
+        fs::path    p = fs::path( aOutDir ) / kp_fab_input_name( out, i );
+        FILE*       f = fopen( p.string().c_str(), "wb" );
+
+        if( !f )
+        {
+            fprintf( stderr, "cannot write %s\n", p.string().c_str() );
+            kp_fab_input_free( out );
+            return 1;
+        }
+
+        fwrite( text, 1, len, f );
+        fclose( f );
+        printf( "wrote %s (%zu bytes)\n", p.string().c_str(), len );
+    }
+
+    kp_fab_input_free( out );
+    return 0;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -1743,6 +1792,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "picksweep" ) )
         return cmdPickSweep( argv[2], argc >= 4 ? atoi( argv[3] ) : 60 );
 
+    if( argc >= 4 && !strcmp( argv[1], "convert" ) )
+        return cmdConvert( argv[2], argv[3] );
+
     if( argc >= 3 && !strcmp( argv[1], "netlist" ) )
     {
         kp_board* b = load( argv[2] );
@@ -1774,6 +1826,7 @@ int main( int argc, char** argv )
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
                      "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
+                     "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
                      "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"

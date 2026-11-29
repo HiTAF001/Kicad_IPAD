@@ -23,6 +23,7 @@
 #include "geom.h"
 #include "route.h"
 #include "sexpr.h"
+#include "eagle.h"
 
 #include <algorithm>
 #include <map>
@@ -211,6 +212,23 @@ static kp_board* buildBoard( const char* data, size_t length, char* error, size_
         return nullptr;
     }
 
+    switch( kp::EagleFileKind( data, length ) )
+    {
+    case kp::EagleKind::BOARD:
+        return buildWith( [&]( kp_board& aBoard ) { kp::LoadEagleBoard( aBoard.board, data, length ); }, true, error,
+                          error_size );
+
+    case kp::EagleKind::SCHEMATIC:
+        copyError( error, error_size, kp::Tr( "This is an Eagle schematic, not a board" ) );
+        return nullptr;
+
+    case kp::EagleKind::LIBRARY:
+        copyError( error, error_size, kp::Tr( "Eagle libraries (.lbr) cannot be opened yet" ) );
+        return nullptr;
+
+    default: break;
+    }
+
     return buildWith( [&]( kp_board& aBoard ) { kp::LoadBoard( aBoard.board, data, length ); }, true, error, error_size );
 }
 
@@ -257,6 +275,92 @@ extern "C" void kp_fab_input_add( kp_fab_input* input, const char* name, const c
 extern "C" void kp_fab_input_free( kp_fab_input* input )
 {
     delete input;
+}
+
+extern "C" int32_t kp_fab_input_count( const kp_fab_input* input )
+{
+    return input ? (int32_t) input->files.size() : 0;
+}
+
+extern "C" const char* kp_fab_input_name( const kp_fab_input* input, int32_t index )
+{
+    if( !input || index < 0 || index >= (int32_t) input->files.size() )
+        return "";
+
+    return input->files[(size_t) index].name.c_str();
+}
+
+extern "C" const char* kp_fab_input_data( const kp_fab_input* input, int32_t index, size_t* length )
+{
+    if( !input || index < 0 || index >= (int32_t) input->files.size() )
+    {
+        if( length )
+            *length = 0;
+
+        return "";
+    }
+
+    const std::string& d = input->files[(size_t) index].data;
+
+    if( length )
+        *length = d.size();
+
+    return d.c_str();
+}
+
+extern "C" int32_t kp_data_eagle_kind( const char* data, size_t length )
+{
+    switch( kp::EagleFileKind( data, length ) )
+    {
+    case kp::EagleKind::BOARD: return KP_EAGLE_BOARD;
+    case kp::EagleKind::SCHEMATIC: return KP_EAGLE_SCHEMATIC;
+    case kp::EagleKind::LIBRARY: return KP_EAGLE_LIBRARY;
+    default: return KP_EAGLE_NONE;
+    }
+}
+
+extern "C" kp_fab_input* kp_eagle_convert( const char* data, size_t length, const char* base_name, char* error,
+                                           size_t error_size )
+{
+    std::string base = base_name && *base_name ? base_name : "eagle";
+
+    try
+    {
+        std::vector<std::string> warnings;
+        kp::EagleKind            kind = kp::EagleFileKind( data, length );
+        auto                     out = std::make_unique<kp_fab_input>();
+
+        if( kind == kp::EagleKind::BOARD )
+        {
+            out->files.push_back( { base + ".kicad_pcb", kp::EagleBoardToKicad( data, length, warnings ) } );
+        }
+        else if( kind == kp::EagleKind::SCHEMATIC )
+        {
+            for( kp::SchFile& f : kp::EagleSchematicToKicad( data, length, base, warnings ) )
+                out->files.push_back( { f.name, std::move( f.data ) } );
+        }
+        else
+        {
+            copyError( error, error_size, kp::Tr( "This is not an Eagle board or schematic" ) );
+            return nullptr;
+        }
+
+        return out.release();
+    }
+    catch( const kp::ParseError& e )
+    {
+        copyError( error, error_size, kp::TrF( "The file could not be read: {0}", { e.what() } ) );
+    }
+    catch( const std::bad_alloc& )
+    {
+        copyError( error, error_size, kp::Tr( "Out of memory (the board is too large)" ) );
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, kp::TrF( "Error: {0}", { e.what() } ) );
+    }
+
+    return nullptr;
 }
 
 extern "C" kp_board* kp_board_load_fab( const kp_fab_input* input, char* error, size_t error_size )
@@ -311,6 +415,9 @@ extern "C" void kp_board_background( const kp_board* board, float* rgba )
 
 extern "C" int32_t kp_data_is_schematic( const char* data, size_t length )
 {
+    if( data && kp::EagleFileKind( data, length ) == kp::EagleKind::SCHEMATIC )
+        return 1;
+
     return data && kp::LooksLikeSchematic( data, length ) ? 1 : 0;
 }
 
@@ -371,6 +478,12 @@ extern "C" int32_t kp_sch_guess_root( const kp_fab_input* files )
         if( b.size() > 10 && b.compare( b.size() - 10, 10, ".kicad_pro" ) == 0 )
             projects.insert( stem( f.name ) );
 
+        if( kp::EagleFileKind( f.data.data(), f.data.size() ) == kp::EagleKind::SCHEMATIC )
+        {
+            candidates.push_back( (int) i );
+            continue;
+        }
+
         if( !kp::LooksLikeSchematic( f.data.data(), f.data.size() ) )
             continue;
 
@@ -429,12 +542,31 @@ extern "C" kp_board* kp_board_load_sch( const kp_fab_input* files, int32_t root,
 
     try
     {
-        std::vector<kp::SchFile> in;
+        const kp::FabInput& rootFile = files->files[(size_t) root];
 
-        for( const kp::FabInput& f : files->files )
-            in.push_back( { f.name, f.data } );
+        if( kp::EagleFileKind( rootFile.data.data(), rootFile.data.size() ) == kp::EagleKind::SCHEMATIC )
+        {
+            // the Eagle file holds every sheet; the other files are not needed
+            std::string base = rootFile.name;
+            size_t      slash = base.find_last_of( "/\\" );
 
-        kp::LoadSchematic( *sch, in, (size_t) root );
+            if( slash != std::string::npos )
+                base = base.substr( slash + 1 );
+
+            if( base.rfind( '.' ) != std::string::npos )
+                base = base.substr( 0, base.rfind( '.' ) );
+
+            kp::LoadEagleSchematic( *sch, rootFile.data.data(), rootFile.data.size(), base );
+        }
+        else
+        {
+            std::vector<kp::SchFile> in;
+
+            for( const kp::FabInput& f : files->files )
+                in.push_back( { f.name, f.data } );
+
+            kp::LoadSchematic( *sch, in, (size_t) root );
+        }
     }
     catch( const kp::ParseError& e )
     {

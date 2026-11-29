@@ -173,6 +173,28 @@ void          kp_fab_input_add( kp_fab_input* input, const char* name, const cha
 void          kp_fab_input_free( kp_fab_input* input );
 kp_board*     kp_board_load_fab( const kp_fab_input* input, char* error, size_t error_size );
 int32_t       kp_board_is_fab( const kp_board* board ); /**< 1 = built from fabrication files */
+int32_t       kp_fab_input_count( const kp_fab_input* input );
+const char*   kp_fab_input_name( const kp_fab_input* input, int32_t index );
+const char*   kp_fab_input_data( const kp_fab_input* input, int32_t index, size_t* length );
+
+/**
+ * Autodesk Eagle files (6.0 and later, XML), view only. A board (.brd) opens with
+ * kp_board_load; a schematic (.sch) with kp_board_load_sch (kp_data_is_schematic is 1 for it,
+ * its sheets become sub-sheets). Both are converted with the rules of KiCad's own importer.
+ */
+enum
+{
+    KP_EAGLE_NONE = 0,
+    KP_EAGLE_BOARD = 1,
+    KP_EAGLE_SCHEMATIC = 2,
+    KP_EAGLE_LIBRARY = 3
+};
+
+int32_t kp_data_eagle_kind( const char* data, size_t length ); /**< KP_EAGLE_* */
+/** The KiCad 10 files of an Eagle board or schematic (base_name.kicad_pcb, or the root
+ * base_name.kicad_sch first and then its sheets). Free with kp_fab_input_free. */
+kp_fab_input* kp_eagle_convert( const char* data, size_t length, const char* base_name, char* error,
+                                size_t error_size );
 
 enum
 {

@@ -34,6 +34,10 @@ add_library( kpcore STATIC
     core/src/sch_edit.cpp
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
+    core/src/xml.cpp
+    core/src/eagle_util.cpp
+    core/src/eagle_board.cpp
+    core/src/eagle_sch.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 
