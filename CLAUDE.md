@@ -194,8 +194,14 @@ Pro / öğrenci için (e-posta kodu, şifre yok); kendi sunucumuz Cloudflare'de.
   olmaz (25. port kapalı, PTR yok); VPS reddedildi. Resend / Cloudflare alan adı gelince.
 - Adres: `https://netloom-license.seyhanlabs.workers.dev` (`PUBLIC_URL`); hesapta başka Worker /
   D1 yok. wrangler `server/license`'ta yerel (`npx wrangler`), global kurulum yok.
-- Testler: `test/license.test.ts` + `test/sign-in.test.ts` (48; sahte Google/GitHub/Apple `fetch`,
-  sahte SMTP sunucusu), ortak `test/harness.ts`. Swift tarafı Windows'ta derlenmedi: CI (macOS) derler.
+- **Web sitesi** (2026-11-29, aynı Worker): tanıtım, fiyat (web 24,99 USD, tek seferlik), `/hesap`
+  (e-posta kodu / Google / GitHub ile hesap açma, plan, cihazlar, silme), koşullar, iade, gizlilik
+  (`PRIVACY.md`, `npm run sync-privacy`), iletişim; TR + EN. Ödeme sağlayıcısından bağımsız
+  `src/checkout.ts` bağdaştırıcısı; `CHECKOUT_PROVIDER = ""` → satış kapalı (Fatih PayPal / Paddle
+  araştırıyor). Uygulama siteye bağlantı vermez (3.1.1).
+- Testler: `test/license.test.ts` + `test/sign-in.test.ts` + `test/site.test.ts` (59; sahte
+  Google/GitHub/Apple `fetch`, sahte SMTP sunucusu), ortak `test/harness.ts`. Swift tarafı
+  Windows'ta derlenmedi: CI (macOS) derler.
 - **Bekleyen (Fatih'e sor):** push; Gmail hesabı + uygulama şifresi (sırrı kendisi girer);
   Cloudflare D1 + Worker oluşturma ve yayın; Google / GitHub OAuth uygulamaları; Paid Apps
   sözleşmesi, Pro fiyatı, ilk gerçek Pro özelliği (öneri: datasheet → kütüphane).

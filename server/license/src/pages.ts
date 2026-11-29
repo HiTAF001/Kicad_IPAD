@@ -7,7 +7,7 @@
 // Both prove the address with an emailed code or by signing in with Google or GitHub. Afterwards
 // the person signs in to the app with the same address and the licence shows up.
 
-import { base64UrlEncode, randomBytes } from "./crypto.ts";
+import { LINKS, escapeHtml, href, htmlPage } from "./layout.ts";
 
 export type PageMode = "student" | "master";
 export type PagePath = "ogrenci" | "student" | "anahtar" | "key";
@@ -24,7 +24,7 @@ export interface PageProviders {
     github: boolean;
 }
 
-const COMMON = {
+export const COMMON = {
     tr: {
         email: "E-posta adresin",
         send: "Kod gönder",
@@ -34,8 +34,9 @@ const COMMON = {
         google: "Google ile devam et",
         github: "GitHub ile devam et",
         or: "ya da e-posta koduyla",
-        privacy: "Adresin yalnız lisansın için saklanır. Hesabını Netloom uygulamasında Pro ekranından "
-            + "silebilirsin.",
+        privacy: "Adresin yalnız lisansın için saklanır. Hesabını {account} sayfasından ya da Netloom "
+            + "uygulamasında Pro ekranından silebilirsin.",
+        accountLink: "Hesap",
         msg: {
             sent: "Kodu {email} adresine gönderdik. Gelmediyse istenmeyen klasörüne bak.",
             invalid_email: "Bu bir e-posta adresi gibi görünmüyor.",
@@ -63,8 +64,9 @@ const COMMON = {
         google: "Continue with Google",
         github: "Continue with GitHub",
         or: "or with an email code",
-        privacy: "Your address is kept only for your licence. You can delete your account in Netloom, "
-            + "on the Pro screen.",
+        privacy: "Your address is kept only for your licence. You can delete your account on the {account} "
+            + "page or in Netloom, on the Pro screen.",
+        accountLink: "Account",
         msg: {
             sent: "We sent the code to {email}. If it does not arrive, look in your spam folder.",
             invalid_email: "That does not look like an email address.",
@@ -94,8 +96,6 @@ const MODES = {
             hint: "Okul adresi örnekleri: ad@ogr.universite.edu.tr, ad@universite.edu, ad@kolej.ac.uk. Google "
                 + "ya da GitHub hesabının doğrulanmış adresi okul adresiyse onunla da olur.",
             email: "Okul e-posta adresin",
-            switchLabel: "English",
-            switchHref: "/student",
             msg: {
                 granted: "Öğrenci lisansın {date} tarihine kadar etkin. Netloom'da Pro ekranından {email} ile "
                     + "giriş yap; lisans orada görünür.",
@@ -113,8 +113,6 @@ const MODES = {
             hint: "School addresses look like name@school.edu, name@uni.edu.tr or name@college.ac.uk. A Google "
                 + "or GitHub account works too if its verified address is a school address.",
             email: "Your school email address",
-            switchLabel: "Türkçe",
-            switchHref: "/ogrenci",
             msg: {
                 granted: "Your student licence is active until {date}. In Netloom, sign in on the Pro screen with "
                     + "{email} and the licence shows up there.",
@@ -133,8 +131,6 @@ const MODES = {
                 + "gelecek Pro özellikleri de, süresiz açılır. Anahtar ilk bağlandığı adrese aittir.",
             hint: "Anahtar NLM-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX biçiminde; büyük-küçük harf ve tireler önemli değil.",
             email: "E-posta adresin",
-            switchLabel: "English",
-            switchHref: "/key",
             msg: {
                 bound: "Anahtar {email} adresine bağlandı. Netloom'da Pro ekranından bu adresle giriş yap; "
                     + "bütün özellikler açılır.",
@@ -151,8 +147,6 @@ const MODES = {
                 + "still to come, with no end date. The key belongs to the first address it is linked to.",
             hint: "Keys look like NLM-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX; case and dashes do not matter.",
             email: "Your email address",
-            switchLabel: "Türkçe",
-            switchHref: "/anahtar",
             msg: {
                 bound: "The key is now linked to {email}. In Netloom, sign in on the Pro screen with this "
                     + "address and every feature opens.",
@@ -167,15 +161,6 @@ const MODES = {
 };
 
 const KEY_LABEL = { tr: "Master anahtar", en: "Master key" };
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-/** JSON that is safe inside a <script> element. */
-function scriptJson(value: unknown): string {
-    return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 // The page script. Plain JavaScript with no ${} inside, so String.raw keeps it as written.
 const SCRIPT = String.raw`
@@ -194,7 +179,7 @@ const SCRIPT = String.raw`
     const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
     const date = (seconds) => new Date(seconds * 1000).toLocaleDateString(cfg.lang,
         { year: "numeric", month: "long", day: "numeric" });
-    const show = (text, ok) => { message.textContent = text; message.className = ok ? "ok" : "bad"; };
+    const show = (text, ok) => { message.textContent = text; message.className = "message " + (ok ? "ok" : "bad"); };
     const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_")
         .replace(/=+$/, "");
     const keyValue = () => (cfg.mode === "master" ? $("key").value.trim() : "");
@@ -315,7 +300,6 @@ export function webPage(path: PagePath, providers: PageProviders): Response {
     const { mode, lang } = PAGE_PATHS[path];
     const c = COMMON[lang];
     const m = MODES[mode][lang];
-    const nonce = base64UrlEncode(randomBytes(16));
     const e = escapeHtml;
     const api = mode === "student"
         ? { start: "/v1/student/start", verify: "/v1/student/verify", ticket: "/v1/student/ticket" }
@@ -324,61 +308,19 @@ export function webPage(path: PagePath, providers: PageProviders): Response {
 
     const social = providers.google || providers.github
         ? `<div id="social">`
-          + (providers.google ? `<button type="button" class="alt" data-provider="google">${e(c.google)}</button>` : "")
-          + (providers.github ? `<button type="button" class="alt" data-provider="github">${e(c.github)}</button>` : "")
+          + (providers.google ? `<button type="button" class="alt wide" data-provider="google">${e(c.google)}</button>` : "")
+          + (providers.github ? `<button type="button" class="alt wide" data-provider="github">${e(c.github)}</button>` : "")
           + `<p class="muted or">${e(c.or)}</p></div>`
         : "";
     const keyBox = mode === "master"
         ? `<div id="keybox"><label for="key">${e(KEY_LABEL[lang])}</label>`
-          + `<input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" `
-          + `placeholder="NLM-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></div>`
+          + `<input id="key" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" `
+          + `maxlength="80" placeholder="NLM-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></div>`
         : "";
+    const [before, after] = c.privacy.split("{account}");
+    const privacy = `${e(before)}<a href="${href("account", lang)}">${e(c.accountLink)}</a>${e(after)}`;
 
-    const html = `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>${e(m.title)}</title>
-<style nonce="${nonce}">
-:root { --bg: #f6f7f9; --card: #fff; --text: #14171c; --muted: #5b6471; --line: #d6dae0; --accent: #1f4e8c;
-        --ok: #1d6b3a; --bad: #a3271f; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) {
-    :root { --bg: #101317; --card: #181c22; --text: #e8ebef; --muted: #9aa3ae; --line: #2c323a; --accent: #7fb0f0;
-            --ok: #6fcf8f; --bad: #f08a80; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, "Segoe UI", Roboto,
-       sans-serif; }
-main { max-width: 30rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
-h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
-p { margin: 0 0 1rem; }
-.muted { color: var(--muted); font-size: .9rem; }
-.or { text-align: center; margin: 1rem 0 0; }
-label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
-input { width: 100%; font: inherit; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px;
-        background: var(--bg); color: var(--text); }
-input#code, input#key { font-family: ui-monospace, Menlo, monospace; }
-input#code { letter-spacing: .4em; font-size: 1.25rem; }
-button { margin-top: 1rem; font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 0; border-radius: 8px;
-         background: var(--accent); color: #fff; cursor: pointer; }
-@media (prefers-color-scheme: dark) { button { color: #0b1220; } }
-button.alt { display: block; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
-button.link { background: none; color: var(--accent); padding: 0; margin-left: 1rem; font-weight: 500; }
-button[disabled] { opacity: .55; cursor: default; }
-#message { min-height: 1.5rem; margin-top: 1rem; }
-#message.ok { color: var(--ok); }
-#message.bad { color: var(--bad); }
-[hidden] { display: none !important; }
-footer { margin-top: 1rem; display: flex; justify-content: space-between; gap: 1rem; }
-a { color: var(--accent); }
-</style>
-</head>
-<body>
-<main>
-<div class="card">
+    const body = `<div class="card">
 <h1>${e(m.title)}</h1>
 <p>${e(m.intro)}</p>
 <p class="muted">${e(m.hint)}</p>
@@ -391,29 +333,23 @@ ${social}
 </form>
 <form id="verify" hidden novalidate>
 <label for="code">${e(c.code)}</label>
-<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+<input id="code" class="mono code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
 <button type="submit">${e(c.verify)}</button><button type="button" class="link" id="again">${e(c.other)}</button>
 </form>
-<p id="message" role="status" aria-live="polite"></p>
-</div>
-<footer><span class="muted">${e(c.privacy)}</span><a href="${m.switchHref}">${e(m.switchLabel)}</a></footer>
-</main>
-<script type="application/json" id="netloom-config">${scriptJson(config)}</script>
-<script nonce="${nonce}">${SCRIPT}</script>
-</body>
-</html>
-`;
+<p id="message" class="message" role="status" aria-live="polite"></p>
+<p class="muted">${privacy}</p>
+</div>`;
 
-    return new Response(html, {
-        headers: {
-            "content-type": "text/html; charset=utf-8",
-            "cache-control": "no-store",
-            "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; `
-                + "connect-src 'self'; img-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
-            "x-content-type-options": "nosniff",
-            "referrer-policy": "no-referrer",
-            "x-frame-options": "DENY",
-        },
+    return htmlPage({
+        lang,
+        title: m.title,
+        current: mode === "student" ? "student" : undefined,
+        alternate: mode === "student" ? LINKS.student : LINKS.key,
+        width: "narrow",
+        body,
+        script: SCRIPT,
+        config,
+        index: false,
     });
 }
 
