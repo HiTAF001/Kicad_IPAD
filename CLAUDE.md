@@ -245,10 +245,11 @@ kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel 
   kalsın", kaydederken değişmişse "Diğer sürümün yerine kaydet / Farklı kaydet / Vazgeç".
   `FileReader` klasör okurken koordineli okur (buluttaki dosya önce iner), `.icloud` yer tutucularını
   indirir.
-- `PrivacyInfo.xcprivacy`: dosya zaman damgası (3B52.1, C617.1). `PRIVACY.md` güncellendi; site
-  kopyası main'deki site commit'iyle birleşince `npm run sync-privacy`.
+- `PrivacyInfo.xcprivacy`: dosya zaman damgası (3B52.1, C617.1). `PRIVACY.md` güncellendi, site
+  kopyası (`src/privacy-text.ts`) eşitlendi.
 - CI ekran görüntüleri 35–38 (34 = Faz 9 yeni parça) (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
-- Swift Windows'ta derlenmedi: ilk CI çalıştırmasında düzeltme gerekebilir.
+- CI: `phase-locations` dalında ilk denemede yeşil (76ee0e6, renk düzeltmesi b645cc2); birleştirmeden
+  sonra çekirdek 8/8, lisans sunucusu 59/59, çeviri denetimi tamam.
 
 ## Bilinen eksikler
 
