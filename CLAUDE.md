@@ -218,6 +218,32 @@ python tools\i18n\generate.py
 Model kimliği OmniRoute panelinde ne görünüyorsa o (`deepseek/...`, `ds/...`). Betik yalnız
 gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
 
+### Projeler ve konumlar (dal `phase-locations`, 2026-11-29) — CI'da derlenecek
+
+Fatih'in fikri: kullanıcı istediği bulut sağlayıcısını bağlayabilsin. Apple'ın yolu kullanıldı:
+Dosyalar uygulamasındaki her sağlayıcı (iCloud Drive, OneDrive, Google Drive, Dropbox, Nextcloud,
+SMB, USB) dosya seçicide zaten var; Netloom kendisi internete bağlanmaz, gizlilik "veri toplanmaz"
+kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel fark).
+- `App/ProjectLocations.swift`: `LocationStore` — bağlı klasörler yer imi olarak (`NetloomLocations`),
+  son açılanlar (`NetloomRecents`, 12; konum + göreli yol ya da seçici yer imi). Konum kökleri uygulama
+  açıkken erişimde tutulur (içindeki projeler sonra okunup kaydedilir). `LocationScanner`: dosya
+  indirmeden (`.immediatelyAvailableMetadataOnly`) proje arar; `.kicad_pro`/`.kicad_pcb` olan klasör
+  proje, yalnız şema olan alt klasör üst projenin alt sayfası sayılır; iCloud `.ad.icloud` yer
+  tutucuları "bulutta" görünür.
+- `App/LocationsView.swift`: `LocationsSheet` (son açılanlar, konumlar, klasör bağla, kaydırıp kaldır),
+  konumun projeleri (kart/şema, tarih, bulut simgesi). Araç çubuğu ve karşılama ekranında düğme;
+  karşılamada son 5 öğe.
+- `BoardStore`: klasörden açılan projede kart artık klasördeki dosyasına kaydedilir (önceden "Farklı
+  kaydet"e düşüyordu; `.kicad_pro` kuralları da yükleniyor). Açık dosyaların değişiklik tarihleri
+  izlenir (uygulama öne gelince + 20 sn'de bir): dışarıda değişince "Yeniden yükle / Benim sürümüm
+  kalsın", kaydederken değişmişse "Diğer sürümün yerine kaydet / Farklı kaydet / Vazgeç".
+  `FileReader` klasör okurken koordineli okur (buluttaki dosya önce iner), `.icloud` yer tutucularını
+  indirir.
+- `PrivacyInfo.xcprivacy`: dosya zaman damgası (3B52.1, C617.1). `PRIVACY.md` güncellendi; site
+  kopyası main'deki site commit'iyle birleşince `npm run sync-privacy`.
+- CI ekran görüntüleri 34–37 (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
+- Swift Windows'ta derlenmedi: ilk CI çalıştırmasında düzeltme gerekebilir.
+
 ## Bilinen eksikler
 
 - KiCad 5 `.sch` (eski biçim) desteklenmiyor; şema KiCad 6–10.

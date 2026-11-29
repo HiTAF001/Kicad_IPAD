@@ -85,6 +85,8 @@
 "The file could not be read." = "Impossible de lire le fichier.";
 "The selected files are too large." = "Les fichiers sélectionnés sont trop volumineux.";
 "The folder is empty." = "Le dossier est vide.";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ a été modifié dans une autre app ou sur un autre appareil après son ouverture. Enregistrer ici remplacerait cette version.";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";
 "Drag the footprint to move it · %@" = "Faites glisser l’empreinte pour la déplacer · %@";
 "Editing: select a footprint, track, via, zone or text" = "Édition : sélectionnez une empreinte, une piste, un via, une zone ou un texte";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Des fichiers de sous-feuilles manquent : ouvrez le dossier du projet pour voir toutes les feuilles";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "VUE DE DESSOUS";
 "Loading %@…" = "Chargement de %@…";
 "PCB viewer and editor for KiCad files" = "Visionneuse et éditeur de PCB pour fichiers KiCad";
+"Recent" = "Récents";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "Les circuits (.kicad_pcb) et les schémas (.kicad_sch) s'ouvrent directement ; choisissez le dossier du projet pour obtenir toutes les feuilles et passer du circuit au schéma. Les fichiers Gerber et de perçage s'ouvrent aussi : choisissez-les tous ensemble, leur dossier ou leur ZIP.";
 "Samples" = "Exemples";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "Ouvre les circuits de KiCad 5 à 10 et les schémas de KiCad 6 à 10. Choisissez un fichier dans l'app Fichiers, iCloud Drive ou via AirDrop.";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom de Seyhan Labs ouvre et modifie les fichiers KiCad .kicad_pcb et affiche les schémas .kicad_sch. C'est une app indépendante, sans lien avec le projet KiCad. Le code source public est sous licence GPL-3.0.";
 "Core version %@" = "Version du noyau %@";
 "Open" = "Ouvrir";
+"Projects and locations" = "Projets et emplacements";
 "Update PCB from schematic" = "Mettre à jour la carte depuis le schéma";
 "Design check" = "Vérification des règles";
 "Fabrication files" = "Fichiers de fabrication";
@@ -115,6 +119,11 @@
 "Save and continue" = "Enregistrer et continuer";
 "Continue without saving" = "Continuer sans enregistrer";
 "Cancel" = "Annuler";
+"Replace the other version" = "Remplacer l’autre version";
+"Save as…" = "Enregistrer sous…";
+"Reload and drop my edits" = "Recharger et abandonner mes modifications";
+"Reload" = "Recharger";
+"Keep my version" = "Garder ma version";
 "OK" = "OK";
 "Gestures" = "Gestes";
 "Tools" = "Outils";
@@ -125,6 +134,7 @@
 "About" = "À propos";
 "The file could not be opened" = "Impossible d’ouvrir le fichier";
 "You have unsaved changes" = "Des modifications ne sont pas enregistrées";
+"Changed outside Netloom" = "Modifié en dehors de Netloom";
 "Drag with one or two fingers" = "Faire glisser avec un ou deux doigts";
 "Pinch" = "Pincer";
 "Double tap" = "Toucher deux fois";
@@ -194,7 +204,6 @@
 "Diameter" = "Diamètre";
 "Hole" = "Perçage";
 "Grid: %@" = "Grille : %@";
-"Save as…" = "Enregistrer sous…";
 "Updating the board" = "Mise à jour de la carte";
 "Apply" = "Appliquer";
 "Undo" = "Annuler";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "Impossible d'ouvrir la feuille.";
 "The files could not be opened." = "Impossible d'ouvrir les fichiers.";
 "The edit could not be made." = "Impossible d’effectuer la modification.";
+"Locations" = "Emplacements";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : iCloud Drive, OneDrive, Google Drive, Dropbox, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.";
+"No KiCad projects were found in this folder." = "Aucun projet KiCad n’a été trouvé dans ce dossier.";
+"Files that are only in the cloud download when you open the project." = "Les fichiers qui ne sont que dans le cloud sont téléchargés à l’ouverture du projet.";
+"Looking for projects…" = "Recherche de projets…";
+"Projects: %lld" = "Projets : %lld";
+"Link a folder" = "Lier un dossier";
+"Refresh" = "Actualiser";
+"Not downloaded yet" = "Pas encore téléchargé";
+"Done" = "OK";
+"The item cannot be opened" = "Impossible d’ouvrir l’élément";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "« %@ » n’est plus accessible. Il a peut-être été déplacé, renommé ou supprimé.";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "Le dossier est inaccessible. Il a peut-être été déplacé, renommé ou supprimé, ou son app de stockage est déconnectée.";
 "The board is saved in KiCad 10 format." = "La carte est enregistrée au format KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Un rectangle sur Edge.Cuts, au milieu de la page.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Ajoute un rectangle sur Edge.Cuts. Pour remplacer l’ancien contour, sélectionnez-le et supprimez-le d’abord.";
@@ -331,6 +353,9 @@
 "Free plan" = "Formule gratuite";
 "Continue with Google" = "Continuer avec Google";
 "Continue with GitHub" = "Continuer avec GitHub";
+"The folder could not be linked." = "Impossible de lier le dossier.";
+"Opened from the Files app" = "Ouvert depuis l’app Fichiers";
+"The folder could not be read." = "Impossible de lire le dossier.";
 "No matching footprint" = "Aucune empreinte correspondante";
 "back" = "dessous";
 "No matching symbol" = "Aucun symbole correspondant";
@@ -374,7 +399,6 @@
 "Run again" = "Relancer";
 "Run the design check first" = "Lancer d’abord la vérification";
 "Save ZIP…" = "Enregistrer le ZIP…";
-"Done" = "OK";
 "Layer" = "Couche";
 "Coordinates from the drill/place origin" = "Coordonnées depuis l’origine perçage/placement";
 "Rules: %@" = "Règles : %@";

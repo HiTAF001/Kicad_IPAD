@@ -85,6 +85,8 @@
 "The file could not be read." = "파일을 읽을 수 없습니다.";
 "The selected files are too large." = "선택한 파일이 너무 큽니다.";
 "The folder is empty." = "폴더가 비어 있습니다.";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 파일이 연 이후 다른 앱이나 다른 기기에서 변경되었습니다. 여기서 저장하면 그 버전을 대체합니다.";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 파일이 다른 앱이나 다른 기기에서 변경되었습니다(예: iCloud Drive 또는 OneDrive를 통해).";
 "Drag the footprint to move it · %@" = "풋프린트를 끌어서 이동 · %@";
 "Editing: select a footprint, track, via, zone or text" = "편집: 풋프린트, 트랙, 비아, 영역 또는 텍스트를 선택하세요";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "일부 하위 시트 파일이 없습니다. 모든 시트를 보려면 프로젝트 폴더를 여세요";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "아래에서 보기";
 "Loading %@…" = "%@ 불러오는 중…";
 "PCB viewer and editor for KiCad files" = "KiCad 파일용 PCB 뷰어 및 편집기";
+"Recent" = "최근 항목";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "보드(.kicad_pcb)와 회로도(.kicad_sch)는 바로 열립니다. 모든 시트를 불러오고 보드와 회로도를 전환하려면 프로젝트 폴더를 선택하세요. Gerber 및 드릴 파일도 열 수 있습니다. 한꺼번에 선택하거나 해당 폴더나 ZIP을 선택하세요.";
 "Samples" = "예제";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "KiCad 5 – 10 보드 파일과 KiCad 6 – 10 회로도를 엽니다. 파일 앱, iCloud Drive 또는 AirDrop에서 파일을 선택하세요.";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Seyhan Labs의 Netloom은 KiCad .kicad_pcb 파일을 열고 편집하며 .kicad_sch 회로도를 보여 줍니다. KiCad 프로젝트와 관련 없는 독립 앱입니다. 공개 소스 코드는 GPL-3.0 라이선스입니다.";
 "Core version %@" = "코어 버전 %@";
 "Open" = "열기";
+"Projects and locations" = "프로젝트 및 위치";
 "Update PCB from schematic" = "회로도에서 보드 업데이트";
 "Design check" = "설계 검사";
 "Fabrication files" = "제조 파일";
@@ -115,6 +119,11 @@
 "Save and continue" = "저장하고 계속";
 "Continue without saving" = "저장하지 않고 계속";
 "Cancel" = "취소";
+"Replace the other version" = "다른 버전 대체";
+"Save as…" = "다른 이름으로 저장…";
+"Reload and drop my edits" = "다시 불러오고 내 편집 버리기";
+"Reload" = "다시 불러오기";
+"Keep my version" = "내 버전 유지";
 "OK" = "확인";
 "Gestures" = "제스처";
 "Tools" = "도구";
@@ -125,6 +134,7 @@
 "About" = "정보";
 "The file could not be opened" = "파일을 열 수 없음";
 "You have unsaved changes" = "저장하지 않은 변경 사항이 있습니다";
+"Changed outside Netloom" = "Netloom 밖에서 변경됨";
 "Drag with one or two fingers" = "한 손가락 또는 두 손가락으로 끌기";
 "Pinch" = "핀치";
 "Double tap" = "두 번 탭";
@@ -194,7 +204,6 @@
 "Diameter" = "지름";
 "Hole" = "홀";
 "Grid: %@" = "그리드: %@";
-"Save as…" = "다른 이름으로 저장…";
 "Updating the board" = "보드 업데이트 중";
 "Apply" = "적용";
 "Undo" = "실행 취소";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "시트를 열 수 없습니다.";
 "The files could not be opened." = "파일을 열 수 없습니다.";
 "The edit could not be made." = "편집할 수 없습니다.";
+"Locations" = "위치";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "파일 앱에 표시되는 모든 저장 공간(iCloud Drive, OneDrive, Google Drive, Dropbox, 서버 또는 USB 드라이브)에서 폴더를 연결하세요. Netloom은 파일을 그 자리에서 열고 저장하며 직접 어디에도 업로드하지 않습니다. 위치를 제거해도 링크만 제거되고 파일은 그대로 남습니다.";
+"No KiCad projects were found in this folder." = "이 폴더에서 KiCad 프로젝트를 찾지 못했습니다.";
+"Files that are only in the cloud download when you open the project." = "클라우드에만 있는 파일은 프로젝트를 열 때 다운로드됩니다.";
+"Looking for projects…" = "프로젝트를 찾는 중…";
+"Projects: %lld" = "프로젝트: %lld";
+"Link a folder" = "폴더 연결";
+"Refresh" = "새로 고침";
+"Not downloaded yet" = "아직 다운로드되지 않음";
+"Done" = "완료";
+"The item cannot be opened" = "항목을 열 수 없습니다";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "‘%@’에 더 이상 접근할 수 없습니다. 이동, 이름 변경 또는 삭제되었을 수 있습니다.";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "폴더에 접근할 수 없습니다. 이동, 이름 변경 또는 삭제되었거나 저장 공간 앱에서 로그아웃되었을 수 있습니다.";
 "The board is saved in KiCad 10 format." = "보드는 KiCad 10 형식으로 저장됩니다.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "페이지 가운데 Edge.Cuts 위의 사각형입니다.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts에 사각형을 추가합니다. 기존 외곽선을 바꾸려면 먼저 선택해서 삭제하세요.";
@@ -331,6 +353,9 @@
 "Free plan" = "무료 플랜";
 "Continue with Google" = "Google로 계속하기";
 "Continue with GitHub" = "GitHub로 계속하기";
+"The folder could not be linked." = "폴더를 연결할 수 없습니다.";
+"Opened from the Files app" = "파일 앱에서 열림";
+"The folder could not be read." = "폴더를 읽을 수 없습니다.";
 "No matching footprint" = "일치하는 풋프린트 없음";
 "back" = "뒷면";
 "No matching symbol" = "일치하는 심볼 없음";
@@ -374,7 +399,6 @@
 "Run again" = "다시 실행";
 "Run the design check first" = "먼저 설계 검사를 실행하세요";
 "Save ZIP…" = "ZIP 저장…";
-"Done" = "완료";
 "Layer" = "레이어";
 "Coordinates from the drill/place origin" = "드릴/배치 원점 기준 좌표";
 "Rules: %@" = "규칙: %@";

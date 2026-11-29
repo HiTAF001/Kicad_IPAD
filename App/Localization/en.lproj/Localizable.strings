@@ -85,6 +85,8 @@
 "The file could not be read." = "The file could not be read.";
 "The selected files are too large." = "The selected files are too large.";
 "The folder is empty." = "The folder is empty.";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";
 "Drag the footprint to move it · %@" = "Drag the footprint to move it · %@";
 "Editing: select a footprint, track, via, zone or text" = "Editing: select a footprint, track, via, zone or text";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Some sub-sheet files are missing: open the project folder to see every sheet";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "BOTTOM VIEW";
 "Loading %@…" = "Loading %@…";
 "PCB viewer and editor for KiCad files" = "PCB viewer and editor for KiCad files";
+"Recent" = "Recent";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.";
 "Samples" = "Samples";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop.";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0.";
 "Core version %@" = "Core version %@";
 "Open" = "Open";
+"Projects and locations" = "Projects and locations";
 "Update PCB from schematic" = "Update PCB from schematic";
 "Design check" = "Design check";
 "Fabrication files" = "Fabrication files";
@@ -115,6 +119,11 @@
 "Save and continue" = "Save and continue";
 "Continue without saving" = "Continue without saving";
 "Cancel" = "Cancel";
+"Replace the other version" = "Replace the other version";
+"Save as…" = "Save as…";
+"Reload and drop my edits" = "Reload and drop my edits";
+"Reload" = "Reload";
+"Keep my version" = "Keep my version";
 "OK" = "OK";
 "Gestures" = "Gestures";
 "Tools" = "Tools";
@@ -125,6 +134,7 @@
 "About" = "About";
 "The file could not be opened" = "The file could not be opened";
 "You have unsaved changes" = "You have unsaved changes";
+"Changed outside Netloom" = "Changed outside Netloom";
 "Drag with one or two fingers" = "Drag with one or two fingers";
 "Pinch" = "Pinch";
 "Double tap" = "Double tap";
@@ -194,7 +204,6 @@
 "Diameter" = "Diameter";
 "Hole" = "Hole";
 "Grid: %@" = "Grid: %@";
-"Save as…" = "Save as…";
 "Updating the board" = "Updating the board";
 "Apply" = "Apply";
 "Undo" = "Undo";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "The sheet could not be opened.";
 "The files could not be opened." = "The files could not be opened.";
 "The edit could not be made." = "The edit could not be made.";
+"Locations" = "Locations";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.";
+"No KiCad projects were found in this folder." = "No KiCad projects were found in this folder.";
+"Files that are only in the cloud download when you open the project." = "Files that are only in the cloud download when you open the project.";
+"Looking for projects…" = "Looking for projects…";
+"Projects: %lld" = "Projects: %lld";
+"Link a folder" = "Link a folder";
+"Refresh" = "Refresh";
+"Not downloaded yet" = "Not downloaded yet";
+"Done" = "Done";
+"The item cannot be opened" = "The item cannot be opened";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "“%@” cannot be reached any more. It may have been moved, renamed or deleted.";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out.";
 "The board is saved in KiCad 10 format." = "The board is saved in KiCad 10 format.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "A rectangle on Edge.Cuts, in the middle of the page.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.";
@@ -331,6 +353,9 @@
 "Free plan" = "Free plan";
 "Continue with Google" = "Continue with Google";
 "Continue with GitHub" = "Continue with GitHub";
+"The folder could not be linked." = "The folder could not be linked.";
+"Opened from the Files app" = "Opened from the Files app";
+"The folder could not be read." = "The folder could not be read.";
 "No matching footprint" = "No matching footprint";
 "back" = "back";
 "No matching symbol" = "No matching symbol";
@@ -374,7 +399,6 @@
 "Run again" = "Run again";
 "Run the design check first" = "Run the design check first";
 "Save ZIP…" = "Save ZIP…";
-"Done" = "Done";
 "Layer" = "Layer";
 "Coordinates from the drill/place origin" = "Coordinates from the drill/place origin";
 "Rules: %@" = "Rules: %@";

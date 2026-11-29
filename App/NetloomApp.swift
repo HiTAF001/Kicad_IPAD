@@ -7,12 +7,14 @@ import SwiftUI
 struct NetloomApp: App {
     @StateObject private var store = BoardStore()
     @StateObject private var licence = LicenseStore()
+    @StateObject private var locations = LocationStore()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(licence)
+                .environmentObject(locations)
                 .onOpenURL { url in
                     store.open(url: url)
                 }

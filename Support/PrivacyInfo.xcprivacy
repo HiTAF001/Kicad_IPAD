@@ -2,8 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   Netloom privacy manifest. The app collects no data, does no tracking and makes no network
-  requests; files stay on the device. The only required-reason API is UserDefaults (grid step,
-  finger drawing, the footprint folder bookmark), read and written by the app itself (CA92.1).
+  requests; files stay on the device. Required-reason APIs: UserDefaults (grid step, finger
+  drawing, the footprint folder bookmark, linked folders and recent projects), read and written
+  by the app itself (CA92.1); file timestamps (modification dates) of files and folders the user
+  picked or linked, to list projects and notice changes made elsewhere (3B52.1), and of the
+  sample folder in the app's own Documents used for CI screenshots (C617.1).
 -->
 <plist version="1.0">
 <dict>
@@ -21,6 +24,15 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>3B52.1</string>
+				<string>C617.1</string>
 			</array>
 		</dict>
 	</array>

@@ -1,6 +1,6 @@
 # Netloom privacy policy
 
-*Last updated: 28 November 2026 · Türkçesi aşağıda.*
+*Last updated: 29 November 2026 · Türkçesi aşağıda.*
 
 Netloom (by Seyhan Labs) is an app for viewing and editing PCB and schematic files on iPad and
 iPhone.
@@ -13,6 +13,10 @@ iPhone.
 - **Settings on the device.** A few preferences (grid step, finger drawing, the footprint folder
   you chose) are kept in the app's own settings on your device and are removed when you delete the
   app.
+- **Linked folders and recent projects.** Folders you link under "Projects and locations" and the
+  projects you opened recently are kept as links (bookmarks) in the same on-device settings, so the
+  app can open them again. Your files stay in the storage you picked; Netloom reads and saves them
+  there and does not copy or upload them anywhere. Removing a link does not touch the files.
 - **Crash reports.** If you have agreed to share analytics with Apple, Apple may send crash reports
   to the developer under Apple's own privacy policy. They contain no file contents.
 - **Children.** The app does not collect data from anyone, including children.
@@ -69,7 +73,7 @@ If this policy changes, the new version is published here with a new date.
 
 # Netloom gizlilik politikası
 
-*Son güncelleme: 28 Kasım 2026.*
+*Son güncelleme: 29 Kasım 2026.*
 
 Netloom (Seyhan Labs), iPad ve iPhone'da PCB ve şema dosyalarını görüntüleme ve düzenleme
 uygulamasıdır.
@@ -81,6 +85,10 @@ uygulamasıdır.
   iOS dosya seçicisiyle erişir.
 - **Ayarlar cihazda.** Birkaç tercih (ızgara adımı, parmakla çizim, seçtiğin footprint klasörü)
   cihazındaki uygulama ayarlarında tutulur ve uygulamayı silince silinir.
+- **Bağlı klasörler ve son projeler.** "Projeler ve konumlar"da bağladığın klasörler ve son açtığın
+  projeler, uygulama onları yeniden açabilsin diye aynı cihaz ayarlarında bağlantı (yer imi) olarak
+  tutulur. Dosyaların seçtiğin depolamada kalır; Netloom onları orada okur ve kaydeder, hiçbir yere
+  kopyalamaz ya da yüklemez. Bir bağlantıyı kaldırmak dosyalara dokunmaz.
 - **Çökme raporları.** Apple ile analiz paylaşmayı kabul ettiysen Apple, kendi gizlilik politikası
   altında çökme raporlarını geliştiriciye iletebilir. Bu raporlarda dosya içeriği yoktur.
 - **Çocuklar.** Uygulama, çocuklar dahil kimseden veri toplamaz.

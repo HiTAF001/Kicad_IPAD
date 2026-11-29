@@ -85,6 +85,8 @@
 "The file could not be read." = "Dosya okunamadı.";
 "The selected files are too large." = "Seçilen dosyalar çok büyük.";
 "The folder is empty." = "Klasör boş.";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
 "Drag the footprint to move it · %@" = "Footprint'i sürükleyerek taşı · %@";
 "Editing: select a footprint, track, via, zone or text" = "Düzenleme: footprint, pist, via, bölge ya da yazı seç";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Bazı alt sayfa dosyaları eksik: tüm sayfaları görmek için proje klasörünü aç";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "ALTTAN GÖRÜNÜM";
 "Loading %@…" = "%@ yükleniyor…";
 "PCB viewer and editor for KiCad files" = "KiCad dosyaları için PCB görüntüleyici ve düzenleyici";
+"Recent" = "Son açılanlar";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "Kartlar (.kicad_pcb) ve şemalar (.kicad_sch) doğrudan açılır; tüm sayfaları almak ve kart ile şema arasında geçiş yapmak için proje klasörünü seç. Gerber ve delik dosyaları da açılabilir: hepsini birlikte, klasörlerini ya da ZIP dosyalarını seç.";
 "Samples" = "Örnekler";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "KiCad 5 – 10 kart dosyalarını ve KiCad 6 – 10 şemalarını açar. Dosyayı Dosyalar uygulamasından, iCloud Drive'dan ya da AirDrop ile seç.";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Seyhan Labs'in Netloom'u KiCad .kicad_pcb dosyalarını açar ve düzenler, .kicad_sch şemalarını gösterir. KiCad projesiyle bağlantısı olmayan bağımsız bir uygulamadır. Açık kaynak kodu GPL-3.0 lisanslıdır.";
 "Core version %@" = "Çekirdek sürümü %@";
 "Open" = "Aç";
+"Projects and locations" = "Projeler ve konumlar";
 "Update PCB from schematic" = "Kartı şemadan güncelle";
 "Design check" = "Tasarım kontrolü";
 "Fabrication files" = "Üretim dosyaları";
@@ -115,6 +119,11 @@
 "Save and continue" = "Kaydet ve devam et";
 "Continue without saving" = "Kaydetmeden devam et";
 "Cancel" = "Vazgeç";
+"Replace the other version" = "Diğer sürümün yerine kaydet";
+"Save as…" = "Farklı kaydet…";
+"Reload and drop my edits" = "Yeniden yükle, düzenlemelerimi at";
+"Reload" = "Yeniden yükle";
+"Keep my version" = "Benim sürümüm kalsın";
 "OK" = "Tamam";
 "Gestures" = "Hareketler";
 "Tools" = "Araçlar";
@@ -125,6 +134,7 @@
 "About" = "Hakkında";
 "The file could not be opened" = "Dosya açılamadı";
 "You have unsaved changes" = "Kaydedilmemiş değişiklikler var";
+"Changed outside Netloom" = "Netloom dışında değiştirildi";
 "Drag with one or two fingers" = "Tek ya da iki parmakla sürükle";
 "Pinch" = "İki parmakla sıkıştır";
 "Double tap" = "Çift dokun";
@@ -194,7 +204,6 @@
 "Diameter" = "Çap";
 "Hole" = "Delik";
 "Grid: %@" = "Izgara: %@";
-"Save as…" = "Farklı kaydet…";
 "Updating the board" = "Kart güncelleniyor";
 "Apply" = "Uygula";
 "Undo" = "Geri al";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "Sayfa açılamadı.";
 "The files could not be opened." = "Dosyalar açılamadı.";
 "The edit could not be made." = "Düzenleme yapılamadı.";
+"Locations" = "Konumlar";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: iCloud Drive, OneDrive, Google Drive, Dropbox, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.";
+"No KiCad projects were found in this folder." = "Bu klasörde KiCad projesi bulunamadı.";
+"Files that are only in the cloud download when you open the project." = "Yalnız bulutta olan dosyalar projeyi açtığında iner.";
+"Looking for projects…" = "Projeler aranıyor…";
+"Projects: %lld" = "Projeler: %lld";
+"Link a folder" = "Klasör bağla";
+"Refresh" = "Yenile";
+"Not downloaded yet" = "Henüz indirilmedi";
+"Done" = "Bitti";
+"The item cannot be opened" = "Öğe açılamıyor";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "“%@” artık bulunamıyor. Taşınmış, adı değiştirilmiş ya da silinmiş olabilir.";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "Klasöre ulaşılamıyor. Taşınmış, adı değiştirilmiş ya da silinmiş olabilir ya da depolama uygulamasında oturum kapanmış olabilir.";
 "The board is saved in KiCad 10 format." = "Kart KiCad 10 biçiminde kaydedilir.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Edge.Cuts katmanında, sayfanın ortasında bir dikdörtgen.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts katmanına bir dikdörtgen ekler. Eski kenarı değiştirmek için önce onu seçip silin.";
@@ -331,6 +353,9 @@
 "Free plan" = "Ücretsiz plan";
 "Continue with Google" = "Google ile devam et";
 "Continue with GitHub" = "GitHub ile devam et";
+"The folder could not be linked." = "Klasör bağlanamadı.";
+"Opened from the Files app" = "Dosyalar uygulamasından açıldı";
+"The folder could not be read." = "Klasör okunamadı.";
 "No matching footprint" = "Eşleşen footprint yok";
 "back" = "arka";
 "No matching symbol" = "Eşleşen sembol yok";
@@ -374,7 +399,6 @@
 "Run again" = "Yeniden çalıştır";
 "Run the design check first" = "Önce tasarım kontrolünü çalıştırın";
 "Save ZIP…" = "ZIP'i kaydet…";
-"Done" = "Bitti";
 "Layer" = "Katman";
 "Coordinates from the drill/place origin" = "Koordinatlar delme/dizgi orijininden";
 "Rules: %@" = "Kurallar: %@";

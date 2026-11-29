@@ -270,6 +270,11 @@ jobs:
           shoot 32-schematic-edit -NetloomOpenSample pic_programmer_sch -NetloomDemo schedit
           # Netloom Pro is switched off in store builds; -NetloomPro YES shows it
           shoot 33-netloom-pro -NetloomPro YES -NetloomPanel pro
+          # Projects and locations: the samples copied into Documents and linked as a location
+          shoot 34-locations -NetloomDemoLocation YES -NetloomPanel locations
+          shoot 35-location-projects -NetloomDemoLocation YES -NetloomPanel location
+          shoot 36-turkish-locations -NetloomDemoLocation YES -NetloomPanel location -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shoot 37-welcome-recent -NetloomDemoLocation YES
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

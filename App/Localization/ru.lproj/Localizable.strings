@@ -85,6 +85,8 @@
 "The file could not be read." = "Не удалось прочитать файл.";
 "The selected files are too large." = "Выбранные файлы слишком велики.";
 "The folder is empty." = "Папка пуста.";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ изменён в другом приложении или на другом устройстве после открытия. Сохранение здесь заменит ту версию.";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ изменён в другом приложении или на другом устройстве, например через iCloud Drive или OneDrive.";
 "Drag the footprint to move it · %@" = "Перетащите посадочное место, чтобы переместить · %@";
 "Editing: select a footprint, track, via, zone or text" = "Правка: выберите посадочное место, дорожку, переходное отверстие, зону или текст";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Некоторых файлов вложенных листов нет: откройте папку проекта, чтобы увидеть все листы";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "ВИД СНИЗУ";
 "Loading %@…" = "Загрузка %@…";
 "PCB viewer and editor for KiCad files" = "Просмотр и редактирование плат KiCad";
+"Recent" = "Недавние";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "Платы (.kicad_pcb) и схемы (.kicad_sch) открываются сразу; выберите папку проекта, чтобы получить все листы и переключаться между платой и схемой. Можно открыть и файлы Gerber и сверловки: выберите их все сразу, их папку или ZIP.";
 "Samples" = "Примеры";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "Открывает платы KiCad 5 – 10 и схемы KiCad 6 – 10. Выберите файл в приложении «Файлы», iCloud Drive или через AirDrop.";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom от Seyhan Labs открывает и редактирует файлы KiCad .kicad_pcb и показывает схемы .kicad_sch. Это независимое приложение, не связанное с проектом KiCad. Открытый исходный код распространяется по лицензии GPL-3.0.";
 "Core version %@" = "Версия ядра %@";
 "Open" = "Открыть";
+"Projects and locations" = "Проекты и расположения";
 "Update PCB from schematic" = "Обновить плату по схеме";
 "Design check" = "Проверка правил";
 "Fabrication files" = "Файлы для производства";
@@ -115,6 +119,11 @@
 "Save and continue" = "Сохранить и продолжить";
 "Continue without saving" = "Продолжить без сохранения";
 "Cancel" = "Отмена";
+"Replace the other version" = "Заменить другую версию";
+"Save as…" = "Сохранить как…";
+"Reload and drop my edits" = "Перезагрузить и отменить мои изменения";
+"Reload" = "Перезагрузить";
+"Keep my version" = "Оставить мою версию";
 "OK" = "OK";
 "Gestures" = "Жесты";
 "Tools" = "Инструменты";
@@ -125,6 +134,7 @@
 "About" = "О приложении";
 "The file could not be opened" = "Не удалось открыть файл";
 "You have unsaved changes" = "Есть несохранённые изменения";
+"Changed outside Netloom" = "Изменено вне Netloom";
 "Drag with one or two fingers" = "Перетаскивание одним или двумя пальцами";
 "Pinch" = "Сведение пальцев";
 "Double tap" = "Двойное касание";
@@ -194,7 +204,6 @@
 "Diameter" = "Диаметр";
 "Hole" = "Отверстие";
 "Grid: %@" = "Сетка: %@";
-"Save as…" = "Сохранить как…";
 "Updating the board" = "Обновление платы";
 "Apply" = "Применить";
 "Undo" = "Отменить";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "Не удалось открыть лист.";
 "The files could not be opened." = "Не удалось открыть файлы.";
 "The edit could not be made." = "Не удалось внести изменение.";
+"Locations" = "Расположения";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Подключите папку из любого хранилища, которое показывает приложение «Файлы»: iCloud Drive, OneDrive, Google Drive, Dropbox, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.";
+"No KiCad projects were found in this folder." = "В этой папке не найдено проектов KiCad.";
+"Files that are only in the cloud download when you open the project." = "Файлы, которые есть только в облаке, загружаются при открытии проекта.";
+"Looking for projects…" = "Поиск проектов…";
+"Projects: %lld" = "Проектов: %lld";
+"Link a folder" = "Подключить папку";
+"Refresh" = "Обновить";
+"Not downloaded yet" = "Ещё не загружено";
+"Done" = "Готово";
+"The item cannot be opened" = "Не удаётся открыть объект";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "«%@» больше недоступен. Возможно, его переместили, переименовали или удалили.";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "Папка недоступна. Возможно, её переместили, переименовали или удалили, либо в приложении хранилища выполнен выход.";
 "The board is saved in KiCad 10 format." = "Плата сохраняется в формате KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Прямоугольник на слое Edge.Cuts в центре листа.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Добавляет прямоугольник на слой Edge.Cuts. Чтобы заменить старый контур, сначала выделите и удалите его.";
@@ -331,6 +353,9 @@
 "Free plan" = "Бесплатный план";
 "Continue with Google" = "Продолжить с Google";
 "Continue with GitHub" = "Продолжить с GitHub";
+"The folder could not be linked." = "Не удалось подключить папку.";
+"Opened from the Files app" = "Открыто из приложения «Файлы»";
+"The folder could not be read." = "Не удалось прочитать папку.";
 "No matching footprint" = "Посадочных мест не найдено";
 "back" = "снизу";
 "No matching symbol" = "Нет подходящих символов";
@@ -374,7 +399,6 @@
 "Run again" = "Запустить снова";
 "Run the design check first" = "Сначала запустите проверку";
 "Save ZIP…" = "Сохранить ZIP…";
-"Done" = "Готово";
 "Layer" = "Слой";
 "Coordinates from the drill/place origin" = "Координаты от начала сверловки/расстановки";
 "Rules: %@" = "Правила: %@";

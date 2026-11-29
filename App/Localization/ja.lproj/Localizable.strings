@@ -85,6 +85,8 @@
 "The file could not be read." = "ファイルを読み込めませんでした。";
 "The selected files are too large." = "選択したファイルが大きすぎます。";
 "The folder is empty." = "フォルダーが空です。";
+"%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
+"%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";
 "Drag the footprint to move it · %@" = "フットプリントをドラッグして移動 · %@";
 "Editing: select a footprint, track, via, zone or text" = "編集: フットプリント、配線、ビア、ゾーン、テキストを選択";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "サブシートのファイルが一部ありません。すべてのシートを見るにはプロジェクトフォルダを開いてください";
@@ -92,6 +94,7 @@
 "BOTTOM VIEW" = "裏面表示";
 "Loading %@…" = "%@ を読み込み中…";
 "PCB viewer and editor for KiCad files" = "KiCadファイル用のPCBビューア・エディタ";
+"Recent" = "最近使った項目";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "基板（.kicad_pcb）と回路図（.kicad_sch）は直接開けます。すべてのシートを読み込んで基板と回路図を切り替えるにはプロジェクトフォルダを選んでください。Gerber とドリルファイルも開けます：まとめて選ぶか、そのフォルダか ZIP を選んでください。";
 "Samples" = "サンプル";
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "KiCad 5 – 10 の基板ファイルと KiCad 6 – 10 の回路図を開けます。ファイル App、iCloud Drive、AirDrop からファイルを選んでください。";
@@ -100,6 +103,7 @@
 "Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Seyhan Labs の Netloom は KiCad の .kicad_pcb ファイルを開いて編集し、.kicad_sch 回路図を表示します。KiCad プロジェクトとは関係のない独立したアプリです。公開ソースコードは GPL-3.0 ライセンスです。";
 "Core version %@" = "コアバージョン %@";
 "Open" = "開く";
+"Projects and locations" = "プロジェクトと場所";
 "Update PCB from schematic" = "回路図から基板を更新";
 "Design check" = "デザインチェック";
 "Fabrication files" = "製造ファイル";
@@ -115,6 +119,11 @@
 "Save and continue" = "保存して続ける";
 "Continue without saving" = "保存せずに続ける";
 "Cancel" = "キャンセル";
+"Replace the other version" = "もう一方のバージョンを置き換える";
+"Save as…" = "別名で保存…";
+"Reload and drop my edits" = "再読み込みして編集を破棄";
+"Reload" = "再読み込み";
+"Keep my version" = "自分のバージョンを保持";
 "OK" = "OK";
 "Gestures" = "ジェスチャ";
 "Tools" = "ツール";
@@ -125,6 +134,7 @@
 "About" = "このアプリについて";
 "The file could not be opened" = "ファイルを開けませんでした";
 "You have unsaved changes" = "保存されていない変更があります";
+"Changed outside Netloom" = "Netloom の外で変更されました";
 "Drag with one or two fingers" = "1本または2本指でドラッグ";
 "Pinch" = "ピンチ";
 "Double tap" = "ダブルタップ";
@@ -194,7 +204,6 @@
 "Diameter" = "直径";
 "Hole" = "穴";
 "Grid: %@" = "グリッド: %@";
-"Save as…" = "別名で保存…";
 "Updating the board" = "基板を更新中";
 "Apply" = "適用";
 "Undo" = "取り消す";
@@ -266,6 +275,19 @@
 "The sheet could not be opened." = "シートを開けませんでした。";
 "The files could not be opened." = "ファイルを開けませんでした。";
 "The edit could not be made." = "編集できませんでした。";
+"Locations" = "場所";
+"Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "「ファイル」App に表示される任意のストレージ（iCloud Drive、OneDrive、Google Drive、Dropbox、サーバ、USB ドライブ）からフォルダをリンクします。Netloom はその場でファイルを開いて保存し、自らどこかにアップロードすることはありません。場所を削除してもリンクが消えるだけで、ファイルは削除されません。";
+"No KiCad projects were found in this folder." = "このフォルダに KiCad プロジェクトは見つかりませんでした。";
+"Files that are only in the cloud download when you open the project." = "クラウドにしかないファイルは、プロジェクトを開くときにダウンロードされます。";
+"Looking for projects…" = "プロジェクトを検索中…";
+"Projects: %lld" = "プロジェクト: %lld";
+"Link a folder" = "フォルダをリンク";
+"Refresh" = "更新";
+"Not downloaded yet" = "未ダウンロード";
+"Done" = "完了";
+"The item cannot be opened" = "項目を開けません";
+"“%@” cannot be reached any more. It may have been moved, renamed or deleted." = "「%@」にアクセスできなくなりました。移動、名前変更、または削除された可能性があります。";
+"The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." = "フォルダにアクセスできません。移動、名前変更、削除されたか、ストレージ App からサインアウトしている可能性があります。";
 "The board is saved in KiCad 10 format." = "基板は KiCad 10 形式で保存されます。";
 "A rectangle on Edge.Cuts, in the middle of the page." = "ページ中央の Edge.Cuts 上の長方形。";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts に長方形を追加します。古い外形を置き換えるには、先にそれを選択して削除してください。";
@@ -331,6 +353,9 @@
 "Free plan" = "無料プラン";
 "Continue with Google" = "Google で続ける";
 "Continue with GitHub" = "GitHub で続ける";
+"The folder could not be linked." = "フォルダをリンクできませんでした。";
+"Opened from the Files app" = "「ファイル」App から開いた項目";
+"The folder could not be read." = "フォルダを読み込めませんでした。";
 "No matching footprint" = "一致するフットプリントはありません";
 "back" = "裏面";
 "No matching symbol" = "一致するシンボルがありません";
@@ -374,7 +399,6 @@
 "Run again" = "再実行";
 "Run the design check first" = "先にデザインチェックを実行";
 "Save ZIP…" = "ZIP を保存…";
-"Done" = "完了";
 "Layer" = "層";
 "Coordinates from the drill/place origin" = "ドリル/実装原点からの座標";
 "Rules: %@" = "ルール: %@";
