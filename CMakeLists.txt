@@ -34,6 +34,8 @@ add_library( kpcore STATIC
     core/src/sch_edit.cpp
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
+    core/src/fpgen.cpp
+    core/src/symgen.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 
@@ -99,3 +101,9 @@ add_test( NAME place_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DFP=${CMAKE_SOURCE_DIR}/samples/netloom_test.kicad_mod
                   -DOUT=${CMAKE_BINARY_DIR}/place_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/place_roundtrip.cmake )
+
+add_test( NAME libgen_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DSPECS=${CMAKE_SOURCE_DIR}/samples/libgen
+                  -DOUT=${CMAKE_BINARY_DIR}/libgen_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/libgen_roundtrip.cmake )

@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var showHelp = false
     @State private var showSearch = false
     @State private var showPro = false
+    @State private var showPartMaker = false
 
     var body: some View {
         NavigationStack {
@@ -146,6 +147,10 @@ struct ContentView: View {
                 NewBoardSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $showPartMaker) {
+                PartMakerSheet()
+                    .environmentObject(licence)
+            }
             .sheet(isPresented: $store.showOutline) {
                 OutlineSheet()
                     .environmentObject(store)
@@ -218,6 +223,8 @@ struct ContentView: View {
                         showHelp = true
                     } else if panel == "library" {
                         store.showLibrary = true
+                    } else if panel == "newpart" {
+                        showPartMaker = true
                     }
                 }
             }
@@ -264,6 +271,12 @@ struct ContentView: View {
                 store.showNewBoard = true
             } label: {
                 Label("New board", systemImage: "doc.badge.plus")
+            }
+
+            Button {
+                showPartMaker = true
+            } label: {
+                Label("New part", systemImage: "cpu")
             }
 
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
