@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} мм, минимум {1} мм";
 "nets {0} and {1}" = "цепи {0} и {1}";
 "net {0}" = "цепь {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Многоугольник Eagle с менее чем 3 вершинами пропущен (слой {0})";
+"Eagle dimensions are not shown yet" = "Размеры Eagle пока не отображаются";
+"Eagle pad {0} without size or hole skipped" = "Площадка Eagle {0} без размера и отверстия пропущена";
+"Eagle element {0}: package {1} is not in library {2}" = "Элемент Eagle {0}: корпуса {1} нет в библиотеке {2}";
+"This is not an Eagle file" = "Это не файл Eagle";
+"This is an Eagle schematic, not a board" = "Это схема Eagle, а не плата";
+"This Eagle file has no board" = "В этом файле Eagle нет платы";
+"Eagle part {0} is missing from its library" = "Компонента Eagle {0} нет в его библиотеке";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "Символы Eagle, повёрнутые не на четверть оборота, показаны с ближайшим поворотом на четверть оборота";
+"This is an Eagle board, not a schematic" = "Это плата Eagle, а не схема";
+"This Eagle file has no schematic" = "В этом файле Eagle нет схемы";
+"Eagle modules (design blocks) are not shown yet" = "Модули Eagle (блоки проекта) пока не отображаются";
+"Eagle part {0}: {1} is not in library {2}" = "Компонент Eagle {0}: {1} нет в библиотеке {2}";
+"This Eagle schematic has no sheets" = "В этой схеме Eagle нет листов";
 "Invalid footprint" = "Недопустимое посадочное место";
 "Footprint not found in the file" = "Посадочное место не найдено в файле";
 "{0} is locked. You can unlock it in KiCad." = "{0} заблокировано. Разблокировать можно в KiCad.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Не файл Gerber и не файл сверловки: {0}";
 "No Gerber or drill files found" = "Файлы Gerber или сверловки не найдены";
 "The file is empty" = "Файл пуст";
+"Eagle libraries (.lbr) cannot be opened yet" = "Библиотеки Eagle (.lbr) пока нельзя открыть";
+"This is not an Eagle board or schematic" = "Это не плата и не схема Eagle";
 "The file could not be read: {0}" = "Не удалось прочитать файл: {0}";
 "Out of memory (the board is too large)" = "Недостаточно памяти (плата слишком велика)";
 "Error: {0}" = "Ошибка: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Неожиданный конец файла";
 "Unclosed parenthesis" = "Незакрытая скобка";
 "Unclosed quote" = "Незакрытая кавычка";
+"XML: {0} at line {1}" = "XML: {0} в строке {1}";
 "Reference" = "Обозначение";

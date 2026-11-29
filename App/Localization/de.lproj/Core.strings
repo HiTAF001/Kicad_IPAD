@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, Minimum {1} mm";
 "nets {0} and {1}" = "Netze {0} und {1}";
 "net {0}" = "Netz {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Eagle-Polygon mit weniger als 3 Ecken übersprungen (Lage {0})";
+"Eagle dimensions are not shown yet" = "Eagle-Bemaßungen werden noch nicht angezeigt";
+"Eagle pad {0} without size or hole skipped" = "Eagle-Pad {0} ohne Größe oder Bohrung übersprungen";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle-Element {0}: Gehäuse {1} fehlt in Bibliothek {2}";
+"This is not an Eagle file" = "Das ist keine Eagle-Datei";
+"This is an Eagle schematic, not a board" = "Das ist ein Eagle-Schaltplan, keine Platine";
+"This Eagle file has no board" = "Diese Eagle-Datei enthält keine Platine";
+"Eagle part {0} is missing from its library" = "Eagle-Bauteil {0} fehlt in seiner Bibliothek";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "Eagle-Symbole mit einer Drehung außerhalb von 90°-Schritten werden in der nächsten 90°-Stellung gezeigt";
+"This is an Eagle board, not a schematic" = "Das ist eine Eagle-Platine, kein Schaltplan";
+"This Eagle file has no schematic" = "Diese Eagle-Datei enthält keinen Schaltplan";
+"Eagle modules (design blocks) are not shown yet" = "Eagle-Module (Design-Blöcke) werden noch nicht angezeigt";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle-Bauteil {0}: {1} fehlt in Bibliothek {2}";
+"This Eagle schematic has no sheets" = "Dieser Eagle-Schaltplan hat keine Blätter";
 "Invalid footprint" = "Ungültiger Footprint";
 "Footprint not found in the file" = "Footprint nicht in der Datei gefunden";
 "{0} is locked. You can unlock it in KiCad." = "{0} ist gesperrt. Du kannst es in KiCad entsperren.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Keine Gerber- oder Bohrdatei: {0}";
 "No Gerber or drill files found" = "Keine Gerber- oder Bohrdateien gefunden";
 "The file is empty" = "Die Datei ist leer";
+"Eagle libraries (.lbr) cannot be opened yet" = "Eagle-Bibliotheken (.lbr) können noch nicht geöffnet werden";
+"This is not an Eagle board or schematic" = "Das ist weder eine Eagle-Platine noch ein Eagle-Schaltplan";
 "The file could not be read: {0}" = "Die Datei konnte nicht gelesen werden: {0}";
 "Out of memory (the board is too large)" = "Nicht genügend Speicher (Platine zu groß)";
 "Error: {0}" = "Fehler: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Unerwartetes Dateiende";
 "Unclosed parenthesis" = "Nicht geschlossene Klammer";
 "Unclosed quote" = "Nicht geschlossenes Anführungszeichen";
+"XML: {0} at line {1}" = "XML: {0} in Zeile {1}";
 "Reference" = "Referenz";

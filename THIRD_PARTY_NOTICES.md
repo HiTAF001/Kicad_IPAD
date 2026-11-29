@@ -43,5 +43,12 @@ desktop tool, not by the app.
 © KiCad developers, licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged as example files.
 
+`samples/eagle/qwiic_button.brd` and `samples/eagle/qwiic_button.sch` - the SparkFun Qwiic
+Button (Autodesk Eagle 9.5.2 design files, `Hardware/Qwiic_Button.brd` and `.sch` of
+https://github.com/sparkfun/Qwiic_Button), © SparkFun Electronics, licensed under Creative
+Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/).
+Unchanged except for the file names; used to test the Eagle reader. `samples/eagle/qwiic_button.net`
+is the netlist Netloom reads from it.
+
 The example footprints `samples/netloom_test.kicad_mod` and `samples/testlib/` were made for
 Netloom and are covered by the Netloom licence.

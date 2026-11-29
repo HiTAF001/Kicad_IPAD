@@ -144,6 +144,7 @@
 "Layer, width and via" = "層、幅、ビア";
 "Shorts are refused" = "短絡は追加されません";
 "Viewing Gerber files" = "Gerber ファイルの表示";
+"Eagle files" = "Eagle ファイル";
 "Open the project folder" = "プロジェクトフォルダを開く";
 "Tap a sheet box" = "シートの枠をタップ";
 "Board / Schematic" = "基板 / 回路図";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "クリアランス、短絡、穴、基板端、コートヤード、未接続を、KiCad プロジェクトファイルのルールがあればそれで検査します";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "ガーバー、ドリル、部品表、実装位置ファイルを 1 つの ZIP にまとめ、どの基板メーカーにも対応";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "どの CAD ソフトの Gerber とドリルファイルでも (複数まとめて、フォルダー、または ZIP で) 開き、発注前に層ごとに確認できます";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Autodesk Eagle の基板 (.brd) と回路図 (.sch、Eagle 6 以降) は表示用に開きます。基板と回路図を切り替えるにはフォルダを開いてください";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "回路図のすべてのシートを読み込みます。.kicad_sch ファイル単体ではそのシートだけが表示されます";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "階層のシートを一覧表示します。「親シート」で 1 階層上に戻ります";
 "\"Open sheet\" in its card goes into that sheet" = "カードの「シートを開く」でそのシートに入ります";

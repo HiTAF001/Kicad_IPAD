@@ -144,6 +144,7 @@
 "Layer, width and via" = "Capa, ancho y vía";
 "Shorts are refused" = "Los cortocircuitos se rechazan";
 "Viewing Gerber files" = "Ver archivos Gerber";
+"Eagle files" = "Archivos de Eagle";
 "Open the project folder" = "Abrir la carpeta del proyecto";
 "Tap a sheet box" = "Toca el recuadro de una hoja";
 "Board / Schematic" = "Placa / Esquema";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Separaciones, cortocircuitos, taladros, borde de placa, áreas de cortesía y conexiones que faltan, con las reglas del archivo de proyecto de KiCad si existe";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Archivos Gerber, de taladros, lista de materiales y colocación en un ZIP para cualquier fabricante";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Abre los archivos Gerber y de taladrado de cualquier programa CAD (varios a la vez, su carpeta o un ZIP) para revisarlos capa por capa antes de pedir";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Las placas (.brd) y esquemas (.sch, Eagle 6 o posterior) de Autodesk Eagle se abren para verlos; abre su carpeta para cambiar entre placa y esquema";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Trae todas las hojas de un esquema; un solo archivo .kicad_sch muestra solo su propia hoja";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Lista las hojas de la jerarquía; \"Hoja superior\" sube un nivel";
 "\"Open sheet\" in its card goes into that sheet" = "\"Abrir hoja\" en su tarjeta entra en esa hoja";

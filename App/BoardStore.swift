@@ -10,6 +10,8 @@ extension UTType {
     /// Declared in Info.plist (UTImportedTypeDeclarations).
     static let kicadPCB = UTType(importedAs: "org.kicad.pcb")
     static let kicadSchematic = UTType(importedAs: "org.kicad.schematic")
+    static let eagleBoard = UTType(importedAs: "com.seyhanlabs.netloom.eagle-board")
+    static let eagleSchematic = UTType(importedAs: "com.seyhanlabs.netloom.eagle-schematic")
 }
 
 struct SampleBoard: Identifiable {
@@ -36,6 +38,8 @@ struct ProjectFiles {
     var name: String
     var board: (name: String, data: Data)?
     var schematic: [(name: String, data: Data)]
+    /// Autodesk Eagle files (.brd / .sch): for viewing only.
+    var isEagle = false
 
     var hasBoard: Bool { board != nil }
     var hasSchematic: Bool { !schematic.isEmpty }
@@ -45,9 +49,17 @@ struct ProjectFiles {
         func ext(_ n: String) -> String { (n as NSString).pathExtension.lowercased() }
         func stem(_ n: String) -> String { ((n as NSString).lastPathComponent as NSString).deletingPathExtension }
 
-        let schematics = files.filter { ext($0.name) == "kicad_sch" }
-        let boards = files.filter { ext($0.name) == "kicad_pcb" }
+        var schematics = files.filter { ext($0.name) == "kicad_sch" }
+        var boards = files.filter { ext($0.name) == "kicad_pcb" }
         let projectStems = Set(files.filter { ext($0.name) == "kicad_pro" }.map { stem($0.name) })
+        var isEagle = false
+
+        if schematics.isEmpty && boards.isEmpty {
+            // an Autodesk Eagle design
+            boards = files.filter { ext($0.name) == "brd" && LoadedBoard.eagleKind($0.data) == Int32(KP_EAGLE_BOARD) }
+            schematics = files.filter { ext($0.name) == "sch" && LoadedBoard.eagleKind($0.data) == Int32(KP_EAGLE_SCHEMATIC) }
+            isEagle = true
+        }
 
         guard !schematics.isEmpty || !boards.isEmpty else { return nil }
 
@@ -59,7 +71,12 @@ struct ProjectFiles {
             }
         let title = projectStems.first ?? board.map { stem($0.name) } ?? name
 
-        return ProjectFiles(name: title, board: board, schematic: schematics)
+        if isEagle, let board {
+            // the schematic of the board first (Eagle keeps them side by side, same name)
+            schematics.sort { a, b in (stem(a.name) == stem(board.name) ? 0 : 1, a.name) < (stem(b.name) == stem(board.name) ? 0 : 1, b.name) }
+        }
+
+        return ProjectFiles(name: title, board: board, schematic: schematics, isEagle: isEagle)
     }
 }
 
@@ -183,8 +200,8 @@ final class BoardStore: ObservableObject {
     // editing
     @Published var editMode = false {
         didSet {
-            if editMode && isFabricationView {
-                editMode = false // Gerber files are for viewing only
+            if editMode && (isFabricationView || isImportedView) {
+                editMode = false // Gerber and Eagle files are for viewing only
                 return
             }
 
@@ -364,7 +381,9 @@ final class BoardStore: ObservableObject {
     /// A schematic sheet is shown.
     var isSchematicView: Bool { board?.isSchematic == true }
     /// Gerber files and schematics: no editing, design check or fabrication output.
-    var isViewOnly: Bool { isFabricationView || isSchematicView }
+    var isViewOnly: Bool { isFabricationView || isSchematicView || isImportedView }
+    /// Read from another program's files (Autodesk Eagle): for viewing only.
+    var isImportedView: Bool { board?.isImported == true }
 
     /// Unsaved edits, also of a board kept aside while its schematic is shown.
     var unsavedEdits: Bool { docState.modified || parkedView?.docState.modified == true }
@@ -574,7 +593,9 @@ final class BoardStore: ObservableObject {
                    let found = ProjectFiles.from(files: files, name: name) {
                     project = found
 
-                    if let board = found.board {
+                    if let board = found.board, found.isEagle {
+                        outcome = .success((nil, try LoadedBoard.load(data: board.data, name: found.name)))
+                    } else if let board = found.board {
                         let doc = try BoardDocument.create(data: board.data)
                         let loaded = try LoadedBoard.load(document: doc, name: found.name, fileSize: board.data.count)
                         outcome = .success((doc, loaded))
@@ -707,6 +728,9 @@ final class BoardStore: ObservableObject {
                     let file = url?.lastPathComponent ?? name
                     let loaded = try LoadedBoard.loadSchematic(files: [(name: file, data: data)], root: 0, name: name)
                     outcome = .success((nil, loaded))
+                } else if LoadedBoard.eagleKind(data) != Int32(KP_EAGLE_NONE) {
+                    // an Autodesk Eagle board: view only
+                    outcome = .success((nil, try LoadedBoard.load(data: data, name: name)))
                 } else if LoadedBoard.looksLikeFabrication(data) {
                     // a Gerber, drill or zip file: view only
                     let file = url?.lastPathComponent ?? name
@@ -824,6 +848,9 @@ final class BoardStore: ObservableObject {
             do {
                 if toSchematic {
                     outcome = .success(ParkedView(board: try LoadedBoard.loadSchematic(files: project.schematic, name: project.name),
+                                                  document: nil, fileURL: nil, docState: DocumentState()))
+                } else if let boardFile = project.board, project.isEagle {
+                    outcome = .success(ParkedView(board: try LoadedBoard.load(data: boardFile.data, name: project.name),
                                                   document: nil, fileURL: nil, docState: DocumentState()))
                 } else if let boardFile = project.board {
                     let doc = try BoardDocument.create(data: boardFile.data)
@@ -1799,7 +1826,8 @@ final class BoardStore: ObservableObject {
 
     /// A schematic whose files can be edited: a project, a sample or one sheet file.
     var canEditSchematic: Bool {
-        isSchematicView && (schDocument != nil || project?.hasSchematic == true || schematicFileURL != nil)
+        isSchematicView && !isImportedView
+            && (schDocument != nil || project?.hasSchematic == true || schematicFileURL != nil)
     }
 
     /// What schematic edits apply to: the selected item, a pin standing for its symbol.
@@ -2289,7 +2317,7 @@ enum FileReader {
     /// below the picked folders, named relative to their folder. nil when there is no board
     /// or schematic among them.
     static func readProject(urls: [URL]) throws -> [(name: String, data: Data)]? {
-        let wanted: Set<String> = ["kicad_sch", "kicad_pcb", "kicad_pro"]
+        let wanted: Set<String> = ["kicad_sch", "kicad_pcb", "kicad_pro", "brd", "sch"]
         var files: [(name: String, data: Data)] = []
         var total = 0
         let limit = 512 * 1024 * 1024
@@ -2345,6 +2373,7 @@ enum FileReader {
         }
 
         let hasDesign = files.contains { ["kicad_sch", "kicad_pcb"].contains(($0.name as NSString).pathExtension.lowercased()) }
+            || files.contains { LoadedBoard.eagleKind($0.data) != Int32(KP_EAGLE_NONE) }
         return hasDesign ? files : nil
     }
 

@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, mínimo {1} mm";
 "nets {0} and {1}" = "redes {0} y {1}";
 "net {0}" = "red {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Polígono de Eagle con menos de 3 vértices omitido (capa {0})";
+"Eagle dimensions are not shown yet" = "Las cotas de Eagle aún no se muestran";
+"Eagle pad {0} without size or hole skipped" = "Pad de Eagle {0} sin tamaño ni taladro omitido";
+"Eagle element {0}: package {1} is not in library {2}" = "Elemento de Eagle {0}: el encapsulado {1} no está en la biblioteca {2}";
+"This is not an Eagle file" = "No es un archivo de Eagle";
+"This is an Eagle schematic, not a board" = "Es un esquema de Eagle, no una placa";
+"This Eagle file has no board" = "Este archivo de Eagle no contiene ninguna placa";
+"Eagle part {0} is missing from its library" = "El componente de Eagle {0} no está en su biblioteca";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "Los símbolos de Eagle girados en un ángulo distinto de un cuarto de vuelta se muestran en el cuarto de vuelta más cercano";
+"This is an Eagle board, not a schematic" = "Es una placa de Eagle, no un esquema";
+"This Eagle file has no schematic" = "Este archivo de Eagle no contiene ningún esquema";
+"Eagle modules (design blocks) are not shown yet" = "Los módulos de Eagle (bloques de diseño) aún no se muestran";
+"Eagle part {0}: {1} is not in library {2}" = "Componente de Eagle {0}: {1} no está en la biblioteca {2}";
+"This Eagle schematic has no sheets" = "Este esquema de Eagle no tiene hojas";
 "Invalid footprint" = "Huella no válida";
 "Footprint not found in the file" = "Huella no encontrada en el archivo";
 "{0} is locked. You can unlock it in KiCad." = "{0} está bloqueado. Puedes desbloquearlo en KiCad.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "No es un archivo Gerber ni de taladrado: {0}";
 "No Gerber or drill files found" = "No se encontraron archivos Gerber ni de taladrado";
 "The file is empty" = "El archivo está vacío";
+"Eagle libraries (.lbr) cannot be opened yet" = "Las bibliotecas de Eagle (.lbr) aún no se pueden abrir";
+"This is not an Eagle board or schematic" = "No es una placa ni un esquema de Eagle";
 "The file could not be read: {0}" = "No se pudo leer el archivo: {0}";
 "Out of memory (the board is too large)" = "Memoria insuficiente (la placa es demasiado grande)";
 "Error: {0}" = "Error: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Fin de archivo inesperado";
 "Unclosed parenthesis" = "Paréntesis sin cerrar";
 "Unclosed quote" = "Comillas sin cerrar";
+"XML: {0} at line {1}" = "XML: {0} en la línea {1}";
 "Reference" = "Referencia";

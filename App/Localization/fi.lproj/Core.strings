@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, vähintään {1} mm";
 "nets {0} and {1}" = "netit {0} ja {1}";
 "net {0}" = "netti {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Alle 3 kulman Eagle-monikulmio ohitettiin (kerros {0})";
+"Eagle dimensions are not shown yet" = "Eaglen mittoja ei vielä näytetä";
+"Eagle pad {0} without size or hole skipped" = "Eagle-padi {0} ilman kokoa tai reikää ohitettiin";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle-elementti {0}: koteloa {1} ei ole kirjastossa {2}";
+"This is not an Eagle file" = "Tämä ei ole Eagle-tiedosto";
+"This is an Eagle schematic, not a board" = "Tämä on Eagle-piirikaavio, ei piirilevy";
+"This Eagle file has no board" = "Tässä Eagle-tiedostossa ei ole piirilevyä";
+"Eagle part {0} is missing from its library" = "Eagle-osa {0} puuttuu kirjastostaan";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "Muuhun kuin neljänneskierroksen kulmaan käännetyt Eagle-symbolit näytetään lähimmässä neljänneskierroksessa";
+"This is an Eagle board, not a schematic" = "Tämä on Eagle-piirilevy, ei piirikaavio";
+"This Eagle file has no schematic" = "Tässä Eagle-tiedostossa ei ole piirikaaviota";
+"Eagle modules (design blocks) are not shown yet" = "Eagle-moduuleja (suunnittelulohkoja) ei vielä näytetä";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle-osa {0}: {1} ei ole kirjastossa {2}";
+"This Eagle schematic has no sheets" = "Tässä Eagle-piirikaaviossa ei ole arkkeja";
 "Invalid footprint" = "Virheellinen footprint";
 "Footprint not found in the file" = "Footprintiä ei löytynyt tiedostosta";
 "{0} is locked. You can unlock it in KiCad." = "{0} on lukittu. Voit avata lukituksen KiCadissa.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Ei Gerber- eikä poraustiedosto: {0}";
 "No Gerber or drill files found" = "Gerber- tai poraustiedostoja ei löytynyt";
 "The file is empty" = "Tiedosto on tyhjä";
+"Eagle libraries (.lbr) cannot be opened yet" = "Eagle-kirjastoja (.lbr) ei voi vielä avata";
+"This is not an Eagle board or schematic" = "Tämä ei ole Eagle-piirilevy eikä -piirikaavio";
 "The file could not be read: {0}" = "Tiedostoa ei voitu lukea: {0}";
 "Out of memory (the board is too large)" = "Muisti ei riitä (piirilevy on liian suuri)";
 "Error: {0}" = "Virhe: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Odottamaton tiedoston loppu";
 "Unclosed parenthesis" = "Sulkematon sulkumerkki";
 "Unclosed quote" = "Sulkematon lainausmerkki";
+"XML: {0} at line {1}" = "XML: {0} rivillä {1}";
 "Reference" = "Viite";

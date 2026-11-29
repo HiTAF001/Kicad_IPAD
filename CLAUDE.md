@@ -82,6 +82,9 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   pad/alan/metin/çizim/bölge 1 nm'ye kadar karşılaştırır (2026-11-28: 417 footprint, 0 fark).
 - `sch_pcb_update.py` — sch2pcb'yi KiCad 10'a karşı sınar: şema/kart düzenler, `kpcli sch2pcb` uygular,
   önce/sonra parity DRC + pcbnew ile pin/nitelik/alan karşılaştırır (KiCad'in python.exe'siyle çalıştır).
+- `eagle_compare.py` / `eagle_sch_compare.py` — Eagle kart / şema okuyucusu; kart KiCad 10'un
+  `pcb import --format eagle` çıktısıyla öğe öğe, şema netleri aynı tasarımın içe aktarılan kartının
+  pad netleriyle (KiCad'in python.exe'siyle; 2026-11-29: 5 tasarım, 128/128 net).
 - `asan_corpus.sh` — tüm korpusu ASan derlemesiyle açar (son: 451 kart + 482 şema temiz).
 - `apply_review.py` — tarayıcıda toplanan çeviri düzeltmelerini TSV'ye uygular.
 Bulut oturumunda KiCad 7 (`kicad-cli`, `pcbnew` Python) ve KiCad deposu kurulmuştu; yerelde
@@ -219,6 +222,10 @@ Model kimliği OmniRoute panelinde ne görünüyorsa o (`deepseek/...`, `ds/...`
 gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
 
 ## Bilinen eksikler
+
+- Eagle (`formats-eagle` dalı, ücretsiz, yalnız görüntüleme): bakır dökümleri doldurulmuyor (hava
+  telleri görünür), ölçülendirmeler ve şema modülleri yok, `.lbr` açılmıyor, Eagle çerçeve
+  sembolünün ızgarası çizilmiyor.
 
 - KiCad 5 `.sch` (eski biçim) desteklenmiyor; şema KiCad 6–10.
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).

@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, minimo {1} mm";
 "nets {0} and {1}" = "net {0} e {1}";
 "net {0}" = "net {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Poligono Eagle con meno di 3 vertici ignorato (livello {0})";
+"Eagle dimensions are not shown yet" = "Le quote di Eagle non vengono ancora mostrate";
+"Eagle pad {0} without size or hole skipped" = "Piazzola Eagle {0} senza dimensione né foro ignorata";
+"Eagle element {0}: package {1} is not in library {2}" = "Elemento Eagle {0}: il package {1} non è nella libreria {2}";
+"This is not an Eagle file" = "Non è un file Eagle";
+"This is an Eagle schematic, not a board" = "È uno schema Eagle, non una scheda";
+"This Eagle file has no board" = "Questo file Eagle non contiene una scheda";
+"Eagle part {0} is missing from its library" = "Il componente Eagle {0} manca nella sua libreria";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "I simboli Eagle ruotati di un angolo diverso da un quarto di giro sono mostrati al quarto di giro più vicino";
+"This is an Eagle board, not a schematic" = "È una scheda Eagle, non uno schema";
+"This Eagle file has no schematic" = "Questo file Eagle non contiene uno schema";
+"Eagle modules (design blocks) are not shown yet" = "I moduli Eagle (blocchi di progetto) non vengono ancora mostrati";
+"Eagle part {0}: {1} is not in library {2}" = "Componente Eagle {0}: {1} non è nella libreria {2}";
+"This Eagle schematic has no sheets" = "Questo schema Eagle non ha fogli";
 "Invalid footprint" = "Footprint non valido";
 "Footprint not found in the file" = "Footprint non trovato nel file";
 "{0} is locked. You can unlock it in KiCad." = "{0} è bloccato. Puoi sbloccarlo in KiCad.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Non è un file Gerber né di foratura: {0}";
 "No Gerber or drill files found" = "Nessun file Gerber o di foratura trovato";
 "The file is empty" = "Il file è vuoto";
+"Eagle libraries (.lbr) cannot be opened yet" = "Le librerie Eagle (.lbr) non si possono ancora aprire";
+"This is not an Eagle board or schematic" = "Non è né una scheda né uno schema Eagle";
 "The file could not be read: {0}" = "Impossibile leggere il file: {0}";
 "Out of memory (the board is too large)" = "Memoria insufficiente (la scheda è troppo grande)";
 "Error: {0}" = "Errore: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Fine del file imprevista";
 "Unclosed parenthesis" = "Parentesi non chiusa";
 "Unclosed quote" = "Virgolette non chiuse";
+"XML: {0} at line {1}" = "XML: {0} alla riga {1}";
 "Reference" = "Riferimento";

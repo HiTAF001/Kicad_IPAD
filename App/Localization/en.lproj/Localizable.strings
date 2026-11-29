@@ -144,6 +144,7 @@
 "Layer, width and via" = "Layer, width and via";
 "Shorts are refused" = "Shorts are refused";
 "Viewing Gerber files" = "Viewing Gerber files";
+"Eagle files" = "Eagle files";
 "Open the project folder" = "Open the project folder";
 "Tap a sheet box" = "Tap a sheet box";
 "Board / Schematic" = "Board / Schematic";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Gerber, drill, bill of materials and placement files in one ZIP for any board house";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up";
 "\"Open sheet\" in its card goes into that sheet" = "\"Open sheet\" in its card goes into that sheet";

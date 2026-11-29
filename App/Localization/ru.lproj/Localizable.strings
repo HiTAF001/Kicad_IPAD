@@ -144,6 +144,7 @@
 "Layer, width and via" = "Слой, ширина и переходное отверстие";
 "Shorts are refused" = "Замыкания не допускаются";
 "Viewing Gerber files" = "Просмотр файлов Gerber";
+"Eagle files" = "Файлы Eagle";
 "Open the project folder" = "Открыть папку проекта";
 "Tap a sheet box" = "Коснитесь рамки листа";
 "Board / Schematic" = "Плата / Схема";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Зазоры, замыкания, отверстия, край платы, посадочные зоны и отсутствующие соединения, по правилам файла проекта KiCad, если он есть";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Gerber, сверловка, перечень элементов и файл расстановки в одном ZIP для любого производителя";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Откройте файлы Gerber и сверловки из любой САПР (несколько сразу, их папку или ZIP), чтобы проверить их слой за слоем перед заказом";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Платы (.brd) и схемы (.sch, Eagle 6 и новее) Autodesk Eagle открываются для просмотра; откройте их папку, чтобы переключаться между платой и схемой";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Загружает все листы схемы; отдельный файл .kicad_sch показывает только свой лист";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Показывает листы иерархии; «Родительский лист» поднимает на уровень выше";
 "\"Open sheet\" in its card goes into that sheet" = "«Открыть лист» в его карточке переходит в этот лист";

@@ -160,6 +160,22 @@ targets:
                 - xln
                 - exc
                 - ncd
+          - UTTypeIdentifier: com.seyhanlabs.netloom.eagle-board
+            UTTypeDescription: Autodesk Eagle board
+            UTTypeConformsTo:
+              - public.xml
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - brd
+          - UTTypeIdentifier: com.seyhanlabs.netloom.eagle-schematic
+            UTTypeDescription: Autodesk Eagle schematic
+            UTTypeConformsTo:
+              - public.xml
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - sch
         CFBundleDocumentTypes:
           - CFBundleTypeName: KiCad PCB
             CFBundleTypeRole: Editor
@@ -178,3 +194,9 @@ targets:
               - com.seyhanlabs.netloom.gerber
               - com.seyhanlabs.netloom.drill
               - public.zip-archive
+          - CFBundleTypeName: Autodesk Eagle files
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.seyhanlabs.netloom.eagle-board
+              - com.seyhanlabs.netloom.eagle-schematic

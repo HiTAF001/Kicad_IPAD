@@ -82,6 +82,10 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
   X2 bilgisinden, KiCad / Altium (Protel) / Eagle dosya adlarından bulunur. Aperture makroları,
   delikli aperture'lar, termal, bölgeler, yaylar, step-repeat, "clear" polarite ve negatif
   görüntü desteklenir. Bu kartlar yalnız görüntülenir.
+- **Eagle dosyaları (ücretsiz, yalnız görüntüleme):** Autodesk Eagle 6 ve sonrasının kartları
+  (`.brd`) ve şemaları (`.sch`) açılır; klasörü seçilirse kart ile şema arasında geçilir. Net
+  vurgulama, seçim ve arama çalışır; dönüştürme KiCad'in kendi Eagle içe aktarıcısının kurallarıyla
+  yapılır.
 - **Şema görüntüleyici (Faz 6):** KiCad 6 – 10 `.kicad_sch` dosyaları KiCad'in varsayılan
   renkleri, sayfa çerçevesi ve antet bloğuyla çizilir: semboller (çok birimli, De Morgan, aynalı ve
   döndürülmüş), pin adları ve numaraları, teller, veriyolları, bağlantı noktaları, yerel / genel /
@@ -174,6 +178,8 @@ dosyalarını açar.
 Dosyayı **Aç** düğmesiyle (Dosyalar, iCloud Drive, OneDrive, AirDrop ile gelenler) seçebilir ya da
 Dosyalar uygulamasında bir `.kicad_pcb` dosyasını paylaş menüsünden Netloom'a gönderebilirsin.
 Gerber setleri için aynı düğmeyle dosyaların hepsini birden, klasörlerini ya da ZIP'lerini seç.
+Eagle tasarımında `.brd` ya da `.sch` dosyasını tek başına, ya da ikisini birlikte görmek için
+klasörünü seç.
 
 Şemalar için en iyisi **proje klasörünü** seçmek: bütün alt sayfalar ve (varsa) kart birlikte
 açılır, araç çubuğunda **Kart / Şema** geçişi belirir. Tek bir `.kicad_sch` dosyası da açılır, ama
@@ -211,6 +217,9 @@ core/            Taşınabilir C++17 çekirdek (iOS, Linux, Windows, macOS'ta de
   src/drc.*          Tasarım kontrolü (KiCad'in kural anlamlarıyla), .kicad_pro kuralları
   src/fab.*          Gerber X2, Excellon, BOM, dizgi dosyası, ZIP
   src/gerber.*       Gerber / Excellon / ZIP okuyucu → yalnız görüntülenen kart
+  src/xml.*          Küçük XML okuyucu (Eagle için)
+  src/eagle_*        Eagle .brd / .sch → KiCad 10 kart / şema metni (KiCad'in içe aktarıcı kuralları),
+                     sonra her zamanki okuyucular; `kpcli convert` dosyaları yazar
   src/sch_parser.*   .kicad_sch → şema modeli, sayfa hiyerarşisi (KiCad 6 … 10)
   src/sch_mesh.*     Şema sayfası → üçgen ağları (KiCad'in sembol, pin, etiket ve antet kuralları)
   src/sch_connectivity.* Şema netleri: KiCad'in bağlantı motorunun kuralları (adalar, ad
@@ -281,6 +290,17 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
   karşılaştırıldı: serigrafi, kenar ve delikler birebir, bakır/maske/pasta yalnız tek piksellik
   kenar farkı. gerbv'nin örnek dosyaları (Altium, Eagle, Mentor, OrCAD, gEDA) da aynı yolla
   denendi.
+- **Eagle kartları** (`tools/oracle/eagle_compare.py`): açık lisanslı 5 tasarımda (Adafruit,
+  SparkFun; Eagle 6.4 … 9.6) KiCad 10.0.4'ün `kicad-cli pcb import --format eagle` çıktısıyla
+  öğe öğe: 177 footprint, 491 pad, 1489 pist, 232 via, 14 bölge, 10 footprint bölgesi birebir
+  (1 nm); 10 882 footprint çiziminin 10 841'i (kalan 41: KiCad'in dolu logo çokgenlerini Clipper
+  ile büyütmesinden köşe sayısı farkı), görünür alanların 195 / 223'ü ve kart yazılarının 99 / 136'sı
+  aynı. Yazı farkları KiCad 10.0.4'ün eski yazı yerleştirme kodundan; Netloom KiCad'in güncel
+  (master) kurallarını izliyor. KiCad'in tanımsız katmana koyduğu ölçülendirmeler karşılaştırılmadı.
+- **Eagle şemaları** (`tools/oracle/eagle_sch_compare.py`): `kicad-cli` Eagle şeması okuyamadığı
+  için referans aynı tasarımın KiCad'in içe aktardığı kartı: 5 tasarımda 128 kart netinin 128'i
+  aynı pad'lerle (457 pad). Net adlarının 98'i aynı; 30'u KiCad'in de etiket koymadığı tek parçalı
+  netler (KiCad gibi `Net-(...)` adı alıyor).
 
 ### Çeviriler
 

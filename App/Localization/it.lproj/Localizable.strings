@@ -144,6 +144,7 @@
 "Layer, width and via" = "Strato, larghezza e via";
 "Shorts are refused" = "I cortocircuiti vengono rifiutati";
 "Viewing Gerber files" = "Visualizzare file Gerber";
+"Eagle files" = "File Eagle";
 "Open the project folder" = "Apri la cartella del progetto";
 "Tap a sheet box" = "Tocca il riquadro di un foglio";
 "Board / Schematic" = "Circuito / Schema";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Isolamenti, cortocircuiti, fori, bordo scheda, aree di ingombro e collegamenti mancanti, con le regole del file di progetto KiCad se disponibile";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "File Gerber, di foratura, distinta base e posizionamento in un unico ZIP per qualsiasi produttore";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Apri i file Gerber e di foratura di qualsiasi programma CAD (più file insieme, la loro cartella o uno ZIP) per controllarli strato per strato prima di ordinare";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Le schede (.brd) e gli schemi (.sch, Eagle 6 e successivi) di Autodesk Eagle si aprono in sola lettura; apri la loro cartella per passare tra scheda e schema";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Carica tutti i fogli di uno schema; un singolo file .kicad_sch mostra solo il proprio foglio";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Elenca i fogli della gerarchia; \"Foglio superiore\" sale di un livello";
 "\"Open sheet\" in its card goes into that sheet" = "\"Apri foglio\" nella sua scheda entra in quel foglio";

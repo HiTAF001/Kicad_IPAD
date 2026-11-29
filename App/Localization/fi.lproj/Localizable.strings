@@ -144,6 +144,7 @@
 "Layer, width and via" = "Kerros, leveys ja via";
 "Shorts are refused" = "Oikosulkuja ei sallita";
 "Viewing Gerber files" = "Gerber-tiedostojen katselu";
+"Eagle files" = "Eagle-tiedostot";
 "Open the project folder" = "Avaa projektikansio";
 "Tap a sheet box" = "Napauta arkin laatikkoa";
 "Board / Schematic" = "Piirilevy / Piirikaavio";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Eristysvälit, oikosulut, reiät, levyn reuna, varoalueet ja puuttuvat yhteydet, KiCad-projektitiedoston säännöillä, jos se on saatavilla";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Gerber-, poraus-, osaluettelo- ja ladontatiedostot yhdessä ZIP-tiedostossa mille tahansa valmistajalle";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Avaa minkä tahansa CAD-ohjelman Gerber- ja poraustiedostot (useita kerralla, niiden kansio tai ZIP) ja tarkista ne kerros kerrokselta ennen tilaamista";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Autodesk Eaglen piirilevyt (.brd) ja piirikaaviot (.sch, Eagle 6 ja uudemmat) avautuvat katseltaviksi; avaa niiden kansio vaihtaaksesi piirilevyn ja piirikaavion välillä";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Tuo piirikaavion kaikki arkit; yksittäinen .kicad_sch-tiedosto näyttää vain oman arkkinsa";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Luettelee hierarkian arkit; \"Yläarkki\" siirtyy tason ylöspäin";
 "\"Open sheet\" in its card goes into that sheet" = "Kortin \"Avaa arkki\" siirtyy kyseiseen arkkiin";

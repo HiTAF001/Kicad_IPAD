@@ -144,6 +144,7 @@
 "Layer, width and via" = "层、线宽与过孔";
 "Shorts are refused" = "不允许短路";
 "Viewing Gerber files" = "查看 Gerber 文件";
+"Eagle files" = "Eagle 文件";
 "Open the project folder" = "打开项目文件夹";
 "Tap a sheet box" = "轻点图纸框";
 "Board / Schematic" = "电路板 / 原理图";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "检查间距、短路、孔、板边、元件占位区和缺失连接；如有 KiCad 项目文件则使用其规则";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Gerber、钻孔、物料清单和贴片文件打包成一个 ZIP，适用于任何板厂";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "打开任何 CAD 软件的 Gerber 和钻孔文件（可一次多个、其文件夹或 ZIP），在下单前逐层检查";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Autodesk Eagle 电路板 (.brd) 和原理图 (.sch，Eagle 6 及更高版本) 以只读方式打开；打开其文件夹即可在电路板和原理图之间切换";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "载入原理图的所有图纸；单个 .kicad_sch 文件只显示它自己的图纸";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "列出层次结构中的图纸；“上级图纸”返回上一级";
 "\"Open sheet\" in its card goes into that sheet" = "卡片中的“打开图纸”可进入该图纸";

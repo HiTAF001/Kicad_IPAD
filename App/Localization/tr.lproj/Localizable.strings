@@ -144,6 +144,7 @@
 "Layer, width and via" = "Katman, genişlik ve via";
 "Shorts are refused" = "Kısa devreye izin verilmez";
 "Viewing Gerber files" = "Gerber dosyalarını görüntüleme";
+"Eagle files" = "Eagle dosyaları";
 "Open the project folder" = "Proje klasörünü aç";
 "Tap a sheet box" = "Sayfa kutusuna dokun";
 "Board / Schematic" = "Kart / Şema";
@@ -173,6 +174,7 @@
 "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" = "Yalıtım aralıkları, kısa devreler, delikler, kart kenarı, courtyard'lar ve eksik bağlantılar; varsa KiCad proje dosyasının kurallarıyla";
 "Gerber, drill, bill of materials and placement files in one ZIP for any board house" = "Gerber, delik, malzeme listesi ve dizgi dosyaları, her üreticiye uygun tek bir ZIP'te";
 "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" = "Herhangi bir CAD programının Gerber ve delik dosyalarını (birkaçını birden, klasörünü ya da ZIP'ini) aç; sipariş vermeden önce katman katman incele";
+"Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" = "Autodesk Eagle kartları (.brd) ve şemaları (.sch, Eagle 6 ve sonrası) görüntülemek için açılır; kart ile şema arasında geçmek için klasörlerini aç";
 "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" = "Şemanın tüm sayfalarını getirir; tek bir .kicad_sch dosyası yalnızca kendi sayfasını gösterir";
 "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" = "Hiyerarşideki sayfaları listeler; \"Üst sayfa\" bir seviye yukarı çıkar";
 "\"Open sheet\" in its card goes into that sheet" = "Kartındaki \"Sayfayı aç\" o sayfaya girer";

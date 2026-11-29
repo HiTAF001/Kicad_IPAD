@@ -103,3 +103,11 @@ add_test( NAME place_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DFP=${CMAKE_SOURCE_DIR}/samples/netloom_test.kicad_mod
                   -DOUT=${CMAKE_BINARY_DIR}/place_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/place_roundtrip.cmake )
+
+# Eagle board and schematic (view only): they load, the nets are as checked against KiCad, and
+# the KiCad files "kpcli convert" writes give the same.
+add_test( NAME eagle_samples
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DDIR=${CMAKE_SOURCE_DIR}/samples/eagle
+                  -DOUT=${CMAKE_BINARY_DIR}/eagle_samples
+                  -P ${CMAKE_SOURCE_DIR}/tools/eagle_samples.cmake )

@@ -109,7 +109,7 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .fileImporter(isPresented: $showImporter,
-                          allowedContentTypes: [.kicadPCB, .kicadSchematic, .zip, .folder, .data],
+                          allowedContentTypes: [.kicadPCB, .kicadSchematic, .eagleBoard, .eagleSchematic, .zip, .folder, .data],
                           allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls):
@@ -596,6 +596,7 @@ struct HelpView: View {
                     helpRow("checkmark.shield", "Design check", "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available")
                     helpRow("shippingbox", "Fabrication files", "Gerber, drill, bill of materials and placement files in one ZIP for any board house")
                     helpRow("doc.viewfinder", "Viewing Gerber files", "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering")
+                    helpRow("doc.viewfinder", "Eagle files", "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic")
                 }
 
                 Section("Schematics") {

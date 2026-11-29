@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm，最小 {1} mm";
 "nets {0} and {1}" = "网络 {0} 和 {1}";
 "net {0}" = "网络 {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "已跳过少于 3 个顶点的 Eagle 多边形（层 {0}）";
+"Eagle dimensions are not shown yet" = "尚不显示 Eagle 尺寸标注";
+"Eagle pad {0} without size or hole skipped" = "已跳过没有尺寸或孔的 Eagle 焊盘 {0}";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle 元件 {0}：库 {2} 中没有封装 {1}";
+"This is not an Eagle file" = "这不是 Eagle 文件";
+"This is an Eagle schematic, not a board" = "这是 Eagle 原理图，不是电路板";
+"This Eagle file has no board" = "此 Eagle 文件中没有电路板";
+"Eagle part {0} is missing from its library" = "Eagle 器件 {0} 不在其库中";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "旋转角度不是 90° 倍数的 Eagle 符号按最接近的 90° 显示";
+"This is an Eagle board, not a schematic" = "这是 Eagle 电路板，不是原理图";
+"This Eagle file has no schematic" = "此 Eagle 文件中没有原理图";
+"Eagle modules (design blocks) are not shown yet" = "尚不显示 Eagle 模块（设计块）";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle 器件 {0}：库 {2} 中没有 {1}";
+"This Eagle schematic has no sheets" = "此 Eagle 原理图没有图纸";
 "Invalid footprint" = "无效的封装";
 "Footprint not found in the file" = "文件中找不到封装";
 "{0} is locked. You can unlock it in KiCad." = "{0} 已锁定。可在 KiCad 中解锁。";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "不是 Gerber 或钻孔文件：{0}";
 "No Gerber or drill files found" = "未找到 Gerber 或钻孔文件";
 "The file is empty" = "文件为空";
+"Eagle libraries (.lbr) cannot be opened yet" = "尚无法打开 Eagle 库 (.lbr)";
+"This is not an Eagle board or schematic" = "这不是 Eagle 电路板或原理图";
 "The file could not be read: {0}" = "无法读取文件：{0}";
 "Out of memory (the board is too large)" = "内存不足（电路板过大）";
 "Error: {0}" = "错误：{0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "意外的文件结尾";
 "Unclosed parenthesis" = "括号未闭合";
 "Unclosed quote" = "引号未闭合";
+"XML: {0} at line {1}" = "XML：第 {1} 行 {0}";
 "Reference" = "位号";

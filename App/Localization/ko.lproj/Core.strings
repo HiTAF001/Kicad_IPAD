@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, 최소 {1} mm";
 "nets {0} and {1}" = "넷 {0}, {1}";
 "net {0}" = "넷 {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "꼭짓점이 3개 미만인 Eagle 폴리곤을 건너뛰었습니다(레이어 {0})";
+"Eagle dimensions are not shown yet" = "Eagle 치수는 아직 표시되지 않습니다";
+"Eagle pad {0} without size or hole skipped" = "크기나 구멍이 없는 Eagle 패드 {0}을(를) 건너뛰었습니다";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle 소자 {0}: 패키지 {1}이(가) 라이브러리 {2}에 없습니다";
+"This is not an Eagle file" = "Eagle 파일이 아닙니다";
+"This is an Eagle schematic, not a board" = "보드가 아니라 Eagle 회로도입니다";
+"This Eagle file has no board" = "이 Eagle 파일에는 보드가 없습니다";
+"Eagle part {0} is missing from its library" = "Eagle 부품 {0}이(가) 라이브러리에 없습니다";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "90° 단위가 아닌 각도로 회전한 Eagle 심볼은 가장 가까운 90° 단위로 표시됩니다";
+"This is an Eagle board, not a schematic" = "회로도가 아니라 Eagle 보드입니다";
+"This Eagle file has no schematic" = "이 Eagle 파일에는 회로도가 없습니다";
+"Eagle modules (design blocks) are not shown yet" = "Eagle 모듈(디자인 블록)은 아직 표시되지 않습니다";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle 부품 {0}: {1}이(가) 라이브러리 {2}에 없습니다";
+"This Eagle schematic has no sheets" = "이 Eagle 회로도에는 시트가 없습니다";
 "Invalid footprint" = "잘못된 풋프린트";
 "Footprint not found in the file" = "파일에서 풋프린트를 찾을 수 없습니다";
 "{0} is locked. You can unlock it in KiCad." = "{0}이(가) 잠겨 있습니다. KiCad에서 잠금을 해제할 수 있습니다.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Gerber 또는 드릴 파일이 아닙니다: {0}";
 "No Gerber or drill files found" = "Gerber 또는 드릴 파일을 찾을 수 없습니다";
 "The file is empty" = "파일이 비어 있습니다";
+"Eagle libraries (.lbr) cannot be opened yet" = "Eagle 라이브러리(.lbr)는 아직 열 수 없습니다";
+"This is not an Eagle board or schematic" = "Eagle 보드나 회로도가 아닙니다";
 "The file could not be read: {0}" = "파일을 읽을 수 없습니다: {0}";
 "Out of memory (the board is too large)" = "메모리가 부족합니다 (보드가 너무 큼)";
 "Error: {0}" = "오류: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "예기치 않은 파일 끝";
 "Unclosed parenthesis" = "닫히지 않은 괄호";
 "Unclosed quote" = "닫히지 않은 따옴표";
+"XML: {0} at line {1}" = "XML: {1}행에서 {0}";
 "Reference" = "레퍼런스";

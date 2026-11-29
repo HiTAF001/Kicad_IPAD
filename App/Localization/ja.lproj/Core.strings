@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm (最小 {1} mm)";
 "nets {0} and {1}" = "ネット {0} と {1}";
 "net {0}" = "ネット {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "頂点が 3 つ未満の Eagle ポリゴンをスキップしました（レイヤー {0}）";
+"Eagle dimensions are not shown yet" = "Eagle の寸法線はまだ表示されません";
+"Eagle pad {0} without size or hole skipped" = "サイズも穴もない Eagle パッド {0} をスキップしました";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle 素子 {0}: パッケージ {1} がライブラリ {2} にありません";
+"This is not an Eagle file" = "これは Eagle ファイルではありません";
+"This is an Eagle schematic, not a board" = "これは Eagle の回路図で、基板ではありません";
+"This Eagle file has no board" = "この Eagle ファイルには基板がありません";
+"Eagle part {0} is missing from its library" = "Eagle 部品 {0} がライブラリにありません";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "90° 単位以外で回転した Eagle シンボルは最も近い 90° 単位で表示されます";
+"This is an Eagle board, not a schematic" = "これは Eagle の基板で、回路図ではありません";
+"This Eagle file has no schematic" = "この Eagle ファイルには回路図がありません";
+"Eagle modules (design blocks) are not shown yet" = "Eagle モジュール（デザインブロック）はまだ表示されません";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle 部品 {0}: {1} がライブラリ {2} にありません";
+"This Eagle schematic has no sheets" = "この Eagle 回路図にはシートがありません";
 "Invalid footprint" = "無効なフットプリント";
 "Footprint not found in the file" = "ファイル内にフットプリントが見つかりません";
 "{0} is locked. You can unlock it in KiCad." = "{0} はロックされています。KiCad でロックを解除できます。";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Gerber でもドリルファイルでもありません: {0}";
 "No Gerber or drill files found" = "Gerber またはドリルファイルが見つかりません";
 "The file is empty" = "ファイルが空です";
+"Eagle libraries (.lbr) cannot be opened yet" = "Eagle ライブラリ (.lbr) はまだ開けません";
+"This is not an Eagle board or schematic" = "これは Eagle の基板でも回路図でもありません";
 "The file could not be read: {0}" = "ファイルを読み込めませんでした: {0}";
 "Out of memory (the board is too large)" = "メモリ不足です (基板が大きすぎます)";
 "Error: {0}" = "エラー: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "予期しないファイルの終わり";
 "Unclosed parenthesis" = "閉じていない括弧";
 "Unclosed quote" = "閉じていない引用符";
+"XML: {0} at line {1}" = "XML: {1} 行目で {0}";
 "Reference" = "リファレンス";

@@ -43,6 +43,20 @@
 "{0} mm, minimum {1} mm" = "{0} mm, minimum {1} mm";
 "nets {0} and {1}" = "nets {0} and {1}";
 "net {0}" = "net {0}";
+"Eagle polygon with fewer than 3 corners skipped (layer {0})" = "Eagle polygon with fewer than 3 corners skipped (layer {0})";
+"Eagle dimensions are not shown yet" = "Eagle dimensions are not shown yet";
+"Eagle pad {0} without size or hole skipped" = "Eagle pad {0} without size or hole skipped";
+"Eagle element {0}: package {1} is not in library {2}" = "Eagle element {0}: package {1} is not in library {2}";
+"This is not an Eagle file" = "This is not an Eagle file";
+"This is an Eagle schematic, not a board" = "This is an Eagle schematic, not a board";
+"This Eagle file has no board" = "This Eagle file has no board";
+"Eagle part {0} is missing from its library" = "Eagle part {0} is missing from its library";
+"Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn" = "Eagle symbols turned by other than a quarter turn are shown at the nearest quarter turn";
+"This is an Eagle board, not a schematic" = "This is an Eagle board, not a schematic";
+"This Eagle file has no schematic" = "This Eagle file has no schematic";
+"Eagle modules (design blocks) are not shown yet" = "Eagle modules (design blocks) are not shown yet";
+"Eagle part {0}: {1} is not in library {2}" = "Eagle part {0}: {1} is not in library {2}";
+"This Eagle schematic has no sheets" = "This Eagle schematic has no sheets";
 "Invalid footprint" = "Invalid footprint";
 "Footprint not found in the file" = "Footprint not found in the file";
 "{0} is locked. You can unlock it in KiCad." = "{0} is locked. You can unlock it in KiCad.";
@@ -87,6 +101,8 @@
 "Not a Gerber or drill file: {0}" = "Not a Gerber or drill file: {0}";
 "No Gerber or drill files found" = "No Gerber or drill files found";
 "The file is empty" = "The file is empty";
+"Eagle libraries (.lbr) cannot be opened yet" = "Eagle libraries (.lbr) cannot be opened yet";
+"This is not an Eagle board or schematic" = "This is not an Eagle board or schematic";
 "The file could not be read: {0}" = "The file could not be read: {0}";
 "Out of memory (the board is too large)" = "Out of memory (the board is too large)";
 "Error: {0}" = "Error: {0}";
@@ -332,4 +348,5 @@
 "Unexpected end of file" = "Unexpected end of file";
 "Unclosed parenthesis" = "Unclosed parenthesis";
 "Unclosed quote" = "Unclosed quote";
+"XML: {0} at line {1}" = "XML: {0} at line {1}";
 "Reference" = "Reference";

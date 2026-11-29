@@ -295,6 +295,7 @@ private:
     P2                                   m_off;
     P2                                   m_max;
     std::string                          m_project;
+    std::string                          m_version; ///< Eagle version that wrote the file
 };
 
 
@@ -1052,6 +1053,7 @@ std::vector<SchFile> SchConverter::Convert( const XmlNode& aRoot )
     }
 
     m_project = m_base;
+    m_version = aRoot.Get( "version" );
 
     if( const XmlNode* libs = sch->Child( "libraries" ) )
     {
@@ -1208,8 +1210,9 @@ std::vector<SchFile> SchConverter::Convert( const XmlNode& aRoot )
 
     auto header = [&]( const std::string& aUuid, const P2& aExtent )
     {
-        return "(kicad_sch (version 20250114) (generator \"netloom\") (generator_version \"eagle\") (uuid \"" + aUuid
-               + "\")\n" + paper( aExtent ) + "\n";
+        // generator "eagle": the app shows such files for viewing only
+        return "(kicad_sch (version 20250114) (generator \"eagle\") (generator_version " + QuoteString( m_version )
+               + ") (uuid \"" + aUuid + "\")\n" + paper( aExtent ) + "\n";
     };
 
     std::vector<SchFile> files;
@@ -1275,6 +1278,7 @@ void LoadEagleSchematic( Schematic& aSch, const char* aData, size_t aLen, const 
     std::vector<std::string> warnings;
     std::vector<SchFile>     files = EagleSchematicToKicad( aData, aLen, aBaseName, warnings );
     LoadSchematic( aSch, files, 0 );
+    aSch.warnings.insert( aSch.warnings.begin(), warnings.begin(), warnings.end() );
 }
 
 } // namespace kp

@@ -293,6 +293,8 @@ final class LoadedBoard: @unchecked Sendable {
     let missingSheetFiles: [String]
 
     var isSchematic: Bool { kind == .schematic }
+    /// Read from another program's files (Autodesk Eagle): for viewing only.
+    var isImported: Bool { generator == "eagle" }
     var currentSheet: SheetEntry? { sheetIndex < sheets.count ? sheets[sheetIndex] : nil }
 
     private let handle: OpaquePointer
@@ -557,6 +559,14 @@ final class LoadedBoard: @unchecked Sendable {
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in
             guard let base = raw.baseAddress, raw.count > 0 else { return false }
             return kp_data_is_schematic(base.assumingMemoryBound(to: CChar.self), raw.count) != 0
+        }
+    }
+
+    /// KP_EAGLE_* kind of an Autodesk Eagle file (KP_EAGLE_NONE for anything else).
+    static func eagleKind(_ data: Data) -> Int32 {
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Int32 in
+            guard let base = raw.baseAddress, raw.count > 0 else { return Int32(KP_EAGLE_NONE) }
+            return kp_data_eagle_kind(base.assumingMemoryBound(to: CChar.self), raw.count)
         }
     }
 
