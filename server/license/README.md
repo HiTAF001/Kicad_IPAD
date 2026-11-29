@@ -1,7 +1,8 @@
-# Netloom lisans sunucusu
+# Netloom lisans sunucusu ve web sitesi
 
 Netloom Pro, öğrenci lisansı ve master anahtarlar için küçük bir Cloudflare Worker + D1 veritabanı.
-Uygulama tarafı `App/License.swift` ve `App/ProViews.swift`.
+Aynı Worker Netloom'un web sitesini de sunar (aşağıda "Web sitesi ve web satışı"). Uygulama tarafı
+`App/License.swift` ve `App/ProViews.swift`.
 
 - **Ücretsiz kullanıcı hesap açmaz.** Hesap yalnız Pro, öğrenci lisansı ya da master anahtar için
   gerekir. Hesap bir e-posta adresidir; şunlardan biriyle kanıtlanır: adrese giden 6 haneli kod
@@ -24,6 +25,9 @@ Uygulama tarafı `App/License.swift` ve `App/ProViews.swift`.
   edilmiş anahtarın SHA-256'sı durur (anahtarın kendisi hiç gelmez). Anahtar ilk bağlandığı
   adrese aittir; cihaz sınırı yok; etiketle iptal edilir. Hesap silinince anahtar serbest kalır
   (App Review hesabınınki hariç).
+- **Web sitesi:** tanıtım, fiyat, hesap sayfası (giriş, plan, cihazlar, Pro satın alma, hesabı
+  silme), satış koşulları, iade, gizlilik (`PRIVACY.md`'nin kendisi) ve iletişim; Türkçe ve
+  İngilizce. Web satışı `CHECKOUT_PROVIDER` boşken kapalıdır: satın al düğmesi görünmez.
 
 ## Uç noktalar
 
@@ -35,12 +39,17 @@ Uygulama tarafı `App/License.swift` ve `App/ProViews.swift`.
 | `POST /v1/auth/start` `{email, lang}` | giriş kodu gönderir; adres kayıtlı olsun olmasın aynı yanıt |
 | `POST /v1/auth/verify` `{email, code, device}` | `{session, license, account}` |
 | `POST /v1/auth/apple` `{identity_token, authorization_code?, nonce, device}` | Apple ile giriş → `{session, license, account}` |
-| `GET /v1/oauth/{google\|github}/start?challenge=&return=` | sağlayıcıya yönlendirir; `return` = `app`, `ogrenci`, `student`, `anahtar`, `key` |
+| `GET /v1/oauth/{google\|github}/start?challenge=&return=` | sağlayıcıya yönlendirir; `return` = `app`, `ogrenci`, `student`, `anahtar`, `key`, `hesap`, `account` |
 | `GET /v1/oauth/{google\|github}/callback` | sağlayıcının dönüşü → `netloom://auth?ticket=` ya da `/<sayfa>#ticket=` |
-| `POST /v1/auth/ticket` `{ticket, verifier, device}` | uygulama Google/GitHub girişini bitirir → `{session, license, account}` |
+| `POST /v1/auth/ticket` `{ticket, verifier, device}` | uygulama ya da hesap sayfası Google/GitHub girişini bitirir → `{session, license, account}` |
 | `POST /v1/license/refresh` | `Authorization: Bearer <session>` → yeni lisans belirteci |
 | `POST /v1/account/logout` | oturumu kapatır |
 | `POST /v1/account/delete` | hesabı, oturumları, sağlayıcı bağlarını siler; Apple belirtecini Apple'da iptal eder; master anahtarı serbest bırakır (App Review 5.1.1(v)) |
+| `GET /v1/account` | hesap sayfası için: plan, oturumlar (`id`, cihaz, tarihler, `current`), sağlayıcılar, web siparişleri |
+| `POST /v1/account/sessions/revoke` `{id}` | hesabın bir cihazını çıkış yaptırır |
+| `POST /v1/checkout` `{lang}` | oturumlu hesap için ödeme sağlayıcısının sayfası → `{url}` (satış kapalıyken 404 `sales_closed`) |
+| `POST /v1/checkout/webhook` | ödeme sağlayıcısının imzalı bildirimi: ödendi → Pro, iade / ters ibraz → geri alınır |
+| `GET /`, `/tr`, `/en`, `/fiyat` · `/pricing`, `/hesap` · `/account`, `/kosullar` · `/terms`, `/iade` · `/refunds`, `/gizlilik` · `/privacy`, `/iletisim` · `/contact` | web sitesi (`/` dili `Accept-Language`'dan seçer); görseller `public/img` |
 | `GET /ogrenci`, `GET /student` | öğrenci lisansı sayfası |
 | `POST /v1/student/start`, `/verify`, `/ticket` | sayfanın kullandığı uçlar (kod ya da Google/GitHub) |
 | `GET /anahtar`, `GET /key` | master anahtar sayfası |
@@ -56,7 +65,8 @@ Hata yanıtları `{"error": "<kod>", ...}`: `invalid_email`, `cooldown` (`retry_
 `rate_limited`, `invalid_code` (`attempts_left`), `code_expired`, `too_many_attempts`,
 `not_academic`, `student_limit`, `invalid_key`, `key_revoked`, `key_used`, `invalid_ticket`,
 `invalid_token`, `email_required`, `provider_disabled`, `provider_failed`, `unauthorized`,
-`mail_failed`, `mail_unavailable`, `server_not_configured`. Google/GitHub dönüşünde hata
+`mail_failed`, `mail_unavailable`, `server_not_configured`, `not_found`, `sales_closed`,
+`already_pro`, `checkout_failed`, `bad_signature`. Google/GitHub dönüşünde hata
 `error=` olarak gelir: `cancelled`, `email_unverified`, `provider_failed`, `provider_disabled`,
 `rate_limited`.
 
@@ -82,7 +92,11 @@ Hata yanıtları `{"error": "<kod>", ...}`: `invalid_email`, `cooldown` (`retry_
   IP'ler yalnız `OTP_PEPPER` ile tuzlanmış özet olarak durur ve günlük temizlikte silinir (cron
   `17 3 * * *`). Bir yıldan uzun kullanılmayan oturumlar da silinir.
 - Gövde yalnız `application/json` ve en çok 4 KB: başka bir sitenin formu istek gönderemez, çerez
-  yok. Sayfalar nonce'lu CSP ile gelir, çerçeveye alınamaz, arama motorlarına kapalıdır.
+  yok. Sayfalar nonce'lu CSP ile gelir (başka siteden betik, stil, görsel yüklenmez), çerçeveye
+  alınamaz; formlu sayfalar (hesap, öğrenci, anahtar) arama motorlarına kapalıdır.
+- Hesap sayfasının oturumu tarayıcının `localStorage`'ında durur (çerez değil); bütün metin
+  `textContent` ile yazılır. Her oturumun herkese açık olmayan bir `id`'si vardır (24 hex); bir
+  cihazı çıkış yaptırmak yalnız aynı hesabın oturumları için çalışır.
 
 ## Yerelde geliştirme ve test
 
@@ -110,6 +124,38 @@ npm run dev                              # http://localhost:8788, kodlar konsola
 ```
 
 `.dev.vars` git'e girmez. Üretim anahtarı (`npm run keygen`) yerel denemede kullanılmaz.
+Web satışını yerelde baştan sona denemek için `.dev.vars`'a `CHECKOUT_PROVIDER=dev` ve
+`CHECKOUT_WEBHOOK_SECRET=<rastgele 16+ karakter>` ekle: hesap sayfasındaki "Pro'yu satın al" bir test
+ödeme sayfası açar, "Pay (test)" imzalı bir webhook gönderir ve Pro açılır. `dev` yalnız
+`DEV_MODE=1` ile çalışır.
+
+## Web sitesi ve web satışı
+
+- Sayfalar `src/site.ts` (tanıtım, fiyat, hesap, koşullar, iade, iletişim), ortak çerçeve
+  `src/layout.ts` (menü, alt bağlantılar, açık/koyu renk, güvenlik başlıkları); öğrenci ve anahtar
+  sayfaları da aynı çerçevededir. Görseller `public/img` (Workers statik dosyaları, `[assets]`).
+- **Gizlilik sayfası `PRIVACY.md`'dir.** `PRIVACY.md`'yi değiştirince `npm run sync-privacy` çalıştır
+  (`src/privacy-text.ts`'i yeniden yazar); kopya eskiyse `npm test` başarısız olur.
+- **Satış kapalı** (`CHECKOUT_PROVIDER = ""`): fiyat sayfası "satış ilk Pro özelliğiyle açılacak"
+  der, hesap sayfasında satın al düğmesi yoktur, `/v1/checkout` ve webhook 404 döner. Hesap açmak,
+  öğrenci lisansı ve master anahtar satıştan bağımsız çalışır.
+- **Ödeme sağlayıcısı seçilince** yalnız `src/checkout.ts`'e bir bağdaştırıcı yazılır
+  (`CheckoutProvider`): `createCheckout` sağlayıcıda hesaba özel bir ödeme sayfası açar (hesap
+  kimliği `custom_data` / `metadata` olarak gider), `readWebhook` imzayı denetler ve olayları
+  `paid` / `refunded`'a çevirir (Paddle: `transaction.completed`, onaylanmış iade/ters ibraz
+  düzeltmeleri; Polar: `order.paid`, `order.refunded`; yalnız Pro ürününün siparişleri). Sonra
+  `wrangler.toml`'da `CHECKOUT_PROVIDER`, sır olarak `CHECKOUT_WEBHOOK_SECRET` (ve sağlayıcının API
+  anahtarı), sağlayıcıda webhook adresi `https://netloom-license.seyhanlabs.workers.dev/v1/checkout/webhook`.
+  Satış koşullarındaki satıcı adı bağdaştırıcının `merchant` alanından gelir.
+- **Sipariş işleme** (`fulfil`) tekrar eden ve sırası karışan bildirimlere dayanıklıdır: bir sipariş
+  bir kez Pro verir (`pro_source = "web"`), önce gelen iade sonraki ödemeyi etkisiz kılar, iade
+  Pro'yu yalnız Pro web'den geldiyse ve başka ödenmiş sipariş kalmadıysa geri alır (hediye Pro
+  kalır). Hesap kimliği yoksa alıcının adresiyle hesap bulunur ya da açılır. `orders` tablosu
+  yalnız sipariş numarası, durum, hesap ve tarihleri tutar; hesap silinince sipariş hesapsız kalır.
+- **Fatih'in onaylaması gereken taahhütler** (koşullar ve iade sayfasında): 14 gün sebepsiz iade,
+  sonradan gelen Pro özellikleri lisansa dahil, Netloom kapanırsa 90 gün önceden duyuru, Türkiye
+  hukuku. Satıcı adı "Seyhan Labs (Türkiye'de bağımsız geliştirici)"; sağlayıcı yasal ad ya da adres
+  isterse `layout.ts` → `OPERATOR` ve iletişim sayfası güncellenir.
 
 ## Kurulum ve yayın (Fatih yapar)
 
@@ -174,7 +220,8 @@ sorar ya da borudan okur, ekrana yazmaz. Adres `https://netloom-license.seyhanla
    Uygulamada: Sign in with Apple yeteneği (entitlement) + `project.yml` → `NetloomSignInWithApple:
    true`. **Google ve GitHub düğmeleri uygulamada yalnız Apple ile giriş açıkken görünür** (App
    Review 4.8); web sayfalarında hep görünürler.
-9. **Yayın:** `npm run deploy` (wrangler bu klasörde yerel kurulu; `npx wrangler login` bir kez).
+9. **Yayın:** önce yeni göçler (`npm run db:migrate`, ör. `0003_web_site.sql`), sonra `npm run deploy`
+   (wrangler bu klasörde yerel kurulu; `npx wrangler login` bir kez).
 10. **Uygulama:** `project.yml` → `NetloomLicenseServer: "https://netloom-license.seyhanlabs.workers.dev"`.
     Pro ekranı (`NetloomProEnabled`) gerçek bir Pro özelliği olana kadar kapalı kalır.
 
@@ -195,8 +242,8 @@ Invoke-RestMethod -Method Post -Uri "$api/v1/admin/grant" -Headers $h `
 Invoke-RestMethod -Uri "$api/v1/admin/account?email=ad@example.com" -Headers $h
 ```
 
-`"plan":"free"` Pro'yu geri alır; `"reset_student": true` öğrenci yıllarını sıfırlar. Bir ödeme
-sağlayıcı (LemonSqueezy / Paddle) gelince onun webhook'u aynı işi yapacak bir uca bağlanır.
+`"plan":"free"` Pro'yu geri alır; `"reset_student": true` öğrenci yıllarını sıfırlar. Web satışları
+ödeme sağlayıcısının webhook'uyla kendiliğinden işlenir (yukarıda "Web sitesi ve web satışı").
 
 Master anahtarlar:
 

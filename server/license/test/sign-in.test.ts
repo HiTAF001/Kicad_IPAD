@@ -695,6 +695,31 @@ describe("sign-in with Google and GitHub", () => {
         }
     });
 
+    test("the account page signs in with GitHub", async () => {
+        const { s } = social();
+        const r = await webSignIn(s, "github", "hesap");
+        assert.match(r.location, /^https:\/\/license\.test\/hesap#ticket=nlt_/);
+
+        const done = await s.call("POST", "/v1/auth/ticket", { ticket: r.ticket, verifier: r.verifier,
+                                                              device: "Web · Safari, macOS" });
+        assert.equal(done.status, 200, JSON.stringify(done.body));
+        const info = await s.call("GET", "/v1/account", undefined, s.bearer(done.body.session));
+        assert.equal(info.body.account.email, "ada@example.com");
+        assert.deepEqual(info.body.providers, ["github"]);
+        assert.equal(info.body.sessions[0].device, "Web · Safari, macOS");
+
+        const en = await webSignIn(s, "google", "account");
+        assert.match(en.location, /^https:\/\/license\.test\/account#ticket=nlt_/);
+        assert.equal((await s.call("POST", "/v1/student/ticket", { ticket: en.ticket, verifier: en.verifier }))
+                     .body.error, "invalid_ticket", "an account-page ticket is not for the student page");
+
+        const page = await s.call("GET", "/hesap");
+        assert.match(page.body, /data-provider="google"/);
+        assert.match(page.body, /data-provider="github"/);
+        assert.equal((await s.call("GET", "/v1/oauth/google/start?challenge=" + "a".repeat(43) + "&return=fiyat"))
+                     .status, 400, "only places that take a ticket");
+    });
+
     test("cancelled, unverified, expired and switched off", async () => {
         const { s, world } = social();
         assert.equal((await webSignIn(s, "google", "app", { code: null })).error, "cancelled");

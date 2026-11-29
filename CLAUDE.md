@@ -103,7 +103,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 33 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 38 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -194,8 +194,14 @@ Pro / öğrenci için (e-posta kodu, şifre yok); kendi sunucumuz Cloudflare'de.
   olmaz (25. port kapalı, PTR yok); VPS reddedildi. Resend / Cloudflare alan adı gelince.
 - Adres: `https://netloom-license.seyhanlabs.workers.dev` (`PUBLIC_URL`); hesapta başka Worker /
   D1 yok. wrangler `server/license`'ta yerel (`npx wrangler`), global kurulum yok.
-- Testler: `test/license.test.ts` + `test/sign-in.test.ts` (48; sahte Google/GitHub/Apple `fetch`,
-  sahte SMTP sunucusu), ortak `test/harness.ts`. Swift tarafı Windows'ta derlenmedi: CI (macOS) derler.
+- **Web sitesi** (2026-11-29, aynı Worker): tanıtım, fiyat (web 24,99 USD, tek seferlik), `/hesap`
+  (e-posta kodu / Google / GitHub ile hesap açma, plan, cihazlar, silme), koşullar, iade, gizlilik
+  (`PRIVACY.md`, `npm run sync-privacy`), iletişim; TR + EN. Ödeme sağlayıcısından bağımsız
+  `src/checkout.ts` bağdaştırıcısı; `CHECKOUT_PROVIDER = ""` → satış kapalı (Fatih PayPal / Paddle
+  araştırıyor). Uygulama siteye bağlantı vermez (3.1.1).
+- Testler: `test/license.test.ts` + `test/sign-in.test.ts` + `test/site.test.ts` (59; sahte
+  Google/GitHub/Apple `fetch`, sahte SMTP sunucusu), ortak `test/harness.ts`. Swift tarafı
+  Windows'ta derlenmedi: CI (macOS) derler.
 - **Bekleyen (Fatih'e sor):** push; Gmail hesabı + uygulama şifresi (sırrı kendisi girer);
   Cloudflare D1 + Worker oluşturma ve yayın; Google / GitHub OAuth uygulamaları; Paid Apps
   sözleşmesi, Pro fiyatı, ilk gerçek Pro özelliği (öneri: datasheet → kütüphane).
@@ -218,7 +224,7 @@ python tools\i18n\generate.py
 Model kimliği OmniRoute panelinde ne görünüyorsa o (`deepseek/...`, `ds/...`). Betik yalnız
 gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
 
-### Projeler ve konumlar (dal `phase-locations`, 2026-11-29) — CI'da derlenecek
+### Projeler ve konumlar (dal `phase-locations`, 2026-11-29) — main'e birleştirildi
 
 Fatih'in fikri: kullanıcı istediği bulut sağlayıcısını bağlayabilsin. Apple'ın yolu kullanıldı:
 Dosyalar uygulamasındaki her sağlayıcı (iCloud Drive, OneDrive, Google Drive, Dropbox, Nextcloud,
@@ -241,7 +247,7 @@ kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel 
   indirir.
 - `PrivacyInfo.xcprivacy`: dosya zaman damgası (3B52.1, C617.1). `PRIVACY.md` güncellendi; site
   kopyası main'deki site commit'iyle birleşince `npm run sync-privacy`.
-- CI ekran görüntüleri 34–37 (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
+- CI ekran görüntüleri 35–38 (34 = Faz 9 yeni parça) (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
 - Swift Windows'ta derlenmedi: ilk CI çalıştırmasında düzeltme gerekebilir.
 
 ## Bilinen eksikler
