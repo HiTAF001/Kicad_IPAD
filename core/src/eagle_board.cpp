@@ -185,6 +185,10 @@ struct OZone
     double                   minThickness = 0.0;
     int                      priority = 0;
     bool                     fillOutline = false; ///< non-copper: its fill is the outline itself
+    double                   thermal = 0.0;       ///< thermal gap and spoke width, 0 = KiCad default
+    bool                     hatch = false;
+    double                   hatchWidth = 0.0, hatchGap = 0.0;
+    bool                     keepIslands = false;
 };
 
 struct OFootprint
@@ -648,6 +652,17 @@ bool BoardConverter::polygonZone( const XmlNode& p, OZone& z ) const
     z.clearance = p.Has( "isolate" ) ? kiRound( AttrNm( p, "isolate" ) ) : 1.0;
     z.priority = p.Has( "rank" ) ? 6 - AttrInt( p, "rank", 0 ) : 6;
     z.fillOutline = !z.ruleArea && !z.allCopper && !z.layers.empty() && !isCopper( z.layers[0] );
+
+    // thermal reliefs as wide as the pour pen, a little more
+    z.thermal = width + 0.05 * NM_PER_MM;
+    z.keepIslands = AttrBool( p, "orphans", false );
+
+    if( p.Get( "pour" ) == "hatch" )
+    {
+        z.hatch = true;
+        z.hatchWidth = width;
+        z.hatchGap = p.Has( "spacing" ) ? kiRound( AttrNm( p, "spacing" ) ) : 0.0;
+    }
     return true;
 }
 
@@ -711,6 +726,8 @@ void BoardConverter::loadPlain( const XmlNode* aPlain )
             OZone z;
             z.layers = { layer };
             z.outline = { a, P2 { b.x, a.y }, b, P2 { a.x, b.y } };
+            z.clearance = 0.5 * NM_PER_MM;
+            z.minThickness = 0.25 * NM_PER_MM;
             Rot r = AttrRot( g );
 
             if( r.degrees != 0.0 )
@@ -742,7 +759,8 @@ void BoardConverter::loadPlain( const XmlNode* aPlain )
             fp.ref.hidden = true;
             fp.ref.layer = "F.SilkS";
             fp.ref.pos = fp.pos;
-            fp.value.hidden = true;
+            fp.ref.size = fp.value.size = 1.27 * NM_PER_MM;
+            fp.value.hidden = false; // empty, as in KiCad
             fp.value.layer = "F.Fab";
             fp.value.pos = fp.pos;
 
@@ -935,6 +953,8 @@ OFootprint BoardConverter::makeTemplate( const XmlNode& aPackage, const std::str
     fp.libId = aName;
     fp.ref.layer = "F.SilkS";
     fp.ref.hidden = true;
+    fp.ref.size = fp.value.size = 1.27 * NM_PER_MM;
+    fp.ref.keepUpright = fp.value.keepUpright = true;
     fp.value.layer = kicadLayer( E_TVALUES );
     fp.value.hidden = true;
 
@@ -1169,7 +1189,7 @@ void BoardConverter::packageText( OFootprint& fp, const XmlNode& e ) const
 
     t.angle = t.defAngle;
     t.mirror = t.defMirror;
-    t.keepUpright = !t.defSpin;
+    t.keepUpright = false;
     t.hidden = false;
     *target = t;
 }
@@ -1492,9 +1512,14 @@ void BoardConverter::place( OFootprint& fp, const XmlNode& e )
             Rot r = AttrRot( a );
             alignText( t, align, r.degrees, r.mirror, r.spin );
         }
-        else
+        else if( which == 0 ? fp.hasRef : fp.hasValue )
         {
             alignText( t, t.align, t.defAngle, t.defMirror, t.defSpin, deg, mirror, rot.spin );
+        }
+        else
+        {
+            // not in the package: KiCad's hidden default field, turned with the footprint
+            t.angle = Normalize360( fp.angle );
         }
     }
 
@@ -1720,14 +1745,14 @@ void BoardConverter::writePad( std::string& s, const OPad& p, const OFootprint& 
     if( p.attr != OPad::NPTH )
         s += " (solder_mask_margin " + num( p.maskMargin ) + ")";
 
-    if( p.attr == OPad::SMD && p.pasteMargin != 0.0 )
+    if( p.attr == OPad::SMD )
         s += " (solder_paste_margin " + num( p.pasteMargin ) + ")";
 
     s += ")\n";
 }
 
 
-void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint* aFp ) const
+void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint* ) const
 {
     if( z.outline.size() < 3 )
         return;
@@ -1738,7 +1763,14 @@ void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint
         s += " (net " + QuoteString( z.net ) + ")";
 
     if( z.allCopper )
-        s += " (layers \"*.Cu\")";
+    {
+        s += " (layers \"F.Cu\"";
+
+        for( int i = 1; i <= m_boardCopper - 2; ++i )
+            s += " \"In" + std::to_string( i ) + ".Cu\"";
+
+        s += " \"B.Cu\")";
+    }
     else if( z.layers.size() == 1 )
         s += " (layer " + QuoteString( z.layers[0] ) + ")";
     else
@@ -1758,6 +1790,23 @@ void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint
 
     s += " (connect_pads (clearance " + num( z.clearance ) + ")) (min_thickness " + num( z.minThickness ) + ")";
 
+    if( !z.ruleArea && ( z.thermal > 0 || z.hatch || z.keepIslands ) )
+    {
+        s += " (fill";
+
+        if( z.hatch )
+            s += " (mode hatch) (hatch_thickness " + num( z.hatchWidth ) + ") (hatch_gap " + num( z.hatchGap )
+                 + ") (hatch_orientation 0)";
+
+        if( z.thermal > 0 )
+            s += " (thermal_gap " + num( z.thermal ) + ") (thermal_bridge_width " + num( z.thermal ) + ")";
+
+        if( z.keepIslands )
+            s += " (island_removal_mode 1)";
+
+        s += ")";
+    }
+
     if( z.ruleArea )
     {
         s += std::string( " (keepout (tracks " ) + ( z.noTracks ? "not_allowed" : "allowed" ) + ") (vias "
@@ -1768,7 +1817,7 @@ void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint
     s += " (polygon (pts";
 
     for( const P2& p : z.outline )
-        s += " (xy " + xy( local( p, aFp ) ) + ")";
+        s += " (xy " + xy( p ) + ")";
 
     s += "))";
 
@@ -1778,7 +1827,7 @@ void BoardConverter::writeZone( std::string& s, const OZone& z, const OFootprint
         s += " (filled_polygon (layer " + QuoteString( z.layers[0] ) + ") (pts";
 
         for( const P2& p : z.outline )
-            s += " (xy " + xy( local( p, aFp ) ) + ")";
+            s += " (xy " + xy( p ) + ")";
 
         s += "))";
     }

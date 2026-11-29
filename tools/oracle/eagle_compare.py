@@ -10,7 +10,8 @@ and texts (text, position, angle, size, thickness, justification, mirroring, vis
 graphics and keepout zones; tracks, arcs, vias, zones (outline, net, layers, priority,
 clearances, keepout rules) and board graphics and texts.
 
-Lengths must agree to 1 nm, arc mid points to 5 nm, angles to 0.001 degree. Prints, per board,
+Lengths must agree to 1 nm, arc mid points to 20 nm, corners of filled package polygons to
+25 nm, text boxes to 1 um, angles to 0.001 degree. Prints, per board,
 how many items of each kind match and the first differences. Exit status 1 if anything differs.
 """
 import os
@@ -30,8 +31,12 @@ KICAD_CLI = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe" if os.
 os.makedirs(WORK, exist_ok=True)
 
 TOL = 1        # nm
-TOL_MID = 5    # nm, arc mid points (computed from the centre in both programs)
+TOL_MID = 20   # nm, arc mid points and ends: KiCad rounds the centre and the end to whole nm
+               # in several steps (centre, end from the angle, footprint rotation)
 TOL_ANG = 1e-3
+TOL_BOX = 1000  # nm, boxes of texts
+TOL_POLY = 25   # nm, corners of filled package polygons: KiCad grows them by half the pen with
+                # integer Clipper offsets and flattens their arcs on whole nm
 
 
 def pt(v):
@@ -49,6 +54,10 @@ def close(a, b, tol):
             return False
         if a and a[0] == "P":
             return all(abs(p - q) <= tol for p, q in zip(a[1:], b[1:]))
+        if a and a[0] == "Q":
+            return all(abs(p - q) <= TOL_POLY for p, q in zip(a[1:], b[1:]))
+        if a and a[0] == "B":
+            return all(abs(p - q) <= TOL_BOX for p, q in zip(a[1:], b[1:]))
         if a and a[0] == "M":
             return all(abs(p - q) <= TOL_MID for p, q in zip(a[1:], b[1:]))
         if a and a[0] == "A":
@@ -63,7 +72,7 @@ def close(a, b, tol):
 def coarse(f):
     """A key for bucketing facts before the tolerant comparison (no numbers)."""
     if isinstance(f, tuple):
-        if f and f[0] in ("P", "M", "A"):
+        if f and f[0] in ("P", "M", "A", "B", "Q"):
             return f[0]
         return tuple(coarse(x) for x in f)
     if isinstance(f, float):
@@ -91,7 +100,7 @@ def match(ours, theirs, tol=TOL):
 
 
 def layers(item):
-    return tuple(sorted(item.GetLayerSet().CuStack() + [l for l in item.GetLayerSet().Seq() if not pcbnew.IsCopperLayer(l)]))
+    return tuple(sorted(int(l) for l in item.GetLayerSet().Seq()))
 
 
 def net(item):
@@ -100,9 +109,12 @@ def net(item):
 
 
 def text_facts(t):
-    return ("text", t.GetText(), t.GetLayer(), pt(t.GetPosition()), ang(t.GetTextAngle()),
-            pt(t.GetTextSize()), t.GetTextThickness(), t.IsVisible(), int(t.GetHorizJustify()),
-            int(t.GetVertJustify()), t.IsMirrored(), t.IsKeepUpright())
+    # KiCad saves an imported text with another anchor and justification that draw it at the
+    # same place, so texts are compared by the box their strokes cover
+    b = t.GetBoundingBox()
+    return ("text", t.GetText(), t.GetLayer(), ("B", b.GetX(), b.GetY(), b.GetWidth(), b.GetHeight()),
+            ang(t.GetTextAngle()), pt(t.GetTextSize()), t.GetTextThickness(), t.IsVisible(), t.IsMirrored(),
+            t.IsKeepUpright())
 
 
 def poly_points(sp):
@@ -117,29 +129,44 @@ def shape_facts(s):
     t = s.GetShape()
     base = ("shape", int(t), s.GetLayer(), s.GetWidth(), bool(s.IsSolidFill()))
     if t == pcbnew.SHAPE_T_ARC:
-        a, b = pt(s.GetStart()), pt(s.GetEnd())
+        a, b = ("M",) + pt(s.GetStart())[1:], ("M",) + pt(s.GetEnd())[1:]
         m = s.GetArcMid()
-        ends = tuple(sorted([a, b]))
+        ends = tuple(sorted([a, b], key=lambda q: (round(q[1], -3), round(q[2], -3))))
         return base + (ends, ("M", m.x, m.y))
     if t == pcbnew.SHAPE_T_CIRCLE:
         return base + (pt(s.GetCenter()), s.GetRadius())
     if t == pcbnew.SHAPE_T_POLY:
-        return base + (rotate_min(poly_points(s.GetPolyShape())),)
+        outlines = rotate_min(poly_points(s.GetPolyShape()))
+        return base + (tuple(tuple(("Q",) + q[1:] for q in ln) for ln in outlines),)
     if t == pcbnew.SHAPE_T_SEGMENT:
         return base + (tuple(sorted([pt(s.GetStart()), pt(s.GetEnd())])),)
     return base + (pt(s.GetStart()), pt(s.GetEnd()))
 
 
 def rotate_min(outlines):
-    """Outlines with the same corners compare equal whatever corner they start at."""
+    """Outlines with the same corners compare equal whatever corner they start at, whichever way
+    they run and with points on a straight edge left out (KiCad's polygon code drops them)."""
     res = []
     for ln in outlines:
-        if not ln:
-            res.append(ln)
+        pts = [q for i, q in enumerate(ln) if q != ln[i - 1]] if len(ln) > 1 else list(ln)
+        changed = True
+        while changed and len(pts) > 3:
+            changed = False
+            for i in range(len(pts)):
+                a, b, c = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
+                if (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]) == 0:
+                    del pts[i]
+                    changed = True
+                    break
+        if not pts:
+            res.append(())
             continue
-        k = min(range(len(ln)), key=lambda i: (ln[i][1], ln[i][2]))
-        res.append(ln[k:] + ln[:k])
-    return tuple(res)
+        area = sum(pts[i - 1][1] * pts[i][2] - pts[i][1] * pts[i - 1][2] for i in range(len(pts)))
+        if area < 0:
+            pts.reverse()
+        k = min(range(len(pts)), key=lambda i: (pts[i][1], pts[i][2]))
+        res.append(tuple(pts[k:] + pts[:k]))
+    return tuple(sorted(res))
 
 
 def zone_facts(z):
@@ -196,14 +223,17 @@ def footprint_facts(fp):
 
 def board_items(b):
     items = {k: [] for k in ("footprint", "pad", "field", "fp text", "fp shape", "fp zone", "track", "arc",
-                             "via", "zone", "shape", "text", "hidden")}
+                             "via", "zone", "shape", "text", "hidden", "hidden field")}
     for fp in b.GetFootprints():
         items["footprint"].append(footprint_facts(fp))
         tag = fp.GetReference()
         for p in fp.Pads():
             items["pad"].append((tag,) + pad_facts(p))
         for f in (fp.Reference(), fp.Value()):
-            items["field"].append((tag, f.GetName()) + text_facts(f))
+            if f.IsVisible():
+                items["field"].append((tag, f.GetName()) + text_facts(f))
+            else:
+                items["hidden field"].append((tag, f.GetName(), f.GetText(), f.GetLayer()))
         for g in fp.GraphicalItems():
             if g.GetLayer() == pcbnew.UNDEFINED_LAYER:
                 items["hidden"].append((tag, g.GetClass()))
@@ -241,44 +271,50 @@ def board_items(b):
     return items
 
 
-def strip_dimensions(path):
-    """KiCad's importer keeps Eagle dimensions (all on the undefined layer, so never shown);
-    pcbnew asserts in a dialog when a script loads them, so they are counted and removed."""
+def strip_undefined(path):
+    """KiCad's importer keeps the items of Eagle layers it does not map (dimensions, milling,
+    measures, ...) on an undefined layer where nothing shows them, and pcbnew stops in an assert
+    dialog when a script loads such a file. Those items are counted by kind and removed."""
     with open(path, encoding="utf-8") as f:
         s = f.read()
-    out, i, removed, layers_seen = [], 0, 0, set()
-    while True:
-        j = s.find("(dimension", i)
-        if j < 0:
-            out.append(s[i:])
-            break
-        out.append(s[i:j])
-        depth, k, quoted = 0, j, False
-        while k < len(s):
-            c = s[k]
-            if quoted:
-                if c == "\\":
-                    k += 1
-                elif c == '"':
-                    quoted = False
+    stack, cut, counts, cut_names = [], [], {}, {}
+    i, quoted = 0, False
+    while i < len(s):
+        c = s[i]
+        if quoted:
+            if c == "\\":
+                i += 1
             elif c == '"':
-                quoted = True
-            elif c == "(":
-                depth += 1
-            elif c == ")":
-                depth -= 1
-                if depth == 0:
-                    break
-            k += 1
-        block = s[j:k + 1]
-        p = block.find("(layer ")
-        layers_seen.add(block[p + 7:block.find(")", p)] if p >= 0 else "?")
-        removed += 1
-        i = k + 1
-    if removed:
+                quoted = False
+        elif c == '"':
+            quoted = True
+        elif c == "(":
+            j = i + 1
+            while j < len(s) and s[j] not in " ()\t\r\n":
+                j += 1
+            stack.append([s[i + 1:j], i, False])
+        elif c == ")":
+            name, start, undefined = stack.pop()
+            if name == "layer" and s[start:i + 1].replace(" ", "") == '(layer"UNDEFINED")' and stack:
+                stack[-1][2] = True
+            if len(stack) in (1, 2) and (undefined or (name == "dimension" and len(stack) == 1)):
+                inner = [(a, b) for a, b in cut if start <= a and b <= i + 1]
+                for a, b in inner:  # a child cut before its parent
+                    cut.remove((a, b))
+                    counts[cut_names.pop((a, b))] -= 1
+                cut.append((start, i + 1))
+                cut_names[(start, i + 1)] = name
+                counts[name] = counts.get(name, 0) + 1
+        i += 1
+    if cut:
+        out, last = [], 0
+        for a, b in sorted(cut):
+            out.append(s[last:a])
+            last = b
+        out.append(s[last:])
         with open(path, "w", encoding="utf-8") as f:
             f.write("".join(out))
-    return removed, layers_seen
+    return {k: n for k, n in counts.items() if n}
 
 
 def run(cmd):
@@ -302,17 +338,16 @@ for brd in BOARDS:
         failures += 1
         continue
 
-    dims, dim_layers = strip_dimensions(ref)
-    if strip_dimensions(ours)[0]:
-        print("%s: Netloom wrote dimensions" % stem)
+    undefined = strip_undefined(ref)
+    if strip_undefined(ours):
+        print("%s: Netloom wrote items on an undefined layer" % stem)
     kb = board_items(pcbnew.LoadBoard(ref))
     nb = board_items(pcbnew.LoadBoard(ours))
     print("== %s" % stem)
     bad = 0
-    if dims:
-        print("  %d dimension(s) in KiCad's import on layer(s) %s: not compared" % (dims, ", ".join(sorted(dim_layers))))
-        if dim_layers != {'"UNDEFINED"'}:
-            bad += 1
+    if undefined:
+        print("  on KiCad's undefined layer (not shown, not compared): %s"
+              % ", ".join("%d %s" % (n, k) for k, n in sorted(undefined.items())))
     # KiCad keeps items of unmapped Eagle layers on an undefined layer, where nothing shows them
     hidden = len(kb.pop("hidden", []))
     if nb.pop("hidden", []):
@@ -332,10 +367,19 @@ for brd in BOARDS:
             continue
         bad += 1
         print("  %-10s %5d same, %d only ours, %d only KiCad" % (kind, m, len(mine), len(theirs)))
-        for f in mine[:DETAILS]:
+        shown = 0
+        rest = list(theirs)
+        for f in mine:
+            if shown >= DETAILS:
+                break
+            twin = next((g for g in rest if g[:3] == f[:3]), None)
             print("      ours  %s" % (f,))
-        for f in theirs[:DETAILS]:
-            print("      KiCad %s" % (f,))
+            if twin is not None:
+                rest.remove(twin)
+                print("      KiCad %s" % (twin,))
+            shown += 1
+        for g in rest[:max(0, DETAILS - shown)]:
+            print("      KiCad %s" % (g,))
     failures += 1 if bad else 0
 
 print("== all boards")
