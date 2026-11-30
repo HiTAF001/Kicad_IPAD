@@ -1,0 +1,6 @@
+{"name":"74HC595","value":"74HC595","footprint":"Package_SO:SOIC-16_3.9x9.9mm_P1.27mm","datasheet":"http://www.ti.com/lit/ds/symlink/sn74hc595.pdf","description":"8-bit serial in, parallel out shift register","keywords":"SIPO","fp_filters":"SOIC*3.9x9.9mm*P1.27mm*",
+"pins":[
+{"number":"1","name":"QB","type":"tri_state"},{"number":"2","name":"QC","type":"tri_state"},{"number":"3","name":"QD","type":"tri_state"},{"number":"4","name":"QE","type":"tri_state"},
+{"number":"5","name":"QF","type":"tri_state"},{"number":"6","name":"QG","type":"tri_state"},{"number":"7","name":"QH","type":"tri_state"},{"number":"8","name":"GND","type":"power_in"},
+{"number":"9","name":"QH'","type":"output"},{"number":"10","name":"~SRCLR","type":"input"},{"number":"11","name":"SRCLK","type":"input"},{"number":"12","name":"RCLK","type":"input"},
+{"number":"13","name":"~OE","type":"input"},{"number":"14","name":"SER","type":"input"},{"number":"15","name":"QA","type":"tri_state"},{"number":"16","name":"VCC","type":"power_in"}]}

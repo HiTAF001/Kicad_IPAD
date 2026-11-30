@@ -1,0 +1,4 @@
+{"family": "QFN", "pins": 16, "pitch": 0.5,
+ "body_x": [2.9, 3.1], "body_y": [2.9, 3.1],
+ "lead_length": [0.3, 0.5], "lead_width": [0.18, 0.3],
+ "ep_x": 1.7, "ep_y": 1.7, "ep_paste_grid": [2, 2]}

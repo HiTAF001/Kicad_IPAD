@@ -11,12 +11,18 @@
 // and "free". App Store purchases unlock Pro in the app itself through StoreKit and are not stored
 // here. The app never grants the student licence or redeems a key; only the web pages do
 // (App Review guideline 3.1.1: no unlocking inside the app outside in-app purchase).
+//
+// The same Worker serves the website (src/site.ts): an account page with the app's sign-in and
+// sessions, and Pro sold through a payment provider (src/checkout.ts) whose webhook grants it.
 
 import { isAcademicDomain, parseDomainList } from "./academic.ts";
+import { DEV_SIGNATURE_HEADER, checkoutFromEnv, signDevWebhook } from "./checkout.ts";
+import type { CheckoutEvent, CheckoutProvider } from "./checkout.ts";
 import { base64UrlEncode, loadSigningKey, openText, randomBytes, randomCode, sealText, sha256Base64Url, sha256Hex,
          signToken, timingSafeEqual, toHex } from "./crypto.ts";
 import type { SigningKey } from "./crypto.ts";
 import type { Fetch } from "./jwt.ts";
+import { LINKS } from "./layout.ts";
 import { codeMail } from "./mail.ts";
 import type { CodePurpose, Mailer } from "./mail.ts";
 import { HASH_PATTERN, LABEL_PATTERN, hashMasterKey, normalizeMasterKey } from "./master.ts";
@@ -25,6 +31,7 @@ import { ProviderError, appleIdentity, appleRefreshToken, appleRevoke, authorize
 import type { Identity, Provider, Providers, WebProvider } from "./oauth.ts";
 import { PAGE_PATHS, expiredPage, webPage } from "./pages.ts";
 import type { PagePath } from "./pages.ts";
+import { SITE_PATHS, devCheckoutPage, sitePage } from "./site.ts";
 import type { D1Database, Env } from "./types.ts";
 
 export interface Deps {
@@ -52,21 +59,26 @@ const LIMITS = {
     verifyIp: { window: 3600, max: 60 },
     oauthIp: { window: 3600, max: 30 },
     adminIp: { window: 3600, max: 120 },
+    checkout: { window: 3600, max: 10 },
 };
 
 const SESSION_PATTERN = /^nls_[A-Za-z0-9_-]{43}$/;
 const TICKET_PATTERN = /^nlt_[A-Za-z0-9_-]{43}$/;
 const CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER_PATTERN = /^[A-Za-z0-9_-]{43,128}$/;
+const SESSION_ID_PATTERN = /^[0-9a-f]{24}$/;
+const MAX_WEBHOOK = 65536;
 const SEP = String.fromCharCode(0);
 
-/** Where a web sign-in goes back to: the app (netloom://auth) or one of the web pages. */
-type ReturnTo = "app" | PagePath;
+/** Where a web sign-in goes back to: the app (netloom://auth), a licence page or the account page. */
+type ReturnTo = "app" | PagePath | "hesap" | "account";
 const STUDENT_PAGES: readonly ReturnTo[] = ["ogrenci", "student"];
 const MASTER_PAGES: readonly ReturnTo[] = ["anahtar", "key"];
+/** a session for the app or for the account page */
+const SESSION_PLACES: readonly ReturnTo[] = ["app", "hesap", "account"];
 
 function isReturn(value: string): value is ReturnTo {
-    return value === "app" || Object.hasOwn(PAGE_PATHS, value);
+    return value === "app" || value === "hesap" || value === "account" || Object.hasOwn(PAGE_PATHS, value);
 }
 
 class HttpError extends Error {
@@ -93,6 +105,8 @@ interface Config {
     academicBlocked: string[];
     providers: Providers;
     publicUrl: string | null;
+    /** web sales; null = closed */
+    checkout: CheckoutProvider | null;
 }
 
 interface AccountRow {
@@ -172,6 +186,7 @@ async function buildConfig(env: Env): Promise<Config> {
         academicBlocked: parseDomainList(env.ACADEMIC_BLOCKED),
         providers: providersFromEnv(env),
         publicUrl: parsePublicUrl(env.PUBLIC_URL),
+        checkout: checkoutFromEnv(env),
     };
 }
 
@@ -372,8 +387,9 @@ async function createSession(db: D1Database, account: AccountRow, device: string
     const token = "nls_" + base64UrlEncode(randomBytes(32));
 
     await db.batch([
-        db.prepare(`INSERT INTO sessions (token_hash, account_id, device, created_at, last_used_at)
-                    VALUES (?1, ?2, ?3, ?4, ?4)`).bind(await sha256Hex(token), account.id, device, now),
+        db.prepare(`INSERT INTO sessions (token_hash, account_id, device, created_at, last_used_at, id)
+                    VALUES (?1, ?2, ?3, ?4, ?4, ?5)`).bind(await sha256Hex(token), account.id, device, now,
+                                                           toHex(randomBytes(12))),
         db.prepare(`DELETE FROM sessions WHERE account_id = ?1 AND token_hash NOT IN (
                         SELECT token_hash FROM sessions WHERE account_id = ?1
                         ORDER BY created_at DESC, rowid DESC LIMIT ?2)`).bind(account.id, MAX_SESSIONS),
@@ -811,12 +827,12 @@ async function verifyApp(request: Request, env: Env, deps: Deps): Promise<Respon
     return json(await sessionAnswer(cfg, env.DB, account, body.device, now));
 }
 
-/** POST /v1/auth/ticket: the app finishes a Google or GitHub sign-in. */
+/** POST /v1/auth/ticket: the app or the account page finishes a Google or GitHub sign-in. */
 async function ticketApp(request: Request, env: Env, deps: Deps): Promise<Response> {
     const cfg = await loadConfig(env);
     const body = await readJson(request);
     const now = deps.now();
-    const ticket = await consumeTicket(request, env, cfg, now, body, ["app"]);
+    const ticket = await consumeTicket(request, env, cfg, now, body, SESSION_PLACES);
     const account = await accountForIdentity(env.DB, ticket.provider, { subject: ticket.subject,
                                                                         email: ticket.email }, now, null);
 
@@ -924,6 +940,7 @@ async function deleteAccount(request: Request, env: Env, deps: Deps): Promise<Re
                   await keyed(cfg, "code-id", codeScope("student"), account.email)),
         env.DB.prepare("DELETE FROM login_tickets WHERE email = ?1").bind(account.email),
         env.DB.prepare("DELETE FROM identities WHERE account_id = ?1").bind(account.id),
+        env.DB.prepare("UPDATE orders SET account_id = NULL WHERE account_id = ?1").bind(account.id),
         env.DB.prepare("DELETE FROM accounts WHERE id = ?1").bind(account.id),
     ];
 
@@ -942,6 +959,209 @@ async function providerList(env: Env, deps: Deps): Promise<Response> {
 
     return json({ email: deps.mailer !== null, apple: cfg.providers.apple !== null,
                   google: cfg.providers.google !== null, github: cfg.providers.github !== null });
+}
+
+// MARK: - Website: the account page and web sales
+
+/** GET /v1/account: the account page's view - plan, signed-in devices, sign-in services, web orders. */
+async function accountInfo(request: Request, env: Env, deps: Deps): Promise<Response> {
+    const now = deps.now();
+    const { account, tokenHash } = await authenticate(request, env.DB, now);
+    const { plan, until } = await planOf(env.DB, account, now);
+    const sessions = await env.DB.prepare(
+        `SELECT id, device, created_at, last_used_at, token_hash = ?2 AS current FROM sessions
+         WHERE account_id = ?1 ORDER BY current DESC, last_used_at DESC`,
+    ).bind(account.id, tokenHash).all<{ id: string; device: string; created_at: number; last_used_at: number;
+                                        current: number }>();
+    const identities = await env.DB.prepare("SELECT provider FROM identities WHERE account_id = ?1 ORDER BY provider")
+        .bind(account.id).all<{ provider: string }>();
+    const orders = await env.DB.prepare(
+        "SELECT id, status, created_at FROM orders WHERE account_id = ?1 ORDER BY created_at",
+    ).bind(account.id).all<{ id: string; status: string; created_at: number }>();
+
+    return json({
+        account: { email: account.email, plan, until, student_until: account.student_until,
+                   student_years: account.student_years, pro_source: account.pro_source,
+                   created_at: account.created_at },
+        sessions: sessions.results.map((s) => ({ id: s.id, device: s.device, created_at: s.created_at,
+                                                 last_used_at: s.last_used_at, current: s.current === 1 })),
+        providers: identities.results.map((r) => r.provider),
+        // the provider's order number, which the buyer quotes to support
+        orders: orders.results.map((o) => ({ id: o.id.slice(o.id.indexOf(":") + 1), status: o.status,
+                                             created_at: o.created_at })),
+    });
+}
+
+/** POST /v1/account/sessions/revoke {id}: signs one device of the account out. */
+async function revokeSession(request: Request, env: Env, deps: Deps): Promise<Response> {
+    const { account } = await authenticate(request, env.DB, deps.now());
+    const body = await readJson(request);
+
+    if (typeof body.id !== "string" || !SESSION_ID_PATTERN.test(body.id)) {
+        throw new HttpError(400, "bad_request");
+    }
+
+    const result = await env.DB.prepare("DELETE FROM sessions WHERE id = ?1 AND account_id = ?2")
+        .bind(body.id, account.id).run();
+
+    if (!result.meta?.changes) {
+        throw new HttpError(404, "not_found");
+    }
+
+    return json({ ok: true });
+}
+
+/** POST /v1/checkout: the payment provider's checkout for the signed-in account. */
+async function startCheckout(request: Request, env: Env, deps: Deps, url: URL): Promise<Response> {
+    const cfg = await loadConfig(env);
+    const checkout = cfg.checkout;
+
+    if (!checkout) {
+        throw new HttpError(404, "sales_closed");
+    }
+
+    const now = deps.now();
+    const { account } = await authenticate(request, env.DB, now);
+    const body = await readJson(request);
+
+    await limit(env.DB, cfg, `checkout:${account.id}`, LIMITS.checkout, now);
+
+    const { plan } = await planOf(env.DB, account, now);
+
+    if (plan === "pro" || plan === "master") {
+        throw new HttpError(409, "already_pro");
+    }
+
+    const lang = requestLang(request, body);
+    const page = `${origin(cfg, url)}/${LINKS.account[lang]}`;
+
+    try {
+        const { url: target } = await checkout.createCheckout({
+            accountId: account.id, email: account.email, lang,
+            successUrl: `${page}?purchase=done`, cancelUrl: `${page}?purchase=cancelled`,
+        }, fetcher(deps));
+
+        return json({ url: target });
+    } catch (error) {
+        console.error("licence server: creating the checkout failed", error);
+        throw new HttpError(502, "checkout_failed");
+    }
+}
+
+/**
+ * One paid or refunded order. Idempotent, so webhooks can come twice or out of order: an order is
+ * granted once, a refund that arrives first keeps the payment from granting, and a refund takes
+ * Pro away only when it came from web orders and no other paid order is left.
+ */
+async function fulfil(db: D1Database, provider: string, event: CheckoutEvent, now: number): Promise<void> {
+    const orderId = `${provider}:${event.orderId}`;
+
+    if (event.kind === "refunded") {
+        await db.batch([
+            db.prepare(
+                `INSERT INTO orders (id, account_id, status, created_at, updated_at) VALUES (?1, ?2, 'refunded', ?3, ?3)
+                 ON CONFLICT(id) DO UPDATE SET status = 'refunded', updated_at = excluded.updated_at`,
+            ).bind(orderId, event.accountId, now),
+            db.prepare(
+                `UPDATE accounts SET plan = 'free', pro_source = NULL, updated_at = ?2
+                 WHERE id = (SELECT account_id FROM orders WHERE id = ?1) AND plan = 'pro' AND pro_source = 'web'
+                   AND NOT EXISTS (SELECT 1 FROM orders WHERE account_id = accounts.id AND status = 'paid')`,
+            ).bind(orderId, now),
+        ]);
+        return;
+    }
+
+    if (await db.prepare("SELECT 1 AS hit FROM orders WHERE id = ?1").bind(orderId).first()) {
+        return;   // granted before, or refunded before it was paid
+    }
+
+    // the account the checkout was made for, else the buyer's address
+    let account = event.accountId
+        ? await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(event.accountId).first<AccountRow>() : null;
+
+    if (!account) {
+        const email = normalizeEmail(event.email);
+
+        if (!email) {
+            console.error(`licence server: order ${orderId} has no account and no address; grant Pro by hand`);
+            await db.prepare(
+                `INSERT INTO orders (id, account_id, status, created_at, updated_at) VALUES (?1, NULL, 'paid', ?2, ?2)
+                 ON CONFLICT(id) DO NOTHING`,
+            ).bind(orderId, now).run();
+            return;
+        }
+
+        account = await upsertAccount(db, email, now);
+    }
+
+    await db.batch([
+        db.prepare(
+            `INSERT INTO orders (id, account_id, status, created_at, updated_at) VALUES (?1, ?2, 'paid', ?3, ?3)
+             ON CONFLICT(id) DO NOTHING`,
+        ).bind(orderId, account.id, now),
+        db.prepare(
+            `UPDATE accounts SET plan = 'pro', updated_at = ?2,
+                 pro_source = CASE WHEN plan = 'pro' AND pro_source IS NOT NULL THEN pro_source ELSE 'web' END
+             WHERE id = ?1 AND EXISTS (SELECT 1 FROM orders WHERE id = ?3 AND account_id = ?1 AND status = 'paid')`,
+        ).bind(account.id, now, orderId),
+    ]);
+}
+
+/** POST /v1/checkout/webhook: the payment provider reports paid and refunded orders. */
+async function checkoutWebhook(request: Request, env: Env, deps: Deps): Promise<Response> {
+    const cfg = await loadConfig(env);
+    const checkout = cfg.checkout;
+
+    if (!checkout) {
+        throw new HttpError(404, "not_found");
+    }
+
+    if (Number(request.headers.get("content-length") ?? "0") > MAX_WEBHOOK) {
+        throw new HttpError(413, "too_large");
+    }
+
+    const body = await request.text();
+
+    if (body.length > MAX_WEBHOOK) {
+        throw new HttpError(413, "too_large");
+    }
+
+    const now = deps.now();
+    const events = await checkout.readWebhook(request.headers, body, now);
+
+    if (events === null) {
+        throw new HttpError(401, "bad_signature");
+    }
+
+    for (const event of events) {
+        await fulfil(env.DB, checkout.name, event, now);
+    }
+
+    return json({ ok: true });
+}
+
+/** POST /v1/checkout/dev/pay: the dev checkout's "pay" sends itself a signed webhook (DEV_MODE only). */
+async function devPay(request: Request, env: Env, deps: Deps, url: URL): Promise<Response> {
+    const now = deps.now();
+    const { account } = await authenticate(request, env.DB, now);
+    const body = JSON.stringify({ type: "order.paid", order: { id: "ord_" + toHex(randomBytes(8)),
+                                                               account_id: account.id, email: account.email } });
+    const signature = await signDevWebhook(env.CHECKOUT_WEBHOOK_SECRET!.trim(), body, now);
+    const webhook = new Request(new URL("/v1/checkout/webhook", url), {
+        method: "POST", headers: { "content-type": "application/json", [DEV_SIGNATURE_HEADER]: signature }, body,
+    });
+
+    return handle(webhook, env, deps);
+}
+
+async function site(request: Request, env: Env, path: string): Promise<Response> {
+    const cfg = await loadConfig(env);
+
+    return sitePage(path, request.headers.get("accept-language") ?? "", {
+        google: cfg.providers.google !== null,
+        github: cfg.providers.github !== null,
+        merchant: cfg.checkout?.merchant ?? null,
+    });
 }
 
 // MARK: - Web page endpoints (student licence, master keys)
@@ -1232,6 +1452,20 @@ async function route(request: Request, env: Env, deps: Deps, url: URL): Promise<
         return page(env, pagePath as PagePath);
     }
 
+    if (request.method === "GET" && Object.hasOwn(SITE_PATHS, pagePath)) {
+        return site(request, env, pagePath);
+    }
+
+    if (url.pathname.startsWith("/v1/checkout/dev") && (await loadConfig(env)).checkout?.name === "dev") {
+        if (request.method === "GET" && url.pathname === "/v1/checkout/dev") {
+            return devCheckoutPage(url.searchParams.get("lang") === "en" ? "en" : "tr");
+        }
+
+        if (request.method === "POST" && url.pathname === "/v1/checkout/dev/pay") {
+            return devPay(request, env, deps, url);
+        }
+    }
+
     switch (`${request.method} ${url.pathname}`) {
     case "GET /v1/health":
         return json({ ok: true, service: "netloom-license" });
@@ -1253,6 +1487,14 @@ async function route(request: Request, env: Env, deps: Deps, url: URL): Promise<
         return logout(request, env, deps);
     case "POST /v1/account/delete":
         return deleteAccount(request, env, deps);
+    case "GET /v1/account":
+        return accountInfo(request, env, deps);
+    case "POST /v1/account/sessions/revoke":
+        return revokeSession(request, env, deps);
+    case "POST /v1/checkout":
+        return startCheckout(request, env, deps, url);
+    case "POST /v1/checkout/webhook":
+        return checkoutWebhook(request, env, deps);
     case "POST /v1/student/start":
         return startStudent(request, env, deps);
     case "POST /v1/student/verify":

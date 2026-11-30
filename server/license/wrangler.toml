@@ -10,6 +10,10 @@ database_name = "netloom_license"
 database_id = "b8fda265-3110-4635-9c89-5f6052497101"
 migrations_dir = "migrations"
 
+# the website's images (public/img); every other path goes to the Worker
+[assets]
+directory = "public"
+
 # daily clean-up of expired codes, rate-limit windows and old sessions
 [triggers]
 crons = ["17 3 * * *"]
@@ -30,10 +34,12 @@ GITHUB_CLIENT_ID = ""
 APPLE_CLIENT_ID = ""                      # com.seyhanlabs.netloom (needs the paid Apple Developer Program)
 APPLE_TEAM_ID = ""
 APPLE_KEY_ID = ""
+CHECKOUT_PROVIDER = ""                    # web sales: "" = closed (the buy button is hidden); "dev" only locally
 DEV_MODE = "0"
 
 # Secrets (npx wrangler secret put NAME): LICENSE_SIGNING_KEY, OTP_PEPPER, ADMIN_TOKEN, REVIEW_CODE,
-# SMTP_PASSWORD (or RESEND_API_KEY), GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, APPLE_PRIVATE_KEY.
+# SMTP_PASSWORD (or RESEND_API_KEY), GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, APPLE_PRIVATE_KEY,
+# CHECKOUT_WEBHOOK_SECRET (once a payment provider is chosen).
 # For local development put them in .dev.vars (git ignores it). OTP_PEPPER must never change: every
 # stored hash and the encrypted Apple tokens depend on it.
 

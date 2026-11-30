@@ -722,6 +722,36 @@ const char*      kp_fp_lib_table_name( const kp_fp_lib_table* table, int32_t ind
 const char*      kp_fp_lib_table_uri( const kp_fp_lib_table* table, int32_t index );
 const char*      kp_fp_lib_table_descr( const kp_fp_lib_table* table, int32_t index );
 
+/*
+ * Phase 9: library parts from datasheet data (docs/faz9-datasheet-kutuphane.md). A footprint
+ * from package dimensions (IPC-7351B land patterns) and a symbol from a pin list, both
+ * described as JSON, and the helpers that add them to a project's libraries. Every call
+ * returns a result to read and free; a failed one has ok = 0 and a translated error.
+ */
+typedef struct kp_libgen kp_libgen;
+
+/** Footprint (.kicad_mod text) from a package description. */
+kp_libgen*  kp_libgen_footprint( const char* json, size_t length );
+/** Symbol library (.kicad_sym text) holding one symbol made from a pin list. */
+kp_libgen*  kp_libgen_symbol( const char* json, size_t length );
+/** A symbol library (NULL or "" = new) with the symbols of symbol_lib added or replaced. */
+kp_libgen*  kp_libgen_put_symbols( const char* library, size_t library_length, const char* symbol_lib,
+                                   size_t symbol_length );
+/** fp-lib-table (symbols = 0) or sym-lib-table (symbols = 1) text (NULL or "" = new) with a
+ *  KiCad row for name -> uri (e.g. "${KIPRJMOD}/Netloom.pretty"); a row of that name is replaced. */
+kp_libgen*  kp_libgen_put_table_row( const char* table, size_t length, int32_t symbols, const char* name,
+                                     const char* uri, const char* descr );
+int32_t     kp_libgen_ok( const kp_libgen* result );
+const char* kp_libgen_name( const kp_libgen* result );                 /**< part name, "" for tables */
+const char* kp_libgen_text( const kp_libgen* result, size_t* length ); /**< file text, "" on failure */
+const char* kp_libgen_error( const kp_libgen* result );
+int32_t     kp_libgen_warning_count( const kp_libgen* result );
+const char* kp_libgen_warning( const kp_libgen* result, int32_t index );
+void        kp_libgen_free( kp_libgen* result );
+
+/** A schematic view (as kp_board_load_sch gives) of the first symbol in a symbol library, for previews. */
+kp_board*   kp_symbol_preview( const char* symbol_lib, size_t length, char* error, size_t error_size );
+
 #ifdef __cplusplus
 }
 #endif

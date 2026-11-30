@@ -145,6 +145,18 @@ enum PendingAction {
     case close
 }
 
+/// The open files were changed outside Netloom (another app, or another device through the
+/// cloud storage they are in).
+struct ExternalChange: Identifiable, Equatable {
+    let id = UUID()
+    /// The changed file names, for the message.
+    let names: String
+    /// Found while saving: writing would replace the other version.
+    let whileSaving: Bool
+    /// Modification dates seen, so the same change is announced once.
+    let dates: [URL: Date]
+}
+
 /// Grid steps offered for moving footprints (mm, 0 = off).
 let gridSteps: [Double] = [0, 0.1, 0.25, 0.5, 1.0, 0.635, 1.27, 2.54]
 
@@ -328,6 +340,14 @@ final class BoardStore: ObservableObject {
     @Published var showSchematicExporter = false
     @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
 
+    // changes made elsewhere: the open files with the modification dates read or saved here
+    @Published var externalChange: ExternalChange?
+    private var watchedFiles: [URL: Date] = [:]
+    private var announcedChanges: [URL: Date] = [:]
+    private var watchGeneration = 0
+    private var checkingChanges = false
+    private var changeTimer: Timer?
+
     let samples = [
         SampleBoard(id: "pic_programmer", title: String(localized: "PIC programmer (2 layers)"),
                     schematics: ["pic_programmer", "pic_sockets"]),
@@ -349,6 +369,13 @@ final class BoardStore: ObservableObject {
 
         if UserDefaults.standard.object(forKey: "NetloomGridStep") != nil, saved >= 0 {
             gridStep = saved
+        }
+
+        // a file in cloud storage can change on another device while it is open here
+        changeTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.checkExternalChanges()
+            }
         }
     }
 
@@ -583,10 +610,13 @@ final class BoardStore: ObservableObject {
         loadingName = name
         errorMessage = nil
         pendingFolderURL = urls.count == 1 && urls[0].hasDirectoryPath ? urls[0] : nil
+        let folder = pendingFolderURL
 
         Task.detached(priority: .userInitiated) {
             let outcome: Result<(BoardDocument?, LoadedBoard), Error>
             var project: ProjectFiles?
+            // the board of a project folder is saved back into the folder
+            var boardURL: URL?
 
             do {
                 if let files = try FileReader.readProject(urls: urls),
@@ -596,6 +626,7 @@ final class BoardStore: ObservableObject {
                     if let board = found.board, found.isEagle {
                         outcome = .success((nil, try LoadedBoard.load(data: board.data, name: found.name)))
                     } else if let board = found.board {
+                        boardURL = folder?.appendingPathComponent(board.name)
                         let doc = try BoardDocument.create(data: board.data)
                         let loaded = try LoadedBoard.load(document: doc, name: found.name, fileSize: board.data.count)
                         outcome = .success((doc, loaded))
@@ -610,7 +641,7 @@ final class BoardStore: ObservableObject {
                 outcome = .failure(error)
             }
 
-            await self.finish(outcome, url: nil, project: project)
+            await self.finish(outcome, url: boardURL, project: project)
         }
     }
 
@@ -819,6 +850,7 @@ final class BoardStore: ObservableObject {
         showFab = false
         drawTool = false
         fitToken += 1
+        watch(watchList())
     }
 
     // MARK: - Board and schematic of a project
@@ -841,6 +873,7 @@ final class BoardStore: ObservableObject {
         loadingName = project.name
 
         let toSchematic = !current.isSchematic
+        let boardURL = projectFolderURL.flatMap { folder in project.board.map { folder.appendingPathComponent($0.name) } }
 
         Task.detached(priority: .userInitiated) {
             let outcome: Result<ParkedView, Error>
@@ -855,7 +888,7 @@ final class BoardStore: ObservableObject {
                 } else if let boardFile = project.board {
                     let doc = try BoardDocument.create(data: boardFile.data)
                     let loaded = try LoadedBoard.load(document: doc, name: project.name, fileSize: boardFile.data.count)
-                    outcome = .success(ParkedView(board: loaded, document: doc, fileURL: nil, docState: DocumentState(doc)))
+                    outcome = .success(ParkedView(board: loaded, document: doc, fileURL: boardURL, docState: DocumentState(doc)))
                 } else {
                     throw NetloomError.message(String(localized: "The file could not be opened."))
                 }
@@ -1010,6 +1043,7 @@ final class BoardStore: ObservableObject {
         fabPackage = nil
         projectRules = nil
         projectRulesName = nil
+        watch([])
     }
 
     /// The user chose to drop the unsaved edits.
@@ -2043,6 +2077,7 @@ final class BoardStore: ObservableObject {
             }
 
             docState = DocumentState(schDocument)
+            watch(watchList())
             showToast(String(localized: "Saved: \(target.url.lastPathComponent)"))
         } catch {
             docState = DocumentState(schDocument)
@@ -2231,6 +2266,15 @@ final class BoardStore: ObservableObject {
     }
 
     func save() {
+        save(overwrite: false)
+    }
+
+    /// Saves in place; unless `overwrite`, it first asks when the files changed elsewhere.
+    func save(overwrite: Bool) {
+        if !overwrite, saveConflict() {
+            return
+        }
+
         if schDocument != nil {
             saveSchematic()
             return
@@ -2243,10 +2287,20 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        // the board of a project folder: access comes with the folder
+        let folder = projectFolderURL
+        let folderScoped = folder?.startAccessingSecurityScopedResource() ?? false
+        defer {
+            if folderScoped {
+                folder?.stopAccessingSecurityScopedResource()
+            }
+        }
+
         do {
             try FileWriter.write(document.text(), to: url)
             document.markSaved()
             docState = DocumentState(document)
+            watch(watchList())
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
         } catch {
             showToast(String(localized: "Could not save: \(error.localizedDescription). Use \"Save as\" to save it somewhere else."),
@@ -2276,11 +2330,178 @@ final class BoardStore: ObservableObject {
             }
 
             fileURL = url
+            watch(watchList())
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
 
         case .failure(let error):
             showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
         }
+    }
+
+    // MARK: - Changes made elsewhere
+
+    /// The files behind what is open: the project's files in its folder, else the one file.
+    private func watchList() -> [URL] {
+        if let folder = projectFolderURL, let project {
+            var names = project.schematic.map { $0.name }
+
+            if let board = project.board {
+                names.append(board.name)
+            }
+
+            return names.map { folder.appendingPathComponent($0) }
+        }
+
+        return [fileURL, schematicFileURL].compactMap { $0 }
+    }
+
+    /// Notes the current modification dates of `urls` as the known versions.
+    private func watch(_ urls: [URL]) {
+        watchGeneration += 1
+        watchedFiles = [:] // no check until the dates are in
+        announcedChanges = [:]
+
+        guard !urls.isEmpty else { return }
+
+        let generation = watchGeneration
+        let folder = projectFolderURL
+
+        Task.detached(priority: .utility) {
+            let dates = BoardStore.modificationDates(of: urls, in: folder)
+            await self.setWatched(dates, generation: generation)
+        }
+    }
+
+    private func setWatched(_ dates: [URL: Date], generation: Int) {
+        guard generation == watchGeneration else { return }
+
+        watchedFiles = dates
+    }
+
+    /// Looks whether the open files changed elsewhere (when the app comes back, and every few seconds).
+    func checkExternalChanges() {
+        guard !watchedFiles.isEmpty, externalChange == nil, !isLoading, !checkingChanges else { return }
+
+        checkingChanges = true
+        let known = watchedFiles
+        let generation = watchGeneration
+        let folder = projectFolderURL
+
+        Task.detached(priority: .utility) {
+            let now = BoardStore.modificationDates(of: Array(known.keys), in: folder)
+            await self.finishChangeCheck(known: known, now: now, generation: generation)
+        }
+    }
+
+    private func finishChangeCheck(known: [URL: Date], now: [URL: Date], generation: Int) {
+        checkingChanges = false
+
+        guard generation == watchGeneration, externalChange == nil else { return }
+
+        let changed = Self.changed(known: known, now: now).filter { announcedChanges[$0] != now[$0] }
+
+        if !changed.isEmpty {
+            announce(changed, now: now, whileSaving: false)
+        }
+    }
+
+    /// Before saving in place: true (and asks) when the files changed since they were read here.
+    private func saveConflict() -> Bool {
+        guard !watchedFiles.isEmpty else { return false }
+
+        let now = Self.modificationDates(of: Array(watchedFiles.keys), in: projectFolderURL)
+        let changed = Self.changed(known: watchedFiles, now: now)
+
+        guard !changed.isEmpty else { return false }
+
+        announce(changed, now: now, whileSaving: true)
+        return true
+    }
+
+    private func announce(_ changed: [URL], now: [URL: Date], whileSaving: Bool) {
+        for url in changed {
+            announcedChanges[url] = now[url]
+        }
+
+        let names = changed.map { $0.lastPathComponent }.sorted().joined(separator: ", ")
+        externalChange = ExternalChange(names: names, whileSaving: whileSaving, dates: now)
+    }
+
+    /// The dialog went away: "Keep my version" makes the other version the known one (a
+    /// later save replaces it); cancelling a save leaves things as they are.
+    func dismissExternalChange() {
+        guard let change = externalChange else { return }
+
+        externalChange = nil
+
+        if !change.whileSaving {
+            for (url, date) in change.dates where watchedFiles[url] != nil {
+                watchedFiles[url] = date
+            }
+        }
+    }
+
+    /// Opens the files again as they are now; edits made here are dropped.
+    func reloadExternalChange() {
+        externalChange = nil
+
+        guard let source = projectFolderURL ?? fileURL ?? schematicFileURL else { return }
+
+        docState.modified = false
+        parkedView = nil
+        open(url: source)
+    }
+
+    func overwriteExternalChange() {
+        externalChange = nil
+        save(overwrite: true)
+    }
+
+    func saveAsInsteadOfOverwriting() {
+        externalChange = nil
+        saveAs()
+    }
+
+    private static func changed(known: [URL: Date], now: [URL: Date]) -> [URL] {
+        known.keys.filter { url in
+            guard let before = known[url], let after = now[url] else { return false }
+            return after.timeIntervalSince(before) > 0.5
+        }
+    }
+
+    /// Modification dates as the storage reports them now, without downloading the files.
+    nonisolated static func modificationDates(of urls: [URL], in folder: URL?) -> [URL: Date] {
+        let folderScoped = folder?.startAccessingSecurityScopedResource() ?? false
+        defer {
+            if folderScoped {
+                folder?.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        var dates: [URL: Date] = [:]
+
+        for url in urls {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer {
+                if scoped {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+
+            var coordinationError: NSError?
+
+            NSFileCoordinator().coordinate(readingItemAt: url, options: [.immediatelyAvailableMetadataOnly],
+                                           error: &coordinationError) { readURL in
+                var fresh = readURL
+                fresh.removeAllCachedResourceValues()
+
+                if let date = try? fresh.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
+                    dates[url] = date
+                }
+            }
+        }
+
+        return dates
     }
 }
 
@@ -2332,22 +2553,35 @@ enum FileReader {
                 }
 
                 let base = url.standardizedFileURL.path
-                guard let walker = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey],
-                                                                  options: [.skipsHiddenFiles, .skipsPackageDescendants]) else {
+                guard let walker = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey],
+                                                                  options: [.skipsPackageDescendants]) else {
                     continue
                 }
 
-                for case let entry as URL in walker {
-                    // KiCad's backup folders hold old copies of the same design
-                    if walker.level > 4 || entry.lastPathComponent.hasSuffix("-backups") {
+                for case var entry as URL in walker {
+                    let fileName = entry.lastPathComponent
+                    let isFolder = (try? entry.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+
+                    // KiCad's backup folders hold old copies of the same design; hidden ones (.git ...) are skipped
+                    if walker.level > 4 || fileName.hasSuffix("-backups") || (isFolder && fileName.hasPrefix(".")) {
                         walker.skipDescendants()
                         continue
                     }
 
-                    guard wanted.contains(entry.pathExtension.lowercased()),
-                          (try? entry.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
+                    guard !isFolder else { continue }
 
-                    let data = try Data(contentsOf: entry)
+                    if fileName.hasPrefix(".") {
+                        // iCloud Drive can keep a file that is not downloaded yet as ".name.icloud"
+                        guard fileName.hasSuffix(".icloud"), fileName.count > 8 else { continue }
+
+                        entry = entry.deletingLastPathComponent().appendingPathComponent(String(fileName.dropFirst().dropLast(7)))
+                        try? FileManager.default.startDownloadingUbiquitousItem(at: entry)
+                    }
+
+                    guard wanted.contains(entry.pathExtension.lowercased()) else { continue }
+
+                    // coordinated: a file that is only in the cloud downloads first
+                    let data = try read(url: entry)
                     total += data.count
                     var name = entry.standardizedFileURL.path
 
@@ -2398,7 +2632,7 @@ enum FileReader {
                 for entry in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
                     guard (try? entry.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
 
-                    let data = try Data(contentsOf: entry, options: [.mappedIfSafe])
+                    let data = try read(url: entry)
                     total += data.count
                     files.append((name: entry.lastPathComponent, data: data))
                 }

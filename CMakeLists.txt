@@ -38,6 +38,8 @@ add_library( kpcore STATIC
     core/src/eagle_util.cpp
     core/src/eagle_board.cpp
     core/src/eagle_sch.cpp
+    core/src/fpgen.cpp
+    core/src/symgen.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 
@@ -111,3 +113,8 @@ add_test( NAME eagle_samples
                   -DKPCLI=$<TARGET_FILE:kpcli> -DDIR=${CMAKE_SOURCE_DIR}/samples/eagle
                   -DOUT=${CMAKE_BINARY_DIR}/eagle_samples
                   -P ${CMAKE_SOURCE_DIR}/tools/eagle_samples.cmake )
+add_test( NAME libgen_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DSPECS=${CMAKE_SOURCE_DIR}/samples/libgen
+                  -DOUT=${CMAKE_BINARY_DIR}/libgen_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/libgen_roundtrip.cmake )

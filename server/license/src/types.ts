@@ -54,6 +54,7 @@ export interface Env {
     APPLE_CLIENT_ID?: string;      // the app's bundle ID for Sign in with Apple
     APPLE_TEAM_ID?: string;
     APPLE_KEY_ID?: string;         // the Sign in with Apple key (.p8)
+    CHECKOUT_PROVIDER?: string;    // web sales: "" = closed; "dev" = local test checkout (DEV_MODE only)
 
     // secrets (wrangler secret put)
     LICENSE_SIGNING_KEY?: string;  // Ed25519 private key, PKCS#8 DER, base64 (npm run keygen)
@@ -65,4 +66,5 @@ export interface Env {
     GOOGLE_CLIENT_SECRET?: string;
     GITHUB_CLIENT_SECRET?: string;
     APPLE_PRIVATE_KEY?: string;    // contents of the .p8 file
+    CHECKOUT_WEBHOOK_SECRET?: string;  // the payment provider's webhook signing secret
 }
