@@ -175,7 +175,20 @@ static kp_board* load( const char* aPath )
         return nullptr;
     }
 
-    kp_board* b = nullptr;
+    kp_board*   b = nullptr;
+    std::string ext = std::filesystem::path( aPath ).extension().string();
+
+    // library files are shown the way the app previews them
+    if( ext == ".kicad_mod" || ext == ".kicad_sym" )
+    {
+        b = ext == ".kicad_mod" ? kp_footprint_preview( data.data(), data.size(), err, sizeof( err ) )
+                                : kp_symbol_preview( data.data(), data.size(), err, sizeof( err ) );
+
+        if( !b )
+            fprintf( stderr, "%s: %s\n", aPath, err );
+
+        return b;
+    }
 
     if( kp_data_is_schematic( data.data(), data.size() ) )
         return loadSchematic( aPath );
@@ -1731,9 +1744,108 @@ static int cmdSchEdit( int argc, char** argv )
 }
 
 
+/// Write a library generator result to aOut ("-" = stdout); warnings and errors to stderr.
+static int finishLibgen( kp_libgen* aResult, const char* aOut )
+{
+    for( int i = 0; i < kp_libgen_warning_count( aResult ); ++i )
+        fprintf( stderr, "warning: %s\n", kp_libgen_warning( aResult, i ) );
+
+    if( !kp_libgen_ok( aResult ) )
+    {
+        fprintf( stderr, "error: %s\n", kp_libgen_error( aResult ) );
+        kp_libgen_free( aResult );
+        return 1;
+    }
+
+    size_t      len = 0;
+    const char* text = kp_libgen_text( aResult, &len );
+    FILE*       f = strcmp( aOut, "-" ) ? fopen( aOut, "wb" ) : stdout;
+
+    if( !f )
+    {
+        fprintf( stderr, "cannot write %s\n", aOut );
+        kp_libgen_free( aResult );
+        return 1;
+    }
+
+    fwrite( text, 1, len, f );
+
+    if( f != stdout )
+    {
+        fclose( f );
+        printf( "%s%s%s (%zu bytes)\n", *kp_libgen_name( aResult ) ? kp_libgen_name( aResult ) : "", *kp_libgen_name( aResult ) ? " -> " : "",
+                aOut, len );
+    }
+
+    kp_libgen_free( aResult );
+    return 0;
+}
+
+
+/// Phase 9: fpgen <package.json> <out.kicad_mod> | symgen <pins.json> <out.kicad_sym> |
+/// symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out> | libtable fp|sym <table|-new> NAME URI <out>
+static int cmdLibgen( int argc, char** argv )
+{
+    std::string cmd = argv[0];
+    std::string a, b;
+
+    auto readArg = [&]( const char* aPath, std::string& aData )
+    {
+        if( !strcmp( aPath, "-new" ) )
+        {
+            aData.clear();
+            return true;
+        }
+
+        if( readFile( aPath, aData ) )
+            return true;
+
+        fprintf( stderr, "cannot read %s\n", aPath );
+        return false;
+    };
+
+    if( ( cmd == "fpgen" || cmd == "symgen" ) && argc >= 3 )
+    {
+        if( !readArg( argv[1], a ) )
+            return 1;
+
+        return finishLibgen( cmd == "fpgen" ? kp_libgen_footprint( a.data(), a.size() ) : kp_libgen_symbol( a.data(), a.size() ),
+                             argv[2] );
+    }
+
+    if( cmd == "symlib" && argc >= 4 )
+    {
+        if( !readArg( argv[1], a ) || !readArg( argv[2], b ) )
+            return 1;
+
+        return finishLibgen( kp_libgen_put_symbols( a.data(), a.size(), b.data(), b.size() ), argv[3] );
+    }
+
+    if( cmd == "libtable" && argc >= 6 )
+    {
+        if( !readArg( argv[2], a ) )
+            return 1;
+
+        return finishLibgen( kp_libgen_put_table_row( a.data(), a.size(), !strcmp( argv[1], "sym" ), argv[3], argv[4],
+                                                      "Parts made by Netloom" ),
+                             argv[5] );
+    }
+
+    fprintf( stderr, "bad %s arguments\n", cmd.c_str() );
+    return 2;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
+
+    if( argc >= 3
+        && ( !strcmp( argv[1], "fpgen" ) || !strcmp( argv[1], "symgen" ) || !strcmp( argv[1], "symlib" )
+             || !strcmp( argv[1], "libtable" ) ) )
+    {
+        return cmdLibgen( argc - 1, argv + 1 );
+    }
 
     if( argc >= 4 && !strcmp( argv[1], "edit" ) )
         return cmdEdit( argc - 2, argv + 2 );
@@ -1817,6 +1929,11 @@ int main( int argc, char** argv )
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"
                      "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n"
                      "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb] [--fp-dir DIR]  (plan of Update PCB from Schematic;\n"
-                     "             with out.kicad_pcb the update is applied and the board saved)\n" );
+                     "             with out.kicad_pcb the update is applied and the board saved)\n"
+                     "  kpcli fpgen <package.json> <out.kicad_mod|->   (footprint from package dimensions, IPC-7351B)\n"
+                     "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
+                     "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
+                     "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"
+                     "  (stats / render also take .kicad_mod and .kicad_sym files: the app's previews)\n" );
     return 2;
 }

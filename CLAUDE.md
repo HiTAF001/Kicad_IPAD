@@ -103,7 +103,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 33 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 38 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -237,6 +237,33 @@ python tools\i18n\generate.py
 ```
 Model kimliği OmniRoute panelinde ne görünüyorsa o (`deepseek/...`, `ds/...`). Betik yalnız
 gerekçeli düzeltmeleri yazar; `review.md`'yi gözden geçirip commit et.
+
+### Projeler ve konumlar (dal `phase-locations`, 2026-11-29) — main'e birleştirildi
+
+Fatih'in fikri: kullanıcı istediği bulut sağlayıcısını bağlayabilsin. Apple'ın yolu kullanıldı:
+Dosyalar uygulamasındaki her sağlayıcı (iCloud Drive, OneDrive, Google Drive, Dropbox, Nextcloud,
+SMB, USB) dosya seçicide zaten var; Netloom kendisi internete bağlanmaz, gizlilik "veri toplanmaz"
+kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel fark).
+- `App/ProjectLocations.swift`: `LocationStore` — bağlı klasörler yer imi olarak (`NetloomLocations`),
+  son açılanlar (`NetloomRecents`, 12; konum + göreli yol ya da seçici yer imi). Konum kökleri uygulama
+  açıkken erişimde tutulur (içindeki projeler sonra okunup kaydedilir). `LocationScanner`: dosya
+  indirmeden (`.immediatelyAvailableMetadataOnly`) proje arar; `.kicad_pro`/`.kicad_pcb` olan klasör
+  proje, yalnız şema olan alt klasör üst projenin alt sayfası sayılır; iCloud `.ad.icloud` yer
+  tutucuları "bulutta" görünür.
+- `App/LocationsView.swift`: `LocationsSheet` (son açılanlar, konumlar, klasör bağla, kaydırıp kaldır),
+  konumun projeleri (kart/şema, tarih, bulut simgesi). Araç çubuğu ve karşılama ekranında düğme;
+  karşılamada son 5 öğe.
+- `BoardStore`: klasörden açılan projede kart artık klasördeki dosyasına kaydedilir (önceden "Farklı
+  kaydet"e düşüyordu; `.kicad_pro` kuralları da yükleniyor). Açık dosyaların değişiklik tarihleri
+  izlenir (uygulama öne gelince + 20 sn'de bir): dışarıda değişince "Yeniden yükle / Benim sürümüm
+  kalsın", kaydederken değişmişse "Diğer sürümün yerine kaydet / Farklı kaydet / Vazgeç".
+  `FileReader` klasör okurken koordineli okur (buluttaki dosya önce iner), `.icloud` yer tutucularını
+  indirir.
+- `PrivacyInfo.xcprivacy`: dosya zaman damgası (3B52.1, C617.1). `PRIVACY.md` güncellendi, site
+  kopyası (`src/privacy-text.ts`) eşitlendi.
+- CI ekran görüntüleri 35–38 (34 = Faz 9 yeni parça) (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
+- CI: `phase-locations` dalında ilk denemede yeşil (76ee0e6, renk düzeltmesi b645cc2); birleştirmeden
+  sonra çekirdek 8/8, lisans sunucusu 59/59, çeviri denetimi tamam.
 
 ## Bilinen eksikler
 

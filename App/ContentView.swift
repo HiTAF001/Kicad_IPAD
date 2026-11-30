@@ -7,12 +7,16 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @EnvironmentObject private var store: BoardStore
     @EnvironmentObject private var licence: LicenseStore
+    @EnvironmentObject private var locations: LocationStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showImporter = false
+    @State private var showLocations = false
     @State private var showLayers = false
     @State private var showInfo = false
     @State private var showHelp = false
     @State private var showSearch = false
     @State private var showPro = false
+    @State private var showPartMaker = false
 
     var body: some View {
         NavigationStack {
@@ -94,7 +98,8 @@ struct ContentView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 } else {
-                    WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true })
+                    WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true },
+                                openLocations: { showLocations = true })
                 }
 
                 if store.isLoading {
@@ -113,10 +118,16 @@ struct ContentView: View {
                           allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls):
+                    locations.notePicked(urls)
                     store.open(urls: urls)
                 case .failure(let error):
                     store.errorMessage = error.localizedDescription
                 }
+            }
+            .sheet(isPresented: $showLocations) {
+                LocationsSheet()
+                    .environmentObject(store)
+                    .environmentObject(locations)
             }
             .sheet(isPresented: $showInfo) {
                 if let board = store.board {
@@ -145,6 +156,10 @@ struct ContentView: View {
             .sheet(isPresented: $store.showNewBoard) {
                 NewBoardSheet()
                     .environmentObject(store)
+            }
+            .sheet(isPresented: $showPartMaker) {
+                PartMakerSheet()
+                    .environmentObject(licence)
             }
             .sheet(isPresented: $store.showOutline) {
                 OutlineSheet()
@@ -190,6 +205,36 @@ struct ContentView: View {
                      ? "\(store.documentName) has unsaved edits." as LocalizedStringKey
                      : "\(store.documentName) is a sample board; use \"Save as\" first to keep your changes.")
             }
+            .confirmationDialog("Changed outside Netloom",
+                                isPresented: Binding(get: { store.externalChange != nil },
+                                                     set: { if !$0 { store.dismissExternalChange() } }),
+                                titleVisibility: .visible,
+                                presenting: store.externalChange) { change in
+                if change.whileSaving {
+                    Button("Replace the other version", role: .destructive) { store.overwriteExternalChange() }
+                    Button("Save as…") { store.saveAsInsteadOfOverwriting() }
+                    Button("Cancel", role: .cancel) {}
+                } else {
+                    if store.unsavedEdits {
+                        Button("Reload and drop my edits", role: .destructive) { store.reloadExternalChange() }
+                    } else {
+                        Button("Reload") { store.reloadExternalChange() }
+                    }
+
+                    Button("Keep my version", role: .cancel) {}
+                }
+            } message: { change in
+                if change.whileSaving {
+                    Text("\(change.names) was changed in another app or on another device after you opened it. Saving here would replace that version.")
+                } else {
+                    Text("\(change.names) was changed in another app or on another device, for example through iCloud Drive or OneDrive.")
+                }
+            }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active {
+                    store.checkExternalChanges()
+                }
+            }
             .task {
                 store.handleLaunchArguments()
                 licence.start()
@@ -198,6 +243,12 @@ struct ContentView: View {
                 if licence.featureEnabled, UserDefaults.standard.string(forKey: "NetloomPanel") == "pro" {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                     showPro = true
+                }
+
+                // -NetloomPanel locations | location (CI screenshots, with -NetloomDemoLocation YES)
+                if let panel = UserDefaults.standard.string(forKey: "NetloomPanel"), panel == "locations" || panel == "location" {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    showLocations = true
                 }
             }
             .onChange(of: store.autoPanel) { panel in
@@ -218,6 +269,8 @@ struct ContentView: View {
                         showHelp = true
                     } else if panel == "library" {
                         store.showLibrary = true
+                    } else if panel == "newpart" {
+                        showPartMaker = true
                     }
                 }
             }
@@ -252,6 +305,12 @@ struct ContentView: View {
                 Label("Open", systemImage: "folder")
             }
 
+            Button {
+                showLocations = true
+            } label: {
+                Label("Projects and locations", systemImage: "externaldrive.badge.icloud")
+            }
+
             Menu {
                 ForEach(store.samples) { sample in
                     Button(sample.title) { store.openSample(sample) }
@@ -264,6 +323,12 @@ struct ContentView: View {
                 store.showNewBoard = true
             } label: {
                 Label("New board", systemImage: "doc.badge.plus")
+            }
+
+            Button {
+                showPartMaker = true
+            } label: {
+                Label("New part", systemImage: "cpu")
             }
 
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
@@ -470,8 +535,10 @@ struct ContentView: View {
 
 struct WelcomeView: View {
     @EnvironmentObject private var store: BoardStore
+    @EnvironmentObject private var locations: LocationStore
     let openFile: () -> Void
     let newBoard: () -> Void
+    let openLocations: () -> Void
 
     var body: some View {
         ScrollView {
@@ -503,6 +570,33 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+
+                Button(action: openLocations) {
+                    Label("Projects and locations", systemImage: "externaldrive.badge.icloud")
+                        .frame(maxWidth: 360)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                if !locations.recents.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Recent")
+                            .font(.headline)
+
+                        ForEach(Array(locations.recents.prefix(5))) { item in
+                            Button {
+                                if let message = locations.open(item, in: store) {
+                                    store.errorMessage = message
+                                }
+                            } label: {
+                                Label(item.name, systemImage: item.isFolder ? "folder" : "doc")
+                            }
+                        }
+                    }
+                    .frame(maxWidth: 360, alignment: .leading)
+                    .padding()
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                }
 
                 Text("Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.")
                     .font(.footnote)

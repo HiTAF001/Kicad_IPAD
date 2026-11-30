@@ -552,6 +552,38 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// A schematic view holding the first symbol of a symbol library (.kicad_sym text), for previews.
+    static func loadSymbolPreview(_ text: Data, name: String) throws -> LoadedBoard {
+        guard let device = MetalContext.shared.device else {
+            throw NetloomError.message(String(localized: "This device does not support Metal graphics."))
+        }
+
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+
+        let handle: OpaquePointer? = text.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> OpaquePointer? in
+            guard let base = raw.baseAddress, raw.count > 0 else { return nil }
+            return errorBuffer.withUnsafeMutableBufferPointer { errPtr -> OpaquePointer? in
+                kp_symbol_preview(base.assumingMemoryBound(to: CChar.self), raw.count, errPtr.baseAddress, errorSize)
+            }
+        }
+
+        guard let handle else {
+            let message = errorBuffer.withUnsafeBufferPointer { ptr -> String in
+                guard let base = ptr.baseAddress else { return "" }
+                return String(cString: base)
+            }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The file could not be opened.") : message)
+        }
+
+        do {
+            return try LoadedBoard(name: name, fileSize: text.count, handle: handle, device: device, lineage: 0)
+        } catch {
+            kp_board_free(handle)
+            throw error
+        }
+    }
+
     /// Is this a KiCad schematic (.kicad_sch)?
     static func looksLikeSchematic(_ data: Data) -> Bool {
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in

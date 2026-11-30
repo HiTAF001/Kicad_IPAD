@@ -2726,3 +2726,230 @@ extern "C" const char* kp_fp_lib_table_descr( const kp_fp_lib_table* t, int32_t 
 {
     return fpRow( t, i ) ? fpRow( t, i )->descr.c_str() : "";
 }
+
+
+// ---------------------------------------------------------------------------------------------
+// Phase 9: library parts from datasheet data
+
+#include "fpgen.h"
+#include "symgen.h"
+
+struct kp_libgen
+{
+    bool                     ok = false;
+    std::string              name, text, error;
+    std::vector<std::string> warnings;
+};
+
+static kp_libgen* libgenRun( const std::function<bool( kp_libgen& )>& aWork )
+{
+    auto* r = new kp_libgen;
+
+    try
+    {
+        r->ok = aWork( *r );
+    }
+    catch( const std::bad_alloc& )
+    {
+        r->ok = false;
+        r->error = kp::Tr( "Out of memory" );
+    }
+    catch( const std::exception& e )
+    {
+        r->ok = false;
+        r->error = kp::TrF( "Error: {0}", { e.what() } );
+    }
+
+    if( !r->ok )
+        r->text.clear();
+
+    return r;
+}
+
+static std::string textOf( const char* aData, size_t aLength )
+{
+    return aData ? std::string( aData, aLength ) : std::string();
+}
+
+extern "C" kp_libgen* kp_libgen_footprint( const char* json, size_t length )
+{
+    return libgenRun( [&]( kp_libgen& r )
+                      {
+                          kp::PackageSpec   spec;
+                          kp::GeneratedPart part;
+
+                          if( !kp::ParsePackageSpec( textOf( json, length ), spec, r.error )
+                              || !kp::GenerateFootprint( spec, part, r.error ) )
+                          {
+                              return false;
+                          }
+
+                          r.name = part.name;
+                          r.text = part.text;
+                          r.warnings = part.warnings;
+                          return true;
+                      } );
+}
+
+extern "C" kp_libgen* kp_libgen_symbol( const char* json, size_t length )
+{
+    return libgenRun( [&]( kp_libgen& r )
+                      {
+                          kp::SymbolSpec    spec;
+                          kp::GeneratedPart part;
+
+                          if( !kp::ParseSymbolSpec( textOf( json, length ), spec, r.error )
+                              || !kp::GenerateSymbol( spec, part, r.error ) )
+                          {
+                              return false;
+                          }
+
+                          r.name = part.name;
+                          r.text = part.text;
+                          r.warnings = part.warnings;
+                          return true;
+                      } );
+}
+
+extern "C" kp_libgen* kp_libgen_put_symbols( const char* library, size_t library_length, const char* symbol_lib,
+                                             size_t symbol_length )
+{
+    return libgenRun( [&]( kp_libgen& r )
+                      {
+                          return kp::PutSymbolsInLibrary( textOf( library, library_length ),
+                                                          textOf( symbol_lib, symbol_length ), r.text, r.error );
+                      } );
+}
+
+extern "C" kp_libgen* kp_libgen_put_table_row( const char* table, size_t length, int32_t symbols, const char* name,
+                                               const char* uri, const char* descr )
+{
+    return libgenRun( [&]( kp_libgen& r )
+                      {
+                          if( !name || !*name || !uri || !*uri )
+                          {
+                              r.error = kp::Tr( "Not a library table" );
+                              return false;
+                          }
+
+                          return kp::PutLibraryRow( textOf( table, length ), symbols != 0, name, uri,
+                                                    descr ? descr : "", r.text, r.error );
+                      } );
+}
+
+extern "C" int32_t kp_libgen_ok( const kp_libgen* result )
+{
+    return result && result->ok ? 1 : 0;
+}
+
+extern "C" const char* kp_libgen_name( const kp_libgen* result )
+{
+    return result ? result->name.c_str() : "";
+}
+
+extern "C" const char* kp_libgen_text( const kp_libgen* result, size_t* length )
+{
+    if( length )
+        *length = result ? result->text.size() : 0;
+
+    return result ? result->text.c_str() : "";
+}
+
+extern "C" const char* kp_libgen_error( const kp_libgen* result )
+{
+    return result ? result->error.c_str() : "";
+}
+
+extern "C" int32_t kp_libgen_warning_count( const kp_libgen* result )
+{
+    return result ? (int32_t) result->warnings.size() : 0;
+}
+
+extern "C" const char* kp_libgen_warning( const kp_libgen* result, int32_t index )
+{
+    if( !result || index < 0 || index >= (int32_t) result->warnings.size() )
+        return "";
+
+    return result->warnings[(size_t) index].c_str();
+}
+
+extern "C" void kp_libgen_free( kp_libgen* result )
+{
+    delete result;
+}
+
+/// A one-sheet schematic showing the first symbol of a library in the middle of an A4 page.
+static bool symbolPreviewSchematic( const std::string& aLibrary, std::string& aOut, std::string& aError )
+{
+    kp::SPool   pool;
+    kp::SReader reader( aLibrary.data(), aLibrary.size() );
+    kp::N       root = reader.ParseAll( pool );
+    kp::N       sym;
+
+    if( root.isList() && root.head() == "kicad_symbol_lib" )
+        sym = root.find( "symbol" );
+
+    if( !sym || !sym.arg( 0 ).isString() )
+    {
+        aError = kp::Tr( "Not a symbol library" );
+        return false;
+    }
+
+    std::string  libId = "Preview:" + std::string( sym.str( 0 ) );
+    std::string  body = kp::QuoteString( libId )
+                       + aLibrary.substr( sym.arg( 0 ).end(), sym.end() - sym.arg( 0 ).end() );
+    const double px = 101.6, py = 101.6;
+    std::string  fields;
+
+    for( const char* key : { "Reference", "Value" } )
+    {
+        for( kp::N p = sym.first(); p; p = p.next() )
+        {
+            if( !p.isList() || p.head() != "property" || p.str( 0 ) != key )
+                continue;
+
+            kp::N       at = p.find( "at" );
+            std::string value( p.str( 1 ) );
+
+            if( std::string( key ) == "Reference" )
+                value += "?";
+
+            fields += "\t\t(property " + kp::QuoteString( key ) + " " + kp::QuoteString( value ) + " (at "
+                      + kp::FormatNumber( px + at.num( 0 ) ) + " " + kp::FormatNumber( py - at.num( 1 ) )
+                      + " 0) (effects (font (size 1.27 1.27))))\n";
+        }
+    }
+
+    aOut = "(kicad_sch\n\t(version 20250114)\n\t(generator \"netloom\")\n\t(generator_version \"0.9\")\n\t(uuid "
+           + kp::QuoteString( kp::NewUuid() ) + ")\n\t(paper \"A4\")\n\t(lib_symbols\n\t\t(symbol " + body
+           + "\n\t)\n\t(symbol\n\t\t(lib_id " + kp::QuoteString( libId ) + ")\n\t\t(at " + kp::FormatNumber( px ) + " "
+           + kp::FormatNumber( py ) + " 0)\n\t\t(unit 1)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n\t\t(uuid "
+           + kp::QuoteString( kp::NewUuid() ) + ")\n" + fields
+           + "\t)\n\t(sheet_instances\n\t\t(path \"/\" (page \"1\"))\n\t)\n)\n";
+    return true;
+}
+
+extern "C" kp_board* kp_symbol_preview( const char* symbol_lib, size_t length, char* error, size_t error_size )
+{
+    std::string sch, err;
+
+    try
+    {
+        if( !symbolPreviewSchematic( textOf( symbol_lib, length ), sch, err ) )
+        {
+            copyError( error, error_size, err );
+            return nullptr;
+        }
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, kp::TrF( "The file could not be read: {0}", { e.what() } ) );
+        return nullptr;
+    }
+
+    kp_fab_input* in = kp_fab_input_new();
+    kp_fab_input_add( in, "preview.kicad_sch", sch.data(), sch.size() );
+    kp_board* b = kp_board_load_sch( in, 0, 0, error, error_size );
+    kp_fab_input_free( in );
+    return b;
+}
