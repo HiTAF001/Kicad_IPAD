@@ -81,7 +81,15 @@ Eksik (öneri sırasıyla):
 2. Arka yüze yerleştirme (flip). **S–M**
 3. Grafik ve metin çizme (serigrafi, Fab, User katmanları). **M**
 4. Footprint değiştirme (kütüphane kimliği değişince), KiCad 11 (affine) kartlara yerleştirme. **M**
-5. `.kicad_dru` özel kuralları, diferansiyel çift, uzunluk ayarı, 3B görünüm: sonraya. **L**
+5. **Seçilen yolun uzunluğunu ayarlama** (Fatih istedi, 2026-12-01): KiCad'in "Tune Length"
+   aracı gibi. Seçili izin / netin şimdiki uzunluğu zaten görünüyor (`netTrackLength`, seçim
+   bilgisinde "Net track length"); eklenecek: hedef uzunluk (elle ya da başka bir netin uzunluğu),
+   seçili parçaya menderes (genlik, aralık, köşe biçimi) DRC boşluğunu koruyarak, kalan fark ve
+   tolerans göstergesi. KiCad 8+ ayar desenlerini `generated` (`tuning_pattern`) nesnesi olarak
+   saklıyor: bunları kayıpsız koru, mümkünse aynı biçimde yaz ki KiCad'de yeniden düzenlenebilsin.
+   Sonra diferansiyel çift uzunluk / kayma (skew). Oracle: KiCad 10 `pcbnew` ile net uzunluğu
+   (1 µm) + `kicad-cli pcb drc` temiz. **M–L**
+6. `.kicad_dru` özel kuralları, diferansiyel çift yönlendirme, 3B görünüm: sonraya. **L**
 
 ### 4. Ayak İzi Düzenleyici — kısmen var (üretici + tarayıcı)
 
@@ -123,8 +131,17 @@ kart sınıfları, galvanik korozyon, sigorta akımı, kablo kesiti, dalga boyu.
 
 Plan: hesaplar çekirdekte saf işlevler (`core/src/calc.*`, `kp_calc_*`), arayüz SwiftUI formları.
 İlk dilim (S): **renk kodu, E serileri, direnç seri/paralel, regülatör (LM317 / ayarlanabilir), iz
-genişliği, via, elektriksel aralık.** İkinci dilim (M): iletim hatları (mikroşerit / stripline /
-eş düzlemli), RF zayıflatıcı, kart sınıfları, kablo, sigorta, dalga boyu, korozyon tablosu.
+genişliği, via, elektriksel aralık.** İkinci dilim (M): RF zayıflatıcı, kart sınıfları, kablo,
+sigorta, dalga boyu, korozyon tablosu.
+
+**Empedans hesabı** (Fatih istedi, 2026-12-01; ilk dilimin hemen arkasından): iletim hatları:
+mikroşerit, stripline, topraklı eş düzlemli dalga kılavuzu, kenar kuplajlı diferansiyel
+mikroşerit / stripline. İki yönlü: genişlik → Z0 (diferansiyelde Zdiff) ve hedef Z0 → genişlik.
+Değerler karttan gelebilsin: `.kicad_pcb`'deki `(setup (stackup ...))` katman kalınlıkları ve
+εr şu an yalnız kayıpsız saklanıyor, okunacak; seçili izin katmanı ve genişliğiyle empedansı
+seçim bilgisinde göstermek de bu işe dahil. Formüller KiCad'in `pcb_calculator`'ının kullandığı
+yayımlanmış modellerden (Hammerstad-Jensen, Kirschning-Jansen, Wheeler vb.) yeniden yazılır;
+test vektörleri `pcb_calculator.exe`'den elle. **M**
 Formüller standarttan ve KiCad kaynağından okunarak (davranış için) yeniden yazılır.
 
 ### 8. Çizim Sayfası Düzenleyici — yok
@@ -242,12 +259,14 @@ Yerelde `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` (10.0.4). Komutların va
 
 1. **Fabrika çıktıları (9)**: üretici ön ayarları, JLCPCB / PCBWay BOM + CPL, dönüş düzeltmesi,
    bayat bölge uyarısı. Fatih'in açıkça istediği şey bu; altyapı hazır. **S–M**
-2. **Hesap Araçları (7), ilk dilim**: bağımsız, hızlı, risksiz. **S**
+2. **Hesap Araçları (7), ilk dilim**: bağımsız, hızlı, risksiz. **S** Arkasından **empedans
+   hesabı** (Fatih istedi, 2026-12-01; stackup okuma dahil). **M**
 3. **Şematik Düzenleyici (1)**: tel / etiket çizme (çekirdek hazır), sembol tarayıcı + yerleştirme,
    numaralama, şemadan BOM. Şemadan karta tam akış için şart. **M–L**
 4. **Ayak İzi (4) ve Sembol Düzenleyici (2)**: Faz 9 commit'inden sonra; önce açma / kayıpsız
    kaydetme, sonra düzenleme op'ları. **L + L**
-5. **PCB eksikleri (3)**: flip, grafik / metin, sonra bölge doldurma. **L**
+5. **PCB eksikleri (3)**: flip, grafik / metin, **seçilen yolun uzunluğunu ayarlama** (Fatih
+   istedi, 2026-12-01), sonra bölge doldurma. **L**
 6. **Çizim Sayfası (8)**: okuyucu + çizici, Sayfa Ayarları, sonra düzenleyici. **M**
 7. **Resim Dönüştürücü (6)**. **M**
 8. **Gerber Görüntüleyici (5)** küçük eklemeleri ve Hesap Araçları ikinci dilim. **S + M**
