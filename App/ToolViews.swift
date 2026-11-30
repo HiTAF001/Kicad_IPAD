@@ -6,10 +6,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A zip archive written with the file exporter.
-struct ZipFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.zip] }
-    static var writableContentTypes: [UTType] { [.zip] }
+/// A fabrication zip or a BOM / placement CSV written with the file exporter.
+struct ExportFile: FileDocument {
+    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText] }
+    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText] }
 
     var data: Data
 
@@ -334,7 +334,27 @@ struct FabView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
 
+                    Picker("Board house", selection: $store.fabPreset) {
+                        Text("Any board house").tag(FabPreset.generic)
+                        Text(verbatim: "JLCPCB").tag(FabPreset.jlcpcb)
+                        Text(verbatim: "PCBWay").tag(FabPreset.pcbway)
+                    }
+
+                    if store.fabPreset != .generic {
+                        Text("Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
                     Toggle("Coordinates from the drill/place origin", isOn: $store.fabUseAuxOrigin)
+                }
+
+                if store.fabZonesMayBeStale {
+                    Section {
+                        Label("This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
                 }
 
                 Section {
@@ -390,6 +410,16 @@ struct FabView: View {
                                 Text(ByteCountFormatter.string(fromByteCount: Int64(f.size), countStyle: .file))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
+
+                                if store.fabPreset != .generic && f.data != nil {
+                                    Button {
+                                        store.exportFabFile(f)
+                                    } label: {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel("Save \(f.name)")
+                                }
                             }
                         }
                     } header: {
@@ -408,14 +438,18 @@ struct FabView: View {
                     Button {
                         store.exportFabrication()
                     } label: {
-                        Label("Save ZIP…", systemImage: "square.and.arrow.up")
+                        Label(store.fabPreset == .generic ? "Save ZIP…" as LocalizedStringKey : "Save Gerber ZIP…",
+                              systemImage: "square.and.arrow.up")
                     }
                     .disabled(store.fabPackage?.zip.isEmpty ?? true || store.fabRunning)
                 }
             }
-            .fileExporter(isPresented: $store.showFabExporter, document: store.fabZipFile, contentType: .zip,
-                          defaultFilename: store.documentName + "-fab.zip") { result in
+            .fileExporter(isPresented: $store.showFabExporter, document: store.fabExportFile,
+                          contentType: store.fabExportType, defaultFilename: store.fabExportName) { result in
                 store.fabExportFinished(result)
+            }
+            .onChange(of: store.fabPreset) { _ in
+                store.makeFabrication()
             }
             .onAppear {
                 if store.fabPackage == nil || store.fabStale {

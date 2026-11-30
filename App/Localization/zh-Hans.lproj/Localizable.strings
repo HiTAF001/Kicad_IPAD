@@ -363,6 +363,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "检查间距、短路、孔、板边、元件占位区和缺失连接。";
 "… and %@ more" = "… 另外 %@ 项";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "所有铜层、阻焊、钢网和丝印层及板框的 Gerber (RS-274X X2)、Excellon 钻孔文件、物料清单和贴片文件。所有板厂都接受的标准文件。";
+"Any board house" = "任意厂家";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "将 Gerber ZIP 作为板文件上传。贴片时，请单独上传 BOM 和坐标文件 (CPL)。";
 "Making the files…" = "正在生成文件…";
 "Files" = "文件";
 "Copper layer" = "铜层";
@@ -372,10 +374,12 @@
 "The board changed since this check" = "此次检查后电路板已更改";
 "No problems found" = "未发现问题";
 "Run again" = "重新运行";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "此电路板有覆铜区域，并已在此处编辑。Netloom 尚不能重新填充覆铜：下单前请在 KiCad 中重新填充，否则铜层可能不正确。";
 "Run the design check first" = "请先运行设计检查";
-"Save ZIP…" = "保存 ZIP…";
+"Save %@" = "保存 %@";
 "Done" = "完成";
 "Layer" = "层";
+"Board house" = "PCB 厂家";
 "Coordinates from the drill/place origin" = "坐标以钻孔/贴片原点为准";
 "Rules: %@" = "规则：%@";
 "Rules: project file" = "规则：项目文件";
@@ -385,3 +389,5 @@
 "Choose another project file…" = "选择其他项目文件…";
 "Design check: no errors" = "设计检查：无错误";
 "Design check: %@ errors" = "设计检查：%@ 个错误";
+"Save ZIP…" = "保存 ZIP…";
+"Save Gerber ZIP…" = "保存 Gerber ZIP…";

@@ -363,6 +363,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "クリアランス、短絡、穴、基板端、コートヤード、未接続をチェックします。";
 "… and %@ more" = "… ほか %@ 件";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "すべての銅箔・ソルダーマスク・ペースト・シルク層と基板外形のガーバー (RS-274X X2)、Excellon ドリルファイル、部品表、実装位置ファイル。どの基板メーカーでも受け付ける標準ファイルです。";
+"Any board house" = "任意のメーカー";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "基板データとして Gerber ZIP をアップロードします。実装には BOM と部品配置ファイル (CPL) を別々にアップロードしてください。";
 "Making the files…" = "ファイルを作成中…";
 "Files" = "ファイル";
 "Copper layer" = "銅箔層";
@@ -372,10 +374,12 @@
 "The board changed since this check" = "このチェックの後で基板が変更されました";
 "No problems found" = "問題は見つかりませんでした";
 "Run again" = "再実行";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "この基板には銅ゾーンがあり、ここで編集されました。Netloom はまだゾーンを再充填しません。発注前に KiCad で再充填してください。そうしないと銅が正しくない可能性があります。";
 "Run the design check first" = "先にデザインチェックを実行";
-"Save ZIP…" = "ZIP を保存…";
+"Save %@" = "%@ を保存";
 "Done" = "完了";
 "Layer" = "層";
+"Board house" = "基板メーカー";
 "Coordinates from the drill/place origin" = "ドリル/実装原点からの座標";
 "Rules: %@" = "ルール: %@";
 "Rules: project file" = "ルール: プロジェクトファイル";
@@ -385,3 +389,5 @@
 "Choose another project file…" = "別のプロジェクトファイルを選択…";
 "Design check: no errors" = "デザインチェック: エラーなし";
 "Design check: %@ errors" = "デザインチェック: エラー %@ 件";
+"Save ZIP…" = "ZIP を保存…";
+"Save Gerber ZIP…" = "Gerber ZIP を保存…";

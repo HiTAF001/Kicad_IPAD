@@ -80,9 +80,13 @@
 "Nothing to add" = "Ei mitään lisättävää";
 "Tracks can only be drawn on copper layers" = "Johtimia voi piirtää vain kuparikerroksille";
 "A via needs at least two copper layers" = "Via tarvitsee vähintään kaksi kuparikerrosta";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: kierto- tai sijaintisiirtymän kenttä ei ole luku, joten se ohitettiin.";
 "The board has no copper layers." = "Piirilevyllä ei ole kuparikerroksia.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Piirilevyllä ei ole ääriviivaa Edge.Cuts-kerroksella; valmistaja ei tiedä, mistä leikata.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Sokeat, haudatut ja mikroviat on lueteltu pinnoitettujen reikien porraustiedostossa; tarkista porausvälit valmistajalta.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} BOM-rivillä ei ole LCSC-osanumeroa; JLCPCB pyytää valitsemaan nämä osat.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Tarkista osien kierrot JLCPCB:n ladonnan esikatselussa; korjaa osa JLCPCB Rotation Offset -kentällä (asteina, vastapäivään).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "Viitettä {0} käytetään useammin kuin kerran; ladontapalvelu yhdistää BOM:n ja ladonnan viitteen perusteella.";
 "The zip archive is damaged" = "ZIP-arkisto on vioittunut";
 "Not a Gerber or drill file: {0}" = "Ei Gerber- eikä poraustiedosto: {0}";
 "No Gerber or drill files found" = "Gerber- tai poraustiedostoja ei löytynyt";

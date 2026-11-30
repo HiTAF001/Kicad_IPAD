@@ -363,6 +363,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Checks clearances, shorts, holes, the board edge, courtyards and missing connections.";
 "… and %@ more" = "… and %@ more";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts.";
+"Any board house" = "Any board house";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own.";
 "Making the files…" = "Making the files…";
 "Files" = "Files";
 "Copper layer" = "Copper layer";
@@ -372,10 +374,12 @@
 "The board changed since this check" = "The board changed since this check";
 "No problems found" = "No problems found";
 "Run again" = "Run again";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong.";
 "Run the design check first" = "Run the design check first";
-"Save ZIP…" = "Save ZIP…";
+"Save %@" = "Save %@";
 "Done" = "Done";
 "Layer" = "Layer";
+"Board house" = "Board house";
 "Coordinates from the drill/place origin" = "Coordinates from the drill/place origin";
 "Rules: %@" = "Rules: %@";
 "Rules: project file" = "Rules: project file";
@@ -385,3 +389,5 @@
 "Choose another project file…" = "Choose another project file…";
 "Design check: no errors" = "Design check: no errors";
 "Design check: %@ errors" = "Design check: %@ errors";
+"Save ZIP…" = "Save ZIP…";
+"Save Gerber ZIP…" = "Save Gerber ZIP…";

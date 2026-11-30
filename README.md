@@ -76,7 +76,10 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
   götürür.
 - **Üretim dosyaları (ücretsiz):** Gerber X2 (bakır, maske, pasta, serigrafi, kart kenarı),
   Excellon delik dosyaları (PTH/NPTH, oval delikler), malzeme listesi (BOM, CSV) ve dizgi dosyası
-  (CPL); hepsi tek ZIP'te, her üreticinin kabul ettiği biçimde.
+  (CPL); hepsi tek ZIP'te, her üreticinin kabul ettiği biçimde. **JLCPCB** ve **PCBWay** ön ayarları
+  doğrudan yüklenebilir dosyalar yazar: Protel uzantılı Gerber'ler + delik dosyaları ayrı bir ZIP'te,
+  üreticinin sütunlarıyla BOM ve CPL; JLCPCB'de LCSC numarası ve KiCad eklentilerinin dönüş / konum
+  kaydırma alanları (`JLCPCB Rotation Offset`, `FT Position Offset`…) okunur.
 - **Gerber görüntüleyici:** herhangi bir CAD programının Gerber ve delik dosyalarını aç (hepsini
   birden seç, klasörünü ya da ZIP'ini) ve sipariş vermeden önce katman katman incele. Katmanlar
   X2 bilgisinden, KiCad / Altium (Protel) / Eagle dosya adlarından bulunur. Aperture makroları,

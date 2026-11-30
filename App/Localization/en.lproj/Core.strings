@@ -80,9 +80,13 @@
 "Nothing to add" = "Nothing to add";
 "Tracks can only be drawn on copper layers" = "Tracks can only be drawn on copper layers";
 "A via needs at least two copper layers" = "A via needs at least two copper layers";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: the rotation or position offset field is not a number and was ignored.";
 "The board has no copper layers." = "The board has no copper layers.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "The board has no outline on Edge.Cuts; the fab will not know where to cut.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "Reference {0} is used more than once; the assembler matches BOM and placement by reference.";
 "The zip archive is damaged" = "The zip archive is damaged";
 "Not a Gerber or drill file: {0}" = "Not a Gerber or drill file: {0}";
 "No Gerber or drill files found" = "No Gerber or drill files found";

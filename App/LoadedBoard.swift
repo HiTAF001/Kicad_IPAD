@@ -1233,11 +1233,24 @@ struct FabFileEntry: Identifiable {
     let name: String
     let kind: String
     let size: Int
+    /// Contents of the BOM and placement files (saved on their own for an assembly order).
+    let data: Data?
+}
+
+/// Board house whose file names and BOM / placement columns the outputs follow (kp_board_fab_preset).
+enum FabPreset: Int, CaseIterable, Identifiable {
+    case generic = 0
+    case jlcpcb = 1
+    case pcbway = 2
+
+    var id: Int { rawValue }
 }
 
 struct FabPackage {
     let files: [FabFileEntry]
     let zip: Data
+    /// Gerber and drill files only: what a board house's PCB upload takes (empty for generic).
+    let boardZip: Data
     let warnings: [String]
     let ok: Bool
 }
@@ -1378,7 +1391,7 @@ extension LoadedBoard {
     }
 
     /// Gerbers, drill files, BOM and placement, plus a zip of them (any thread).
-    func makeFabrication(baseName: String, useAuxOrigin: Bool) -> FabPackage {
+    func makeFabrication(baseName: String, useAuxOrigin: Bool, preset: FabPreset = .generic) -> FabPackage {
         let formatter = ISO8601DateFormatter()
         formatter.timeZone = TimeZone.current
         formatter.formatOptions = [.withInternetDateTime]
@@ -1386,12 +1399,12 @@ extension LoadedBoard {
 
         let fab = baseName.withCString { b in
             date.withCString { d in
-                kp_board_fab(handle, b, d, useAuxOrigin ? 1 : 0)
+                kp_board_fab_preset(handle, b, d, useAuxOrigin ? 1 : 0, Int32(preset.rawValue))
             }
         }
 
         guard let fab else {
-            return FabPackage(files: [], zip: Data(), warnings: [], ok: false)
+            return FabPackage(files: [], zip: Data(), boardZip: Data(), warnings: [], ok: false)
         }
 
         defer { kp_fab_free(fab) }
@@ -1400,11 +1413,14 @@ extension LoadedBoard {
 
         for i in 0..<Int(kp_fab_file_count(fab)) {
             var length = 0
-            _ = kp_fab_file_data(fab, Int32(i), &length)
+            let p = kp_fab_file_data(fab, Int32(i), &length)
+            let kind = String(cString: kp_fab_file_kind(fab, Int32(i)))
+            let keep = (kind == "bom" || kind == "positions") && length > 0
             files.append(FabFileEntry(id: i,
                                       name: String(cString: kp_fab_file_name(fab, Int32(i))),
-                                      kind: String(cString: kp_fab_file_kind(fab, Int32(i))),
-                                      size: length))
+                                      kind: kind,
+                                      size: length,
+                                      data: keep ? p.map { Data(bytes: $0, count: length) } : nil))
         }
 
         var warnings: [String] = []
@@ -1420,6 +1436,12 @@ extension LoadedBoard {
             zip = Data(bytes: z, count: zipLength)
         }
 
-        return FabPackage(files: files, zip: zip, warnings: warnings, ok: kp_fab_ok(fab) != 0)
+        var boardZip = Data()
+
+        if preset != .generic, let z = kp_fab_zip_board(fab, &zipLength), zipLength > 0 {
+            boardZip = Data(bytes: z, count: zipLength)
+        }
+
+        return FabPackage(files: files, zip: zip, boardZip: boardZip, warnings: warnings, ok: kp_fab_ok(fab) != 0)
     }
 }

@@ -80,9 +80,13 @@
 "Nothing to add" = "Нечего добавлять";
 "Tracks can only be drawn on copper layers" = "Дорожки можно рисовать только на слоях меди";
 "A via needs at least two copper layers" = "Для переходного отверстия нужны хотя бы два слоя меди";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: поле смещения поворота или положения не является числом и пропущено.";
 "The board has no copper layers." = "На плате нет слоёв меди.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "У платы нет контура на Edge.Cuts; производитель не будет знать, где резать.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Глухие, скрытые и микропереходы перечислены в файле металлизированных отверстий; уточните интервалы сверления у производителя.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "В {0} строках BOM нет номера детали LCSC; JLCPCB попросит выбрать эти детали.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Проверьте поворот деталей в предпросмотре расстановки JLCPCB; исправьте деталь полем JLCPCB Rotation Offset (градусы, против часовой стрелки).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "Обозначение {0} используется несколько раз; монтажник сопоставляет BOM и расстановку по обозначению.";
 "The zip archive is damaged" = "ZIP-архив повреждён";
 "Not a Gerber or drill file: {0}" = "Не файл Gerber и не файл сверловки: {0}";
 "No Gerber or drill files found" = "Файлы Gerber или сверловки не найдены";
