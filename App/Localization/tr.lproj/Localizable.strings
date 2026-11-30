@@ -480,6 +480,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Yalıtım aralıklarını, kısa devreleri, delikleri, kart kenarını, courtyard'ları ve eksik bağlantıları kontrol eder.";
 "… and %@ more" = "… ve %@ tane daha";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Her bakır, lehim maskesi, pasta ve silkscreen katmanı ile kart dış hattı için Gerber (RS-274X X2), Excellon delik dosyaları, malzeme listesi ve dizgi dosyası. Her kart üreticisinin kabul ettiği standart dosyalar.";
+"Any board house" = "Herhangi bir üretici";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Kart dosyaları olarak Gerber ZIP'ini yükle. Montaj için BOM'u ve dizgi dosyasını (CPL) ayrıca yükle.";
 "Making the files…" = "Dosyalar hazırlanıyor…";
 "Files" = "Dosyalar";
 "Copper layer" = "Bakır katman";
@@ -489,9 +491,11 @@
 "The board changed since this check" = "Bu kontrolden sonra kart değişti";
 "No problems found" = "Sorun bulunmadı";
 "Run again" = "Yeniden çalıştır";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Bu kartta bakır bölgeler var ve kart burada düzenlendi. Netloom bölgeleri henüz yeniden doldurmuyor: sipariş vermeden önce KiCad'de dolguyu yenile, yoksa bakır yanlış olabilir.";
 "Run the design check first" = "Önce tasarım kontrolünü çalıştırın";
-"Save ZIP…" = "ZIP'i kaydet…";
+"Save %@" = "%@ dosyasını kaydet";
 "Layer" = "Katman";
+"Board house" = "Kart üreticisi";
 "Coordinates from the drill/place origin" = "Koordinatlar delme/dizgi orijininden";
 "Rules: %@" = "Kurallar: %@";
 "Rules: project file" = "Kurallar: proje dosyası";
@@ -501,3 +505,5 @@
 "Choose another project file…" = "Başka bir proje dosyası seç…";
 "Design check: no errors" = "Tasarım kontrolü: hata yok";
 "Design check: %@ errors" = "Tasarım kontrolü: %@ hata";
+"Save ZIP…" = "ZIP'i kaydet…";
+"Save Gerber ZIP…" = "Gerber ZIP'ini kaydet…";

@@ -480,6 +480,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Проверяет зазоры, замыкания, отверстия, край платы, посадочные зоны и отсутствующие соединения.";
 "… and %@ more" = "… и ещё %@";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) для каждого слоя меди, маски, пасты и шелкографии и контура платы, файлы сверловки Excellon, перечень элементов и файл расстановки. Стандартные файлы, которые принимает любой производитель.";
+"Any board house" = "Любой производитель";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Загрузите Gerber ZIP как файлы платы. Для монтажа загрузите BOM и файл расстановки (CPL) отдельно.";
 "Making the files…" = "Создание файлов…";
 "Files" = "Файлы";
 "Copper layer" = "Слой меди";
@@ -489,9 +491,11 @@
 "The board changed since this check" = "Плата изменилась после этой проверки";
 "No problems found" = "Проблем не найдено";
 "Run again" = "Запустить снова";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "На плате есть медные зоны, и она была изменена здесь. Netloom пока не перезаливает зоны: перезалейте их в KiCad перед заказом, иначе медь может быть неверной.";
 "Run the design check first" = "Сначала запустите проверку";
-"Save ZIP…" = "Сохранить ZIP…";
+"Save %@" = "Сохранить %@";
 "Layer" = "Слой";
+"Board house" = "Производитель плат";
 "Coordinates from the drill/place origin" = "Координаты от начала сверловки/расстановки";
 "Rules: %@" = "Правила: %@";
 "Rules: project file" = "Правила: файл проекта";
@@ -501,3 +505,5 @@
 "Choose another project file…" = "Выбрать другой файл проекта…";
 "Design check: no errors" = "Проверка: ошибок нет";
 "Design check: %@ errors" = "Проверка: ошибок — %@";
+"Save ZIP…" = "Сохранить ZIP…";
+"Save Gerber ZIP…" = "Сохранить Gerber ZIP…";

@@ -21,8 +21,19 @@
 namespace kp
 {
 
+/// Board house whose upload format the outputs follow. Generic writes KiCad-style names (.gbr)
+/// and Netloom's own BOM / placement columns; a board house gets Protel Gerber extensions and
+/// its own BOM / placement (CPL) columns.
+enum class FabPreset
+{
+    Generic,
+    JLCPCB,
+    PCBWay
+};
+
 struct FabOptions
 {
+    FabPreset   preset = FabPreset::Generic;
     std::string baseName = "board";  ///< file name prefix
     std::string date;                ///< ISO 8601 creation date (e.g. 2026-11-01T21:00:00+03:00)
     std::string version = "0.5.0";   ///< Netloom version written into the files

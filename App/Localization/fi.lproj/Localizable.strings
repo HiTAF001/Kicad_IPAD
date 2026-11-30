@@ -480,6 +480,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Tarkistaa eristysvälit, oikosulut, reiät, levyn reunan, varoalueet ja puuttuvat yhteydet.";
 "… and %@ more" = "… ja %@ muuta";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) jokaiselle kupari-, juotosmaski-, pasta- ja silkkipainokerrokselle sekä levyn ääriviivalle, Excellon-poraustiedostot, osaluettelo ja ladontatiedosto. Vakiotiedostot, jotka jokainen valmistaja hyväksyy.";
+"Any board house" = "Mikä tahansa valmistaja";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Lataa Gerber-ZIP piirilevyn tiedostoina. Ladontaa varten lataa BOM ja ladontatiedosto (CPL) erikseen.";
 "Making the files…" = "Tiedostoja tehdään…";
 "Files" = "Tiedostot";
 "Copper layer" = "Kuparikerros";
@@ -489,9 +491,11 @@
 "The board changed since this check" = "Levy on muuttunut tämän tarkistuksen jälkeen";
 "No problems found" = "Ongelmia ei löytynyt";
 "Run again" = "Suorita uudelleen";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Tällä piirilevyllä on kuparialueita, ja sitä on muokattu täällä. Netloom ei vielä täytä alueita uudelleen: täytä ne KiCadissa ennen tilaamista, muuten kupari voi olla väärin.";
 "Run the design check first" = "Suorita ensin suunnittelutarkistus";
-"Save ZIP…" = "Tallenna ZIP…";
+"Save %@" = "Tallenna %@";
 "Layer" = "Kerros";
+"Board house" = "Piirilevyvalmistaja";
 "Coordinates from the drill/place origin" = "Koordinaatit poraus-/ladontaorigosta";
 "Rules: %@" = "Säännöt: %@";
 "Rules: project file" = "Säännöt: projektitiedosto";
@@ -501,3 +505,5 @@
 "Choose another project file…" = "Valitse toinen projektitiedosto…";
 "Design check: no errors" = "Suunnittelutarkistus: ei virheitä";
 "Design check: %@ errors" = "Suunnittelutarkistus: %@ virhettä";
+"Save ZIP…" = "Tallenna ZIP…";
+"Save Gerber ZIP…" = "Tallenna Gerber-ZIP…";

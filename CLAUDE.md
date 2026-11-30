@@ -43,7 +43,7 @@ project.yml        XcodeGen tanımı (MARKETING_VERSION 0.8.0); Xcode projesi CI
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
-                                                    # sch2pcb_roundtrip, place_roundtrip
+                                                    # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -156,6 +156,20 @@ Kalan (öneri sırası): uygulamada şemaya tel/etiket çizme (çekirdekte
 değişince footprint değiştirme, KiCad 11 (affine) kartlarına yerleştirme, çizerek kart kenarı,
 ASan korpus taraması (Linux/macOS).
 
+### Faz 10 — KiCad'in bütün araçları (plan: `docs/faz10-kicad-araclari.md`)
+
+Fatih'in kararı: KiCad'in araçlarının hepsi ücretsiz çekirdekte; eklenti yöneticisi yerine yalnız
+fabrikaya uygun çıktılar. İlk iş (2026-11-29, `phase10-fab` dalı): üretici ön ayarları
+(`FabPreset`, `kp_board_fab_preset`, `kp_fab_zip_board`, `kpcli fab --preset jlcpcb|pcbway`,
+ctest `fab_presets`). JLCPCB: Protel uzantıları, BOM `Comment,Designator,Footprint,LCSC Part #`
+(satır başına ≤200 ref), CPL `Designator,Mid X,Mid Y,Rotation,Layer`; alt yüzde açı `180 − açı` +
+eklenti alanlarındaki kaydırma (Fabrication Toolkit / JLC eklentisi kuralı). PCBWay: kendi BOM
+sütunları, yalnız SMD CPL. Oracle: KiCad 10 `pcb export pos` ile video + pic_programmer demolarında
+249 parça (104 alt yüz) 0 fark; Protel uzantıları `pcb export gerbers` ile aynı; genel çıktı bayt bayt
+değişmedi. Uygulama: fabrika sayfasında üretici seçici, Gerber ZIP / BOM / CPL ayrı kaydetme, bölgeli
+kart düzenlendiyse "dolgular güncel değil" uyarısı. Swift Windows'ta derlenmedi (CI derler).
+Sıradaki: Fatih'in seçimine göre (plan belgesi 5. bölüm).
+
 ### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
 
 Kararlar (Gemini sohbeti + Fatih): KiCad eşdeğeri çekirdek hep ücretsiz; Pro **tek seferlik, ömür
@@ -256,7 +270,7 @@ kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel 
 
 ## Bilinen eksikler
 
-- Eagle (`formats-eagle` dalı, ücretsiz, yalnız görüntüleme): bakır dökümleri doldurulmuyor (hava
+- Eagle (2026-11-30'dan beri main'de, ücretsiz, yalnız görüntüleme): bakır dökümleri doldurulmuyor (hava
   telleri görünür), ölçülendirmeler ve şema modülleri yok, `.lbr` açılmıyor, Eagle çerçeve
   sembolünün ızgarası çizilmiyor.
 

@@ -485,6 +485,12 @@ typedef struct kp_fab kp_fab;
 
 /** date: ISO 8601 (written into the files), may be NULL. */
 kp_fab*     kp_board_fab( const kp_board* board, const char* base_name, const char* date, int32_t use_aux_origin );
+
+/** For a board house: KP_FAB_GENERIC is kp_board_fab; JLCPCB / PCBWay write Protel Gerber
+ *  extensions and the house's own BOM and placement (CPL) files instead of the generic ones. */
+enum { KP_FAB_GENERIC = 0, KP_FAB_JLCPCB = 1, KP_FAB_PCBWAY = 2 };
+kp_fab*     kp_board_fab_preset( const kp_board* board, const char* base_name, const char* date, int32_t use_aux_origin,
+                                 int32_t preset );
 void        kp_fab_free( kp_fab* fab );
 int32_t     kp_fab_ok( const kp_fab* fab );
 int32_t     kp_fab_file_count( const kp_fab* fab );
@@ -492,6 +498,7 @@ const char* kp_fab_file_name( const kp_fab* fab, int32_t index );
 const char* kp_fab_file_kind( const kp_fab* fab, int32_t index ); /**< gerber, drill, bom, positions */
 const char* kp_fab_file_data( const kp_fab* fab, int32_t index, size_t* length );
 const char* kp_fab_zip( kp_fab* fab, size_t* length );           /**< all files, built on first call */
+const char* kp_fab_zip_board( kp_fab* fab, size_t* length );     /**< Gerber + drill files only (PCB upload) */
 int32_t     kp_fab_warning_count( const kp_fab* fab );
 const char* kp_fab_warning( const kp_fab* fab, int32_t index );
 

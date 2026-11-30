@@ -94,9 +94,13 @@
 "Nothing to add" = "Nada que añadir";
 "Tracks can only be drawn on copper layers" = "Las pistas solo se pueden dibujar en capas de cobre";
 "A via needs at least two copper layers" = "Una vía necesita al menos dos capas de cobre";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: el campo de desfase de rotación o de posición no es un número y se ha ignorado.";
 "The board has no copper layers." = "La placa no tiene capas de cobre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La placa no tiene contorno en Edge.Cuts; el fabricante no sabrá por dónde cortar.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Las vías ciegas, enterradas y microvías figuran en el archivo de taladros metalizados; consulte los tramos de perforación con su fabricante.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} líneas de la BOM no tienen número de pieza LCSC; JLCPCB te pedirá que elijas esas piezas.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Comprueba la rotación de las piezas en la vista previa de colocación de JLCPCB; corrige una pieza con un campo JLCPCB Rotation Offset (grados, sentido antihorario).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "La referencia {0} se usa más de una vez; el montador empareja la BOM y la colocación por referencia.";
 "Pin {0} cannot be left out: the package has no such position" = "El pin {0} no se puede omitir: el encapsulado no tiene esa posición";
 "The package has no pins" = "El encapsulado no tiene pines";
 "A chip part has two terminals" = "Un componente chip tiene dos terminales";

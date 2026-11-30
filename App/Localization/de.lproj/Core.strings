@@ -94,9 +94,13 @@
 "Nothing to add" = "Nichts hinzuzufügen";
 "Tracks can only be drawn on copper layers" = "Leiterbahnen können nur auf Kupferlagen gezeichnet werden";
 "A via needs at least two copper layers" = "Ein Via braucht mindestens zwei Kupferlagen";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.";
 "The board has no copper layers." = "Die Platine hat keine Kupferlagen.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Blinde, vergrabene und Micro-Vias stehen in der Bohrdatei für durchkontaktierte Bohrungen; klären Sie die Bohrtiefen mit Ihrem Hersteller.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} BOM-Zeilen haben keine LCSC-Teilenummer; JLCPCB fragt beim Bestellen nach diesen Teilen.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Die Bauteildrehungen in der JLCPCB-Bestückungsvorschau prüfen; ein Bauteil mit einem Feld JLCPCB Rotation Offset korrigieren (Grad, gegen den Uhrzeigersinn).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "Die Referenz {0} wird mehrfach verwendet; der Bestücker ordnet BOM und Bestückungsdatei über die Referenz zu.";
 "Pin {0} cannot be left out: the package has no such position" = "Pin {0} kann nicht weggelassen werden: Das Gehäuse hat keine solche Position";
 "The package has no pins" = "Das Gehäuse hat keine Pins";
 "A chip part has two terminals" = "Ein Chip-Bauteil hat zwei Anschlüsse";

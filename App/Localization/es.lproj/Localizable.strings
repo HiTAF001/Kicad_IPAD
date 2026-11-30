@@ -480,6 +480,8 @@
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Comprueba separaciones, cortocircuitos, taladros, el borde de la placa, áreas de cortesía y conexiones que faltan.";
 "… and %@ more" = "… y %@ más";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) para cada capa de cobre, máscara, pasta y serigrafía y el contorno de la placa, archivos de taladro Excellon, lista de materiales y archivo de colocación. Archivos estándar que acepta cualquier fabricante.";
+"Any board house" = "Cualquier fabricante";
+"Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Sube el ZIP de Gerber como archivos de la placa. Para el montaje, sube por separado la BOM y el archivo de colocación (CPL).";
 "Making the files…" = "Creando los archivos…";
 "Files" = "Archivos";
 "Copper layer" = "Capa de cobre";
@@ -489,9 +491,11 @@
 "The board changed since this check" = "La placa cambió desde esta comprobación";
 "No problems found" = "No se encontraron problemas";
 "Run again" = "Volver a ejecutar";
+"This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Esta placa tiene zonas de cobre y se ha editado aquí. Netloom aún no rellena las zonas: vuelve a rellenarlas en KiCad antes de hacer el pedido o el cobre puede ser incorrecto.";
 "Run the design check first" = "Ejecutar primero la comprobación";
-"Save ZIP…" = "Guardar ZIP…";
+"Save %@" = "Guardar %@";
 "Layer" = "Capa";
+"Board house" = "Fabricante de placas";
 "Coordinates from the drill/place origin" = "Coordenadas desde el origen de taladro/colocación";
 "Rules: %@" = "Reglas: %@";
 "Rules: project file" = "Reglas: archivo de proyecto";
@@ -501,3 +505,5 @@
 "Choose another project file…" = "Elegir otro archivo de proyecto…";
 "Design check: no errors" = "Comprobación: sin errores";
 "Design check: %@ errors" = "Comprobación: %@ errores";
+"Save ZIP…" = "Guardar ZIP…";
+"Save Gerber ZIP…" = "Guardar ZIP de Gerber…";

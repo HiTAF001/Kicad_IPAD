@@ -94,9 +94,13 @@
 "Nothing to add" = "Rien à ajouter";
 "Tracks can only be drawn on copper layers" = "Les pistes ne peuvent être tracées que sur les couches cuivre";
 "A via needs at least two copper layers" = "Un via nécessite au moins deux couches cuivre";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0} : le champ de décalage de rotation ou de position n'est pas un nombre et a été ignoré.";
 "The board has no copper layers." = "La carte n'a aucune couche cuivre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La carte n'a pas de contour sur Edge.Cuts ; le fabricant ne saura pas où découper.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Les vias borgnes, enterrés et micro-vias figurent dans le fichier de perçage métallisé ; vérifiez les profondeurs avec votre fabricant.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} lignes de la BOM n'ont pas de référence LCSC ; JLCPCB vous demandera de choisir ces composants.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Vérifiez l'orientation des composants dans l'aperçu de placement JLCPCB ; corrigez un composant avec un champ JLCPCB Rotation Offset (degrés, sens antihoraire).";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "La référence {0} est utilisée plusieurs fois ; l'assembleur associe la BOM et le placement par référence.";
 "Pin {0} cannot be left out: the package has no such position" = "La broche {0} ne peut pas être omise : le boîtier n'a pas cette position";
 "The package has no pins" = "Le boîtier n'a aucune broche";
 "A chip part has two terminals" = "Un composant chip a deux terminaisons";

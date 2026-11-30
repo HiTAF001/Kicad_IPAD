@@ -2053,12 +2053,19 @@ struct kp_fab
 {
     std::vector<kp::FabFile> files;
     std::vector<std::string> warnings;
-    std::string              zip, date;
+    std::string              zip, boardZip, date;
     bool                     ok = false;
 };
 
 
 extern "C" kp_fab* kp_board_fab( const kp_board* board, const char* base_name, const char* date, int32_t use_aux_origin )
+{
+    return kp_board_fab_preset( board, base_name, date, use_aux_origin, KP_FAB_GENERIC );
+}
+
+
+extern "C" kp_fab* kp_board_fab_preset( const kp_board* board, const char* base_name, const char* date, int32_t use_aux_origin,
+                                        int32_t preset )
 {
     if( !board )
         return nullptr;
@@ -2080,6 +2087,9 @@ extern "C" kp_fab* kp_board_fab( const kp_board* board, const char* base_name, c
 
         o.version = kp_core_version();
         o.useAuxOrigin = use_aux_origin != 0;
+        o.preset = preset == KP_FAB_JLCPCB ? kp::FabPreset::JLCPCB
+                 : preset == KP_FAB_PCBWAY ? kp::FabPreset::PCBWay
+                                           : kp::FabPreset::Generic;
         f->date = o.date;
         f->ok = kp::WriteFabFiles( board->board, o, f->files, f->warnings );
     }
@@ -2140,6 +2150,39 @@ extern "C" const char* kp_fab_zip( kp_fab* fab, size_t* length )
         *length = fab->zip.size();
 
     return fab->zip.data();
+}
+
+
+/// The board files alone (what a board house's PCB upload takes); the BOM and placement go to
+/// the assembly step separately.
+extern "C" const char* kp_fab_zip_board( kp_fab* fab, size_t* length )
+{
+    if( !fab )
+    {
+        if( length )
+            *length = 0;
+
+        return "";
+    }
+
+    if( fab->boardZip.empty() )
+    {
+        std::vector<kp::FabFile> board;
+
+        for( const kp::FabFile& f : fab->files )
+        {
+            if( f.kind == "gerber" || f.kind == "drill" || f.kind == "job" )
+                board.push_back( f );
+        }
+
+        if( !board.empty() )
+            fab->boardZip = kp::MakeZip( board, fab->date );
+    }
+
+    if( length )
+        *length = fab->boardZip.size();
+
+    return fab->boardZip.data();
 }
 
 extern "C" int32_t kp_fab_warning_count( const kp_fab* fab ) { return fab ? (int32_t) fab->warnings.size() : 0; }

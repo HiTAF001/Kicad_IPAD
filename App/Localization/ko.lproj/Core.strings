@@ -94,9 +94,13 @@
 "Nothing to add" = "추가할 항목이 없음";
 "Tracks can only be drawn on copper layers" = "트랙은 구리 레이어에만 그릴 수 있습니다";
 "A via needs at least two copper layers" = "비아에는 구리 레이어가 두 개 이상 필요합니다";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}: 회전 또는 위치 오프셋 필드가 숫자가 아니어서 무시했습니다.";
 "The board has no copper layers." = "보드에 구리 레이어가 없습니다.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts에 보드 외곽선이 없습니다. 제조사가 어디를 잘라야 할지 알 수 없습니다.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "블라인드, 베리드, 마이크로 비아는 도금 드릴 파일에 포함됩니다. 드릴 구간을 제조사와 확인하세요.";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "BOM {0}줄에 LCSC 부품 번호가 없습니다. JLCPCB에서 해당 부품을 선택하라고 요청합니다.";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "JLCPCB 배치 미리보기에서 부품 회전을 확인하세요. 틀린 부품은 JLCPCB Rotation Offset 필드(도, 반시계 방향)로 고치세요.";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "참조 {0}이(가) 두 번 이상 쓰였습니다. 조립 업체는 참조로 BOM과 배치를 맞춥니다.";
 "Pin {0} cannot be left out: the package has no such position" = "핀 {0}은(는) 뺄 수 없습니다: 패키지에 그런 위치가 없습니다";
 "The package has no pins" = "패키지에 핀이 없습니다";
 "A chip part has two terminals" = "칩 부품의 단자는 두 개입니다";

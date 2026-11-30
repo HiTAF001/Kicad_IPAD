@@ -94,9 +94,13 @@
 "Nothing to add" = "没有可添加的内容";
 "Tracks can only be drawn on copper layers" = "走线只能画在铜层上";
 "A via needs at least two copper layers" = "过孔至少需要两个铜层";
+"{0}: the rotation or position offset field is not a number and was ignored." = "{0}：旋转或位置偏移字段不是数字，已忽略。";
 "The board has no copper layers." = "电路板没有铜层。";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts 层上没有板框；厂家将无法确定切割位置。";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "盲孔、埋孔和微孔列在镀铜钻孔文件中；请与厂家确认钻孔层跨度。";
+"{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} 行 BOM 没有 LCSC 料号；JLCPCB 会要求你选择这些元件。";
+"Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "请在 JLCPCB 贴片预览中检查元件方向；用 JLCPCB Rotation Offset 字段（角度，逆时针）修正元件。";
+"Reference {0} is used more than once; the assembler matches BOM and placement by reference." = "位号 {0} 被多次使用；贴片厂按位号匹配 BOM 和坐标文件。";
 "Pin {0} cannot be left out: the package has no such position" = "无法省略引脚 {0}：封装上没有该位置";
 "The package has no pins" = "封装没有引脚";
 "A chip part has two terminals" = "片式元件有两个端子";

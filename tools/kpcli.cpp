@@ -1271,11 +1271,40 @@ static int cmdDrc( int argc, char** argv )
 
 static int cmdFab( int argc, char** argv )
 {
-    // fab <board> <outdir> [--aux]
+    // fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]
     const char* path = argv[0];
     std::string dir = argv[1];
-    bool        aux = argc > 2 && !strcmp( argv[2], "--aux" );
-    kp_board*   b = load( path );
+    bool        aux = false;
+    int32_t     preset = KP_FAB_GENERIC;
+
+    for( int i = 2; i < argc; ++i )
+    {
+        if( !strcmp( argv[i], "--aux" ) )
+        {
+            aux = true;
+        }
+        else if( !strcmp( argv[i], "--preset" ) && i + 1 < argc )
+        {
+            std::string p = argv[++i];
+
+            if( p == "jlcpcb" )
+                preset = KP_FAB_JLCPCB;
+            else if( p == "pcbway" )
+                preset = KP_FAB_PCBWAY;
+            else if( p != "generic" )
+            {
+                fprintf( stderr, "unknown preset %s (generic, jlcpcb, pcbway)\n", p.c_str() );
+                return 2;
+            }
+        }
+        else
+        {
+            fprintf( stderr, "usage: kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n" );
+            return 2;
+        }
+    }
+
+    kp_board* b = load( path );
 
     if( !b )
         return 1;
@@ -1289,7 +1318,7 @@ static int cmdFab( int argc, char** argv )
     if( base.size() > 10 && base.compare( base.size() - 10, 10, ".kicad_pcb" ) == 0 )
         base.resize( base.size() - 10 );
 
-    kp_fab* f = kp_board_fab( b, base.c_str(), "2026-11-01T12:00:00+03:00", aux ? 1 : 0 );
+    kp_fab* f = kp_board_fab_preset( b, base.c_str(), "2026-11-01T12:00:00+03:00", aux ? 1 : 0, preset );
 
     for( int i = 0; i < kp_fab_file_count( f ); ++i )
     {
@@ -1306,6 +1335,14 @@ static int cmdFab( int argc, char** argv )
     std::ofstream zo( dir + "/" + base + "-fab.zip", std::ios::binary );
     zo.write( z, (std::streamsize) zl );
     printf( "zip       %8zu %s-fab.zip  ok=%d\n", zl, base.c_str(), kp_fab_ok( f ) );
+
+    if( preset != KP_FAB_GENERIC )
+    {
+        const char*   bz = kp_fab_zip_board( f, &zl );
+        std::ofstream bo( dir + "/" + base + "-gerbers.zip", std::ios::binary );
+        bo.write( bz, (std::streamsize) zl );
+        printf( "zip       %8zu %s-gerbers.zip\n", zl, base.c_str() );
+    }
 
     for( int i = 0; i < kp_fab_warning_count( f ); ++i )
         printf( "warning: %s\n", kp_fab_warning( f, i ) );
@@ -1939,6 +1976,7 @@ int main( int argc, char** argv )
                      "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
+                     "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
                      "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"

@@ -299,8 +299,19 @@ final class BoardStore: ObservableObject {
     @Published var fabUseAuxOrigin = false {
         didSet { if fabUseAuxOrigin != oldValue { fabPackage = nil } }
     }
+    /// Board house the files are made for (remembered between launches).
+    @Published var fabPreset = FabPreset(rawValue: UserDefaults.standard.integer(forKey: "NetloomFabPreset")) ?? .generic {
+        didSet {
+            if fabPreset != oldValue {
+                UserDefaults.standard.set(fabPreset.rawValue, forKey: "NetloomFabPreset")
+                fabPackage = nil
+            }
+        }
+    }
     @Published var showFabExporter = false
-    @Published private(set) var fabZipFile = ZipFile(data: Data())
+    @Published private(set) var fabExportFile = ExportFile(data: Data())
+    @Published private(set) var fabExportType: UTType = .zip
+    @Published private(set) var fabExportName = "board-fab.zip"
     private var fabBoard: ObjectIdentifier?
 
     private var document: BoardDocument?
@@ -1823,11 +1834,19 @@ final class BoardStore: ObservableObject {
         fabRunning = true
         let name = documentName
         let aux = fabUseAuxOrigin
+        let preset = fabPreset
 
         Task.detached(priority: .userInitiated) {
-            let package = board.makeFabrication(baseName: name, useAuxOrigin: aux)
+            let package = board.makeFabrication(baseName: name, useAuxOrigin: aux, preset: preset)
             await self.finishFabrication(package, board: board)
         }
+    }
+
+    /// The board has copper zones and was edited here: Netloom does not refill zones, so the copper
+    /// in the Gerbers may no longer match the tracks and parts.
+    var fabZonesMayBeStale: Bool {
+        guard let board, board.stats.zones > 0 else { return false }
+        return docState.modified || docState.canUndo
     }
 
     private func finishFabrication(_ package: FabPackage, board made: LoadedBoard) {
@@ -1836,10 +1855,29 @@ final class BoardStore: ObservableObject {
         fabBoard = ObjectIdentifier(made)
     }
 
+    /// Saves the zip: every file for the generic preset, only the Gerber and drill files for a
+    /// board house (its PCB upload; the BOM and placement go to the assembly step on their own).
     func exportFabrication() {
-        guard let package = fabPackage, !package.zip.isEmpty else { return }
+        guard let package = fabPackage else { return }
 
-        fabZipFile = ZipFile(data: package.zip)
+        let houseZip = fabPreset != .generic && !package.boardZip.isEmpty
+        let data = houseZip ? package.boardZip : package.zip
+
+        guard !data.isEmpty else { return }
+
+        fabExportFile = ExportFile(data: data)
+        fabExportType = .zip
+        fabExportName = documentName + (houseZip ? "-gerbers.zip" : "-fab.zip")
+        showFabExporter = true
+    }
+
+    /// Saves one BOM or placement file.
+    func exportFabFile(_ file: FabFileEntry) {
+        guard let data = file.data else { return }
+
+        fabExportFile = ExportFile(data: data)
+        fabExportType = .commaSeparatedText
+        fabExportName = file.name
         showFabExporter = true
     }
 

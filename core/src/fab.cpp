@@ -1389,6 +1389,362 @@ std::string positionsCsv( const Board& b, const FabOptions& o, int& aCount )
     return out;
 }
 
+// ---- board house presets ----------------------------------------------------------------
+
+const std::initializer_list<const char*> LCSC_FIELDS = {
+    "LCSC Part #", "LCSC Part", "LCSC PN", "LCSC P/N", "LCSC Part No.", "LCSC Part Number",
+    "JLCPCB Part #", "JLCPCB Part", "JLCPCB PN", "JLCPCB P/N", "JLCPCB Part No.", "JLCPCB Part Number",
+    "LCSC", "JLC" };
+
+// the field names of the common KiCad JLCPCB plugins, so their projects work unchanged
+const std::initializer_list<const char*> ROTATION_OFFSET_FIELDS = {
+    "JLCPCB Rotation Offset", "JLC Rotation Offset", "FT Rotation Offset", "Rotation Offset", "RotOffset" };
+
+const std::initializer_list<const char*> POSITION_OFFSET_FIELDS = {
+    "JLCPCB Position Offset", "JLC Position Offset", "FT Position Offset", "Position Offset", "PosOffset" };
+
+const std::initializer_list<const char*> MPN_FIELDS = {
+    "MPN", "Manufacturer Part Number", "Manufacturer_Part_Number", "MFR Part Number", "Mfr. Part #", "MPN#" };
+
+const std::initializer_list<const char*> MANUFACTURER_FIELDS = { "Manufacturer", "MFR", "Mfr", "Manufacturer_Name" };
+
+const std::initializer_list<const char*> DISTRIBUTOR_FIELDS = {
+    "Digikey", "DigiKey Part Number", "Mouser", "Mouser Part Number" };
+
+std::string lowerAscii( std::string s )
+{
+    for( char& c : s )
+        c = (char) std::tolower( (unsigned char) c );
+
+    return s;
+}
+
+std::string trimmed( const std::string& s )
+{
+    size_t a = s.find_first_not_of( " \t\r\n" );
+
+    if( a == std::string::npos )
+        return std::string();
+
+    size_t b = s.find_last_not_of( " \t\r\n" );
+    return s.substr( a, b - a + 1 );
+}
+
+/// First non-empty field whose name matches one of aNames (in that order, ignoring case), trimmed.
+std::string fieldValue( const Footprint& f, std::initializer_list<const char*> aNames )
+{
+    for( const char* name : aNames )
+    {
+        std::string want = lowerAscii( name );
+
+        for( const auto& [k, v] : f.fields )
+        {
+            if( lowerAscii( k ) != want )
+                continue;
+
+            std::string t = trimmed( v );
+
+            if( !t.empty() )
+                return t;
+        }
+    }
+
+    return std::string();
+}
+
+/// A whole number of the field text (spaces allowed around it); false if anything else is there.
+bool parseNumber( const std::string& aText, double& aOut )
+{
+    std::string t = trimmed( aText );
+
+    if( t.empty() )
+        return false;
+
+    char*  end = nullptr;
+    double v = std::strtod( t.c_str(), &end );
+
+    if( !end || *end != '\0' || !std::isfinite( v ) )
+        return false;
+
+    aOut = v;
+    return true;
+}
+
+/// Degrees in [0, 360), without a negative zero.
+double normalisedAngle( double aDeg )
+{
+    double a = std::fmod( aDeg, 360.0 );
+
+    if( a < 0 )
+        a += 360.0;
+
+    if( a >= 360.0 - 1e-9 )
+        a = 0;
+
+    return a + 0.0;
+}
+
+/// Footprints a board house assembles: a real reference, not DNP, on the BOM (or the placement
+/// file when aPlacement).
+bool assembled( const Footprint& f, bool aPlacement )
+{
+    if( f.reference.empty() || f.reference.find( '*' ) != std::string::npos || hasAttr( f, "board_only" )
+            || hasAttr( f, "dnp" ) )
+    {
+        return false;
+    }
+
+    return !hasAttr( f, aPlacement ? "exclude_from_pos_files" : "exclude_from_bom" );
+}
+
+/// Assembled footprints of the board in natural reference order.
+std::vector<const Footprint*> assembledList( const Board& b, bool aPlacement )
+{
+    std::vector<const Footprint*> list;
+
+    for( const Footprint& f : b.footprints )
+    {
+        if( assembled( f, aPlacement ) )
+            list.push_back( &f );
+    }
+
+    std::stable_sort( list.begin(), list.end(),
+                      []( const Footprint* a, const Footprint* b ) { return naturalLess( a->reference, b->reference ); } );
+    return list;
+}
+
+/// Comma-joined references, as one CSV cell.
+std::string refCell( const std::vector<std::string>& aRefs, size_t aFrom, size_t aTo )
+{
+    std::string refs;
+
+    for( size_t i = aFrom; i < aTo; ++i )
+        refs += ( i > aFrom ? "," : "" ) + aRefs[i];
+
+    return csv( refs );
+}
+
+/// JLCPCB BOM: Comment, Designator, Footprint, LCSC Part #; one row per value + footprint + LCSC
+/// number, at most 200 references a row (JLCPCB's limit). aMissing counts rows without LCSC number.
+std::string jlcBomCsv( const Board& b, int& aMissing )
+{
+    struct Group
+    {
+        std::vector<std::string> refs;
+        std::string              value, package, lcsc;
+    };
+
+    std::map<std::string, Group> groups;
+
+    for( const Footprint* f : assembledList( b, false ) )
+    {
+        std::string lcsc = fieldValue( *f, LCSC_FIELDS );
+        Group&      g = groups[f->value + "\x1f" + packageName( *f ) + "\x1f" + lcsc];
+        g.refs.push_back( f->reference );
+        g.value = f->value;
+        g.package = packageName( *f );
+        g.lcsc = lcsc;
+    }
+
+    std::vector<const Group*> order;
+
+    for( const auto& [k, g] : groups )
+        order.push_back( &g );
+
+    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return naturalLess( a->refs[0], b->refs[0] ); } );
+
+    std::string out = "Comment,Designator,Footprint,LCSC Part #\n";
+    aMissing = 0;
+
+    for( const Group* g : order )
+    {
+        for( size_t i = 0; i < g->refs.size(); i += 200 )
+        {
+            out += csv( g->value ) + "," + refCell( g->refs, i, std::min( g->refs.size(), i + 200 ) ) + ","
+                   + csv( g->package ) + "," + csv( g->lcsc ) + "\n";
+
+            if( g->lcsc.empty() )
+                ++aMissing;
+        }
+    }
+
+    return out;
+}
+
+/// JLCPCB placement (CPL): Designator, Mid X, Mid Y, Rotation, Layer. Back side rotation is
+/// 180 - angle (as the KiCad JLCPCB plugins write it), then the part's rotation offset field;
+/// a position offset field (x,y mm) is applied in the rotated part frame.
+std::string jlcPositionsCsv( const Board& b, const FabOptions& o, int& aCount, std::vector<std::string>& aWarnings )
+{
+    Pt          origin = o.useAuxOrigin && b.hasAuxOrigin ? b.auxOrigin : Pt();
+    std::string out = "Designator,Mid X,Mid Y,Rotation,Layer\n";
+
+    aCount = 0;
+
+    for( const Footprint* f : assembledList( b, true ) )
+    {
+        double x = f->pos.x - origin.x;
+        double y = -( f->pos.y - origin.y );
+        double rot = normalisedAngle( f->angle );
+        bool   bad = false;
+
+        if( f->back )
+            rot = 180.0 - rot;
+
+        std::string text = fieldValue( *f, ROTATION_OFFSET_FIELDS );
+        double      offset = 0;
+
+        if( !text.empty() )
+        {
+            if( parseNumber( text, offset ) )
+                rot += offset;
+            else
+                bad = true;
+        }
+
+        rot = normalisedAngle( rot );
+        text = fieldValue( *f, POSITION_OFFSET_FIELDS );
+
+        if( !text.empty() )
+        {
+            size_t comma = text.find( ',' );
+            double ox = 0, oy = 0;
+
+            if( comma != std::string::npos && parseNumber( text.substr( 0, comma ), ox )
+                    && parseNumber( text.substr( comma + 1 ), oy ) )
+            {
+                double r = rot * 3.14159265358979323846 / 180.0;
+                double c = std::cos( r ), s = std::sin( r );
+
+                if( f->back )
+                {
+                    x += ox * c + oy * s;
+                    y += ox * s - oy * c;
+                }
+                else
+                {
+                    x += ox * c - oy * s;
+                    y += ox * s + oy * c;
+                }
+            }
+            else
+            {
+                bad = true;
+            }
+        }
+
+        if( bad )
+            aWarnings.push_back( TrF( "{0}: the rotation or position offset field is not a number and was ignored.", { f->reference } ) );
+
+        out += csv( f->reference ) + "," + num( x + 0.0, 4 ) + "," + num( y + 0.0, 4 ) + "," + num( rot, 4 ) + ","
+               + ( f->back ? "Bottom" : "Top" ) + "\n";
+        ++aCount;
+    }
+
+    return out;
+}
+
+/// PCBWay BOM: one row per value + footprint + manufacturer part number, in the columns of
+/// PCBWay's assembly file requirements.
+std::string pcbwayBomCsv( const Board& b )
+{
+    struct Group
+    {
+        std::vector<std::string> refs;
+        std::string              value, package, mpn, description, type, manufacturer, distributor;
+    };
+
+    std::map<std::string, Group> groups;
+
+    for( const Footprint* f : assembledList( b, false ) )
+    {
+        std::string mpn = fieldValue( *f, MPN_FIELDS );
+        Group&      g = groups[f->value + "\x1f" + packageName( *f ) + "\x1f" + mpn];
+
+        if( g.refs.empty() )
+        {
+            g.value = f->value;
+            g.package = packageName( *f );
+            g.mpn = mpn;
+            g.description = fieldValue( *f, { "Description" } );
+            g.type = hasAttr( *f, "smd" ) ? "Surface mount" : hasAttr( *f, "through_hole" ) ? "Thru-hole" : "";
+            g.manufacturer = fieldValue( *f, MANUFACTURER_FIELDS );
+            g.distributor = fieldValue( *f, LCSC_FIELDS );
+
+            if( g.distributor.empty() )
+                g.distributor = fieldValue( *f, DISTRIBUTOR_FIELDS );
+        }
+
+        g.refs.push_back( f->reference );
+    }
+
+    std::vector<const Group*> order;
+
+    for( const auto& [k, g] : groups )
+        order.push_back( &g );
+
+    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return naturalLess( a->refs[0], b->refs[0] ); } );
+
+    std::string out = "Line#,Quantity,Reference Designator,Part Number,Part Description,Package,Type,"
+                      "Manufacturers Name,Manufacturers Part Number,Distributors Part Number\n";
+    int line = 0;
+
+    for( const Group* g : order )
+    {
+        out += std::to_string( ++line ) + "," + std::to_string( g->refs.size() ) + "," + refCell( g->refs, 0, g->refs.size() )
+               + "," + csv( g->mpn.empty() ? g->value : g->mpn ) + "," + csv( g->description.empty() ? g->value : g->description )
+               + "," + csv( g->package ) + "," + csv( g->type ) + "," + csv( g->manufacturer ) + "," + csv( g->mpn ) + ","
+               + csv( g->distributor ) + "\n";
+    }
+
+    return out;
+}
+
+/// PCBWay centroid file: surface mount parts only, KiCad's own rotation, millimetres.
+std::string pcbwayPositionsCsv( const Board& b, const FabOptions& o, int& aCount )
+{
+    Pt          origin = o.useAuxOrigin && b.hasAuxOrigin ? b.auxOrigin : Pt();
+    std::string out = "Designator,Mid X,Mid Y,Layer,Rotation\n";
+
+    aCount = 0;
+
+    for( const Footprint* f : assembledList( b, true ) )
+    {
+        if( !hasAttr( *f, "smd" ) )
+            continue;
+
+        out += csv( f->reference ) + "," + num( f->pos.x - origin.x + 0.0, 4 ) + "," + num( -( f->pos.y - origin.y ) + 0.0, 4 )
+               + "," + ( f->back ? "Bottom" : "Top" ) + "," + num( normalisedAngle( f->angle ), 4 ) + "\n";
+        ++aCount;
+    }
+
+    return out;
+}
+
+/// The Protel file extension KiCad gives a Gerber layer ("gbr" when there is none).
+std::string protelExtension( const Layer& L )
+{
+    static const std::pair<const char*, const char*> EXT[] = {
+        { "F.Cu", "gtl" },        { "B.Cu", "gbl" },         { "F.Adhes", "gta" },  { "B.Adhes", "gba" },
+        { "F.Adhesive", "gta" },  { "B.Adhesive", "gba" },   { "F.Paste", "gtp" },  { "B.Paste", "gbp" },
+        { "F.SilkS", "gto" },     { "B.SilkS", "gbo" },      { "F.Silkscreen", "gto" }, { "B.Silkscreen", "gbo" },
+        { "F.Mask", "gts" },      { "B.Mask", "gbs" },       { "Edge.Cuts", "gm1" } };
+
+    const std::string& n = L.canonical;
+
+    for( const auto& [name, ext] : EXT )
+    {
+        if( n == name )
+            return ext;
+    }
+
+    // inner copper In<N>.Cu: g<N>
+    if( n.size() > 5 && n.compare( 0, 2, "In" ) == 0 && n.compare( n.size() - 3, 3, ".Cu" ) == 0 )
+        return "g" + n.substr( 2, n.size() - 5 );
+
+    return "gbr";
+}
+
 std::string layerFileName( const Layer& L )
 {
     std::string n = L.canonical;
@@ -1463,7 +1819,9 @@ bool WriteFabFiles( const Board& b, const FabOptions& o, std::vector<FabFile>& o
         for( int l : order )
         {
             FabFile f;
-            f.name = o.baseName + "-" + layerFileName( b.layers[(size_t) l] ) + ".gbr";
+            const Layer& L = b.layers[(size_t) l];
+            f.name = o.baseName + "-" + layerFileName( L ) + "."
+                     + ( o.preset == FabPreset::Generic ? std::string( "gbr" ) : protelExtension( L ) );
             f.data = p.PlotLayer( l );
             f.kind = "gerber";
             f.layer = b.layers[(size_t) l].canonical;
@@ -1511,13 +1869,57 @@ bool WriteFabFiles( const Board& b, const FabOptions& o, std::vector<FabFile>& o
         out.push_back( { o.baseName + "-NPTH.drl", drillFile( b, o, npth, false ), "drill", "" } );
     }
 
+    if( o.preset == FabPreset::Generic )
+    {
+        if( o.bom )
+            out.push_back( { o.baseName + "-bom.csv", bomCsv( b ), "bom", "" } );
+
+        if( o.positions )
+        {
+            int count = 0;
+            out.push_back( { o.baseName + "-pos.csv", positionsCsv( b, o, count ), "positions", "" } );
+        }
+
+        return true;
+    }
+
+    bool        jlc = o.preset == FabPreset::JLCPCB;
+    std::string house = jlc ? "JLCPCB" : "PCBWay";
+
     if( o.bom )
-        out.push_back( { o.baseName + "-bom.csv", bomCsv( b ), "bom", "" } );
+    {
+        int missing = 0;
+        out.push_back( { o.baseName + "-BOM-" + house + ".csv", jlc ? jlcBomCsv( b, missing ) : pcbwayBomCsv( b ), "bom", "" } );
+
+        if( missing > 0 )
+            warnings.push_back( TrF( "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts.",
+                                     { std::to_string( missing ) } ) );
+    }
 
     if( o.positions )
     {
         int count = 0;
-        out.push_back( { o.baseName + "-pos.csv", positionsCsv( b, o, count ), "positions", "" } );
+        out.push_back( { o.baseName + "-CPL-" + house + ".csv",
+                         jlc ? jlcPositionsCsv( b, o, count, warnings ) : pcbwayPositionsCsv( b, o, count ), "positions", "" } );
+
+        if( jlc && count > 0 )
+            warnings.push_back( Tr( "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." ) );
+    }
+
+    // the assembler matches the BOM and the placement file by reference
+    std::map<std::string, int> uses;
+    int                        reported = 0;
+
+    for( const Footprint& f : b.footprints )
+    {
+        if( assembled( f, false ) || assembled( f, true ) )
+            ++uses[f.reference];
+    }
+
+    for( const auto& [ref, n] : uses )
+    {
+        if( n > 1 && reported++ < 5 )
+            warnings.push_back( TrF( "Reference {0} is used more than once; the assembler matches BOM and placement by reference.", { ref } ) );
     }
 
     return true;
