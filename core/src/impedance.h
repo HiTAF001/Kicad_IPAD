@@ -17,8 +17,10 @@
  *   narrow ones; an off-centre strip is the parallel combination of two centred lines.
  * - Coupled microstrip: Kirschning & Jansen (1984) even/odd Z0 and eps_eff with
  *   dispersion, thickness correction after Jansen.
- * - Coupled stripline (centred): Cohn (1955) zero-thickness even/odd impedances with his
- *   finite-thickness corrections. Homogeneous dielectric, so eps_eff = er for both modes.
+ * - Coupled stripline: Cohn (1955) zero-thickness even/odd impedances with his
+ *   finite-thickness corrections (the close-spacing odd mode scaled by sqrt( er ), which
+ *   KiCad 10 leaves out); an off-centre pair as two centred pairs in parallel. Homogeneous
+ *   dielectric, so eps_eff = er for both modes.
  *
  * Lengths are in mm (any consistent unit works), frequency in Hz, impedances in ohm,
  * delays in ps/cm. zDiff is always 2 * z0Odd at the given frequency.
@@ -63,14 +65,16 @@ LineImpedance Stripline( double aEr, double aH, double aT, double aW, double aA,
 /// Edge-coupled microstrip pair, aS = edge-to-edge gap.
 PairImpedance CoupledMicrostrip( double aEr, double aH, double aT, double aW, double aS, double aFreq );
 
-/// Edge-coupled stripline pair centred between the planes, aH = plane-to-plane distance.
-PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, double aS, double aFreq );
+/// Edge-coupled stripline pair, aH = plane-to-plane distance, aA = gap between the upper plane
+/// and the top of the traces (negative = centred).
+PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, double aS, double aA, double aFreq );
 
 /// Width for a target impedance (0 if the target cannot be reached).
 double MicrostripWidth( double aEr, double aH, double aT, double aZ0, double aFreq );
 double StriplineWidth( double aEr, double aH, double aT, double aZ0, double aA, double aFreq );
 double CoupledMicrostripWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aFreq );
-double CoupledStriplineWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aFreq );
+double CoupledStriplineWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aA,
+                              double aFreq );
 
 } // namespace kp
 

@@ -133,6 +133,10 @@ add_test( NAME impedance_vectors
           COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/impedance_kicad10.txt
                   --kinds ms,ms_w,sl,sl_w,cms,cms_w )
 
+# YH0 stripline accuracy against a 2-D field solver (centred and off-centre, single and coupled)
+add_test( NAME stripline_field
+          COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/stripline_field.txt 4 )
+
 # YH0 stackup: parsed layers, KiCad's default stack and the trace geometry per copper layer
 # (expected outputs checked against KiCad 10 with tools/oracle/stackup_compare.py).
 add_test( NAME stackup_samples

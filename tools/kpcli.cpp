@@ -1959,12 +1959,19 @@ static bool computeZCase( const ZCase& aCase, std::map<std::string, double>& aOu
         double w = kp_calc_coupled_microstrip_width( v[0], v[1], v[2], v[3], v[4], v[5] );
         putPair( kp_calc_coupled_microstrip( v[0], v[1], v[2], w, v[4], v[5] ), w, v[4] );
     }
-    else if( k == "csl" && v.size() == 6 )
-        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], v[3], v[4], v[5] ), v[3], v[4] );
+    else if( k == "csl" && v.size() == 6 )   // centred pair
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], v[3], v[4], -1.0, v[5] ), v[3], v[4] );
     else if( k == "csl_w" && v.size() == 6 )
     {
-        double w = kp_calc_coupled_stripline_width( v[0], v[1], v[2], v[3], v[4], v[5] );
-        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], w, v[4], v[5] ), w, v[4] );
+        double w = kp_calc_coupled_stripline_width( v[0], v[1], v[2], v[3], v[4], -1.0, v[5] );
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], w, v[4], -1.0, v[5] ), w, v[4] );
+    }
+    else if( k == "csla" && v.size() == 7 )  // off-centre pair: er h t w s a f
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], v[3], v[4], v[5], v[6] ), v[3], v[4] );
+    else if( k == "csla_w" && v.size() == 7 )
+    {
+        double w = kp_calc_coupled_stripline_width( v[0], v[1], v[2], v[3], v[4], v[5], v[6] );
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], w, v[4], v[5], v[6] ), w, v[4] );
     }
     else
         return false;
@@ -2305,7 +2312,8 @@ int main( int argc, char** argv )
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
                      "  kpcli stackup <board>   (layer stack, KiCad's default if the file has none, and trace geometry)\n"
                      "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"
-                     "             'cms er h t w s f', 'csl er h t w s f', or ms_w/sl_w/cms_w/csl_w with a target Z for w)\n"
+                     "             'cms er h t w s f', 'csl er h t w s f' (centred), 'csla er h t w s a f',\n"
+                     "             or ms_w/sl_w/cms_w/csl_w/csla_w with a target Z for w)\n"
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"

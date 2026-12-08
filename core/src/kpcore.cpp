@@ -3128,10 +3128,10 @@ extern "C" kp_pair_z kp_calc_coupled_microstrip( double er, double h, double t, 
 }
 
 
-extern "C" kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s,
+extern "C" kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s, double a,
                                                 double freq )
 {
-    return toC( kp::CoupledStripline( er, h, t, w, s, freq ) );
+    return toC( kp::CoupledStripline( er, h, t, w, s, a, freq ) );
 }
 
 
@@ -3155,9 +3155,9 @@ extern "C" double kp_calc_coupled_microstrip_width( double er, double h, double 
 
 
 extern "C" double kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s,
-                                                   double freq )
+                                                   double a, double freq )
 {
-    return kp::CoupledStriplineWidth( er, h, t, zdiff, s, freq );
+    return kp::CoupledStriplineWidth( er, h, t, zdiff, s, a, freq );
 }
 
 

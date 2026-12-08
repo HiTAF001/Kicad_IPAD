@@ -762,8 +762,10 @@ kp_board*   kp_symbol_preview( const char* symbol_lib, size_t length, char* erro
 /* ---- YH0: transmission line impedance ----------------------------------------------------
  * Lengths in mm, frequency in Hz, delays in ps/cm. er = relative permittivity, h = dielectric
  * height (stripline: plane to plane), t = copper thickness, w = width, s = gap of a pair,
- * a = stripline track to top plane distance ((h - t) / 2 when centred). Checked against
- * KiCad 10's calculator (samples/calc/impedance_kicad10.txt). */
+ * a = stripline track to top plane distance ((h - t) / 2 when centred; a negative a centres a
+ * coupled stripline pair). Checked against KiCad 10's calculator
+ * (samples/calc/impedance_kicad10.txt) and, for coupled stripline, a field solver
+ * (samples/calc/stripline_field.txt). */
 typedef struct
 {
     double z0;
@@ -785,12 +787,13 @@ typedef struct
 kp_line_z kp_calc_microstrip( double er, double h, double t, double w, double freq );
 kp_line_z kp_calc_stripline( double er, double h, double t, double w, double a, double freq );
 kp_pair_z kp_calc_coupled_microstrip( double er, double h, double t, double w, double s, double freq );
-kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s, double freq );
+kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s, double a, double freq );
 /** Widths for a target Z0 (single) or Zdiff at a fixed gap s (pairs). */
 double    kp_calc_microstrip_width( double er, double h, double t, double z0, double freq );
 double    kp_calc_stripline_width( double er, double h, double t, double z0, double a, double freq );
 double    kp_calc_coupled_microstrip_width( double er, double h, double t, double zdiff, double s, double freq );
-double    kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s, double freq );
+double    kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s, double a,
+                                           double freq );
 
 /* ---- YH0: board stackup ----------------------------------------------------------------- */
 

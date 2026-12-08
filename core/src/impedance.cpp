@@ -438,10 +438,11 @@ PairImpedance CoupledMicrostrip( double aEr, double aH, double aT, double aW, do
 }
 
 
-PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, double aS, double aFreq )
+/// Even and odd impedance of a pair centred between planes aB apart.
+static void centredCoupledStripline( double aEr, double aB, double aT, double aW, double aS, double& aZe,
+                                     double& aZo )
 {
-    (void) aFreq;
-    const double b = aH;
+    const double b = aB;
     const double zScale = ETA0 / ( 4.0 * std::sqrt( aEr ) );
     const double tw = std::tanh( PI * aW / ( 2.0 * b ) );
     const double tws = std::tanh( PI * ( aW + aS ) / ( 2.0 * b ) );
@@ -453,7 +454,7 @@ PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, dou
     if( aT > 0.0 )
     {
         // Single strip with and without thickness, and the fringing capacitance ratio.
-        const double zSt = striplineZ0( aEr, b, aT, aW, 0.5 * b );
+        const double zSt = striplineZ0( aEr, b, aT, aW, 0.5 * ( b - aT ) );
         const double zS0 = zScale * ellipticRatio( tw );
         const double x = 1.0 / ( 1.0 - aT / b );
         // Normalised fringing capacitance C'f / eps of one thick edge (Cohn 1954) and of a thin one.
@@ -480,6 +481,31 @@ PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, dou
 
         zE = 1.0 / yE;
         zO = 1.0 / yO;
+    }
+
+    aZe = zE;
+    aZo = zO;
+}
+
+
+PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, double aS, double aA, double aFreq )
+{
+    (void) aFreq;
+    double zE, zO;
+
+    if( aA < 0.0 || std::fabs( aA - 0.5 * ( aH - aT ) ) < 1e-9 * aH )
+    {
+        centredCoupledStripline( aEr, aH, aT, aW, aS, zE, zO );
+    }
+    else
+    {
+        // Off-centre pair: each mode as two centred pairs in parallel, one with the upper and
+        // one with the lower plane mirrored (the same construction as the single stripline).
+        double ze1, zo1, ze2, zo2;
+        centredCoupledStripline( aEr, 2.0 * aA + aT, aT, aW, aS, ze1, zo1 );
+        centredCoupledStripline( aEr, 2.0 * ( aH - aA ) - aT, aT, aW, aS, ze2, zo2 );
+        zE = 2.0 / ( 1.0 / ze1 + 1.0 / ze2 );
+        zO = 2.0 / ( 1.0 / zo1 + 1.0 / zo2 );
     }
 
     PairImpedance r;
@@ -513,10 +539,11 @@ double CoupledMicrostripWidth( double aEr, double aH, double aT, double aZdiff, 
 }
 
 
-double CoupledStriplineWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aFreq )
+double CoupledStriplineWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aA,
+                              double aFreq )
 {
     return solveWidth( aH, aZdiff,
-                       [&]( double w ) { return CoupledStripline( aEr, aH, aT, w, aS, aFreq ).zDiff; } );
+                       [&]( double w ) { return CoupledStripline( aEr, aH, aT, w, aS, aA, aFreq ).zDiff; } );
 }
 
 } // namespace kp

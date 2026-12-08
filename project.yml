@@ -45,6 +45,8 @@ targets:
       - path: core/include
       - path: samples
         buildPhase: resources
+        excludes:
+          - "calc/**"   # impedance / stackup test data, not app content
       - path: Support/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:

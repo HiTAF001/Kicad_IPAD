@@ -1,0 +1,37 @@
+# Stripline reference values from a 2-D field solver (tools/oracle/fd_stripline.py).
+#
+# KiCad's coupled stripline is not a usable reference (see docs/allegro-denklik.md: it passes the
+# elliptic modulus where its routine expects m = k^2 and drops sqrt(er) in Cohn's close-spacing odd
+# mode), so these cases check Netloom's closed-form models against the static field solution instead:
+# finite-difference Laplace solve on a 0.0025 mm grid (0.002 mm where noted), Richardson
+# extrapolated over three grid levels; capacitance from the field energy. The solver itself is
+# checked against the single centred stripline (Cohn's exact zero-thickness limit: < 0.3 %).
+#
+# Run:  kpcli zcheck samples/calc/stripline_field.txt 4
+# Accepted error 4 %: Cohn's even mode reads up to ~3.7 % low for narrow, close strips
+# (w/b = 0.2, s/b = 0.3); odd mode and Zdiff stay within ~2.2 %. A single strip close to one
+# plane reads up to ~3.1 % high: that is KiCad's off-centre model too (two centred striplines in
+# parallel), which Netloom matches exactly in impedance_kicad10.txt.
+#
+# sl   er b t w a f          a = dielectric above the strip (centred: (b - t) / 2)
+# csl  er b t w s f          centred pair
+# csla er b t w s a f        off-centre pair
+#
+# Re-run a case (KiCad's python has numpy):
+#   python fd_stripline.py --unit 0.0025 [--offset] --kpcli build/kpcli er b t w s [a]
+
+# centred, er 3.66, b 0.3 mm, t 0.035 mm
+sl 3.66 0.3 0.035 0.06 0.1325 1e9 -> z0=60.579
+sl 3.66 0.3 0.035 0.12 0.1325 1e9 -> z0=46.936
+csl 3.66 0.3 0.035 0.06 0.09 1e9 -> z0e=73.740 z0o=46.013 zdiff=92.026
+csl 3.66 0.3 0.035 0.06 0.18 1e9 -> z0e=65.782 z0o=55.183 zdiff=110.366
+csl 3.66 0.3 0.035 0.12 0.09 1e9 -> z0e=54.863 z0o=37.360 zdiff=74.720
+csl 3.66 0.3 0.035 0.12 0.18 1e9 -> z0e=50.158 z0o=43.481 zdiff=86.962
+
+# off-centre, er 3.66, b 0.3 mm, t 0.035 mm
+sl 3.66 0.3 0.035 0.06 0.06 1e9 -> z0=50.352
+sl 3.66 0.3 0.035 0.12 0.06 1e9 -> z0=37.486
+sl 3.66 0.3 0.035 0.06 0.1 1e9 -> z0=58.704
+csla 3.66 0.3 0.035 0.06 0.09 0.06 1e9 -> z0e=58.352 z0o=41.433 zdiff=82.866
+csla 3.66 0.3 0.035 0.12 0.18 0.06 1e9 -> z0e=39.160 z0o=35.713 zdiff=71.426
+csla 3.66 0.3 0.035 0.06 0.18 0.1 1e9 -> z0e=63.380 z0o=53.857 zdiff=107.714

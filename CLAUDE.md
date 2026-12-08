@@ -45,7 +45,8 @@ project.yml        XcodeGen tanımı (MARKETING_VERSION 0.9.0); Xcode projesi CI
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
-                                                    # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip
+                                                    # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip,
+                                                    # impedance_vectors, stripline_field, stackup_samples
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -88,6 +89,15 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   `pcb import --format eagle` çıktısıyla öğe öğe, şema netleri aynı tasarımın içe aktarılan kartının
   pad netleriyle (KiCad'in python.exe'siyle; 2026-11-29: 5 tasarım, 128/128 net).
 - `asan_corpus.sh` — tüm korpusu ASan derlemesiyle açar (son: 451 kart + 482 şema temiz).
+- `stackup_compare.py` — YH0: `kpcli stackup` çıktısını pcbnew'in yükle+kaydet stackup'ı ve IPC-2581
+  εr/tanδ değerleriyle karşılaştırır (kartları geçici klasöre kopyalar: pcbnew `.kicad_prl` bırakır;
+  `--synthetic DIR`; 2026-12-08: 19/19 aynı). KiCad'in python.exe'siyle.
+- `fd_stripline.py` — YH0: stripline için 2B sonlu fark alan çözücü (Richardson, `--offset`,
+  `--kpcli` ile karşılaştırma); `samples/calc/stripline_field.txt` buradan. KiCad'in python.exe'siyle
+  (numpy); 0,0025 mm ızgarada bir durum ~10–60 dk.
+- Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
+  dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
+  girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
 - `apply_review.py` — tarayıcıda toplanan çeviri düzeltmelerini TSV'ye uygular.
 Bulut oturumunda KiCad 7 (`kicad-cli`, `pcbnew` Python) ve KiCad deposu kurulmuştu; yerelde
 gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi çıktısı) dayanmalı.
@@ -108,7 +118,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 38 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 39 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -269,6 +279,18 @@ kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel 
 - CI ekran görüntüleri 35–38 (34 = Faz 9 yeni parça) (`-NetloomDemoLocation YES -NetloomPanel locations|location`).
 - CI: `phase-locations` dalında ilk denemede yeşil (76ee0e6, renk düzeltmesi b645cc2); birleştirmeden
   sonra çekirdek 8/8, lisans sunucusu 59/59, çeviri denetimi tamam.
+
+### YH0 — katman yapısı ve empedans (dal `phase-yh0`, 2026-12-09)
+
+Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve durum `docs/allegro-denklik.md`.
+- Çekirdek: `stackup.*` (KiCad stackup'ı, yoksa KiCad'in varsayılan yığını; `TraceGeometryFor`: dış
+  katman mikroşerit, iç katman stripline), `impedance.*` (mikroşerit, stripline, kuplajlı ikisi; hedef
+  empedanstan genişlik), `kpcore.h` YH0 blokları, `kpcli stackup | zcalc | zcheck`.
+- Uygulama: `App/ImpedanceViews.swift` (araç çubuğu menüsünde "Impedance", katman seçilince değerler
+  stackup'tan), `LoadedBoard.stackup / traceGeometry(layer:)`. CI ekran görüntüsü 39.
+- `samples/calc` test verisi uygulama paketine girmez (`project.yml` excludes).
+- Kalan: gömülü mikroşerit, CPWG, stackup düzenleyici + malzeme kütüphanesi, seçili izin empedansı,
+  net sınıfı hedef empedans ekranı, `.kicad_dru`.
 
 ## Bilinen eksikler
 

@@ -17,6 +17,7 @@ SWIFT_CALLS = [
     r'Text\(', r'Label\(', r'Button\(', r'Section\(', r'\.navigationTitle\(', r'TextField\(',
     r'Picker\(', r'\.alert\(', r'\.confirmationDialog\(', r'\.accessibilityLabel\(', r'Toggle\(',
     r'String\(localized:\s*', r'helpRow\("[^"]*",\s*', r'row\(', r'Menu\(',
+    r'numberRow\(', r'resultRow\(', r'placeholder:\s*', r'LocalizedStringKey\(',
 ]
 LIT = r'"((?:[^"\\]|\\.)*)"'
 INT_HINTS = ('Int(', '.count', '1_048_576', 'Index + 1')
@@ -60,6 +61,10 @@ def ui_keys():
             keys.append(swift_key(m.group(2)))
         for m in re.finditer(r'\?\s*' + LIT + r' as LocalizedStringKey', src):
             keys.append(swift_key(m.group(1)))
+        # row helpers whose title is a ternary of two literals
+        for m in re.finditer(r'(?:numberRow|resultRow)\([^"\n]*\?\s*' + LIT + r'\s*:\s*' + LIT, src):
+            keys.append(swift_key(m.group(1)))
+            keys.append(swift_key(m.group(2)))
     skip = {'', 'Netloom', 'KiCad', 'mm', 'SMD', 'TrueType', 'Ratsnest'}
     out = []
     for k in keys:

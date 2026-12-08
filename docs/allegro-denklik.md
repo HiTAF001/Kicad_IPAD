@@ -25,8 +25,8 @@ eşleme, yüksek hız yönlendirme ve tasarım sırasında analiz.
 
 | Yetenek | Allegro | Netloom bugün |
 |---|---|---|
-| Katman yapısı düzenleyici, malzeme kütüphanesi (Dk/Df, frekansa göre) | Var | Stackup yalnız kayıpsız saklanıyor |
-| Empedans: hedef Z0 / Zdiff'ten katmana göre genişlik ve aralık | Var (alan çözücü) | Yok |
+| Katman yapısı düzenleyici, malzeme kütüphanesi (Dk/Df, frekansa göre) | Var | Stackup okunuyor (yoksa KiCad'in varsayılanı), düzenleyici yok |
+| Empedans: hedef Z0 / Zdiff'ten katmana göre genişlik ve aralık | Var (alan çözücü) | Kapalı formül, 4 hat türü, iki yönlü (YH0) |
 | Empedans güdümlü net sınıfları ve kurallar | Var | `.kicad_pro` genişlik/aralık okunuyor, düzenleme yok |
 | Diferansiyel çift tanıma, aralık toleransı, bağlanmamış uzunluk, faz/kayma | Var | Yok |
 | Diferansiyel çift yönlendirme (aralığı koruyarak, ortak via) | Var | Yok (tek iz çizme var) |
@@ -52,6 +52,30 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      → genişlik/aralık). Seçili izin empedansı seçim bilgisinde.
    - Net sınıfı ekranı: hedef empedans → katman başına genişlik/aralık önerisi, `.kicad_pro`'ya yazma.
    - `.kicad_dru` okuma ve DRC'de uygulama (KiCad'e karşı oracle).
+
+   **Durum (2026-12-09, dal `phase-yh0`):**
+   - Yapıldı: `core/src/stackup.*`: KiCad'in stackup'ı, dosyada yoksa KiCad'in varsayılan yığını;
+     bakır katman başına iz geometrisi (dış katman mikroşerit, iç katman stripline; düzlemler komşu
+     bakır katmanlar, iç katmanda εr iki yanın kalınlık ağırlıklı ortalaması). `core/src/impedance.*`:
+     mikroşerit (Hammerstad-Jensen + Kirschning-Jansen dağılımı), stripline (Cohn / Wheeler; kaydırılmış
+     iz iki ortalı hattın paraleli), kuplajlı mikroşerit (Kirschning-Jansen 1984), kuplajlı stripline
+     (Cohn 1955, ortalı ya da kaydırılmış); hedef empedanstan genişlik. Uygulamada empedans sayfası
+     (`App/ImpedanceViews.swift`; kart katmanı seçilince değerler stackup'tan gelir), `kpcli zcalc`,
+     `zcheck`, `stackup`.
+   - Doğrulama: mikroşerit, stripline ve kuplajlı mikroşerit KiCad 10'un hesaplayıcısıyla 926 durumda
+     aynı (Z0 ve εeff %0,000; Zdiff %0,26: KiCad statik Zo'nun iki katını yazıyor, biz frekanstakini,
+     KiCad'in kendi sentezi gibi) — `samples/calc/impedance_kicad10.txt`. KiCad'in transline kodu yalnız
+     uygulama dışında oracle olarak derlendi (Fatih'in onayıyla), Netloom'a kod girmedi. Stackup okuma
+     19 kartta pcbnew + IPC-2581 ile aynı (`tools/oracle/stackup_compare.py`). Kuplajlı stripline için
+     KiCad güvenilir değil (aşağıda); 2B alan çözücüye (`tools/oracle/fd_stripline.py`) karşı Zdiff
+     ≤ %2,2, çift mod ≤ %3,7, tek kaydırılmış iz ≤ %3,1 (KiCad'in de modeli) — ctest `stripline_field`.
+   - KiCad 10'da bulunanlar (KiCad'e bildirilebilir): kuplajlı stripline eliptik integrale k yerine
+     m = k² bekleyen yordama k veriyor (w/b = 2 havada tek iz sınırı 36,15 Ω, kendi stripline'ı 38,58);
+     Cohn'un yakın aralık tek mod formülünde √εr eksik (tek mod %17'ye kadar sapıyor); IPC-2581
+     dışa aktarımı her alt katmana ilk alt katmanın kalınlığını/malzemesini yazıyor; pcbnew malzemesi
+     boş maske/alt katmanın εr/tanδ'sını kaydetmiyor; birim yayılma gecikmesinde c = 2,99e8.
+   - Kalan: gömülü mikroşerit ve topraklı eş düzlemli (CPWG); stackup düzenleyici ve malzeme
+     kütüphanesi; seçili izin empedansı; net sınıfı hedef empedans ekranı; `.kicad_dru`.
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

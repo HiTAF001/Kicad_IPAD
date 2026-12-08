@@ -27,6 +27,7 @@ Run with KiCad's Python (it has pcbnew):
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -125,8 +126,11 @@ def reference_from_pcbnew( board, ipc_values ):
     import pcbnew
 
     with tempfile.TemporaryDirectory() as tmp:
+        # Load a copy: pcbnew writes a .kicad_prl next to the board it opens.
+        copy = os.path.join( tmp, "board.kicad_pcb" )
+        shutil.copyfile( board, copy )
         out = os.path.join( tmp, "saved.kicad_pcb" )
-        pcbnew.SaveBoard( out, pcbnew.LoadBoard( board ) )
+        pcbnew.SaveBoard( out, pcbnew.LoadBoard( copy ) )
 
         with open( out, encoding="utf-8" ) as f:
             tree = parse_sexpr( f.read() )
@@ -164,8 +168,10 @@ IPC_TYPES = { "F.Silkscreen": "Top Silk Screen", "F.Paste": "Top Solder Paste", 
 
 def ipc_xml( board ):
     with tempfile.TemporaryDirectory() as tmp:
+        copy = os.path.join( tmp, "board.kicad_pcb" )   # kicad-cli also leaves a .kicad_prl
+        shutil.copyfile( board, copy )
         out = os.path.join( tmp, "board.xml" )
-        subprocess.run( [ KICAD_CLI, "pcb", "export", "ipc2581", "-o", out, board ], check=True,
+        subprocess.run( [ KICAD_CLI, "pcb", "export", "ipc2581", "-o", out, copy ], check=True,
                         capture_output=True )
 
         with open( out, encoding="utf-8" ) as f:

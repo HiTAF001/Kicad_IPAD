@@ -259,6 +259,8 @@ cmake --build build
 ./build/kpcli sheets samples/pic_programmer.kicad_sch                        # sayfa hiyerarşisi
 ./build/kpcli netlist samples/pic_programmer.kicad_sch                       # netler ve pinleri
 ./build/kpcli root path/to/project/                                          # kök sayfa tahmini
+./build/kpcli stackup samples/calc/stackup/rogers.kicad_pcb                  # katman yapısı, katman başına iz geometrisi
+./build/kpcli zcalc cases.txt                                                # empedans; satırlar 'ms er h t w f', 'csl ...'
 ctest --test-dir build
 ```
 
@@ -304,6 +306,12 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
   için referans aynı tasarımın KiCad'in içe aktardığı kartı: 5 tasarımda 128 kart netinin 128'i
   aynı pad'lerle (457 pad). Net adlarının 98'i aynı; 30'u KiCad'in de etiket koymadığı tek parçalı
   netler (KiCad gibi `Net-(...)` adı alıyor).
+- **Empedans** (YH0): mikroşerit, stripline ve kuplajlı mikroşerit KiCad 10'un hesaplayıcısıyla
+  926 durumda aynı (`samples/calc/impedance_kicad10.txt`; KiCad'in transline kodu yalnız uygulama
+  dışında oracle olarak derlendi). KiCad'in kuplajlı stripline'ı hatalı olduğundan o, 2B alan
+  çözücüye (`tools/oracle/fd_stripline.py`) karşı sınanıyor: Zdiff ≤ %2,2
+  (`samples/calc/stripline_field.txt`). Katman yapısı okuma 19 kartta pcbnew + IPC-2581 ile aynı
+  (`tools/oracle/stackup_compare.py`). Ayrıntı ve KiCad'de bulunan hatalar: `docs/allegro-denklik.md`.
 
 ### Çeviriler
 

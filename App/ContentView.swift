@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var showInfo = false
     @State private var showHelp = false
     @State private var showSearch = false
+    @State private var showImpedance = false
     @State private var showPro = false
     @State private var showPartMaker = false
 
@@ -145,6 +146,10 @@ struct ContentView: View {
                 SearchView()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $showImpedance) {
+                ImpedanceSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showDRC) {
                 DRCView()
                     .environmentObject(store)
@@ -271,6 +276,8 @@ struct ContentView: View {
                         store.showLibrary = true
                     } else if panel == "newpart" {
                         showPartMaker = true
+                    } else if panel == "impedance" {
+                        showImpedance = true
                     }
                 }
             }
@@ -378,6 +385,14 @@ struct ContentView: View {
                         store.showFab = true
                     } label: {
                         Label("Fabrication files", systemImage: "shippingbox")
+                    }
+                }
+
+                if store.board?.isSchematic == false {
+                    Button {
+                        showImpedance = true
+                    } label: {
+                        Label("Impedance", systemImage: "waveform.path")
                     }
                 }
 

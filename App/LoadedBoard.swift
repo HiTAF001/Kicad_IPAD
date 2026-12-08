@@ -1487,3 +1487,66 @@ extension LoadedBoard {
         return FabPackage(files: files, zip: zip, boardZip: boardZip, warnings: warnings, ok: kp_fab_ok(fab) != 0)
     }
 }
+
+
+// MARK: - YH0 stackup
+
+/// One layer of the board stack, top to bottom (kp_board_stackup_layer).
+struct StackupLayer: Identifiable {
+    let id: Int
+    let name: String
+    let type: String
+    let material: String
+    let thickness: Double
+    let epsilonR: Double
+    let lossTangent: Double
+    let sublayers: Int
+
+    var isCopper: Bool { type == "copper" }
+    var isDielectric: Bool { type == "core" || type == "prepreg" }
+}
+
+/// Where a trace on one copper layer sits (kp_board_trace_geometry).
+struct TraceGeometry {
+    enum Kind { case none, microstrip, stripline }
+
+    let kind: Kind
+    let thickness: Double
+    /// Microstrip: dielectric height; stripline: plane-to-plane spacing.
+    let height: Double
+    /// Stripline: gap between the upper plane and the top of the trace.
+    let gapAbove: Double
+    let epsilonR: Double
+    let lossTangent: Double
+}
+
+extension LoadedBoard {
+    /// The layer stack; fromFile is false when it is KiCad's default for this board.
+    var stackup: (layers: [StackupLayer], fromFile: Bool) {
+        guard !isSchematic else { return ([], false) }
+
+        var fromFile: Int32 = 0
+        let count = Int(kp_board_stackup_count(handle, &fromFile))
+        var layers: [StackupLayer] = []
+
+        for i in 0..<count {
+            let l = kp_board_stackup_layer(handle, Int32(i))
+            layers.append(StackupLayer(id: i,
+                                       name: l.name.map { String(cString: $0) } ?? "",
+                                       type: l.type.map { String(cString: $0) } ?? "",
+                                       material: l.material.map { String(cString: $0) } ?? "",
+                                       thickness: l.thickness, epsilonR: l.epsilon_r,
+                                       lossTangent: l.loss_tangent, sublayers: Int(l.sublayers)))
+        }
+
+        return (layers, fromFile != 0)
+    }
+
+    func traceGeometry(layer: String) -> TraceGeometry {
+        let g = kp_board_trace_geometry(handle, layer)
+        let kind: TraceGeometry.Kind = g.kind == Int32(KP_TRACE_MICROSTRIP) ? .microstrip
+            : g.kind == Int32(KP_TRACE_STRIPLINE) ? .stripline : .none
+        return TraceGeometry(kind: kind, thickness: g.t, height: g.h, gapAbove: g.a, epsilonR: g.epsilon_r,
+                             lossTangent: g.loss_tangent)
+    }
+}
