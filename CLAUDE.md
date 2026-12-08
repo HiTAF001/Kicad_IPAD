@@ -2,7 +2,8 @@
 
 Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-12-08,
 sürüm 0.9.0: Faz 7–9, Projeler ve konumlar, Eagle görüntüleme, Faz 10 üretici ön ayarları `main`'de.
-Yön: Fatih'in isteği, Allegro'ya denklik (`docs/allegro-denklik.md`); Faz 10 planı onun alt kümesi.
+Yön: Fatih'in isteği, Allegro'ya denklik = **yüksek hızlı kart tasarımı** (`docs/allegro-denklik.md`,
+aşamalar YH0–YH5). Bakır dolgu, 3B, itmeli yönlendirici "temel" işler (Faz 10 planı), Allegro'nun farkı değil.
 
 ## Kullanıcı tercihleri (önce bunlar)
 

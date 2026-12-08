@@ -1,79 +1,91 @@
-# Allegro'ya denklik — fark analizi ve plan
+# Allegro'ya denklik — yüksek hızlı kart tasarımı
 
-Fatih'in isteği (2026-12-08): "Allegro'dan bir farkı kalmasın, ona denk yapalım." Karşılaştırılan
-ürün Cadence **Allegro X PCB Designer** (kısıt yöneticisi, yüksek hızlı tasarım, HDI ve analiz
-araçlarıyla birlikte). Bu belge Netloom'un bugünkü durumunu Allegro'nun ana alanlarıyla karşılaştırır
-ve kapanış sırasını önerir. Faz 10 planı (`docs/faz10-kicad-araclari.md`, KiCad'in araçları) bunun
-alt kümesidir: KiCad'de olan her şey zaten bu yolun üstünde.
+Fatih'in isteği (2026-12-08): "Allegro'dan bir farkı kalmasın, ona denk yapalım." Ardından netleştirdi:
+3B görünüm ve bakır dolgu her kart programında **zaten olması gereken** şeyler. Allegro'dan
+beklenen asıl şey **yüksek hızlı kart tasarımı**. Karşılaştırılan ürün Cadence **Allegro X PCB
+Designer**'ın yüksek hız tarafı: kısıt yöneticisi, empedans, diferansiyel çiftler, gecikme
+eşleme, yüksek hız yönlendirme ve tasarım sırasında analiz.
 
-## 1. Gerçekçi çerçeve
+## 1. İlkeler
 
-- Allegro onlarca yıllık, çok büyük bir üründür. "Fark kalmasın" tek sürümlük iş değil, sürüm sürüm
-  kapanan bir yol haritasıdır. Her aşama kendi başına kullanılabilir bir şey bırakmalı.
-- **Dosya biçimi KiCad olarak kalır.** Kurallar `.kicad_pro` / `.kicad_dru`'ya, ayar desenleri
-  `tuning_pattern` olarak, katman yapısı `stackup` olarak yazılır. Allegro'da olup KiCad biçiminde
-  yeri olmayan şeyler (ör. bölgeye göre farklı katman yapısı) ayrı karar ister; KiCad uyumluluğu
-  bozulmaz.
-- **Doğrulama:** KiCad'de karşılığı olan her özellik KiCad 10'a karşı oracle'la (şimdiye kadarki
-  gibi). Allegro ticari bir ürün ve elimizde yok; KiCad'de karşılığı olmayanlar yayımlanmış
-  formüllere, standartlara (IPC-2141, IPC-2221/2152, IPC-7351) ve bilinen ölçüm sonuçlarına karşı
-  sınanır. Allegro'nun kodu ve belgeleri kopyalanmaz; yalnız ne yaptığı referans alınır.
-- iPad sınırları: alan çözücü (field solver) ve SI/PI benzetimi gibi ağır hesaplar en sona; önce
-  formüle ve geometriye dayalı, anında sonuç veren kontroller.
+- **Ana yol yüksek hız (YH0–YH5).** Temel eksikler (bölüm 4) ayrı yürür; yalnız yüksek hızın ön
+  koşulu olanlar (bakır dolgu, itmeli yönlendirici) sıraya bağlanır.
+- **Dosya biçimi KiCad olarak kalır.** Katman yapısı `stackup`, net sınıfları `.kicad_pro`, özel
+  kurallar `.kicad_dru`, ayar desenleri `tuning_pattern`; KiCad'de yeri olmayan bilgi (ör. malzeme
+  kütüphanesi, arayüz şablonu adı) proje klasöründe ayrı bir Netloom dosyasında, KiCad dosyası
+  bozulmadan.
+- **Doğrulama:** KiCad 10'da karşılığı olanlar (diferansiyel çift ve uzunluk/kayma kuralları,
+  menderes, net sınıfları) KiCad'e karşı oracle'la. Karşılığı olmayanlar (empedans, gecikme,
+  karışma, dönüş yolu) yayımlanmış formüllere, standartlara (IPC-2141, IPC-2221/2152) ve bilinen
+  ölçüm/benzetim sonuçlarına karşı test vektörleriyle. Allegro ticari bir ürün ve elimizde yok;
+  kodu ve belgeleri kopyalanmaz, yalnız ne yaptığı referans alınır.
+- iPad'de anında sonuç: önce formül ve geometri; ağır benzetim (S-parametresi, göz diyagramı) en sona.
 
-## 2. Alan alan durum
+## 2. Yüksek hız: Allegro'da olan, Netloom'da olan
 
-| # | Allegro alanı | Netloom bugün | Büyüklük |
-|---|---|---|---|
-| A | Kısıt yöneticisi: net sınıfları, sınıftan sınıfa aralık, katmana göre kurallar, bölge kuralları, via listeleri | `.kicad_pro` net sınıfı kurallarıyla DRC; düzenleme ekranı ve `.kicad_dru` yok | M–L |
-| B | Katman yapısı (stackup) ve empedans: kalınlık, εr, hedef Z0'dan genişlik | Stackup yalnız kayıpsız saklanıyor, okunmuyor; hesap yok | M |
-| C | Yüksek hız: diferansiyel çift, uzunluk/gecikme (ps) eşleme, eşleşmiş gruplar, kayma (skew), uzunluk ayarı (menderes) | Net uzunluğu gösteriliyor (`netTrackLength`); geri kalanı yok | L |
-| D | Etkileşimli yönlendirme: itme/kaydırma (push & shove), sarılma, çok hatlı (bus) yönlendirme, fanout, temizleme (gloss) | Pencil ile 45° iz, bakıra tutunma, otomatik via, kısa devre engeli; itme yok | L |
-| E | Otomatik yönlendirici (Allegro PCB Router / Specctra) | Yok | M (DSN/SES ile Freerouting) – L (kendi) |
-| F | Bakır şekiller: dinamik dolgu, termal bağlantı, düzlem bölme | Dolgu yok (dosyadaki eski dolgu basılıyor, uyarı var) | L |
-| G | Yerleştirme: odalar (rooms), yeniden kullanım (replicate), hizala/dağıt, pin/kapı takası, alt yüze yerleştirme | Kütüphaneden ön yüze yerleştirme | M |
-| H | Kütüphane: padstack, footprint ve sembol düzenleyiciler | Üretici (Faz 9) + tarayıcı | L |
-| I | HDI ve ileri üretim: mikrovia, kör/gömülü, yığılı/kaydırılmış via, via-in-pad, backdrill, teardrop, gömülü parça, rigid-flex | KiCad via türleri okunuyor ve çiziliyor; düzenleme ve kuralları yok | L |
-| J | DFM/DFA: halka genişliği, asit tuzağı, ince şeritler, maske köprüsü, test noktaları, montaj aralıkları | KiCad DRC kümesi; üreticiye özel kural paketi yok | M |
-| K | Üretim çıktıları: Gerber X2, Excellon, ODB++, IPC-2581, IPC-D-356, delik tablosu, çizimler, panel | Gerber X2, Excellon, BOM, CPL, JLCPCB/PCBWay ön ayarları | M |
-| L | Analiz: empedans haritası, kuplaj/karışma (crosstalk), dönüş yolu (return path), yansıma; PI/IR düşümü (Sigrity) | Yok | M (geometrik) – XL (benzetim) |
-| M | 3B görünüm, STEP içe/dışa aktarma, MCAD işbirliği | Yok | L |
-| N | Şema akışı: çapraz seçme, ECO, geri açıklama (back-annotation), varyantlar | Şema görüntüleme/düzenleme, "kartı şemadan güncelle"; tel çizme ve geri açıklama yok | M–L |
-| O | Takım çalışması: aynı kartta eş zamanlı düzenleme, tasarım karşılaştırma | Konumlar (bulut klasörleri); Git + görsel fark Pro adayı | L–XL |
-| P | Allegro dosyalarını açma (`.brd`, ikili ve kapalı biçim) | Yok | Araştırma (KiCad'in Fabmaster içe aktarımı ve açık okuyucular incelenir) |
-| Q | Betik ve otomasyon (SKILL) | Yok | Sonraya |
+| Yetenek | Allegro | Netloom bugün |
+|---|---|---|
+| Katman yapısı düzenleyici, malzeme kütüphanesi (Dk/Df, frekansa göre) | Var | Stackup yalnız kayıpsız saklanıyor |
+| Empedans: hedef Z0 / Zdiff'ten katmana göre genişlik ve aralık | Var (alan çözücü) | Yok |
+| Empedans güdümlü net sınıfları ve kurallar | Var | `.kicad_pro` genişlik/aralık okunuyor, düzenleme yok |
+| Diferansiyel çift tanıma, aralık toleransı, bağlanmamış uzunluk, faz/kayma | Var | Yok |
+| Diferansiyel çift yönlendirme (aralığı koruyarak, ortak via) | Var | Yok (tek iz çizme var) |
+| Uzunluk ve gecikme (ps) kuralları, katmana göre yayılma hızı, via ve pad-to-die dahil | Var | Net iz uzunluğu gösteriliyor |
+| Eşleşmiş gruplar (toleranslı), Xnet (seri dirençten geçen net), pin çiftleri | Var | Yok |
+| Canlı zamanlama göstergesi (hangi net kısa/uzun, renkli) | Var | Yok |
+| Otomatik-etkileşimli gecikme / faz ayarı (menderes) | Var | Yok |
+| Topoloji: zincir, fly-by (DDR), T dalı | Var | Yok |
+| Via sayısı, saplama (stub) uzunluğu, backdrill, dış katmanda açık uzunluk sınırı | Var | Via türleri okunuyor; kural yok |
+| Paralellik / karışma (crosstalk) kuralları | Var | Yok |
+| Tasarım sırasında analiz: segment empedansı, kuplaj, dönüş yolu, yansıma | Var | Yok |
+| Arayüz kısıt şablonları (DDR, PCIe, USB vb.) | Kurulabilir (ECSet) | Yok |
 
-## 3. Aşamalar (öneri sırası)
+## 3. Aşamalar
 
-Her aşama bir sürüm; her birinde oracle'lı test, 11 dil, CI ekran görüntüsü.
+Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
 
-1. **A0 — Kısıt yöneticisinin temeli + empedans** (Fatih'in seçtiği ilk iş bunun içinde)
-   - Stackup okuma (katman kalınlıkları, εr, bakır kalınlığı) ve gösterme.
-   - Empedans hesabı: mikroşerit, stripline, topraklı eş düzlemli, kenar kuplajlı diferansiyel;
-     iki yönlü (genişlik → Z0, hedef Z0 → genişlik); seçili izin empedansı seçim bilgisinde.
-   - Net sınıfı ekranı (genişlik, aralık, via, diferansiyel çift aralığı), `.kicad_pro`'ya yazma.
-   - `.kicad_dru` özel kurallarını okuma ve DRC'de uygulama (KiCad'e karşı oracle).
-   - Hesap araçlarının ilk dilimi (Faz 10 bölüm 7): küçük ve bağımsız, aynı ekranda.
-2. **A1 — Yüksek hız**
-   - Diferansiyel çift tanıma (`_P/_N`, `+/-`), çift kuralları ve DRC (aralık, bağlanmamış uzunluk,
-     kayma).
-   - Uzunluk ve gecikme ölçümü (εr'den yayılma hızı, via uzunluğu dahil), eşleşmiş gruplar.
-   - Seçilen yolun uzunluğunu ayarlama (menderes, `tuning_pattern`), sonra çift içi kayma ayarı.
-3. **A2 — Bakır şekil doldurma**: KiCad uyumlu dolgu (termal, boşluk, ada silme, öncelik). Dönüş yolu
-   ve DFM kontrolleri buna dayanır.
-4. **A3 — Etkileşimli yönlendirici**: itme/kaydırma, diferansiyel çift yönlendirme, fanout; Specctra
-   DSN dışa / SES içe aktarma (bilgisayarda Freerouting ile otomatik yönlendirme).
-5. **A4 — Üretim ve DFM**: ODB++, IPC-2581, IPC-D-356 (KiCad 10'un `kicad-cli` çıktılarına karşı),
-   delik tablosu ve çizimler, JLCPCB / PCBWay yetenek kurallarıyla DFM paketi, panel.
-6. **A5 — Kütüphane düzenleyicileri**: padstack, footprint, sembol (Faz 10 bölüm 2 ve 4).
-7. **A6 — 3B ve ileri üretim**: 3B görünüm + STEP, alt yüze yerleştirme, kör/gömülü/mikro via
-   düzenleme ve kuralları, backdrill, teardrop.
-8. **A7 — Analiz**: empedans haritası, kuplaj ve karışma tahmini, dönüş yolu kontrolü (bölünmüş
-   düzlem geçişi, referans değişimi); alan çözücü ve benzetim en son.
-9. **Uzun vade**: eş zamanlı takım düzenlemesi, Allegro `.brd` okuma, rigid-flex, betik.
+1. **YH0 — Katman yapısı ve empedans** (Fatih'in seçtiği empedans işi burada)
+   - Stackup okuma/düzenleme: katman kalınlıkları, bakır kalınlığı, Dk/Df; küçük malzeme kütüphanesi
+     (FR-4 sınıfları, yaygın yüksek hız laminatları, değerler üretici veri sayfalarından).
+   - Empedans hesabı: mikroşerit, gömülü mikroşerit, stripline (simetrik/asimetrik), topraklı eş
+     düzlemli; kenar kuplajlı diferansiyel mikroşerit/stripline. İki yönlü (genişlik → Z0, hedef
+     → genişlik/aralık). Seçili izin empedansı seçim bilgisinde.
+   - Net sınıfı ekranı: hedef empedans → katman başına genişlik/aralık önerisi, `.kicad_pro`'ya yazma.
+   - `.kicad_dru` okuma ve DRC'de uygulama (KiCad'e karşı oracle).
+2. **YH1 — Diferansiyel çiftler**
+   - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
+   - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.
+   - Ön koşul: itmeli yönlendiricinin temeli (izler birbirini itmeden çift çizmek pratik değil).
+3. **YH2 — Uzunluk ve gecikme eşleme**
+   - Katmana göre etkin Dk'dan yayılma hızı; uzunluk ve gecikme (ps); via ve pad-to-die dahil.
+   - Eşleşmiş gruplar ve tolerans; Xnet (seri direnç/kapasitörden geçen net tek net sayılır).
+   - Canlı zamanlama göstergesi; seçilen yolun uzunluğunu ayarlama (menderes) ve çift içi kayma
+     ayarı; KiCad'in `tuning_pattern` biçimi.
+4. **YH3 — Arayüz şablonları**
+   - Hazır kural setleri: USB 2.0/3.x, PCIe, HDMI, Ethernet (100/1000BASE-T), DDR3/DDR4 (bayt
+     şeritleri, fly-by), MIPI CSI/DSI, LVDS. Değerler yayımlanmış standartlardan ve üretici uygulama
+     notlarından, kaynağı belgede yazılı.
+   - Seçilen netlere bir dokunuşla uygulama (net sınıfı + eşleşme grubu + empedans hedefi).
+5. **YH4 — Tasarım sırasında analiz** (ön koşul: bakır dolgu, bölüm 4)
+   - Segment empedans haritası: hedeften sapan bölümler (genişlik değişimi, referans düzlem boşluğu).
+   - Dönüş yolu: bölünmüş düzlem geçişi, referans katman değişiminde yakında dikiş via'sı yok.
+   - Karışma tahmini (paralel uzunluk + aralık + katman), via saplaması ve backdrill kontrolü.
+6. **YH5 — İleri hesap**
+   - 2B kesit alan çözücü (sınır elemanı; iPad'de saniyeler içinde), frekansa bağlı Dk/Df.
+   - Kayıp tahmini (dB/inç), sonra IBIS ile basit yansıma benzetimi; S-parametresi ve göz diyagramı
+     en sona.
 
-## 4. Fatih'e açık sorular
+## 4. Temel eksikler (her durumda yapılacak, Allegro'dan bağımsız)
 
-- Ücretsiz / Pro sınırı: KiCad'de olanlar ücretsiz (önceki karar). KiCad'de olmayan Allegro
-  düzeyi özellikler (ör. A7 analizleri, Git + görsel fark) Pro olsun mu?
-- A0'ın ardından sıra (A1 → A2 → A3 önerildi) uygun mu?
+Faz 10 planındaki KiCad eşdeğeri işler; sıra Fatih'le ayrıca belirlenir:
+- **Bakır bölge doldurma** (KiCad uyumlu: termal, boşluk, ada silme, öncelik) — YH4'ün ön koşulu.
+- **İtmeli yönlendirici** (push & shove) — YH1'in ön koşulu.
+- **3B görünüm** + STEP modelleri.
+- Alt yüze yerleştirme, kütüphane düzenleyicileri, şemaya tel/etiket çizme, ODB++ / IPC-2581,
+  hesap araçlarının genel dilimi (renk kodu, regülatör vb.).
+
+## 5. Fatih'e açık sorular
+
+- Ücretsiz / Pro sınırı: KiCad'de olanlar ücretsiz (önceki karar). KiCad'de olmayan yüksek hız
+  özellikleri (YH3 şablonları, YH4 analizi, YH5 hesapları) Pro olsun mu?
+- YH1'den önce itmeli yönlendiricinin temeli yapılmalı; bakır dolgu YH4'ten önce. Bu sıra uygun mu?
