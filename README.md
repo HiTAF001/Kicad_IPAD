@@ -125,7 +125,7 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
 
 ## iPad'e kurulum (Mac gerekmez)
 
-Kararlı sürümler **Releases**'ta, sürüm notlarıyla: ör. **v0.8.0** → `Netloom-0.8.0.ipa`.
+Kararlı sürümler **Releases**'ta, sürüm notlarıyla: ör. **v0.9.0** → `Netloom-0.9.0.ipa`.
 Ayrıca GitHub Actions her `main` push'unda imzasız bir `Netloom.ipa` üretir:
 
 - **Releases → "latest"** (son derleme, ön sürüm) sayfasında `Netloom.ipa` olarak, ya da

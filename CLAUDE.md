@@ -1,7 +1,8 @@
 # Netloom — Claude Code devir notu
 
-Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-11-28,
-sürüm 0.8.0, `main` (`9eb4f7c`) = Faz 8 bitti; Faz 7 + 8 `phase7`'den birleştirildi, CI yeşil.
+Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-12-08,
+sürüm 0.9.0: Faz 7–9, Projeler ve konumlar, Eagle görüntüleme, Faz 10 üretici ön ayarları `main`'de.
+Yön: Fatih'in isteği, Allegro'ya denklik (`docs/allegro-denklik.md`); Faz 10 planı onun alt kümesi.
 
 ## Kullanıcı tercihleri (önce bunlar)
 
@@ -35,7 +36,7 @@ tools/i18n/        ui.tsv + core.tsv (çeviri tablosu), generate.py, deepseek_re
 tools/oracle/      KiCad'e karşı doğrulama betikleri (aşağıda)
 samples/           pic_programmer.{kicad_pcb,kicad_sch}, pic_sockets.kicad_sch, ecc83-pp.kicad_pcb
 server/license/    Netloom Pro lisans sunucusu (Cloudflare Worker + D1, TypeScript; kendi README'si)
-project.yml        XcodeGen tanımı (MARKETING_VERSION 0.8.0); Xcode projesi CI'da üretilir
+project.yml        XcodeGen tanımı (MARKETING_VERSION 0.9.0); Xcode projesi CI'da üretilir
 ```
 
 ## Derleme ve test
@@ -120,7 +121,7 @@ imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 38 ekra
 - **Sürüm yayınlama:** `project.yml` `MARKETING_VERSION` + `docs/release-notes/v<sürüm>.md`, sonra
   `v<sürüm>` etiketini push et → `build.yml` kalıcı sürümü `Netloom-<sürüm>.ipa` ve SHA-256 ile
   yayınlar (etiket ≠ MARKETING_VERSION ise hata; etikette ekran görüntüsü işi çalışmaz).
-  Etiket push'u da dışa dönük: önce Fatih'e sor. İlk sürüm v0.8.0 (2026-11-28).
+  Etiket push'u da dışa dönük: önce Fatih'e sor. İlk sürüm v0.8.0 (2026-11-28), sonra v0.9.0 (2026-12-08). `kp_core_version` (`core/src/kpcore.cpp`) da aynı numara.
 - `appstore.yml`: elle çalıştırılır. 4 sır (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_P8`) varsa bulut imzalı arşiv + App Store Connect'e yükleme (varsayılan yalnız iPad);
   yoksa, ve `project.yml` / `Support/` değişen main push'larında, imzasız arşiv + paket kontrolü.

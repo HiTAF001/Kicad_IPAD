@@ -21,7 +21,7 @@ settings:
     GCC_ENABLE_CPP_EXCEPTIONS: YES
     GCC_ENABLE_CPP_RTTI: YES
     ENABLE_BITCODE: NO
-    MARKETING_VERSION: "0.8.0"
+    MARKETING_VERSION: "0.9.0"
     CURRENT_PROJECT_VERSION: "1"
 
 # shared scheme for `xcodebuild archive` (.github/workflows/appstore.yml)
