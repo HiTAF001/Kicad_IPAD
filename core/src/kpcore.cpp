@@ -3085,3 +3085,77 @@ extern "C" kp_board* kp_symbol_preview( const char* symbol_lib, size_t length, c
     kp_fab_input_free( in );
     return b;
 }
+
+
+// ---- YH0: transmission line impedance ---------------------------------------------------
+
+#include "impedance.h"
+
+namespace
+{
+
+kp_line_z toC( const kp::LineImpedance& aZ )
+{
+    return { aZ.z0, aZ.epsEff, aZ.delayPsPerCm };
+}
+
+
+kp_pair_z toC( const kp::PairImpedance& aZ )
+{
+    return { aZ.z0Even, aZ.z0Odd, aZ.zDiff, aZ.epsEffEven, aZ.epsEffOdd, aZ.delayEvenPsPerCm,
+             aZ.delayOddPsPerCm };
+}
+
+} // namespace
+
+
+extern "C" kp_line_z kp_calc_microstrip( double er, double h, double t, double w, double freq )
+{
+    return toC( kp::Microstrip( er, h, t, w, freq ) );
+}
+
+
+extern "C" kp_line_z kp_calc_stripline( double er, double h, double t, double w, double a, double freq )
+{
+    return toC( kp::Stripline( er, h, t, w, a, freq ) );
+}
+
+
+extern "C" kp_pair_z kp_calc_coupled_microstrip( double er, double h, double t, double w, double s,
+                                                 double freq )
+{
+    return toC( kp::CoupledMicrostrip( er, h, t, w, s, freq ) );
+}
+
+
+extern "C" kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s,
+                                                double freq )
+{
+    return toC( kp::CoupledStripline( er, h, t, w, s, freq ) );
+}
+
+
+extern "C" double kp_calc_microstrip_width( double er, double h, double t, double z0, double freq )
+{
+    return kp::MicrostripWidth( er, h, t, z0, freq );
+}
+
+
+extern "C" double kp_calc_stripline_width( double er, double h, double t, double z0, double a, double freq )
+{
+    return kp::StriplineWidth( er, h, t, z0, a, freq );
+}
+
+
+extern "C" double kp_calc_coupled_microstrip_width( double er, double h, double t, double zdiff, double s,
+                                                    double freq )
+{
+    return kp::CoupledMicrostripWidth( er, h, t, zdiff, s, freq );
+}
+
+
+extern "C" double kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s,
+                                                   double freq )
+{
+    return kp::CoupledStriplineWidth( er, h, t, zdiff, s, freq );
+}

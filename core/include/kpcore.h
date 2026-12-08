@@ -759,6 +759,39 @@ void        kp_libgen_free( kp_libgen* result );
 /** A schematic view (as kp_board_load_sch gives) of the first symbol in a symbol library, for previews. */
 kp_board*   kp_symbol_preview( const char* symbol_lib, size_t length, char* error, size_t error_size );
 
+/* ---- YH0: transmission line impedance ----------------------------------------------------
+ * Lengths in mm, frequency in Hz, delays in ps/cm. er = relative permittivity, h = dielectric
+ * height (stripline: plane to plane), t = copper thickness, w = width, s = gap of a pair,
+ * a = stripline track to top plane distance ((h - t) / 2 when centred). Checked against
+ * KiCad 10's calculator (samples/calc/impedance_kicad10.txt). */
+typedef struct
+{
+    double z0;
+    double eps_eff;
+    double delay_ps_per_cm;
+} kp_line_z;
+
+typedef struct
+{
+    double z0_even;
+    double z0_odd;
+    double z_diff;
+    double eps_eff_even;
+    double eps_eff_odd;
+    double delay_even_ps_per_cm;
+    double delay_odd_ps_per_cm;
+} kp_pair_z;
+
+kp_line_z kp_calc_microstrip( double er, double h, double t, double w, double freq );
+kp_line_z kp_calc_stripline( double er, double h, double t, double w, double a, double freq );
+kp_pair_z kp_calc_coupled_microstrip( double er, double h, double t, double w, double s, double freq );
+kp_pair_z kp_calc_coupled_stripline( double er, double h, double t, double w, double s, double freq );
+/** Widths for a target Z0 (single) or Zdiff at a fixed gap s (pairs). */
+double    kp_calc_microstrip_width( double er, double h, double t, double z0, double freq );
+double    kp_calc_stripline_width( double er, double h, double t, double z0, double a, double freq );
+double    kp_calc_coupled_microstrip_width( double er, double h, double t, double zdiff, double s, double freq );
+double    kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s, double freq );
+
 #ifdef __cplusplus
 }
 #endif

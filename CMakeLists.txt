@@ -40,6 +40,7 @@ add_library( kpcore STATIC
     core/src/eagle_sch.cpp
     core/src/fpgen.cpp
     core/src/symgen.cpp
+    core/src/impedance.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 
@@ -123,3 +124,10 @@ add_test( NAME libgen_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DSPECS=${CMAKE_SOURCE_DIR}/samples/libgen
                   -DOUT=${CMAKE_BINARY_DIR}/libgen_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/libgen_roundtrip.cmake )
+
+# YH0 impedance calculator against KiCad 10's calculator (tools/oracle/transline_ref.cpp).
+# Coupled stripline is checked against the field solver instead (KiCad's model is off there,
+# see docs/allegro-denklik.md).
+add_test( NAME impedance_vectors
+          COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/impedance_kicad10.txt
+                  --kinds ms,ms_w,sl,sl_w,cms,cms_w )

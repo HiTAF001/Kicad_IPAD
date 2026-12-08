@@ -42,6 +42,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -1885,6 +1886,251 @@ static int cmdLibgen( int argc, char** argv )
 }
 
 
+/// One impedance case: "kind numbers..." as in samples/calc/impedance_cases.txt.
+struct ZCase
+{
+    std::string         kind;
+    std::vector<double> v;
+};
+
+
+static bool parseZCase( const std::string& aText, ZCase& aOut )
+{
+    std::istringstream in( aText );
+
+    if( !( in >> aOut.kind ) )
+        return false;
+
+    aOut.v.clear();
+
+    for( double x; in >> x; )
+        aOut.v.push_back( x );
+
+    return true;
+}
+
+
+/// Netloom's results for a case as key/value pairs (the keys of impedance_kicad10.txt).
+static bool computeZCase( const ZCase& aCase, std::map<std::string, double>& aOut )
+{
+    const std::string& k = aCase.kind;
+    const auto&        v = aCase.v;
+    aOut.clear();
+
+    auto putLine = [&]( const kp_line_z& aZ, double aW )
+    {
+        aOut["z0"] = aZ.z0;
+        aOut["eeff"] = aZ.eps_eff;
+        aOut["delay"] = aZ.delay_ps_per_cm;
+        aOut["w"] = aW;
+    };
+
+    auto putPair = [&]( const kp_pair_z& aZ, double aW, double aS )
+    {
+        aOut["z0e"] = aZ.z0_even;
+        aOut["z0o"] = aZ.z0_odd;
+        aOut["zdiff"] = aZ.z_diff;
+        aOut["eeff_e"] = aZ.eps_eff_even;
+        aOut["eeff_o"] = aZ.eps_eff_odd;
+        aOut["delay_e"] = aZ.delay_even_ps_per_cm;
+        aOut["delay_o"] = aZ.delay_odd_ps_per_cm;
+        aOut["w"] = aW;
+        aOut["s"] = aS;
+    };
+
+    if( k == "ms" && v.size() == 5 )
+        putLine( kp_calc_microstrip( v[0], v[1], v[2], v[3], v[4] ), v[3] );
+    else if( k == "ms_w" && v.size() == 5 )
+    {
+        double w = kp_calc_microstrip_width( v[0], v[1], v[2], v[3], v[4] );
+        putLine( kp_calc_microstrip( v[0], v[1], v[2], w, v[4] ), w );
+    }
+    else if( k == "sl" && v.size() == 6 )
+        putLine( kp_calc_stripline( v[0], v[1], v[2], v[3], v[4], v[5] ), v[3] );
+    else if( k == "sl_w" && v.size() == 6 )
+    {
+        double w = kp_calc_stripline_width( v[0], v[1], v[2], v[3], v[4], v[5] );
+        putLine( kp_calc_stripline( v[0], v[1], v[2], w, v[4], v[5] ), w );
+    }
+    else if( k == "cms" && v.size() == 6 )
+        putPair( kp_calc_coupled_microstrip( v[0], v[1], v[2], v[3], v[4], v[5] ), v[3], v[4] );
+    else if( k == "cms_w" && v.size() == 6 )
+    {
+        double w = kp_calc_coupled_microstrip_width( v[0], v[1], v[2], v[3], v[4], v[5] );
+        putPair( kp_calc_coupled_microstrip( v[0], v[1], v[2], w, v[4], v[5] ), w, v[4] );
+    }
+    else if( k == "csl" && v.size() == 6 )
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], v[3], v[4], v[5] ), v[3], v[4] );
+    else if( k == "csl_w" && v.size() == 6 )
+    {
+        double w = kp_calc_coupled_stripline_width( v[0], v[1], v[2], v[3], v[4], v[5] );
+        putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], w, v[4], v[5] ), w, v[4] );
+    }
+    else
+        return false;
+
+    return true;
+}
+
+
+/// kpcli zcalc <cases>: Netloom's impedance results for each case.
+static int cmdZcalc( const char* aPath )
+{
+    std::ifstream in( aPath );
+
+    if( !in )
+    {
+        fprintf( stderr, "cannot read %s\n", aPath );
+        return 1;
+    }
+
+    for( std::string line; std::getline( in, line ); )
+    {
+        if( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+
+        ZCase                         c;
+        std::map<std::string, double> r;
+
+        if( line.empty() || line[0] == '#' || !parseZCase( line, c ) )
+            continue;
+
+        if( !computeZCase( c, r ) )
+        {
+            printf( "%s -> error=bad-line\n", line.c_str() );
+            continue;
+        }
+
+        printf( "%s ->", line.c_str() );
+
+        for( const auto& [key, value] : r )
+            printf( " %s=%.6f", key.c_str(), value );
+
+        printf( "\n" );
+    }
+
+    return 0;
+}
+
+
+/// kpcli zcheck <reference> [tolerance %] [--kinds a,b]: compare with reference results
+/// (KiCad's calculator or the field solver), per kind and key.
+static int cmdZcheck( const char* aPath, double aTolPercent, const std::string& aKinds )
+{
+    std::ifstream in( aPath );
+
+    if( !in )
+    {
+        fprintf( stderr, "cannot read %s\n", aPath );
+        return 1;
+    }
+
+    struct Stat
+    {
+        int                           cases = 0;
+        std::map<std::string, double> maxErr;
+    };
+
+    std::map<std::string, Stat> stats;
+    std::vector<std::string>    over;
+    int                         bad = 0;
+
+    for( std::string line; std::getline( in, line ); )
+    {
+        if( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+
+        size_t arrow = line.find( " -> " );
+
+        if( line.empty() || line[0] == '#' || arrow == std::string::npos )
+            continue;
+
+        ZCase c;
+
+        if( !parseZCase( line.substr( 0, arrow ), c ) )
+            continue;
+
+        if( !aKinds.empty() && ( "," + aKinds + "," ).find( "," + c.kind + "," ) == std::string::npos )
+            continue;
+
+        std::map<std::string, double> ref, got;
+        std::istringstream            rin( line.substr( arrow + 4 ) );
+
+        for( std::string kv; rin >> kv; )
+        {
+            size_t eq = kv.find( '=' );
+
+            if( eq != std::string::npos )
+                ref[kv.substr( 0, eq )] = atof( kv.c_str() + eq + 1 );
+        }
+
+        if( !computeZCase( c, got ) )
+        {
+            bad++;
+            over.push_back( line + "  [not computed]" );
+            continue;
+        }
+
+        bool        single = c.kind == "ms" || c.kind == "ms_w" || c.kind == "sl" || c.kind == "sl_w";
+        bool        synth = c.kind.size() > 2 && c.kind.compare( c.kind.size() - 2, 2, "_w" ) == 0;
+        std::vector<std::string> keys = single ? std::vector<std::string>{ "z0", "eeff" }
+                                               : std::vector<std::string>{ "z0e", "z0o", "zdiff",
+                                                                           "eeff_e", "eeff_o" };
+
+        if( synth )
+            keys.push_back( "w" );
+
+        Stat&       st = stats[c.kind];
+        std::string worst;
+        st.cases++;
+
+        for( const std::string& key : keys )
+        {
+            if( !ref.count( key ) || ref[key] == 0.0 )
+                continue;
+
+            double err = 100.0 * std::fabs( got[key] - ref[key] ) / std::fabs( ref[key] );
+
+            if( !( err == err ) )
+                err = 1e9;
+
+            st.maxErr[key] = std::max( st.maxErr[key], err );
+
+            if( err > aTolPercent )
+            {
+                char buf[96];
+                snprintf( buf, sizeof( buf ), " %s %.6g vs %.6g (%.2f%%)", key.c_str(), got[key],
+                          ref[key], err );
+                worst += buf;
+            }
+        }
+
+        if( !worst.empty() )
+        {
+            bad++;
+            over.push_back( line.substr( 0, arrow ) + " ->" + worst );
+        }
+    }
+
+    for( const auto& [kind, st] : stats )
+    {
+        printf( "%-6s %4d cases, max error %%:", kind.c_str(), st.cases );
+
+        for( const auto& [key, err] : st.maxErr )
+            printf( " %s=%.3f", key.c_str(), err );
+
+        printf( "\n" );
+    }
+
+    printf( "%d case(s) over %.2f%%\n", bad, aTolPercent );
+
+    for( size_t i = 0; i < over.size() && i < 20; i++ )
+        printf( "  %s\n", over[i].c_str() );
+
+    return bad == 0 ? 0 : 1;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -1968,6 +2214,25 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "check" ) )
         return cmdCheck( argc - 2, argv + 2 );
 
+    if( argc >= 3 && !strcmp( argv[1], "zcalc" ) )
+        return cmdZcalc( argv[2] );
+
+    if( argc >= 3 && !strcmp( argv[1], "zcheck" ) )
+    {
+        double      tol = 1.0;
+        std::string kinds;
+
+        for( int i = 3; i < argc; ++i )
+        {
+            if( !strcmp( argv[i], "--kinds" ) && i + 1 < argc )
+                kinds = argv[++i];
+            else
+                tol = atof( argv[i] );
+        }
+
+        return cmdZcheck( argv[2], tol, kinds );
+    }
+
     fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
@@ -1986,6 +2251,10 @@ int main( int argc, char** argv )
                      "  kpcli fpgen <package.json> <out.kicad_mod|->   (footprint from package dimensions, IPC-7351B)\n"
                      "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
+                     "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"
+                     "             'cms er h t w s f', 'csl er h t w s f', or ms_w/sl_w/cms_w/csl_w with a target Z for w)\n"
+                     "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
+                     "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"
                      "  (stats / render also take .kicad_mod and .kicad_sym files: the app's previews)\n" );
     return 2;
