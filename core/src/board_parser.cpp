@@ -702,6 +702,10 @@ void BoardParser::Parse( const char* aData, size_t aLen )
 
     m_board.copperStack = copper;
 
+    // KiCad's default stackup when the file has none (KiCad 5 or never edited).
+    if( !m_board.stackup.fromFile )
+        m_board.stackup = DefaultStackup( (int) copper.size(), m_board.thickness );
+
     // file net numbers, used when writing new items
     m_board.netCode.assign( m_board.nets.size(), -1 );
 
@@ -817,6 +821,9 @@ void BoardParser::parseSetup( N aNode )
     get( "hole_to_hole_min", r.holeToHoleMin );
     get( "trace_clearance", r.traceClearance );
     get( "edge_width", r.edgeWidth );
+
+    if( N st = aNode.find( "stackup" ) )
+        m_board.stackup = ParseStackup( st );
 
     if( N n = aNode.find( "pad_to_mask_clearance" ) )
         m_board.padToMask = n.num( 0, 0.0 );

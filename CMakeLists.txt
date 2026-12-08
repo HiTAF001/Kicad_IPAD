@@ -41,6 +41,7 @@ add_library( kpcore STATIC
     core/src/fpgen.cpp
     core/src/symgen.cpp
     core/src/impedance.cpp
+    core/src/stackup.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 
@@ -131,3 +132,10 @@ add_test( NAME libgen_roundtrip
 add_test( NAME impedance_vectors
           COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/impedance_kicad10.txt
                   --kinds ms,ms_w,sl,sl_w,cms,cms_w )
+
+# YH0 stackup: parsed layers, KiCad's default stack and the trace geometry per copper layer
+# (expected outputs checked against KiCad 10 with tools/oracle/stackup_compare.py).
+add_test( NAME stackup_samples
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DDIR=${CMAKE_SOURCE_DIR}/samples/calc/stackup
+                  -P ${CMAKE_SOURCE_DIR}/tools/stackup_check.cmake )

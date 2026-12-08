@@ -1,0 +1,19 @@
+stackup: KiCad default, 13 layers
+  F.SilkS        Top Silk Screen      0.0000  material="" er=1.000 tand=0.0000 sub=1
+  F.Paste        Top Solder Paste     0.0000  material="" er=1.000 tand=0.0000 sub=1
+  F.Mask         Top Solder Mask      0.0100  material="" er=3.300 tand=0.0000 sub=1
+  F.Cu           copper               0.0350
+  dielectric 1   core                 0.4800  material="FR4" er=4.500 tand=0.0200 sub=1
+  In1.Cu         copper               0.0350
+  dielectric 2   prepreg              0.4800  material="FR4" er=4.500 tand=0.0200 sub=1
+  In2.Cu         copper               0.0350
+  dielectric 3   core                 0.4800  material="FR4" er=4.500 tand=0.0200 sub=1
+  B.Cu           copper               0.0350
+  B.Mask         Bottom Solder Mask   0.0100  material="" er=3.300 tand=0.0000 sub=1
+  B.Paste        Bottom Solder Paste  0.0000  material="" er=1.000 tand=0.0000 sub=1
+  B.SilkS        Bottom Silk Screen   0.0000  material="" er=1.000 tand=0.0000 sub=1
+total: 1.6000 mm
+trace F.Cu     microstrip t=0.0350 h=0.4800 a=0.0000 er=4.500 tand=0.0200
+trace In1.Cu   stripline  t=0.0350 h=0.9950 a=0.4800 er=4.500 tand=0.0200
+trace In2.Cu   stripline  t=0.0350 h=0.9950 a=0.4800 er=4.500 tand=0.0200
+trace B.Cu     microstrip t=0.0350 h=0.4800 a=0.0000 er=4.500 tand=0.0200

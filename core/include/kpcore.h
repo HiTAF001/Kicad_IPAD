@@ -792,6 +792,42 @@ double    kp_calc_stripline_width( double er, double h, double t, double z0, dou
 double    kp_calc_coupled_microstrip_width( double er, double h, double t, double zdiff, double s, double freq );
 double    kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s, double freq );
 
+/* ---- YH0: board stackup ----------------------------------------------------------------- */
+
+/** One layer of the stack, top to bottom. Strings stay valid while the board lives. */
+typedef struct
+{
+    const char* name;         /**< "F.Cu", "dielectric 1", "F.Mask", ... */
+    const char* type;         /**< "copper", "core", "prepreg", "Top Solder Mask", ... */
+    const char* material;     /**< of the first sublayer, "" if none */
+    double      thickness;    /**< mm, all sublayers */
+    double      epsilon_r;    /**< thickness-weighted over the sublayers */
+    double      loss_tangent;
+    int32_t     sublayers;
+} kp_stackup_layer;
+
+/** Layers in the stack; *from_file (may be NULL) = 1 if the file has a stackup, 0 if this is
+ *  KiCad's default for the board's copper count and thickness. */
+int32_t          kp_board_stackup_count( const kp_board* board, int32_t* from_file );
+kp_stackup_layer kp_board_stackup_layer( const kp_board* board, int32_t index );
+
+enum
+{
+    KP_TRACE_NONE = 0,       /**< no reference plane */
+    KP_TRACE_MICROSTRIP = 1, /**< h = dielectric height */
+    KP_TRACE_STRIPLINE = 2   /**< h = plane-to-plane spacing, a = gap above the trace */
+};
+
+typedef struct
+{
+    int32_t kind;
+    double  t, h, a;
+    double  epsilon_r, loss_tangent;
+} kp_trace_geometry;
+
+/** Geometry of a trace on a copper layer ("F.Cu", "In1.Cu", ...), planes = next copper layers. */
+kp_trace_geometry kp_board_trace_geometry( const kp_board* board, const char* copper_layer );
+
 #ifdef __cplusplus
 }
 #endif

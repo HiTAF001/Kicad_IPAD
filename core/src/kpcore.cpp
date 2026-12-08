@@ -3159,3 +3159,56 @@ extern "C" double kp_calc_coupled_stripline_width( double er, double h, double t
 {
     return kp::CoupledStriplineWidth( er, h, t, zdiff, s, freq );
 }
+
+
+// ---- YH0: board stackup -------------------------------------------------------------------
+
+extern "C" int32_t kp_board_stackup_count( const kp_board* board, int32_t* from_file )
+{
+    if( !board )
+        return 0;
+
+    if( from_file )
+        *from_file = board->board.stackup.fromFile ? 1 : 0;
+
+    return (int32_t) board->board.stackup.layers.size();
+}
+
+
+extern "C" kp_stackup_layer kp_board_stackup_layer( const kp_board* board, int32_t index )
+{
+    kp_stackup_layer r { "", "", "", 0.0, 1.0, 0.0, 0 };
+
+    if( !board || index < 0 || index >= (int32_t) board->board.stackup.layers.size() )
+        return r;
+
+    const kp::StackupLayer& l = board->board.stackup.layers[(size_t) index];
+    r.name = l.name.c_str();
+    r.type = l.type.c_str();
+    r.material = l.subs.empty() ? "" : l.subs.front().material.c_str();
+    r.thickness = l.thickness();
+    r.epsilon_r = l.epsilonR();
+    r.loss_tangent = l.lossTangent();
+    r.sublayers = (int32_t) l.subs.size();
+    return r;
+}
+
+
+extern "C" kp_trace_geometry kp_board_trace_geometry( const kp_board* board, const char* copper_layer )
+{
+    kp_trace_geometry r { KP_TRACE_NONE, 0.0, 0.0, 0.0, 1.0, 0.0 };
+
+    if( !board || !copper_layer )
+        return r;
+
+    const kp::TraceGeometry g = kp::TraceGeometryFor( board->board.stackup, copper_layer );
+    r.kind = g.kind == kp::TraceGeometry::MICROSTRIP  ? KP_TRACE_MICROSTRIP
+             : g.kind == kp::TraceGeometry::STRIPLINE ? KP_TRACE_STRIPLINE
+                                                      : KP_TRACE_NONE;
+    r.t = g.t;
+    r.h = g.h;
+    r.a = g.a;
+    r.epsilon_r = g.epsilonR;
+    r.loss_tangent = g.lossTangent;
+    return r;
+}

@@ -21,6 +21,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "stackup.h"
+
 namespace kp
 {
 
@@ -352,6 +354,7 @@ public:
 
     std::vector<std::string> warnings;
     LegacyRules              legacyRules;
+    Stackup                  stackup;     ///< from the file, else KiCad's default
 
     // fabrication setup
     double padToMask = 0.0;          ///< default solder mask expansion

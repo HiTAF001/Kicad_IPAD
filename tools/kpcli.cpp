@@ -2131,6 +2131,55 @@ static int cmdZcheck( const char* aPath, double aTolPercent, const std::string& 
 }
 
 
+/// kpcli stackup <board>: the layer stack and the trace geometry of each copper layer.
+static int cmdStackup( const char* aPath )
+{
+    kp_board* b = load( aPath );
+
+    if( !b )
+        return 1;
+
+    int32_t   fromFile = 0;
+    const int n = kp_board_stackup_count( b, &fromFile );
+    double    total = 0.0;
+
+    printf( "stackup: %s, %d layers\n", fromFile ? "from file" : "KiCad default", n );
+
+    for( int i = 0; i < n; ++i )
+    {
+        kp_stackup_layer l = kp_board_stackup_layer( b, i );
+        total += l.thickness;
+        printf( "  %-14s %-20s %.4f", l.name, l.type, l.thickness );
+
+        if( !strcmp( l.type, "copper" ) )
+            printf( "\n" );
+        else
+            printf( "  material=\"%s\" er=%.3f tand=%.4f sub=%d\n", l.material, l.epsilon_r, l.loss_tangent,
+                    l.sublayers );
+    }
+
+    printf( "total: %.4f mm\n", total );
+
+    for( int i = 0; i < n; ++i )
+    {
+        kp_stackup_layer l = kp_board_stackup_layer( b, i );
+
+        if( strcmp( l.type, "copper" ) )
+            continue;
+
+        kp_trace_geometry g = kp_board_trace_geometry( b, l.name );
+        const char*       kind = g.kind == KP_TRACE_MICROSTRIP ? "microstrip"
+                                 : g.kind == KP_TRACE_STRIPLINE ? "stripline"
+                                                                : "none";
+        printf( "trace %-8s %-10s t=%.4f h=%.4f a=%.4f er=%.3f tand=%.4f\n", l.name, kind, g.t, g.h, g.a,
+                g.epsilon_r, g.loss_tangent );
+    }
+
+    kp_board_free( b );
+    return 0;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -2217,6 +2266,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "zcalc" ) )
         return cmdZcalc( argv[2] );
 
+    if( argc >= 3 && !strcmp( argv[1], "stackup" ) )
+        return cmdStackup( argv[2] );
+
     if( argc >= 3 && !strcmp( argv[1], "zcheck" ) )
     {
         double      tol = 1.0;
@@ -2251,6 +2303,7 @@ int main( int argc, char** argv )
                      "  kpcli fpgen <package.json> <out.kicad_mod|->   (footprint from package dimensions, IPC-7351B)\n"
                      "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
+                     "  kpcli stackup <board>   (layer stack, KiCad's default if the file has none, and trace geometry)\n"
                      "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"
                      "             'cms er h t w s f', 'csl er h t w s f', or ms_w/sl_w/cms_w/csl_w with a target Z for w)\n"
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"

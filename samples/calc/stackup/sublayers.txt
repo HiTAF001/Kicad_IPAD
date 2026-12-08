@@ -1,0 +1,19 @@
+stackup: from file, 13 layers
+  F.SilkS        Top Silk Screen      0.0000  material="" er=1.000 tand=0.0000 sub=1
+  F.Paste        Top Solder Paste     0.0000  material="" er=1.000 tand=0.0000 sub=1
+  F.Mask         Top Solder Mask      0.0150  material="" er=3.300 tand=0.0000 sub=1
+  F.Cu           copper               0.0350
+  dielectric 1   prepreg              0.2300  material="PR7628" er=3.591 tand=0.0130 sub=3
+  In1.Cu         copper               0.0180
+  dielectric 2   core                 1.0650  material="FR4" er=4.500 tand=0.0200 sub=1
+  In2.Cu         copper               0.0180
+  dielectric 3   prepreg              0.1800  material="FR4" er=3.700 tand=0.0040 sub=1
+  B.Cu           copper               0.0350
+  B.Mask         Bottom Solder Mask   0.0100  material="" er=3.800 tand=0.0250 sub=1
+  B.Paste        Bottom Solder Paste  0.0000  material="" er=1.000 tand=0.0000 sub=1
+  B.SilkS        Bottom Silk Screen   0.0000  material="" er=1.000 tand=0.0000 sub=1
+total: 1.6060 mm
+trace F.Cu     microstrip t=0.0350 h=0.2300 a=0.0000 er=3.591 tand=0.0130
+trace In1.Cu   stripline  t=0.0180 h=1.3130 a=0.2300 er=4.339 tand=0.0188
+trace In2.Cu   stripline  t=0.0180 h=1.2630 a=1.0650 er=4.384 tand=0.0177
+trace B.Cu     microstrip t=0.0350 h=0.1800 a=0.0000 er=3.700 tand=0.0040

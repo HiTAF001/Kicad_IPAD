@@ -1,0 +1,15 @@
+stackup: from file, 9 layers
+  F.Mask         Top Solder Mask      0.0200  material="" er=3.500 tand=0.0000 sub=1
+  F.Cu           copper               0.0350
+  dielectric 1   core                 0.5080  material="RO4350B" er=3.660 tand=0.0037 sub=1
+  In1.Cu         copper               0.0350
+  dielectric 2   prepreg              0.4000  material="FR408HR" er=3.680 tand=0.0092 sub=1
+  In2.Cu         copper               0.0350
+  dielectric 3   core                 0.5080  material="RO4350B" er=3.660 tand=0.0037 sub=1
+  B.Cu           copper               0.0350
+  B.Mask         Bottom Solder Mask   0.0200  material="" er=3.300 tand=0.0000 sub=1
+total: 1.5960 mm
+trace F.Cu     microstrip t=0.0350 h=0.5080 a=0.0000 er=3.660 tand=0.0037
+trace In1.Cu   stripline  t=0.0350 h=0.9430 a=0.5080 er=3.669 tand=0.0061
+trace In2.Cu   stripline  t=0.0350 h=0.9430 a=0.4000 er=3.669 tand=0.0061
+trace B.Cu     microstrip t=0.0350 h=0.5080 a=0.0000 er=3.660 tand=0.0037
