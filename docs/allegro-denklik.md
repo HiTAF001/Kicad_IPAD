@@ -68,7 +68,7 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      uygulama dışında oracle olarak derlendi (Fatih'in onayıyla), Netloom'a kod girmedi. Stackup okuma
      19 kartta pcbnew + IPC-2581 ile aynı (`tools/oracle/stackup_compare.py`). Kuplajlı stripline için
      KiCad güvenilir değil (aşağıda); 2B alan çözücüye (`tools/oracle/fd_stripline.py`) karşı Zdiff
-     ≤ %2,2, çift mod ≤ %3,7, tek kaydırılmış iz ≤ %3,1 (KiCad'in de modeli) — ctest `stripline_field`.
+     ≤ %2,9, çift mod ≤ %3,7, tek kaydırılmış iz ≤ %3,1 (KiCad'in de modeli) — ctest `stripline_field`.
    - KiCad 10'da bulunanlar (KiCad'e bildirilebilir): kuplajlı stripline eliptik integrale k yerine
      m = k² bekleyen yordama k veriyor (w/b = 2 havada tek iz sınırı 36,15 Ω, kendi stripline'ı 38,58);
      Cohn'un yakın aralık tek mod formülünde √εr eksik (tek mod %17'ye kadar sapıyor); IPC-2581

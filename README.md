@@ -309,7 +309,7 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
 - **Empedans** (YH0): mikroşerit, stripline ve kuplajlı mikroşerit KiCad 10'un hesaplayıcısıyla
   926 durumda aynı (`samples/calc/impedance_kicad10.txt`; KiCad'in transline kodu yalnız uygulama
   dışında oracle olarak derlendi). KiCad'in kuplajlı stripline'ı hatalı olduğundan o, 2B alan
-  çözücüye (`tools/oracle/fd_stripline.py`) karşı sınanıyor: Zdiff ≤ %2,2
+  çözücüye (`tools/oracle/fd_stripline.py`) karşı sınanıyor: Zdiff ≤ %2,9
   (`samples/calc/stripline_field.txt`). Katman yapısı okuma 19 kartta pcbnew + IPC-2581 ile aynı
   (`tools/oracle/stackup_compare.py`). Ayrıntı ve KiCad'de bulunan hatalar: `docs/allegro-denklik.md`.
 
