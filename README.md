@@ -261,6 +261,7 @@ cmake --build build
 ./build/kpcli root path/to/project/                                          # kök sayfa tahmini
 ./build/kpcli stackup samples/calc/stackup/rogers.kicad_pcb                  # katman yapısı, katman başına iz geometrisi
 ./build/kpcli zcalc cases.txt                                                # empedans; satırlar 'ms er h t w f', 'csl ...'
+#   alan çözücü: 'cpwg er h t w s f', 'cpw ...', 'fcvms er h t w d er_kaplama f'; '<tür>_w' hedef Z'den genişlik
 ctest --test-dir build
 ```
 
@@ -311,7 +312,11 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
   dışında oracle olarak derlendi). KiCad'in kuplajlı stripline'ı hatalı olduğundan o, 2B alan
   çözücüye (`tools/oracle/fd_stripline.py`) karşı sınanıyor: Zdiff ≤ %2,9
   (`samples/calc/stripline_field.txt`). Katman yapısı okuma 19 kartta pcbnew + IPC-2581 ile aynı
-  (`tools/oracle/stackup_compare.py`). Ayrıntı ve KiCad'de bulunan hatalar: `docs/allegro-denklik.md`.
+  (`tools/oracle/stackup_compare.py`). Kaplamalı mikroşerit (lehim maskesi, gömülü) ve eş düzlemli
+  dalga kılavuzu (CPW, CPWG) çekirdekteki 2B alan çözücüyle (`core/src/field_solver.*`): kesin ince
+  şerit sınırlarına göre ≤ %0,3, aynı yöntemin 4 kat ince ızgaralı Python sürümüne
+  (`tools/oracle/fd_line.py`) göre kalın bakırda ≤ %0,1 (`samples/calc/line_field.txt`).
+  Ayrıntı ve KiCad'de bulunan hatalar: `docs/allegro-denklik.md`.
 
 ### Çeviriler
 

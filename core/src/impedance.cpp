@@ -283,6 +283,26 @@ LineImpedance Stripline( double aEr, double aH, double aT, double aW, double aA,
 }
 
 
+LineImpedance CoveredMicrostrip( double aEr, double aH, double aT, double aW, double aD, double aErCover,
+                                 double aFreq )
+{
+    const MicrostripResult m = microstrip( aEr, aH, aT, aW, aFreq );
+
+    if( !( aD > 0.0 ) )
+        return { m.z0, m.epsEff, delayPsPerCm( m.epsEff ) };
+
+    // Bahl's buried microstrip (Wadell 3.6.3): eps_eff moves from the uncovered value towards
+    // that of a fully buried strip as exp( -2 b / h ), b = cover height over the substrate
+    // surface (so the strip thickness counts). A cover of another permittivity keeps the
+    // substrate's filling factor q of the uncovered line in the fully buried limit.
+    const double x = std::exp( -2.0 * ( aD + aT ) / aH );
+    const double q = aEr > 1.0 ? ( m.epsEff - 1.0 ) / ( aEr - 1.0 ) : 0.0;
+    const double epsBuried = aErCover + ( aEr - aErCover ) * q;
+    const double eps = m.epsEff * x + epsBuried * ( 1.0 - x );
+    return { m.z0 * std::sqrt( m.epsEff / eps ), eps, delayPsPerCm( eps ) };
+}
+
+
 PairImpedance CoupledMicrostrip( double aEr, double aH, double aT, double aW, double aS, double aFreq )
 {
     const double u = aW / aH;
@@ -529,6 +549,14 @@ double MicrostripWidth( double aEr, double aH, double aT, double aZ0, double aFr
 double StriplineWidth( double aEr, double aH, double aT, double aZ0, double aA, double aFreq )
 {
     return solveWidth( aH, aZ0, [&]( double w ) { return Stripline( aEr, aH, aT, w, aA, aFreq ).z0; } );
+}
+
+
+double CoveredMicrostripWidth( double aEr, double aH, double aT, double aZ0, double aD, double aErCover,
+                               double aFreq )
+{
+    return solveWidth( aH, aZ0,
+                       [&]( double w ) { return CoveredMicrostrip( aEr, aH, aT, w, aD, aErCover, aFreq ).z0; } );
 }
 
 

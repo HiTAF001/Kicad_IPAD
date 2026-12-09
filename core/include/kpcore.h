@@ -795,6 +795,24 @@ double    kp_calc_coupled_microstrip_width( double er, double h, double t, doubl
 double    kp_calc_coupled_stripline_width( double er, double h, double t, double zdiff, double s, double a,
                                            double freq );
 
+/** Closed-form microstrip under a planar cover d thick over the strip top, permittivity
+ *  er_cover (embedded microstrip: er_cover = er; solder mask ~3.3). Bahl's buried-microstrip
+ *  formula; within ~3 % of the field solver below (docs/allegro-denklik.md). */
+kp_line_z kp_calc_covered_microstrip( double er, double h, double t, double w, double d, double er_cover,
+                                      double freq );
+double    kp_calc_covered_microstrip_width( double er, double h, double t, double z0, double d, double er_cover,
+                                            double freq );
+
+/** Quasi-static 2-D field solver (core/src/field_solver.h): static values, no dispersion, about
+ *  a quarter second per line on a desktop and a few solves per width, so call it off the main
+ *  thread. z0 = 0 on bad input. t = 0 is allowed (an infinitely thin strip).
+ *  Coplanar waveguide: strip w, side grounds at gap s, substrate h; grounded = plane under the
+ *  substrate (CPWG). Checked against the exact thin-strip limits (samples/calc/line_field.txt). */
+kp_line_z kp_field_covered_microstrip( double er, double h, double t, double w, double d, double er_cover );
+kp_line_z kp_field_coplanar( double er, double h, double t, double w, double s, int32_t grounded );
+double    kp_field_covered_microstrip_width( double er, double h, double t, double z0, double d, double er_cover );
+double    kp_field_coplanar_width( double er, double h, double t, double z0, double s, int32_t grounded );
+
 /* ---- YH0: board stackup ----------------------------------------------------------------- */
 
 /** One layer of the stack, top to bottom. Strings stay valid while the board lives. */

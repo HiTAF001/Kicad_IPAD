@@ -1973,6 +1973,28 @@ static bool computeZCase( const ZCase& aCase, std::map<std::string, double>& aOu
         double w = kp_calc_coupled_stripline_width( v[0], v[1], v[2], v[3], v[4], v[5], v[6] );
         putPair( kp_calc_coupled_stripline( v[0], v[1], v[2], w, v[4], v[5], v[6] ), w, v[4] );
     }
+    else if( k == "cvms" && v.size() == 7 )  // covered microstrip, closed form: er h t w d er_cover f
+        putLine( kp_calc_covered_microstrip( v[0], v[1], v[2], v[3], v[4], v[5], v[6] ), v[3] );
+    else if( k == "cvms_w" && v.size() == 7 )
+    {
+        double w = kp_calc_covered_microstrip_width( v[0], v[1], v[2], v[3], v[4], v[5], v[6] );
+        putLine( kp_calc_covered_microstrip( v[0], v[1], v[2], w, v[4], v[5], v[6] ), w );
+    }
+    else if( k == "fcvms" && v.size() == 7 ) // field solver (f ignored)
+        putLine( kp_field_covered_microstrip( v[0], v[1], v[2], v[3], v[4], v[5] ), v[3] );
+    else if( k == "fcvms_w" && v.size() == 7 )
+    {
+        double w = kp_field_covered_microstrip_width( v[0], v[1], v[2], v[3], v[4], v[5] );
+        putLine( kp_field_covered_microstrip( v[0], v[1], v[2], w, v[4], v[5] ), w );
+    }
+    else if( ( k == "cpw" || k == "cpwg" ) && v.size() == 6 )   // field solver: er h t w s f
+        putLine( kp_field_coplanar( v[0], v[1], v[2], v[3], v[4], k == "cpwg" ), v[3] );
+    else if( ( k == "cpw_w" || k == "cpwg_w" ) && v.size() == 6 )
+    {
+        const int32_t grounded = k == "cpwg_w";
+        double        w = kp_field_coplanar_width( v[0], v[1], v[2], v[3], v[4], grounded );
+        putLine( kp_field_coplanar( v[0], v[1], v[2], w, v[4], grounded ), w );
+    }
     else
         return false;
 
@@ -2078,7 +2100,7 @@ static int cmdZcheck( const char* aPath, double aTolPercent, const std::string& 
             continue;
         }
 
-        bool        single = c.kind == "ms" || c.kind == "ms_w" || c.kind == "sl" || c.kind == "sl_w";
+        bool        single = c.kind.rfind( "cms", 0 ) != 0 && c.kind.rfind( "csl", 0 ) != 0;   // not a pair
         bool        synth = c.kind.size() > 2 && c.kind.compare( c.kind.size() - 2, 2, "_w" ) == 0;
         std::vector<std::string> keys = single ? std::vector<std::string>{ "z0", "eeff" }
                                                : std::vector<std::string>{ "z0e", "z0o", "zdiff",
@@ -2313,7 +2335,8 @@ int main( int argc, char** argv )
                      "  kpcli stackup <board>   (layer stack, KiCad's default if the file has none, and trace geometry)\n"
                      "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"
                      "             'cms er h t w s f', 'csl er h t w s f' (centred), 'csla er h t w s a f',\n"
-                     "             or ms_w/sl_w/cms_w/csl_w/csla_w with a target Z for w)\n"
+                     "             'cvms er h t w d er_cover f' (covered microstrip), field solver: 'fcvms ...',\n"
+                     "             'cpw er h t w s f', 'cpwg er h t w s f'; any kind + '_w' takes a target Z for w)\n"
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"

@@ -40,6 +40,7 @@ add_library( kpcore STATIC
     core/src/eagle_sch.cpp
     core/src/fpgen.cpp
     core/src/symgen.cpp
+    core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/stackup.cpp
 )
@@ -136,6 +137,14 @@ add_test( NAME impedance_vectors
 # YH0 stripline accuracy against a 2-D field solver (centred and off-centre, single and coupled)
 add_test( NAME stripline_field
           COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/stripline_field.txt 4 )
+
+# YH0 field solver (covered microstrip, coplanar waveguide) against exact limits and an
+# independent solver run; the covered-microstrip closed form against the same field values
+add_test( NAME line_field
+          COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/line_field.txt 0.5
+                  --kinds fcvms,cpw,cpwg,fcvms_w,cpw_w,cpwg_w )
+add_test( NAME covered_microstrip
+          COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/line_field.txt 3.5 --kinds cvms,cvms_w )
 
 # YH0 stackup: parsed layers, KiCad's default stack and the trace geometry per copper layer
 # (expected outputs checked against KiCad 10 with tools/oracle/stackup_compare.py).

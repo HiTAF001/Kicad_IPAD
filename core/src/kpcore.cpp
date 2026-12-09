@@ -3089,6 +3089,7 @@ extern "C" kp_board* kp_symbol_preview( const char* symbol_lib, size_t length, c
 
 // ---- YH0: transmission line impedance ---------------------------------------------------
 
+#include "field_solver.h"
 #include "impedance.h"
 
 namespace
@@ -3158,6 +3159,65 @@ extern "C" double kp_calc_coupled_stripline_width( double er, double h, double t
                                                    double a, double freq )
 {
     return kp::CoupledStriplineWidth( er, h, t, zdiff, s, a, freq );
+}
+
+
+extern "C" kp_line_z kp_calc_covered_microstrip( double er, double h, double t, double w, double d,
+                                                 double er_cover, double freq )
+{
+    return toC( kp::CoveredMicrostrip( er, h, t, w, d, er_cover, freq ) );
+}
+
+
+extern "C" double kp_calc_covered_microstrip_width( double er, double h, double t, double z0, double d,
+                                                    double er_cover, double freq )
+{
+    return kp::CoveredMicrostripWidth( er, h, t, z0, d, er_cover, freq );
+}
+
+
+namespace
+{
+
+kp_line_z fieldToC( const kp::FieldResult& aR )
+{
+    if( !aR.ok )
+        return { 0.0, 0.0, 0.0 };
+
+    // sqrt( eps ) / c in s/m -> ps/cm
+    return { aR.z0, aR.epsEff, std::sqrt( aR.epsEff ) / 299792458.0 * 1e10 };
+}
+
+} // namespace
+
+
+extern "C" kp_line_z kp_field_covered_microstrip( double er, double h, double t, double w, double d,
+                                                  double er_cover )
+{
+    return fieldToC( kp::FieldCoveredMicrostrip( er, h, t, w, d, er_cover ) );
+}
+
+
+extern "C" kp_line_z kp_field_coplanar( double er, double h, double t, double w, double s, int32_t grounded )
+{
+    return fieldToC( kp::FieldCoplanar( er, h, t, w, s, grounded != 0 ) );
+}
+
+
+extern "C" double kp_field_covered_microstrip_width( double er, double h, double t, double z0, double d,
+                                                     double er_cover )
+{
+    // the closed form lands within a few percent: two or three field solutions from there
+    const double guess = kp::CoveredMicrostripWidth( er, h, t, z0, d, er_cover, 1e6 );
+    return kp::FieldWidth( z0, guess, h, [&]( double w )
+                           { return kp::FieldCoveredMicrostrip( er, h, t, w, d, er_cover ).z0; } );
+}
+
+
+extern "C" double kp_field_coplanar_width( double er, double h, double t, double z0, double s, int32_t grounded )
+{
+    return kp::FieldWidth( z0, 0.0, h, [&]( double w )
+                           { return kp::FieldCoplanar( er, h, t, w, s, grounded != 0 ).z0; } );
 }
 
 

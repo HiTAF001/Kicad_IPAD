@@ -15,6 +15,8 @@
  *   dispersion of eps_eff and Z0 by Kirschning & Jansen (1982).
  * - Stripline: Cohn (1954) for wide strips, Wheeler's equivalent round conductor for
  *   narrow ones; an off-centre strip is the parallel combination of two centred lines.
+ * - Covered (embedded / solder-masked) microstrip: Bahl's buried-microstrip eps_eff on top of
+ *   the microstrip above, cover measured from the substrate surface (Wadell 3.6.3).
  * - Coupled microstrip: Kirschning & Jansen (1984) even/odd Z0 and eps_eff with
  *   dispersion, thickness correction after Jansen.
  * - Coupled stripline: Cohn (1955) zero-thickness even/odd impedances with his
@@ -62,6 +64,12 @@ LineImpedance Microstrip( double aEr, double aH, double aT, double aW, double aF
 /// top of the strip (centred strip: aA = ( aH - aT ) / 2).
 LineImpedance Stripline( double aEr, double aH, double aT, double aW, double aA, double aFreq );
 
+/// Microstrip under a dielectric cover aD thick over the top of the strip (planar, filling the
+/// space beside the strip too) of permittivity aErCover: embedded microstrip (aErCover = aEr)
+/// or a solder mask. aD <= 0 is the uncovered microstrip.
+LineImpedance CoveredMicrostrip( double aEr, double aH, double aT, double aW, double aD, double aErCover,
+                                 double aFreq );
+
 /// Edge-coupled microstrip pair, aS = edge-to-edge gap.
 PairImpedance CoupledMicrostrip( double aEr, double aH, double aT, double aW, double aS, double aFreq );
 
@@ -72,6 +80,8 @@ PairImpedance CoupledStripline( double aEr, double aH, double aT, double aW, dou
 /// Width for a target impedance (0 if the target cannot be reached).
 double MicrostripWidth( double aEr, double aH, double aT, double aZ0, double aFreq );
 double StriplineWidth( double aEr, double aH, double aT, double aZ0, double aA, double aFreq );
+double CoveredMicrostripWidth( double aEr, double aH, double aT, double aZ0, double aD, double aErCover,
+                               double aFreq );
 double CoupledMicrostripWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aFreq );
 double CoupledStriplineWidth( double aEr, double aH, double aT, double aZdiff, double aS, double aA,
                               double aFreq );

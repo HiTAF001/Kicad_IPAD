@@ -46,7 +46,8 @@ project.yml        XcodeGen tanımı (MARKETING_VERSION 0.9.0); Xcode projesi CI
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
                                                     # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip,
-                                                    # impedance_vectors, stripline_field, stackup_samples
+                                                    # impedance_vectors, stripline_field, line_field,
+                                                    # covered_microstrip, stackup_samples
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -92,6 +93,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `stackup_compare.py` — YH0: `kpcli stackup` çıktısını pcbnew'in yükle+kaydet stackup'ı ve IPC-2581
   εr/tanδ değerleriyle karşılaştırır (kartları geçici klasöre kopyalar: pcbnew `.kicad_prl` bırakır;
   `--synthetic DIR`; 2026-12-08: 19/19 aynı). KiCad'in python.exe'siyle.
+- `fd_line.py` — YH0: mikroşerit (kaplamalı / gömülü) ve CPW/CPWG için 2B alan çözücü, çekirdekteki
+  `field_solver.cpp` ile aynı yöntem (daha ince ızgara); `samples/calc/line_field.txt` buradan.
 - `fd_stripline.py` — YH0: stripline için 2B sonlu fark alan çözücü (Richardson, `--offset`,
   `--kpcli` ile karşılaştırma); `samples/calc/stripline_field.txt` buradan. KiCad'in python.exe'siyle
   (numpy); 0,0025 mm ızgarada bir durum ~10–60 dk.
@@ -118,7 +121,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 39 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 40 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -280,7 +283,7 @@ kalır. Git bağlantısı sonraki adım (Pro adayı: sürüm geçmişi, görsel 
 - CI: `phase-locations` dalında ilk denemede yeşil (76ee0e6, renk düzeltmesi b645cc2); birleştirmeden
   sonra çekirdek 8/8, lisans sunucusu 59/59, çeviri denetimi tamam.
 
-### YH0 — katman yapısı ve empedans (dal `phase-yh0`, 2026-12-09)
+### YH0 — katman yapısı ve empedans (`phase-yh0`, 2026-12-09; ilk kısım main'de 765d229)
 
 Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve durum `docs/allegro-denklik.md`.
 - Çekirdek: `stackup.*` (KiCad stackup'ı, yoksa KiCad'in varsayılan yığını; `TraceGeometryFor`: dış
@@ -288,9 +291,13 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   empedanstan genişlik), `kpcore.h` YH0 blokları, `kpcli stackup | zcalc | zcheck`.
 - Uygulama: `App/ImpedanceViews.swift` (araç çubuğu menüsünde "Impedance", katman seçilince değerler
   stackup'tan), `LoadedBoard.stackup / traceGeometry(layer:)`. CI ekran görüntüsü 39.
+- 2B alan çözücü (`field_solver.*`, `kp_field_*`, kpcli `fcvms|cpw|cpwg`, `_w` = genişlik): kaplamalı
+  mikroşerit ve CPW/CPWG; uygulamada arka planda (`FieldLineSolver`, `.task(id:)`). Kaplamalı
+  mikroşeridin kapalı formu `kp_calc_covered_microstrip` (kpcli `cvms`). Test verisi
+  `samples/calc/line_field.txt` (oracle `tools/oracle/fd_line.py`, KiCad'in python.exe'siyle). CI 40.
 - `samples/calc` test verisi uygulama paketine girmez (`project.yml` excludes).
-- Kalan: gömülü mikroşerit, CPWG, stackup düzenleyici + malzeme kütüphanesi, seçili izin empedansı,
-  net sınıfı hedef empedans ekranı, `.kicad_dru`.
+- Kalan: stackup düzenleyici + malzeme kütüphanesi, seçili izin empedansı, net sınıfı hedef empedans
+  ekranı, `.kicad_dru`.
 
 ## Bilinen eksikler
 

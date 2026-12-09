@@ -74,8 +74,26 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      Cohn'un yakın aralık tek mod formülünde √εr eksik (tek mod %17'ye kadar sapıyor); IPC-2581
      dışa aktarımı her alt katmana ilk alt katmanın kalınlığını/malzemesini yazıyor; pcbnew malzemesi
      boş maske/alt katmanın εr/tanδ'sını kaydetmiyor; birim yayılma gecikmesinde c = 2,99e8.
-   - Kalan: gömülü mikroşerit ve topraklı eş düzlemli (CPWG); stackup düzenleyici ve malzeme
-     kütüphanesi; seçili izin empedansı; net sınıfı hedef empedans ekranı; `.kicad_dru`.
+   - **2B alan çözücü (2026-12-10):** `core/src/field_solver.*`: dereceli ızgara, sonlu hacim, PCG,
+     üç iç içe ızgarada Richardson; Z0 = η0/√(C·C0). Masaüstünde hat başına ~0,25 s, genişlik birkaç
+     çözüm. Kapalı formu iyi olmayan hatlar için: eş düzlemli dalga kılavuzu (CPW, CPWG) ve kaplamalı
+     mikroşerit (lehim maskesi; kaplama εr = alttaş εr ise gömülü mikroşerit). CPW/CPWG'nin bilinen
+     kapalı formları (konformal dönüşüm + Gupta kalınlık düzeltmesi) PCB bakırında %4–10 sapıyordu,
+     bu yüzden uygulamada yalnız alan çözücü. Kaplamalı mikroşeridin kapalı formu da var (Bahl'ın gömülü
+     mikroşeridi, kaplama alttaş yüzeyinden ölçülür; farklı εr'li kaplama için kendi genellememiz):
+     alan çözücüye göre Z0 ≤ %3,1. Doğrulama `samples/calc/line_field.txt`: kesin ince şerit sınırları
+     (havada ve dielektrik yarı uzayda CPW, havada mikroşerit: Hammerstad-Jensen'in hava formülü) ve
+     aynı yöntemin Python sürümü (`tools/oracle/fd_line.py`, 4 kat ince ızgara). İnce şerit sınırında
+     %0,2–0,3 düşük okuyor (bıçak kenarı tekilliği yavaş yakınsar); kalın bakırda Python'a göre ≤ %0,1.
+     ctest `line_field` (%0,5) ve `covered_microstrip` (%3,5).
+   - Bulgu: Hammerstad-Jensen'in kalınlık düzeltmesi (KiCad 10 da aynı) kalın bakırda (t/h 0,09–0,35)
+     alan çözücüye göre Z0'ı %1,5–2,4 yüksek, εeff'i %3–4,9 düşük veriyor; ince şeritte fark ≤ %0,22.
+     Mikroşerit modeli KiCad'le aynı kalsın diye değiştirilmedi; kaplamalı hatlar alan çözücüyle.
+   - Uygulama: empedans sayfasında "Kaplamalı mikroşerit", "Topraklı eş düzlemli dalga kılavuzu",
+     "Eş düzlemli dalga kılavuzu" (alan çözücü arka planda; dış katmanda kaplama stackup'taki lehim
+     maskesinden). CI ekran görüntüsü 40.
+   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; seçili izin empedansı; net sınıfı hedef
+     empedans ekranı; `.kicad_dru`.
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

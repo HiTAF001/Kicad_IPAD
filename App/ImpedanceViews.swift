@@ -1,22 +1,28 @@
 import SwiftUI
 
 /// YH0: line impedance calculator and the board's layer stack.
-/// The models live in the C++ core (kp_calc_*); a copper layer of the open board fills in the
-/// dielectric from its stackup (kp_board_trace_geometry).
+/// The models live in the C++ core (kp_calc_* closed forms, kp_field_* field solver); a copper
+/// layer of the open board fills in the dielectric from its stackup (kp_board_trace_geometry).
 struct ImpedanceSheet: View {
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
 
     enum Structure: String, CaseIterable, Identifiable {
-        case microstrip, stripline, diffMicrostrip, diffStripline
+        case microstrip, coatedMicrostrip, groundedCoplanar, coplanar, stripline, diffMicrostrip, diffStripline
 
         var id: String { rawValue }
         var isPair: Bool { self == .diffMicrostrip || self == .diffStripline }
         var isStripline: Bool { self == .stripline || self == .diffStripline }
+        var isCoplanar: Bool { self == .coplanar || self == .groundedCoplanar }
+        /// No usable closed form: solved with the 2-D field solver, off the main thread.
+        var usesFieldSolver: Bool { self == .coatedMicrostrip || isCoplanar }
 
         var title: LocalizedStringKey {
             switch self {
             case .microstrip: return LocalizedStringKey("Microstrip")
+            case .coatedMicrostrip: return LocalizedStringKey("Coated microstrip")
+            case .groundedCoplanar: return LocalizedStringKey("Grounded coplanar waveguide")
+            case .coplanar: return LocalizedStringKey("Coplanar waveguide")
             case .stripline: return LocalizedStringKey("Stripline")
             case .diffMicrostrip: return LocalizedStringKey("Differential microstrip")
             case .diffStripline: return LocalizedStringKey("Differential stripline")
@@ -41,6 +47,10 @@ struct ImpedanceSheet: View {
     @State private var gap = "0.15"
     @State private var target = "50"
     @State private var frequency = "1"
+    @State private var coverThickness = "0.01"   // coated microstrip: over the trace top
+    @State private var coverEr = "3.3"
+    @State private var fieldResult: Result?
+    @State private var solving = false
     @State private var loaded = false
 
     private var board: LoadedBoard? {
@@ -71,21 +81,30 @@ struct ImpedanceSheet: View {
 
                 Section {
                     numberRow("Relative permittivity (εr)", $er, unit: nil)
-                    numberRow(structure.isStripline ? "Plane spacing" : "Dielectric height", $height, unit: "mm")
+                    numberRow(heightTitle, $height, unit: "mm")
                     numberRow("Copper thickness", $thickness, unit: "mm")
 
                     if structure.isStripline {
                         numberRow("Gap above the trace", $gapAbove, unit: "mm", placeholder: "centred")
+                    }
+
+                    if structure == .coatedMicrostrip {
+                        numberRow("Cover over the trace", $coverThickness, unit: "mm")
+                        numberRow("Cover εr", $coverEr, unit: nil)
                     }
                 } header: {
                     Text("Dielectric")
                 } footer: {
                     if structure.isStripline {
                         Text("Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes.")
+                    } else if structure == .coatedMicrostrip {
+                        Text("A flat cover over the substrate that also fills the space beside the trace: solder mask, or the next dielectric with its εr for an embedded microstrip.")
+                    } else if structure == .coplanar {
+                        Text("No plane under the substrate: air below it.")
                     }
                 }
 
-                Section("Trace") {
+                Section {
                     if goal == .impedance {
                         numberRow("Width", $width, unit: "mm")
                     } else {
@@ -95,9 +114,19 @@ struct ImpedanceSheet: View {
 
                     if structure.isPair {
                         numberRow("Gap between the traces", $gap, unit: "mm")
+                    } else if structure.isCoplanar {
+                        numberRow("Gap to the ground copper", $gap, unit: "mm")
                     }
 
-                    numberRow("Frequency", $frequency, unit: "GHz")
+                    if !structure.usesFieldSolver {
+                        numberRow("Frequency", $frequency, unit: "GHz")
+                    }
+                } header: {
+                    Text("Trace")
+                } footer: {
+                    if structure.isCoplanar {
+                        Text("The ground copper on both sides of the trace reaches far out (a pour or wide tracks).")
+                    }
                 }
 
                 resultSection
@@ -108,6 +137,31 @@ struct ImpedanceSheet: View {
             }
             .navigationTitle("Impedance")
             .navigationBarTitleDisplayMode(.inline)
+            .task(id: fieldInput) {
+                // field solutions take a moment: wait for the typing to settle, solve off the main thread
+                guard let input = fieldInput else {
+                    fieldResult = nil
+                    solving = false
+                    return
+                }
+
+                solving = true
+                try? await Task.sleep(nanoseconds: 300_000_000)
+
+                guard !Task.isCancelled else { return }
+
+                let out = await Task.detached(priority: .userInitiated) { FieldLineSolver.solve(input) }.value
+
+                guard !Task.isCancelled else { return }
+
+                var r = Result()
+                r.width = out.width
+                r.z0 = out.z0
+                r.epsEven = out.epsEff
+                r.delayEven = out.delayPsPerCm
+                fieldResult = out.width > 0 && !(out.z0 > 0) ? nil : r
+                solving = false
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -116,6 +170,11 @@ struct ImpedanceSheet: View {
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
+
+                if let line = UserDefaults.standard.string(forKey: "NetloomImpedanceLine"),   // CI screenshots
+                   let s = Structure(rawValue: line) {
+                    structure = s
+                }
 
                 // Start from the first copper layer of the open board.
                 if let first = board?.stackup.layers.first(where: { $0.isCopper }) {
@@ -126,6 +185,15 @@ struct ImpedanceSheet: View {
     }
 
     // MARK: - Sections
+
+    private var heightTitle: LocalizedStringKey {
+        if structure.isStripline {
+            return LocalizedStringKey("Plane spacing")
+        }
+
+        return structure == .coplanar ? LocalizedStringKey("Substrate thickness")
+            : LocalizedStringKey("Dielectric height")
+    }
 
     @ViewBuilder
     private func layerSection(_ board: LoadedBoard) -> some View {
@@ -160,8 +228,14 @@ struct ImpedanceSheet: View {
     }
 
     private var resultSection: some View {
-        Section("Result") {
-            if let r = result {
+        Section {
+            if structure.usesFieldSolver && solving {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Solving the field…")
+                        .foregroundStyle(.secondary)
+                }
+            } else if let r = structure.usesFieldSolver ? (fieldInput == nil ? nil : fieldResult) : result {
                 if goal == .width {
                     if r.width > 0 {
                         resultRow("Width", millimetres(r.width), emphasised: true)
@@ -189,6 +263,12 @@ struct ImpedanceSheet: View {
             } else {
                 Text("Enter positive values.")
                     .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Result")
+        } footer: {
+            if structure.usesFieldSolver {
+                Text("2-D field solution: static values, without dispersion.")
             }
         }
     }
@@ -238,8 +318,9 @@ struct ImpedanceSheet: View {
         var delayEven = 0.0, delayOdd = 0.0
     }
 
+    /// Closed-form structures; the field-solver ones come from `fieldResult`.
     private var result: Result? {
-        guard let er = number(er), er >= 1, let h = number(height), let t = nonNegative(thickness),
+        guard !structure.usesFieldSolver, let er = number(er), er >= 1, let h = number(height), let t = nonNegative(thickness),
               let f = number(frequency) else { return nil }
 
         let freq = f * 1e9
@@ -302,9 +383,43 @@ struct ImpedanceSheet: View {
             r.epsEven = pair.eps_eff_even
             r.delayOdd = pair.delay_odd_ps_per_cm
             r.delayEven = pair.delay_even_ps_per_cm
+
+        case .coatedMicrostrip, .groundedCoplanar, .coplanar:
+            return nil
         }
 
         return r.z0.isFinite && r.zDiff.isFinite ? r : nil
+    }
+
+    /// What the field solver needs, nil while a value is missing (also the solve's task id).
+    private var fieldInput: FieldLineInput? {
+        guard structure.usesFieldSolver, let er = number(er), er >= 1, let h = number(height),
+              let t = nonNegative(thickness) else { return nil }
+
+        var input = FieldLineInput(kind: .coated, er: er, height: h, thickness: t)
+
+        if goal == .impedance {
+            guard let w = number(width) else { return nil }
+            input.width = w
+        } else {
+            guard let z = number(target) else { return nil }
+            input.target = z
+        }
+
+        switch structure {
+        case .coatedMicrostrip:
+            guard let d = nonNegative(coverThickness), let e = number(coverEr), e >= 1 else { return nil }
+            input.cover = d
+            input.coverEr = e
+        case .groundedCoplanar, .coplanar:
+            guard let s = number(gap) else { return nil }
+            input.kind = structure == .coplanar ? .coplanar : .groundedCoplanar
+            input.gap = s
+        default:
+            return nil
+        }
+
+        return input
     }
 
     /// The board layer whose values are in the fields; "" once they were changed by hand.
@@ -340,9 +455,30 @@ struct ImpedanceSheet: View {
             let centred = abs(g.gapAbove - (g.height - g.thickness) / 2) < 1e-6
             gapAbove = centred ? "" : formatMillimetres(g.gapAbove)
         } else {
-            structure = pair ? .diffMicrostrip : .microstrip
+            // outer layer: keep a coated or coplanar line, the mask is its cover
+            if !(structure == .coatedMicrostrip || structure.isCoplanar) {
+                structure = pair ? .diffMicrostrip : .microstrip
+            }
+
             gapAbove = ""
+
+            if let mask = solderMask(board, over: layer) {
+                coverThickness = formatMillimetres(mask.thickness)
+                coverEr = formatNumber(mask.epsilonR)
+            }
         }
+    }
+
+    /// The solder mask on an outer copper layer, from the stackup (the layer next to it).
+    private func solderMask(_ board: LoadedBoard, over copper: String) -> StackupLayer? {
+        let layers = board.stackup.layers
+
+        guard let i = layers.firstIndex(where: { $0.name == copper }) else { return nil }
+
+        return [i - 1, i + 1]
+            .filter { layers.indices.contains($0) }
+            .map { layers[$0] }
+            .first { $0.type.contains("Solder Mask") && $0.thickness > 0 }
     }
 
     // MARK: - Rows and formatting
@@ -419,5 +555,54 @@ struct ImpedanceSheet: View {
 
     private func delay(_ psPerCm: Double) -> String {
         String(format: "%.2f ps/cm · %.1f ps/in", psPerCm, psPerCm * 2.54)
+    }
+}
+
+
+/// A line for the field solver (kp_field_*), sendable to a background task.
+struct FieldLineInput: Equatable, Sendable {
+    enum Kind: Equatable, Sendable { case coated, groundedCoplanar, coplanar }
+
+    var kind: Kind
+    var er: Double
+    var height: Double
+    var thickness: Double
+    var width: Double?          // nil: solve the width for `target`
+    var target = 0.0
+    var gap = 0.0               // coplanar: to the ground copper
+    var cover = 0.0             // coated: over the trace top
+    var coverEr = 1.0
+}
+
+struct FieldLineOutput: Sendable {
+    var width = 0.0             // 0: no width in range reaches the target
+    var z0 = 0.0
+    var epsEff = 0.0
+    var delayPsPerCm = 0.0
+}
+
+/// Runs the core's 2-D field solver: a fraction of a second per line, a few solves for a width.
+enum FieldLineSolver {
+    static func solve(_ i: FieldLineInput) -> FieldLineOutput {
+        let grounded: Int32 = i.kind == .coplanar ? 0 : 1
+        var out = FieldLineOutput()
+
+        if let w = i.width {
+            out.width = w
+        } else if i.kind == .coated {
+            out.width = kp_field_covered_microstrip_width(i.er, i.height, i.thickness, i.target, i.cover, i.coverEr)
+        } else {
+            out.width = kp_field_coplanar_width(i.er, i.height, i.thickness, i.target, i.gap, grounded)
+        }
+
+        guard out.width > 0 else { return out }
+
+        let z = i.kind == .coated
+            ? kp_field_covered_microstrip(i.er, i.height, i.thickness, out.width, i.cover, i.coverEr)
+            : kp_field_coplanar(i.er, i.height, i.thickness, out.width, i.gap, grounded)
+        out.z0 = z.z0
+        out.epsEff = z.eps_eff
+        out.delayPsPerCm = z.delay_ps_per_cm
+        return out
     }
 }
