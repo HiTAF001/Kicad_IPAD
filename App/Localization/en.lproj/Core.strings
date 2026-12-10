@@ -94,6 +94,15 @@
 "Nothing to add" = "Nothing to add";
 "Tracks can only be drawn on copper layers" = "Tracks can only be drawn on copper layers";
 "A via needs at least two copper layers" = "A via needs at least two copper layers";
+"Stackup layer not found" = "Stackup layer not found";
+"{0} has no thickness" = "{0} has no thickness";
+"Invalid thickness" = "Invalid thickness";
+"{0} is not a dielectric" = "{0} is not a dielectric";
+"Invalid relative permittivity" = "Invalid relative permittivity";
+"Invalid loss tangent" = "Invalid loss tangent";
+"The file has no setup section" = "The file has no setup section";
+"Nothing to change" = "Nothing to change";
+"Stackup" = "Stackup";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: the rotation or position offset field is not a number and was ignored.";
 "The board has no copper layers." = "The board has no copper layers.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "The board has no outline on Edge.Cuts; the fab will not know where to cut.";

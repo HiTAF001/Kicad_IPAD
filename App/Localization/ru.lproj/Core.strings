@@ -94,6 +94,15 @@
 "Nothing to add" = "Нечего добавлять";
 "Tracks can only be drawn on copper layers" = "Дорожки можно рисовать только на слоях меди";
 "A via needs at least two copper layers" = "Для переходного отверстия нужны хотя бы два слоя меди";
+"Stackup layer not found" = "Слой стека не найден";
+"{0} has no thickness" = "У {0} нет толщины";
+"Invalid thickness" = "Недопустимая толщина";
+"{0} is not a dielectric" = "{0} не является диэлектриком";
+"Invalid relative permittivity" = "Недопустимая относительная диэлектрическая проницаемость";
+"Invalid loss tangent" = "Недопустимый тангенс угла потерь";
+"The file has no setup section" = "В файле нет раздела setup";
+"Nothing to change" = "Нечего менять";
+"Stackup" = "Стек слоёв";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: поле смещения поворота или положения не является числом и пропущено.";
 "The board has no copper layers." = "На плате нет слоёв меди.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "У платы нет контура на Edge.Cuts; производитель не будет знать, где резать.";

@@ -273,6 +273,7 @@
 "Stackup" = "Empilement";
 "KiCad's default stack for this board (no stackup in the file)." = "Empilement par défaut de KiCad pour cette carte (aucun dans le fichier).";
 "Net class impedance" = "Impédance des classes d'équipotentielles";
+"Edit stackup" = "Modifier l'empilement";
 "Done" = "OK";
 "Line" = "Ligne";
 "Calculate" = "Calculer";
@@ -547,6 +548,13 @@
 "Sheet" = "Feuille";
 "Note" = "Note";
 "Sheet pin" = "Broche de feuille";
+"Open a board to edit its stackup." = "Ouvrez une carte pour modifier son empilement.";
+"Sublayer %lld of %lld" = "Sous-couche %lld sur %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "L'épaisseur de la carte suit le total de l'empilement, comme dans la fenêtre d'empilement de KiCad. Seul l'empilement change dans le fichier ; Annuler revient sur toute la modification.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "Le fichier n'a pas encore d'empilement : l'empilement par défaut de KiCad est écrit avec vos modifications.";
+"Material" = "Matériau";
+"Material library" = "Bibliothèque de matériaux";
+"Copper finish" = "Finition du cuivre";
 "Checking…" = "Vérification…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Vérifie les isolements, courts-circuits, perçages, le bord de la carte, les zones d’encombrement et les connexions manquantes.";
 "… and %@ more" = "… et %@ de plus";

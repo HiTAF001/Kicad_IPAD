@@ -2338,6 +2338,145 @@ static int cmdStackup( const char* aPath )
 }
 
 
+/// kpcli stackupedit <in> <out> [--set "LAYER|SUB|THICKNESS|MATERIAL|ER|TAN"]... [--finish F]
+/// [--expect f]: YH0 stackup editor; "-" leaves a value, LAYER is the stackup layer's name.
+/// Prints the new stackup, checks that one undo gives the input back byte for byte.
+static int cmdStackupEdit( int aArgc, char** aArgv )
+{
+    std::string data, expect;
+    bool        haveExpect = false;
+
+    if( aArgc < 2 || !readFile( aArgv[0], data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", aArgc > 0 ? aArgv[0] : "" );
+        return 1;
+    }
+
+    char    err[512] = { 0 };
+    kp_doc* doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) );
+    kp_board* b = doc ? kp_board_load_doc( doc, err, sizeof( err ) ) : nullptr;
+
+    if( !b )
+    {
+        fprintf( stderr, "%s\n", err );
+        return 1;
+    }
+
+    std::vector<kp_stackup_change> changes;
+    std::vector<std::string>       materials;   // kept alive for the change list
+    std::string                    finish;
+    bool                           haveFinish = false;
+    materials.reserve( 64 );
+
+    auto split = []( const std::string& aText )
+    {
+        std::vector<std::string> out( 1 );
+
+        for( char ch : aText )
+        {
+            if( ch == '|' )
+                out.emplace_back();
+            else
+                out.back() += ch;
+        }
+
+        return out;
+    };
+
+    for( int i = 2; i + 1 < aArgc; i += 2 )
+    {
+        if( !strcmp( aArgv[i], "--finish" ) )
+        {
+            finish = aArgv[i + 1];
+            haveFinish = true;
+        }
+        else if( !strcmp( aArgv[i], "--expect" ) )
+        {
+            if( !readFile( aArgv[i + 1], expect ) )
+            {
+                fprintf( stderr, "cannot read %s\n", aArgv[i + 1] );
+                return 1;
+            }
+
+            haveExpect = true;
+        }
+        else if( !strcmp( aArgv[i], "--set" ) )
+        {
+            std::vector<std::string> f = split( aArgv[i + 1] );
+
+            if( f.size() != 6 )
+            {
+                fprintf( stderr, "--set wants LAYER|SUB|THICKNESS|MATERIAL|ER|TAN\n" );
+                return 1;
+            }
+
+            kp_stackup_change c { -1, atoi( f[1].c_str() ), -1.0, nullptr, -1.0, -1.0 };
+
+            for( int k = 0; k < kp_board_stackup_count( b, nullptr ); ++k )
+            {
+                if( f[0] == kp_board_stackup_layer( b, k ).name )
+                    c.layer = k;
+            }
+
+            if( f[2] != "-" )
+                c.thickness = atof( f[2].c_str() );
+
+            if( f[3] != "-" )
+            {
+                materials.push_back( f[3] );
+                c.material = materials.back().c_str();
+            }
+
+            if( f[4] != "-" )
+                c.epsilon_r = atof( f[4].c_str() );
+
+            if( f[5] != "-" )
+                c.loss_tangent = atof( f[5].c_str() );
+
+            changes.push_back( c );
+        }
+    }
+
+    if( !kp_edit_set_stackup( doc, b, changes.data(), (int32_t) changes.size(), haveFinish ? finish.c_str() : nullptr,
+                              err, sizeof( err ) ) )
+    {
+        printf( "FAILED: %s\n", err );
+        kp_board_free( b );
+        kp_doc_free( doc );
+        return 2;
+    }
+
+    size_t      len = 0;
+    const char* text = kp_doc_text( doc, &len );
+    std::string edited( text, len );
+    FILE*       f = fopen( aArgv[1], "wb" );
+
+    if( !f || fwrite( edited.data(), 1, edited.size(), f ) != edited.size() )
+    {
+        fprintf( stderr, "cannot write %s\n", aArgv[1] );
+        return 1;
+    }
+
+    fclose( f );
+    kp_doc_undo( doc );
+    text = kp_doc_text( doc, &len );
+    const bool undone = std::string( text, len ) == data;
+    printf( "undo: %s\n", undone ? "gives the input back" : "DIFFERENT from the input" );
+    kp_board_free( b );
+    kp_doc_free( doc );
+    int rc = cmdStackup( aArgv[1] );
+
+    if( haveExpect )
+    {
+        const bool same = expect == edited;
+        printf( "%s\n", same ? "same as expected" : "DIFFERENT from expected" );
+        rc = rc || !same;
+    }
+
+    return rc || !undone;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -2424,6 +2563,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "zcalc" ) )
         return cmdZcalc( argv[2] );
 
+    if( argc >= 4 && !strcmp( argv[1], "stackupedit" ) )
+        return cmdStackupEdit( argc - 2, argv + 2 );
+
     if( argc >= 3 && !strcmp( argv[1], "stackup" ) )
         return cmdStackup( argv[2] );
 
@@ -2465,6 +2607,8 @@ int main( int argc, char** argv )
                      "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
                      "  kpcli stackup <board>   (layer stack, KiCad's default if the file has none, and trace geometry)\n"
+                     "  kpcli stackupedit <in> <out> [--set \"LAYER|SUB|THICKNESS|MATERIAL|ER|TAN\"]... [--finish F]\n"
+                     "             [--expect f]   (stackup editor; \"-\" keeps a value; undo checked)\n"
                      "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"
                      "             'cms er h t w s f', 'csl er h t w s f' (centred), 'csla er h t w s a f',\n"
                      "             'cvms er h t w d er_cover f' (covered microstrip), field solver: 'fcvms ...',\n"

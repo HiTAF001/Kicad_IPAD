@@ -273,6 +273,7 @@
 "Stackup" = "Apilamiento";
 "KiCad's default stack for this board (no stackup in the file)." = "Apilamiento predeterminado de KiCad para esta placa (no hay ninguno en el archivo).";
 "Net class impedance" = "Impedancia por clase de red";
+"Edit stackup" = "Editar apilamiento";
 "Done" = "Listo";
 "Line" = "Línea";
 "Calculate" = "Calcular";
@@ -547,6 +548,13 @@
 "Sheet" = "Hoja";
 "Note" = "Nota";
 "Sheet pin" = "Pin de hoja";
+"Open a board to edit its stackup." = "Abre una placa para editar su apilamiento.";
+"Sublayer %lld of %lld" = "Subcapa %lld de %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "El grosor de la placa sigue el total del apilamiento, como en el diálogo de apilamiento de KiCad. Solo cambia el apilamiento del archivo; Deshacer revierte todo el cambio.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "El archivo aún no tiene apilamiento: se escribe el apilamiento predeterminado de KiCad con tus cambios.";
+"Material" = "Material";
+"Material library" = "Biblioteca de materiales";
+"Copper finish" = "Acabado del cobre";
 "Checking…" = "Comprobando…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Comprueba separaciones, cortocircuitos, taladros, el borde de la placa, áreas de cortesía y conexiones que faltan.";
 "… and %@ more" = "… y %@ más";

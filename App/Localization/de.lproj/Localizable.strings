@@ -273,6 +273,7 @@
 "Stackup" = "Lagenaufbau";
 "KiCad's default stack for this board (no stackup in the file)." = "Standard-Lagenaufbau von KiCad für diese Platine (keiner in der Datei).";
 "Net class impedance" = "Impedanz der Netzklassen";
+"Edit stackup" = "Lagenaufbau bearbeiten";
 "Done" = "Fertig";
 "Line" = "Leitung";
 "Calculate" = "Berechnen";
@@ -547,6 +548,13 @@
 "Sheet" = "Blatt";
 "Note" = "Notiz";
 "Sheet pin" = "Blatt-Pin";
+"Open a board to edit its stackup." = "Öffne eine Platine, um ihren Lagenaufbau zu bearbeiten.";
+"Sublayer %lld of %lld" = "Unterlage %lld von %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Die Platinendicke folgt der Summe des Lagenaufbaus, wie im Lagenaufbau-Dialog von KiCad. In der Datei ändert sich nur der Lagenaufbau; Rückgängig nimmt die ganze Änderung zurück.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "Die Datei hat noch keinen Lagenaufbau: KiCads Standardaufbau wird mit deinen Änderungen geschrieben.";
+"Material" = "Material";
+"Material library" = "Materialbibliothek";
+"Copper finish" = "Kupferoberfläche";
 "Checking…" = "Wird geprüft …";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Prüft Abstände, Kurzschlüsse, Bohrungen, den Platinenrand, Bauteilflächen und fehlende Verbindungen.";
 "… and %@ more" = "… und %@ weitere";

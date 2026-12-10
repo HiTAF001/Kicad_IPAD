@@ -94,6 +94,15 @@
 "Nothing to add" = "Eklenecek bir şey yok";
 "Tracks can only be drawn on copper layers" = "Pistler yalnızca bakır katmanlara çizilebilir";
 "A via needs at least two copper layers" = "Via için en az iki bakır katman gerekir";
+"Stackup layer not found" = "Katman yığınında katman bulunamadı";
+"{0} has no thickness" = "{0} katmanının kalınlığı yok";
+"Invalid thickness" = "Geçersiz kalınlık";
+"{0} is not a dielectric" = "{0} bir dielektrik değil";
+"Invalid relative permittivity" = "Geçersiz bağıl dielektrik sabiti";
+"Invalid loss tangent" = "Geçersiz kayıp tanjantı";
+"The file has no setup section" = "Dosyada setup bölümü yok";
+"Nothing to change" = "Değişecek bir şey yok";
+"Stackup" = "Katman yığını";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: dönüş ya da konum kaydırma alanı sayı değil, yok sayıldı.";
 "The board has no copper layers." = "Kartta bakır katman yok.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Kartın Edge.Cuts katmanında dış hattı yok; üretici nereden keseceğini bilemez.";

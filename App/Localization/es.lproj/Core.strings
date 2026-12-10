@@ -94,6 +94,15 @@
 "Nothing to add" = "Nada que añadir";
 "Tracks can only be drawn on copper layers" = "Las pistas solo se pueden dibujar en capas de cobre";
 "A via needs at least two copper layers" = "Una vía necesita al menos dos capas de cobre";
+"Stackup layer not found" = "No se encontró la capa del apilamiento";
+"{0} has no thickness" = "{0} no tiene espesor";
+"Invalid thickness" = "Espesor no válido";
+"{0} is not a dielectric" = "{0} no es un dieléctrico";
+"Invalid relative permittivity" = "Permitividad relativa no válida";
+"Invalid loss tangent" = "Tangente de pérdidas no válida";
+"The file has no setup section" = "El archivo no tiene sección setup";
+"Nothing to change" = "Nada que cambiar";
+"Stackup" = "Apilamiento";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: el campo de desfase de rotación o de posición no es un número y se ha ignorado.";
 "The board has no copper layers." = "La placa no tiene capas de cobre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La placa no tiene contorno en Edge.Cuts; el fabricante no sabrá por dónde cortar.";

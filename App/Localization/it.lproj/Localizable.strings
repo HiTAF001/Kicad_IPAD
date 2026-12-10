@@ -273,6 +273,7 @@
 "Stackup" = "Stackup";
 "KiCad's default stack for this board (no stackup in the file)." = "Stackup predefinito di KiCad per questa scheda (nessuno nel file).";
 "Net class impedance" = "Impedenza delle classi di rete";
+"Edit stackup" = "Modifica stackup";
 "Done" = "Fine";
 "Line" = "Linea";
 "Calculate" = "Calcola";
@@ -547,6 +548,13 @@
 "Sheet" = "Foglio";
 "Note" = "Nota";
 "Sheet pin" = "Pin del foglio";
+"Open a board to edit its stackup." = "Apri una scheda per modificarne lo stackup.";
+"Sublayer %lld of %lld" = "Sottostrato %lld di %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Lo spessore della scheda segue il totale dello stackup, come nella finestra stackup di KiCad. Nel file cambia solo lo stackup; Annulla ripristina tutta la modifica.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "Il file non ha ancora uno stackup: viene scritto lo stackup predefinito di KiCad con le tue modifiche.";
+"Material" = "Materiale";
+"Material library" = "Libreria materiali";
+"Copper finish" = "Finitura del rame";
 "Checking…" = "Verifica in corso…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Controlla isolamenti, cortocircuiti, fori, bordo scheda, aree di ingombro e collegamenti mancanti.";
 "… and %@ more" = "… e altri %@";

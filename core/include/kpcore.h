@@ -832,6 +832,50 @@ typedef struct
 int32_t          kp_board_stackup_count( const kp_board* board, int32_t* from_file );
 kp_stackup_layer kp_board_stackup_layer( const kp_board* board, int32_t index );
 
+/** One sublayer of a stack layer (dielectrics can have several, KiCad's "addsublayer"). */
+typedef struct
+{
+    double      thickness;    /**< mm */
+    const char* material;     /**< "" if none */
+    double      epsilon_r;
+    double      loss_tangent;
+} kp_stackup_sub;
+
+kp_stackup_sub kp_board_stackup_sub( const kp_board* board, int32_t layer, int32_t sub );
+/** "None", "ENIG", ... ("" if the file says nothing). */
+const char*    kp_board_copper_finish( const kp_board* board );
+
+/** A change to one (sub)layer; negative numbers and material = NULL leave that value. */
+typedef struct
+{
+    int32_t     layer;        /**< index as in kp_board_stackup_layer */
+    int32_t     sub;
+    double      thickness;    /**< mm; copper, dielectrics and solder masks */
+    const char* material;     /**< dielectrics and masks */
+    double      epsilon_r;
+    double      loss_tangent;
+} kp_stackup_change;
+
+/** Stackup editor: all changes (and the copper finish, NULL = unchanged) in one undo step.
+ *  A stackup in the file is patched in place; a board without one gets KiCad's default with
+ *  the changes. The board thickness follows the new total, as in KiCad's stackup dialog. */
+int32_t kp_edit_set_stackup( kp_doc* doc, const kp_board* board, const kp_stackup_change* changes,
+                             int32_t count, const char* copper_finish, char* error, size_t error_size );
+
+/** Dielectric materials as their makers publish them (core/src/materials.cpp). */
+typedef struct
+{
+    const char* name;
+    int32_t     mask;          /**< 1 = solder mask, 0 = core / prepreg */
+    double      epsilon_r;
+    double      loss_tangent;  /**< < 0 = not published */
+    double      frequency_ghz; /**< 0 = not stated */
+    const char* source;
+} kp_material;
+
+int32_t     kp_material_count( void );
+kp_material kp_material_at( int32_t index );
+
 enum
 {
     KP_TRACE_NONE = 0,       /**< no reference plane */

@@ -94,6 +94,15 @@
 "Nothing to add" = "Rien à ajouter";
 "Tracks can only be drawn on copper layers" = "Les pistes ne peuvent être tracées que sur les couches cuivre";
 "A via needs at least two copper layers" = "Un via nécessite au moins deux couches cuivre";
+"Stackup layer not found" = "Couche de l'empilement introuvable";
+"{0} has no thickness" = "{0} n'a pas d'épaisseur";
+"Invalid thickness" = "Épaisseur non valide";
+"{0} is not a dielectric" = "{0} n'est pas un diélectrique";
+"Invalid relative permittivity" = "Permittivité relative non valide";
+"Invalid loss tangent" = "Tangente de pertes non valide";
+"The file has no setup section" = "Le fichier n'a pas de section setup";
+"Nothing to change" = "Rien à modifier";
+"Stackup" = "Empilement";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0} : le champ de décalage de rotation ou de position n'est pas un nombre et a été ignoré.";
 "The board has no copper layers." = "La carte n'a aucune couche cuivre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La carte n'a pas de contour sur Edge.Cuts ; le fabricant ne saura pas où découper.";

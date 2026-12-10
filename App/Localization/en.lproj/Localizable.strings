@@ -273,6 +273,7 @@
 "Stackup" = "Stackup";
 "KiCad's default stack for this board (no stackup in the file)." = "KiCad's default stack for this board (no stackup in the file).";
 "Net class impedance" = "Net class impedance";
+"Edit stackup" = "Edit stackup";
 "Done" = "Done";
 "Line" = "Line";
 "Calculate" = "Calculate";
@@ -547,6 +548,13 @@
 "Sheet" = "Sheet";
 "Note" = "Note";
 "Sheet pin" = "Sheet pin";
+"Open a board to edit its stackup." = "Open a board to edit its stackup.";
+"Sublayer %lld of %lld" = "Sublayer %lld of %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "The file has no stackup yet: KiCad's default stack is written with your changes.";
+"Material" = "Material";
+"Material library" = "Material library";
+"Copper finish" = "Copper finish";
 "Checking…" = "Checking…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Checks clearances, shorts, holes, the board edge, courtyards and missing connections.";
 "… and %@ more" = "… and %@ more";

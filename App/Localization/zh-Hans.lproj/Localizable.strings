@@ -273,6 +273,7 @@
 "Stackup" = "层叠";
 "KiCad's default stack for this board (no stackup in the file)." = "此电路板的 KiCad 默认层叠（文件中没有层叠信息）。";
 "Net class impedance" = "网络类阻抗";
+"Edit stackup" = "编辑层叠";
 "Done" = "完成";
 "Line" = "传输线";
 "Calculate" = "计算";
@@ -547,6 +548,13 @@
 "Sheet" = "图纸";
 "Note" = "注释";
 "Sheet pin" = "图纸引脚";
+"Open a board to edit its stackup." = "打开电路板以编辑其层叠。";
+"Sublayer %lld of %lld" = "子层 %lld / %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "与 KiCad 的层叠对话框一样，板厚跟随层叠总厚度。文件中只有层叠会改变；撤销会撤回整个更改。";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "文件中还没有层叠：将写入 KiCad 的默认层叠及您的更改。";
+"Material" = "材料";
+"Material library" = "材料库";
+"Copper finish" = "铜面处理";
 "Checking…" = "正在检查…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "检查间距、短路、孔、板边、元件占位区和缺失连接。";
 "… and %@ more" = "… 另外 %@ 项";

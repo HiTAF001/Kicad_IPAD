@@ -273,6 +273,7 @@
 "Stackup" = "스택업";
 "KiCad's default stack for this board (no stackup in the file)." = "이 보드에 대한 KiCad 기본 스택 (파일에 스택업 없음).";
 "Net class impedance" = "넷 클래스 임피던스";
+"Edit stackup" = "스택업 편집";
 "Done" = "완료";
 "Line" = "선로";
 "Calculate" = "계산";
@@ -547,6 +548,13 @@
 "Sheet" = "시트";
 "Note" = "메모";
 "Sheet pin" = "시트 핀";
+"Open a board to edit its stackup." = "스택업을 편집하려면 보드를 여세요.";
+"Sublayer %lld of %lld" = "하위 레이어 %lld / %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "보드 두께는 KiCad 스택업 대화상자처럼 스택 합계를 따릅니다. 파일에서는 스택업만 바뀌며, 실행 취소하면 전체 변경이 되돌아갑니다.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "파일에 아직 스택업이 없습니다. KiCad 기본 스택이 변경 내용과 함께 기록됩니다.";
+"Material" = "재료";
+"Material library" = "재료 라이브러리";
+"Copper finish" = "구리 표면 처리";
 "Checking…" = "검사 중…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "클리어런스, 단락, 홀, 보드 가장자리, 코트야드, 연결 누락을 검사합니다.";
 "… and %@ more" = "… 외 %@개";

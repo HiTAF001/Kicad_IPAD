@@ -11,6 +11,7 @@
 #include "sexpr.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <random>
@@ -974,6 +975,405 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
 std::string NewUuid()
 {
     return newUuid();
+}
+
+
+// ---- YH0: stackup editor -------------------------------------------------------------------
+
+namespace
+{
+
+bool isMask( const StackupLayer& aLayer )
+{
+    return aLayer.type.find( "Solder Mask" ) != std::string::npos;
+}
+
+
+/// Layers whose thickness KiCad keeps (silk screen and paste have none).
+bool hasThickness( const StackupLayer& aLayer )
+{
+    return aLayer.isCopper() || aLayer.isDielectric() || isMask( aLayer );
+}
+
+
+/// Checks the changes and applies them to aStackup.
+bool applyStackupChanges( Stackup& aStackup, const std::vector<StackupChange>& aChanges, std::string& aError )
+{
+    for( const StackupChange& c : aChanges )
+    {
+        if( c.layer < 0 || c.layer >= (int) aStackup.layers.size() )
+        {
+            aError = Tr( "Stackup layer not found" );
+            return false;
+        }
+
+        StackupLayer& l = aStackup.layers[(size_t) c.layer];
+
+        if( c.sub < 0 || c.sub >= (int) l.subs.size() )
+        {
+            aError = Tr( "Stackup layer not found" );
+            return false;
+        }
+
+        StackupLayer::Sub& s = l.subs[(size_t) c.sub];
+        const bool         dielectric = l.isDielectric() || isMask( l );
+
+        if( c.thickness >= 0.0 )
+        {
+            if( !hasThickness( l ) )
+            {
+                aError = TrF( "{0} has no thickness", { l.name } );
+                return false;
+            }
+
+            if( c.thickness <= 0.0 || c.thickness > 10.0 )
+            {
+                aError = Tr( "Invalid thickness" );
+                return false;
+            }
+
+            s.thickness = c.thickness;
+        }
+
+        if( ( c.setMaterial || c.epsilonR >= 0.0 || c.lossTangent >= 0.0 ) && !dielectric )
+        {
+            aError = TrF( "{0} is not a dielectric", { l.name } );
+            return false;
+        }
+
+        if( c.epsilonR >= 0.0 && ( c.epsilonR < 1.0 || c.epsilonR > 100.0 ) )
+        {
+            aError = Tr( "Invalid relative permittivity" );
+            return false;
+        }
+
+        if( c.lossTangent >= 0.0 && c.lossTangent > 1.0 )
+        {
+            aError = Tr( "Invalid loss tangent" );
+            return false;
+        }
+
+        if( c.setMaterial )
+            s.material = c.material;
+
+        if( c.epsilonR >= 0.0 )
+            s.epsilonR = c.epsilonR;
+
+        if( c.lossTangent >= 0.0 )
+            s.lossTangent = c.lossTangent;
+
+        // KiCad writes er and tan d only for a (sub)layer with a material: without one a
+        // save in KiCad would drop the values given here
+        if( ( c.epsilonR >= 0.0 || c.lossTangent >= 0.0 ) && ( s.material.empty() || s.material == "Not specified" ) )
+            s.material = "Custom";
+    }
+
+    return true;
+}
+
+
+/// Index of the live document item whose keyword is aKey ("setup", "general"), -1 if none.
+int topItem( const Document& aDoc, const std::string& aKey )
+{
+    const std::string open = "(" + aKey;
+
+    for( int i : aDoc.LiveItems() )
+    {
+        const std::string& b = aDoc.Item( (size_t) i ).body;
+
+        if( b.compare( 0, open.size(), open ) == 0 && b.size() > open.size()
+            && ( std::isspace( (unsigned char) b[open.size()] ) || b[open.size()] == ')' ) )
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+
+/// The whitespace in front of aNode (after aPrev), " " if there is something else.
+std::string whitespaceBefore( const std::string& aBody, N aPrev, N aNode )
+{
+    if( !aPrev || aPrev.end() > aNode.begin() )
+        return " ";
+
+    std::string ws = aBody.substr( aPrev.end(), aNode.begin() - aPrev.end() );
+
+    if( ws.empty() || !std::all_of( ws.begin(), ws.end(), []( char ch ) { return std::isspace( (unsigned char) ch ); } ) )
+        return " ";
+
+    return ws;
+}
+
+
+std::string subText( const char* aKey, const std::string& aValue )
+{
+    return std::string( "(" ) + aKey + " " + aValue + ")";
+}
+
+
+/// Patches for one changed sublayer of a "(layer ...)" node of the file.
+void patchSublayer( const std::string& aBody, N aLayer, int aSub, const StackupLayer::Sub& aOld,
+                    const StackupLayer::Sub& aNew, std::vector<Patch>& aPatches )
+{
+    struct Child
+    {
+        N node, prev;
+    };
+
+    // children after the layer name, split at "addsublayer"; group k > 0 starts with that atom
+    std::vector<std::vector<Child>> groups( 1 );
+    std::vector<Child>              starts( 1 );
+    N                               prev = aLayer.arg( 0 );
+    starts[0] = { prev, aLayer.first() };
+
+    for( N c = aLayer.arg( 1 ); c; prev = c, c = c.next() )
+    {
+        if( c.isAtom() && c.text() == "addsublayer" )
+        {
+            groups.emplace_back();
+            starts.push_back( { c, prev } );
+        }
+        else if( c.isList() )
+        {
+            groups.back().push_back( { c, prev } );
+        }
+    }
+
+    if( aSub >= (int) groups.size() )
+        return;
+
+    const std::vector<Child>& g = groups[(size_t) aSub];
+
+    auto find = [&]( const char* aKey ) -> const Child*
+    {
+        for( const Child& c : g )
+        {
+            if( c.node.head() == aKey )
+                return &c;
+        }
+
+        return nullptr;
+    };
+
+    // values in KiCad's order; a missing one goes after the group's last item
+    struct Value
+    {
+        const char* key;
+        bool        changed;
+        std::string text;
+    };
+
+    std::string thickness = FormatNumber( aNew.thickness );
+
+    if( const Child* th = find( "thickness" ) )
+    {
+        for( N a = th->node.arg( 1 ); a; a = a.next() )
+        {
+            if( a.isAtom() )
+                thickness += " " + std::string( a.text() );    // "locked"
+        }
+    }
+
+    const Value values[] = {
+        { "thickness", aNew.thickness != aOld.thickness, thickness },
+        { "material", aNew.material != aOld.material, QuoteString( aNew.material ) },
+        { "epsilon_r", aNew.epsilonR != aOld.epsilonR, FormatNumber( aNew.epsilonR ) },
+        { "loss_tangent", aNew.lossTangent != aOld.lossTangent, FormatNumber( aNew.lossTangent ) },
+    };
+
+    const Child& anchor = g.empty() ? starts[(size_t) aSub] : g.back();
+    const std::string ws = whitespaceBefore( aBody, anchor.prev, anchor.node );
+    std::string       added;
+
+    for( const Value& v : values )
+    {
+        if( !v.changed )
+            continue;
+
+        if( const Child* c = find( v.key ) )
+            aPatches.push_back( { c->node.begin(), c->node.end(), subText( v.key, v.text ) } );
+        else
+            added += ws + subText( v.key, v.text );
+    }
+
+    if( !added.empty() )
+        aPatches.push_back( { anchor.node.end(), anchor.node.end(), added } );
+}
+
+} // anonymous namespace
+
+
+std::string FormatStackup( const Stackup& aStackup, const std::string& aIndent, const std::string& aUnit )
+{
+    const std::string i1 = aIndent + aUnit;
+    const std::string i2 = i1 + aUnit;
+    std::string       s = "(stackup";
+
+    for( const StackupLayer& l : aStackup.layers )
+    {
+        s += "\n" + i1 + "(layer " + QuoteString( l.name );
+        s += "\n" + i2 + subText( "type", QuoteString( l.type ) );
+
+        if( !l.color.empty() )
+            s += "\n" + i2 + subText( "color", QuoteString( l.color ) );
+
+        const bool dielectric = l.isDielectric();
+        const bool mask = isMask( l );
+
+        for( size_t k = 0; k < l.subs.size(); ++k )
+        {
+            const StackupLayer::Sub& sub = l.subs[k];
+
+            if( k > 0 )
+                s += "\n" + i2 + "addsublayer";
+
+            if( hasThickness( l ) )
+                s += "\n" + i2 + subText( "thickness", FormatNumber( sub.thickness ) );
+
+            if( !sub.material.empty() && ( dielectric || mask ) )
+                s += "\n" + i2 + subText( "material", QuoteString( sub.material ) );
+
+            // a mask keeps pcbnew's defaults (er 3.3, tan d 0) unless it has its own values
+            if( dielectric || ( mask && ( !sub.material.empty() || sub.epsilonR != 3.3 || sub.lossTangent != 0.0 ) ) )
+            {
+                s += "\n" + i2 + subText( "epsilon_r", FormatNumber( sub.epsilonR ) );
+                s += "\n" + i2 + subText( "loss_tangent", FormatNumber( sub.lossTangent ) );
+            }
+        }
+
+        s += "\n" + i1 + ")";
+    }
+
+    s += "\n" + i1 + subText( "copper_finish", QuoteString( aStackup.copperFinish.empty() ? "None"
+                                                                                         : aStackup.copperFinish ) );
+    s += "\n" + i1 + subText( "dielectric_constraints", aStackup.dielectricConstraints ? "yes" : "no" );
+
+    if( aStackup.edgeConnector )
+        s += "\n" + i1 + subText( "edge_connector", "yes" );
+
+    if( aStackup.castellatedPads )
+        s += "\n" + i1 + subText( "castellated_pads", "yes" );
+
+    if( aStackup.edgePlating )
+        s += "\n" + i1 + subText( "edge_plating", "yes" );
+
+    return s + "\n" + aIndent + ")";
+}
+
+
+bool SetStackup( EditTarget& t, const std::vector<StackupChange>& aChanges, const std::string* aCopperFinish,
+                 std::string& aError )
+{
+    const Stackup& old = t.board.stackup;
+    Stackup        updated = old;
+
+    if( !applyStackupChanges( updated, aChanges, aError ) )
+        return false;
+
+    if( aCopperFinish )
+        updated.copperFinish = *aCopperFinish;
+
+    const int setupItem = topItem( t.doc, "setup" );
+
+    if( setupItem < 0 )
+    {
+        aError = Tr( "The file has no setup section" );
+        return false;
+    }
+
+    ItemTree           setup( t.doc.Item( (size_t) setupItem ).body );
+    N                  stackupNode = setup.root.find( "stackup" );
+    std::vector<Patch> patches;
+
+    if( stackupNode && old.fromFile )
+    {
+        size_t k = 0;
+
+        for( N c = stackupNode.arg( 0 ); c; c = c.next() )
+        {
+            if( !c.isList() || c.head() != "layer" )
+                continue;
+
+            if( k < old.layers.size() && k < updated.layers.size() )
+            {
+                for( size_t s = 0; s < old.layers[k].subs.size(); ++s )
+                {
+                    patchSublayer( setup.body, c, (int) s, old.layers[k].subs[s], updated.layers[k].subs[s],
+                                   patches );
+                }
+            }
+
+            ++k;
+        }
+
+        if( aCopperFinish && updated.copperFinish != old.copperFinish )
+        {
+            const std::string text = subText( "copper_finish", QuoteString( updated.copperFinish ) );
+
+            if( N cf = stackupNode.find( "copper_finish" ) )
+            {
+                patches.push_back( { cf.begin(), cf.end(), text } );
+            }
+            else
+            {
+                N last, prev, lastPrev;
+
+                for( N c = stackupNode.first(); c; prev = c, c = c.next() )
+                    lastPrev = prev, last = c;
+
+                patches.push_back( { last.end(), last.end(), whitespaceBefore( setup.body, lastPrev, last ) + text } );
+            }
+        }
+    }
+    else
+    {
+        // no stackup in the file: KiCad's default with the changes, first in "(setup ...)"
+        N           head = setup.root.first();
+        N           firstArg = head.next();
+        std::string ws = firstArg ? whitespaceBefore( setup.body, head, firstArg ) : std::string( "\n\t\t" );
+        std::string indent = ws.substr( ws.rfind( '\n' ) == std::string::npos ? 0 : ws.rfind( '\n' ) + 1 );
+        std::string unit = indent.find( '\t' ) != std::string::npos || indent.empty() ? "\t" : "  ";
+
+        if( ws.find( '\n' ) == std::string::npos )
+        {
+            ws = "\n\t\t";
+            indent = "\t\t";
+            unit = "\t";
+        }
+
+        updated.fromFile = true;
+        patches.push_back( { head.end(), head.end(), ws + FormatStackup( updated, indent, unit ) } );
+    }
+
+    if( patches.empty() )
+    {
+        aError = Tr( "Nothing to change" );
+        return false;
+    }
+
+    t.doc.Begin( Tr( "Stackup" ) );
+    t.doc.Replace( setupItem, applyPatches( setup.body, patches ) );
+
+    // the board thickness follows the stackup, as in KiCad's stackup dialog
+    const int generalItem = topItem( t.doc, "general" );
+
+    if( generalItem >= 0 )
+    {
+        ItemTree general( t.doc.Item( (size_t) generalItem ).body );
+
+        if( N th = general.root.find( "thickness" ) )
+        {
+            const std::string total = FormatNumber( updated.totalThickness() );
+
+            if( th.arg( 0 ).text() != total )
+                t.doc.Replace( generalItem, applyPatches( general.body, { { th.begin(), th.end(), subText( "thickness", total ) } } ) );
+        }
+    }
+
+    t.doc.Commit();
+    return true;
 }
 
 } // namespace kp

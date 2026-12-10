@@ -94,6 +94,15 @@
 "Nothing to add" = "Ei mitään lisättävää";
 "Tracks can only be drawn on copper layers" = "Johtimia voi piirtää vain kuparikerroksille";
 "A via needs at least two copper layers" = "Via tarvitsee vähintään kaksi kuparikerrosta";
+"Stackup layer not found" = "Kerrosrakenteen kerrosta ei löytynyt";
+"{0} has no thickness" = "Kerroksella {0} ei ole paksuutta";
+"Invalid thickness" = "Virheellinen paksuus";
+"{0} is not a dielectric" = "{0} ei ole eriste";
+"Invalid relative permittivity" = "Virheellinen suhteellinen permittiivisyys";
+"Invalid loss tangent" = "Virheellinen häviökerroin";
+"The file has no setup section" = "Tiedostossa ei ole setup-osiota";
+"Nothing to change" = "Ei muutettavaa";
+"Stackup" = "Kerrosrakenne";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: kierto- tai sijaintisiirtymän kenttä ei ole luku, joten se ohitettiin.";
 "The board has no copper layers." = "Piirilevyllä ei ole kuparikerroksia.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Piirilevyllä ei ole ääriviivaa Edge.Cuts-kerroksella; valmistaja ei tiedä, mistä leikata.";

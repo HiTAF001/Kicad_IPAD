@@ -53,6 +53,7 @@ struct ImpedanceSheet: View {
     @State private var solving = false
     @State private var loaded = false
     @State private var showClasses = false
+    @State private var showStackupEditor = false
 
     private var board: LoadedBoard? {
         guard let b = store.board, !b.isSchematic, !b.isFabrication else { return nil }
@@ -150,6 +151,9 @@ struct ImpedanceSheet: View {
             .navigationDestination(isPresented: $showClasses) {
                 NetClassImpedanceView()
             }
+            .navigationDestination(isPresented: $showStackupEditor) {
+                StackupEditorView()
+            }
             .navigationBarTitleDisplayMode(.inline)
             .task(id: fieldInput) {
                 // field solutions take a moment: wait for the typing to settle, solve off the main thread
@@ -193,6 +197,11 @@ struct ImpedanceSheet: View {
                 // -NetloomImpedanceTarget "z0 zdiff gap" (CI screenshot): the net class screen
                 if board != nil, UserDefaults.standard.string(forKey: "NetloomImpedanceTarget") != nil {
                     showClasses = true
+                }
+
+                // -NetloomStackupEditor YES (CI screenshot): the stackup editor
+                if board != nil, UserDefaults.standard.bool(forKey: "NetloomStackupEditor") {
+                    showStackupEditor = true
                 }
 
                 // Start from the first copper layer of the open board.
@@ -319,6 +328,14 @@ struct ImpedanceSheet: View {
             }
 
             resultRow("Total thickness", millimetres(stack.layers.reduce(0) { $0 + $1.thickness }))
+
+            if store.canEditStackup {
+                NavigationLink {
+                    StackupEditorView()
+                } label: {
+                    Label("Edit stackup", systemImage: "square.3.layers.3d")
+                }
+            }
         } header: {
             Text("Stackup")
         } footer: {

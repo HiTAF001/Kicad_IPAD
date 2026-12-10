@@ -3091,6 +3091,7 @@ extern "C" kp_board* kp_symbol_preview( const char* symbol_lib, size_t length, c
 
 #include "field_solver.h"
 #include "impedance.h"
+#include "materials.h"
 
 namespace
 {
@@ -3251,6 +3252,72 @@ extern "C" kp_stackup_layer kp_board_stackup_layer( const kp_board* board, int32
     r.loss_tangent = l.lossTangent();
     r.sublayers = (int32_t) l.subs.size();
     return r;
+}
+
+
+extern "C" kp_stackup_sub kp_board_stackup_sub( const kp_board* board, int32_t layer, int32_t sub )
+{
+    kp_stackup_sub r { 0.0, "", 1.0, 0.0 };
+
+    if( !board || layer < 0 || layer >= (int32_t) board->board.stackup.layers.size() )
+        return r;
+
+    const kp::StackupLayer& l = board->board.stackup.layers[(size_t) layer];
+
+    if( sub < 0 || sub >= (int32_t) l.subs.size() )
+        return r;
+
+    const kp::StackupLayer::Sub& s = l.subs[(size_t) sub];
+    r.thickness = s.thickness;
+    r.material = s.material.c_str();
+    r.epsilon_r = s.epsilonR;
+    r.loss_tangent = s.lossTangent;
+    return r;
+}
+
+
+extern "C" const char* kp_board_copper_finish( const kp_board* board )
+{
+    return board ? board->board.stackup.copperFinish.c_str() : "";
+}
+
+
+extern "C" int32_t kp_edit_set_stackup( kp_doc* doc, const kp_board* board, const kp_stackup_change* changes,
+                                        int32_t count, const char* copper_finish, char* error, size_t error_size )
+{
+    std::vector<kp::StackupChange> list;
+
+    for( int32_t i = 0; changes && i < count; ++i )
+    {
+        const kp_stackup_change& c = changes[i];
+        kp::StackupChange        s;
+        s.layer = c.layer;
+        s.sub = c.sub;
+        s.thickness = c.thickness;
+        s.setMaterial = c.material != nullptr;
+        s.material = c.material ? c.material : "";
+        s.epsilonR = c.epsilon_r;
+        s.lossTangent = c.loss_tangent;
+        list.push_back( s );
+    }
+
+    const std::string finish = copper_finish ? copper_finish : "";
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    { return kp::SetStackup( t, list, copper_finish ? &finish : nullptr, err ); } );
+}
+
+
+extern "C" int32_t kp_material_count( void )
+{
+    return kp::MaterialCount();
+}
+
+
+extern "C" kp_material kp_material_at( int32_t index )
+{
+    const kp::Material& m = kp::MaterialAt( index );
+    return { m.name, m.kind == kp::Material::MASK ? 1 : 0, m.epsilonR, m.lossTangent, m.frequencyGHz, m.source };
 }
 
 

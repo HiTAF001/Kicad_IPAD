@@ -1506,6 +1506,42 @@ struct StackupLayer: Identifiable {
     var isDielectric: Bool { type == "core" || type == "prepreg" }
 }
 
+/// One sublayer of a stack layer (dielectrics can have several).
+struct StackupSublayer: Equatable {
+    var thickness: Double
+    var material: String
+    var epsilonR: Double
+    var lossTangent: Double
+}
+
+/// A change to one (sub)layer for the stackup editor; nil leaves a value as it is.
+struct StackupChange {
+    var layer: Int
+    var sub: Int
+    var thickness: Double?
+    var material: String?
+    var epsilonR: Double?
+    var lossTangent: Double?
+}
+
+/// A dielectric material as its maker publishes it (kp_material_at).
+struct StackupMaterial: Identifiable {
+    let id: Int
+    let name: String
+    let isMask: Bool
+    let epsilonR: Double
+    let lossTangent: Double?     // nil: not published
+    let frequencyGHz: Double     // 0: not stated
+    let source: String
+
+    static let all: [StackupMaterial] = (0..<Int(kp_material_count())).map { i -> StackupMaterial in
+        let m = kp_material_at(Int32(i))
+        return StackupMaterial(id: i, name: m.name.map { String(cString: $0) } ?? "", isMask: m.mask != 0,
+                               epsilonR: m.epsilon_r, lossTangent: m.loss_tangent >= 0 ? m.loss_tangent : nil,
+                               frequencyGHz: m.frequency_ghz, source: m.source.map { String(cString: $0) } ?? "")
+    }
+}
+
 /// Where a trace on one copper layer sits (kp_board_trace_geometry).
 struct TraceGeometry {
     enum Kind { case none, microstrip, stripline }
@@ -1548,6 +1584,40 @@ extension LoadedBoard {
             : g.kind == Int32(KP_TRACE_STRIPLINE) ? .stripline : .none
         return TraceGeometry(kind: kind, thickness: g.t, height: g.h, gapAbove: g.a, epsilonR: g.epsilon_r,
                              lossTangent: g.loss_tangent)
+    }
+
+    func stackupSub(layer: Int, sub: Int) -> StackupSublayer {
+        let s = kp_board_stackup_sub(handle, Int32(layer), Int32(sub))
+        return StackupSublayer(thickness: s.thickness, material: s.material.map { String(cString: $0) } ?? "",
+                               epsilonR: s.epsilon_r, lossTangent: s.loss_tangent)
+    }
+
+    /// "None", "ENIG", ... ("" if the file says nothing).
+    var copperFinish: String {
+        kp_board_copper_finish(handle).map { String(cString: $0) } ?? ""
+    }
+
+    /// YH0 stackup editor: all changes in one undo step (kp_edit_set_stackup).
+    func setStackup(_ changes: [StackupChange], copperFinish: String?, in document: BoardDocument) throws {
+        // C strings live until the edit returns
+        let materials = changes.map { c -> UnsafeMutablePointer<CChar>? in c.material.flatMap { strdup($0) } }
+        let finish: UnsafeMutablePointer<CChar>? = copperFinish.flatMap { strdup($0) }
+        defer {
+            materials.forEach { free($0) }
+            free(finish)
+        }
+
+        let list = changes.enumerated().map { i, c in
+            kp_stackup_change(layer: Int32(c.layer), sub: Int32(c.sub), thickness: c.thickness ?? -1,
+                              material: UnsafePointer(materials[i]), epsilon_r: c.epsilonR ?? -1,
+                              loss_tangent: c.lossTangent ?? -1)
+        }
+
+        try edit(document) { doc, board, err, size in
+            list.withUnsafeBufferPointer { buf in
+                kp_edit_set_stackup(doc, board, buf.baseAddress, Int32(buf.count), UnsafePointer(finish), err, size)
+            }
+        }
     }
 
     /// YH0: net class impedance targets: the classes of `project` (the .kicad_pro), the targets

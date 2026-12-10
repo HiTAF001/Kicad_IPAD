@@ -108,8 +108,22 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      sentetik kart 180 iz). ctest `zrules_write`, `zrules_remove`. Uygulama: empedans sayfasından "Net
      sınıfı empedansı" (proje klasöründen açıldıysa `.kicad_dru`'ya kaydeder, tek dosyada dışa aktarır).
      CI ekran görüntüsü 41.
-   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; `.kicad_dru` okuyup Netloom DRC'sinde uygulamak
-     (şimdilik kuralları KiCad'in DRC'si uyguluyor).
+   - Stackup düzenleyici (2026-12-10): bakır / dielektrik (alt katman başına) / lehim maskesi kalınlığı,
+     malzeme, εr, tanδ ve bakır yüzey kaplaması tek geri-al adımında (`SetStackup`, `kp_edit_set_stackup`,
+     `kpcli stackupedit`). Dosyadaki `(stackup ...)` yerinde yamalanır (tek satırlı katmanlar,
+     `addsublayer`, `locked` korunur; dosyanın geri kalanı bayt bayt aynı); stackup'ı olmayan karta
+     KiCad'in varsayılan yığını değişikliklerle KiCad 10 biçiminde yazılır; `(general (thickness))`
+     yığın toplamını izler (KiCad'in penceresi gibi). KiCad malzemesiz katmanın εr/tanδ'sini kaydederken
+     attığı için yalnız εr/tanδ verilen katmana malzeme "Custom" yazılır. Malzeme kütüphanesi
+     (`materials.cpp`): Rogers RO4350B / RO4003C (tasarım Dk, Df 10 GHz), Isola FR408HR / 370HR (1 GHz),
+     JLCPCB 7628 / 3313 / 2116 / 1080 (Df yayımlanmamış), FR4 ve maske (KiCad varsayılanı).
+     Oracle `tools/oracle/stackup_edit_check.py` (KiCad 10, pcbnew yükle+kaydet + IPC-2581): 6 kart
+     (alt katmanlı, stackup'sız, 4 katmanlı dahil), değerler KiCad'de aynı okunuyor, istenen değerler
+     yerinde, kart kalınlığı = toplam, dosyanın geri kalanı değişmemiş, KiCad'de kaydedince değerler
+     korunuyor: 6/6. ctest `stackup_edit_sublayers`, `stackup_edit_default`, `stackup_edit_reject`.
+     Uygulama: empedans sayfasında "Katman yığınını düzenle"; CI ekran görüntüsü 42.
+   - Kalan: `.kicad_dru` okuyup Netloom DRC'sinde uygulamak (şimdilik kuralları KiCad'in DRC'si
+     uyguluyor).
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

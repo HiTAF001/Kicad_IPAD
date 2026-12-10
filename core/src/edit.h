@@ -75,6 +75,30 @@ std::string NewUuid();
 /// KiCad style quoted string.
 std::string QuoteString( const std::string& aText );
 
+
+/// One change to a (sub)layer of the board stackup (YH0 stackup editor); negative values and
+/// setMaterial = false leave that value as it is.
+struct StackupChange
+{
+    int         layer = -1;          ///< index in Board::stackup.layers, top to bottom
+    int         sub = 0;             ///< sublayer of a dielectric ("addsublayer")
+    double      thickness = -1.0;    ///< mm
+    bool        setMaterial = false;
+    std::string material;
+    double      epsilonR = -1.0;
+    double      lossTangent = -1.0;
+};
+
+/// Change the stackup in one undo step. A stackup in the file is patched in place (everything
+/// else stays byte for byte); a board without one gets KiCad's default stackup with the
+/// changes, written at the start of "(setup ...)". The board thickness in "(general ...)"
+/// becomes the new total, as KiCad's stackup dialog does. aCopperFinish NULL = unchanged.
+bool SetStackup( EditTarget& t, const std::vector<StackupChange>& aChanges, const std::string* aCopperFinish,
+                 std::string& aError );
+
+/// "(stackup ...)" in KiCad's file format: aIndent before "(stackup", aUnit per nesting level.
+std::string FormatStackup( const Stackup& aStackup, const std::string& aIndent, const std::string& aUnit );
+
 } // namespace kp
 
 #endif

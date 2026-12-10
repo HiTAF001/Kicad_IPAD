@@ -273,6 +273,7 @@
 "Stackup" = "Стек слоёв";
 "KiCad's default stack for this board (no stackup in the file)." = "Стек слоёв KiCad по умолчанию для этой платы (в файле его нет).";
 "Net class impedance" = "Импеданс классов цепей";
+"Edit stackup" = "Изменить стек слоёв";
 "Done" = "Готово";
 "Line" = "Линия";
 "Calculate" = "Рассчитать";
@@ -547,6 +548,13 @@
 "Sheet" = "Лист";
 "Note" = "Примечание";
 "Sheet pin" = "Вывод листа";
+"Open a board to edit its stackup." = "Откройте плату, чтобы изменить её стек слоёв.";
+"Sublayer %lld of %lld" = "Подслой %lld из %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Толщина платы следует сумме стека, как в окне стека слоёв KiCad. В файле меняется только стек; Отмена возвращает всё изменение целиком.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "В файле ещё нет стека слоёв: записывается стек KiCad по умолчанию с вашими изменениями.";
+"Material" = "Материал";
+"Material library" = "Библиотека материалов";
+"Copper finish" = "Покрытие меди";
 "Checking…" = "Проверка…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Проверяет зазоры, замыкания, отверстия, край платы, посадочные зоны и отсутствующие соединения.";
 "… and %@ more" = "… и ещё %@";

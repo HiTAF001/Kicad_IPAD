@@ -94,6 +94,15 @@
 "Nothing to add" = "Nichts hinzuzufügen";
 "Tracks can only be drawn on copper layers" = "Leiterbahnen können nur auf Kupferlagen gezeichnet werden";
 "A via needs at least two copper layers" = "Ein Via braucht mindestens zwei Kupferlagen";
+"Stackup layer not found" = "Lage im Lagenaufbau nicht gefunden";
+"{0} has no thickness" = "{0} hat keine Dicke";
+"Invalid thickness" = "Ungültige Dicke";
+"{0} is not a dielectric" = "{0} ist kein Dielektrikum";
+"Invalid relative permittivity" = "Ungültige relative Permittivität";
+"Invalid loss tangent" = "Ungültiger Verlustfaktor";
+"The file has no setup section" = "Die Datei hat keinen Setup-Abschnitt";
+"Nothing to change" = "Nichts zu ändern";
+"Stackup" = "Lagenaufbau";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.";
 "The board has no copper layers." = "Die Platine hat keine Kupferlagen.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.";

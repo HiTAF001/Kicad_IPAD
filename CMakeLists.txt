@@ -43,6 +43,7 @@ add_library( kpcore STATIC
     core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
+    core/src/materials.cpp
     core/src/stackup.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
@@ -164,6 +165,26 @@ add_test( NAME zrules_write
                   --dru ${CMAKE_SOURCE_DIR}/samples/calc/zrules/user.kicad_dru
                   --target "HS 50 100 0.15 5" --target "USB 0 90 0.2 10" --target "it's 60 0 0 5"
                   --expect ${CMAKE_SOURCE_DIR}/samples/calc/zrules/expected.kicad_dru )
+# YH0 stackup editor: values patched into the file's stackup (single-line layers, sublayers,
+# "locked" kept, a mask without material gets one so KiCad keeps its er), a board without a
+# stackup gets KiCad's default with the change; the rest of the file is untouched, the board
+# thickness follows, one undo gives the input back. KiCad 10 reads the results the same:
+# tools/oracle/stackup_edit_check.py.
+add_test( NAME stackup_edit_sublayers
+          COMMAND kpcli stackupedit ${CMAKE_SOURCE_DIR}/samples/calc/stackup/sublayers.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/stackup_edit_sublayers.kicad_pcb
+                  --set "dielectric 1|1|0.09|RO4003C|3.55|0.0027" --set "dielectric 1|2|0.06|1080|3.91|-"
+                  --set "dielectric 2|0|1|-|-|-" --set "F.Mask|0|-|-|3.8|-" --finish "HAL lead-free"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/stackup_edit/sublayers_expected.kicad_pcb )
+add_test( NAME stackup_edit_default
+          COMMAND kpcli stackupedit ${CMAKE_SOURCE_DIR}/samples/calc/stackup/default_4.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/stackup_edit_default.kicad_pcb
+                  --set "dielectric 2|0|0.2|7628|4.4|-" --set "B.Cu|0|0.07|-|-|-"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/stackup_edit/default_4_expected.kicad_pcb )
+add_test( NAME stackup_edit_reject
+          COMMAND kpcli stackupedit ${CMAKE_SOURCE_DIR}/samples/calc/stackup/default_4.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/stackup_edit_reject.kicad_pcb --set "F.SilkS|0|0.1|-|-|-" )
+set_tests_properties( stackup_edit_reject PROPERTIES PASS_REGULAR_EXPRESSION "FAILED: F.SilkS has no thickness" )
 add_test( NAME zrules_remove
           COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/calc/stackup/rogers.kicad_pcb
                   --pro ${CMAKE_SOURCE_DIR}/samples/calc/zrules/zr.kicad_pro

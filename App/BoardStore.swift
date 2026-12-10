@@ -1821,6 +1821,21 @@ final class BoardStore: ObservableObject {
         designRulesText = try? FileReader.read(url: dru)
     }
 
+    // MARK: - Stackup editor (YH0)
+
+    /// Whether the open board's stackup can be edited (a board document, not a view-only one).
+    var canEditStackup: Bool {
+        canEdit && !isViewOnly && board?.kind == .pcb
+    }
+
+    /// Applies stackup changes as one undo step; false (with a message) when it could not.
+    @discardableResult
+    func setStackup(_ changes: [StackupChange], copperFinish: String?) -> Bool {
+        perform(.none) { board, doc in
+            try board.setStackup(changes, copperFinish: copperFinish, in: doc)
+        }
+    }
+
     // MARK: - Net class impedance (YH0)
 
     /// The targets of the open board's net classes, from the project and its .kicad_dru.

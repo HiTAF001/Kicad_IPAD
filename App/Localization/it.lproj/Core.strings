@@ -94,6 +94,15 @@
 "Nothing to add" = "Niente da aggiungere";
 "Tracks can only be drawn on copper layers" = "Le piste si possono disegnare solo sugli strati di rame";
 "A via needs at least two copper layers" = "Una via richiede almeno due strati di rame";
+"Stackup layer not found" = "Strato dello stackup non trovato";
+"{0} has no thickness" = "{0} non ha spessore";
+"Invalid thickness" = "Spessore non valido";
+"{0} is not a dielectric" = "{0} non è un dielettrico";
+"Invalid relative permittivity" = "Permittività relativa non valida";
+"Invalid loss tangent" = "Tangente di perdita non valida";
+"The file has no setup section" = "Il file non ha una sezione setup";
+"Nothing to change" = "Niente da modificare";
+"Stackup" = "Stackup";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: il campo di offset di rotazione o di posizione non è un numero ed è stato ignorato.";
 "The board has no copper layers." = "La scheda non ha strati di rame.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La scheda non ha un contorno su Edge.Cuts; il produttore non saprà dove tagliare.";

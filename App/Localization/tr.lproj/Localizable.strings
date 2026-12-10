@@ -273,6 +273,7 @@
 "Stackup" = "Katman yığını";
 "KiCad's default stack for this board (no stackup in the file)." = "Bu kart için KiCad'in varsayılan yığını (dosyada katman yığını yok).";
 "Net class impedance" = "Net sınıfı empedansı";
+"Edit stackup" = "Katman yığınını düzenle";
 "Done" = "Bitti";
 "Line" = "Hat";
 "Calculate" = "Hesapla";
@@ -547,6 +548,13 @@
 "Sheet" = "Sayfa";
 "Note" = "Not";
 "Sheet pin" = "Sayfa pini";
+"Open a board to edit its stackup." = "Katman yığınını düzenlemek için bir kart aç.";
+"Sublayer %lld of %lld" = "Alt katman %lld / %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Kart kalınlığı, KiCad'in katman yığını penceresinde olduğu gibi yığının toplamını izler. Dosyada yalnız katman yığını değişir; Geri Al değişikliğin tamamını geri alır.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "Dosyada henüz katman yığını yok: KiCad'in varsayılan yığını senin değişikliklerinle yazılır.";
+"Material" = "Malzeme";
+"Material library" = "Malzeme kütüphanesi";
+"Copper finish" = "Bakır yüzey kaplaması";
 "Checking…" = "Kontrol ediliyor…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Yalıtım aralıklarını, kısa devreleri, delikleri, kart kenarını, courtyard'ları ve eksik bağlantıları kontrol eder.";
 "… and %@ more" = "… ve %@ tane daha";

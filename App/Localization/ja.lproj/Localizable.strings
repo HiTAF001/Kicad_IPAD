@@ -273,6 +273,7 @@
 "Stackup" = "スタックアップ";
 "KiCad's default stack for this board (no stackup in the file)." = "この基板に対するKiCadのデフォルトのスタック (ファイルにスタックアップなし)。";
 "Net class impedance" = "ネットクラスのインピーダンス";
+"Edit stackup" = "スタックアップを編集";
 "Done" = "完了";
 "Line" = "線路";
 "Calculate" = "計算";
@@ -547,6 +548,13 @@
 "Sheet" = "シート";
 "Note" = "注記";
 "Sheet pin" = "シートピン";
+"Open a board to edit its stackup." = "スタックアップを編集するには基板を開いてください。";
+"Sublayer %lld of %lld" = "サブレイヤー %lld / %lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "基板の厚さは KiCad のスタックアップダイアログと同じくスタックの合計に従います。ファイルで変わるのはスタックアップだけで、取り消すと変更全体が元に戻ります。";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "ファイルにはまだスタックアップがありません。KiCad の既定のスタックが変更内容とともに書き込まれます。";
+"Material" = "材料";
+"Material library" = "材料ライブラリ";
+"Copper finish" = "銅箔の表面処理";
 "Checking…" = "チェック中…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "クリアランス、短絡、穴、基板端、コートヤード、未接続をチェックします。";
 "… and %@ more" = "… ほか %@ 件";

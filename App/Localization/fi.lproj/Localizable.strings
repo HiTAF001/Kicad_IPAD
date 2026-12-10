@@ -273,6 +273,7 @@
 "Stackup" = "Kerrosrakenne";
 "KiCad's default stack for this board (no stackup in the file)." = "KiCadin oletuskerrosrakenne tälle piirilevylle (tiedostossa ei ole kerrosrakennetta).";
 "Net class impedance" = "Verkkoluokkien impedanssi";
+"Edit stackup" = "Muokkaa kerrosrakennetta";
 "Done" = "Valmis";
 "Line" = "Johto";
 "Calculate" = "Laske";
@@ -547,6 +548,13 @@
 "Sheet" = "Arkki";
 "Note" = "Huomautus";
 "Sheet pin" = "Arkin nasta";
+"Open a board to edit its stackup." = "Avaa piirilevy muokataksesi sen kerrosrakennetta.";
+"Sublayer %lld of %lld" = "Alikerros %lld/%lld";
+"The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Piirilevyn paksuus seuraa kerrosrakenteen kokonaispaksuutta kuten KiCadin kerrosrakenneikkunassa. Tiedostossa muuttuu vain kerrosrakenne; Kumoa peruu koko muutoksen.";
+"The file has no stackup yet: KiCad's default stack is written with your changes." = "Tiedostossa ei vielä ole kerrosrakennetta: KiCadin oletusrakenne kirjoitetaan muutostesi kanssa.";
+"Material" = "Materiaali";
+"Material library" = "Materiaalikirjasto";
+"Copper finish" = "Kuparin pintakäsittely";
 "Checking…" = "Tarkistetaan…";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Tarkistaa eristysvälit, oikosulut, reiät, levyn reunan, varoalueet ja puuttuvat yhteydet.";
 "… and %@ more" = "… ja %@ muuta";

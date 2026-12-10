@@ -94,6 +94,15 @@
 "Nothing to add" = "追加するものがありません";
 "Tracks can only be drawn on copper layers" = "配線は銅箔層にしか描けません";
 "A via needs at least two copper layers" = "ビアには少なくとも2つの銅箔層が必要です";
+"Stackup layer not found" = "スタックアップの層が見つかりません";
+"{0} has no thickness" = "{0} には厚さがありません";
+"Invalid thickness" = "無効な厚さ";
+"{0} is not a dielectric" = "{0} は誘電体ではありません";
+"Invalid relative permittivity" = "無効な比誘電率";
+"Invalid loss tangent" = "無効な誘電正接";
+"The file has no setup section" = "ファイルに setup セクションがありません";
+"Nothing to change" = "変更する内容がありません";
+"Stackup" = "スタックアップ";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: 回転または位置オフセットのフィールドが数値ではないため無視しました。";
 "The board has no copper layers." = "基板に銅箔層がありません。";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts に基板外形がありません。製造業者が切断位置を判断できません。";

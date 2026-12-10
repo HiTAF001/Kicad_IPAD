@@ -48,6 +48,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip,
                                                     # impedance_vectors, stripline_field, line_field,
                                                     # covered_microstrip, track_impedance, zrules_write, zrules_remove,
+                                                    # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
                                                     # stackup_samples
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
@@ -102,6 +103,9 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `zrules_check.py` — YH0: `kpcli zrules`'ın yazdığı net sınıfı genişlik kurallarını KiCad 10 DRC'si
   uygular mı (`track_width` ihlalleri = Netloom'un [min, maks] dışı saydığı izler; `--synthetic` 4 katmanlı
   kart, çift dahil; hedefler kaldırılınca kullanıcı dosyası bayt bayt). KiCad'in python.exe'siyle.
+- `stackup_edit_check.py` — YH0: `kpcli stackupedit` sonucunu KiCad 10 aynı okuyor mu (pcbnew
+  yükle+kaydet + IPC-2581, `stackup_compare.py`'yi kullanır), istenen değerler, kart kalınlığı, dosyanın
+  geri kalanı, KiCad'de kaydedince korunma (2026-12-10: 6/6). KiCad'in python.exe'siyle.
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
@@ -125,7 +129,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 41 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 42 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -305,7 +309,11 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   Netloom bloğu (dosya sonunda; KiCad'de son uyan kural kazanır). `App/NetClassImpedanceViews.swift`,
   `BoardStore.designRulesText / saveDesignRules`. Oracle `zrules_check.py`, CI 41
   (`-NetloomImpedanceTarget "50 90 0.15"`).
-- Kalan: stackup düzenleyici + malzeme kütüphanesi, `.kicad_dru`'yu Netloom DRC'sinde uygulamak.
+- Stackup düzenleyici: `SetStackup` / `FormatStackup` (`edit.cpp`), `materials.*`, `kp_edit_set_stackup`,
+  `kpcli stackupedit`; `App/StackupEditorViews.swift`, `BoardStore.setStackup`. Yama yerinde, stackup'sız
+  karta KiCad varsayılanı; malzemesiz katmana εr/tanδ verilirse malzeme "Custom" (KiCad yoksa atar).
+  CI 42 (`-NetloomStackupEditor YES`).
+- Kalan: `.kicad_dru`'yu Netloom DRC'sinde uygulamak.
 
 ## Bilinen eksikler
 
