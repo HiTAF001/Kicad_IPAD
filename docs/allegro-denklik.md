@@ -92,8 +92,10 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
    - Uygulama: empedans sayfasında "Kaplamalı mikroşerit", "Topraklı eş düzlemli dalga kılavuzu",
      "Eş düzlemli dalga kılavuzu" (alan çözücü arka planda; dış katmanda kaplama stackup'taki lehim
      maskesinden). CI ekran görüntüsü 40.
-   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; seçili izin empedansı; net sınıfı hedef
-     empedans ekranı; `.kicad_dru`.
+   - Seçili iz (2026-12-10): seçim bilgisinde izin / yay izin empedansı ve parçanın gecikmesi
+     (katmanın stackup geometrisi, empedans sayfasının kapalı formları, 1 GHz; dış katmanda maskesiz
+     mikroşerit, KiCad'in hesaplayıcısı gibi). ctest `track_impedance`.
+   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; net sınıfı hedef empedans ekranı; `.kicad_dru`.
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

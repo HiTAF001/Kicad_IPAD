@@ -151,6 +151,10 @@
 "Hole walls" = "Delik duvarları";
 "Holes" = "Delikler";
 "Labels ({0})" = "Etiketler ({0})";
+"microstrip" = "mikroşerit";
+"stripline" = "şerit hat";
+"Impedance" = "Empedans";
+"Delay" = "Gecikme";
 "(no net)" = "(bağlantısız)";
 "All copper ({0})" = "Tüm bakır ({0})";
 "Drill hole (non-plated)" = "Delik (metalize değil)";

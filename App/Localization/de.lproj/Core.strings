@@ -151,6 +151,10 @@
 "Hole walls" = "Bohrungswände";
 "Holes" = "Bohrungen";
 "Labels ({0})" = "Beschriftungen ({0})";
+"microstrip" = "Mikrostreifenleitung";
+"stripline" = "Streifenleitung";
+"Impedance" = "Impedanz";
+"Delay" = "Laufzeit";
 "(no net)" = "(kein Netz)";
 "All copper ({0})" = "Alle Kupferlagen ({0})";
 "Drill hole (non-plated)" = "Bohrung (nicht durchkontaktiert)";

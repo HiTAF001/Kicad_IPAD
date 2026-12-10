@@ -151,6 +151,10 @@
 "Hole walls" = "Parois des trous";
 "Holes" = "Trous";
 "Labels ({0})" = "Étiquettes ({0})";
+"microstrip" = "microruban";
+"stripline" = "triplaque";
+"Impedance" = "Impédance";
+"Delay" = "Retard";
 "(no net)" = "(aucun net)";
 "All copper ({0})" = "Tout le cuivre ({0})";
 "Drill hole (non-plated)" = "Trou (non métallisé)";

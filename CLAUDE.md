@@ -47,7 +47,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
                                                     # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip,
                                                     # impedance_vectors, stripline_field, line_field,
-                                                    # covered_microstrip, stackup_samples
+                                                    # covered_microstrip, track_impedance, stackup_samples
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -296,8 +296,8 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   mikroşeridin kapalı formu `kp_calc_covered_microstrip` (kpcli `cvms`). Test verisi
   `samples/calc/line_field.txt` (oracle `tools/oracle/fd_line.py`, KiCad'in python.exe'siyle). CI 40.
 - `samples/calc` test verisi uygulama paketine girmez (`project.yml` excludes).
-- Kalan: stackup düzenleyici + malzeme kütüphanesi, seçili izin empedansı, net sınıfı hedef empedans
-  ekranı, `.kicad_dru`.
+- Seçim bilgisinde iz empedansı + gecikme (`pick.cpp` `addLineImpedance`, ctest `track_impedance`).
+- Kalan: stackup düzenleyici + malzeme kütüphanesi, net sınıfı hedef empedans ekranı, `.kicad_dru`.
 
 ## Bilinen eksikler
 

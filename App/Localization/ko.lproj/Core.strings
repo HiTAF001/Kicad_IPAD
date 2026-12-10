@@ -151,6 +151,10 @@
 "Hole walls" = "홀 벽면";
 "Holes" = "홀";
 "Labels ({0})" = "레이블 ({0})";
+"microstrip" = "마이크로스트립";
+"stripline" = "스트립라인";
+"Impedance" = "임피던스";
+"Delay" = "지연";
 "(no net)" = "(넷 없음)";
 "All copper ({0})" = "모든 구리 ({0})";
 "Drill hole (non-plated)" = "홀 (비도금)";

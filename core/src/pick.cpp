@@ -8,6 +8,7 @@
  */
 #include "pick.h"
 #include "i18n.h"
+#include "impedance.h"
 
 #include <algorithm>
 #include <cmath>
@@ -287,6 +288,37 @@ struct Info
         text += "\n" + k + "\t" + v;
     }
 };
+
+/// YH0: impedance and delay of a track of width aWidth and length aLength on copper layer aLayer,
+/// from the board's stackup with the impedance sheet's closed forms (plain microstrip on an outer
+/// layer, as KiCad's calculator; stripline inside). Nothing without a reference plane.
+void addLineImpedance( Info& aInfo, const Board& b, int aLayer, double aWidth, double aLength )
+{
+    if( aLayer < 0 || aLayer >= (int) b.layers.size() || !( aWidth > 0.0 ) )
+        return;
+
+    const TraceGeometry g = TraceGeometryFor( b.stackup, b.layers[(size_t) aLayer].canonical );
+    const double        freq = 1e9;    // the sheet's default
+    LineImpedance       z;
+    const char*         model = nullptr;
+
+    if( g.kind == TraceGeometry::MICROSTRIP )
+    {
+        z = Microstrip( g.epsilonR, g.h, g.t, aWidth, freq );
+        model = N_( "microstrip" );
+    }
+    else if( g.kind == TraceGeometry::STRIPLINE )
+    {
+        z = Stripline( g.epsilonR, g.h, g.t, aWidth, g.a, freq );
+        model = N_( "stripline" );
+    }
+
+    if( !model || !( z.z0 > 0.0 ) || !std::isfinite( z.z0 ) )
+        return;
+
+    aInfo.add( "Impedance", num( z.z0, 1 ) + " Ω · " + Tr( model ) );
+    aInfo.add( "Delay", num( z.delayPsPerCm * aLength / 10.0, 1 ) + " ps" );
+}
 
 std::string netName( const Board& b, int net )
 {
@@ -879,6 +911,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         info.add( "Layer", layerName( b, t.layer ) );
         info.add( "Width", mm( t.width ) );
         info.add( "Length", mm( std::hypot( t.end.x - t.start.x, t.end.y - t.start.y ) ) );
+        addLineImpedance( info, b, t.layer, t.width, std::hypot( t.end.x - t.start.x, t.end.y - t.start.y ) );
 
         if( t.net > 0 )
             info.add( "Net track length", mm( netTrackLength( b, t.net ) ) );
@@ -899,6 +932,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         info.add( "Layer", layerName( b, a.layer ) );
         info.add( "Width", mm( a.width ) );
         info.add( "Length", mm( arcLength( a ) ) );
+        addLineImpedance( info, b, a.layer, a.width, arcLength( a ) );
 
         if( a.net > 0 )
             info.add( "Net track length", mm( netTrackLength( b, a.net ) ) );

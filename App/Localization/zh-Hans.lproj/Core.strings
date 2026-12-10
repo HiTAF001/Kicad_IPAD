@@ -151,6 +151,10 @@
 "Hole walls" = "孔壁";
 "Holes" = "孔";
 "Labels ({0})" = "标签（{0}）";
+"microstrip" = "微带线";
+"stripline" = "带状线";
+"Impedance" = "阻抗";
+"Delay" = "延迟";
 "(no net)" = "（无网络）";
 "All copper ({0})" = "所有铜层（{0}）";
 "Drill hole (non-plated)" = "钻孔（非金属化）";

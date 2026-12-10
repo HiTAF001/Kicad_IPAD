@@ -91,6 +91,10 @@ Layer ‖ Katman ‖ Lage ‖ Couche ‖ Capa ‖ Livello ‖ Kerros ‖ Сло�
 Width ‖ Genişlik ‖ Breite ‖ Largeur ‖ Ancho ‖ Larghezza ‖ Leveys ‖ Ширина ‖ 幅 ‖ 폭 ‖ 宽度
 Length ‖ Uzunluk ‖ Länge ‖ Longueur ‖ Longitud ‖ Lunghezza ‖ Pituus ‖ Длина ‖ 長さ ‖ 길이 ‖ 长度
 Net track length ‖ Netin toplam pisti ‖ Leiterbahnlänge des Netzes ‖ Longueur de piste du net ‖ Longitud de pista de la red ‖ Lunghezza piste del net ‖ Netin johdinpituus ‖ Длина дорожек цепи ‖ ネットの配線長 ‖ 넷 트랙 길이 ‖ 网络走线长度
+Impedance ‖ Empedans ‖ Impedanz ‖ Impédance ‖ Impedancia ‖ Impedenza ‖ Impedanssi ‖ Импеданс ‖ インピーダンス ‖ 임피던스 ‖ 阻抗
+Delay ‖ Gecikme ‖ Laufzeit ‖ Retard ‖ Retardo ‖ Ritardo ‖ Viive ‖ Задержка ‖ 遅延 ‖ 지연 ‖ 延迟
+microstrip ‖ mikroşerit ‖ Mikrostreifenleitung ‖ microruban ‖ microcinta ‖ microstrip ‖ mikroliuska ‖ микрополосковая линия ‖ マイクロストリップ ‖ 마이크로스트립 ‖ 微带线
+stripline ‖ şerit hat ‖ Streifenleitung ‖ triplaque ‖ stripline ‖ stripline ‖ liuskajohto ‖ полосковая линия ‖ ストリップライン ‖ 스트립라인 ‖ 带状线
 Start ‖ Başlangıç ‖ Anfang ‖ Début ‖ Inicio ‖ Inizio ‖ Alku ‖ Начало ‖ 始点 ‖ 시작 ‖ 起点
 End ‖ Bitiş ‖ Ende ‖ Fin ‖ Fin ‖ Fine ‖ Loppu ‖ Конец ‖ 終点 ‖ 끝 ‖ 终点
 Arc track ‖ Yay pist ‖ Bogenleiterbahn ‖ Piste en arc ‖ Pista en arco ‖ Pista ad arco ‖ Kaarijohdin ‖ Дуговая дорожка ‖ 円弧配線 ‖ 호 트랙 ‖ 圆弧走线

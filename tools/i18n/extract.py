@@ -82,7 +82,7 @@ def core_keys():
         if path.endswith('stroke_glyphs.cpp'):
             continue
         src = open(path, encoding='utf-8').read()
-        for m in re.finditer(r'(?:\bTrF?\(|\bN_\(|info\.add\()\s*' + LIT, src):
+        for m in re.finditer(r'(?:\bTrF?\(|\bN_\(|[iI]nfo\.add\()\s*' + LIT, src):
             k = m.group(1).replace('\\"', '"')
             if k not in out:
                 out.append(k)

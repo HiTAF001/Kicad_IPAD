@@ -151,6 +151,10 @@
 "Hole walls" = "Paredes de taladros";
 "Holes" = "Taladros";
 "Labels ({0})" = "Etiquetas ({0})";
+"microstrip" = "microcinta";
+"stripline" = "stripline";
+"Impedance" = "Impedancia";
+"Delay" = "Retardo";
 "(no net)" = "(sin red)";
 "All copper ({0})" = "Todo el cobre ({0})";
 "Drill hole (non-plated)" = "Taladro (no metalizado)";

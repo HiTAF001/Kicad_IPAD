@@ -151,6 +151,10 @@
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";
+"microstrip" = "microstrip";
+"stripline" = "stripline";
+"Impedance" = "Impedance";
+"Delay" = "Delay";
 "(no net)" = "(no net)";
 "All copper ({0})" = "All copper ({0})";
 "Drill hole (non-plated)" = "Drill hole (non-plated)";

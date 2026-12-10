@@ -151,6 +151,10 @@
 "Hole walls" = "Reikien seinämät";
 "Holes" = "Reiät";
 "Labels ({0})" = "Nimiöt ({0})";
+"microstrip" = "mikroliuska";
+"stripline" = "liuskajohto";
+"Impedance" = "Impedanssi";
+"Delay" = "Viive";
 "(no net)" = "(ei nettiä)";
 "All copper ({0})" = "Kaikki kupari ({0})";
 "Drill hole (non-plated)" = "Reikä (pinnoittamaton)";

@@ -151,6 +151,10 @@
 "Hole walls" = "穴の壁面";
 "Holes" = "穴";
 "Labels ({0})" = "ラベル ({0})";
+"microstrip" = "マイクロストリップ";
+"stripline" = "ストリップライン";
+"Impedance" = "インピーダンス";
+"Delay" = "遅延";
 "(no net)" = "(ネットなし)";
 "All copper ({0})" = "全銅箔層 ({0})";
 "Drill hole (non-plated)" = "穴 (メッキなし)";

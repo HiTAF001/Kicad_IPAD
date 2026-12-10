@@ -146,6 +146,13 @@ add_test( NAME line_field
 add_test( NAME covered_microstrip
           COMMAND kpcli zcheck ${CMAKE_SOURCE_DIR}/samples/calc/line_field.txt 3.5 --kinds cvms,cvms_w )
 
+# YH0 selection info: a picked track shows its impedance and delay from the board's stackup
+# (0.8 mm on F.Cu over 1.51 mm FR4: kpcli zcalc 'ms 4.5 1.51 0.035 0.8 1e9' = 90.90 ohm, 58.22 ps/cm)
+add_test( NAME track_impedance
+          COMMAND kpcli pick ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb 110.49 121.5 )
+set_tests_properties( track_impedance PROPERTIES
+                      PASS_REGULAR_EXPRESSION "Impedance\t90\\.9 Ω · microstrip\nDelay\t27\\.8 ps" )
+
 # YH0 stackup: parsed layers, KiCad's default stack and the trace geometry per copper layer
 # (expected outputs checked against KiCad 10 with tools/oracle/stackup_compare.py).
 add_test( NAME stackup_samples

@@ -151,6 +151,10 @@
 "Hole walls" = "Pareti dei fori";
 "Holes" = "Fori";
 "Labels ({0})" = "Etichette ({0})";
+"microstrip" = "microstrip";
+"stripline" = "stripline";
+"Impedance" = "Impedenza";
+"Delay" = "Ritardo";
 "(no net)" = "(nessun net)";
 "All copper ({0})" = "Tutto il rame ({0})";
 "Drill hole (non-plated)" = "Foro (non metallizzato)";
