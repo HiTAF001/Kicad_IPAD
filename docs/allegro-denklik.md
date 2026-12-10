@@ -95,7 +95,21 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
    - Seçili iz (2026-12-10): seçim bilgisinde izin / yay izin empedansı ve parçanın gecikmesi
      (katmanın stackup geometrisi, empedans sayfasının kapalı formları, 1 GHz; dış katmanda maskesiz
      mikroşerit, KiCad'in hesaplayıcısı gibi). ctest `track_impedance`.
-   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; net sınıfı hedef empedans ekranı; `.kicad_dru`.
+   - Net sınıfı hedef empedans (2026-12-10): her sınıfa Z0 / Zdiff + aralık + tolerans; Netloom bunları
+     projenin `.kicad_dru` dosyasına katman başına genişlik kuralı olarak yazar (`impedance_rules.*`,
+     `kp_zrules_*`, `kpcli zrules`). min/maks = hedefin ±toleransındaki empedansın genişliği; çift
+     kuralı `A.inDiffPair('*')` ile ve `diff_pair_gap`. Blok işaretler arasında, dosyanın **sonunda**
+     (KiCad 10'da aynı nesneye uyan son kural kazanır: oracle'da doğrulandı); hedefler dosyadaki
+     `# netloom-impedance` satırlarından geri okunur, hepsi kaldırılınca kullanıcının dosyası bayt bayt
+     geri gelir, dosyanın satır sonu korunur, `'`/`"` içeren sınıf adları atlanır.
+     Oracle `tools/oracle/zrules_check.py` (KiCad 10 DRC): pic_programmer'da 4 net / 165 iz, sentetik
+     4 katmanlı kartta mikroşerit + stripline + çift, 9 hedefte KiCad'in `track_width` ihlalleri =
+     Netloom'un [min, maks] dışında saydığı izler, 0 fark (KiCad ihlal türü başına en çok 199 bildirir;
+     sentetik kart 180 iz). ctest `zrules_write`, `zrules_remove`. Uygulama: empedans sayfasından "Net
+     sınıfı empedansı" (proje klasöründen açıldıysa `.kicad_dru`'ya kaydeder, tek dosyada dışa aktarır).
+     CI ekran görüntüsü 41.
+   - Kalan: stackup düzenleyici ve malzeme kütüphanesi; `.kicad_dru` okuyup Netloom DRC'sinde uygulamak
+     (şimdilik kuralları KiCad'in DRC'si uyguluyor).
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

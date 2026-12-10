@@ -3272,3 +3272,172 @@ extern "C" kp_trace_geometry kp_board_trace_geometry( const kp_board* board, con
     r.loss_tangent = g.lossTangent;
     return r;
 }
+
+
+// ---- YH0: net class target impedance -----------------------------------------------------
+
+#include "impedance_rules.h"
+
+struct kp_zrules
+{
+    kp::Stackup                                stackup;
+    std::string                                dru;
+    std::vector<kp::ImpedanceClass>            classes;
+    std::vector<std::string>                   layers;
+    std::vector<std::vector<kp::ImpedanceWidth>> widths;   // per class, filled on demand
+    std::string                                out, skipped;
+};
+
+
+extern "C" kp_zrules* kp_zrules_open( const kp_board* board, const char* project_json, size_t project_length,
+                                      const char* dru, size_t dru_length )
+{
+    if( !board )
+        return nullptr;
+
+    kp_zrules* z = new( std::nothrow ) kp_zrules();
+
+    if( !z )
+        return nullptr;
+
+    z->stackup = board->board.stackup;
+
+    if( dru )
+        z->dru.assign( dru, dru_length );
+
+    std::string             note;
+    const kp::DesignRules   rules = kp::ResolveRules( board->board, project_json, project_length, note );
+    const auto              kept = kp::ReadImpedanceRules( z->dru );
+
+    for( const kp::NetClassRule& nc : rules.classes )
+    {
+        kp::ImpedanceClass c;
+        c.netClass = nc.name;
+        z->classes.push_back( c );
+    }
+
+    for( const kp::ImpedanceClass& k : kept )
+    {
+        auto it = std::find_if( z->classes.begin(), z->classes.end(),
+                                [&]( const kp::ImpedanceClass& c ) { return c.netClass == k.netClass; } );
+
+        if( it != z->classes.end() )
+            *it = k;
+        else
+            z->classes.push_back( k );   // a class the project no longer has: keep its rules
+    }
+
+    for( const kp::StackupLayer& l : z->stackup.layers )
+    {
+        if( l.isCopper() )
+            z->layers.push_back( l.name );
+    }
+
+    z->widths.resize( z->classes.size() );
+    return z;
+}
+
+
+extern "C" int32_t kp_zrules_class_count( const kp_zrules* rules )
+{
+    return rules ? (int32_t) rules->classes.size() : 0;
+}
+
+
+extern "C" const char* kp_zrules_class_name( const kp_zrules* rules, int32_t cls )
+{
+    if( !rules || cls < 0 || cls >= (int32_t) rules->classes.size() )
+        return "";
+
+    return rules->classes[(size_t) cls].netClass.c_str();
+}
+
+
+extern "C" kp_ztarget kp_zrules_target( const kp_zrules* rules, int32_t cls )
+{
+    if( !rules || cls < 0 || cls >= (int32_t) rules->classes.size() )
+        return { 0.0, 0.0, 0.0, 5.0 };
+
+    const kp::ImpedanceClass& c = rules->classes[(size_t) cls];
+    return { c.z0, c.zDiff, c.gap, c.tolerance };
+}
+
+
+extern "C" void kp_zrules_set_target( kp_zrules* rules, int32_t cls, kp_ztarget target )
+{
+    if( !rules || cls < 0 || cls >= (int32_t) rules->classes.size() )
+        return;
+
+    kp::ImpedanceClass& c = rules->classes[(size_t) cls];
+    c.z0 = target.z0 > 0.0 ? target.z0 : 0.0;
+    c.zDiff = target.z_diff > 0.0 ? target.z_diff : 0.0;
+    c.gap = target.gap > 0.0 ? target.gap : 0.0;
+    c.tolerance = target.tolerance >= 0.0 ? target.tolerance : 0.0;
+    rules->widths[(size_t) cls].clear();
+}
+
+
+extern "C" int32_t kp_zrules_layer_count( const kp_zrules* rules )
+{
+    return rules ? (int32_t) rules->layers.size() : 0;
+}
+
+
+extern "C" kp_zwidth kp_zrules_width( kp_zrules* rules, int32_t cls, int32_t layer )
+{
+    kp_zwidth r { "", KP_TRACE_NONE, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+
+    if( !rules || cls < 0 || cls >= (int32_t) rules->classes.size() || layer < 0
+        || layer >= (int32_t) rules->layers.size() )
+        return r;
+
+    std::vector<kp::ImpedanceWidth>& w = rules->widths[(size_t) cls];
+
+    if( w.empty() )
+        w = kp::ImpedanceWidths( rules->stackup, rules->classes[(size_t) cls] );
+
+    if( layer >= (int32_t) w.size() )
+        return r;
+
+    const kp::ImpedanceWidth& x = w[(size_t) layer];
+    r.layer = x.layer.c_str();
+    r.kind = x.kind == kp::TraceGeometry::MICROSTRIP  ? KP_TRACE_MICROSTRIP
+             : x.kind == kp::TraceGeometry::STRIPLINE ? KP_TRACE_STRIPLINE
+                                                      : KP_TRACE_NONE;
+    r.width = x.width;
+    r.width_min = x.widthMin;
+    r.width_max = x.widthMax;
+    r.pair_width = x.pairWidth;
+    r.pair_min = x.pairMin;
+    r.pair_max = x.pairMax;
+    return r;
+}
+
+
+extern "C" const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const char** skipped )
+{
+    if( !rules )
+    {
+        if( length )
+            *length = 0;
+
+        return "";
+    }
+
+    rules->skipped.clear();
+    rules->out = kp::WriteImpedanceRules( rules->dru, rules->stackup, rules->classes, &rules->skipped );
+
+    if( length )
+        *length = rules->out.size();
+
+    if( skipped )
+        *skipped = rules->skipped.c_str();
+
+    return rules->out.c_str();
+}
+
+
+extern "C" void kp_zrules_free( kp_zrules* rules )
+{
+    delete rules;
+}

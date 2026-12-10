@@ -1,0 +1,24 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_track_width": 0.1
+      }
+    }
+  },
+  "meta": {
+    "filename": "zr.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      { "name": "Default", "clearance": 0.2, "track_width": 0.25, "priority": 2147483647 },
+      { "name": "HS", "clearance": 0.2, "track_width": 0.25, "priority": 0 },
+      { "name": "USB", "clearance": 0.2, "track_width": 0.25, "priority": 1 },
+      { "name": "it's", "clearance": 0.2, "track_width": 0.25, "priority": 2 }
+    ],
+    "meta": {
+      "version": 4
+    }
+  }
+}

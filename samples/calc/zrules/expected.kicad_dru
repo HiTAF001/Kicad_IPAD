@@ -1,0 +1,67 @@
+(version 1)
+# a user rule: Netloom keeps it as is
+(rule "outer min"
+	(layer outer)
+	(constraint track_width (min 0.1mm)))
+# Netloom impedance rules: begin
+# Written by Netloom from the net class impedance targets below; set them in Netloom,
+# edits between these markers are replaced.
+# netloom-impedance "HS" z0=50 zdiff=100 gap=0.15 tol=5
+(rule "Netloom HS 50 ohm F.Cu"
+	(layer "F.Cu")
+	(condition "A.NetClass == 'HS'")
+	(constraint track_width (min 0.9968mm) (opt 1.0817mm) (max 1.1762mm)))
+(rule "Netloom HS 50 ohm In1.Cu"
+	(layer "In1.Cu")
+	(condition "A.NetClass == 'HS'")
+	(constraint track_width (min 0.3884mm) (opt 0.4303mm) (max 0.4766mm)))
+(rule "Netloom HS 50 ohm In2.Cu"
+	(layer "In2.Cu")
+	(condition "A.NetClass == 'HS'")
+	(constraint track_width (min 0.3884mm) (opt 0.4303mm) (max 0.4766mm)))
+(rule "Netloom HS 50 ohm B.Cu"
+	(layer "B.Cu")
+	(condition "A.NetClass == 'HS'")
+	(constraint track_width (min 0.9968mm) (opt 1.0817mm) (max 1.1762mm)))
+(rule "Netloom HS 100 ohm pair F.Cu"
+	(layer "F.Cu")
+	(condition "A.NetClass == 'HS' && A.inDiffPair('*')")
+	(constraint track_width (min 0.4439mm) (opt 0.5105mm) (max 0.587mm))
+	(constraint diff_pair_gap (opt 0.15mm)))
+(rule "Netloom HS 100 ohm pair In1.Cu"
+	(layer "In1.Cu")
+	(condition "A.NetClass == 'HS' && A.inDiffPair('*')")
+	(constraint track_width (min 0.1291mm) (opt 0.155mm) (max 0.186mm))
+	(constraint diff_pair_gap (opt 0.15mm)))
+(rule "Netloom HS 100 ohm pair In2.Cu"
+	(layer "In2.Cu")
+	(condition "A.NetClass == 'HS' && A.inDiffPair('*')")
+	(constraint track_width (min 0.1291mm) (opt 0.155mm) (max 0.186mm))
+	(constraint diff_pair_gap (opt 0.15mm)))
+(rule "Netloom HS 100 ohm pair B.Cu"
+	(layer "B.Cu")
+	(condition "A.NetClass == 'HS' && A.inDiffPair('*')")
+	(constraint track_width (min 0.4439mm) (opt 0.5105mm) (max 0.587mm))
+	(constraint diff_pair_gap (opt 0.15mm)))
+# netloom-impedance "USB" z0=0 zdiff=90 gap=0.2 tol=10
+(rule "Netloom USB 90 ohm pair F.Cu"
+	(layer "F.Cu")
+	(condition "A.NetClass == 'USB' && A.inDiffPair('*')")
+	(constraint track_width (min 0.614mm) (opt 0.7697mm) (max 0.9683mm))
+	(constraint diff_pair_gap (opt 0.2mm)))
+(rule "Netloom USB 90 ohm pair In1.Cu"
+	(layer "In1.Cu")
+	(condition "A.NetClass == 'USB' && A.inDiffPair('*')")
+	(constraint track_width (min 0.2366mm) (opt 0.3103mm) (max 0.4112mm))
+	(constraint diff_pair_gap (opt 0.2mm)))
+(rule "Netloom USB 90 ohm pair In2.Cu"
+	(layer "In2.Cu")
+	(condition "A.NetClass == 'USB' && A.inDiffPair('*')")
+	(constraint track_width (min 0.2366mm) (opt 0.3103mm) (max 0.4112mm))
+	(constraint diff_pair_gap (opt 0.2mm)))
+(rule "Netloom USB 90 ohm pair B.Cu"
+	(layer "B.Cu")
+	(condition "A.NetClass == 'USB' && A.inDiffPair('*')")
+	(constraint track_width (min 0.614mm) (opt 0.7697mm) (max 0.9683mm))
+	(constraint diff_pair_gap (opt 0.2mm)))
+# Netloom impedance rules: end

@@ -52,6 +52,7 @@ struct ImpedanceSheet: View {
     @State private var fieldResult: Result?
     @State private var solving = false
     @State private var loaded = false
+    @State private var showClasses = false
 
     private var board: LoadedBoard? {
         guard let b = store.board, !b.isSchematic, !b.isFabrication else { return nil }
@@ -133,9 +134,22 @@ struct ImpedanceSheet: View {
 
                 if let board {
                     stackupSection(board)
+
+                    Section {
+                        NavigationLink {
+                            NetClassImpedanceView()
+                        } label: {
+                            Label("Net class impedance", systemImage: "list.bullet.rectangle")
+                        }
+                    } footer: {
+                        Text("Target impedance per net class, kept as width rules that KiCad's design rule check uses.")
+                    }
                 }
             }
             .navigationTitle("Impedance")
+            .navigationDestination(isPresented: $showClasses) {
+                NetClassImpedanceView()
+            }
             .navigationBarTitleDisplayMode(.inline)
             .task(id: fieldInput) {
                 // field solutions take a moment: wait for the typing to settle, solve off the main thread
@@ -174,6 +188,11 @@ struct ImpedanceSheet: View {
                 if let line = UserDefaults.standard.string(forKey: "NetloomImpedanceLine"),   // CI screenshots
                    let s = Structure(rawValue: line) {
                     structure = s
+                }
+
+                // -NetloomImpedanceTarget "z0 zdiff gap" (CI screenshot): the net class screen
+                if board != nil, UserDefaults.standard.string(forKey: "NetloomImpedanceTarget") != nil {
+                    showClasses = true
                 }
 
                 // Start from the first copper layer of the open board.

@@ -47,7 +47,8 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure          # load_samples, edit_undo_roundtrip, sch_edit_undo_roundtrip, sch_edit_nets, fab_gerber_roundtrip,
                                                     # fab_presets, sch2pcb_roundtrip, place_roundtrip, eagle_samples, libgen_roundtrip,
                                                     # impedance_vectors, stripline_field, line_field,
-                                                    # covered_microstrip, track_impedance, stackup_samples
+                                                    # covered_microstrip, track_impedance, zrules_write, zrules_remove,
+                                                    # stackup_samples
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -98,6 +99,9 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `fd_stripline.py` — YH0: stripline için 2B sonlu fark alan çözücü (Richardson, `--offset`,
   `--kpcli` ile karşılaştırma); `samples/calc/stripline_field.txt` buradan. KiCad'in python.exe'siyle
   (numpy); 0,0025 mm ızgarada bir durum ~10–60 dk.
+- `zrules_check.py` — YH0: `kpcli zrules`'ın yazdığı net sınıfı genişlik kurallarını KiCad 10 DRC'si
+  uygular mı (`track_width` ihlalleri = Netloom'un [min, maks] dışı saydığı izler; `--synthetic` 4 katmanlı
+  kart, çift dahil; hedefler kaldırılınca kullanıcı dosyası bayt bayt). KiCad'in python.exe'siyle.
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
@@ -121,7 +125,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 40 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 41 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -297,7 +301,11 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   `samples/calc/line_field.txt` (oracle `tools/oracle/fd_line.py`, KiCad'in python.exe'siyle). CI 40.
 - `samples/calc` test verisi uygulama paketine girmez (`project.yml` excludes).
 - Seçim bilgisinde iz empedansı + gecikme (`pick.cpp` `addLineImpedance`, ctest `track_impedance`).
-- Kalan: stackup düzenleyici + malzeme kütüphanesi, net sınıfı hedef empedans ekranı, `.kicad_dru`.
+- Net sınıfı hedef empedans: `impedance_rules.*` + `kp_zrules_*` + `kpcli zrules` → `.kicad_dru`'da işaretli
+  Netloom bloğu (dosya sonunda; KiCad'de son uyan kural kazanır). `App/NetClassImpedanceViews.swift`,
+  `BoardStore.designRulesText / saveDesignRules`. Oracle `zrules_check.py`, CI 41
+  (`-NetloomImpedanceTarget "50 90 0.15"`).
+- Kalan: stackup düzenleyici + malzeme kütüphanesi, `.kicad_dru`'yu Netloom DRC'sinde uygulamak.
 
 ## Bilinen eksikler
 
@@ -309,6 +317,7 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
-- `.kicad_dru` özel DRC kuralları yok; Gerber'de eski (deprecated) görüntü komutları yok.
+- `.kicad_dru` özel DRC kuralları Netloom DRC'sinde uygulanmıyor (yalnız empedans kurallarını yazıyor);
+  Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.

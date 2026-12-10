@@ -1,0 +1,5 @@
+(version 1)
+# a user rule: Netloom keeps it as is
+(rule "outer min"
+	(layer outer)
+	(constraint track_width (min 0.1mm)))

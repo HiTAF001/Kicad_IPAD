@@ -849,6 +849,45 @@ typedef struct
 /** Geometry of a trace on a copper layer ("F.Cu", "In1.Cu", ...), planes = next copper layers. */
 kp_trace_geometry kp_board_trace_geometry( const kp_board* board, const char* copper_layer );
 
+/* ---- YH0: net class target impedance ------------------------------------------------------
+ * Targets per net class become per-layer width rules in the project's .kicad_dru
+ * (core/src/impedance_rules.h); Netloom rewrites only its own block of that file. */
+typedef struct kp_zrules kp_zrules;
+
+typedef struct
+{
+    double z0;          /**< single-ended target, ohm; 0 = none */
+    double z_diff;      /**< differential target, ohm; 0 = none */
+    double gap;         /**< pair gap, mm */
+    double tolerance;   /**< percent of the impedance: the rule's min / max widths */
+} kp_ztarget;
+
+typedef struct
+{
+    const char* layer;  /**< valid while the kp_zrules lives */
+    int32_t     kind;   /**< KP_TRACE_* */
+    double      width, width_min, width_max;        /**< 0 = no target / not reachable */
+    double      pair_width, pair_min, pair_max;
+} kp_zwidth;
+
+/** Net classes of the project (project_json = the .kicad_pro text, NULL = only "Default"), plus
+ *  classes that only the .kicad_dru's Netloom block names, with the targets kept there
+ *  (dru = the .kicad_dru text, NULL = none). */
+kp_zrules*  kp_zrules_open( const kp_board* board, const char* project_json, size_t project_length,
+                            const char* dru, size_t dru_length );
+int32_t     kp_zrules_class_count( const kp_zrules* rules );
+const char* kp_zrules_class_name( const kp_zrules* rules, int32_t cls );
+kp_ztarget  kp_zrules_target( const kp_zrules* rules, int32_t cls );
+void        kp_zrules_set_target( kp_zrules* rules, int32_t cls, kp_ztarget target );
+/** Copper layers of the stackup, top to bottom; widths for a class on one of them. */
+int32_t     kp_zrules_layer_count( const kp_zrules* rules );
+kp_zwidth   kp_zrules_width( kp_zrules* rules, int32_t cls, int32_t layer );
+/** The .kicad_dru text with the Netloom block rewritten for the current targets; skipped (if not
+ *  NULL) receives the classes whose names cannot be written in a rule, "" if none. Valid until
+ *  the next call. */
+const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const char** skipped );
+void        kp_zrules_free( kp_zrules* rules );
+
 #ifdef __cplusplus
 }
 #endif

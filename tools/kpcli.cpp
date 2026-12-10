@@ -2161,6 +2161,135 @@ static int cmdZcheck( const char* aPath, double aTolPercent, const std::string& 
 
 
 /// kpcli stackup <board>: the layer stack and the trace geometry of each copper layer.
+/// kpcli zrules <board> [--pro f.kicad_pro] [--dru f.kicad_dru] [--target "class z0 zdiff gap tol"]...
+/// [--out f.kicad_dru] [--expect f.kicad_dru]: net class impedance targets as per-layer width
+/// rules; --expect fails unless the written text is that file's.
+static int cmdZrules( int aArgc, char** aArgv )
+{
+    kp_board* b = load( aArgv[0] );
+
+    if( !b )
+        return 1;
+
+    std::string              pro, dru, outPath, expect;
+    bool                     haveExpect = false;
+    std::vector<std::string> targets;
+    bool                     havePro = false;
+
+    for( int i = 1; i + 1 < aArgc; i += 2 )
+    {
+        if( !strcmp( aArgv[i], "--pro" ) )
+            havePro = readFile( aArgv[i + 1], pro );
+        else if( !strcmp( aArgv[i], "--dru" ) )
+            readFile( aArgv[i + 1], dru );
+        else if( !strcmp( aArgv[i], "--target" ) )
+            targets.push_back( aArgv[i + 1] );
+        else if( !strcmp( aArgv[i], "--out" ) )
+            outPath = aArgv[i + 1];
+        else if( !strcmp( aArgv[i], "--expect" ) )
+        {
+            // a missing expected file is a failure, not a skipped check
+            if( !readFile( aArgv[i + 1], expect ) )
+            {
+                fprintf( stderr, "cannot read %s\n", aArgv[i + 1] );
+                kp_board_free( b );
+                return 1;
+            }
+
+            haveExpect = true;
+        }
+    }
+
+    kp_zrules* z = kp_zrules_open( b, havePro ? pro.data() : nullptr, pro.size(), dru.data(), dru.size() );
+
+    for( const std::string& t : targets )
+    {
+        std::istringstream in( t );
+        std::string        name;
+        kp_ztarget         v { 0.0, 0.0, 0.0, 5.0 };
+        in >> name >> v.z0 >> v.z_diff >> v.gap >> v.tolerance;
+        int32_t cls = -1;
+
+        for( int32_t c = 0; c < kp_zrules_class_count( z ); c++ )
+        {
+            if( name == kp_zrules_class_name( z, c ) )
+                cls = c;
+        }
+
+        if( cls < 0 )
+        {
+            fprintf( stderr, "no net class '%s'\n", name.c_str() );
+            kp_zrules_free( z );
+            kp_board_free( b );
+            return 1;
+        }
+
+        kp_zrules_set_target( z, cls, v );
+    }
+
+    for( int32_t c = 0; c < kp_zrules_class_count( z ); c++ )
+    {
+        const kp_ztarget t = kp_zrules_target( z, c );
+        printf( "class %s: z0=%g zdiff=%g gap=%g tol=%g\n", kp_zrules_class_name( z, c ), t.z0, t.z_diff, t.gap,
+                t.tolerance );
+
+        if( !( t.z0 > 0.0 ) && !( t.z_diff > 0.0 ) )
+            continue;
+
+        for( int32_t l = 0; l < kp_zrules_layer_count( z ); l++ )
+        {
+            const kp_zwidth w = kp_zrules_width( z, c, l );
+            printf( "  %-8s %-10s w=%.4f [%.4f %.4f]  pair w=%.4f [%.4f %.4f]\n", w.layer,
+                    w.kind == KP_TRACE_MICROSTRIP ? "microstrip" : w.kind == KP_TRACE_STRIPLINE ? "stripline" : "-",
+                    w.width, w.width_min, w.width_max, w.pair_width, w.pair_min, w.pair_max );
+        }
+    }
+
+    size_t      len = 0;
+    const char* skipped = nullptr;
+    const char* text = kp_zrules_dru( z, &len, &skipped );
+
+    if( skipped && *skipped )
+        printf( "skipped (name not quotable): %s\n", skipped );
+
+    if( haveExpect )
+    {
+        const bool same = expect == std::string( text, len );
+        printf( "%s\n", same ? "same as expected" : "DIFFERENT from expected" );
+        kp_zrules_free( z );
+        kp_board_free( b );
+        return same ? 0 : 1;
+    }
+
+    if( !outPath.empty() )
+    {
+        FILE* f = fopen( outPath.c_str(), "wb" );
+
+        if( !f || fwrite( text, 1, len, f ) != len )
+        {
+            fprintf( stderr, "cannot write %s\n", outPath.c_str() );
+
+            if( f )
+                fclose( f );
+
+            kp_zrules_free( z );
+            kp_board_free( b );
+            return 1;
+        }
+
+        fclose( f );
+    }
+    else
+    {
+        printf( "---\n%.*s", (int) len, text );
+    }
+
+    kp_zrules_free( z );
+    kp_board_free( b );
+    return 0;
+}
+
+
 static int cmdStackup( const char* aPath )
 {
     kp_board* b = load( aPath );
@@ -2298,6 +2427,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "stackup" ) )
         return cmdStackup( argv[2] );
 
+    if( argc >= 3 && !strcmp( argv[1], "zrules" ) )
+        return cmdZrules( argc - 2, argv + 2 );
+
     if( argc >= 3 && !strcmp( argv[1], "zcheck" ) )
     {
         double      tol = 1.0;
@@ -2337,6 +2469,9 @@ int main( int argc, char** argv )
                      "             'cms er h t w s f', 'csl er h t w s f' (centred), 'csla er h t w s a f',\n"
                      "             'cvms er h t w d er_cover f' (covered microstrip), field solver: 'fcvms ...',\n"
                      "             'cpw er h t w s f', 'cpwg er h t w s f'; any kind + '_w' takes a target Z for w)\n"
+                     "  kpcli zrules <board> [--pro f.kicad_pro] [--dru f.kicad_dru] [--target \"class z0 zdiff gap tol%%\"]...\n"
+                     "             [--out f.kicad_dru] [--expect f.kicad_dru]   (net class impedance targets as\n"
+                     "             per-layer width rules)\n"
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"

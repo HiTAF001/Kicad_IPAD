@@ -1549,4 +1549,19 @@ extension LoadedBoard {
         return TraceGeometry(kind: kind, thickness: g.t, height: g.h, gapAbove: g.a, epsilonR: g.epsilon_r,
                              lossTangent: g.loss_tangent)
     }
+
+    /// YH0: net class impedance targets: the classes of `project` (the .kicad_pro), the targets
+    /// kept in `designRules` (the .kicad_dru), widths from this board's stackup.
+    func netClassImpedance(project: Data?, designRules: Data?) -> NetClassImpedance? {
+        let pro = project ?? Data()
+        let dru = designRules ?? Data()
+        let rules: OpaquePointer? = pro.withUnsafeBytes { p in
+            dru.withUnsafeBytes { d in
+                kp_zrules_open(handle, p.baseAddress?.assumingMemoryBound(to: CChar.self), p.count,
+                               d.baseAddress?.assumingMemoryBound(to: CChar.self), d.count)
+            }
+        }
+
+        return rules.map { NetClassImpedance($0) }
+    }
 }

@@ -42,6 +42,7 @@ add_library( kpcore STATIC
     core/src/symgen.cpp
     core/src/field_solver.cpp
     core/src/impedance.cpp
+    core/src/impedance_rules.cpp
     core/src/stackup.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
@@ -152,6 +153,23 @@ add_test( NAME track_impedance
           COMMAND kpcli pick ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb 110.49 121.5 )
 set_tests_properties( track_impedance PROPERTIES
                       PASS_REGULAR_EXPRESSION "Impedance\t90\\.9 Ω · microstrip\nDelay\t27\\.8 ps" )
+
+# YH0 net class impedance: targets written as per-layer width rules after a user rule (4-layer
+# stackup: microstrip and stripline, single-ended and pair, a class name that cannot be quoted),
+# then removed again: the user's file comes back byte for byte. KiCad 10 applies these rules as
+# intended: tools/oracle/zrules_check.py.
+add_test( NAME zrules_write
+          COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/calc/stackup/rogers.kicad_pcb
+                  --pro ${CMAKE_SOURCE_DIR}/samples/calc/zrules/zr.kicad_pro
+                  --dru ${CMAKE_SOURCE_DIR}/samples/calc/zrules/user.kicad_dru
+                  --target "HS 50 100 0.15 5" --target "USB 0 90 0.2 10" --target "it's 60 0 0 5"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/zrules/expected.kicad_dru )
+add_test( NAME zrules_remove
+          COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/calc/stackup/rogers.kicad_pcb
+                  --pro ${CMAKE_SOURCE_DIR}/samples/calc/zrules/zr.kicad_pro
+                  --dru ${CMAKE_SOURCE_DIR}/samples/calc/zrules/expected.kicad_dru
+                  --target "HS 0 0 0 5" --target "USB 0 0 0 5"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/zrules/user.kicad_dru )
 
 # YH0 stackup: parsed layers, KiCad's default stack and the trace geometry per copper layer
 # (expected outputs checked against KiCad 10 with tools/oracle/stackup_compare.py).

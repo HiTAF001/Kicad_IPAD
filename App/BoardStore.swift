@@ -290,6 +290,9 @@ final class BoardStore: ObservableObject {
     @Published private(set) var projectRulesName: String?
     @Published var showRulesImporter = false
     private var projectRules: Data?
+    // YH0: the project's custom rules (.kicad_dru next to the board), for net class impedance
+    @Published private(set) var designRulesText: Data?
+    private var designRulesURL: URL?
     private var drcBoard: ObjectIdentifier?
 
     // fabrication outputs
@@ -1054,6 +1057,8 @@ final class BoardStore: ObservableObject {
         fabPackage = nil
         projectRules = nil
         projectRulesName = nil
+        designRulesText = nil
+        designRulesURL = nil
         watch([])
     }
 
@@ -1798,6 +1803,8 @@ final class BoardStore: ObservableObject {
     private func loadSiblingRules(for url: URL?) {
         projectRules = nil
         projectRulesName = nil
+        designRulesText = nil
+        designRulesURL = nil
 
         guard let url else { return }
 
@@ -1806,6 +1813,54 @@ final class BoardStore: ObservableObject {
         if let data = try? FileReader.read(url: pro), !data.isEmpty {
             projectRules = data
             projectRulesName = pro.lastPathComponent
+        }
+
+        // KiCad keeps custom rules next to the project file; it may not exist yet
+        let dru = url.deletingPathExtension().appendingPathExtension("kicad_dru")
+        designRulesURL = dru
+        designRulesText = try? FileReader.read(url: dru)
+    }
+
+    // MARK: - Net class impedance (YH0)
+
+    /// The targets of the open board's net classes, from the project and its .kicad_dru.
+    func netClassImpedance() -> NetClassImpedance? {
+        guard let board, board.kind == .pcb else { return nil }
+        return board.netClassImpedance(project: projectRules, designRules: designRulesText)
+    }
+
+    /// File name of the board's .kicad_dru ("board.kicad_dru"), also when it does not exist yet.
+    var designRulesFileName: String {
+        designRulesURL?.lastPathComponent
+            ?? ((fileURL?.deletingPathExtension().lastPathComponent ?? board?.name ?? "board") + ".kicad_dru")
+    }
+
+    /// Whether the .kicad_dru can be written next to the board: only inside a project folder
+    /// the app may write to; a board opened on its own gets the file to share instead.
+    var canSaveDesignRules: Bool {
+        designRulesURL != nil && projectFolderURL != nil
+    }
+
+    /// Writes the .kicad_dru next to the board. False (with a message) when it could not.
+    @discardableResult
+    func saveDesignRules(_ text: Data) -> Bool {
+        guard let url = designRulesURL, let folder = projectFolderURL else { return false }
+
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                folder.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        do {
+            try FileWriter.write(text, to: url)
+            designRulesText = text
+            showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+            return true
+        } catch {
+            showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
+            return false
         }
     }
 

@@ -281,6 +281,8 @@ jobs:
           shoot 39-impedance -NetloomOpenSample pic_programmer -NetloomPanel impedance
           # YH0: grounded coplanar waveguide on the top layer, solved by the field solver, mask from the stackup
           shoot 40-impedance-cpwg -NetloomOpenSample pic_programmer -NetloomPanel impedance -NetloomImpedanceLine groundedCoplanar
+          # YH0: net class target impedance (Default: 50 ohm, 90 ohm pairs at 0.15 mm), widths per layer
+          shoot 41-netclass-impedance -NetloomOpenSample pic_programmer -NetloomPanel impedance -NetloomImpedanceTarget "50 90 0.15"
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 
