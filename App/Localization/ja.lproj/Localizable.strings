@@ -556,6 +556,7 @@
 "Material library" = "材料ライブラリ";
 "Copper finish" = "銅箔の表面処理";
 "Checking…" = "チェック中…";
+"Custom rules: %@" = "カスタムルール: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "クリアランス、短絡、穴、基板端、コートヤード、未接続をチェックします。";
 "… and %@ more" = "… ほか %@ 件";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "すべての銅箔・ソルダーマスク・ペースト・シルク層と基板外形のガーバー (RS-274X X2)、Excellon ドリルファイル、部品表、実装位置ファイル。どの基板メーカーでも受け付ける標準ファイルです。";
@@ -568,6 +569,7 @@
 "Errors: %@" = "エラー: %@";
 "Warnings: %@" = "警告: %@";
 "The board changed since this check" = "このチェックの後で基板が変更されました";
+"Use custom rules (.kicad_dru)…" = "カスタムルール (.kicad_dru) を使用…";
 "No problems found" = "問題は見つかりませんでした";
 "Run again" = "再実行";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "この基板には銅ゾーンがあり、ここで編集されました。Netloom はまだゾーンを再充填しません。発注前に KiCad で再充填してください。そうしないと銅が正しくない可能性があります。";

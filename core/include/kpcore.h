@@ -465,6 +465,11 @@ typedef struct
 kp_drc*     kp_board_drc( const kp_board* board, const char* project_json, size_t project_length );
 /** Same, listing every problem of each track instead of the first one per track and layer. */
 kp_drc*     kp_board_drc_all( const kp_board* board, const char* project_json, size_t project_length );
+/** YH0: with the project's custom rules (the .kicad_dru text, NULL = none): track width, via
+ *  diameter and hole size rules replace the board minimums where they match; rules Netloom
+ *  does not apply are named in kp_drc_note. all = like kp_board_drc_all. */
+kp_drc*     kp_board_drc_rules( const kp_board* board, const char* project_json, size_t project_length,
+                                const char* dru, size_t dru_length, int32_t all );
 void        kp_drc_free( kp_drc* drc );
 int32_t     kp_drc_count( const kp_drc* drc );
 void        kp_drc_get( const kp_drc* drc, int32_t index, kp_drc_item* out );

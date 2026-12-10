@@ -556,6 +556,7 @@
 "Material library" = "Materiaalikirjasto";
 "Copper finish" = "Kuparin pintakäsittely";
 "Checking…" = "Tarkistetaan…";
+"Custom rules: %@" = "Mukautetut säännöt: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Tarkistaa eristysvälit, oikosulut, reiät, levyn reunan, varoalueet ja puuttuvat yhteydet.";
 "… and %@ more" = "… ja %@ muuta";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) jokaiselle kupari-, juotosmaski-, pasta- ja silkkipainokerrokselle sekä levyn ääriviivalle, Excellon-poraustiedostot, osaluettelo ja ladontatiedosto. Vakiotiedostot, jotka jokainen valmistaja hyväksyy.";
@@ -568,6 +569,7 @@
 "Errors: %@" = "Virheet: %@";
 "Warnings: %@" = "Varoitukset: %@";
 "The board changed since this check" = "Levy on muuttunut tämän tarkistuksen jälkeen";
+"Use custom rules (.kicad_dru)…" = "Käytä mukautettuja sääntöjä (.kicad_dru)…";
 "No problems found" = "Ongelmia ei löytynyt";
 "Run again" = "Suorita uudelleen";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Tällä piirilevyllä on kuparialueita, ja sitä on muokattu täällä. Netloom ei vielä täytä alueita uudelleen: täytä ne KiCadissa ennen tilaamista, muuten kupari voi olla väärin.";

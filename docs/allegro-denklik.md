@@ -51,7 +51,7 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      düzlemli; kenar kuplajlı diferansiyel mikroşerit/stripline. İki yönlü (genişlik → Z0, hedef
      → genişlik/aralık). Seçili izin empedansı seçim bilgisinde.
    - Net sınıfı ekranı: hedef empedans → katman başına genişlik/aralık önerisi, `.kicad_pro`'ya yazma.
-   - `.kicad_dru` okuma ve DRC'de uygulama (KiCad'e karşı oracle).
+   - `.kicad_dru` okuma ve DRC'de uygulama (KiCad'e karşı oracle) — boyut kuralları yapıldı.
 
    **Durum (2026-12-09, dal `phase-yh0`):**
    - Yapıldı: `core/src/stackup.*`: KiCad'in stackup'ı, dosyada yoksa KiCad'in varsayılan yığını;
@@ -122,8 +122,22 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      yerinde, kart kalınlığı = toplam, dosyanın geri kalanı değişmemiş, KiCad'de kaydedince değerler
      korunuyor: 6/6. ctest `stackup_edit_sublayers`, `stackup_edit_default`, `stackup_edit_reject`.
      Uygulama: empedans sayfasında "Katman yığınını düzenle"; CI ekran görüntüsü 42.
-   - Kalan: `.kicad_dru` okuyup Netloom DRC'sinde uygulamak (şimdilik kuralları KiCad'in DRC'si
-     uyguluyor).
+   - `.kicad_dru` Netloom DRC'sinde (2026-12-10): `custom_rules.*` kendi okuyucusuyla (KiCad kodu yok)
+     `track_width`, `via_diameter`, `hole_size` (min / maks), `(layer ...)` (ad, `outer`, `inner`),
+     `(severity ...)` ve tek öğe koşullarını (`A.NetClass`, `A.NetName`, `A.Type`, `A.Layer` ==/!= joker
+     karakterli ve büyük-küçük harf duyarsız; `A.inDiffPair('...')`, `A.isPlated()`, `&& || !`, parantez)
+     uygular. KiCad 10'da ölçülen birleştirme kuralı: uyan kurallardan dosyada en sonda olanı ihlali
+     adlandırır ve önemini verir; onun vermediği min / maks önceki uyan kurallardan, hiçbiri min
+     vermezse kart ayarından gelir (o zaman ihlal "kart ayarları"nındır). Uygulanamayan kurallar
+     (B. koşulları, diğer kısıtlar, bilinmeyen özellikler) tahmin edilmez, DRC notunda adıyla listelenir.
+     `kp_board_drc_rules`, `kpcli drc --dru | --no-dru` (yoksa kartın yanındaki dosya). Oracle
+     `tools/oracle/dru_drc_check.py`: 34 durum (sentetik 4 katmanlı kart: 6 genişlikte izler, yaylar,
+     çiftler, kör ve mikro via; pic_programmer: kaplamalı / kaplamasız delikler; ecc83-pp), her ihlal
+     öğe, önem, kural adı, sınır ve değerle KiCad 10'unkiyle aynı: 34/34. ctest `dru_drc`, `dru_drc_rule`
+     (`samples/calc/dru`). Uygulama: DRC kartın yanındaki `.kicad_dru`'yu (ya da içe aktarılanı)
+     kullanır, panelde dosya adı; net sınıfı empedans kuralları kaydedilince DRC yeniden çalışır.
+   - Kalan (sonraki aşamalara): `clearance`, `diff_pair_gap`, `length`, `skew` gibi kısıtlar ve B. koşulları
+     (YH1–YH2 ile birlikte).
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.

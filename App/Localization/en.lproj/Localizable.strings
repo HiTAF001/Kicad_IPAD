@@ -556,6 +556,7 @@
 "Material library" = "Material library";
 "Copper finish" = "Copper finish";
 "Checking…" = "Checking…";
+"Custom rules: %@" = "Custom rules: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Checks clearances, shorts, holes, the board edge, courtyards and missing connections.";
 "… and %@ more" = "… and %@ more";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts.";
@@ -568,6 +569,7 @@
 "Errors: %@" = "Errors: %@";
 "Warnings: %@" = "Warnings: %@";
 "The board changed since this check" = "The board changed since this check";
+"Use custom rules (.kicad_dru)…" = "Use custom rules (.kicad_dru)…";
 "No problems found" = "No problems found";
 "Run again" = "Run again";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong.";

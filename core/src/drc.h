@@ -19,11 +19,14 @@
 #include "connectivity.h"
 #include "geom.h"
 
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace kp
 {
+
+class CustomRules;
 
 enum class Severity : uint8_t
 {
@@ -99,6 +102,9 @@ struct DesignRules
     Severity                  severity[(int) DrcCode::COUNT];
     Source                    source = Source::DEFAULTS;
     bool                      reportAllTrackErrors = false; ///< else one per track and layer (KiCad default)
+    /// The project's .kicad_dru (YH0): track width, via diameter and hole size rules that
+    /// replace the minimums above where they match (custom_rules.h).
+    std::shared_ptr<const CustomRules> custom;
 
     DesignRules();
 
@@ -125,6 +131,8 @@ struct DrcItem
     double   actual = -1.0;    ///< measured value, mm (-1 = n/a)
     double   required = -1.0;  ///< rule value, mm (-1 = n/a)
     int      netA = 0, netB = 0;
+    bool     aboveMax = false; ///< size checks: larger than the rule's maximum
+    std::string rule;          ///< custom rule that set the limit ("" = board / net class)
 };
 
 /// Run all checks. Items are sorted: errors first, then by kind and position.

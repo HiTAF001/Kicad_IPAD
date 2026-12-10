@@ -1205,11 +1205,11 @@ static void loadTranslations()
 
 static int cmdDrc( int argc, char** argv )
 {
-    // drc <board> [--pro file.kicad_pro | --no-pro] [--quiet]
+    // drc <board> [--pro file.kicad_pro | --no-pro] [--dru file.kicad_dru | --no-dru] [--quiet]
     const char* path = argv[0];
-    std::string pro;
-    bool        quiet = false, noPro = false, all = false;
-    std::string proPath;
+    std::string pro, dru;
+    bool        quiet = false, noPro = false, all = false, noDru = false;
+    std::string proPath, druPath;
 
     for( int i = 1; i < argc; ++i )
     {
@@ -1219,6 +1219,10 @@ static int cmdDrc( int argc, char** argv )
             proPath = argv[++i];
         else if( a == "--no-pro" )
             noPro = true;
+        else if( a == "--dru" && i + 1 < argc )
+            druPath = argv[++i];
+        else if( a == "--no-dru" )
+            noDru = true;
         else if( a == "--quiet" )
             quiet = true;
         else if( a == "--all" )
@@ -1236,12 +1240,25 @@ static int cmdDrc( int argc, char** argv )
     if( !proPath.empty() && !readFile( proPath.c_str(), pro ) )
         pro.clear();
 
+    // the custom rules KiCad keeps next to the project
+    if( druPath.empty() && !noDru )
+    {
+        std::string p = path;
+
+        if( p.size() > 10 && p.compare( p.size() - 10, 10, ".kicad_pcb" ) == 0 )
+            druPath = p.substr( 0, p.size() - 10 ) + ".kicad_dru";
+    }
+
+    if( !druPath.empty() && !readFile( druPath.c_str(), dru ) )
+        dru.clear();
+
     kp_board* b = load( path );
 
     if( !b )
         return 1;
 
-    kp_drc* d = ( all ? kp_board_drc_all : kp_board_drc )( b, pro.empty() ? nullptr : pro.data(), pro.size() );
+    kp_drc* d = kp_board_drc_rules( b, pro.empty() ? nullptr : pro.data(), pro.size(), dru.empty() ? nullptr : dru.data(),
+                                    dru.size(), all );
     int     n = kp_drc_count( d );
     std::map<std::string, int> counts;
 

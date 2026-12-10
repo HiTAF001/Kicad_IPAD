@@ -556,6 +556,7 @@
 "Material library" = "Malzeme kütüphanesi";
 "Copper finish" = "Bakır yüzey kaplaması";
 "Checking…" = "Kontrol ediliyor…";
+"Custom rules: %@" = "Özel kurallar: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Yalıtım aralıklarını, kısa devreleri, delikleri, kart kenarını, courtyard'ları ve eksik bağlantıları kontrol eder.";
 "… and %@ more" = "… ve %@ tane daha";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Her bakır, lehim maskesi, pasta ve silkscreen katmanı ile kart dış hattı için Gerber (RS-274X X2), Excellon delik dosyaları, malzeme listesi ve dizgi dosyası. Her kart üreticisinin kabul ettiği standart dosyalar.";
@@ -568,6 +569,7 @@
 "Errors: %@" = "Hatalar: %@";
 "Warnings: %@" = "Uyarılar: %@";
 "The board changed since this check" = "Bu kontrolden sonra kart değişti";
+"Use custom rules (.kicad_dru)…" = "Özel kuralları (.kicad_dru) kullan…";
 "No problems found" = "Sorun bulunmadı";
 "Run again" = "Yeniden çalıştır";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Bu kartta bakır bölgeler var ve kart burada düzenlendi. Netloom bölgeleri henüz yeniden doldurmuyor: sipariş vermeden önce KiCad'de dolguyu yenile, yoksa bakır yanlış olabilir.";

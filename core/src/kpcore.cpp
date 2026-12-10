@@ -14,6 +14,7 @@
 #include "pick.h"
 #include "connectivity.h"
 #include "drc.h"
+#include "custom_rules.h"
 #include "fab.h"
 #include "gerber.h"
 #include "schematic.h"
@@ -1932,7 +1933,8 @@ static void fillItem( const kp::Board& b, const kp::DrcRef& r, kp_item& out )
 }
 
 
-static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t project_length, bool all );
+static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t project_length, bool all,
+                       const char* dru = nullptr, size_t dru_length = 0 );
 
 extern "C" kp_drc* kp_board_drc( const kp_board* board, const char* project_json, size_t project_length )
 {
@@ -1946,7 +1948,15 @@ extern "C" kp_drc* kp_board_drc_all( const kp_board* board, const char* project_
 }
 
 
-static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t project_length, bool all )
+extern "C" kp_drc* kp_board_drc_rules( const kp_board* board, const char* project_json, size_t project_length,
+                                       const char* dru, size_t dru_length, int32_t all )
+{
+    return runDrc( board, project_json, project_length, all != 0, dru, dru_length );
+}
+
+
+static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t project_length, bool all,
+                       const char* dru, size_t dru_length )
 {
     if( !board )
         return nullptr;
@@ -1961,6 +1971,34 @@ static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t p
         auto             t0 = std::chrono::steady_clock::now();
         kp::DesignRules  rules = kp::ResolveRules( board->board, project_json, project_length, d->note );
         rules.reportAllTrackErrors = all;
+
+        if( dru && dru_length > 0 )
+        {
+            auto        custom = std::make_shared<kp::CustomRules>();
+            std::string err;
+
+            if( !custom->Parse( std::string( dru, dru_length ), err ) )
+            {
+                d->note += ( d->note.empty() ? "" : " " )
+                           + kp::TrF( "The custom rules (.kicad_dru) could not be read ({0}).", { err } );
+            }
+            else
+            {
+                if( !custom->Unsupported().empty() )
+                {
+                    std::string list;
+
+                    for( const std::string& u : custom->Unsupported() )
+                        list += ( list.empty() ? "" : "; " ) + u;
+
+                    d->note += ( d->note.empty() ? "" : " " )
+                               + kp::TrF( "Custom rules not applied by Netloom: {0}.", { list } );
+                }
+
+                rules.custom = std::move( custom );
+            }
+        }
+
         kp::Connectivity conn;
         kp::ComputeConnectivity( board->board, conn );
         kp::RunDrc( board->board, rules, conn, d->items );

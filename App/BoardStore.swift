@@ -292,6 +292,8 @@ final class BoardStore: ObservableObject {
     private var projectRules: Data?
     // YH0: the project's custom rules (.kicad_dru next to the board), for net class impedance
     @Published private(set) var designRulesText: Data?
+    /// Name of the custom rules file the design check uses (next to the board or imported).
+    @Published private(set) var designRulesSourceName: String?
     private var designRulesURL: URL?
     private var drcBoard: ObjectIdentifier?
 
@@ -1762,9 +1764,10 @@ final class BoardStore: ObservableObject {
         drcRunning = true
         drcFocusID = nil
         let rules = projectRules
+        let designRules = designRulesText
 
         Task.detached(priority: .userInitiated) {
-            let report = board.runDRC(project: rules)
+            let report = board.runDRC(project: rules, designRules: designRules)
             await self.finishDRC(report, board: board)
         }
     }
@@ -1804,6 +1807,7 @@ final class BoardStore: ObservableObject {
         projectRules = nil
         projectRulesName = nil
         designRulesText = nil
+        designRulesSourceName = nil
         designRulesURL = nil
 
         guard let url else { return }
@@ -1819,6 +1823,7 @@ final class BoardStore: ObservableObject {
         let dru = url.deletingPathExtension().appendingPathExtension("kicad_dru")
         designRulesURL = dru
         designRulesText = try? FileReader.read(url: dru)
+        designRulesSourceName = designRulesText == nil ? nil : dru.lastPathComponent
     }
 
     // MARK: - Stackup editor (YH0)
@@ -1871,7 +1876,14 @@ final class BoardStore: ObservableObject {
         do {
             try FileWriter.write(text, to: url)
             designRulesText = text
+            designRulesSourceName = url.lastPathComponent
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+
+            // the design check applies these rules too
+            if drcReport != nil {
+                runDRC()
+            }
+
             return true
         } catch {
             showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
@@ -1883,8 +1895,17 @@ final class BoardStore: ObservableObject {
         guard case .success(let urls) = result, let url = urls.first else { return }
 
         do {
-            projectRules = try FileReader.read(url: url)
-            projectRulesName = url.lastPathComponent
+            let data = try FileReader.read(url: url)
+
+            // a .kicad_dru holds custom rules, anything else is read as the project file
+            if url.pathExtension.lowercased() == "kicad_dru" {
+                designRulesText = data
+                designRulesSourceName = url.lastPathComponent
+            } else {
+                projectRules = data
+                projectRulesName = url.lastPathComponent
+            }
+
             runDRC()
         } catch {
             showToast(error.localizedDescription, isError: true)

@@ -49,7 +49,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # impedance_vectors, stripline_field, line_field,
                                                     # covered_microstrip, track_impedance, zrules_write, zrules_remove,
                                                     # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
-                                                    # stackup_samples
+                                                    # stackup_samples, dru_drc, dru_drc_rule
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -106,6 +106,10 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `stackup_edit_check.py` — YH0: `kpcli stackupedit` sonucunu KiCad 10 aynı okuyor mu (pcbnew
   yükle+kaydet + IPC-2581, `stackup_compare.py`'yi kullanır), istenen değerler, kart kalınlığı, dosyanın
   geri kalanı, KiCad'de kaydedince korunma (2026-12-10: 6/6). KiCad'in python.exe'siyle.
+- `dru_drc_check.py` — YH0: `.kicad_dru` boyut kuralları (track_width, via_diameter, hole_size) Netloom
+  DRC'sinde: her ihlal (öğe, önem, kural adı, sınır, değer) KiCad 10 DRC'siyle aynı mı; 34 durum
+  (sentetik kart = ctest `dru_drc` fikstürü, pic_programmer, ecc83-pp; 2026-12-10: 34/34). KiCad'in
+  python.exe'siyle.
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
@@ -313,7 +317,12 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   `kpcli stackupedit`; `App/StackupEditorViews.swift`, `BoardStore.setStackup`. Yama yerinde, stackup'sız
   karta KiCad varsayılanı; malzemesiz katmana εr/tanδ verilirse malzeme "Custom" (KiCad yoksa atar).
   CI 42 (`-NetloomStackupEditor YES`).
-- Kalan: `.kicad_dru`'yu Netloom DRC'sinde uygulamak.
+- `.kicad_dru` Netloom DRC'sinde: `custom_rules.*` (kendi okuyucu), `DesignRules::custom`,
+  `kp_board_drc_rules`, `kpcli drc --dru|--no-dru`; boyut kuralları + tek öğe koşulları; KiCad 10'un
+  birleştirme kuralı (son uyan kural adlandırır, eksik min/maks önceki kurallardan, en son kart
+  ayarından). Uygulanamayan kurallar DRC notunda. Uygulama: `BoardStore.designRulesSourceName`,
+  DRC panelinde `.kicad_dru` içe aktarma. Ayrıntı `docs/allegro-denklik.md`.
+- Kalan: clearance / diff_pair_gap / length kısıtları ve B. koşulları (YH1–YH2).
 
 ## Bilinen eksikler
 
@@ -325,7 +334,8 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
-- `.kicad_dru` özel DRC kuralları Netloom DRC'sinde uygulanmıyor (yalnız empedans kurallarını yazıyor);
+- `.kicad_dru`'dan yalnız iz genişliği / via çapı / delik kuralları (tek öğe koşullarıyla) uygulanıyor;
+  clearance, uzunluk, çift aralığı ve B. koşulları uygulanmıyor (DRC notunda listelenir).
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.

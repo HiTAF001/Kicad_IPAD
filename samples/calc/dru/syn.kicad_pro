@@ -1,0 +1,63 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.45,
+        "min_through_hole_diameter": 0.2,
+        "min_microvia_diameter": 0.0,
+        "min_microvia_drill": 0.0,
+        "min_via_annular_width": 0.0,
+        "min_clearance": 0.0,
+        "min_hole_clearance": 0.0,
+        "min_hole_to_hole": 0.0,
+        "min_copper_edge_clearance": 0.0
+      }
+    }
+  },
+  "meta": {
+    "filename": "syn.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.0,
+        "track_width": 0.25,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "priority": 2147483647
+      },
+      {
+        "name": "HS",
+        "clearance": 0.0,
+        "track_width": 0.25,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "priority": 0
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "HS",
+        "pattern": "HS1"
+      },
+      {
+        "netclass": "HS",
+        "pattern": "DP_*"
+      },
+      {
+        "netclass": "HS",
+        "pattern": "USB_D*"
+      },
+      {
+        "netclass": "HS",
+        "pattern": "VCC"
+      }
+    ]
+  }
+}

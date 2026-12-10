@@ -219,6 +219,12 @@ struct DRCView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
 
+                        if let name = store.designRulesSourceName {
+                            Text("Custom rules: \(name)")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+
                         if !report.note.isEmpty {
                             Text(report.note)
                                 .font(.footnote)
@@ -236,6 +242,12 @@ struct DRCView: View {
                         Label(store.projectRulesName == nil ? "Use rules from a KiCad project file…" as LocalizedStringKey
                                                             : "Choose another project file…",
                               systemImage: "doc.badge.gearshape")
+                    }
+
+                    Button {
+                        store.showRulesImporter = true
+                    } label: {
+                        Label("Use custom rules (.kicad_dru)…", systemImage: "list.bullet.rectangle")
                     }
                 }
 

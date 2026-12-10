@@ -556,6 +556,7 @@
 "Material library" = "Libreria materiali";
 "Copper finish" = "Finitura del rame";
 "Checking…" = "Verifica in corso…";
+"Custom rules: %@" = "Regole personalizzate: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Controlla isolamenti, cortocircuiti, fori, bordo scheda, aree di ingombro e collegamenti mancanti.";
 "… and %@ more" = "… e altri %@";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) per ogni strato di rame, solder mask, pasta e serigrafia e per il contorno della scheda, file di foratura Excellon, distinta base e file di posizionamento. File standard accettati da ogni produttore.";
@@ -568,6 +569,7 @@
 "Errors: %@" = "Errori: %@";
 "Warnings: %@" = "Avvisi: %@";
 "The board changed since this check" = "La scheda è cambiata da questa verifica";
+"Use custom rules (.kicad_dru)…" = "Usa regole personalizzate (.kicad_dru)…";
 "No problems found" = "Nessun problema trovato";
 "Run again" = "Esegui di nuovo";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Questa scheda ha zone di rame ed è stata modificata qui. Netloom non riempie ancora le zone: riempile di nuovo in KiCad prima di ordinare, altrimenti il rame potrebbe essere sbagliato.";

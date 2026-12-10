@@ -44,6 +44,7 @@ add_library( kpcore STATIC
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
     core/src/materials.cpp
+    core/src/custom_rules.cpp
     core/src/stackup.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
@@ -185,6 +186,15 @@ add_test( NAME stackup_edit_reject
           COMMAND kpcli stackupedit ${CMAKE_SOURCE_DIR}/samples/calc/stackup/default_4.kicad_pcb
                   ${CMAKE_BINARY_DIR}/stackup_edit_reject.kicad_pcb --set "F.SilkS|0|0.1|-|-|-" )
 set_tests_properties( stackup_edit_reject PROPERTIES PASS_REGULAR_EXPRESSION "FAILED: F.SilkS has no thickness" )
+# YH0: .kicad_dru custom rules in the DRC (per item against KiCad 10: tools/oracle/dru_drc_check.py)
+add_test( NAME dru_drc
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dru/syn.kicad_pcb --quiet )
+set_tests_properties( dru_drc PROPERTIES PASS_REGULAR_EXPRESSION
+    "not applied by Netloom: hs clearance: condition on a second item \\(B\\.\\)\\.'[\r\n]+count drill_out_of_range 2[\r\n]+.*count microvia_drill_out_of_range 2[\r\n]+.*count track_width 88[\r\n]+.*count via_diameter 5" )
+add_test( NAME dru_drc_rule
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dru/syn.kicad_pcb )
+set_tests_properties( dru_drc_rule PROPERTIES PASS_REGULAR_EXPRESSION
+    "track_width +W \\(90\\.0000, 20\\.5000\\) actual=0\\.2500 req=0\\.2032 \\| Track width too large: 0\\.250 mm, maximum 0\\.203 mm · rule clk inner" )
 add_test( NAME zrules_remove
           COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/calc/stackup/rogers.kicad_pcb
                   --pro ${CMAKE_SOURCE_DIR}/samples/calc/zrules/zr.kicad_pro

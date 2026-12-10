@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "drc.h"
+#include "custom_rules.h"
 #include "i18n.h"
 #include "json.h"
 #include "pick.h"
@@ -572,7 +573,12 @@ std::string DrcMessage( const Board& b, const DrcItem& it )
     case DrcCode::ANNULAR_WIDTH:
     case DrcCode::DRILL_OUT_OF_RANGE:
     case DrcCode::MICROVIA_DRILL_OUT_OF_RANGE:
-        detail = TrF( "{0} mm, minimum {1} mm", { mm( it.actual ), mm( it.required ) } );
+        detail = it.aboveMax ? TrF( "{0} mm, maximum {1} mm", { mm( it.actual ), mm( it.required ) } )
+                             : TrF( "{0} mm, minimum {1} mm", { mm( it.actual ), mm( it.required ) } );
+
+        if( !it.rule.empty() )
+            detail += " · " + TrF( "rule {0}", { it.rule } );
+
         break;
 
     case DrcCode::SHORTING_ITEMS:
@@ -587,7 +593,21 @@ std::string DrcMessage( const Board& b, const DrcItem& it )
     default: break;
     }
 
-    std::string out = Tr( CODES[(int) it.code].title );
+    const char* title = CODES[(int) it.code].title;
+
+    if( it.aboveMax )
+    {
+        switch( it.code )
+        {
+        case DrcCode::TRACK_WIDTH: title = N_( "Track width too large" ); break;
+        case DrcCode::VIA_DIAMETER: title = N_( "Via diameter too large" ); break;
+        case DrcCode::DRILL_OUT_OF_RANGE: title = N_( "Hole too large" ); break;
+        case DrcCode::MICROVIA_DRILL_OUT_OF_RANGE: title = N_( "Microvia hole too large" ); break;
+        default: break;
+        }
+    }
+
+    std::string out = Tr( title );
 
     if( !detail.empty() )
         out += ": " + detail;
@@ -1507,21 +1527,98 @@ private:
 
     // ---- sizes ----------------------------------------------------------------------------
 
+    /// What a custom rule condition sees of an item.
+    RuleSubject subject( const char* aType, int aNet, int aLayer ) const
+    {
+        RuleSubject s;
+        s.type = aType;
+
+        if( !m_r.custom || m_r.custom->Empty() )
+            return s;   // only custom rules look at the rest
+
+        s.netName = aNet > 0 && aNet < (int) m_b.nets.size() ? m_b.nets[(size_t) aNet] : std::string();
+        s.netClass = m_r.ClassOf( aNet ).name;
+
+        if( aLayer >= 0 )
+            s.layer = m_b.layers[(size_t) aLayer].canonical;
+
+        if( m_boardNets.empty() )
+            m_boardNets.insert( m_b.nets.begin(), m_b.nets.end() );
+
+        s.boardNets = &m_boardNets;
+        return s;
+    }
+
+    /// A size check against the custom rules that match the item (custom_rules.h: the last one
+    /// names it and may set its severity) and the board's minimum aMin where they set none.
+    void checkSize( DrcCode aCode, RuleConstraint aType, const RuleSubject& aSubject, double aSize, double aMin,
+                    const Pt& aPos, int aLayer, DrcRef aRef, int aNet )
+    {
+        RuleLimits lim;
+        int        rule = m_r.custom ? m_r.custom->Find( aType, aSubject, lim ) : -1;
+        const bool boardMin = lim.min < 0;
+        Severity   sev = m_r.severity[(int) aCode];
+
+        if( boardMin )
+            lim.min = aMin > 0 ? aMin : -1.0;
+
+        if( rule >= 0 && m_r.custom->RuleSeverity( rule ) >= 0 )
+            sev = (Severity) m_r.custom->RuleSeverity( rule );
+
+        if( sev == Severity::IGNORE )
+            return;
+
+        const bool small = lim.min > 0 && aSize < lim.min - EPS;
+        const bool large = lim.max > 0 && aSize > lim.max + EPS;
+
+        if( !small && !large )
+            return;
+
+        DrcItem& it = add( aCode, aPos, aLayer );
+        it.severity = sev;
+        it.a = aRef;
+        it.actual = aSize;
+        it.required = small ? lim.min : lim.max;
+        it.aboveMax = !small;
+        it.netA = aNet;
+
+        if( rule >= 0 && !( small && boardMin ) )
+            it.rule = m_r.custom->RuleName( rule );
+    }
+
+    /// Copper layers a via goes through.
+    std::vector<std::string> viaLayers( const Via& v ) const
+    {
+        std::vector<std::string> out;
+        int a = 0, b = (int) m_b.copperStack.size() - 1;
+
+        if( isCu( m_b, v.layerA ) && isCu( m_b, v.layerB ) )
+        {
+            a = m_b.layers[(size_t) v.layerA].copperOrder;
+            b = m_b.layers[(size_t) v.layerB].copperOrder;
+        }
+
+        for( int k = std::min( a, b ); k <= std::max( a, b ) && k < (int) m_b.copperStack.size(); ++k )
+            out.push_back( m_b.layers[(size_t) m_b.copperStack[(size_t) k]].canonical );
+
+        return out;
+    }
+
     void itemSizes()
     {
-        if( wants( DrcCode::TRACK_WIDTH ) && m_r.minTrackWidth > 0 )
+        const bool customWidth = m_r.custom && !m_r.custom->Empty();
+
+        if( wants( DrcCode::TRACK_WIDTH ) && ( m_r.minTrackWidth > 0 || customWidth ) )
         {
             for( size_t i = 0; i < m_b.tracks.size(); ++i )
             {
                 const Track& t = m_b.tracks[i];
 
-                if( isCu( m_b, t.layer ) && t.width < m_r.minTrackWidth - EPS )
+                if( isCu( m_b, t.layer ) )
                 {
-                    DrcItem& it = add( DrcCode::TRACK_WIDTH, ( t.start + t.end ) * 0.5, t.layer );
-                    it.a = { ItemType::TRACK, (int) i };
-                    it.actual = t.width;
-                    it.required = m_r.minTrackWidth;
-                    it.netA = t.net;
+                    checkSize( DrcCode::TRACK_WIDTH, RuleConstraint::TRACK_WIDTH, subject( "Track", t.net, t.layer ),
+                               t.width, m_r.minTrackWidth, ( t.start + t.end ) * 0.5, t.layer,
+                               { ItemType::TRACK, (int) i }, t.net );
                 }
             }
 
@@ -1529,13 +1626,10 @@ private:
             {
                 const ArcTrack& t = m_b.arcs[i];
 
-                if( isCu( m_b, t.layer ) && t.width < m_r.minTrackWidth - EPS )
+                if( isCu( m_b, t.layer ) )
                 {
-                    DrcItem& it = add( DrcCode::TRACK_WIDTH, t.mid, t.layer );
-                    it.a = { ItemType::ARC, (int) i };
-                    it.actual = t.width;
-                    it.required = m_r.minTrackWidth;
-                    it.netA = t.net;
+                    checkSize( DrcCode::TRACK_WIDTH, RuleConstraint::TRACK_WIDTH, subject( "Track", t.net, t.layer ),
+                               t.width, m_r.minTrackWidth, t.mid, t.layer, { ItemType::ARC, (int) i }, t.net );
                 }
             }
         }
@@ -1555,15 +1649,17 @@ private:
             if( v.innerSize > 0 )
                 size = std::min( size, v.innerSize );
 
-            double minSize = micro ? m_r.minMicroviaDiameter : m_r.minViaDiameter;
+            double      minSize = micro ? m_r.minMicroviaDiameter : m_r.minViaDiameter;
+            RuleSubject vs = subject( "Via", v.net, -1 );
+            vs.plated = true;
 
-            if( wants( DrcCode::VIA_DIAMETER ) && minSize > 0 && size < minSize - EPS )
+            if( customWidth )
+                vs.layers = viaLayers( v );
+
+            if( wants( DrcCode::VIA_DIAMETER ) && ( minSize > 0 || customWidth ) )
             {
-                DrcItem& it = add( DrcCode::VIA_DIAMETER, v.pos );
-                it.a = { ItemType::VIA, (int) i };
-                it.actual = size;
-                it.required = minSize;
-                it.netA = v.net;
+                checkSize( DrcCode::VIA_DIAMETER, RuleConstraint::VIA_DIAMETER, vs, size, minSize, v.pos, -1,
+                           { ItemType::VIA, (int) i }, v.net );
             }
 
             double ring = ( size - v.drill ) / 2;
@@ -1581,13 +1677,10 @@ private:
             DrcCode dc = micro ? DrcCode::MICROVIA_DRILL_OUT_OF_RANGE : DrcCode::DRILL_OUT_OF_RANGE;
             double  minDrill = micro ? m_r.minMicroviaDrill : m_r.minThroughHole;
 
-            if( wants( dc ) && minDrill > 0 && v.drill > 0 && v.drill < minDrill - EPS )
+            if( wants( dc ) && ( minDrill > 0 || customWidth ) && v.drill > 0 )
             {
-                DrcItem& it = add( dc, v.pos );
-                it.a = { ItemType::VIA, (int) i };
-                it.actual = v.drill;
-                it.required = minDrill;
-                it.netA = v.net;
+                checkSize( dc, RuleConstraint::HOLE_SIZE, vs, v.drill, minDrill, v.pos, -1, { ItemType::VIA, (int) i },
+                           v.net );
             }
         }
 
@@ -1603,14 +1696,19 @@ private:
             if( dx <= 0 )
                 continue;
 
-            if( wants( DrcCode::DRILL_OUT_OF_RANGE ) && m_r.minThroughHole > 0
-                && std::min( dx, dy ) < m_r.minThroughHole - EPS )
+            if( wants( DrcCode::DRILL_OUT_OF_RANGE ) && ( m_r.minThroughHole > 0 || customWidth ) )
             {
-                DrcItem& it = add( DrcCode::DRILL_OUT_OF_RANGE, p.pos );
-                it.a = { ItemType::PAD, (int) i };
-                it.actual = std::min( dx, dy );
-                it.required = m_r.minThroughHole;
-                it.netA = p.net;
+                RuleSubject ps = subject( "Pad", p.net, -1 );
+                ps.plated = p.attr == PadAttr::PTH;
+
+                for( int l : p.layers )
+                {
+                    if( customWidth && isCu( m_b, l ) )
+                        ps.layers.push_back( m_b.layers[(size_t) l].canonical );
+                }
+
+                checkSize( DrcCode::DRILL_OUT_OF_RANGE, RuleConstraint::HOLE_SIZE, ps, std::min( dx, dy ),
+                           m_r.minThroughHole, p.pos, -1, { ItemType::PAD, (int) i }, p.net );
             }
 
             if( p.attr != PadAttr::PTH || !wants( DrcCode::ANNULAR_WIDTH ) || m_r.minViaAnnular <= 0 )
@@ -2283,6 +2381,7 @@ private:
     std::vector<Hole>     m_holes;
     std::vector<Pt>       m_airwireEnds;
     std::vector<std::vector<int>> m_shapesByFp;
+    mutable std::unordered_set<std::string> m_boardNets;   ///< for custom rules' inDiffPair
 };
 
 } // anonymous namespace

@@ -1,0 +1,25 @@
+(version 1)
+# Netloom ctest dru_drc: custom rules on the synthetic board of tools/oracle/dru_drc_check.py,
+# checked against KiCad 10's DRC there (case "fixture").
+(rule "pairs"
+	(condition "A.inDiffPair('*')")
+	(constraint track_width (min 0.2mm) (max 0.4mm)))
+
+(rule "clk inner"
+	(layer inner)
+	(condition "A.NetName == '/clk'")
+	(constraint track_width (max 8mil))
+	(severity warning))
+
+(rule "usb"
+	(condition "A.NetName == 'usb_d*'")
+	(constraint track_width (min 0.3mm)))
+
+(rule "hs vias"
+	(condition "A.Type == 'Via' && A.NetClass == 'HS'")
+	(constraint via_diameter (min 0.6mm))
+	(constraint hole_size (min 0.25mm) (max 0.3mm)))
+
+(rule "hs clearance"
+	(condition "A.NetClass == 'HS' && B.NetClass == 'HS'")
+	(constraint clearance (min 0.2mm)))

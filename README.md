@@ -278,8 +278,9 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
   her pad'in konumu ve açısı, referans/değer yazılarının konumu ve açısı): 0 fark.
 - Tüm düzenlemeler geri alınınca dosya orijinaliyle bayt bayt aynı (ctest).
 - **DRC:** KiCad 7'nin DRC'siyle 274 geometrik ihlal çiftinin 267'si birebir aynı; kalan farklar
-  belgelenmiş durumlar (`.kicad_dru` özel kuralları henüz yok, KiCad 7 ile güncel KiCad arasındaki
-  davranış farkları).
+  belgelenmiş durumlar (o ölçümde `.kicad_dru` özel kuralları yoktu, KiCad 7 ile güncel KiCad
+  arasındaki davranış farkları). `.kicad_dru`'nun iz genişliği / via çapı / delik kuralları sonradan
+  eklendi: 34 durumda her ihlal KiCad 10'unkiyle aynı (`tools/oracle/dru_drc_check.py`).
 - **Üretim dosyaları:** bakır, maske, pasta, kart kenarı ve delik dosyaları `kicad-cli`'nin
   çıktısıyla piksel piksel karşılaştırıldı (gerbv ile rasterleştirilerek): aynı; maskede küçük
   yaklaşıklık, serigrafide yalnız yazı tipi glif farkı. Dizgi dosyası 305 elemanda aynı.

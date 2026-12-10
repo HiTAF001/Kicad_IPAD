@@ -1386,16 +1386,20 @@ extension LoadedBoard {
         }
     }
 
-    /// Runs the design rule check (any thread; the board must stay alive meanwhile).
-    func runDRC(project: Data?) -> DRCReport {
-        let drc: OpaquePointer?
-
-        if let project, !project.isEmpty {
-            drc = project.withUnsafeBytes { raw -> OpaquePointer? in
-                kp_board_drc(handle, raw.baseAddress?.assumingMemoryBound(to: CChar.self), raw.count)
+    /// Runs the design rule check (any thread; the board must stay alive meanwhile). designRules:
+    /// the project's .kicad_dru, whose track width, via and hole size rules are applied.
+    func runDRC(project: Data?, designRules: Data? = nil) -> DRCReport {
+        let projectBytes = project ?? Data()
+        let ruleBytes = designRules ?? Data()
+        let drc: OpaquePointer? = projectBytes.withUnsafeBytes { pro -> OpaquePointer? in
+            ruleBytes.withUnsafeBytes { dru -> OpaquePointer? in
+                kp_board_drc_rules(handle,
+                                   pro.count > 0 ? pro.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                                   pro.count,
+                                   dru.count > 0 ? dru.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                                   dru.count,
+                                   0)
             }
-        } else {
-            drc = kp_board_drc(handle, nil, 0)
         }
 
         guard let drc else {

@@ -556,6 +556,7 @@
 "Material library" = "材料库";
 "Copper finish" = "铜面处理";
 "Checking…" = "正在检查…";
+"Custom rules: %@" = "自定义规则：%@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "检查间距、短路、孔、板边、元件占位区和缺失连接。";
 "… and %@ more" = "… 另外 %@ 项";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "所有铜层、阻焊、钢网和丝印层及板框的 Gerber (RS-274X X2)、Excellon 钻孔文件、物料清单和贴片文件。所有板厂都接受的标准文件。";
@@ -568,6 +569,7 @@
 "Errors: %@" = "错误：%@";
 "Warnings: %@" = "警告：%@";
 "The board changed since this check" = "此次检查后电路板已更改";
+"Use custom rules (.kicad_dru)…" = "使用自定义规则 (.kicad_dru)…";
 "No problems found" = "未发现问题";
 "Run again" = "重新运行";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "此电路板有覆铜区域，并已在此处编辑。Netloom 尚不能重新填充覆铜：下单前请在 KiCad 中重新填充，否则铜层可能不正确。";

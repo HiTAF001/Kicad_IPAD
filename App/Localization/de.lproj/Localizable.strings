@@ -556,6 +556,7 @@
 "Material library" = "Materialbibliothek";
 "Copper finish" = "Kupferoberfläche";
 "Checking…" = "Wird geprüft …";
+"Custom rules: %@" = "Benutzerdefinierte Regeln: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Prüft Abstände, Kurzschlüsse, Bohrungen, den Platinenrand, Bauteilflächen und fehlende Verbindungen.";
 "… and %@ more" = "… und %@ weitere";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) für jede Kupfer-, Lötstopp-, Pasten- und Bestückungsdrucklage und den Platinenumriss, Excellon-Bohrdateien, eine Stückliste und eine Bestückungsdatei. Standarddateien, die jeder Leiterplattenhersteller annimmt.";
@@ -568,6 +569,7 @@
 "Errors: %@" = "Fehler: %@";
 "Warnings: %@" = "Warnungen: %@";
 "The board changed since this check" = "Die Platine wurde seit dieser Prüfung geändert";
+"Use custom rules (.kicad_dru)…" = "Benutzerdefinierte Regeln (.kicad_dru) verwenden…";
 "No problems found" = "Keine Probleme gefunden";
 "Run again" = "Erneut prüfen";
 "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." = "Diese Platine hat Kupferflächen und wurde hier bearbeitet. Netloom füllt Flächen noch nicht neu: vor der Bestellung die Flächen in KiCad neu füllen, sonst kann das Kupfer falsch sein.";
