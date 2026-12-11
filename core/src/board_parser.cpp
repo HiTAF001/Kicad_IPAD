@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <unordered_set>
 
 namespace kp
 {
@@ -417,6 +418,7 @@ private:
     void parseZone( N aNode, int aFootprint, const FpXform& aXf );
     void parseDimension( N aNode, int aFootprint, const FpXform& aXf );
     void parseTarget( N aNode );
+    void parseGenerated( N aNode );
 
     int  layerRef( std::string_view aName, bool aWarn = true );
     void layerList( N aNode, std::vector<int>& aOut ); ///< (layers ...) incl. wildcards
@@ -433,6 +435,7 @@ private:
     int    m_curItem = -1; ///< index of the top-level item being parsed
     double m_defaultViaDrill = 0.0;
     int    m_warnCount = 0;
+    std::unordered_set<std::string> m_tuningMembers; ///< uuids of tracks in tuning patterns
 };
 
 
@@ -675,13 +678,25 @@ void BoardParser::Parse( const char* aData, size_t aLen )
                 parseDimension( item, -1, noXf );
             else if( h == "target" )
                 parseTarget( item );
-            // ignored: page/paper, group, generated, image, table, barcode,
+            else if( h == "generated" )
+                parseGenerated( item );
+            // ignored: page/paper, group, other generated items, image, table, barcode,
             // embedded_fonts, embedded_files, net_chains, variants, point, grid_item ...
         }
         catch( const std::exception& e )
         {
             warn( TrF( "Item skipped ({0}): {1}", { std::string( h ), e.what() } ) );
         }
+    }
+
+    // tracks made by KiCad's length tuner (its DRC leaves them out of pair coupling)
+    if( !m_tuningMembers.empty() )
+    {
+        for( Track& t : m_board.tracks )
+            t.tuning = !t.uuid.empty() && m_tuningMembers.count( t.uuid ) > 0;
+
+        for( ArcTrack& a : m_board.arcs )
+            a.tuning = !a.uuid.empty() && m_tuningMembers.count( a.uuid ) > 0;
     }
 
     // Copper stack order
@@ -2473,6 +2488,26 @@ void BoardParser::parseDimension( N aNode, int aFootprint, const FpXform& aXf )
     {
         line( p0, p1 );
         arrow( p1, p0 - p1 );
+    }
+}
+
+
+// KiCad 8+ (generated (type tuning_pattern) ... (members "uuid" ...)): a length tuning pattern;
+// only which tracks belong to it is kept.
+void BoardParser::parseGenerated( N aNode )
+{
+    N type = aNode.find( "type" );
+
+    if( !type || type.str( 0 ) != "tuning_pattern" )
+        return;
+
+    if( N members = aNode.find( "members" ) )
+    {
+        for( N m = members.arg( 0 ); m; m = m.next() )
+        {
+            if( m.isAtom() )
+                m_tuningMembers.insert( std::string( m.text() ) );
+        }
     }
 }
 

@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "Leiterbahn hat ein offenes Ende";
 "Via is not connected or connected on only one layer" = "Via ist nicht oder nur auf einer Lage verbunden";
 "Board outline is missing or not closed" = "Platinenumriss fehlt oder ist nicht geschlossen";
+"Differential pair gap out of range" = "Differenzpaar-Abstand außerhalb des Bereichs";
+"Differential uncoupled length too long" = "Ungekoppelte Länge des Differenzpaars zu lang";
 "The project file could not be read ({0}); using the board's own rules." = "Die Projektdatei konnte nicht gelesen werden ({0}); es werden die Regeln der Platine verwendet.";
 "The project file has no board settings; using the board's own rules." = "Die Projektdatei enthält keine Platineneinstellungen; es werden die Regeln der Platine verwendet.";
 "no net" = "kein Netz";
@@ -180,6 +182,7 @@
 "stripline" = "Streifenleitung";
 "Impedance" = "Impedanz";
 "Delay" = "Laufzeit";
+"Differential pair" = "Differenzpaar";
 "(no net)" = "(kein Netz)";
 "All copper ({0})" = "Alle Kupferlagen ({0})";
 "Drill hole (non-plated)" = "Bohrung (nicht durchkontaktiert)";

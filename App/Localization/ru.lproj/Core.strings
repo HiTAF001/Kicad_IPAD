@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "У дорожки неподключённый конец";
 "Via is not connected or connected on only one layer" = "Переходное отверстие не подключено или подключено только на одном слое";
 "Board outline is missing or not closed" = "Контур платы отсутствует или не замкнут";
+"Differential pair gap out of range" = "Зазор дифференциальной пары вне диапазона";
+"Differential uncoupled length too long" = "Длина несвязанного участка дифференциальной пары слишком велика";
 "The project file could not be read ({0}); using the board's own rules." = "Не удалось прочитать файл проекта ({0}); используются правила самой платы.";
 "The project file has no board settings; using the board's own rules." = "В файле проекта нет настроек платы; используются правила самой платы.";
 "no net" = "без цепи";
@@ -180,6 +182,7 @@
 "stripline" = "полосковая линия";
 "Impedance" = "Импеданс";
 "Delay" = "Задержка";
+"Differential pair" = "Дифференциальная пара";
 "(no net)" = "(нет цепи)";
 "All copper ({0})" = "Все слои меди ({0})";
 "Drill hole (non-plated)" = "Отверстие (неметаллизированное)";

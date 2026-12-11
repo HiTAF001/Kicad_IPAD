@@ -49,7 +49,8 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # impedance_vectors, stripline_field, line_field,
                                                     # covered_microstrip, track_impedance, zrules_write, zrules_remove,
                                                     # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
-                                                    # stackup_samples, dru_drc, dru_drc_rule
+                                                    # stackup_samples, dru_drc, dru_drc_rule,
+                                                    # dp_drc, dp_drc_arc, dp_clearance, dp_pick
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -110,6 +111,13 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   DRC'sinde: her ihlal (öğe, önem, kural adı, sınır, değer) KiCad 10 DRC'siyle aynı mı; 34 durum
   (sentetik kart = ctest `dru_drc` fikstürü, pic_programmer, ecc83-pp; 2026-12-10: 34/34). KiCad'in
   python.exe'siyle.
+- `dp_drc_check.py` — YH1: diferansiyel çift DRC'si (aralık, bağlanmamış uzunluk, çiftin iki neti
+  arası açıklık) KiCad 10 DRC'siyle ihlal ihlal: sentetik kartta 16 çift / 15 kural durumu (2026-12-11:
+  15/15), `--demos` KiCad'in 9 çiftli demo kartı (kendi kurallarıyla), `--demos --tight` aynı kartlar
+  sıkı çift kuralıyla (3175 ihlal, hepsi aynı), `--reuse` KiCad'in önceki raporunu kullanır (Jetson
+  kartında KiCad DRC'si ~10 dk), `--fixture samples/calc/dp` ctest fikstürünü yazar. KiCad'in
+  python.exe'siyle; betik wx günlüğünü stderr'e yönlendirir (yoksa pcbnew eksik yazı tipi uyarısını
+  görünmez bir pencerede bekler ve `LoadBoard` takılır).
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
@@ -322,7 +330,17 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   birleştirme kuralı (son uyan kural adlandırır, eksik min/maks önceki kurallardan, en son kart
   ayarından). Uygulanamayan kurallar DRC notunda. Uygulama: `BoardStore.designRulesSourceName`,
   DRC panelinde `.kicad_dru` içe aktarma. Ayrıntı `docs/allegro-denklik.md`.
-- Kalan: clearance / diff_pair_gap / length kısıtları ve B. koşulları (YH1–YH2).
+- Kalan: clearance / length kısıtları ve B. koşulları (YH1–YH2).
+
+### YH1 — diferansiyel çiftler (`phase-yh1`, 2026-12-11; push edilmedi)
+
+- Çift DRC'si: `drc_diff_pair.*` (KiCad 10 davranışı, kendi kod; ayrıntı ve oracle sonuçları
+  `docs/allegro-denklik.md` YH1). `custom_rules`: `diff_pair_gap`, `diff_pair_uncoupled`,
+  `DiffPairBase`, `Find(..., aOther)` (iki öğeli kural iki yönlü). `drc.cpp`: iki yeni kod, net sınıfı
+  `diff_pair_gap` / `diff_pair_width`, çift aralığı < sınıf açıklığı ise çiftin iki neti arası açıklık
+  = çift aralığı. `board_parser`: `(generated (type tuning_pattern))` üyeleri `Track/ArcTrack::tuning`
+  (KiCad bunları kuplajdan ve uzunluktan çıkarır). Seçim bilgisinde "Differential pair" (eş net).
+- Kalan: kayma (skew) YH2'nin uzunluk motoruyla; itmeli yönlendiricinin temeli; kalemle çift çizme.
 
 ## Bilinen eksikler
 
@@ -334,8 +352,11 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
-- `.kicad_dru`'dan yalnız iz genişliği / via çapı / delik kuralları (tek öğe koşullarıyla) uygulanıyor;
-  clearance, uzunluk, çift aralığı ve B. koşulları uygulanmıyor (DRC notunda listelenir).
+- `.kicad_dru`'dan iz genişliği / via çapı / delik kuralları ile çift aralığı / bağlanmamış uzunluk
+  uygulanıyor; clearance, uzunluk, kayma ve (çift kuralları dışında) B. koşulları uygulanmıyor
+  (DRC notunda listelenir).
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
+- Parantezleri dengesiz kart dosyası (KiCad 10 demosu `RoyalBlue54L-Feather`, 627. satırda kök erken
+  kapanıyor) KiCad'de açılıyor; Netloom ilk kapanışta okumayı bırakıyor (2 footprint, pist yok).

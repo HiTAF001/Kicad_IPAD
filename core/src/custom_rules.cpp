@@ -76,7 +76,7 @@ bool WildcardMatch( const std::string& aPattern, const std::string& aText )
 }
 
 
-bool DiffPairBase( const std::string& aNet, std::string& aBase, std::string& aOther )
+bool DiffPairBase( const std::string& aNet, std::string& aBase, std::string& aOther, int* aPolarity )
 {
     // from the end: digits and '_' may follow the polarity mark (+ - P N)
     size_t count = 0;
@@ -104,6 +104,9 @@ bool DiffPairBase( const std::string& aNet, std::string& aBase, std::string& aOt
 
     if( !other )
         return false;
+
+    if( aPolarity )
+        *aPolarity = ( other == '-' || other == 'N' ) ? 1 : -1;
 
     aBase = aNet.substr( 0, aNet.size() - count );
     aOther = aBase + other + aNet.substr( aNet.size() - count + 1 );
@@ -654,6 +657,10 @@ bool CustomRules::Parse( const std::string& aText, std::string& aError )
                         k.type = RuleConstraint::VIA_DIAMETER;
                     else if( type == "hole_size" )
                         k.type = RuleConstraint::HOLE_SIZE;
+                    else if( type == "diff_pair_gap" )
+                        k.type = RuleConstraint::DIFF_PAIR_GAP;
+                    else if( type == "diff_pair_uncoupled" )
+                        k.type = RuleConstraint::DIFF_PAIR_UNCOUPLED;
                     else
                     {
                         m->unsupported.push_back( rule.name + ": " + TrF( "constraint {0}", { std::string( type ) } ) );
@@ -715,7 +722,8 @@ int CustomRules::RuleCount() const
 }
 
 
-int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLimits& aLimits ) const
+int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLimits& aLimits,
+                       const RuleSubject* aOther ) const
 {
     int winner = -1;
     aLimits = RuleLimits();
@@ -755,15 +763,21 @@ int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLi
         if( !layerOk )
             continue;
 
-        try
+        // KiCad tries a two-item condition both ways round
+        auto holds = [&]( const RuleSubject& aItem )
         {
-            if( r.condition && !eval( *r.condition, aSubject ).truth() )
-                continue;
-        }
-        catch( const NotHandled& )
-        {
-            continue;   // e.g. A.Layer of a via: not applied to this item
-        }
+            try
+            {
+                return !r.condition || eval( *r.condition, aItem ).truth();
+            }
+            catch( const NotHandled& )
+            {
+                return false;   // e.g. A.Layer of a via: not applied to this item
+            }
+        };
+
+        if( !holds( aSubject ) && !( aOther && holds( *aOther ) ) )
+            continue;
 
         if( winner < 0 )
             winner = i;

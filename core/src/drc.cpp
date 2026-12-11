@@ -8,6 +8,7 @@
  */
 #include "drc.h"
 #include "custom_rules.h"
+#include "drc_diff_pair.h"
 #include "i18n.h"
 #include "json.h"
 #include "pick.h"
@@ -58,6 +59,8 @@ const CodeInfo CODES[] = {
     { "track_dangling", N_( "Track has an unconnected end" ), Severity::WARNING },
     { "via_dangling", N_( "Via is not connected or connected on only one layer" ), Severity::WARNING },
     { "invalid_outline", N_( "Board outline is missing or not closed" ), Severity::ERROR },
+    { "diff_pair_gap_out_of_range", N_( "Differential pair gap out of range" ), Severity::ERROR },
+    { "diff_pair_uncoupled_length_too_long", N_( "Differential uncoupled length too long" ), Severity::ERROR },
 };
 
 static_assert( sizeof( CODES ) / sizeof( CODES[0] ) == (size_t) DrcCode::COUNT, "code table" );
@@ -293,6 +296,15 @@ DesignRules ResolveRules( const Board& b, const char* aProject, size_t aProjectL
                             num( "via_drill", nc.viaDrill );
                             num( "microvia_diameter", nc.uviaDiameter );
                             num( "microvia_drill", nc.uviaDrill );
+                            num( "diff_pair_width", nc.diffPairWidth );
+
+                            // a class without its own gap uses Default's (KiCad's composite class)
+                            if( const JValue* g = c.Get( "diff_pair_gap" ); g && g->type == JValue::NUM )
+                            {
+                                nc.diffPairGap = g->n;
+                                nc.hasDiffPairGap = true;
+                                nc.diffPairGapFrom = name;
+                            }
 
                             int idx;
 
@@ -573,6 +585,8 @@ std::string DrcMessage( const Board& b, const DrcItem& it )
     case DrcCode::ANNULAR_WIDTH:
     case DrcCode::DRILL_OUT_OF_RANGE:
     case DrcCode::MICROVIA_DRILL_OUT_OF_RANGE:
+    case DrcCode::DIFF_PAIR_GAP:
+    case DrcCode::DIFF_PAIR_UNCOUPLED:
         detail = it.aboveMax ? TrF( "{0} mm, maximum {1} mm", { mm( it.actual ), mm( it.required ) } )
                              : TrF( "{0} mm, minimum {1} mm", { mm( it.actual ), mm( it.required ) } );
 
@@ -652,6 +666,7 @@ public:
         };
 
         m_idx.Build( m_b, true, true, DRC_ARC_ERR, true );
+        DiffPairNets( m_b, m_dpPartner );
         lap( "index" );
         collectHoles();
         clearances();
@@ -663,6 +678,8 @@ public:
         itemSizes();
         holeToHole();
         lap( "sizes+h2h" );
+        CheckDiffPairs( m_b, m_r, m_idx, m_out );
+        lap( "diff pairs" );
         courtyards();
         lap( "courtyards" );
         unconnected();
@@ -720,7 +737,28 @@ private:
         if( oa > 0 || ob > 0 )
             return std::max( { oa, ob, m_r.minClearance } );
 
-        double c = std::max( m_r.ClassOf( netOf( a ) ).clearance, m_r.ClassOf( netOf( b ) ).clearance );
+        const int na = netOf( a ), nb = netOf( b );
+        double    c = std::max( m_r.ClassOf( na ).clearance, m_r.ClassOf( nb ).clearance );
+
+        // KiCad's implicit net class rule for the two nets of a pair: a class's pair gap smaller
+        // than its clearance is the clearance between them (Default's rule first, then by name)
+        if( na > 0 && nb > 0 && na < (int) m_dpPartner.size() && m_dpPartner[(size_t) na] == nb )
+        {
+            const NetClassRule* pick = nullptr;
+
+            for( const NetClassRule* nc : { &m_r.ClassOf( na ), &m_r.ClassOf( nb ) } )
+            {
+                if( !nc->hasDiffPairGap || nc->diffPairGap >= nc->clearance )
+                    continue;
+
+                if( !pick || ( pick->name != nc->name && ( pick->name == "Default" || ( nc->name != "Default" && nc->name > pick->name ) ) ) )
+                    pick = nc;
+            }
+
+            if( pick )
+                c = pick->diffPairGap;
+        }
+
         c = std::max( { c, localOf( a ), localOf( b ) } );
         return std::max( c, m_r.minClearance );
     }
@@ -2382,6 +2420,7 @@ private:
     std::vector<Pt>       m_airwireEnds;
     std::vector<std::vector<int>> m_shapesByFp;
     mutable std::unordered_set<std::string> m_boardNets;   ///< for custom rules' inDiffPair
+    std::vector<int>      m_dpPartner;   ///< per net: the other net of its pair (0 = none)
 };
 
 } // anonymous namespace

@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "Track has an unconnected end";
 "Via is not connected or connected on only one layer" = "Via is not connected or connected on only one layer";
 "Board outline is missing or not closed" = "Board outline is missing or not closed";
+"Differential pair gap out of range" = "Differential pair gap out of range";
+"Differential uncoupled length too long" = "Differential uncoupled length too long";
 "The project file could not be read ({0}); using the board's own rules." = "The project file could not be read ({0}); using the board's own rules.";
 "The project file has no board settings; using the board's own rules." = "The project file has no board settings; using the board's own rules.";
 "no net" = "no net";
@@ -180,6 +182,7 @@
 "stripline" = "stripline";
 "Impedance" = "Impedance";
 "Delay" = "Delay";
+"Differential pair" = "Differential pair";
 "(no net)" = "(no net)";
 "All copper ({0})" = "All copper ({0})";
 "Drill hole (non-plated)" = "Drill hole (non-plated)";

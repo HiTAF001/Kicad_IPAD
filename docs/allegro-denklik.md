@@ -136,12 +136,46 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      öğe, önem, kural adı, sınır ve değerle KiCad 10'unkiyle aynı: 34/34. ctest `dru_drc`, `dru_drc_rule`
      (`samples/calc/dru`). Uygulama: DRC kartın yanındaki `.kicad_dru`'yu (ya da içe aktarılanı)
      kullanır, panelde dosya adı; net sınıfı empedans kuralları kaydedilince DRC yeniden çalışır.
-   - Kalan (sonraki aşamalara): `clearance`, `diff_pair_gap`, `length`, `skew` gibi kısıtlar ve B. koşulları
-     (YH1–YH2 ile birlikte).
+   - Kalan (sonraki aşamalara): `clearance`, `length`, `skew` gibi kısıtlar ve B. koşulları
+     (YH1–YH2 ile birlikte; `diff_pair_gap` ve `diff_pair_uncoupled` YH1'de geldi).
 2. **YH1 — Diferansiyel çiftler**
    - Tanıma (`_P/_N`, `+/-`, `P/N`), çift kuralları; DRC: aralık, bağlanmamış uzunluk, kayma.
    - Pencil ile çift yönlendirme: aralık korunur, ortak via deseni, çifti birlikte taşıma.
    - Ön koşul: itmeli yönlendiricinin temeli (izler birbirini itmeden çift çizmek pratik değil).
+   - **Çift DRC'si** (2026-12-11, dal `phase-yh1`): `drc_diff_pair.*`, kendi kodumuz (KiCad kodu yok).
+     KiCad 10'un çift tanıması (sondaki rakam ve `_` atlanır, sonra `+`/`P` ↔ `-`/`N`; eşi kartta
+     olmalı); net sınıfının çift aralığı (sınıfta yoksa Default'unki, en az kart açıklığı) ve `.kicad_dru`
+     `diff_pair_gap` (min / maks) ile `diff_pair_uncoupled` (maks), iki öğeli koşullar iki yönlü
+     (`A.inDiffPair(...)` vb.). Kuplaj KiCad'in tamsayı nm geometrisiyle: aynı katmanda paralel düz
+     parçalar (doğruları KiCad'in 32 bit aralığı dışında kesişenler de paralel sayılır) ve eş merkezli
+     yaylar (yay merkezi KiCad'in yöntemiyle: kirişlerin eğiminden, noktaların ±0,5 nm yuvarlamasının
+     belirsizliğiyle; 100 / 10 nm ızgara noktası bu belirsizlik içindeyse o), ortak izdüşüm, en yakın noktalar
+     arasında başka bakır varsa kuplaj yok. Bağlanmamış uzunluk = uzun netin pist uzunluğu − kuplajlı
+     uzunluk. KiCad'in uzunluk ayarlama desenlerinin (`(generated (type tuning_pattern))`) izleri
+     kuplajdan ve uzunluklardan çıkarılır (KiCad gibi). Çift aralığı sınıf açıklığından küçükse çiftin
+     iki neti arasındaki açıklık çift aralığıdır (KiCad'in örtük kuralı). Kodlar
+     `diff_pair_gap_out_of_range`, `diff_pair_uncoupled_length_too_long` (KiCad 10 gibi varsayılan hata);
+     aralık ihlali yalnız kısıtı olmayan ya da bağlanmamış uzunluğu aşan çiftlerde, KiCad gibi.
+     Seçim bilgisinde pist / yay / via için çiftin eşi.
+   - Oracle `tools/oracle/dp_drc_check.py` (KiCad 10 DRC, KiCad'in python.exe'siyle): sentetik kartta
+     16 çift (basamak, araya giren bakır, eksen ve 45° yaylar, via, kendi pad'inden çıkan, ters yönlü,
+     eş doğrusal, açılı, kısmi örtüşme) ve 15 kural durumu (yalnız sınıf, kural katmanı, net adı koşulu,
+     min / maks birleştirme, uyarı, yok sayma, kart açıklığı, sınıfta aralık yok, açıklık); her ihlal
+     önem, kural adı, konum, sınır ve değerle, ayrıca çiftin iki neti arasındaki açıklık ihlalleri: 15/15
+     aynı. `--demos`: KiCad'in çiftli 9 demo kartı kendi proje ve kural dosyalarıyla: hepsi aynı
+     (vme-wren 22 ihlal, diğerlerinin kuralları ihlal üretmiyor). `--demos --tight` aynı kartlara sıkı
+     bir çift kuralı koyar (aralık 0,30–0,31 mm, bağlanmamış ≤ 0,5 mm) ki gerçek kartlardaki her çiftin
+     kuplajı karşılaştırılsın: 3175 ihlal (Jetson AGX Thor 2268, vme-wren 618, CM5 186, StickHub 73,
+     One-Air-Max 20, tinytapeout 10), hepsi KiCad 10'unkiyle aynı. Gerçek kartlar üç hata yakalattı:
+     uzunluk desenlerinin izleri, KiCad'in 32 bit aralığı dışında kesişen doğruları paralel sayması ve
+     yay merkezinin ızgaraya oturtulma koşulu. KiCad aynı kuplajı bazen iki kez bildirir (ikinci kural
+     adıyla) ve iki kuplaj aynı konum ve değeri paylaşabilir: aralık ihlalleri küme olarak, konumda
+     1 µm toleransla karşılaştırılır. RoyalBlue54L demosu listede yok: dosyasında fazladan parantez var
+     (KiCad açıyor, Netloom ilk kapanışta duruyor). ctest `dp_drc`, `dp_drc_arc`, `dp_clearance`,
+     `dp_pick` (`samples/calc/dp`, `--fixture` ile üretilir).
+   - Kalan: kayma (skew) uzunluk motoruyla birlikte YH2'de (pad içinde kalan parçanın kırpılması,
+     via'nın stackup yüksekliği KiCad'in uzunluk hesabında var); zaman alanı ayar profilleri;
+     itmeli yönlendiricinin temeli, sonra kalemle çift çizme.
 3. **YH2 — Uzunluk ve gecikme eşleme**
    - Katmana göre etkin Dk'dan yayılma hızı; uzunluk ve gecikme (ps); via ve pad-to-die dahil.
    - Eşleşmiş gruplar ve tolerans; Xnet (seri direnç/kapasitörden geçen net tek net sayılır).

@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "트랙 끝이 연결되지 않음";
 "Via is not connected or connected on only one layer" = "비아가 연결되지 않았거나 한 레이어에만 연결됨";
 "Board outline is missing or not closed" = "보드 외곽선이 없거나 닫혀 있지 않음";
+"Differential pair gap out of range" = "차동 페어 간격이 범위 밖";
+"Differential uncoupled length too long" = "차동 페어의 비결합 길이가 너무 김";
 "The project file could not be read ({0}); using the board's own rules." = "프로젝트 파일을 읽을 수 없습니다 ({0}). 보드 자체 규칙을 사용합니다.";
 "The project file has no board settings; using the board's own rules." = "프로젝트 파일에 보드 설정이 없습니다. 보드 자체 규칙을 사용합니다.";
 "no net" = "넷 없음";
@@ -180,6 +182,7 @@
 "stripline" = "스트립라인";
 "Impedance" = "임피던스";
 "Delay" = "지연";
+"Differential pair" = "차동 페어";
 "(no net)" = "(넷 없음)";
 "All copper ({0})" = "모든 구리 ({0})";
 "Drill hole (non-plated)" = "홀 (비도금)";

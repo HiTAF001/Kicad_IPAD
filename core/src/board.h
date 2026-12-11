@@ -220,6 +220,7 @@ struct Track
     int    net = 0;
     std::string uuid;
     int         docItem = -1; ///< index of the top-level file item this came from
+    bool        tuning = false; ///< part of a KiCad tuning pattern (a "generated" group)
 };
 
 struct ArcTrack
@@ -230,6 +231,7 @@ struct ArcTrack
     int    net = 0;
     std::string uuid;
     int         docItem = -1; ///< index of the top-level file item this came from
+    bool        tuning = false; ///< part of a KiCad tuning pattern (a "generated" group)
 };
 
 enum class ViaType : uint8_t { THROUGH, BLIND, BURIED, MICRO };

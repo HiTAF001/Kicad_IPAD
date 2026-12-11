@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "La pista ha un'estremità non collegata";
 "Via is not connected or connected on only one layer" = "La via non è collegata o lo è su un solo strato";
 "Board outline is missing or not closed" = "Il contorno della scheda manca o non è chiuso";
+"Differential pair gap out of range" = "Distanza della coppia differenziale fuori intervallo";
+"Differential uncoupled length too long" = "Lunghezza non accoppiata della coppia differenziale troppo lunga";
 "The project file could not be read ({0}); using the board's own rules." = "Impossibile leggere il file di progetto ({0}); si usano le regole della scheda.";
 "The project file has no board settings; using the board's own rules." = "Il file di progetto non ha impostazioni della scheda; si usano le regole della scheda.";
 "no net" = "nessun net";
@@ -180,6 +182,7 @@
 "stripline" = "stripline";
 "Impedance" = "Impedenza";
 "Delay" = "Ritardo";
+"Differential pair" = "Coppia differenziale";
 "(no net)" = "(nessun net)";
 "All copper ({0})" = "Tutto il rame ({0})";
 "Drill hole (non-plated)" = "Foro (non metallizzato)";

@@ -55,6 +55,8 @@ enum class DrcCode : uint8_t
     TRACK_DANGLING,
     VIA_DANGLING,
     INVALID_OUTLINE,
+    DIFF_PAIR_GAP,       ///< YH1: coupled pair segments closer or further apart than the rule
+    DIFF_PAIR_UNCOUPLED, ///< YH1: too much of the pair is not coupled
     COUNT
 };
 
@@ -75,6 +77,10 @@ struct NetClassRule
     double      viaDrill = 0.3;
     double      uviaDiameter = 0.3;
     double      uviaDrill = 0.1;
+    double      diffPairGap = 0.25;
+    double      diffPairWidth = 0.2;
+    bool        hasDiffPairGap = true;           ///< KiCad's Default class always has one
+    std::string diffPairGapFrom = "Default";     ///< class the gap comes from (unset: Default's)
 };
 
 struct DesignRules

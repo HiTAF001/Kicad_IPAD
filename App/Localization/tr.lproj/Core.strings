@@ -36,6 +36,8 @@
 "Track has an unconnected end" = "Pistin bir ucu boşta";
 "Via is not connected or connected on only one layer" = "Via bağlı değil ya da yalnızca bir katmanda bağlı";
 "Board outline is missing or not closed" = "Kart dış hattı yok ya da kapalı değil";
+"Differential pair gap out of range" = "Diferansiyel çift boşluğu aralık dışında";
+"Differential uncoupled length too long" = "Diferansiyel eşleşmemiş uzunluk çok uzun";
 "The project file could not be read ({0}); using the board's own rules." = "Proje dosyası okunamadı ({0}); kartın kendi kuralları kullanılıyor.";
 "The project file has no board settings; using the board's own rules." = "Proje dosyasında kart ayarları yok; kartın kendi kuralları kullanılıyor.";
 "no net" = "net yok";
@@ -180,6 +182,7 @@
 "stripline" = "şerit hat";
 "Impedance" = "Empedans";
 "Delay" = "Gecikme";
+"Differential pair" = "Diferansiyel çift";
 "(no net)" = "(bağlantısız)";
 "All copper ({0})" = "Tüm bakır ({0})";
 "Drill hole (non-plated)" = "Delik (metalize değil)";

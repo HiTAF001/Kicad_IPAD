@@ -45,6 +45,7 @@ add_library( kpcore STATIC
     core/src/impedance_rules.cpp
     core/src/materials.cpp
     core/src/custom_rules.cpp
+    core/src/drc_diff_pair.cpp
     core/src/stackup.cpp
 )
 target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
@@ -195,6 +196,23 @@ add_test( NAME dru_drc_rule
           COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dru/syn.kicad_pcb )
 set_tests_properties( dru_drc_rule PROPERTIES PASS_REGULAR_EXPRESSION
     "track_width +W \\(90\\.0000, 20\\.5000\\) actual=0\\.2500 req=0\\.2032 \\| Track width too large: 0\\.250 mm, maximum 0\\.203 mm · rule clk inner" )
+# YH1: differential pair gap / uncoupled length and the pair clearance rule (against KiCad 10:
+# tools/oracle/dp_drc_check.py, case "fixture")
+add_test( NAME dp_drc
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dp/pairs.kicad_pcb --quiet )
+set_tests_properties( dp_drc PROPERTIES PASS_REGULAR_EXPRESSION
+    "count clearance 8[\r\n]+count diff_pair_gap_out_of_range 5[\r\n]+count diff_pair_uncoupled_length_too_long 11" )
+add_test( NAME dp_drc_arc
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dp/pairs.kicad_pcb )
+set_tests_properties( dp_drc_arc PROPERTIES PASS_REGULAR_EXPRESSION
+    "diff_pair_gap_out_of_range E \\(100\\.0000, 9\\.5500\\) actual=0\\.2500 req=0\\.2000 \\| Differential pair gap out of range: 0\\.250 mm, maximum 0\\.200 mm · rule both" )
+add_test( NAME dp_clearance
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dp/pairs.kicad_pcb )
+set_tests_properties( dp_clearance PROPERTIES PASS_REGULAR_EXPRESSION
+    "clearance +E \\(30\\.0000, 30\\.2000\\) actual=0\\.1250 req=0\\.1500 \\| Clearance violation" )
+add_test( NAME dp_pick
+          COMMAND kpcli pick ${CMAKE_SOURCE_DIR}/samples/calc/dp/pairs.kicad_pcb 30 10.35 )
+set_tests_properties( dp_pick PROPERTIES PASS_REGULAR_EXPRESSION "Net\tDP_N[\r\n]+Differential pair\tDP_P" )
 add_test( NAME zrules_remove
           COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/calc/stackup/rogers.kicad_pcb
                   --pro ${CMAKE_SOURCE_DIR}/samples/calc/zrules/zr.kicad_pro

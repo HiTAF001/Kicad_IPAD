@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "pick.h"
+#include "custom_rules.h"
 #include "i18n.h"
 #include "impedance.h"
 
@@ -318,6 +319,26 @@ void addLineImpedance( Info& aInfo, const Board& b, int aLayer, double aWidth, d
 
     aInfo.add( "Impedance", num( z.z0, 1 ) + " Ω · " + Tr( model ) );
     aInfo.add( "Delay", num( z.delayPsPerCm * aLength / 10.0, 1 ) + " ps" );
+}
+
+std::string netName( const Board& b, int net );
+
+/// YH1: the other net of a differential pair (KiCad's naming: _P/_N, +/-, P/N), when it exists.
+void addDiffPair( Info& aInfo, const Board& b, int aNet )
+{
+    std::string base, other;
+
+    if( aNet <= 0 || aNet >= (int) b.nets.size() || !DiffPairBase( b.nets[(size_t) aNet], base, other ) )
+        return;
+
+    for( size_t n = 1; n < b.nets.size(); ++n )
+    {
+        if( b.nets[n] == other )
+        {
+            aInfo.add( "Differential pair", netName( b, (int) n ) );
+            return;
+        }
+    }
 }
 
 std::string netName( const Board& b, int net )
@@ -882,6 +903,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
                                                        : N_( "Through" );
         Info info( Tr( "Via" ) );
         info.add( "Net", netName( b, v.net ) );
+        addDiffPair( info, b, v.net );
         info.add( "Type", Tr( kind ) );
         info.add( "Diameter", mm( v.size ) );
         info.add( "Hole", "Ø " + mm( v.drill ) );
@@ -908,6 +930,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         const Track& t = b.tracks[(size_t) idx];
         Info         info( Tr( "Track" ) );
         info.add( "Net", netName( b, t.net ) );
+        addDiffPair( info, b, t.net );
         info.add( "Layer", layerName( b, t.layer ) );
         info.add( "Width", mm( t.width ) );
         info.add( "Length", mm( std::hypot( t.end.x - t.start.x, t.end.y - t.start.y ) ) );
@@ -929,6 +952,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         const ArcTrack& a = b.arcs[(size_t) idx];
         Info            info( Tr( "Arc track" ) );
         info.add( "Net", netName( b, a.net ) );
+        addDiffPair( info, b, a.net );
         info.add( "Layer", layerName( b, a.layer ) );
         info.add( "Width", mm( a.width ) );
         info.add( "Length", mm( arcLength( a ) ) );

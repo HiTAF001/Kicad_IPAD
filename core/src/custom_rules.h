@@ -12,7 +12,8 @@
  * its own reader, written from KiCad's documented behaviour and checked against kicad-cli
  * (tools/oracle/dru_drc_check.py), no KiCad code.
  *
- * Applied: track_width, via_diameter and hole_size with min / max, a (layer ...) of a name,
+ * Applied: track_width, via_diameter, hole_size and (YH1) diff_pair_gap with min / max,
+ * diff_pair_uncoupled with max, a (layer ...) of a name,
  * "outer" or "inner", (severity ...), and conditions on one item built from
  *   A.NetClass, A.NetName, A.Type, A.Layer   == / != (strings: * and ?, case ignored)
  *   A.inDiffPair('pattern'), A.isPlated()
@@ -41,6 +42,8 @@ enum class RuleConstraint : uint8_t
     TRACK_WIDTH,
     VIA_DIAMETER,
     HOLE_SIZE,
+    DIFF_PAIR_GAP,       ///< YH1
+    DIFF_PAIR_UNCOUPLED, ///< YH1: maximum uncoupled length
     OTHER
 };
 
@@ -79,7 +82,10 @@ public:
 
     /// The limits of aType for the item, merged from the matching rules (see above). Returns
     /// the index of the last matching rule, -1 if none matches (aLimits then has neither).
-    int Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLimits& aLimits ) const;
+    /// With aOther (two items, as KiCad's pair checks), a condition holds if it holds for
+    /// either item.
+    int Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLimits& aLimits,
+              const RuleSubject* aOther = nullptr ) const;
 
     const std::string& RuleName( int aRule ) const;
     /// Severity given by the rule: 0 = error, 1 = warning, 2 = ignore, -1 = not given.
@@ -98,8 +104,9 @@ private:
 bool WildcardMatch( const std::string& aPattern, const std::string& aText );
 
 /// Base name of a differential pair net ("USB_D+" -> "USB_D", "DP_P" -> "DP_") and the other
-/// net's name; false if the name has no pair suffix.
-bool DiffPairBase( const std::string& aNet, std::string& aBase, std::string& aOther );
+/// net's name; false if the name has no pair suffix. aPolarity: +1 for the positive net
+/// (+ or P), -1 for the negative one.
+bool DiffPairBase( const std::string& aNet, std::string& aBase, std::string& aOther, int* aPolarity = nullptr );
 
 } // namespace kp
 

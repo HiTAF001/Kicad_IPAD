@@ -71,7 +71,8 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
   gösterir.
 - **Tasarım kontrolü (DRC):** açıklık, kısa devre, kesişen pistler, delik açıklığı, kart kenarı,
   pist/via/halka/delik ölçüleri, delik-delik mesafesi, courtyard çakışması, bağlanmamış öğeler,
-  sarkan pist/via, bozuk kart kenarı. Kurallar KiCad proje dosyasından (`.kicad_pro`) okunur:
+  sarkan pist/via, bozuk kart kenarı, diferansiyel çift aralığı ve bağlanmamış uzunluğu. Kurallar
+  KiCad proje dosyasından (`.kicad_pro`) okunur:
   net sınıfları, kural önem dereceleri, KiCad 5–10 biçimleri. Bulgulara dokunmak kartta o yere
   götürür.
 - **Üretim dosyaları (ücretsiz):** Gerber X2 (bakır, maske, pasta, serigrafi, kart kenarı),
@@ -281,6 +282,9 @@ Doğrulama (KiCad 7'nin kendi Python API'si referans alınarak):
   belgelenmiş durumlar (o ölçümde `.kicad_dru` özel kuralları yoktu, KiCad 7 ile güncel KiCad
   arasındaki davranış farkları). `.kicad_dru`'nun iz genişliği / via çapı / delik kuralları sonradan
   eklendi: 34 durumda her ihlal KiCad 10'unkiyle aynı (`tools/oracle/dru_drc_check.py`).
+  Diferansiyel çift aralığı ve bağlanmamış uzunluk (net sınıfı + `.kicad_dru`): sentetik kartta 15
+  kural durumunda ve KiCad'in çiftli demo kartlarında (sıkı kuralla 3175 ihlal) her ihlal KiCad
+  10'unkiyle aynı (`tools/oracle/dp_drc_check.py`).
 - **Üretim dosyaları:** bakır, maske, pasta, kart kenarı ve delik dosyaları `kicad-cli`'nin
   çıktısıyla piksel piksel karşılaştırıldı (gerbv ile rasterleştirilerek): aynı; maskede küçük
   yaklaşıklık, serigrafide yalnız yazı tipi glif farkı. Dizgi dosyası 305 elemanda aynı.
