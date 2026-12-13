@@ -74,6 +74,7 @@
 "Undone: %@" = "Deshecho: %@";
 "Redone: %@" = "Rehecho: %@";
 "Closer than 0.2 mm to other copper" = "A menos de 0,2 mm de otro cobre";
+"Pushed aside: %lld" = "Apartadas: %lld";
 "Apple Pencil draws; fingers move the board" = "El Apple Pencil dibuja; los dedos mueven la placa";
 "Saved: %@" = "Guardado: %@";
 "Could not save: %@" = "No se pudo guardar: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Creando los archivos…";
 "Files" = "Archivos";
 "Copper layer" = "Capa de cobre";
+"Push other tracks aside" = "Apartar otras pistas";
 "Draw with a finger too" = "Dibujar también con el dedo";
 "Errors: %@" = "Errores: %@";
 "Warnings: %@" = "Advertencias: %@";

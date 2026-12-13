@@ -74,6 +74,7 @@
 "Undone: %@" = "Kumottu: %@";
 "Redone: %@" = "Tehty uudelleen: %@";
 "Closer than 0.2 mm to other copper" = "Alle 0,2 mm päässä muusta kuparista";
+"Pushed aside: %lld" = "Sivuun työnnetyt: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil piirtää, sormet siirtävät piirilevyä";
 "Saved: %@" = "Tallennettu: %@";
 "Could not save: %@" = "Tallennus epäonnistui: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Tiedostoja tehdään…";
 "Files" = "Tiedostot";
 "Copper layer" = "Kuparikerros";
+"Push other tracks aside" = "Työnnä muut johdimet sivuun";
 "Draw with a finger too" = "Piirrä myös sormella";
 "Errors: %@" = "Virheet: %@";
 "Warnings: %@" = "Varoitukset: %@";

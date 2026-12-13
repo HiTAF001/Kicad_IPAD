@@ -59,8 +59,9 @@ struct NewVia
 };
 
 /// Add tracks and vias in one undo step, written the way the file's KiCad version writes them.
+/// aRemoveTracks: board tracks deleted in the same step (tracks pushed aside by the router).
 bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::vector<NewVia>& aVias,
-               const std::string& aLabel, std::string& aError );
+               const std::string& aLabel, std::string& aError, const std::vector<int>& aRemoveTracks = {} );
 
 /// Serialized forms (exposed for tests).
 std::string TrackText( const Board& aBoard, const NewTrack& aTrack );

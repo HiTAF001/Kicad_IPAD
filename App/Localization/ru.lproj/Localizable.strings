@@ -74,6 +74,7 @@
 "Undone: %@" = "Отменено: %@";
 "Redone: %@" = "Повторено: %@";
 "Closer than 0.2 mm to other copper" = "Ближе 0,2 мм к другой меди";
+"Pushed aside: %lld" = "Отодвинуто: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil рисует, пальцы двигают плату";
 "Saved: %@" = "Сохранено: %@";
 "Could not save: %@" = "Не удалось сохранить: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Создание файлов…";
 "Files" = "Файлы";
 "Copper layer" = "Слой меди";
+"Push other tracks aside" = "Отодвинуть другие дорожки";
 "Draw with a finger too" = "Рисовать и пальцем";
 "Errors: %@" = "Ошибки: %@";
 "Warnings: %@" = "Предупреждения: %@";

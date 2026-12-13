@@ -1082,6 +1082,19 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 color = SIMD4<Float>(1, 0.27, 0.23, 0.9)
             }
 
+            // other nets' tracks pushed aside, at their new place
+            var pushed: [SIMD2<Float>] = []
+
+            for (i, t) in route.shoved.enumerated() {
+                let a = SIMD2(Double(t.x), Double(t.y)), b = SIMD2(Double(t.z), Double(t.w))
+                let pw = max(Double(route.shovedWidths[i]), 1.5 * px)
+                appendSegment(&pushed, a, b, width: pw)
+                appendDisc(&pushed, a, radius: pw / 2)
+                appendDisc(&pushed, b, radius: pw / 2)
+            }
+
+            drawTriangles(pushed, color: SIMD4<Float>(1, 0.72, 0.22, 0.8), encoder: encoder, uniforms: uniforms)
+
             var copper: [SIMD2<Float>] = []
             let w = max(route.width, 1.5 * px)
 

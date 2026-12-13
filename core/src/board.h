@@ -221,6 +221,7 @@ struct Track
     std::string uuid;
     int         docItem = -1; ///< index of the top-level file item this came from
     bool        tuning = false; ///< part of a KiCad tuning pattern (a "generated" group)
+    bool        locked = false;
 };
 
 struct ArcTrack

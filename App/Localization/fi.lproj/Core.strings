@@ -409,6 +409,8 @@
 "Unexpected end of file" = "Odottamaton tiedoston loppu";
 "Unclosed parenthesis" = "Sulkematon sulkumerkki";
 "Unclosed quote" = "Sulkematon lainausmerkki";
+"Too many tracks would have to be pushed aside" = "Liian monta johdinta pitäisi työntää sivuun";
+"The track of {0} in the way cannot be pushed aside" = "{0}:n johdin on tiellä eikä sitä voi työntää sivuun";
 "Not a valid symbol description: {0}" = "Virheellinen symbolin kuvaus: {0}";
 "The part needs a name" = "Komponentti tarvitsee nimen";
 "The pin list is empty" = "Nastaluettelo on tyhjä";

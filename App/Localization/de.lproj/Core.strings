@@ -409,6 +409,8 @@
 "Unexpected end of file" = "Unerwartetes Dateiende";
 "Unclosed parenthesis" = "Nicht geschlossene Klammer";
 "Unclosed quote" = "Nicht geschlossenes Anführungszeichen";
+"Too many tracks would have to be pushed aside" = "Zu viele Leiterbahnen müssten beiseitegeschoben werden";
+"The track of {0} in the way cannot be pushed aside" = "Die Leiterbahn von {0} ist im Weg und kann nicht beiseitegeschoben werden";
 "Not a valid symbol description: {0}" = "Keine gültige Symbolbeschreibung: {0}";
 "The part needs a name" = "Das Bauteil braucht einen Namen";
 "The pin list is empty" = "Die Pinliste ist leer";

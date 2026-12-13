@@ -74,6 +74,7 @@
 "Undone: %@" = "Annulé : %@";
 "Redone: %@" = "Rétabli : %@";
 "Closer than 0.2 mm to other copper" = "À moins de 0,2 mm d’un autre cuivre";
+"Pushed aside: %lld" = "Écartées : %lld";
 "Apple Pencil draws; fingers move the board" = "L’Apple Pencil dessine ; les doigts déplacent la carte";
 "Saved: %@" = "Enregistré : %@";
 "Could not save: %@" = "Échec de l’enregistrement : %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Création des fichiers…";
 "Files" = "Fichiers";
 "Copper layer" = "Couche cuivre";
+"Push other tracks aside" = "Écarter les autres pistes";
 "Draw with a finger too" = "Dessiner aussi au doigt";
 "Errors: %@" = "Erreurs : %@";
 "Warnings: %@" = "Avertissements : %@";

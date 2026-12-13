@@ -74,6 +74,7 @@
 "Undone: %@" = "Undone: %@";
 "Redone: %@" = "Redone: %@";
 "Closer than 0.2 mm to other copper" = "Closer than 0.2 mm to other copper";
+"Pushed aside: %lld" = "Pushed aside: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil draws; fingers move the board";
 "Saved: %@" = "Saved: %@";
 "Could not save: %@" = "Could not save: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Making the files…";
 "Files" = "Files";
 "Copper layer" = "Copper layer";
+"Push other tracks aside" = "Push other tracks aside";
 "Draw with a finger too" = "Draw with a finger too";
 "Errors: %@" = "Errors: %@";
 "Warnings: %@" = "Warnings: %@";

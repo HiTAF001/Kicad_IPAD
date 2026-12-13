@@ -74,6 +74,7 @@
 "Undone: %@" = "已撤销：%@";
 "Redone: %@" = "已重做：%@";
 "Closer than 0.2 mm to other copper" = "与其他铜的距离小于 0.2 mm";
+"Pushed aside: %lld" = "已推开：%lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil 用于绘制，手指用于移动电路板";
 "Saved: %@" = "已保存：%@";
 "Could not save: %@" = "无法保存：%@";
@@ -565,6 +566,7 @@
 "Making the files…" = "正在生成文件…";
 "Files" = "文件";
 "Copper layer" = "铜层";
+"Push other tracks aside" = "推开其他走线";
 "Draw with a finger too" = "也可用手指绘制";
 "Errors: %@" = "错误：%@";
 "Warnings: %@" = "警告：%@";

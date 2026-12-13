@@ -900,10 +900,13 @@ static int cmdEdit( int argc, char** argv )
             printf( "addvia %s,%s %s: %s %s\n", argv[i], argv[i + 1], argv[i + 4], ok ? "ok" : "FAILED", err );
             i += 5;
         }
-        else if( op == "route" && i + 2 < argc + 0 )
+        else if( ( op == "route" || op == "shove" ) && i + 2 < argc + 0 )
         {
             // route LAYER WIDTH N x0 y0 ... (pencil stroke, N points), committed unless blocked
-            int slot = -1;
+            // shove LAYER WIDTH CLEARANCE N x0 y0 ... (the same, pushing other nets' tracks aside)
+            bool        push = op == "shove";
+            const char* layerName = argv[i];
+            int         slot = -1;
 
             for( int k = 0; k < kp_board_slot_count( b ); ++k )
             {
@@ -912,28 +915,36 @@ static int cmdEdit( int argc, char** argv )
             }
 
             double             width = atof( argv[i + 1] );
-            int                n = atoi( argv[i + 2] );
+            double             clearance = push && i + 3 < argc ? atof( argv[i + 2] ) : 0.2;
+            int                n = push ? ( i + 3 < argc ? atoi( argv[i + 3] ) : 0 ) : atoi( argv[i + 2] );
             std::vector<float> xy;
-            i += 3;
+            i += push ? 4 : 3;
 
             for( int k = 0; k < 2 * n && i < argc; ++k )
                 xy.push_back( (float) atof( argv[i++] ) );
 
-            kp_route* r = kp_route_build( b, xy.data(), (int32_t) xy.size() / 2, slot, width, 0.3, 0.5, 0.6, 0.3, 0.2 );
+            kp_route* r = kp_route_build( b, xy.data(), (int32_t) xy.size() / 2, slot, width, 0.3, 0.5, 0.6, 0.3,
+                                          clearance, push ? 1 : 0 );
             kp_route_info info;
             kp_route_get_info( r, &info );
             static const char* kinds[] = { "none", "pad", "via", "track-end", "track-mid" };
             printf( "route %s w=%g: ok=%d blocked=%d net=%s start=%s%s end=%s%s tracks=%d vias=%d len=%.3f "
-                    "shorts=%d close=%d msg='%s'\n",
-                    argv[i - 2 * n - 3], width, info.ok, info.blocked,
+                    "shorts=%d close=%d pushed=%d/%d msg='%s'\n",
+                    layerName, width, info.ok, info.blocked,
                     info.net > 0 ? kp_board_net_name( b, info.net ) : "-", kinds[info.start_kind],
                     info.start_via ? "+via" : "", kinds[info.end_kind], info.end_via ? "+via" : "",
-                    info.track_count, info.via_count, info.length, info.shorts, info.too_close, kp_route_message( r ) );
+                    info.track_count, info.via_count, info.length, info.shorts, info.too_close, info.shoved_lines,
+                    info.shoved_tracks, kp_route_message( r ) );
             size_t       cnt = 0;
             const float* t = kp_route_tracks( r, &cnt );
 
             for( size_t k = 0; k + 3 < cnt; k += 4 )
                 printf( "  seg (%.6f, %.6f) -> (%.6f, %.6f)\n", t[k], t[k + 1], t[k + 2], t[k + 3] );
+
+            const float* s = kp_route_shoved( r, &cnt );
+
+            for( size_t k = 0; k + 4 < cnt; k += 5 )
+                printf( "  pushed (%.6f, %.6f) -> (%.6f, %.6f) w=%g\n", s[k], s[k + 1], s[k + 2], s[k + 3], s[k + 4] );
 
             const float* c = kp_route_conflicts( r, &cnt );
 
@@ -2610,7 +2621,7 @@ int main( int argc, char** argv )
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
-                     "             undo | redo)\n"
+                     "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... | undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"

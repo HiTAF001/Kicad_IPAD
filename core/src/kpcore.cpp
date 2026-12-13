@@ -84,7 +84,8 @@ struct kp_route
     kp::RouteResult    result;
     const kp_board*    board = nullptr;
     uint64_t           boardState = 0;
-    std::vector<float> tracks, vias, conflicts, anchors;
+    std::vector<float> tracks, vias, conflicts, anchors, shoved;
+    std::vector<int32_t> shovedOld;
 };
 
 struct kp_doc
@@ -1728,7 +1729,7 @@ extern "C" int32_t kp_edit_add_via( kp_doc* doc, const kp_board* board, double x
 
 extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count, int32_t slot,
                                      double width, double tolerance, double snap_radius, double via_size,
-                                     double via_drill, double clearance )
+                                     double via_drill, double clearance, int32_t shove )
 {
     if( !board || !xy || point_count < 1 )
         return nullptr;
@@ -1753,6 +1754,7 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
         req.viaSize = via_size;
         req.viaDrill = via_drill;
         req.clearance = clearance;
+        req.shove = shove != 0;
         r->result = kp::RoutePencil( board->board, board->Copper(), req );
         r->board = board;
         r->boardState = board->docState;
@@ -1765,6 +1767,17 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
 
         for( const kp::RouteConflict& c : r->result.conflicts )
             r->conflicts.insert( r->conflicts.end(), { (float) c.pos.x, (float) c.pos.y, c.shorts ? 1.0f : 0.0f } );
+
+        for( const kp::ShovedLine& l : r->result.shoved )
+        {
+            for( const kp::NewTrack& t : l.path )
+            {
+                r->shoved.insert( r->shoved.end(), { (float) t.start.x, (float) t.start.y, (float) t.end.x,
+                                                     (float) t.end.y, (float) t.width } );
+            }
+
+            r->shovedOld.insert( r->shovedOld.end(), l.tracks.begin(), l.tracks.end() );
+        }
 
         if( !r->result.tracks.empty() )
         {
@@ -1817,6 +1830,9 @@ extern "C" void kp_route_get_info( const kp_route* route, kp_route_info* out )
 
     for( const kp::NewTrack& t : r.tracks )
         out->length += std::hypot( t.end.x - t.start.x, t.end.y - t.start.y );
+
+    out->shoved_lines = (int32_t) r.shoved.size();
+    out->shoved_tracks = (int32_t) route->shovedOld.size();
 }
 
 
@@ -1859,6 +1875,22 @@ extern "C" const float* kp_route_anchors( const kp_route* route, size_t* count )
 }
 
 
+extern "C" const float* kp_route_shoved( const kp_route* route, size_t* count )
+{
+    static const std::vector<float> none;
+    return floatsOf( route ? route->shoved : none, count );
+}
+
+
+extern "C" const int32_t* kp_route_shoved_old( const kp_route* route, size_t* count )
+{
+    if( count )
+        *count = route ? route->shovedOld.size() : 0;
+
+    return route && !route->shovedOld.empty() ? route->shovedOld.data() : nullptr;
+}
+
+
 extern "C" int32_t kp_edit_add_route( kp_doc* doc, const kp_board* board, const kp_route* route, char* error,
                                       size_t error_size )
 {
@@ -1886,7 +1918,12 @@ extern "C" int32_t kp_edit_add_route( kp_doc* doc, const kp_board* board, const 
                         std::string label = route->result.net > 0
                                                     ? kp::TrF( "Draw track ({0})", { kp::DisplayNetName( board->board.nets[(size_t) route->result.net] ) } )
                                                     : std::string( kp::Tr( "Draw track" ) );
-                        return kp::AddItems( t, route->result.tracks, route->result.vias, label, err );
+                        std::vector<kp::NewTrack> tracks = route->result.tracks;
+
+                        for( const kp::ShovedLine& l : route->result.shoved )
+                            tracks.insert( tracks.end(), l.path.begin(), l.path.end() );
+
+                        return kp::AddItems( t, tracks, route->result.vias, label, err, route->shovedOld );
                     } );
 }
 

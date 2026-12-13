@@ -174,9 +174,31 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      `(curved_edges no)filter_ratio 0.9)` var (`(` eksik); KiCad o çocuğun `(`'ını isteğe bağlı okur,
      Netloom da artık öyle (2026-12-13; kendi kurallarıyla 0, sıkı kuralla 14 ihlal, aynı). ctest
      `dp_drc`, `dp_drc_arc`, `dp_clearance`, `dp_pick` (`samples/calc/dp`, `--fixture` ile üretilir).
+   - **İtmeli yönlendiricinin temeli** (2026-12-13, dal `phase-yh1-route`): `shove.*`, kendi kodumuz
+     (KiCad'in PNS kavramlarından esinli davranış, kod yok). Kalem rotası başka netin pistine çarpınca
+     o pist yana itilir: "çizgi" = aynı net / genişlik / katmanda, iç eklemlerinde tam iki parça
+     birleşen, pad / via / yay ucu olmayan zincir; uçları yerinde kalır. Çizgi, iten bakırın (rota
+     parçaları ve via'ları, sonra itilen çizgiler) sekizgen zarfının (yarıçap + açıklık + yarı genişlik)
+     etrafından iki yönde yürütülür; her aday zarfa yakın, kısa 45° yollarla toplanır, mikro
+     basamaklar katlanır, nm'ye oturtulur. Geçerli aday: uçlar aynı, kendini kesmiyor, sabit bakıra
+     (pad, via, yay, grafik) açıklığı koruyor, önceden var olan yakınlıklar kötüleşmiyor, kendi
+     netinden dokunduğu bakıra dokunmaya devam ediyor; en az çarpışan, sonra en kısa aday seçilir.
+     İtilen çizgi sıradakini iter (en çok 48 çizgi). İtilmez: pad, via, yay pist, kilitli pist,
+     uzunluk deseni, rotayı kesen çizgi, ucu zarfın içinde kalan çizgi; o zaman rota eskisi gibi
+     çakışmayı işaretler ve nedenini söyler. Kayıt tek geri al adımı. Uygulamada çizim çubuğunda ↔
+     düğmesi (varsayılan açık), itilen pistler önizlemede turuncu.
+     Oracle `tools/oracle/shove_check.py` (KiCad 10 DRC'si, bölgeler yeniden doldurularak): sentetik
+     12 durum (paralel, 3'lü zincir, kısa, 45°, köşe, başka katman; itilmemesi gereken 6 durum) 12/12;
+     `--demos --per 12`: pic_programmer, video, kit-dev-coldfire, StickHub, interf_u kartlarında
+     pad'den pad'e bir çizgi silinip yana kaydırılmış bir kalem çizgisiyle yeniden çizilir: 58 rota,
+     51 kaydedildi (7'sinde başka çizgiler itildi), 7 reddedildi, hiçbirinde yeni ihlal ya da kopukluk
+     yok (yönlendiricinin kendi "çok yakın" uyarısı verdiği 15 rota kendi netindeki yakınlık için
+     muaf). ctest `shove_cascade` (3 çizgi itilir, geri al bayt bayt), `shove_refused`.
+     Henüz yok: via ve pist uçlarını itmek, net sınıfına göre açıklık (uygulama 0,2 mm verir),
+     sürüklerken itme (KiCad'in "walkaround" / "highlight collisions" kipleri).
    - Kalan: kayma (skew) uzunluk motoruyla birlikte YH2'de (pad içinde kalan parçanın kırpılması,
      via'nın stackup yüksekliği KiCad'in uzunluk hesabında var); zaman alanı ayar profilleri;
-     itmeli yönlendiricinin temeli, sonra kalemle çift çizme.
+     kalemle çift çizme.
 3. **YH2 — Uzunluk ve gecikme eşleme**
    - Katmana göre etkin Dk'dan yayılma hızı; uzunluk ve gecikme (ps); via ve pad-to-die dahil.
    - Eşleşmiş gruplar ve tolerans; Xnet (seri direnç/kapasitörden geçen net tek net sayılır).
@@ -200,7 +222,8 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
 
 Faz 10 planındaki KiCad eşdeğeri işler; sıra Fatih'le ayrıca belirlenir:
 - **Bakır bölge doldurma** (KiCad uyumlu: termal, boşluk, ada silme, öncelik) — YH4'ün ön koşulu.
-- **İtmeli yönlendirici** (push & shove) — YH1'in ön koşulu.
+- **İtmeli yönlendirici** (push & shove) — YH1'in ön koşulu; temeli 2026-12-13'te geldi (YH1), via
+  itme ve sürüklerken itme kaldı.
 - **3B görünüm** + STEP modelleri.
 - Alt yüze yerleştirme, kütüphane düzenleyicileri, şemaya tel/etiket çizme, ODB++ / IPC-2581,
   hesap araçlarının genel dilimi (renk kodu, regülatör vb.).

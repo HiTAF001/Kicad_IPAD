@@ -409,6 +409,8 @@
 "Unexpected end of file" = "Неожиданный конец файла";
 "Unclosed parenthesis" = "Незакрытая скобка";
 "Unclosed quote" = "Незакрытая кавычка";
+"Too many tracks would have to be pushed aside" = "Пришлось бы отодвинуть слишком много дорожек";
+"The track of {0} in the way cannot be pushed aside" = "Дорожка цепи {0} мешает, её нельзя отодвинуть";
 "Not a valid symbol description: {0}" = "Неверное описание символа: {0}";
 "The part needs a name" = "Компоненту нужно имя";
 "The pin list is empty" = "Список выводов пуст";

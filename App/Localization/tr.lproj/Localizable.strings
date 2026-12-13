@@ -74,6 +74,7 @@
 "Undone: %@" = "Geri alındı: %@";
 "Redone: %@" = "Yinelendi: %@";
 "Closer than 0.2 mm to other copper" = "Başka bakıra 0,2 mm'den yakın";
+"Pushed aside: %lld" = "Kenara itilen: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil çizer; parmaklar kartı kaydırır";
 "Saved: %@" = "Kaydedildi: %@";
 "Could not save: %@" = "Kaydedilemedi: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "Dosyalar hazırlanıyor…";
 "Files" = "Dosyalar";
 "Copper layer" = "Bakır katman";
+"Push other tracks aside" = "Diğer pistleri kenara it";
 "Draw with a finger too" = "Parmakla da çiz";
 "Errors: %@" = "Hatalar: %@";
 "Warnings: %@" = "Uyarılar: %@";

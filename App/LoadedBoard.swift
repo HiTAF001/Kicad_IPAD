@@ -1218,6 +1218,8 @@ struct RouteSettings: Equatable {
     var width: Double
     var viaSize: Double
     var viaDrill: Double
+    /// Push other nets' tracks in the way aside (instead of only marking them).
+    var shove: Bool = true
 }
 
 /// A clean track built from a pencil stroke, ready to show and to commit.
@@ -1240,6 +1242,11 @@ struct RoutePreview {
     let conflicts: [SIMD3<Float>]
     let anchors: [SIMD2<Float>]
     let width: Double
+    /// Other nets' tracks pushed aside, at their new place: x1, y1, x2, y2 per segment
+    let shoved: [SIMD4<Float>]
+    let shovedWidths: [Float]
+    /// How many runs of other nets' tracks are pushed aside
+    let shovedLines: Int
 
     var canCommit: Bool { ok && !blocked && !tracks.isEmpty }
 }
@@ -1323,7 +1330,8 @@ extension LoadedBoard {
 
         let pointer = xy.withUnsafeBufferPointer { buf -> OpaquePointer? in
             kp_route_build(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot), settings.width,
-                           tolerance, snapRadius, settings.viaSize, settings.viaDrill, clearance)
+                           tolerance, snapRadius, settings.viaSize, settings.viaDrill, clearance,
+                           settings.shove ? 1 : 0)
         }
 
         guard let pointer else { return nil }
@@ -1363,6 +1371,16 @@ extension LoadedBoard {
             anchors.append(SIMD2(a[i], a[i + 1]))
         }
 
+        var sc = 0
+        let s = LoadedBoard.floats(kp_route_shoved(pointer, &sc), sc)
+        var shoved: [SIMD4<Float>] = []
+        var shovedWidths: [Float] = []
+
+        for i in stride(from: 0, to: s.count - 4, by: 5) {
+            shoved.append(SIMD4(s[i], s[i + 1], s[i + 2], s[i + 3]))
+            shovedWidths.append(s[i + 4])
+        }
+
         return RoutePreview(handle: owner,
                             ok: info.ok != 0,
                             blocked: info.blocked != 0,
@@ -1377,7 +1395,10 @@ extension LoadedBoard {
                             vias: vias,
                             conflicts: conflicts,
                             anchors: anchors,
-                            width: settings.width)
+                            width: settings.width,
+                            shoved: shoved,
+                            shovedWidths: shovedWidths,
+                            shovedLines: Int(info.shoved_lines))
     }
 
     func commitRoute(_ route: RoutePreview, in document: BoardDocument) throws {

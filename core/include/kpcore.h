@@ -416,12 +416,14 @@ typedef struct
     int32_t via_count;
     int32_t conflict_count;
     double  length;         /**< total track length, mm */
+    int32_t shoved_lines;   /**< other nets' track runs pushed aside */
+    int32_t shoved_tracks;  /**< board tracks they replace */
 } kp_route_info;
 
-/** xy = x0,y0,x1,y1,... in mm. Distances in mm. */
+/** xy = x0,y0,x1,y1,... in mm. Distances in mm. shove: push other nets' tracks in the way aside. */
 kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
                           double tolerance, double snap_radius, double via_size, double via_drill,
-                          double clearance );
+                          double clearance, int32_t shove );
 void         kp_route_free( kp_route* route );
 void         kp_route_get_info( const kp_route* route, kp_route_info* out );
 const char*  kp_route_message( const kp_route* route ); /**< empty if none */
@@ -429,6 +431,10 @@ const float* kp_route_tracks( const kp_route* route, size_t* count );    /**< x1
 const float* kp_route_vias( const kp_route* route, size_t* count );      /**< x,y,diameter per via */
 const float* kp_route_conflicts( const kp_route* route, size_t* count ); /**< x,y,shorts(0/1) each */
 const float* kp_route_anchors( const kp_route* route, size_t* count );   /**< x,y of start and end */
+/** Pushed tracks at their new place: x1,y1,x2,y2,width per segment (the old ones go on commit). */
+const float* kp_route_shoved( const kp_route* route, size_t* count );
+/** Board track indices the pushed tracks replace. */
+const int32_t* kp_route_shoved_old( const kp_route* route, size_t* count );
 int32_t      kp_edit_add_route( kp_doc* doc, const kp_board* board, const kp_route* route, char* error,
                                 size_t error_size );
 

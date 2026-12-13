@@ -1699,6 +1699,10 @@ final class BoardStore: ObservableObject {
                 let net = p.net > 0 ? board?.nets.first(where: { $0.id == p.net })?.name : nil
                 let length = String(format: "%.2f mm", p.length)
                 text = net.map { String(localized: "\($0) · \(length)") } ?? length
+
+                if p.shovedLines > 0, let t = text {
+                    text = t + " · " + String(localized: "Pushed aside: \(Int(p.shovedLines))")
+                }
             }
         }
 

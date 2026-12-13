@@ -23,6 +23,7 @@ add_library( kpcore STATIC
     core/src/drc.cpp
     core/src/fab.cpp
     core/src/route.cpp
+    core/src/shove.cpp
     core/src/gerber.cpp
     core/src/sch_parser.cpp
     core/src/sch_mesh.cpp
@@ -240,3 +241,13 @@ add_test( NAME edit_teardrop_paren
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_TEARDROP_PAREN}
                   -DOUT=${CMAKE_BINARY_DIR}/teardrop_paren_roundtrip.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
+# YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
+add_test( NAME shove_cascade
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${CMAKE_SOURCE_DIR}/samples/calc/shove/cascade.kicad_pcb
+                  -DOUT=${CMAKE_BINARY_DIR}/shove_cascade.kicad_pcb
+                  -P ${CMAKE_SOURCE_DIR}/tools/shove_roundtrip.cmake )
+add_test( NAME shove_refused
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/pad_in_way.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/shove_refused.kicad_pcb shove F.Cu 0.25 0.2 2 2 10 48 10 )
+set_tests_properties( shove_refused PROPERTIES PASS_REGULAR_EXPRESSION "blocked=1 .* pushed=0/0 .*commit: FAILED" )

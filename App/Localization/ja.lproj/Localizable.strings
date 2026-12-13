@@ -74,6 +74,7 @@
 "Undone: %@" = "取り消しました: %@";
 "Redone: %@" = "やり直しました: %@";
 "Closer than 0.2 mm to other copper" = "他の銅箔まで 0.2 mm 未満";
+"Pushed aside: %lld" = "押しのけた配線: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil で描画、指で基板を移動";
 "Saved: %@" = "保存しました: %@";
 "Could not save: %@" = "保存できませんでした: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "ファイルを作成中…";
 "Files" = "ファイル";
 "Copper layer" = "銅箔層";
+"Push other tracks aside" = "他の配線を押しのける";
 "Draw with a finger too" = "指でも描く";
 "Errors: %@" = "エラー: %@";
 "Warnings: %@" = "警告: %@";

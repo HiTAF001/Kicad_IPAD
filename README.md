@@ -68,7 +68,9 @@ Arayüz SwiftUI ile, çizim Metal ile, dosya okuma ve geometri üretimi taşına
   ucundan çiz; titrek çizgi temiz 45° piste dönüşür ve bakıra tutunur. Katman, genişlik ve via
   ölçüsü çizim çubuğundan seçilir; başka katmandaki bir pist veya pad'de bitirmek otomatik via
   ekler. İki neti birleştirecek ya da başka bakıra değecek pist eklenmez, kırmızı halkalar nedenini
-  gösterir.
+  gösterir. Yoldaki başka netlerin pistleri, KiCad'in itmeli yönlendiricisi gibi, açıklığı koruyarak
+  yana itilir (zincirleme; önizlemede turuncu); pad, via, yay pist ve kilitli pist itilmez
+  (YH1, çubuktaki ↔ düğmesiyle kapatılır).
 - **Tasarım kontrolü (DRC):** açıklık, kısa devre, kesişen pistler, delik açıklığı, kart kenarı,
   pist/via/halka/delik ölçüleri, delik-delik mesafesi, courtyard çakışması, bağlanmamış öğeler,
   sarkan pist/via, bozuk kart kenarı, diferansiyel çift aralığı ve bağlanmamış uzunluğu. Kurallar
@@ -218,6 +220,8 @@ core/            Taşınabilir C++17 çekirdek (iOS, Linux, Windows, macOS'ta de
   src/geom.*         Bakır şekilleri, mesafe hesapları, katman başına ızgara dizini
   src/route.*        Kalem çizgisi → 45° pist ve via (sadeleştirme, yön kuantalama, tutunma,
                      kısa devre ve açıklık kontrolü)
+  src/shove.*        İtmeli yönlendiricinin temeli: yoldaki pistleri sekizgen zarfın etrafından
+                     yürütüp yana iter, itilen pist sıradakini iter
   src/drc.*          Tasarım kontrolü (KiCad'in kural anlamlarıyla), .kicad_pro kuralları
   src/fab.*          Gerber X2, Excellon, BOM, dizgi dosyası, ZIP
   src/gerber.*       Gerber / Excellon / ZIP okuyucu → yalnız görüntülenen kart

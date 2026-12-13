@@ -51,7 +51,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
                                                     # stackup_samples, dru_drc, dru_drc_rule,
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
-                                                    # parse_teardrop_paren, edit_teardrop_paren
+                                                    # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -85,6 +85,13 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
 - `fab_compare.py`, `gerber_roundtrip.py`, `gerbv_corpus.py` — üretim dosyaları ve Gerber okuyucu.
 - `verify_edit.py`, `edit_sweep.py`, `route_test.py`, `route_viz.py`, `add_track_test.py` — düzenleme/rota.
+- `shove_check.py` — YH1: itmeli yönlendirici. Sentetik kartlar (pcbnew ile): paralel, zincirleme,
+  45°, köşe ve itilmemesi gereken 6 durum (kesişen, yolda pad / via, kilitli, serbest uç, ortadan
+  bağlanan dal); `kpcli edit ... shove` sonrası KiCad 10 DRC'si (bölgeler yeniden doldurulur):
+  yeni açıklık / kısa devre / kesişme yok, bir bağlanmamış eksik. `--demos`: KiCad demo kartlarında
+  pad'den pad'e bir çizgi silinir ve yana kaydırılmış bir çizgiyle yeniden çizilir; yönlendiricinin
+  kendi "çok yakın" uyarısı dışında yeni ihlal ya da kopukluk olmamalı. `--fixture samples/calc/shove`
+  ctest fikstürlerini yazar. KiCad'in python.exe'siyle.
 - `place_check.py` — Faz 8: `kpcli newboard` + `edit outline/place` ile KiCad 10 kütüphanesinden rastgele
   footprint'ler (bölge/grup/metin kutulu olanlar dahil) 10 açıda yerleştirir; pcbnew'in kendi yerleştirmesiyle
   pad/alan/metin/çizim/bölge 1 nm'ye kadar karşılaştırır (2026-11-28: 417 footprint, 0 fark).
@@ -333,7 +340,7 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   DRC panelinde `.kicad_dru` içe aktarma. Ayrıntı `docs/allegro-denklik.md`.
 - Kalan: clearance / length kısıtları ve B. koşulları (YH1–YH2).
 
-### YH1 — diferansiyel çiftler (`phase-yh1`, 2026-12-11; push edilmedi)
+### YH1 — diferansiyel çiftler (çift DRC'si main'de f410eaf, 2026-12-13)
 
 - Çift DRC'si: `drc_diff_pair.*` (KiCad 10 davranışı, kendi kod; ayrıntı ve oracle sonuçları
   `docs/allegro-denklik.md` YH1). `custom_rules`: `diff_pair_gap`, `diff_pair_uncoupled`,
@@ -341,7 +348,18 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   `diff_pair_gap` / `diff_pair_width`, çift aralığı < sınıf açıklığı ise çiftin iki neti arası açıklık
   = çift aralığı. `board_parser`: `(generated (type tuning_pattern))` üyeleri `Track/ArcTrack::tuning`
   (KiCad bunları kuplajdan ve uzunluktan çıkarır). Seçim bilgisinde "Differential pair" (eş net).
-- Kalan: kayma (skew) YH2'nin uzunluk motoruyla; itmeli yönlendiricinin temeli; kalemle çift çizme.
+- İtmeli yönlendiricinin temeli (dal `phase-yh1-route`, 2026-12-13): `shove.*` (kendi kod). Kalem
+  rotasının önündeki başka net pistleri "çizgi" olarak (aynı net / genişlik / katman, iç
+  eklemlerinde tam iki parça, pad / via yok; uçları sabit) yeni bakırın sekizgen zarfının
+  etrafından yürütülüp yana itilir, sonra zarfa yakın kısa yollarla 45°'ye toplanır; itilen çizgi
+  sıradakini iter. Pad, via, yay, grafik, kilitli pist (`Track::locked`) ve uzunluk deseni itilmez;
+  ucu zarfın içinde kalan, rotayı kesen ya da kendi netinden bir bakırla bağı kopacak çizgi
+  itilmez, rota eskisi gibi çakışmayı bildirir. `RouteRequest::shove`, `kp_route_build(..., shove)`,
+  `kp_route_shoved`, `kp_route_shoved_old`; kayıt tek geri al adımı (`AddItems(..., aRemoveTracks)`).
+  kpcli `edit ... shove LAYER W CLEARANCE N x y ...`. Uygulama: çizim çubuğunda ↔ düğmesi
+  (varsayılan açık), önizlemede itilen pistler turuncu, ipucunda sayısı. Oracle `shove_check.py`.
+- Kalan: kayma (skew) YH2'nin uzunluk motoruyla; kalemle çift çizme; itmede via'ları ve pist
+  uçlarını taşımak, net sınıfına göre açıklık (uygulama şimdilik 0,2 mm verir).
 
 ## Bilinen eksikler
 

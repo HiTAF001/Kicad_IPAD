@@ -2087,6 +2087,20 @@ void BoardParser::parseTrack( N aNode )
     t.uuid = itemUuid( aNode );
     t.docItem = m_curItem;
 
+    // "(segment locked ...)" (older files) or "(locked yes)"
+    for( N c = aNode.arg( 0 ); c; c = c.next() )
+    {
+        if( c.isAtom() && !c.isString() && c.text() == "locked" )
+        {
+            t.locked = true;
+        }
+        else if( c.isList() && c.head() == "locked" )
+        {
+            std::string_view v = c.str( 0 );
+            t.locked = v.empty() || v == "yes" || v == "true";
+        }
+    }
+
     if( t.layer >= 0 )
         m_board.tracks.push_back( t );
 }

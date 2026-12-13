@@ -12,7 +12,8 @@
  * point along a track), simplified, and rebuilt from horizontal, vertical and 45 degree runs
  * fitted to the hand-drawn line. Sharp corners get 45 degree chamfers. Starting or ending on
  * a track of another copper layer adds a via there. The result is checked against the copper
- * of other nets so the preview can show shorts and clearance problems before committing.
+ * of other nets so the preview can show shorts and clearance problems before committing. With
+ * pushing on, other nets' tracks in the way are pushed aside first (shove.h).
  */
 #ifndef NETLOOM_ROUTE_H
 #define NETLOOM_ROUTE_H
@@ -20,6 +21,7 @@
 #include "board.h"
 #include "edit.h"
 #include "geom.h"
+#include "shove.h"
 
 #include <string>
 #include <vector>
@@ -36,7 +38,8 @@ struct RouteRequest
     double snapRadius = 0.5;    ///< reach of the stroke ends when looking for copper (mm)
     double viaSize = 0.6;
     double viaDrill = 0.3;
-    double clearance = 0.2;     ///< for conflict marking
+    double clearance = 0.2;     ///< for conflict marking and pushing
+    bool   shove = false;       ///< push other nets' tracks in the way aside
 };
 
 enum class AnchorKind : uint8_t
@@ -76,6 +79,7 @@ struct RouteResult
     std::vector<NewTrack>      tracks;
     std::vector<NewVia>        vias;
     std::vector<RouteConflict> conflicts;
+    std::vector<ShovedLine>    shoved; ///< tracks pushed aside (replaced when committing)
     bool shorts = false;
     bool tooClose = false;
 };

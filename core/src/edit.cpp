@@ -896,8 +896,29 @@ std::string ViaText( const Board& b, const NewVia& v )
 
 
 bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::vector<NewVia>& aVias,
-               const std::string& aLabel, std::string& err )
+               const std::string& aLabel, std::string& err, const std::vector<int>& aRemoveTracks )
 {
+    std::vector<int> removeItems;
+
+    for( int i : aRemoveTracks )
+    {
+        int di = i >= 0 && i < (int) t.board.tracks.size() ? docIndex( t, t.board.tracks[(size_t) i].docItem ) : -1;
+
+        if( di < 0 )
+        {
+            err = Tr( "Item not found in the file" );
+            return false;
+        }
+
+        if( isLocked( ItemTree( t.doc.Item( (size_t) di ).body ).root ) )
+        {
+            err = Tr( "The item is locked. You can unlock it in KiCad." );
+            return false;
+        }
+
+        removeItems.push_back( di );
+    }
+
     if( aTracks.empty() && aVias.empty() )
     {
         err = Tr( "Nothing to add" );
@@ -945,6 +966,9 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
 
     t.doc.Begin( aLabel );
     int added = 0;
+
+    for( int di : removeItems )
+        t.doc.Remove( di );
 
     for( const NewTrack& tr : aTracks )
     {

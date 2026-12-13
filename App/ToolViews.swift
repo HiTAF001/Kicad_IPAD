@@ -98,6 +98,12 @@ struct RouteToolBar: View {
             }
             .accessibilityLabel("Via diameter and hole")
 
+            Toggle(isOn: $store.routeSettings.shove) {
+                Image(systemName: "arrow.left.and.right")
+            }
+            .toggleStyle(.button)
+            .accessibilityLabel("Push other tracks aside")
+
             Toggle(isOn: $store.fingerDrawing) {
                 Image(systemName: "hand.point.up.left")
             }

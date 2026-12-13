@@ -74,6 +74,7 @@
 "Undone: %@" = "실행 취소됨: %@";
 "Redone: %@" = "다시 실행됨: %@";
 "Closer than 0.2 mm to other copper" = "다른 구리와 0.2 mm 미만";
+"Pushed aside: %lld" = "밀어낸 개수: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil로 그리고 손가락으로 보드를 이동합니다";
 "Saved: %@" = "저장됨: %@";
 "Could not save: %@" = "저장할 수 없습니다: %@";
@@ -565,6 +566,7 @@
 "Making the files…" = "파일 만드는 중…";
 "Files" = "파일";
 "Copper layer" = "구리 레이어";
+"Push other tracks aside" = "다른 트랙 밀어내기";
 "Draw with a finger too" = "손가락으로도 그리기";
 "Errors: %@" = "오류: %@";
 "Warnings: %@" = "경고: %@";

@@ -993,6 +993,38 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
     if( !anchoredE && otherSideEnd && R.message.empty() )
         R.message = Tr( "That pad is on the other side of the board; switch the layer to reach it" );
 
+    // ---- push other nets' tracks in the way aside
+    std::vector<char> moved( b.tracks.size(), 0 );
+    std::string       shoveMessage;
+
+    if( req.shove && !R.blocked && !R.tracks.empty() )
+    {
+        std::vector<std::pair<ItemType, int>> skip;
+
+        if( R.start.type != ItemType::NONE )
+            skip.push_back( { R.start.type, R.start.index } );
+
+        if( R.end.type != ItemType::NONE )
+            skip.push_back( { R.end.type, R.end.index } );
+
+        ShoveResult S = ShoveTracks( b, idx, req.layer, R.net, R.tracks, R.vias, req.clearance, skip );
+
+        if( S.ok )
+        {
+            R.shoved = std::move( S.lines );
+
+            for( const ShovedLine& l : R.shoved )
+            {
+                for( int t : l.tracks )
+                    moved[(size_t) t] = 1;
+            }
+        }
+        else
+        {
+            shoveMessage = S.message;
+        }
+    }
+
     // ---- conflicts with other nets' copper
     auto isAnchor = [&]( const CuShape& s )
     {
@@ -1054,7 +1086,8 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
         {
             const CuShape& s = idx.Shapes()[(size_t) id];
 
-            if( isAnchor( s ) || ( R.net > 0 && s.net == R.net ) )
+            if( isAnchor( s ) || ( R.net > 0 && s.net == R.net )
+                || ( s.type == ItemType::TRACK && moved[(size_t) s.index] ) )
                 continue;
 
             double d = ShapeDistance( m, s );
@@ -1112,6 +1145,10 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
         R.blocked = true;
         R.message = other > 0 ? TrF( "This track would touch {0}", { DisplayNetName( b.nets[(size_t) other] ) } )
                               : std::string( Tr( "This track would touch other copper" ) );
+    }
+    else if( R.tooClose && R.message.empty() && !shoveMessage.empty() )
+    {
+        R.message = shoveMessage;
     }
 
     R.ok = true;
