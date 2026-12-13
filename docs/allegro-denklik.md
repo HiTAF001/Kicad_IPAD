@@ -162,17 +162,18 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      eş doğrusal, açılı, kısmi örtüşme) ve 15 kural durumu (yalnız sınıf, kural katmanı, net adı koşulu,
      min / maks birleştirme, uyarı, yok sayma, kart açıklığı, sınıfta aralık yok, açıklık); her ihlal
      önem, kural adı, konum, sınır ve değerle, ayrıca çiftin iki neti arasındaki açıklık ihlalleri: 15/15
-     aynı. `--demos`: KiCad'in çiftli 9 demo kartı kendi proje ve kural dosyalarıyla: hepsi aynı
+     aynı. `--demos`: KiCad'in çiftli 10 demo kartı kendi proje ve kural dosyalarıyla: hepsi aynı
      (vme-wren 22 ihlal, diğerlerinin kuralları ihlal üretmiyor). `--demos --tight` aynı kartlara sıkı
      bir çift kuralı koyar (aralık 0,30–0,31 mm, bağlanmamış ≤ 0,5 mm) ki gerçek kartlardaki her çiftin
-     kuplajı karşılaştırılsın: 3175 ihlal (Jetson AGX Thor 2268, vme-wren 618, CM5 186, StickHub 73,
-     One-Air-Max 20, tinytapeout 10), hepsi KiCad 10'unkiyle aynı. Gerçek kartlar üç hata yakalattı:
-     uzunluk desenlerinin izleri, KiCad'in 32 bit aralığı dışında kesişen doğruları paralel sayması ve
-     yay merkezinin ızgaraya oturtulma koşulu. KiCad aynı kuplajı bazen iki kez bildirir (ikinci kural
-     adıyla) ve iki kuplaj aynı konum ve değeri paylaşabilir: aralık ihlalleri küme olarak, konumda
-     1 µm toleransla karşılaştırılır. RoyalBlue54L demosu listede yok: dosyasında fazladan parantez var
-     (KiCad açıyor, Netloom ilk kapanışta duruyor). ctest `dp_drc`, `dp_drc_arc`, `dp_clearance`,
-     `dp_pick` (`samples/calc/dp`, `--fixture` ile üretilir).
+     kuplajı karşılaştırılsın: 3189 ihlal (Jetson AGX Thor 2268, vme-wren 618, CM5 186, StickHub 73,
+     One-Air-Max 20, RoyalBlue54L 14, tinytapeout 10), hepsi KiCad 10'unkiyle aynı. Gerçek kartlar
+     üç hata yakalattı: uzunluk desenlerinin izleri, KiCad'in 32 bit aralığı dışında kesişen doğruları
+     paralel sayması ve yay merkezinin ızgaraya oturtulma koşulu. KiCad aynı kuplajı bazen iki kez
+     bildirir (ikinci kural adıyla) ve iki kuplaj aynı konum ve değeri paylaşabilir: aralık ihlalleri küme olarak, konumda
+     1 µm toleransla karşılaştırılır. RoyalBlue54L demosunun her `teardrops` bloğunda
+     `(curved_edges no)filter_ratio 0.9)` var (`(` eksik); KiCad o çocuğun `(`'ını isteğe bağlı okur,
+     Netloom da artık öyle (2026-12-13; kendi kurallarıyla 0, sıkı kuralla 14 ihlal, aynı). ctest
+     `dp_drc`, `dp_drc_arc`, `dp_clearance`, `dp_pick` (`samples/calc/dp`, `--fixture` ile üretilir).
    - Kalan: kayma (skew) uzunluk motoruyla birlikte YH2'de (pad içinde kalan parçanın kırpılması,
      via'nın stackup yüksekliği KiCad'in uzunluk hesabında var); zaman alanı ayar profilleri;
      itmeli yönlendiricinin temeli, sonra kalemle çift çizme.

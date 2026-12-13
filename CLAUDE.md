@@ -50,7 +50,8 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # covered_microstrip, track_impedance, zrules_write, zrules_remove,
                                                     # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
                                                     # stackup_samples, dru_drc, dru_drc_rule,
-                                                    # dp_drc, dp_drc_arc, dp_clearance, dp_pick
+                                                    # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
+                                                    # parse_teardrop_paren, edit_teardrop_paren
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -113,8 +114,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   python.exe'siyle.
 - `dp_drc_check.py` — YH1: diferansiyel çift DRC'si (aralık, bağlanmamış uzunluk, çiftin iki neti
   arası açıklık) KiCad 10 DRC'siyle ihlal ihlal: sentetik kartta 16 çift / 15 kural durumu (2026-12-11:
-  15/15), `--demos` KiCad'in 9 çiftli demo kartı (kendi kurallarıyla), `--demos --tight` aynı kartlar
-  sıkı çift kuralıyla (3175 ihlal, hepsi aynı), `--reuse` KiCad'in önceki raporunu kullanır (Jetson
+  15/15), `--demos` KiCad'in 10 çiftli demo kartı (kendi kurallarıyla), `--demos --tight` aynı kartlar
+  sıkı çift kuralıyla (3189 ihlal, hepsi aynı), `--reuse` KiCad'in önceki raporunu kullanır (Jetson
   kartında KiCad DRC'si ~10 dk), `--fixture samples/calc/dp` ctest fikstürünü yazar. KiCad'in
   python.exe'siyle; betik wx günlüğünü stderr'e yönlendirir (yoksa pcbnew eksik yazı tipi uyarısını
   görünmez bir pencerede bekler ve `LoadBoard` takılır).
@@ -358,5 +359,6 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
-- Parantezleri dengesiz kart dosyası (KiCad 10 demosu `RoyalBlue54L-Feather`, 627. satırda kök erken
-  kapanıyor) KiCad'de açılıyor; Netloom ilk kapanışta okumayı bırakıyor (2 footprint, pist yok).
+- KiCad birçok listede (via, bölge, footprint, effects, 3B model ...) çocuğun `(`'ını isteğe bağlı
+  okur; Netloom bunu yalnız `teardrops` içinde yapar (`sexpr.cpp` `OpensImplicitList`; KiCad 10'un
+  `RoyalBlue54L-Feather` demosundaki `(curved_edges no)filter_ratio 0.9)`, ctest `parse_teardrop_paren`).

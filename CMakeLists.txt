@@ -226,3 +226,17 @@ add_test( NAME stackup_samples
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DDIR=${CMAKE_SOURCE_DIR}/samples/calc/stackup
                   -P ${CMAKE_SOURCE_DIR}/tools/stackup_check.cmake )
+
+# A teardrops child written without its '(' ("(curved_edges no)filter_ratio 0.9)", as in KiCad
+# 10's RoyalBlue54L-Feather demo): KiCad reads it as (filter_ratio 0.9) and so must we, both in
+# the board reader and in the editable document (edits, then undo, give back the file).
+# KiCad 10's pcbnew reads the same items from this file.
+set( NETLOOM_TEARDROP_PAREN ${CMAKE_SOURCE_DIR}/samples/calc/parse/teardrop_paren.kicad_pcb )
+add_test( NAME parse_teardrop_paren COMMAND kpcli stats ${NETLOOM_TEARDROP_PAREN} )
+set_tests_properties( parse_teardrop_paren PROPERTIES PASS_REGULAR_EXPRESSION
+    "footprints: 3  pads: 6  tracks: 2  arcs: 0  vias: 1  zones: 1 " )
+add_test( NAME edit_teardrop_paren
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_TEARDROP_PAREN}
+                  -DOUT=${CMAKE_BINARY_DIR}/teardrop_paren_roundtrip.kicad_pcb
+                  -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )

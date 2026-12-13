@@ -14,6 +14,46 @@
 namespace kp
 {
 
+namespace
+{
+
+/// How a list being read treats its children.
+enum ListKind : uint8_t
+{
+    PLAIN,     ///< ordinary list
+    TEARDROPS, ///< (teardrops ...): KiCad reads each child with its '(' optional
+    IMPLICIT   ///< a teardrops child written without its '('; the next ')' ends it
+};
+
+
+/**
+ * True when a bare keyword inside (teardrops ...) starts a child whose '(' is missing.
+ *
+ * KiCad's reader for teardrop parameters skips the '(' before a child when there is one and
+ * also takes a bare keyword; for the keywords below it then reads the value and the ')' that
+ * ends the child. Some files carry such a child: KiCad 10's own RoyalBlue54L-Feather demo
+ * (saved by pcbnew 9.0) has "(curved_edges no)filter_ratio 0.9)" in every teardrops block.
+ * Read as plain S-expressions that ')' closes the teardrops list one level too early, and the
+ * whole rest of the file ends up a level too high. Reading the keyword as the head of a list
+ * that the ')' closes gives the structure KiCad sees. The yes/no keywords (enabled, ...) are
+ * not here: written bare, KiCad reads them as a flag with no value and no ')'.
+ */
+bool OpensImplicitList( std::string_view aAtom )
+{
+    return aAtom == "filter_ratio" || aAtom == "best_length_ratio" || aAtom == "max_length"
+           || aAtom == "best_width_ratio" || aAtom == "max_width" || aAtom == "curve_points";
+}
+
+
+bool IsAtomEnd( char aChar )
+{
+    return aChar == ' ' || aChar == '\t' || aChar == '\n' || aChar == '\r' || aChar == '('
+           || aChar == ')';
+}
+
+} // namespace
+
+
 double ParseNumber( std::string_view aText, double aDefault, bool* aOk )
 {
     const char* p = aText.data();
@@ -253,6 +293,7 @@ uint32_t SReader::parseExpr( SPool& aPool )
     {
         uint32_t list;
         uint32_t last;
+        ListKind kind;
     };
 
     skipSpace();
@@ -266,17 +307,17 @@ uint32_t SReader::parseExpr( SPool& aPool )
     std::vector<Frame> stack;
     stack.reserve( 16 );
 
-    auto newList = [&]() -> uint32_t
+    auto newList = [&]( uint32_t aBegin ) -> uint32_t
     {
         aPool.nodes.emplace_back();
         aPool.nodes.back().type = SNode::LIST;
-        aPool.nodes.back().begin = (uint32_t) ( m_p - m_begin );
+        aPool.nodes.back().begin = aBegin;
         return (uint32_t) ( aPool.nodes.size() - 1 );
     };
 
-    uint32_t root = newList();
+    uint32_t root = newList( (uint32_t) ( m_p - m_begin ) );
     ++m_p;
-    stack.push_back( { root, NIL } );
+    stack.push_back( { root, NIL, PLAIN } );
 
     auto append = [&]( uint32_t aChild )
     {
@@ -308,15 +349,30 @@ uint32_t SReader::parseExpr( SPool& aPool )
         }
         else if( c == '(' )
         {
-            uint32_t l = newList();
+            uint32_t l = newList( (uint32_t) ( m_p - m_begin ) );
             ++m_p;
             append( l );
-            stack.push_back( { l, NIL } );
+            stack.push_back( { l, NIL, PLAIN } );
         }
         else
         {
             uint32_t a = parseAtom( aPool );
+            bool     symbol = aPool.nodes[a].type == SNode::ATOM;
+            auto     text = std::string_view( aPool.nodes[a].text, aPool.nodes[a].len );
+            bool     isHead = aPool.nodes[stack.back().list].count == 0;
+
+            if( stack.back().kind == TEARDROPS && !isHead && symbol && OpensImplicitList( text ) )
+            {
+                // a child written without its '(' (see OpensImplicitList)
+                uint32_t l = newList( aPool.nodes[a].begin );
+                append( l );
+                stack.push_back( { l, NIL, IMPLICIT } );
+            }
+
             append( a );
+
+            if( isHead && symbol && text == "teardrops" )
+                stack.back().kind = TEARDROPS;
         }
     }
 
@@ -433,15 +489,8 @@ uint32_t SReader::parseAtom( SPool& aPool )
     {
         const char* s = m_p;
 
-        while( m_p < m_end )
-        {
-            char c = *m_p;
-
-            if( c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '(' || c == ')' )
-                break;
-
+        while( m_p < m_end && !IsAtomEnd( *m_p ) )
             ++m_p;
-        }
 
         n.type = SNode::ATOM;
         n.text = s;
@@ -482,7 +531,11 @@ bool SReader::SkipTopLevel( size_t& aStart, size_t& aEnd )
         }
 
         aStart = (size_t) ( m_p - m_begin );
-        int depth = 0;
+
+        // one entry per open list; tracks teardrops children written without their '(' the
+        // way parseExpr() does, so both find the same item ends
+        std::vector<ListKind> open;
+        bool                  headNext = false;
 
         while( m_p < m_end )
         {
@@ -499,22 +552,52 @@ bool SReader::SkipTopLevel( size_t& aStart, size_t& aEnd )
                     fail( "Unclosed quote" );
 
                 ++m_p;
+                headNext = false;
                 continue;
             }
 
-            ++m_p;
-
             if( c == '(' )
             {
-                ++depth;
+                ++m_p;
+                open.push_back( PLAIN );
+                headNext = true;
             }
             else if( c == ')' )
             {
-                if( --depth == 0 )
+                ++m_p;
+                open.pop_back();
+                headNext = false;
+
+                if( open.empty() )
                 {
                     aEnd = (size_t) ( m_p - m_begin );
                     return true;
                 }
+            }
+            else if( c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v' )
+            {
+                ++m_p;
+            }
+            else
+            {
+                const char* s = m_p;
+
+                while( m_p < m_end && !IsAtomEnd( *m_p ) )
+                    ++m_p;
+
+                std::string_view atom( s, (size_t) ( m_p - s ) );
+
+                if( headNext )
+                {
+                    if( atom == "teardrops" )
+                        open.back() = TEARDROPS;
+                }
+                else if( open.back() == TEARDROPS && OpensImplicitList( atom ) )
+                {
+                    open.push_back( IMPLICIT );
+                }
+
+                headNext = false;
             }
         }
 

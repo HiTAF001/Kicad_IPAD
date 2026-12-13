@@ -57,7 +57,7 @@ KICAD_DEMOS = os.environ.get( "KICAD_DEMOS", r"C:\Program Files\KiCad\10.0\share
 # KiCad's demo boards with pairs (--demos): their own project and rules, pair checks only
 DEMOS = [ "vme-wren/vme-wren", "stickhub/StickHub", "cm5_minima/CM5_MINIMA_3", "video/video",
           "kit-dev-coldfire-xilinx_5213/kit-dev-coldfire-xilinx_5213", "openair-max/One-Air-Max", "interf_u/interf_u",
-          "tiny_tapeout/tinytapeout-demo",   # not royalblue54L_feather: its file has unbalanced brackets
+          "tiny_tapeout/tinytapeout-demo", "royalblue54L_feather/RoyalBlue54L-Feather",
           "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard" ]
 TIGHT = """(version 1)
 
