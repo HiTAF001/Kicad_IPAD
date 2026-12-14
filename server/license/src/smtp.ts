@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // A minimal SMTP client for sending the code emails through a mailbox such as Gmail (port 465,
 // TLS from the start, AUTH PLAIN with an app password). It runs on Workers TCP sockets

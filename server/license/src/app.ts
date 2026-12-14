@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Accounts are optional and only for Netloom Pro, the student licence and master keys. An account
 // is an email address that proved itself: with a 6-digit code, or by signing in with Apple, Google

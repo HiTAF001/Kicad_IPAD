@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // ID tokens from Apple and Google: RS256 signatures checked against the provider's JWKS, plus
 // the ES256 client secret Apple wants for its token and revoke endpoints. WebCrypto only.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks `kpcli stackup` against KiCad 10 (YH0).
 

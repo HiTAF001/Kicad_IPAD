@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Turns a master-key hashes file into SQL for D1. The keys themselves never leave your machine and
 // the hashes never enter git.

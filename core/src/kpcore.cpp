@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for iPad
- * Copyright (C) 2026 Seyhan Labs
+ * Copyright (C) 2026 Fatih Yenigün
  *
  * This program is free software: you can redistribute it and/or modify it under the terms of
  * the GNU General Public License as published by the Free Software Foundation, either
@@ -2270,7 +2270,7 @@ extern "C" const char* kp_fab_warning( const kp_fab* fab, int32_t i )
 
 extern "C" const char* kp_core_version( void )
 {
-    return "0.9.0";
+    return "0.10.0";
 }
 
 

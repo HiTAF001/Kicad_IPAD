@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 r"""
 Second opinion on the translations: sends tools/i18n/ui.tsv and core.tsv to the DeepSeek API,
 language by language, and writes back only the corrections that keep every placeholder. A
@@ -42,7 +42,7 @@ when it is wrong, misleading, ungrammatical, unnatural for a native speaker, or 
 electronics / PCB design term in {lang} (prefer the terms KiCad's own {lang} translation uses).
 Keep the tone short and plain, like iPadOS system apps; keep it about as long as the current text.
 Placeholders such as {{0}}, {{1}}, %@ and %lld must stay exactly as they are, the same number of
-times. "Netloom", "Seyhan Labs", "KiCad", "Gerber", "Excellon", "Apple Pencil" are names.
+times. "Netloom", "KiCad", "Gerber", "Excellon", "Apple Pencil" are names.
 Leave good translations unchanged.
 
 Answer in json only, in this form:

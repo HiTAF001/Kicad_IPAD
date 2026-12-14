@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Independent field-solver check for the stripline impedance models (YH0).
 

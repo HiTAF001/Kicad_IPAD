@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // The frame every web page shares: header with the menu and the language switch, footer with the
 // legal links, light and dark colours, and the security headers. Scripts and styles run only with
@@ -40,7 +40,7 @@ const LABELS = {
     },
 };
 
-export const OPERATOR = "Seyhan Labs";
+export const OPERATOR = "Fatih Yenigün";
 
 export function escapeHtml(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

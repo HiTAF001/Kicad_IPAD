@@ -2,7 +2,7 @@
 
 *Last updated: 29 November 2026 · Türkçesi aşağıda.*
 
-Netloom (by Seyhan Labs) is an app for viewing and editing PCB and schematic files on iPad and
+Netloom (by Fatih Yenigün) is an app for viewing and editing PCB and schematic files on iPad and
 iPhone.
 
 - **No data collection.** Netloom does not collect, store or share personal data. It has no
@@ -28,13 +28,13 @@ section applies: the app then talks to the App Store and to our licence server. 
 changes.
 
 - **Buying Pro in the app needs no account.** The one-time in-app purchase goes through Apple's
-  App Store; Seyhan Labs receives no payment details and the purchase is not sent to our server.
+  App Store; we receive no payment details and the purchase is not sent to our server.
   Buying Pro on the website is described in the next section.
 - **Without an account** the app asks our licence server only which ways of signing in are
   available. That request carries no personal data or identifier, and the server does not store
   it.
 - **Signing in is optional.** It is only for using a licence you got outside the App Store (for
-  example Pro bought on the website, a gift, the free student licence or a key from Seyhan Labs)
+  example Pro bought on the website, a gift, the free student licence or a key from the developer)
   on your iPad. You sign in
   with a 6-digit code sent to your email address (there is no password), or, if you choose, with
   Sign in with Apple, Google or GitHub.
@@ -56,7 +56,7 @@ changes.
   address and per email address; it keeps these only as salted hashes and deletes them within a
   day.
 - **Service providers.** The licence server runs on Cloudflare (Workers and D1). Code emails are
-  sent from a Seyhan Labs Gmail address through Google's mail service. Apple, Google or GitHub take
+  sent from Netloom's Gmail address through Google's mail service. Apple, Google or GitHub take
   part only when you sign in with them, and the payment provider only when you buy on the website.
 - **Deleting your data.** In the app open Netloom Pro → Delete account, or use Delete account on
   the website's account page: your email address,
@@ -75,7 +75,7 @@ open an account, get the student licence, link a key and, once sales open, buy P
 
 - **No cookies, analytics or ads.** The website sets no cookies and loads no analytics, advertising
   or other third-party scripts. Cloudflare, which hosts it, handles your IP address to deliver the
-  pages and to protect them from attacks, under its own privacy policy. Seyhan Labs keeps no logs
+  pages and to protect them from attacks, under its own privacy policy. We keep no logs
   of your visits.
 - **Your account on the website** is the same account as in the app, with the same ways of signing
   in and the same stored data as described above. Your browser keeps the session in its local
@@ -84,7 +84,7 @@ open an account, get the student licence, link a key and, once sales open, buy P
   signed-in devices and sign them out.
 - **Buying Pro on the website.** The payment is handled by our payment provider, which is the
   merchant of record: it is the seller of the order, takes the payment and your billing details
-  under its own privacy policy, issues the invoice and pays the tax. Seyhan Labs never sees your
+  under its own privacy policy, issues the invoice and pays the tax. We never see your
   card or bank details. From the provider we receive the order number, its status (paid or
   refunded) and the email address you bought with. We store the order number and its status with
   your account to unlock Pro and to handle refunds. The provider is named in the terms of sale on
@@ -105,7 +105,7 @@ If this policy changes, the new version is published here with a new date.
 
 *Son güncelleme: 29 Kasım 2026.*
 
-Netloom (Seyhan Labs), iPad ve iPhone'da PCB ve şema dosyalarını görüntüleme ve düzenleme
+Netloom (geliştirici: Fatih Yenigün), iPad ve iPhone'da PCB ve şema dosyalarını görüntüleme ve düzenleme
 uygulamasıdır.
 
 - **Veri toplanmaz.** Netloom kişisel veri toplamaz, saklamaz ve paylaşmaz. Hesap, analiz, reklam
@@ -129,12 +129,12 @@ Yukarıdakiler uygulamanın bugünkü halini anlatır. Netloom Pro çıktığın
 uygulama o zaman App Store'la ve lisans sunucumuzla konuşur. Başka bir şey değişmez.
 
 - **Pro'yu uygulamada satın almak hesap gerektirmez.** Uygulama içi tek seferlik satın alma Apple'ın
-  App Store'u üzerinden yapılır; Seyhan Labs ödeme bilgisi almaz, satın alma sunucumuza gönderilmez.
+  App Store'u üzerinden yapılır; biz ödeme bilgisi almayız, satın alma sunucumuza gönderilmez.
   Pro'yu web sitesinden satın almak bir sonraki bölümde anlatılıyor.
 - **Hesap yokken** uygulama lisans sunucumuza yalnız hangi giriş yollarının açık olduğunu sorar. Bu
   istekte kişisel veri ya da kimlik yoktur ve sunucu onu saklamaz.
 - **Giriş yapmak isteğe bağlıdır.** Yalnız App Store dışından aldığın bir lisansı (ör. web
-  sitesinden alınan Pro, hediye, ücretsiz öğrenci lisansı ya da Seyhan Labs'in verdiği bir anahtar)
+  sitesinden alınan Pro, hediye, ücretsiz öğrenci lisansı ya da geliştiricinin verdiği bir anahtar)
   iPad'inde kullanmak içindir.
   E-posta adresine gelen 6 haneli kodla (şifre yoktur) ya da istersen Apple ile giriş, Google veya
   GitHub ile girersin.
@@ -156,7 +156,7 @@ uygulama o zaman App Store'la ve lisans sunucumuzla konuşur. Başka bir şey de
   adresi ve e-posta adresi başına istek sayar; bunları yalnız tuzlanmış özet olarak tutar ve en geç
   bir gün içinde siler.
 - **Hizmet sağlayıcılar.** Lisans sunucusu Cloudflare'de (Workers ve D1) çalışır. Kod e-postaları
-  Seyhan Labs'in bir Gmail adresinden, Google'ın e-posta hizmetiyle gider. Apple, Google ya da
+  Netloom'un Gmail adresinden, Google'ın e-posta hizmetiyle gider. Apple, Google ya da
   GitHub yalnız onlarla giriş yaparsan, ödeme sağlayıcısı da yalnız web sitesinden satın alırsan
   işin içine girer.
 - **Verilerini silmek.** Uygulamada Netloom Pro → Hesabı sil ya da web sitesindeki hesap sayfasında
@@ -176,8 +176,8 @@ geçerlidir.
 
 - **Çerez, analiz ve reklam yok.** Web sitesi çerez koymaz; analiz, reklam ya da başka bir üçüncü
   taraf betiği yüklemez. Siteyi barındıran Cloudflare, sayfaları sunmak ve saldırılardan korumak
-  için IP adresini kendi gizlilik politikasına göre işler. Seyhan Labs ziyaretlerinin kaydını
-  tutmaz.
+  için IP adresini kendi gizlilik politikasına göre işler. Biz ziyaretlerinin kaydını
+  tutmayız.
 - **Web sitesindeki hesabın** uygulamadaki hesapla aynıdır; giriş yolları ve saklanan veriler
   yukarıda anlatıldığı gibidir. Tarayıcın oturumu, sen çıkış yapana kadar yerel depolamasında
   (çerezde değil) tutar. Her oturum, tarayıcının ve sisteminin kısa bir adıyla (ör. "Web · Chrome,
@@ -185,8 +185,8 @@ geçerlidir.
   yaptırabilir.
 - **Pro'yu web sitesinden satın almak.** Ödemeyi, kayıtlı satıcı (merchant of record) olan ödeme
   sağlayıcımız alır: siparişin satıcısı odur; ödemeyi ve fatura bilgilerini kendi gizlilik
-  politikasına göre alır, faturayı keser ve vergiyi öder. Seyhan Labs kart ya da banka bilgilerini
-  hiç görmez. Sağlayıcıdan sipariş numarasını, durumunu (ödendi ya da iade edildi) ve satın alırken
+  politikasına göre alır, faturayı keser ve vergiyi öder. Biz kart ya da banka bilgilerini
+  hiç görmeyiz. Sağlayıcıdan sipariş numarasını, durumunu (ödendi ya da iade edildi) ve satın alırken
   kullandığın e-posta adresini alırız. Pro'yu açmak ve iadeleri yürütmek için sipariş numarasını ve
   durumunu hesabınla birlikte saklarız. Sağlayıcının adı web sitesindeki satış koşullarında yazar.
 - **Silmek.** Hesabını (web sitesinde ya da uygulamada) silmek onu yukarıda anlatıldığı gibi siler;

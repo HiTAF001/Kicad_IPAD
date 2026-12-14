@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 # SPDX-License-Identifier: GPL-3.0-or-later
 """YH1: push and shove (the pencil router pushing other nets' tracks aside) checked with KiCad 10.
 

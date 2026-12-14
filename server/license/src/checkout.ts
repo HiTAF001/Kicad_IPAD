@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Selling Pro on the website through a payment provider that is the merchant of record (it sells,
 // invoices and pays the tax). The server talks to the provider only through CheckoutProvider, so
@@ -62,7 +62,7 @@ export function checkoutFromEnv(env: Env): CheckoutProvider | null {
         return devCheckout(secret);
     }
 
-    // Paddle and Polar adapters are written once Seyhan Labs picks one (server/license/README.md)
+    // Paddle and Polar adapters are written once a provider is chosen (server/license/README.md)
     console.error(`licence server: unknown CHECKOUT_PROVIDER "${name}"; sales stay closed`);
     return null;
 }

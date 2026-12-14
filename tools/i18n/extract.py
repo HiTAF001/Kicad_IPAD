@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 """
 Collects the localizable English strings:
   ui   - SwiftUI / String(localized:) literals in App/*.swift (interpolations -> %@ / %lld)

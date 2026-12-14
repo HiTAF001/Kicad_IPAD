@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 //
 // Oracle for the impedance calculator: runs KiCad 10's own transmission line models
 // (common/transline_calculations in a KiCad source checkout) on test cases and prints the

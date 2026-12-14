@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for iPad
- * Copyright (C) 2026 Seyhan Labs
+ * Copyright (C) 2026 Fatih Yenigün
  *
  * This program is free software: you can redistribute it and/or modify it under the terms of
  * the GNU General Public License as published by the Free Software Foundation, either
@@ -504,7 +504,7 @@ private:
     {
         const Layer& L = m_b.layers[(size_t) layer];
         std::vector<std::string> h;
-        h.push_back( "%TF.GenerationSoftware,Seyhan Labs,Netloom," + m_o.version + "*%" );
+        h.push_back( "%TF.GenerationSoftware,Netloom,Netloom," + m_o.version + "*%" );
 
         if( !m_o.date.empty() )
             h.push_back( "%TF.CreationDate," + m_o.date + "*%" );
@@ -512,7 +512,7 @@ private:
         h.push_back( "%TF.SameCoordinates,Original*%" );
         h.push_back( "%TF.FileFunction," + FileFunction( layer ) + "*%" );
         h.push_back( std::string( "%TF.FilePolarity," ) + ( L.kind == LayerKind::MASK ? "Negative" : "Positive" ) + "*%" );
-        h.push_back( "G04 Netloom " + m_o.version + " (Seyhan Labs) layer " + L.canonical + "*" );
+        h.push_back( "G04 Netloom " + m_o.version + " layer " + L.canonical + "*" );
         return h;
     }
 
@@ -1149,13 +1149,13 @@ std::string drillFile( const Board& b, const FabOptions& o, const std::vector<Dr
 
     int n = (int) b.copperStack.size();
     std::string s = "M48\n";
-    s += "; DRILL file {Netloom " + o.version + " (Seyhan Labs)} date " + o.date + "\n";
+    s += "; DRILL file {Netloom " + o.version + "} date " + o.date + "\n";
     s += "; FORMAT={-:-/ absolute / metric / decimal}\n";
 
     if( !o.date.empty() )
         s += "; #@! TF.CreationDate," + o.date + "\n";
 
-    s += "; #@! TF.GenerationSoftware,Seyhan Labs,Netloom," + o.version + "\n";
+    s += "; #@! TF.GenerationSoftware,Netloom,Netloom," + o.version + "\n";
     s += std::string( "; #@! TF.FileFunction," ) + ( plated ? "Plated,1," : "NonPlated,1," ) + std::to_string( n )
          + ( plated ? ",PTH\n" : ",NPTH\n" );
     s += "FMAT,2\nMETRIC\n";

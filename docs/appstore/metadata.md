@@ -10,13 +10,13 @@ the file format, with the trademark note at the end, is fine.
 | Field | Value |
 |---|---|
 | Name | Netloom (fallback if taken: Netloom PCB) |
-| Bundle ID | `com.seyhanlabs.netloom` |
+| Bundle ID | `io.github.hitaf001.netloom` |
 | SKU | `netloom` |
 | Primary language | English (U.S.); also Turkish |
 | Category | Productivity; secondary Education |
 | Price | Free |
 | Age rating | 4+ (answer "None" / "No" to every question) |
-| Copyright | 2026 Seyhan Labs |
+| Copyright | 2026 Fatih Yenigün |
 | Support URL | https://github.com/HiTAF001/Kicad_IPAD/issues |
 | Marketing URL | https://github.com/HiTAF001/Kicad_IPAD |
 | Privacy policy URL | https://github.com/HiTAF001/Kicad_IPAD/blob/main/PRIVACY.md |
@@ -52,6 +52,7 @@ EDITING
 • Move, rotate and delete footprints; change reference, value, track width and via size
 • Draw tracks and vias with Apple Pencil: clean 45° segments that snap to copper, automatic vias
   on layer changes, and no track that would short two nets
+• Tracks of other nets in the way are pushed aside, keeping their clearance
 • Unlimited undo and redo; save in place or save a copy
 
 CHECK AND MANUFACTURE
@@ -59,6 +60,14 @@ CHECK AND MANUFACTURE
   courtyards, unconnected items and more; tap a finding to jump to it
 • Gerber X2, Excellon drill, BOM and pick-and-place files in one ZIP, ready for any fab
 • Gerber viewer for files from any CAD tool, to inspect them layer by layer before ordering
+
+HIGH-SPEED DESIGN
+• Board stackup editor with a material library; impedance and delay of the selected track
+• Impedance calculator for microstrip, stripline, coupled pairs and coplanar waveguide, with a
+  built-in field solver
+• Target impedance per net class, saved as KiCad design rules
+• Differential pair checks (gap and uncoupled length) and the track width, via and hole rules of
+  the project's .kicad_dru file in the design rule check
 
 SCHEMATICS
 • Hierarchical sheets, nets worked out by KiCad's rules, follow a net across sheets
@@ -107,6 +116,7 @@ DÜZENLEME
 • Footprint taşı, döndür, sil; referans, değer, pist genişliği ve via ölçüsünü değiştir
 • Apple Pencil ile pist ve via çiz: bakıra tutunan temiz 45° pistler, katman değişince otomatik
   via, iki neti kısa devre yapacak pist eklenmez
+• Yoldaki başka netlerin pistleri açıklıkları korunarak yana itilir
 • Sınırsız geri al / yinele; yerinde kaydet ya da kopya kaydet
 
 KONTROL VE ÜRETİM
@@ -115,6 +125,14 @@ KONTROL VE ÜRETİM
 • Gerber X2, Excellon delik, BOM ve dizgi (pick-and-place) dosyaları tek ZIP'te, her üreticiye hazır
 • Herhangi bir CAD programının Gerber dosyaları için görüntüleyici: sipariş vermeden katman katman
   incele
+
+YÜKSEK HIZLI TASARIM
+• Malzeme kütüphaneli katman yapısı (stackup) düzenleyici; seçilen pistin empedansı ve gecikmesi
+• Mikroşerit, stripline, kuplajlı çift ve eş düzlemli dalga kılavuzu için empedans hesabı,
+  yerleşik alan çözücüyle
+• Net sınıfına göre hedef empedans, KiCad tasarım kuralı olarak kaydedilir
+• Tasarım kontrolünde diferansiyel çift kontrolü (aralık, bağlanmamış uzunluk) ve projenin
+  .kicad_dru dosyasındaki pist genişliği, via ve delik kuralları
 
 ŞEMALAR
 • Hiyerarşik sayfalar, KiCad kurallarıyla netler, bir neti sayfalar arasında takip et

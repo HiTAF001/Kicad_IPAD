@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // The website, in Turkish and English: home, pricing, the account page (sign in, plan, devices,
 // buying Pro, deleting the account), terms of sale, refunds, privacy (PRIVACY.md) and contact.
@@ -344,7 +344,7 @@ const ACCOUNT_TEXT = {
             plan_student: "Öğrenci lisansı ({date} tarihine kadar)",
             plan_master: "Master (bütün özellikler, süresiz)",
             source_web: "Pro'yu bu siteden satın aldın.",
-            source_gift: "Pro sana Seyhan Labs tarafından verildi.",
+            source_gift: "Pro sana hediye olarak verildi.",
             order_line: "{id}: {date}, {status}",
             order_paid: "ödendi",
             order_refunded: "iade edildi",
@@ -402,7 +402,7 @@ const ACCOUNT_TEXT = {
             plan_student: "Student licence (until {date})",
             plan_master: "Master (every feature, no end date)",
             source_web: "You bought Pro on this website.",
-            source_gift: "Pro was given to you by Seyhan Labs.",
+            source_gift: "Pro was given to you as a gift.",
             order_line: "{id}: {date}, {status}",
             order_paid: "paid",
             order_refunded: "refunded",
@@ -807,8 +807,7 @@ sales start.`);
     const body = tr ? `<h1>Satış ve kullanım koşulları</h1>
 <p class="muted">${UPDATED.tr}</p>
 <h2>1. Biz</h2>
-<p>Netloom, ${OPERATOR} tarafından geliştirilir. ${OPERATOR}, Türkiye'de yaşayan bağımsız bir geliştiricinin
-çalışma adıdır. Bize ${mail} adresinden ya da ${link("contact", lang, "İletişim")} sayfasındaki yollardan
+<p>Netloom'u Türkiye'de yaşayan bağımsız bir geliştirici olan ${OPERATOR} geliştirir. Bize ${mail} adresinden ya da ${link("contact", lang, "İletişim")} sayfasındaki yollardan
 ulaşabilirsin.</p>
 <h2>2. Satıcı</h2>
 <p>${seller}</p>
@@ -831,7 +830,7 @@ ${link("refunds", lang, "İade politikası")}.</p>
 <h2>7. Ücretsiz sürüm, öğrenci lisansı ve master anahtarlar</h2>
 <p>Ücretsiz özellikler ücretsiz kalır. Öğrenci lisansı okul e-posta adresiyle, bir yıllık ve ücretsizdir; okul
 adresi olmayan, kötüye kullanılan ya da paylaşılan öğrenci lisanslarını geri alabiliriz. Master anahtarlar
-${OPERATOR}'in verdiği kişisel anahtarlardır ve ilk bağlandıkları adrese aittir.</p>
+geliştiricinin verdiği kişisel anahtarlardır ve ilk bağlandıkları adrese aittir.</p>
 <h2>8. Hesap</h2>
 <p>Hesabını istediğin zaman ${link("account", lang, "Hesap")} sayfasından ya da uygulamadan silebilirsin.
 Silince hesapla gelen lisanslar, bu siteden alınan Pro da dahil, silinir; sipariş numaranla bize yazarsan
@@ -853,7 +852,7 @@ Pro lisansını geriye dönük olarak daraltmaz.</p>
 kuralları da geçerlidir. Bir sorun olursa önce bize yaz; çoğu şeyi hızla çözebiliriz.</p>` : `<h1>Terms of sale and use</h1>
 <p class="muted">${UPDATED.en}</p>
 <h2>1. Who we are</h2>
-<p>Netloom is made by ${OPERATOR}, the trading name of an independent developer based in Türkiye. You can reach
+<p>Netloom is made by ${OPERATOR}, an independent developer based in Türkiye. You can reach
 us at ${mail} or in the other ways on the ${link("contact", lang, "contact")} page.</p>
 <h2>2. The seller</h2>
 <p>${seller}</p>

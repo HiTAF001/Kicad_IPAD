@@ -154,7 +154,7 @@ Web satışını yerelde baştan sona denemek için `.dev.vars`'a `CHECKOUT_PROV
   yalnız sipariş numarası, durum, hesap ve tarihleri tutar; hesap silinince sipariş hesapsız kalır.
 - **Fatih'in onaylaması gereken taahhütler** (koşullar ve iade sayfasında): 14 gün sebepsiz iade,
   sonradan gelen Pro özellikleri lisansa dahil, Netloom kapanırsa 90 gün önceden duyuru, Türkiye
-  hukuku. Satıcı adı "Seyhan Labs (Türkiye'de bağımsız geliştirici)"; sağlayıcı yasal ad ya da adres
+  hukuku. Satıcı adı "Fatih Yenigün (Türkiye'de bağımsız geliştirici)"; sağlayıcı yasal ad ya da adres
   isterse `layout.ts` → `OPERATOR` ve iletişim sayfası güncellenir.
 
 ## Kurulum ve yayın (Fatih yapar)
@@ -213,9 +213,9 @@ sorar ya da borudan okur, ekrana yazmaz. Adres `https://netloom-license.seyhanla
    Client ID'yi `wrangler.toml`'da `GITHUB_CLIENT_ID`'ye yaz, "Generate a new client secret" →
    `npx wrangler secret put GITHUB_CLIENT_SECRET`.
 8. **Apple ile giriş** (ücretli Apple Developer Program gerekir; o zamana kadar kapalı):
-   developer.apple.com → Identifiers → `com.seyhanlabs.netloom` → Sign in with Apple'ı aç; Keys →
+   developer.apple.com → Identifiers → `io.github.hitaf001.netloom` → Sign in with Apple'ı aç; Keys →
    **+** → Sign in with Apple → .p8 dosyasını indir. `wrangler.toml`: `APPLE_CLIENT_ID =
-   "com.seyhanlabs.netloom"`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`;
+   "io.github.hitaf001.netloom"`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`;
    `Get-Content AuthKey_<KEYID>.p8 -Raw | npx wrangler secret put APPLE_PRIVATE_KEY`.
    Uygulamada: Sign in with Apple yeteneği (entitlement) + `project.yml` → `NetloomSignInWithApple:
    true`. **Google ve GitHub düğmeleri uygulamada yalnız Apple ile giriş açıkken görünür** (App

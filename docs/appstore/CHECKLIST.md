@@ -12,8 +12,8 @@ sırlarına gir.
 
 1. https://developer.apple.com/programs/enroll → Apple ID'nle (iki adımlı doğrulama açık
    olmalı) **Individual / Sole Proprietor** olarak kaydol, yıllık 99 USD.
-   - Mağazada satıcı adı olarak **kendi yasal adın** görünür. "Seyhan Labs" adıyla çıkmak için
-     şirket (Organization) kaydı ve D-U-N-S numarası gerekir; bu günler/haftalar sürebilir.
+   - Mağazada satıcı adı olarak **kendi yasal adın** görünür (Fatih Yenigün). Şirket adıyla
+     çıkmak için Organization kaydı ve D-U-N-S numarası gerekir; bu günler/haftalar sürebilir.
    - Onay genelde 24–48 saat.
 2. Ücretsiz uygulama için ek sözleşme yok (Free Apps sözleşmesi üyelikle gelir). Ücretli olursa
    App Store Connect → Business'ta Paid Apps sözleşmesi, banka ve vergi bilgisi gerekir.
@@ -21,11 +21,11 @@ sırlarına gir.
 ## 2. Kimlik, cihaz ve uygulama kaydı (bir kez)
 
 1. developer.apple.com → Certificates, Identifiers & Profiles → **Identifiers** → **+** →
-   App IDs → App → Explicit Bundle ID: `com.seyhanlabs.netloom`, açıklama: Netloom.
+   App IDs → App → Explicit Bundle ID: `io.github.hitaf001.netloom`, açıklama: Netloom.
 2. Aynı yerde **Devices** → **+** → iPad'ini ya da iPhone'unu ekle (UDID'yi Sideloadly gösterir).
    Otomatik imzalama en az bir kayıtlı cihaz ister.
 3. https://appstoreconnect.apple.com → Apps → **+** → New App: iOS, ad **Netloom** (alınmışsa
-   "Netloom PCB"), birincil dil English (U.S.), Bundle ID `com.seyhanlabs.netloom`, SKU `netloom`.
+   "Netloom PCB"), birincil dil English (U.S.), Bundle ID `io.github.hitaf001.netloom`, SKU `netloom`.
 4. Users and Access → **Integrations** → App Store Connect API → Team Keys → **+**: ad
    "GitHub Actions", erişim **Admin** (bulut imzalama için gerekli). `.p8` dosyasını indir
    (yalnız bir kez indirilebilir). Key ID ve sayfanın üstündeki Issuer ID'yi not et.
@@ -71,7 +71,7 @@ uygulama içi satın almayı reddeder. Açmadan önce:
 1. **Paid Apps sözleşmesi:** App Store Connect → Business → Paid Apps; banka hesabı ve vergi
    formları (W-8BEN). Onaylanmadan satın alma test bile edilemez.
 2. **Ürün:** App Store Connect → uygulama → Monetization → In-App Purchases → **+** →
-   Non-Consumable, Product ID `com.seyhanlabs.netloom.pro` (koddaki ve `Support/Netloom.storekit`
+   Non-Consumable, Product ID `io.github.hitaf001.netloom.pro` (koddaki ve `Support/Netloom.storekit`
    ile aynı), Reference Name "Netloom Pro (lifetime)", fiyat, İngilizce + Türkçe ad/açıklama,
    inceleme için Pro ekranının görüntüsü (CI'daki `33-netloom-pro`). İlk ürün uygulamanın bir
    sürümüyle birlikte incelemeye gönderilir.
@@ -104,7 +104,7 @@ uygulama içi satın almayı reddeder. Açmadan önce:
    (`NetloomSignInWithApple: true` ve sunucuda `APPLE_*` dolu). Apple ile giriş kapalıyken
    uygulamada yalnız kendi e-posta kodumuz kalır; o zaman 4.8 bir şey istemez.
 7. **Apple ile giriş** (Google / GitHub'ı uygulamada da göstermek için): developer.apple.com →
-   Identifiers → `com.seyhanlabs.netloom` → Sign in with Apple yeteneğini aç; Keys → **+** → Sign
+   Identifiers → `io.github.hitaf001.netloom` → Sign in with Apple yeteneğini aç; Keys → **+** → Sign
    in with Apple anahtarı (.p8) → sunucuya `APPLE_*` (README adım 8). Uygulamaya yetki dosyası
    ekle: `project.yml` → hedefe `entitlements: { path: Support/Netloom.entitlements, properties:
    { com.apple.developer.applesignin: [Default] } }`, sonra `NetloomSignInWithApple: true`.
@@ -116,7 +116,7 @@ uygulama içi satın almayı reddeder. Açmadan önce:
 
 - Ad, alt başlık ve anahtar kelimelere "KiCad" yazma (marka; inceleme reddi sebebi olabilir).
   Açıklamada dosya biçimi olarak geçmesi ve sondaki marka notu yeterli.
-- Lisans: kaynak GPL, ama bütün telif Seyhan Labs'ta olduğu için App Store dağıtımı serbest
+- Lisans: kaynak GPL, ama bütün telif Fatih Yenigün'de olduğu için App Store dağıtımı serbest
   (`COPYRIGHT.md`). Dışarıdan katkı alınırsa CLA şart (`CONTRIBUTING.md`).
 - Her yüklemede build numarası iş akışının çalışma numarasıdır (otomatik artar); sürüm
   numarası `project.yml`'deki `MARKETING_VERSION`.

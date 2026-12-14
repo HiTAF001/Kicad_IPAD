@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // End-to-end tests of the Worker's handler (email codes, student licence, admin) on an in-memory D1,
 // a fake clock and a fake mailer. Run: npm test (Node 24 runs the TypeScript directly).

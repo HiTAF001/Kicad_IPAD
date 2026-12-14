@@ -15,7 +15,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.seyhanlabs.netloom.pro",
+      "productID" : "io.github.hitaf001.netloom.pro",
       "referenceName" : "Netloom Pro (lifetime)",
       "type" : "NonConsumable"
     }

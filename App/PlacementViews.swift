@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 //
 // Boards from scratch: a new board, its outline, footprints placed from a library, and
 // "Update PCB from Schematic" for a project that has both files.

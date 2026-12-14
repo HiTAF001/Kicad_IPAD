@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -642,11 +642,11 @@ struct WelcomeView: View {
                     .frame(maxWidth: 420)
 
                 HStack(spacing: 8) {
-                    Image("SeyhanLabsLogo")
+                    Image("NetloomMark")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 28, height: 28)
-                    Text(verbatim: "Seyhan Labs")
+                    Text(verbatim: "Netloom")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                 }
@@ -728,7 +728,7 @@ struct HelpView: View {
 
                 Section("About") {
                     HStack(spacing: 14) {
-                        Image("SeyhanLabsLogo")
+                        Image("NetloomMark")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 64, height: 64)
@@ -736,13 +736,13 @@ struct HelpView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: "Netloom")
                                 .font(.headline)
-                            Text(verbatim: "Seyhan Labs")
+                            Text(verbatim: "Fatih Yenigün")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .padding(.vertical, 4)
-                    Text("Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0.")
+                    Text("Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0.")
                     Text("Core version \(String(cString: kp_core_version()))")
                         .foregroundStyle(.secondary)
                 }

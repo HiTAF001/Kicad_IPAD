@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Copies PRIVACY.md (repository root) into src/privacy-text.ts, which the website's privacy page
 // shows, so there is one privacy policy. Run after editing PRIVACY.md: npm run sync-privacy

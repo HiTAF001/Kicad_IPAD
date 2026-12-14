@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Small helpers on WebCrypto (the same API in Workers and in Node 24): random codes and tokens,
 // SHA-256, base64url, constant-time comparison and Ed25519-signed licence tokens.

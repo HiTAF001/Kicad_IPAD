@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
 import Foundation
 import SwiftUI
@@ -10,8 +10,8 @@ extension UTType {
     /// Declared in Info.plist (UTImportedTypeDeclarations).
     static let kicadPCB = UTType(importedAs: "org.kicad.pcb")
     static let kicadSchematic = UTType(importedAs: "org.kicad.schematic")
-    static let eagleBoard = UTType(importedAs: "com.seyhanlabs.netloom.eagle-board")
-    static let eagleSchematic = UTType(importedAs: "com.seyhanlabs.netloom.eagle-schematic")
+    static let eagleBoard = UTType(importedAs: "io.github.hitaf001.netloom.eagle-board")
+    static let eagleSchematic = UTType(importedAs: "io.github.hitaf001.netloom.eagle-schematic")
 }
 
 struct SampleBoard: Identifiable {

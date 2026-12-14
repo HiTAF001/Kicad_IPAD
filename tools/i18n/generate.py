@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Seyhan Labs
+# Copyright (C) 2026 Fatih Yenigün
 """
 Builds App/Localization/<lang>.lproj/{Localizable,Core}.strings from tools/i18n/ui.tsv and
 tools/i18n/core.tsv, after checking that every string used in the code (tools/i18n/extract.py)

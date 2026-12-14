@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // An in-memory D1 stand-in on node:sqlite for the tests. D1 is SQLite too, so the SQL (?1 style
 // parameters, ON CONFLICT, RETURNING, foreign keys) behaves the same; batch() runs in a transaction

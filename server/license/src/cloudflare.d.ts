@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 // The part of the Workers TCP socket API (cloudflare:sockets) that src/smtp.ts uses.
 
 declare module "cloudflare:sockets" {

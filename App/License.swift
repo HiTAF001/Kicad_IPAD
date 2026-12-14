@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Seyhan Labs. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
 import AuthenticationServices
 import CryptoKit
@@ -23,7 +23,7 @@ import UIKit
 /// NetloomProEnabled turns them on; the launch argument `-NetloomPro YES` does too (CI screenshots).
 @MainActor
 final class LicenseStore: ObservableObject {
-    static let proProductID = "com.seyhanlabs.netloom.pro"
+    static let proProductID = "io.github.hitaf001.netloom.pro"
 
     enum Plan: String {
         case free, student, pro, master
@@ -74,7 +74,7 @@ final class LicenseStore: ObservableObject {
     /// Info.plist NetloomSignInWithApple: the build has the Sign in with Apple entitlement
     let appleSignInEnabled: Bool
     private let publicKeys: [Curve25519.Signing.PublicKey]
-    private let keychain = KeychainStrings(service: "com.seyhanlabs.netloom.license")
+    private let keychain = KeychainStrings(service: "io.github.hitaf001.netloom.license")
     private var started = false
     /// App Store transaction listener; lives as long as the app (the store is never released)
     private var updates: Task<Void, Never>?

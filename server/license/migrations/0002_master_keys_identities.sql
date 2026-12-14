@@ -1,4 +1,4 @@
--- Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+-- Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 -- Master keys (the lifetime "master" plan) and sign-in with Apple, Google and GitHub.
 
 -- Keys are stored only as SHA-256 of the normalised key (src/master.ts) and seeded at setup

@@ -101,7 +101,7 @@
 "Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "Abre placas de KiCad 5 – 10 y esquemas de KiCad 6 – 10. Elige un archivo de la app Archivos, iCloud Drive o AirDrop.";
 "Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)." = "Los rellenos de las zonas de cobre no se recalculan. Tras mover piezas, vuelve a rellenar las zonas en KiCad (B).";
 "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." = "En el panel Capas puedes activar y desactivar capas y tipos de objetos (pistas, vías, pads, zonas, textos, taladros). «Ver desde abajo» muestra la placa por detrás.";
-"Netloom by Seyhan Labs opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom de Seyhan Labs abre y edita archivos .kicad_pcb de KiCad y muestra esquemas .kicad_sch. Es una app independiente, sin relación con el proyecto KiCad. El código fuente público tiene licencia GPL-3.0.";
+"Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom abre y edita archivos .kicad_pcb de KiCad y muestra esquemas .kicad_sch. Es una app independiente, sin relación con el proyecto KiCad. El código fuente público tiene licencia GPL-3.0.";
 "Core version %@" = "Versión del núcleo %@";
 "Open" = "Abrir";
 "Projects and locations" = "Proyectos y ubicaciones";

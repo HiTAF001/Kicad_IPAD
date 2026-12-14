@@ -17,14 +17,15 @@ aşamalar YH0–YH5). Bakır dolgu, 3B, itmeli yönlendirici "temel" işler (Faz
 
 ## Proje
 
-Netloom (Seyhan Labs): iPad için KiCad PCB/şema görüntüleyici ve düzenleyici.
+Netloom (geliştirici Fatih Yenigün): iPad için KiCad PCB/şema görüntüleyici ve düzenleyici.
 SwiftUI + Metal arayüz, kendi yazdığımız taşınabilir **C++17 çekirdek** (KiCad kodu kopyalanmaz —
 GPL/çift lisans nedeniyle; davranışı anlamak için KiCad kaynağını okumak serbest).
 
-- Repo: `github.com/HiTAF001/Kicad_IPAD`, dal `main`. Lisans GPL-3.0-or-later + Seyhan Labs çift lisans.
-- Ayrıntılı mimari ve doğrulama sonuçları: `README.md` ("Mimari", "Çekirdeği bilgisayarda test etmek").
-- Uygulama ikonu: Seyhan Labs işareti (`branding/seyhan-labs-mark.png`, lacivert zemin) —
-  bundan sonra hep bu.
+- Repo: `github.com/HiTAF001/Kicad_IPAD`, dal `main`. Lisans GPL-3.0-or-later + çift lisans (telif: Fatih Yenigün).
+- Ayrıntılı mimari ve doğrulama sonuçları: `docs/DEVELOPMENT.md` (İngilizce; "Architecture", "Testing the core on a desktop"). `README.md` İngilizce ürün sayfasıdır (2026-12-14).
+- Uygulama ikonu: Netloom işareti (`branding/netloom-mark.png`, lacivert zemin) — bundan sonra
+  hep bu. Eski marka adı 2026-12-14'ten beri projede hiçbir yerde geçmez (Fatih'in isteği);
+  bundle ID `io.github.hitaf001.netloom`.
 
 ```
 core/src/          C++ çekirdek: sexpr, board_parser, mesh, pick, document/edit (kayıpsız, undo),
@@ -76,7 +77,7 @@ Sık kullanılan: `./build/kpcli netlist samples/pic_programmer.kicad_sch`,
 
 Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cli çıktıları vb.).
 - `sch_net_compare.py` — şema netlerini KiCad referans netlistleriyle / `kicad-cli sch export netlist`
-  ile karşılaştırır (son durum: master referanslarında 22/23, KiCad 7 ile 106/112; farklar README'de).
+  ile karşılaştırır (son durum: master referanslarında 22/23, KiCad 7 ile 106/112; farklar docs/DEVELOPMENT.md'de).
 - `sch_edit_nets.py` — `kpcli schedit` op'larını uygular; kicad-cli netlisti önce/sonra aynı mı
   (`--expect-diff` ile farklı mı) ve düzenlenmiş dosyada kpcli netlisti KiCad'inkiyle aynı mı.
 - `sch_drag_sweep.py` — her sayfadaki her sembolü 4 yönde sürükler; KiCad'e göre kopan bağlantı
@@ -218,7 +219,7 @@ Sıradaki: Fatih'in seçimine göre (plan belgesi 5. bölüm).
 Kararlar (Gemini sohbeti + Fatih): KiCad eşdeğeri çekirdek hep ücretsiz; Pro **tek seferlik, ömür
 boyu** (abonelik yok); öğrenciler okurken ücretsiz; ücretsiz kullanıcı hesap açmaz, hesap yalnız
 Pro / öğrenci için (e-posta kodu, şifre yok); kendi sunucumuz Cloudflare'de.
-- `App/License.swift`: `LicenseStore` — StoreKit 2 non-consumable `com.seyhanlabs.netloom.pro`
+- `App/License.swift`: `LicenseStore` — StoreKit 2 non-consumable `io.github.hitaf001.netloom.pro`
   (hesapsız satın alma, `AppStore.sync` ile geri yükleme, `Transaction.updates`), isteğe bağlı
   e-posta girişi, oturum + lisans belirteci Keychain'de, belirteç CryptoKit Ed25519 ile çevrimdışı
   doğrulanır. `isPro` = App Store || geçerli belirteç; şu an hiçbir şeyi kilitlemiyor.

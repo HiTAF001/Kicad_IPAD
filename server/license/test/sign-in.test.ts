@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Master keys, sign-in with Google, GitHub and Apple, and sending mail over SMTP. The providers are
 // played by a fake fetch that signs ID tokens with a test RSA key; SMTP talks to a scripted server.
@@ -44,7 +44,7 @@ const APPLE_P8 = "-----BEGIN PRIVATE KEY-----\n"
 
 const GOOGLE_ID = "netloom-test.apps.googleusercontent.com";
 const GITHUB_ID = "Iv1.netloomtest";
-const APPLE_ID = "com.seyhanlabs.netloom";
+const APPLE_ID = "io.github.hitaf001.netloom";
 const TEAM = "TEAM123456";
 const KEY_ID = "KEY1234567";
 

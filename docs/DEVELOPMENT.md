@@ -1,0 +1,116 @@
+# Netloom development
+
+How Netloom is built, how to build and test the core on a desktop, how it is validated against KiCad, and how translations work. For what the app does, see the [README](../README.md).
+
+## Architecture
+
+```
+core/            Portable C++17 core (compiles on iOS, Linux, Windows, macOS)
+  src/sexpr.*        S-expression reader (streaming, locale-independent number parsing)
+  src/board_parser.* .kicad_pcb → board model (KiCad 4 … 11 file formats)
+  src/stroke_font.*  KiCad stroke font and text layout
+  src/mesh.*         Board → triangle meshes split by layer/object groups (earcut, parallel),
+                     per-item triangle ranges (highlighting), pad/net labels
+  src/pick.*         Selection (hit-test), item/net readouts, snapping for measurement
+  src/document.*     Lossless editable document: top-level items with byte ranges,
+                     undo / redo
+  src/edit.*         Edits (move, rotate, delete, zone, track width, via) — only mutate
+                     bytes of affected nodes
+  src/connectivity.* Copper connectivity analysis (pad/via/track/zone) and ratsnest (MST)
+  src/geom.*         Copper shapes, distance calculations, per-layer grid index
+  src/route.*        Freehand stroke → 45° track and via (simplification, direction
+                     quantization, snapping, short and clearance checks)
+  src/shove.*        Shove router foundation: walk tracks on path, route around octagonal
+                     envelopes, push track sideways, pushed track pushes next
+  src/drc.*          Design rule check (KiCad rule semantics), .kicad_pro rules
+  src/fab.*          Gerber X2, Excellon, BOM, pick-and-place, ZIP
+  src/gerber.*       Gerber / Excellon / ZIP reader → board for viewing only
+  src/xml.*          Tiny XML reader (for Eagle)
+  src/eagle_*        Eagle .brd / .sch → KiCad 10 board / schematic text (KiCad importer
+                     rules), then usual readers; `kpcli convert` writes files
+  src/sch_parser.*   .kicad_sch → schematic model, page hierarchy (KiCad 6 … 10)
+  src/sch_mesh.*     Schematic page → triangle meshes (KiCad symbol, pin, label, and
+                     title-block rules)
+  src/sch_connectivity.* Schematic nets: KiCad connectivity engine rules (sheets, label
+                     claims, page / global / hierarchical port scopes, bus members)
+  src/sch_pick.*     Selection in schematic (with drawn triangles), readouts, highlight
+  include/kpcore.h   Flat C API used by Swift
+App/             SwiftUI UI + Metal renderer
+tools/kpcli.cpp  Desktop test tool: stats, PNG output (mimics Metal renderer)
+samples/         Sample boards and schematics
+project.yml      XcodeGen project definition (Xcode project generated in CI)
+```
+
+Rendering: each group is solid-color triangles. Layers draw back-to-front; within a layer the
+stencil test ensures every pixel paints once, so translucent layers (mask, paste) look like
+KiCad. Gerber "clear" polarity draws with the same stencil: layer shapes are fed back-to-front,
+clearing shapes claim pixels with fully transparent color.
+
+### Testing the core on a desktop
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/kpcli stats samples/pic_programmer.kicad_pcb
+./build/kpcli render samples/pic_programmer.kicad_pcb out.png 1600          # top
+./build/kpcli render samples/pic_programmer.kicad_pcb out-back.png 1600 --back
+./build/kpcli pick samples/pic_programmer.kicad_pcb 110.49 78.867            # what's at that point
+./build/kpcli render samples/pic_programmer.kicad_pcb net.png 1600 --pick 110.49 78.867 --net
+./build/kpcli edit samples/pic_programmer.kicad_pcb out.kicad_pcb move C1 2.54 0 rotate C2 90 \
+      field C1 Value 470uF delete P101 undo                                  # edit, save, reopen
+./build/kpcli drc samples/pic_programmer.kicad_pcb                           # design rule check
+./build/kpcli fab samples/pic_programmer.kicad_pcb out/                      # Gerber, drill, BOM, CPL, ZIP
+./build/kpcli render out/ gerber.png 1600                                    # Gerber folder, ZIP, or single file
+./build/kpcli render samples/pic_programmer.kicad_sch sch.png 1600 --sheet 1  # page 2 of schematic
+./build/kpcli sheets samples/pic_programmer.kicad_sch                        # page hierarchy
+./build/kpcli netlist samples/pic_programmer.kicad_sch                       # nets and pins
+./build/kpcli root path/to/project/                                          # root page guess
+./build/kpcli stackup samples/calc/stackup/rogers.kicad_pcb                  # stackup, track geometry per layer
+./build/kpcli zcalc cases.txt                                                # impedance; lines 'ms er h t w f', 'csl ...'
+#   field solver: 'cpwg er h t w s f', 'cpw ...', 'fcvms er h t w d er_coating f'; '<type>_w' width from target Z
+ctest --test-dir build
+```
+
+The core opens all 446 test/demo boards from the KiCad repository (KiCad 4 through 11 dev) without errors under AddressSanitizer/UBSan. Corrupt files produce line-numbered error messages instead of crashing.
+
+Validation (using KiCad 7's own Python API as reference):
+
+- **Ratsnest:** On 71 boards readable by KiCad 7, missing connection counts match KiCad's `GetUnconnectedCount()` exactly.
+- **Editing:** Random move/rotate/field changes on 40 boards; Netloom-saved files compared against the same operations via KiCad API (footprint position and angle, every pad position and angle, ref/value text position and angle): 0 differences.
+- All edits undone → file byte-identical to original (ctest).
+- **DRC:** 267 of 274 geometric violation pairs match KiCad 7's DRC exactly; remaining differences are documented cases (no `.kicad_dru` custom rules in that measurement, behavioral differences between KiCad 7 and current KiCad). `.kicad_dru` track width / via diameter / drill rules added later: in 34 cases every violation matches KiCad 10's (`tools/oracle/dru_drc_check.py`).
+  Differential pair gap and unconnected length (net class + `.kicad_dru`): on synthetic board 15 rule cases and on KiCad's paired demo boards (strict rules 3175 violations) every violation matches KiCad 10's (`tools/oracle/dp_drc_check.py`).
+- **Fabrication outputs:** Copper, mask, paste, board edge, and drill files compared pixel-for-pixel against `kicad-cli` output (rasterized via gerbv): identical; minor approximation in mask, silkscreen only font glyph differences. Position file identical on 305 items.
+- **Schematic rendering:** 163 pages readable by KiCad 7 compared as pixel masks against `kicad-cli sch export svg`: median 2.6% missing, 0.4% extra ink (difference mostly font). 482 schematic files opened and picked at every point without errors under ASan.
+- **Schematic nets:** 22 of 23 reference netlists from KiCad repo identical (single remaining difference: legacy net name in reference file); 2082 nets across 112 schematics identical to KiCad 7's `kicad-cli sch export netlist`. Remaining differences KiCad-7-specific: unnamed (R?) symbols, order-dependent name selection on shared sub-sheets, and KiCad 7 not connecting bus members passing through hierarchy (current KiCad connects them).
+- **Gerber reader:** KiCad's own Gerbers (X2, non-X2, 4.5/4.6 precision, with/without macros, Protel extensions; mm/inch, LZ/TZ/decimal drill files) read, rewritten, and compared to originals: silkscreen, edge, and drills identical; copper/mask/paste single-pixel edge differences only. gerbv sample files (Altium, Eagle, Mentor, OrCAD, gEDA) tested same way.
+- **Eagle boards** (`tools/oracle/eagle_compare.py`): 5 open-license designs (Adafruit, SparkFun; Eagle 6.4 … 9.6) compared item-by-item against KiCad 10.0.4's `kicad-cli pcb import --format eagle` output: 177 footprints, 491 pads, 1489 tracks, 232 vias, 14 zones, 10 footprint zones identical (1 nm); 10,841 of 10,882 footprint drawings identical (remaining 41: corner count difference from KiCad expanding filled logo polygons via Clipper), 195/223 visible zones and 99/136 board texts identical. Text differences from KiCad 10.0.4's legacy text placement code; Netloom follows KiCad's current (master) rules. Dimensions KiCad placed on undefined layer not compared.
+- **Eagle schematics** (`tools/oracle/eagle_sch_compare.py`): since `kicad-cli` cannot read Eagle schematics, reference is the board KiCad imported from the same design: 5 designs, 128 board nets identical with same pads (457 pads). 98 net names identical; 30 are single-piece nets KiCad also didn't label (taking `Net-(...)` name like KiCad).
+- **Impedance** (YH0): microstrip, stripline, and coupled microstrip match KiCad 10's calculator in 926 cases (`samples/calc/impedance_kicad10.txt`; KiCad's transline code compiled standalone as oracle). KiCad's coupled stripline is buggy, so tested against 2D field solver (`tools/oracle/fd_stripline.py`): Zdiff ≤ 2.9% (`samples/calc/stripline_field.txt`). Stackup reading matches pcbnew + IPC-2581 on 19 boards (`tools/oracle/stackup_compare.py`). Coated microstrip (solder mask, embedded) and coplanar waveguide (CPW, CPWG) via core's 2D field solver (`core/src/field_solver.*`): ≤ 0.3% vs exact thin-track limits, ≤ 0.1% vs 4× finer gridded Python version of same method (`tools/oracle/fd_line.py`) for thick copper (`samples/calc/line_field.txt`).
+  Details and KiCad bugs found: `docs/allegro-denklik.md`.
+
+### Translations
+
+UI texts are English in source code; translations reside in a single table:
+
+- `tools/i18n/ui.tsv` (UI) and `tools/i18n/core.tsv` (core descriptions and error texts)
+- `python3 tools/i18n/generate.py` → `App/Localization/*.lproj/{Localizable,Core}.strings`
+- `--check` verifies that every text in code is translated into every language and that placeholders (`%@`, `{0}`) are preserved; CI runs this on every build.
+- To test core texts on desktop:
+  `KPCLI_STRINGS=App/Localization/tr.lproj/Core.strings ./build/kpcli pick ...`
+- For a second opinion, `tools/i18n/deepseek_review.py` sends translations to DeepSeek and writes only corrections (with rationales). The "Translation review (DeepSeek)" workflow on GitHub (requires `DEEPSEEK_API_KEY` secret) or locally with an OpenAI-compatible gateway, e.g. OmniRoute (PowerShell):
+
+```powershell
+$env:OMNIROUTE_API_KEY = "<OmniRoute panelindeki anahtar>"
+python tools\i18n\deepseek_review.py --base-url http://localhost:20128/v1 `
+    --key-env OMNIROUTE_API_KEY --model <DeepSeek model id> --report review.md
+python tools\i18n\generate.py
+```
+
+### Building on macOS (optional)
+
+```sh
+brew install xcodegen
+xcodegen generate
+open Netloom.xcodeproj
+```

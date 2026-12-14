@@ -1,6 +1,6 @@
 # Copyright and licensing
 
-Netloom © 2026 Seyhan Labs. All rights reserved by the copyright holder, except as granted
+Netloom © 2026 Fatih Yenigün. All rights reserved by the copyright holder, except as granted
 below.
 
 ## Public source (this repository)
@@ -11,9 +11,9 @@ terms.
 
 ## Other licences (dual licensing)
 
-Seyhan Labs is the sole copyright holder of the Netloom source code (third-party parts are
+Fatih Yenigün is the sole copyright holder of the Netloom source code (third-party parts are
 listed in `THIRD_PARTY_NOTICES.md` and carry their own permissive licences). As the copyright
-holder, Seyhan Labs may also distribute Netloom, and additional modules, under other terms -
+holder, Fatih Yenigün may also distribute Netloom, and additional modules, under other terms -
 for example through the App Store, whose terms are not compatible with the GPL.
 
 Distributing this code, or works based on it, through a store or channel that adds
@@ -26,10 +26,10 @@ licence agreement (see `CONTRIBUTING.md`).
 
 ## Trademarks and logos
 
-"Netloom" and "Seyhan Labs" are names of Seyhan Labs. The Seyhan Labs logo (`branding/`,
-`App/Assets.xcassets/SeyhanLabsLogo.imageset`) and the Netloom app icon
+"Netloom" is the name of this app by Fatih Yenigün. The Netloom mark (`branding/`,
+`App/Assets.xcassets/NetloomMark.imageset`) and the Netloom app icon
 (`App/Assets.xcassets/AppIcon.appiconset`) are not covered by the GPL; all rights reserved.
-The GPL does not grant permission to use these names or images for other products.
+The GPL does not grant permission to use this name or these images for other products.
 
 "KiCad" is a registered trademark of LF Projects, LLC. Netloom reads and writes KiCad files for
 compatibility and is not affiliated with or endorsed by the KiCad project. Other product names

@@ -31,7 +31,7 @@ REVIEW_EMAIL = ""                         # App Review demo account; its code is
 PUBLIC_URL = "https://netloom-license.seyhanlabs.workers.dev"   # where Google and GitHub send people back
 GOOGLE_CLIENT_ID = ""                     # sign-in providers stay off until their ID and secret are set
 GITHUB_CLIENT_ID = ""
-APPLE_CLIENT_ID = ""                      # com.seyhanlabs.netloom (needs the paid Apple Developer Program)
+APPLE_CLIENT_ID = ""                      # io.github.hitaf001.netloom (needs the paid Apple Developer Program)
 APPLE_TEAM_ID = ""
 APPLE_KEY_ID = ""
 CHECKOUT_PROVIDER = ""                    # web sales: "" = closed (the buy button is hidden); "dev" only locally

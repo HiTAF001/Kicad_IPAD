@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Seyhan Labs. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
 //
 // Sending the sign-in, student and master-key codes: a mailbox over SMTP (free, e.g. a Gmail
 // account with an app password), Resend (HTTP API) or Cloudflare Email Service (binding). Resend
@@ -139,11 +139,11 @@ export function codeMail(lang: "tr" | "en", purpose: CodePurpose, code: string):
         ? "Kod 10 dakika geçerli. Sen istemediysen bu e-postayı yok sayabilirsin."
         : "It expires in 10 minutes. If you did not ask for it, you can ignore this email.";
 
-    const text = `${lead}\n\n${code}\n\n${note}\n\nSeyhan Labs`;
+    const text = `${lead}\n\n${code}\n\n${note}\n\nNetloom`;
     const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;color:#111">`
         + `<p>${lead}</p>`
         + `<p style="font-size:28px;font-weight:600;letter-spacing:6px;font-family:ui-monospace,Menlo,monospace">${code}</p>`
-        + `<p style="color:#555">${note}</p><p style="color:#555">Seyhan Labs</p></body></html>`;
+        + `<p style="color:#555">${note}</p><p style="color:#555">Netloom</p></body></html>`;
 
     return { subject, text, html };
 }

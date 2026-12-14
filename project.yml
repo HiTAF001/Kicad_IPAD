@@ -3,7 +3,7 @@
 # (CI does this automatically, see .github/workflows/build.yml)
 name: Netloom
 options:
-  bundleIdPrefix: com.seyhanlabs
+  bundleIdPrefix: io.github.hitaf001
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -21,7 +21,7 @@ settings:
     GCC_ENABLE_CPP_EXCEPTIONS: YES
     GCC_ENABLE_CPP_RTTI: YES
     ENABLE_BITCODE: NO
-    MARKETING_VERSION: "0.9.0"
+    MARKETING_VERSION: "0.10.0"
     CURRENT_PROJECT_VERSION: "1"
 
 # shared scheme for `xcodebuild archive` (.github/workflows/appstore.yml)
@@ -54,7 +54,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Netloom
-        PRODUCT_BUNDLE_IDENTIFIER: com.seyhanlabs.netloom
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hitaf001.netloom
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_OBJC_BRIDGING_HEADER: Support/Netloom-Bridging-Header.h
         HEADER_SEARCH_PATHS: "$(SRCROOT)/core/include $(SRCROOT)/core/src"
@@ -129,7 +129,7 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension:
                 - kicad_sch
-          - UTTypeIdentifier: com.seyhanlabs.netloom.gerber
+          - UTTypeIdentifier: io.github.hitaf001.netloom.gerber
             UTTypeDescription: Gerber file
             UTTypeConformsTo:
               - public.data
@@ -151,7 +151,7 @@ targets:
                 - gm1
                 - pho
                 - art
-          - UTTypeIdentifier: com.seyhanlabs.netloom.drill
+          - UTTypeIdentifier: io.github.hitaf001.netloom.drill
             UTTypeDescription: Excellon drill file
             UTTypeConformsTo:
               - public.data
@@ -162,7 +162,7 @@ targets:
                 - xln
                 - exc
                 - ncd
-          - UTTypeIdentifier: com.seyhanlabs.netloom.eagle-board
+          - UTTypeIdentifier: io.github.hitaf001.netloom.eagle-board
             UTTypeDescription: Autodesk Eagle board
             UTTypeConformsTo:
               - public.xml
@@ -170,7 +170,7 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension:
                 - brd
-          - UTTypeIdentifier: com.seyhanlabs.netloom.eagle-schematic
+          - UTTypeIdentifier: io.github.hitaf001.netloom.eagle-schematic
             UTTypeDescription: Autodesk Eagle schematic
             UTTypeConformsTo:
               - public.xml
@@ -193,12 +193,12 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes:
-              - com.seyhanlabs.netloom.gerber
-              - com.seyhanlabs.netloom.drill
+              - io.github.hitaf001.netloom.gerber
+              - io.github.hitaf001.netloom.drill
               - public.zip-archive
           - CFBundleTypeName: Autodesk Eagle files
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes:
-              - com.seyhanlabs.netloom.eagle-board
-              - com.seyhanlabs.netloom.eagle-schematic
+              - io.github.hitaf001.netloom.eagle-board
+              - io.github.hitaf001.netloom.eagle-schematic
