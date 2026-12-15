@@ -25,7 +25,7 @@ sırlarına gir.
 2. Aynı yerde **Devices** → **+** → iPad'ini ya da iPhone'unu ekle (UDID'yi Sideloadly gösterir).
    Otomatik imzalama en az bir kayıtlı cihaz ister.
 3. https://appstoreconnect.apple.com → Apps → **+** → New App: iOS, ad **Netloom** (alınmışsa
-   "Netloom PCB"), birincil dil English (U.S.), Bundle ID `io.github.hitaf001.netloom`, SKU `netloom`.
+   "Netloom PCB"; 2026-12-16'da mağazada "NetLoom: Subnet & CIDR Calc" adlı başka bir uygulama var), birincil dil English (U.S.), Bundle ID `io.github.hitaf001.netloom`, SKU `netloom`.
 4. Users and Access → **Integrations** → App Store Connect API → Team Keys → **+**: ad
    "GitHub Actions", erişim **Admin** (bulut imzalama için gerekli). `.p8` dosyasını indir
    (yalnız bir kez indirilebilir). Key ID ve sayfanın üstündeki Issuer ID'yi not et.
@@ -55,7 +55,8 @@ github.com/HiTAF001/Kicad_IPAD → Settings → Secrets and variables → Action
 ## 5. Mağaza sayfası ve inceleme
 
 1. App Store sekmesi: `docs/appstore/metadata.md`'deki metinleri İngilizce ve Türkçe sayfalara
-   yapıştır, ekran görüntülerini yükle (iPad 13", 2064 × 2752).
+   yapıştır, ekran görüntülerini yükle (iPad 13", 2064 × 2752). `ci-screenshots` PNG'lerinde alfa kanalı
+   var, Apple kabul etmez: önce alfasız (RGB) kaydedilmeli.
 2. **App Privacy** → Data Not Collected (Netloom Pro'nun hesabı açılınca değişir, bkz. 6). **Age Rating** → hepsi "None" → 4+. Fiyat: Free.
 3. **Digital Services Act (AB):** App Store Connect "trader" durumunu sorar. Gelir elde
    etmeyen bireysel geliştirici olarak "not a trader" seçilebilir; "trader" seçersen adres,

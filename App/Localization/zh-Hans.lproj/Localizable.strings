@@ -98,7 +98,7 @@
 "Recent" = "最近";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "电路板（.kicad_pcb）和原理图（.kicad_sch）可直接打开；选择项目文件夹可获得所有图纸并在电路板与原理图之间切换。也可以打开 Gerber 和钻孔文件：一次全选、选择其文件夹或 ZIP。";
 "Samples" = "示例";
-"Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "可打开 KiCad 5 – 10 的电路板文件和 KiCad 6 – 10 的原理图。请从“文件”App、iCloud 云盘或隔空投送中选择文件。";
+"Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "可打开 KiCad 4 – 10 的电路板文件和 KiCad 6 – 10 的原理图。请从“文件”App、iCloud 云盘或隔空投送中选择文件。";
 "Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)." = "不会重新计算覆铜填充。移动元件后，请在 KiCad 中重新填充覆铜 (B)。";
 "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." = "在“图层”面板中可以开关各层和对象类型（走线、过孔、焊盘、覆铜、文字、孔）。“从底面查看”会从背面显示电路板。";
 "Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom 可打开和编辑 KiCad .kicad_pcb 文件，并显示 .kicad_sch 原理图。这是一款独立应用，与 KiCad 项目无关。公开源代码采用 GPL-3.0 许可。";

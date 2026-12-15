@@ -635,7 +635,7 @@ struct WelcomeView: View {
                 .padding()
                 .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
 
-                Text("Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop.")
+                Text("Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

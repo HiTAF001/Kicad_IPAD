@@ -156,7 +156,9 @@ projesi tarafından onaylanmamıştır.
 ## Screenshots
 
 iPad 13-inch (2064 × 2752, portrait), from the `ci-screenshots` branch
-(`https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/<name>.png`), in this order:
+(`https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/<name>.png`), in this order.
+The simulator PNGs have an alpha channel, which App Store Connect does not accept: flatten them to
+RGB before uploading.
 
 1. `2-pic-front.png` (board)
 2. `7-net-highlight.png` (net highlighting)

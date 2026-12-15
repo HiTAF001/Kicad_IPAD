@@ -98,7 +98,7 @@
 "Recent" = "最近使った項目";
 "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." = "基板（.kicad_pcb）と回路図（.kicad_sch）は直接開けます。すべてのシートを読み込んで基板と回路図を切り替えるにはプロジェクトフォルダを選んでください。Gerber とドリルファイルも開けます：まとめて選ぶか、そのフォルダか ZIP を選んでください。";
 "Samples" = "サンプル";
-"Opens KiCad 5 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "KiCad 5 – 10 の基板ファイルと KiCad 6 – 10 の回路図を開けます。ファイル App、iCloud Drive、AirDrop からファイルを選んでください。";
+"Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." = "KiCad 4 – 10 の基板ファイルと KiCad 6 – 10 の回路図を開けます。ファイル App、iCloud Drive、AirDrop からファイルを選んでください。";
 "Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)." = "銅ゾーンの塗りつぶしは再計算されません。部品を動かした後は KiCad でゾーンを再充填してください (B)。";
 "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." = "レイヤーパネルでレイヤーとオブジェクトの種類 (配線、ビア、パッド、ゾーン、テキスト、穴) の表示を切り替えられます。「裏面から表示」で基板を裏側から表示します。";
 "Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom は KiCad の .kicad_pcb ファイルを開いて編集し、.kicad_sch 回路図を表示します。KiCad プロジェクトとは関係のない独立したアプリです。公開ソースコードは GPL-3.0 ライセンスです。";

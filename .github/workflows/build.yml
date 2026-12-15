@@ -161,8 +161,8 @@ jobs:
           gh release create latest Netloom.ipa \
             --prerelease \
             --target "$GITHUB_SHA" \
-            --title "Netloom (son derleme)" \
-            --notes "İmzasız iPad derlemesi, commit ${GITHUB_SHA::7}. Kurulum için README'ye bak (Sideloadly / AltStore)."
+            --title "Netloom (latest build)" \
+            --notes "Unsigned iPad build, commit ${GITHUB_SHA::7}. See the README for installation (Sideloadly / AltStore)."
 
       - name: Publish versioned release
         if: startsWith(github.ref, 'refs/tags/v')
