@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Netloom - PCB design for Android
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+set -euo pipefail
+
+PKG="io.github.hitaf001.netloom"
+ACT="$PKG/.MainActivity"
+OUT_DIR="${1:-shots}"
+SETTLE_SECONDS="${SCREENSHOT_WAIT:-5}"
+
+mkdir -p "$OUT_DIR"
+
+shot_failed=0
+
+shoot() {
+    local name="$1"
+    shift
+    echo "Capturing $name"
+    adb shell am force-stop "$PKG" || true
+    if ! adb shell am start -W -n "$ACT" "$@"; then
+        echo "::error title=Screenshot launch::am start failed for $name"
+        shot_failed=1
+        return 0
+    fi
+    sleep "$SETTLE_SECONDS"
+    if ! adb exec-out screencap -p > "$OUT_DIR/$name.png" || [ ! -s "$OUT_DIR/$name.png" ]; then
+        echo "::error title=Screenshot capture::screencap failed for $name"
+        shot_failed=1
+    fi
+}
+
+shoot_set() {
+    local prefix="$1"
+    adb shell cmd locale set-app-locales "$PKG" --locales en || true
+    shoot "${prefix}01-welcome"
+    shoot "${prefix}02-pic-front" --es openSample pic_programmer
+    shoot "${prefix}03-pic-back" --es openSample pic_programmer --ez flip true
+    shoot "${prefix}04-ecc83-layers" --es openSample ecc83-pp --es panel layers
+    shoot "${prefix}05-pic-info" --es openSample pic_programmer --es panel info
+    shoot "${prefix}06-select-footprint" --es openSample pic_programmer --es demo select
+    shoot "${prefix}07-net-highlight" --es openSample pic_programmer --es demo net
+    shoot "${prefix}08-measure" --es openSample pic_programmer --es demo measure
+    shoot "${prefix}09-labels" --es openSample pic_programmer --es demo labels
+    shoot "${prefix}10-search" --es openSample pic_programmer --es panel search
+    shoot "${prefix}11-schematic" --es openSample pic_programmer_sch
+    shoot "${prefix}12-schematic-net" --es openSample pic_programmer_sch --es demo net
+    shoot "${prefix}13-schematic-select" --es openSample pic_programmer_sch --es demo select
+    shoot "${prefix}14-schematic-sheet" --es openSample pic_programmer_sch --es demo sheet
+
+    adb shell cmd locale set-app-locales "$PKG" --locales tr
+    shoot "${prefix}15-turkish-help" --es openSample pic_programmer --es panel help
+    adb shell cmd locale set-app-locales "$PKG" --locales en
+}
+
+adb logcat -c || true
+adb shell settings put system accelerometer_rotation 0 || true
+adb shell settings put system user_rotation 0 || true
+
+# Phone set (default 1080x2400)
+adb shell wm size reset || true
+adb shell wm density reset || true
+sleep 1
+shoot_set p
+
+# Tablet set (2560x1600 @ 320 dpi)
+adb shell wm size 2560x1600
+adb shell wm density 320
+sleep 2
+shoot_set t
+
+adb shell am force-stop "$PKG" || true
+adb shell wm size reset || true
+adb shell wm density reset || true
+
+adb logcat -d -v threadtime > "$OUT_DIR/logcat-full.tmp" 2>&1 || true
+grep -E 'AndroidRuntime|io\.github\.hitaf001\.netloom|itaf001\.netloom|Netloom|Fatal signal|[[:space:]]F[[:space:]]+DEBUG[[:space:]]*:' \
+    "$OUT_DIR/logcat-full.tmp" > "$OUT_DIR/logcat.txt" || true
+rm -f "$OUT_DIR/logcat-full.tmp"
+
+ls -la "$OUT_DIR"
+
+crashed=0
+if awk -v pkg="$PKG" '/FATAL EXCEPTION/{n=3} n>0{n--; if(index($0, pkg)) found=1} END{exit !found}' "$OUT_DIR/logcat.txt"; then
+    summary=$(awk '/FATAL EXCEPTION/{c=5} c>0 && n<5{n++; gsub(/\r/, ""); s = s (s ? " | " : "") $0; c--} END{gsub(/%/, "%25", s); print s}' "$OUT_DIR/logcat.txt")
+    echo "::error title=App crash (FATAL EXCEPTION)::${summary}"
+    crashed=1
+fi
+
+if grep -iE 'Fatal signal.*netloom|>>> io\.github\.hitaf001\.netloom <<<' "$OUT_DIR/logcat.txt" >/dev/null; then
+    summary=$(awk 'tolower($0) ~ /fatal signal.*netloom|>>> io\.github\.hitaf001\.netloom <<</ && n<4{n++; gsub(/\r/, ""); s = s (s ? " | " : "") $0} END{gsub(/%/, "%25", s); print s}' "$OUT_DIR/logcat.txt")
+    echo "::error title=Native crash (Fatal signal)::${summary}"
+    crashed=1
+fi
+
+if [ "$crashed" -ne 0 ] || [ "$shot_failed" -ne 0 ]; then
+    exit 1
+fi

@@ -1,0 +1,879 @@
+// Netloom - PCB design for Android
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+package io.github.hitaf001.netloom.core
+
+/**
+ * Direct JNI bindings to the C++ core (`kpcore.h`) and the OpenGL ES renderer (`BoardRenderer`).
+ *
+ * Board handles refer to a heap-allocated `std::shared_ptr<kp_board>` so the renderer can safely
+ * finish a frame after the app closes a board. All other handles (`doc`, `schDoc`, `route`, `drc`,
+ * `fab`, `update`, `zrules`, `renderer`) are plain native pointers owned by their Kotlin wrappers.
+ *
+ * A `kp_item` crosses as 5 consecutive `Int` values: `[type, index, footprint, net, layer]`.
+ * Passing `null` for a nullable `ByteArray?` or `String?` forwards `NULL` to the C core.
+ */
+object NativeCore {
+    init {
+        System.loadLibrary("netloom")
+    }
+
+    // ---- Core & board loading (jni_board.cpp) -----------------------------------------------
+
+    @JvmStatic
+    external fun coreVersion(): String
+
+    /** Installs English-to-current-language translations for core messages and descriptions. */
+    @JvmStatic
+    external fun setTranslations(keys: Array<String>, values: Array<String>)
+
+    @JvmStatic
+    external fun dataIsSchematic(data: ByteArray): Boolean
+
+    @JvmStatic
+    external fun dataIsFab(data: ByteArray): Boolean
+
+    /** Returns `KP_EAGLE_*`: 0 none, 1 board, 2 schematic, 3 library. */
+    @JvmStatic
+    external fun dataEagleKind(data: ByteArray): Int
+
+    /** Parses a `.kicad_pcb` (or Eagle `.brd`) and builds its mesh. Throws [NetloomException]. */
+    @JvmStatic
+    external fun loadBoard(bytes: ByteArray): Long
+
+    /**
+     * Loads a schematic sheet from parallel [names] and [datas].
+     * A negative [root] guesses the root sheet (`kp_sch_guess_root`, falling back to 0).
+     * Throws [NetloomException].
+     */
+    @JvmStatic
+    external fun loadSchematic(names: Array<String>, datas: Array<ByteArray>, root: Int, sheet: Int): Long
+
+    /** Loads Gerber / Excellon / zip fabrication files as a view-only board. Throws [NetloomException]. */
+    @JvmStatic
+    external fun loadFab(names: Array<String>, datas: Array<ByteArray>): Long
+
+    /** Builds a preview board holding one `.kicad_mod` footprint at (0, 0). Throws [NetloomException]. */
+    @JvmStatic
+    external fun footprintPreview(bytes: ByteArray): Long
+
+    /** Builds a schematic preview of the first symbol in a `.kicad_sym` library. Throws [NetloomException]. */
+    @JvmStatic
+    external fun symbolPreview(bytes: ByteArray): Long
+
+    /** Opens another sheet of the same parsed schematic. Throws [NetloomException]. */
+    @JvmStatic
+    external fun openSheet(board: Long, sheet: Int): Long
+
+    @JvmStatic
+    external fun freeBoard(board: Long)
+
+    // ---- Board queries & picking (jni_board.cpp) --------------------------------------------
+
+    /** Returns `KP_KIND_*`: 0 PCB, 1 Gerber, 2 schematic. */
+    @JvmStatic
+    external fun boardKind(board: Long): Int
+
+    /**
+     * Returns all 23 fields of `kp_stats` in declaration order:
+     * 0 footprints, 1 pads, 2 tracks, 3 arcs, 4 vias, 5 zones, 6 keepouts, 7 nets,
+     * 8 copper_layers, 9 graphics, 10 texts, 11 holes, 12 width_mm, 13 height_mm,
+     * 14 thickness_mm, 15 file_version, 16 warning_count, 17 vertex_count,
+     * 18 triangle_count, 19 parse_ms, 20 mesh_ms, 21 unconnected, 22 conn_ms.
+     */
+    @JvmStatic
+    external fun boardStats(board: Long): DoubleArray
+
+    /**
+     * Returns the 6 `KP_STR_*` metadata strings in order:
+     * 0 generator, 1 generatorVersion, 2 title, 3 revision, 4 company, 5 date.
+     */
+    @JvmStatic
+    external fun boardStrings(board: Long): Array<String>
+
+    @JvmStatic
+    external fun boardWarnings(board: Long): Array<String>
+
+    /**
+     * Returns 10 `Int` values per layer slot:
+     * 0 kind (`KP_LAYER_*`), 1 side (-1 back, 0 none/inner, +1 front), 2 sort_front,
+     * 3 sort_back, 4 default_visible (0/1), 5 hasContent (0/1), 6 parent_slot (-1 = none),
+     * 7 view_side (+1 top, -1 bottom, 0 always), 8 board layer (-1 = virtual),
+     * 9 colour packed as ARGB (`0xAARRGGBB`).
+     */
+    @JvmStatic
+    external fun slotInfo(board: Long): IntArray
+
+    /** Returns 2 strings per layer slot: `[name, display]`. */
+    @JvmStatic
+    external fun slotNames(board: Long): Array<String>
+
+    /** Returns the canvas background colour as 4 floats: `[r, g, b, a]`. */
+    @JvmStatic
+    external fun background(board: Long): FloatArray
+
+    /** Returns board bounds as 4 doubles: `[minX, minY, maxX, maxY]`. */
+    @JvmStatic
+    external fun boardBounds(board: Long): DoubleArray
+
+    /** Returns 2 strings per footprint (or sheet symbol): `[reference, value]`. */
+    @JvmStatic
+    external fun footprintTexts(board: Long): Array<String>
+
+    /** Returns 2 ints per footprint (or sheet symbol): `[back (0/1), padCount]`. */
+    @JvmStatic
+    external fun footprintNumbers(board: Long): IntArray
+
+    /** Returns `[x, y, angle]` (mm, degrees) of a footprint, or `null` if invalid. */
+    @JvmStatic
+    external fun footprintPose(board: Long, index: Int): DoubleArray?
+
+    /** Returns net names indexed by net id (index 0 is the empty unconnected net). */
+    @JvmStatic
+    external fun netNames(board: Long): Array<String>
+
+    @JvmStatic
+    external fun netPadCount(board: Long, net: Int): Int
+
+    /**
+     * Returns 3 ints per schematic sheet (`[parent, sheetItem, depth]`), followed by
+     * the currently open sheet index as the final element (`length = 3 * count + 1`).
+     */
+    @JvmStatic
+    external fun sheetInfo(board: Long): IntArray
+
+    /** Returns 3 strings per schematic sheet: `[name, page, file]`. */
+    @JvmStatic
+    external fun sheetTexts(board: Long): Array<String>
+
+    @JvmStatic
+    external fun missingSheetFiles(board: Long): Array<String>
+
+    /** Returns the child sheet index for a sheet box item, or -1. */
+    @JvmStatic
+    external fun sheetForItem(board: Long, sheetItem: Int): Int
+
+    /** Returns the sheet indices on which a schematic net appears. */
+    @JvmStatic
+    external fun netSheets(board: Long, net: Int): IntArray
+
+    /** Returns 2 ints per symbol across the schematic hierarchy: `[sheet, index]`. */
+    @JvmStatic
+    external fun symbolNumbers(board: Long): IntArray
+
+    /** Returns 2 strings per symbol across the schematic hierarchy: `[reference, value]`. */
+    @JvmStatic
+    external fun symbolTexts(board: Long): Array<String>
+
+    /**
+     * Picks up to 16 items under `(x, y)` (mm), best first.
+     * Returns 5 ints per item: `[type, index, footprint, net, layer]`.
+     */
+    @JvmStatic
+    external fun pick(
+        board: Long,
+        x: Double,
+        y: Double,
+        tolerance: Double,
+        visible: ByteArray,
+        hiddenKinds: Int,
+        flipped: Boolean,
+    ): IntArray
+
+    /** Returns `[x, y]` of the nearest visible pad/via within [tolerance] (mm), or `null`. */
+    @JvmStatic
+    external fun snap(board: Long, x: Double, y: Double, tolerance: Double, visible: ByteArray): DoubleArray?
+
+    /** Returns `"Title\nKey\tValue\n..."` for an item (`IntArray(5)`). */
+    @JvmStatic
+    external fun itemInfo(board: Long, item: IntArray): String
+
+    /** Returns `"Title\nKey\tValue\n..."` for a net. */
+    @JvmStatic
+    external fun netInfo(board: Long, net: Int): String
+
+    /** Returns `[minX, minY, maxX, maxY]` of an item (or whole net), or `null` if empty. */
+    @JvmStatic
+    external fun itemBounds(board: Long, item: IntArray, wholeNet: Boolean): DoubleArray?
+
+    @JvmStatic
+    external fun trackWidth(board: Long, item: IntArray): Double
+
+    /** Returns `[size, drill]` (mm) of a via, or `null` for a bad index. */
+    @JvmStatic
+    external fun viaGeometry(board: Long, index: Int): DoubleArray?
+
+    @JvmStatic
+    external fun airwireCount(board: Long): Int
+
+    /** Returns the net index for [name], or -1. */
+    @JvmStatic
+    external fun netFind(board: Long, name: String): Int
+
+    /** Returns the layer slot for a board layer id, or -1. */
+    @JvmStatic
+    external fun slotForLayer(board: Long, layer: Int): Int
+
+    // ---- OpenGL ES renderer (jni_board.cpp) -------------------------------------------------
+
+    @JvmStatic
+    external fun rendererCreate(): Long
+
+    @JvmStatic
+    external fun rendererFree(renderer: Long)
+
+    /** Sets the board to draw, or passes 0 to clear. */
+    @JvmStatic
+    external fun rendererSetBoard(renderer: Long, board: Long)
+
+    @JvmStatic
+    external fun rendererSetView(
+        renderer: Long,
+        visible: ByteArray,
+        hiddenKinds: Int,
+        ratsnest: Boolean,
+        flipped: Boolean,
+    )
+
+    /** Highlights [item] (`IntArray(5)`) or its whole net; pass `null` to clear. */
+    @JvmStatic
+    external fun rendererSetHighlight(renderer: Long, item: IntArray?, wholeNet: Boolean)
+
+    /** Shifts the highlighted selection by `(x, y)` mm while dragging. */
+    @JvmStatic
+    external fun rendererSetOffset(renderer: Long, x: Double, y: Double)
+
+    /**
+     * Sets overlay shapes (`null` or empty clears). 12 doubles per shape:
+     * 0 type (0 segment, 1 disc, 2 ring, 3 diamond), 1 inDp (0 = mm, non-zero = dp),
+     * 2 r, 3 g, 4 b, 5 a, 6 ax, 7 ay, 8 bx, 9 by, 10 width (or radius), 11 extra (ring line width).
+     */
+    @JvmStatic
+    external fun rendererSetOverlay(renderer: Long, shapes: DoubleArray?)
+
+    @JvmStatic
+    external fun rendererSurfaceCreated(renderer: Long)
+
+    @JvmStatic
+    external fun rendererDraw(
+        renderer: Long,
+        width: Int,
+        height: Int,
+        centerX: Double,
+        centerY: Double,
+        zoom: Double,
+        density: Double,
+    )
+
+    // ---- Board document & edits (jni_edit.cpp) ----------------------------------------------
+
+    /** Opens a `.kicad_pcb` as an editable lossless document. Throws [NetloomException]. */
+    @JvmStatic
+    external fun docCreate(bytes: ByteArray): Long
+
+    /** Creates a new empty KiCad 10 board with [layers] copper layers. Throws [NetloomException]. */
+    @JvmStatic
+    external fun docCreateNew(layers: Int): Long
+
+    @JvmStatic
+    external fun docFree(doc: Long)
+
+    /** Builds a board view from the document's current state. Throws [NetloomException]. */
+    @JvmStatic
+    external fun docBoard(doc: Long): Long
+
+    @JvmStatic
+    external fun docText(doc: Long): ByteArray
+
+    /** Bitmask: bit 0 (`1`) = modified, bit 1 (`2`) = canUndo, bit 2 (`4`) = canRedo. */
+    @JvmStatic
+    external fun docFlags(doc: Long): Int
+
+    /** Returns 2 strings: `[undoLabel, redoLabel]`. */
+    @JvmStatic
+    external fun docLabels(doc: Long): Array<String>
+
+    @JvmStatic
+    external fun docMarkSaved(doc: Long)
+
+    @JvmStatic
+    external fun docUndo(doc: Long): Boolean
+
+    @JvmStatic
+    external fun docRedo(doc: Long): Boolean
+
+    @JvmStatic
+    external fun docIsCurrent(doc: Long, board: Long): Boolean
+
+    @JvmStatic
+    external fun editMoveFootprint(doc: Long, board: Long, footprint: Int, dx: Double, dy: Double)
+
+    @JvmStatic
+    external fun editRotateFootprint(doc: Long, board: Long, footprint: Int, degrees: Double)
+
+    @JvmStatic
+    external fun editDelete(doc: Long, board: Long, item: IntArray)
+
+    @JvmStatic
+    external fun editSetField(doc: Long, board: Long, footprint: Int, field: String, value: String)
+
+    /** Updates reference and/or value (`null` leaves unchanged) in one undo step. */
+    @JvmStatic
+    external fun editSetRefValue(doc: Long, board: Long, footprint: Int, reference: String?, value: String?)
+
+    @JvmStatic
+    external fun editSetTrackWidth(doc: Long, board: Long, item: IntArray, width: Double)
+
+    @JvmStatic
+    external fun editSetVia(doc: Long, board: Long, via: Int, size: Double, drill: Double)
+
+    @JvmStatic
+    external fun editAddTrack(
+        doc: Long,
+        board: Long,
+        x1: Double,
+        y1: Double,
+        x2: Double,
+        y2: Double,
+        width: Double,
+        slot: Int,
+        net: Int,
+    )
+
+    @JvmStatic
+    external fun editAddVia(
+        doc: Long,
+        board: Long,
+        x: Double,
+        y: Double,
+        size: Double,
+        drill: Double,
+        net: Int,
+    )
+
+    @JvmStatic
+    external fun editAddRoute(doc: Long, board: Long, route: Long)
+
+    /** Adds an Edge.Cuts outline: [xy] holds interleaved `x, y` pairs (2 points = rectangle, >=3 = polygon). */
+    @JvmStatic
+    external fun editAddOutline(doc: Long, board: Long, xy: DoubleArray)
+
+    /** Places a `.kicad_mod` footprint on the front side. Nullable strings keep library defaults. */
+    @JvmStatic
+    external fun editAddFootprint(
+        doc: Long,
+        board: Long,
+        libBytes: ByteArray,
+        fpid: String?,
+        x: Double,
+        y: Double,
+        angle: Double,
+        reference: String?,
+        value: String?,
+    )
+
+    @JvmStatic
+    external fun editApplyUpdate(doc: Long, board: Long, update: Long)
+
+    // ---- Pencil routing (jni_edit.cpp) ------------------------------------------------------
+
+    /** Builds a route preview from interleaved `x, y` stroke points in mm. Returns 0 on failure. */
+    @JvmStatic
+    external fun routeBuild(
+        board: Long,
+        xy: FloatArray,
+        slot: Int,
+        width: Double,
+        tolerance: Double,
+        snapRadius: Double,
+        viaSize: Double,
+        viaDrill: Double,
+        clearance: Double,
+        shove: Boolean,
+    ): Long
+
+    @JvmStatic
+    external fun routeFree(route: Long)
+
+    /**
+     * Returns all 15 fields of `kp_route_info` in declaration order:
+     * 0 ok, 1 blocked, 2 net, 3 start_kind, 4 end_kind, 5 start_via, 6 end_via,
+     * 7 shorts, 8 too_close, 9 track_count, 10 via_count, 11 conflict_count,
+     * 12 length (mm), 13 shoved_lines, 14 shoved_tracks.
+     */
+    @JvmStatic
+    external fun routeInfo(route: Long): DoubleArray
+
+    @JvmStatic
+    external fun routeMessage(route: Long): String
+
+    /**
+     * Returns preview geometry selected by [what]:
+     * 0 tracks (4 floats each: `x1, y1, x2, y2`),
+     * 1 vias (3 floats each: `x, y, diameter`),
+     * 2 conflicts (3 floats each: `x, y, shorts (0/1)`),
+     * 3 anchors (2 floats each: `x, y`),
+     * 4 shoved tracks (5 floats each: `x1, y1, x2, y2, width`).
+     */
+    @JvmStatic
+    external fun routeShapes(route: Long, what: Int): FloatArray
+
+    /** Returns board track indices replaced by the shoved tracks on commit. */
+    @JvmStatic
+    external fun routeShovedOld(route: Long): IntArray
+
+    // ---- Design rule check (jni_edit.cpp) ---------------------------------------------------
+
+    /** Runs DRC via `kp_board_drc_rules` with optional `.kicad_pro` and `.kicad_dru` bytes. */
+    @JvmStatic
+    external fun drcRun(board: Long, projectJson: ByteArray?, rules: ByteArray?): Long
+
+    @JvmStatic
+    external fun drcFree(drc: Long)
+
+    /**
+     * Returns 17 doubles per DRC item in `kp_drc_item` declaration order:
+     * 0 code, 1 severity (0 error, 1 warning), 2 x, 3 y, 4 layer_slot,
+     * 5..9 item A (`type, index, footprint, net, layer`),
+     * 10..14 item B (`type, index, footprint, net, layer`),
+     * 15 actual (-1 = n/a), 16 required (-1 = n/a).
+     */
+    @JvmStatic
+    external fun drcItems(drc: Long): DoubleArray
+
+    /** Returns one message per DRC item, followed by the DRC note as the last element. */
+    @JvmStatic
+    external fun drcTexts(drc: Long): Array<String>
+
+    /** Returns 4 doubles: `[errors, warnings, rulesSource (KP_RULES_*), ms]`. */
+    @JvmStatic
+    external fun drcSummary(drc: Long): DoubleArray
+
+    /** Returns 2 strings per DRC check code: `[key, title]`. */
+    @JvmStatic
+    external fun drcTitles(): Array<String>
+
+    // ---- Fabrication outputs (jni_edit.cpp) -------------------------------------------------
+
+    /** Builds Gerbers, drill files, BOM and placement (`preset`: 0 generic, 1 JLCPCB, 2 PCBWay). */
+    @JvmStatic
+    external fun fabMake(
+        board: Long,
+        baseName: String,
+        date: String?,
+        useAuxOrigin: Boolean,
+        preset: Int,
+    ): Long
+
+    @JvmStatic
+    external fun fabFree(fab: Long)
+
+    @JvmStatic
+    external fun fabOk(fab: Long): Boolean
+
+    /** Returns 2 strings per fabrication file: `[name, kind]` (`gerber`, `drill`, `bom`, `positions`). */
+    @JvmStatic
+    external fun fabFiles(fab: Long): Array<String>
+
+    @JvmStatic
+    external fun fabFileData(fab: Long, index: Int): ByteArray
+
+    /** Returns the zip archive (all files, or Gerber + drill only when [boardOnly] is true). */
+    @JvmStatic
+    external fun fabZip(fab: Long, boardOnly: Boolean): ByteArray
+
+    @JvmStatic
+    external fun fabWarnings(fab: Long): Array<String>
+
+    // ---- Schematic document & edits (jni_edit.cpp) ------------------------------------------
+
+    /**
+     * Opens schematic files as an editable document. Negative [root] guesses the root sheet.
+     * Throws [NetloomException].
+     */
+    @JvmStatic
+    external fun schDocCreate(names: Array<String>, datas: Array<ByteArray>, root: Int): Long
+
+    @JvmStatic
+    external fun schDocFree(doc: Long)
+
+    /** Builds a board view for one schematic sheet. Throws [NetloomException]. */
+    @JvmStatic
+    external fun schDocBoard(doc: Long, sheet: Int): Long
+
+    @JvmStatic
+    external fun schDocIsCurrent(doc: Long, board: Long): Boolean
+
+    @JvmStatic
+    external fun schDocFileNames(doc: Long): Array<String>
+
+    @JvmStatic
+    external fun schDocFileText(doc: Long, file: Int): ByteArray
+
+    @JvmStatic
+    external fun schDocFileModified(doc: Long, file: Int): Boolean
+
+    /** Bitmask: bit 0 (`1`) = modified, bit 1 (`2`) = canUndo, bit 2 (`4`) = canRedo. */
+    @JvmStatic
+    external fun schDocFlags(doc: Long): Int
+
+    /** Returns 2 strings: `[undoLabel, redoLabel]`. */
+    @JvmStatic
+    external fun schDocLabels(doc: Long): Array<String>
+
+    /** Marks one file saved, or all files when [file] is -1. */
+    @JvmStatic
+    external fun schDocMarkSaved(doc: Long, file: Int)
+
+    @JvmStatic
+    external fun schDocUndo(doc: Long): Boolean
+
+    @JvmStatic
+    external fun schDocRedo(doc: Long): Boolean
+
+    /** Moves packed items (`IntArray(5 * n)`) by `(dx, dy)` mm; [drag] keeps attached wires connected. */
+    @JvmStatic
+    external fun schEditMove(doc: Long, board: Long, items: IntArray, dx: Double, dy: Double, drag: Boolean)
+
+    @JvmStatic
+    external fun schEditRotate(doc: Long, board: Long, item: IntArray)
+
+    /** Mirrors a symbol or label: [mirrorX] = true flips vertically (KiCad X), false horizontally (Y). */
+    @JvmStatic
+    external fun schEditMirror(doc: Long, board: Long, item: IntArray, mirrorX: Boolean)
+
+    /** Deletes packed items (`IntArray(5 * n)`). */
+    @JvmStatic
+    external fun schEditDelete(doc: Long, board: Long, items: IntArray)
+
+    @JvmStatic
+    external fun schEditSetField(doc: Long, board: Long, symbol: Int, name: String, value: String)
+
+    @JvmStatic
+    external fun schEditSetLabelText(doc: Long, board: Long, label: Int, text: String)
+
+    /** Adds a wire polyline from interleaved `x, y` pairs (mm). */
+    @JvmStatic
+    external fun schEditAddWire(doc: Long, board: Long, xy: DoubleArray)
+
+    /** Adds a label (`kind`: 0 local, 1 global, 2 hierarchical; `angle`: 0, 90, 180, 270). */
+    @JvmStatic
+    external fun schEditAddLabel(
+        doc: Long,
+        board: Long,
+        x: Double,
+        y: Double,
+        text: String,
+        kind: Int,
+        angle: Int,
+    )
+
+    @JvmStatic
+    external fun schEditAddNoConnect(doc: Long, board: Long, x: Double, y: Double)
+
+    @JvmStatic
+    external fun schEditAddJunction(doc: Long, board: Long, x: Double, y: Double)
+
+    /**
+     * Previews an orthogonal wire from interleaved `x, y` stroke pairs.
+     * Returns empty when no wire is produced, else `[startKind, endKind, x0, y0, ...]`
+     * where anchor kinds match `KP_SCH_ANCHOR_*`.
+     */
+    @JvmStatic
+    external fun schEditRoute(board: Long, xy: DoubleArray, grid: Double, snapRadius: Double): DoubleArray
+
+    // ---- Update PCB from schematic (jni_edit.cpp) -------------------------------------------
+
+    /** Compares a schematic with a board. Returns 0 if either has the wrong kind. */
+    @JvmStatic
+    external fun updatePlan(schematic: Long, board: Long): Long
+
+    @JvmStatic
+    external fun updateFree(update: Long)
+
+    /**
+     * Returns all 26 fields of `kp_pcb_update_counts` in declaration order:
+     * 0 symbols, 1 footprints, 2 matched_by_path, 3 matched_by_reference, 4 reference_changes,
+     * 5 value_changes, 6 association_changes, 7 footprint_differs, 8 pads_connected,
+     * 9 pads_reconnected, 10 pads_disconnected, 11 nets_added, 12 nets_renamed, 13 nets_removed,
+     * 14 missing_footprints, 15 extra_footprints, 16 nets_with_items_left, 17 warnings,
+     * 18 changes, 19 incomplete, 20 items_reconnected, 21 zones_reconnected, 22 field_updates,
+     * 23 attribute_changes, 24 pin_updates, 25 footprints_added.
+     */
+    @JvmStatic
+    external fun updateCounts(update: Long): IntArray
+
+    /** Returns 3 ints per update line: `[kind (KP_UPDATE_*), severity (0 action, 1 info, 2 warning), footprint]`. */
+    @JvmStatic
+    external fun updateLines(update: Long): IntArray
+
+    @JvmStatic
+    external fun updateTexts(update: Long): Array<String>
+
+    /** Returns `"Lib:Name"` library ids the update plan still needs. */
+    @JvmStatic
+    external fun updateLibraryIds(update: Long): Array<String>
+
+    @JvmStatic
+    external fun updateSetFootprint(update: Long, board: Long, fpid: String, libBytes: ByteArray)
+
+    // ---- Library tables & datasheet part generator (jni_tools.cpp) --------------------------
+
+    /** Parses an `fp-lib-table` or `sym-lib-table`. Returns 3 strings per row: `[name, uri, description]`. */
+    @JvmStatic
+    external fun libTable(data: ByteArray): Array<String>
+
+    /** Generates a `.kicad_mod` from JSON. Returns `[name, text, warnings...]` or throws [NetloomException]. */
+    @JvmStatic
+    external fun libgenFootprint(json: ByteArray): Array<String>
+
+    /** Generates a `.kicad_sym` from JSON. Returns `[name, text, warnings...]` or throws [NetloomException]. */
+    @JvmStatic
+    external fun libgenSymbol(json: ByteArray): Array<String>
+
+    /** Merges [symbolLib] into [library] (`null` = new). Returns `[name, text, warnings...]`. */
+    @JvmStatic
+    external fun libgenPutSymbols(library: ByteArray?, symbolLib: ByteArray): Array<String>
+
+    /** Inserts/replaces a row in `fp-lib-table` or `sym-lib-table` (`table = null` creates a new one). */
+    @JvmStatic
+    external fun libgenPutTableRow(
+        table: ByteArray?,
+        symbols: Boolean,
+        name: String,
+        uri: String,
+        descr: String,
+    ): Array<String>
+
+    // ---- Impedance calculators & field solver (jni_tools.cpp) -------------------------------
+
+    /** Returns 3 doubles: `[z0, eps_eff, delay_ps_per_cm]`. */
+    @JvmStatic
+    external fun calcMicrostrip(er: Double, h: Double, t: Double, w: Double, freq: Double): DoubleArray
+
+    /** Returns 3 doubles: `[z0, eps_eff, delay_ps_per_cm]`. */
+    @JvmStatic
+    external fun calcStripline(er: Double, h: Double, t: Double, w: Double, a: Double, freq: Double): DoubleArray
+
+    /**
+     * Returns 7 doubles:
+     * `[z0_even, z0_odd, z_diff, eps_eff_even, eps_eff_odd, delay_even_ps_per_cm, delay_odd_ps_per_cm]`.
+     */
+    @JvmStatic
+    external fun calcCoupledMicrostrip(
+        er: Double,
+        h: Double,
+        t: Double,
+        w: Double,
+        s: Double,
+        freq: Double,
+    ): DoubleArray
+
+    /**
+     * Returns 7 doubles:
+     * `[z0_even, z0_odd, z_diff, eps_eff_even, eps_eff_odd, delay_even_ps_per_cm, delay_odd_ps_per_cm]`.
+     */
+    @JvmStatic
+    external fun calcCoupledStripline(
+        er: Double,
+        h: Double,
+        t: Double,
+        w: Double,
+        s: Double,
+        a: Double,
+        freq: Double,
+    ): DoubleArray
+
+    @JvmStatic
+    external fun calcMicrostripWidth(er: Double, h: Double, t: Double, z0: Double, freq: Double): Double
+
+    @JvmStatic
+    external fun calcStriplineWidth(er: Double, h: Double, t: Double, z0: Double, a: Double, freq: Double): Double
+
+    @JvmStatic
+    external fun calcCoupledMicrostripWidth(
+        er: Double,
+        h: Double,
+        t: Double,
+        zDiff: Double,
+        s: Double,
+        freq: Double,
+    ): Double
+
+    @JvmStatic
+    external fun calcCoupledStriplineWidth(
+        er: Double,
+        h: Double,
+        t: Double,
+        zDiff: Double,
+        s: Double,
+        a: Double,
+        freq: Double,
+    ): Double
+
+    /** Returns 3 doubles: `[z0, eps_eff, delay_ps_per_cm]`. */
+    @JvmStatic
+    external fun calcCoveredMicrostrip(
+        er: Double,
+        h: Double,
+        t: Double,
+        w: Double,
+        d: Double,
+        erCover: Double,
+        freq: Double,
+    ): DoubleArray
+
+    @JvmStatic
+    external fun calcCoveredMicrostripWidth(
+        er: Double,
+        h: Double,
+        t: Double,
+        z0: Double,
+        d: Double,
+        erCover: Double,
+        freq: Double,
+    ): Double
+
+    /** Quasi-static 2-D field solver (run off the main thread). Returns `[z0, eps_eff, delay_ps_per_cm]`. */
+    @JvmStatic
+    external fun fieldCoveredMicrostrip(
+        er: Double,
+        h: Double,
+        t: Double,
+        w: Double,
+        d: Double,
+        erCover: Double,
+    ): DoubleArray
+
+    /** Quasi-static 2-D field solver (run off the main thread). Returns `[z0, eps_eff, delay_ps_per_cm]`. */
+    @JvmStatic
+    external fun fieldCoplanar(
+        er: Double,
+        h: Double,
+        t: Double,
+        w: Double,
+        s: Double,
+        grounded: Boolean,
+    ): DoubleArray
+
+    @JvmStatic
+    external fun fieldCoveredMicrostripWidth(
+        er: Double,
+        h: Double,
+        t: Double,
+        z0: Double,
+        d: Double,
+        erCover: Double,
+    ): Double
+
+    @JvmStatic
+    external fun fieldCoplanarWidth(
+        er: Double,
+        h: Double,
+        t: Double,
+        z0: Double,
+        s: Double,
+        grounded: Boolean,
+    ): Double
+
+    // ---- Board stackup, materials & trace geometry (jni_tools.cpp) --------------------------
+
+    /**
+     * Returns 4 doubles per stackup layer (`[thickness, epsilon_r, loss_tangent, sublayers]`),
+     * followed by `from_file` (`0.0` or `1.0`) as the final element (`length = 4 * count + 1`).
+     */
+    @JvmStatic
+    external fun stackupLayerNumbers(board: Long): DoubleArray
+
+    /**
+     * Returns 3 strings per stackup layer (`[name, type, material]`),
+     * followed by `copper_finish` as the final element (`length = 3 * count + 1`).
+     */
+    @JvmStatic
+    external fun stackupLayerTexts(board: Long): Array<String>
+
+    /** Returns 3 doubles per sublayer of [layer]: `[thickness, epsilon_r, loss_tangent]`. */
+    @JvmStatic
+    external fun stackupSubNumbers(board: Long, layer: Int): DoubleArray
+
+    /** Returns 1 material name string per sublayer of [layer]. */
+    @JvmStatic
+    external fun stackupSubMaterials(board: Long, layer: Int): Array<String>
+
+    /**
+     * Applies stackup edits in one undo step:
+     * - [indices]: 2 ints per change `[layer, sub]`
+     * - [values]: 3 doubles per change `[thickness, epsilon_r, loss_tangent]` (negative = unchanged)
+     * - [materials]: 1 nullable string per change (`null` = unchanged)
+     * - [copperFinish]: nullable finish string (`null` = unchanged)
+     * Throws [NetloomException] on failure.
+     */
+    @JvmStatic
+    external fun editStackup(
+        doc: Long,
+        board: Long,
+        indices: IntArray,
+        values: DoubleArray,
+        materials: Array<String?>,
+        copperFinish: String?,
+    )
+
+    /** Returns 4 doubles per dielectric material: `[mask (0/1), epsilon_r, loss_tangent (<0 = n/a), frequency_ghz]`. */
+    @JvmStatic
+    external fun materialNumbers(): DoubleArray
+
+    /** Returns 2 strings per dielectric material: `[name, source]`. */
+    @JvmStatic
+    external fun materialTexts(): Array<String>
+
+    /** Returns 6 doubles: `[kind (KP_TRACE_*), t, h, a, epsilon_r, loss_tangent]`. */
+    @JvmStatic
+    external fun traceGeometry(board: Long, copperLayer: String): DoubleArray
+
+    // ---- Net class target impedance (jni_tools.cpp) -----------------------------------------
+
+    /** Opens net class impedance rules from optional `.kicad_pro` and `.kicad_dru` bytes. */
+    @JvmStatic
+    external fun zrulesOpen(board: Long, projectJson: ByteArray?, dru: ByteArray?): Long
+
+    @JvmStatic
+    external fun zrulesFree(rules: Long)
+
+    @JvmStatic
+    external fun zrulesClassNames(rules: Long): Array<String>
+
+    /** Returns 4 doubles: `[z0, z_diff, gap, tolerance]`. */
+    @JvmStatic
+    external fun zrulesTarget(rules: Long, cls: Int): DoubleArray
+
+    @JvmStatic
+    external fun zrulesSetTarget(
+        rules: Long,
+        cls: Int,
+        z0: Double,
+        zDiff: Double,
+        gap: Double,
+        tolerance: Double,
+    )
+
+    /** Returns copper layer names of the stackup, top to bottom. */
+    @JvmStatic
+    external fun zrulesLayerNames(rules: Long): Array<String>
+
+    /**
+     * Returns 7 doubles per copper layer for net class [cls]:
+     * `[kind (KP_TRACE_*), width, width_min, width_max, pair_width, pair_min, pair_max]`.
+     */
+    @JvmStatic
+    external fun zrulesWidthNumbers(rules: Long, cls: Int): DoubleArray
+
+    /** Returns 2 strings: `[druText, skippedClasses]`. */
+    @JvmStatic
+    external fun zrulesDru(rules: Long): Array<String>
+
+    // ---- Autodesk Eagle conversion (jni_tools.cpp) ------------------------------------------
+
+    /** Converts an Eagle `.brd` or `.sch` to KiCad 10 files: 2 strings per file `[name, text]`. Throws [NetloomException]. */
+    @JvmStatic
+    external fun eagleConvert(data: ByteArray, baseName: String): Array<String>
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netloom - PCB design for Android
+     Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later. -->
+<resources>
+    <style name="Theme.Netloom" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFAFAFA</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

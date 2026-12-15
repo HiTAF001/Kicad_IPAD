@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netloom - PCB design for Android
+     Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature
+        android:glEsVersion="0x00030000"
+        android:required="true" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <application
+        android:name=".NetloomApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Netloom"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Netloom">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_sch" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern=".*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_sch" />
+            </intent-filter>
+
+        </activity>
+    </application>
+
+</manifest>

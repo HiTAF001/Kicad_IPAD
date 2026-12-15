@@ -1,0 +1,24 @@
+# Netloom for Android: the shared C++ core (the repository's own CMakeLists.txt, nothing copied)
+# plus the JNI bindings and the OpenGL ES renderer, as one shared library.
+cmake_minimum_required( VERSION 3.22.1 )
+project( netloom_android CXX )
+
+set( CMAKE_CXX_STANDARD 17 )
+set( CMAKE_CXX_STANDARD_REQUIRED ON )
+set( CMAKE_POSITION_INDEPENDENT_CODE ON )
+
+get_filename_component( NETLOOM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE )
+# only the kpcore library is built; the test tool and the desktop tests stay out
+add_subdirectory( ${NETLOOM_ROOT} ${CMAKE_BINARY_DIR}/netloom_core EXCLUDE_FROM_ALL )
+
+add_library( netloom SHARED
+    board_renderer.cpp
+    jni_util.cpp
+    jni_board.cpp
+    jni_edit.cpp
+    jni_tools.cpp
+)
+target_compile_options( netloom PRIVATE -Wall -Wextra -Wno-unused-parameter )
+target_link_libraries( netloom PRIVATE kpcore GLESv3 EGL log )
+# 16 KB memory pages (Android 15 devices)
+target_link_options( netloom PRIVATE "-Wl,-z,max-page-size=16384" )
