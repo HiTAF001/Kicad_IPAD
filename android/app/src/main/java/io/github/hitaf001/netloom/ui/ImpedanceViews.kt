@@ -277,7 +277,7 @@ fun ImpedancePanel(
                 }
             }
 
-            SectionTitle(tr("Dielectric"))
+            Heading(tr("Dielectric"))
             NumberField(tr("Relative permittivity (εr)"), er, { er = it })
             NumberField(
                 label = when {
@@ -317,7 +317,7 @@ fun ImpedancePanel(
                 Note(tr("No plane under the substrate: air below it."))
             }
 
-            SectionTitle(tr("Trace"))
+            Heading(tr("Trace"))
             if (goal == ImpedanceGoal.IMPEDANCE) {
                 NumberField(tr("Width"), width, { width = it }, unit = "mm")
             } else {
@@ -338,7 +338,7 @@ fun ImpedancePanel(
                 NumberField(tr("Frequency"), frequency, { frequency = it }, unit = "GHz")
             }
 
-            SectionTitle(tr("Result"))
+            Heading(tr("Result"))
             ResultRows(
                 structure = structure,
                 goal = goal,
@@ -350,7 +350,7 @@ fun ImpedancePanel(
             }
 
             if (pcb != null) {
-                SectionTitle(tr("Stackup"))
+                Heading(tr("Stackup"))
                 StackupRows(stackup)
                 if (!stackup.fromFile) {
                     Note(tr("KiCad's default stack for this board (no stackup in the file)."))
@@ -446,7 +446,7 @@ private fun StackupRows(stackup: Stackup) {
 // ---- Rows ------------------------------------------------------------------------------------
 
 @Composable
-private fun SectionTitle(text: String) {
+private fun Heading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
