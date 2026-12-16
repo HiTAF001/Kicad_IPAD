@@ -3021,10 +3021,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectLibrary(name: String) = showLibrary(name, query = "", selected = null)
 
-    /** Searches the open library as the user types; the footprint on show stays while it matches. */
+    /** Searches the open library as the user types and shows the best match. */
     fun searchLibrary(query: String) {
         val browser = _uiState.value.browser
-        if (query != browser.query) showLibrary(browser.library, query, browser.selected)
+        if (query != browser.query) showLibrary(browser.library, query, selected = null)
     }
 
     /** A library folder picked in the system's file browser. */
