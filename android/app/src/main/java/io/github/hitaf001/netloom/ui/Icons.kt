@@ -507,6 +507,38 @@ object NetloomIcons {
         }
     }
 
+    /** Two triangles either side of a vertical axis: mirror left to right. */
+    val MirrorHorizontal: ImageVector by lazy {
+        strokeIcon("MirrorHorizontal") {
+            moveTo(12f, 3.5f); lineTo(12f, 20.5f)
+            moveTo(9f, 7f); lineTo(9f, 17f); lineTo(3f, 17f); close()
+            moveTo(15f, 7f); lineTo(15f, 17f); lineTo(21f, 17f); close()
+        }
+    }
+
+    /** Two triangles above and below a horizontal axis: mirror top to bottom. */
+    val MirrorVertical: ImageVector by lazy {
+        strokeIcon("MirrorVertical") {
+            moveTo(3.5f, 12f); lineTo(20.5f, 12f)
+            moveTo(7f, 9f); lineTo(17f, 9f); lineTo(17f, 3f); close()
+            moveTo(7f, 15f); lineTo(17f, 15f); lineTo(17f, 21f); close()
+        }
+    }
+
+    /** Two arrows chasing each other: update the board from the schematic. */
+    val UpdatePcb: ImageVector by lazy {
+        strokeIcon("UpdatePcb") {
+            moveTo(4.5f, 11f)
+            quadTo(5.5f, 5f, 12f, 5f)
+            quadTo(16f, 5f, 18.5f, 8.5f)
+            moveTo(18.8f, 4.5f); lineTo(18.8f, 8.8f); lineTo(14.5f, 8.8f)
+            moveTo(19.5f, 13f)
+            quadTo(18.5f, 19f, 12f, 19f)
+            quadTo(8f, 19f, 5.5f, 15.5f)
+            moveTo(5.2f, 19.5f); lineTo(5.2f, 15.2f); lineTo(9.5f, 15.2f)
+        }
+    }
+
     val Delete: ImageVector by lazy {
         strokeIcon("Delete") {
             moveTo(4.5f, 7f); lineTo(19.5f, 7f)

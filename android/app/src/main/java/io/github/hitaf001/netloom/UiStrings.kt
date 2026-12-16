@@ -278,6 +278,21 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Board / Schematic" -> R.string.t_board_schematic
     "Switches between the board and the schematic of a project; board edits are kept" -> R.string.t_switches_between_the_board_and_the_schematic_of_
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
+    "Update PCB from schematic" -> R.string.t_update_pcb_from_schematic
+    "Update PCB" -> R.string.t_update_pcb
+    "Comparing the schematic with the board…" -> R.string.t_comparing_the_schematic_with_the_board
+    "Some sub-sheet files are missing; open the whole project folder to update the board." -> R.string.t_some_sub_sheet_files_are_missing_open_the_whole_
+    "The board is up to date with the schematic." -> R.string.t_the_board_is_up_to_date_with_the_schematic
+    "Changes to make: %lld" -> R.string.t_changes_to_make
+    "Symbols: %lld" -> R.string.t_symbols_2
+    "Footprints on the board: %lld" -> R.string.t_footprints_on_the_board
+    "Changes and messages" -> R.string.t_changes_and_messages
+    "The schematic could not be compared with the board." -> R.string.t_the_schematic_could_not_be_compared_with_the_boa
+    "The board was updated from the schematic." -> R.string.t_the_board_was_updated_from_the_schematic
+    "Mirror left to right" -> R.string.t_mirror_left_to_right
+    "Mirror top to bottom" -> R.string.t_mirror_top_to_bottom
+    "Drag it to move it on the 1.27 mm grid; connected wires follow" -> R.string.t_drag_it_to_move_it_on_the_1_27_mm_grid_connected
+    "Editing: select a symbol, label or wire" -> R.string.t_editing_select_a_symbol_label_or_wire
     "Eagle files" -> R.string.t_eagle_files
     "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" -> R.string.t_autodesk_eagle_boards_brd_and_schematics_sch_eag
     "Board house" -> R.string.t_board_house

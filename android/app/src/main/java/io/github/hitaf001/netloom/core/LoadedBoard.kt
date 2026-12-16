@@ -274,6 +274,12 @@ class LoadedBoard private constructor(
     fun netPadCount(net: Int): Int =
         withHandleOrNull { NativeCore.netPadCount(it, net) } ?: 0
 
+    /** Returns the pad count of a footprint/symbol. */
+    fun footprintPadCount(index: Int): Int {
+        val fp = footprints.getOrNull(index)
+        return fp?.padCount ?: 0
+    }
+
     fun pick(
         point: PointD,
         tolerance: Double,
@@ -699,6 +705,10 @@ class LoadedBoard private constructor(
             val handle = NativeCore.loadSchematic(names, datas, root, 0)
             return LoadedBoard(name = name, fileSize = total, handle = handle, lineage = 0)
         }
+
+        /** Builds one sheet from the current state of an editable [SchematicDocument] (off main thread). */
+        fun load(schematic: SchematicDocument, sheet: Int, name: String, fileSize: Int): LoadedBoard =
+            LoadedBoard(name = name, fileSize = fileSize, handle = schematic.board(sheet), lineage = schematic.lineage)
 
         /** Parses Gerber, Excellon drill and ZIP archives as a view-only board (off main thread). */
         fun loadFabrication(files: List<NamedFile>, name: String): LoadedBoard {

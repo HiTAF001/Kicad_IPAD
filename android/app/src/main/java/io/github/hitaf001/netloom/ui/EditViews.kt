@@ -96,7 +96,6 @@ fun EditBar(
     val selectedType = state.selection?.item?.itemType ?: ItemType.NOTHING
     val gridOffLabel = tr("Grid off")
     var showGridMenu by remember { mutableStateOf(false) }
-    var showSaveMenu by remember { mutableStateOf(false) }
 
     val buttonWidth = if (isWide) 40.dp else 34.dp
     val buttonHeight = if (isWide) 40.dp else 36.dp
@@ -119,7 +118,6 @@ fun EditBar(
         tr("Delete")
     }
     val gridDesc = tr("Grid: %@", gridTitle(state.gridStep, gridOffLabel))
-    val saveDesc = if (state.docState.modified) tr("Save (unsaved changes)") else tr("Save")
 
     Surface(
         modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
@@ -314,56 +312,224 @@ fun EditBar(
 
             BarDivider(horizontalPadding = dividerPadding)
 
-            // Save / Save as menu with unsaved dot
-            Box {
-                IconButton(
-                    onClick = { showSaveMenu = true },
-                    enabled = state.canEdit,
-                    modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
-                ) {
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        Icon(
-                            imageVector = NetloomIcons.Save,
-                            contentDescription = saveDesc,
-                            modifier = Modifier.size(iconSize),
-                        )
-                        if (state.docState.modified) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(NetloomWarningOrange),
-                            )
-                        }
-                    }
-                }
+            SaveMenuButton(
+                state = state,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onSave = onSave,
+                onSaveAs = onSaveAs,
+            )
 
-                DropdownMenu(
-                    expanded = showSaveMenu,
-                    onDismissRequest = { showSaveMenu = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(if (state.canSaveInPlace) tr("Save") else tr("Save…")) },
-                        leadingIcon = {
-                            Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                        },
-                        onClick = {
-                            showSaveMenu = false
-                            onSave()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(tr("Save as…")) },
-                        leadingIcon = {
-                            Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                        },
-                        onClick = {
-                            showSaveMenu = false
-                            onSaveAs()
-                        },
+            if (state.isRebuilding || state.isSaving) {
+                val updatingDesc = tr("Updating the board")
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier
+                        .padding(horizontal = 6.dp)
+                        .size(18.dp)
+                        .semantics { contentDescription = updatingDesc },
+                )
+            }
+
+            IconButton(
+                onClick = onFinishEditing,
+                modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Close,
+                    contentDescription = tr("Finish editing"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(iconSize),
+                )
+            }
+        }
+    }
+}
+
+/** "Save" / "Save as" menu with a dot while there are unsaved changes. */
+@Composable
+private fun SaveMenuButton(
+    state: BoardUiState,
+    buttonWidth: Dp,
+    buttonHeight: Dp,
+    iconSize: Dp,
+    onSave: () -> Unit,
+    onSaveAs: () -> Unit,
+) {
+    var showSaveMenu by remember { mutableStateOf(false) }
+    val saveDesc = if (state.docState.modified) tr("Save (unsaved changes)") else tr("Save")
+
+    Box {
+        IconButton(
+            onClick = { showSaveMenu = true },
+            enabled = state.canEdit,
+            modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+        ) {
+            Box(contentAlignment = Alignment.TopEnd) {
+                Icon(
+                    imageVector = NetloomIcons.Save,
+                    contentDescription = saveDesc,
+                    modifier = Modifier.size(iconSize),
+                )
+                if (state.docState.modified) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(NetloomWarningOrange),
                     )
                 }
             }
+        }
+
+        DropdownMenu(
+            expanded = showSaveMenu,
+            onDismissRequest = { showSaveMenu = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(if (state.canSaveInPlace) tr("Save") else tr("Save…")) },
+                leadingIcon = {
+                    Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                },
+                onClick = {
+                    showSaveMenu = false
+                    onSave()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(tr("Save as…")) },
+                leadingIcon = {
+                    Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                },
+                onClick = {
+                    showSaveMenu = false
+                    onSaveAs()
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Floating toolbar while a schematic is edited, matching `SchematicEditBar` in
+ * `App/EditViews.swift`: undo, redo, rotate, mirror, delete, reference and value, save.
+ */
+@Composable
+fun SchematicEditBar(
+    state: BoardUiState,
+    isWide: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onRotate: () -> Unit,
+    onMirror: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    onOpenSheet: (EditSheet) -> Unit,
+    onSave: () -> Unit,
+    onSaveAs: () -> Unit,
+    onFinishEditing: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val buttonWidth = if (isWide) 40.dp else 34.dp
+    val buttonHeight = if (isWide) 40.dp else 36.dp
+    val iconSize = if (isWide) 20.dp else 18.dp
+    val dividerPadding = if (isWide) 3.dp else 1.dp
+    val docState = state.docState
+
+    Surface(
+        modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
+        ) {
+            EditBarButton(
+                icon = NetloomIcons.Undo,
+                description = if (docState.undoLabel.isEmpty()) tr("Undo") else tr("Undo: %@", docState.undoLabel),
+                enabled = docState.canUndo && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = onUndo,
+            )
+            EditBarButton(
+                icon = NetloomIcons.Redo,
+                description = if (docState.redoLabel.isEmpty()) tr("Redo") else tr("Redo: %@", docState.redoLabel),
+                enabled = docState.canRedo && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = onRedo,
+            )
+
+            BarDivider(horizontalPadding = dividerPadding)
+
+            EditBarButton(
+                icon = NetloomIcons.RotateLeft,
+                description = tr("Rotate 90° left"),
+                enabled = state.schematicCanRotate && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = onRotate,
+            )
+            EditBarButton(
+                icon = NetloomIcons.MirrorHorizontal,
+                description = tr("Mirror left to right"),
+                enabled = state.schematicCanRotate && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = { onMirror(false) },
+            )
+            EditBarButton(
+                icon = NetloomIcons.MirrorVertical,
+                description = tr("Mirror top to bottom"),
+                enabled = state.schematicCanRotate && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = { onMirror(true) },
+            )
+            EditBarButton(
+                icon = NetloomIcons.Delete,
+                description = tr("Delete"),
+                enabled = state.schematicEditItem != null && state.canEdit,
+                destructive = true,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = onDelete,
+            )
+            if (state.editFootprint != null) {
+                EditBarButton(
+                    icon = NetloomIcons.TextFields,
+                    description = tr("Reference and value"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onOpenSheet(EditSheet.FIELDS) },
+                )
+            }
+
+            BarDivider(horizontalPadding = dividerPadding)
+
+            SaveMenuButton(
+                state = state,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onSave = onSave,
+                onSaveAs = onSaveAs,
+            )
 
             if (state.isRebuilding || state.isSaving) {
                 val updatingDesc = tr("Updating the board")

@@ -97,12 +97,12 @@ Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programm
 
 | | Contents | State |
 |---|---|---|
-| 1 | Viewer: boards, schematics, project folders, Gerber files, samples, layers, pan / zoom, selection, net highlight, search, info, measuring, help, 11 languages, CI with APK and emulator screenshots | in work |
-| 2 | Editing: move, rotate, delete, fields, track width, via, undo / redo, save, save as, external changes | |
-| 3 | Drawing tracks with stylus or finger, push-and-shove, layer change vias | |
-| 4 | Design rule check with `.kicad_pro` / `.kicad_dru` | |
-| 5 | Fabrication files with JLCPCB / PCBWay presets, opening them as Gerber | |
-| 6 | Schematic editing, "Update PCB from schematic" | |
+| 1 | Viewer: boards, schematics, project folders, Gerber files, samples, layers, pan / zoom, selection, net highlight, search, info, measuring, help, 11 languages, CI with APK and emulator screenshots | done, seen in the emulator (CI); not tried on a device |
+| 2 | Editing: move, rotate, delete, fields, track width, via, undo / redo, save, save as, external changes | done, seen in the emulator (CI); not tried on a device |
+| 3 | Drawing tracks with stylus or finger, push-and-shove, layer change vias | done, seen in the emulator (CI); not tried on a device |
+| 4 | Design rule check with `.kicad_pro` / `.kicad_dru` | done, seen in the emulator (CI); not tried on a device |
+| 5 | Fabrication files with JLCPCB / PCBWay presets, opening them as Gerber | done, seen in the emulator (CI); not tried on a device |
+| 6 | Schematic editing, "Update PCB from schematic" | written |
 | 7 | New board, outline, footprint library, new part, projects and locations | |
 | 8 | Impedance calculator, net class impedance, stackup editor | |
 

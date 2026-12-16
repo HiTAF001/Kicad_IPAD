@@ -31,6 +31,8 @@ import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
+import io.github.hitaf001.netloom.core.PcbUpdatePlan
+import io.github.hitaf001.netloom.core.PcbUpdateReport
 import io.github.hitaf001.netloom.core.PickedItem
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.ProjectFiles
@@ -38,6 +40,8 @@ import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteSettings
 import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SampleBoard
+import io.github.hitaf001.netloom.core.SchematicDocument
+import io.github.hitaf001.netloom.core.SchematicEdit
 import io.github.hitaf001.netloom.core.SchematicSymbolEntry
 import io.github.hitaf001.netloom.core.Selection
 import io.github.hitaf001.netloom.core.SheetEntry
@@ -225,6 +229,16 @@ data class BoardUiState(
     val fabBoardGeneration: Int = -1,
     val fabExportRequest: FabExportRequest? = null,
     val shareFileRequest: ShareFileRequest? = null,
+    // Schematic editing and "Update PCB from schematic" (Phase 6)
+    /** The shown schematic's files are at hand, so edit mode can turn them into a document. */
+    val hasSchematicSource: Boolean = false,
+    val parkedCanSaveInPlace: Boolean = false,
+    /** Asks the UI for a folder (`OpenDocumentTree`) that takes every sheet file. */
+    val saveFolderRequest: Int? = null,
+    val pcbUpdateShown: Boolean = false,
+    val pcbUpdateRunning: Boolean = false,
+    val pcbUpdate: PcbUpdateReport? = null,
+    val pcbUpdateError: String? = null,
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
@@ -234,6 +248,37 @@ data class BoardUiState(
 
     val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving
     val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
+
+    /** Every view with unsaved edits can be written back to the files it came from. */
+    val canSaveAllInPlace: Boolean
+        get() = (!docState.modified || canSaveInPlace) && (!hasParkedUnsavedEdits || parkedCanSaveInPlace)
+
+    /** A schematic whose files can be edited: a project, a sample or one sheet file. */
+    val canEditSchematic: Boolean get() = isSchematicView && !isImportedView && hasSchematicSource
+
+    /** The board of a project that also has its schematic. */
+    val canUpdateFromSchematic: Boolean
+        get() = project?.hasSchematic == true && hasDocument && board != null && !isViewOnly
+
+    /** What schematic edits apply to: the selected item, a pin standing for its symbol. */
+    val schematicEditItem: PickedItem?
+        get() {
+            val item = selection?.item ?: return null
+            if (!isSchematicView) return null
+            return when (item.itemType) {
+                ItemType.SCH_PIN -> if (item.footprint >= 0) PickedItem.symbol(item.footprint) else null
+                ItemType.SCH_SYMBOL, ItemType.SCH_WIRE, ItemType.SCH_JUNCTION, ItemType.SCH_LABEL,
+                ItemType.SCH_SHEET, ItemType.SCH_NOTE, ItemType.SCH_SHEET_PIN -> item
+                else -> null
+            }
+        }
+
+    /** Symbols and labels turn and mirror. */
+    val schematicCanRotate: Boolean
+        get() {
+            val type = schematicEditItem?.itemType ?: return false
+            return type == ItemType.SCH_SYMBOL || type == ItemType.SCH_LABEL
+        }
 
     val canSwitchView: Boolean
         get() = project?.hasBoard == true && project.hasSchematic && board != null &&
@@ -289,13 +334,17 @@ data class BoardUiState(
             )
         }
 
-    /** The footprint edits apply to: the selected footprint, or the footprint of a selected pad. */
+    /**
+     * The footprint edits apply to: the selected footprint, or the footprint of a selected pad. In a
+     * schematic, the selected symbol or the symbol of a selected pin.
+     */
     val editFootprint: Int?
         get() {
-            val item = selection?.item ?: return null
-            if (item.itemType == ItemType.FOOTPRINT || item.itemType == ItemType.SCH_SYMBOL) {
-                return item.index
+            if (isSchematicView) {
+                return schematicEditItem?.takeIf { it.itemType == ItemType.SCH_SYMBOL }?.index
             }
+            val item = selection?.item ?: return null
+            if (item.itemType == ItemType.FOOTPRINT) return item.index
             return if (item.footprint >= 0) item.footprint else null
         }
 
@@ -386,17 +435,42 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         ),
     )
 
+    /** A view with its document: the one on screen, or the project's other one while it waits. */
     private class ParkedView(
         val board: LoadedBoard,
         val document: BoardDocument?,
         val fileUri: Uri?,
         val fileWritable: Boolean,
         val docState: DocumentState,
-    )
+        val schDocument: SchematicDocument? = null,
+    ) {
+        fun withState(next: DocumentState, uri: Uri? = fileUri, writable: Boolean = fileWritable): ParkedView =
+            ParkedView(board, document, uri, writable, next, schDocument)
+
+        fun close() {
+            board.close()
+            document?.close()
+            schDocument?.close()
+        }
+    }
 
     private class LoadedPayload(
         val board: LoadedBoard,
         val document: BoardDocument?,
+        val schDocument: SchematicDocument? = null,
+    ) {
+        fun close() {
+            board.close()
+            document?.close()
+            schDocument?.close()
+        }
+    }
+
+    /** The open schematic's files and where each one came from (no uri: a sample). */
+    private class SchematicSource(
+        val files: List<NamedFile>,
+        val uris: Map<String, Uri>,
+        val writable: Boolean,
     )
 
     private sealed interface Reselect {
@@ -406,6 +480,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private var document: BoardDocument? = null
+    private var schDocument: SchematicDocument? = null
+    private var schematicSource: SchematicSource? = null
+    private var pendingSchematicEdit: ((LoadedBoard, SchematicDocument) -> Unit)? = null
+    private var pcbPlan: PcbUpdatePlan? = null
+    private var pcbPlanSchematic: LoadedBoard? = null
+    private var pcbUpdateGeneration: Int = 0
     private var fileUri: Uri? = null
     private var fileWritable: Boolean = false
     private var projectFolderUri: Uri? = null
@@ -416,6 +496,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var toastCounter: Int = 0
     private var toastJob: Job? = null
     private var saveAsCounter: Int = 0
+    private var saveAsIsParked: Boolean = false
     private var rebuildGeneration: Int = 0
     private var pendingActionAfterSave: PendingAction? = null
 
@@ -440,6 +521,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingPanel: ActivePanel? = null
     private var pendingEditSheet: EditSheet? = null
     private var pendingDemo: String? = null
+    private var schematicDemo: Boolean = false
 
     init {
         viewModelScope.launch {
@@ -458,11 +540,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        dropPcbPlan()
         _uiState.value.board?.close()
         document?.close()
         document = null
-        parkedView?.board?.close()
-        parkedView?.document?.close()
+        schDocument?.close()
+        schDocument = null
+        parkedView?.close()
         parkedView = null
     }
 
@@ -651,6 +735,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             "fab" -> openPanel(ActivePanel.FAB)
 
+            "pcbupdate" -> planPcbUpdate()
+
+            // Edit mode on a schematic, a small symbol dragged down with its wires.
+            "schedit" -> {
+                schematicDemo = true
+                setEditMode(true)
+            }
+
             "gerber" -> {
                 val name = board.name
                 startLoad(name)
@@ -698,12 +790,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             var writable = false
+            var sheetFile: NamedFile? = null
             val result = loadOnBackground {
                 val named = FileReader.read(app, uri)
                 val name = ProjectFiles.fileStem(named.name)
                 when {
-                    LoadedBoard.looksLikeSchematic(named.data) ->
+                    LoadedBoard.looksLikeSchematic(named.data) -> {
+                        sheetFile = named
+                        writable = FileWriter.canWrite(app, uri)
                         LoadedPayload(LoadedBoard.loadSchematic(listOf(named), root = 0, name = name), null)
+                    }
                     LoadedBoard.eagleKind(named.data) != EagleKind.NONE ->
                         LoadedPayload(LoadedBoard.loadBoard(named.data, name = name), null)
                     LoadedBoard.looksLikeFabrication(named.data) ->
@@ -728,6 +824,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 project = null,
                 folderUri = null,
                 fileUris = emptyMap(),
+                sheetFile = sheetFile,
             )
         }
     }
@@ -953,10 +1050,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             pending.set(null)
             result
         } finally {
-            pending.getAndSet(null)?.let {
-                it.board.close()
-                it.document?.close()
-            }
+            pending.getAndSet(null)?.close()
         }
     }
 
@@ -977,14 +1071,27 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         project: ProjectFiles?,
         folderUri: Uri?,
         fileUris: Map<String, Uri>,
+        sheetFile: NamedFile? = null,
     ) {
         result.onSuccess { payload ->
             val oldBoard = _uiState.value.board
             val oldDocument = document
+            val oldSchDocument = schDocument
             val oldParked = parkedView
             parkedView = null
             projectFolderUri = folderUri
             projectFileUris = fileUris
+            schematicSource = when {
+                sheetFile != null && fileUri != null ->
+                    SchematicSource(listOf(sheetFile), mapOf(sheetFile.name to fileUri), fileWritable)
+                project != null && project.hasSchematic && !project.isEagle ->
+                    SchematicSource(
+                        files = project.schematic,
+                        uris = fileUris.filterKeys { name -> project.schematic.any { it.name == name } },
+                        writable = false, // asked for when editing starts
+                    )
+                else -> null
+            }
 
             val applyFlip = pendingFlip && !payload.board.isSchematic
             val panel = pendingPanel
@@ -1018,16 +1125,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (oldDocument != null && oldDocument !== payload.document) {
                 oldDocument.close()
             }
-            if (oldParked != null) {
-                if (oldParked.board !== payload.board && oldParked.board !== oldBoard) {
-                    oldParked.board.close()
-                }
-                if (oldParked.document != null && oldParked.document !== payload.document &&
-                    oldParked.document !== oldDocument
-                ) {
-                    oldParked.document.close()
-                }
-            }
+            oldSchDocument?.close()
+            oldParked?.close()
 
             if (demo != null) {
                 pendingEditSheet = editSheet
@@ -1078,7 +1177,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         drcRunGeneration += 1
         fabRunGeneration += 1
         pendingFabExportBytes = null
+        pendingSchematicEdit = null
+        dropPcbPlan()
         document = view.document
+        schDocument = view.schDocument
         fileUri = view.fileUri
         fileWritable = view.fileWritable
 
@@ -1133,14 +1235,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 focusRequest = null,
                 activePanel = nextPanel,
                 editMode = false,
-                hasDocument = view.document != null,
+                hasDocument = view.document != null || view.schDocument != null,
                 docState = view.docState,
                 hasParkedUnsavedEdits = parkedView?.docState?.modified == true,
-                canSaveInPlace = if (view.document != null) {
-                    view.fileUri != null && view.fileWritable
-                } else {
-                    parkedView?.let { it.docState.modified && it.fileUri != null && it.fileWritable } == true
-                },
+                canSaveInPlace = canWriteBack(view),
+                parkedCanSaveInPlace = parkedView?.let { canWriteBack(it) } == true,
+                hasSchematicSource = schematicSource != null,
+                pcbUpdateShown = false,
+                pcbUpdateRunning = false,
+                pcbUpdate = null,
+                pcbUpdateError = null,
                 isRebuilding = false,
                 dragPreview = null,
                 activeEditSheet = null,
@@ -1165,6 +1269,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         watch(watchList())
     }
 
+    /** Whether "Save" can write [view] over the file or files it was opened from. */
+    private fun canWriteBack(view: ParkedView): Boolean = when {
+        view.schDocument != null -> schematicSource?.writable == true
+        view.document != null -> view.fileUri != null && view.fileWritable
+        else -> false
+    }
+
     // ---- Project view switching (Board <-> Schematic) ---------------------------------------
 
     /**
@@ -1183,6 +1294,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             fileUri = fileUri,
             fileWritable = fileWritable,
             docState = state.docState,
+            schDocument = schDocument,
         )
 
         val other = parkedView
@@ -1270,12 +1382,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pendingActionAfterSave = null
 
         // Clear modified flags so the action proceeds; handles are closed when replaced.
-        val oldParked = parkedView
+        parkedView?.close()
         parkedView = null
-        if (oldParked != null) {
-            oldParked.board.close()
-            oldParked.document?.close()
-        }
 
         _uiState.update {
             it.copy(
@@ -1294,32 +1402,29 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pendingActionAfterSave = action
         _uiState.update { it.copy(pendingAction = null) }
 
-        // If the edited board is parked while viewing its schematic, save the parked board.
-        val parked = parkedView
-        if (document == null && parked?.document != null && parked.docState.modified) {
-            saveTargetDocument(
-                doc = parked.document,
-                uri = parked.fileUri,
-                writable = parked.fileWritable,
-                isParked = true,
-                overwrite = false,
-            )
-            return
-        }
+        saveNextUnsaved()
+    }
 
-        if (state.canSaveInPlace) {
-            save(overwrite = false)
-        } else {
-            // Sample or read-only file: prompt Save as; continue after Save as succeeds.
-            saveAs()
-        }
-        // If save did not start (e.g. nothing left to save), clear or execute immediately.
-        if (!_uiState.value.isSaving && _uiState.value.saveAsRequest == null && _uiState.value.externalChange == null) {
-            val next = pendingActionAfterSave
-            pendingActionAfterSave = null
-            if (next != null && !_uiState.value.unsavedEdits) {
-                executePendingAction(next)
+    /**
+     * Saves the view on screen, then the parked one; runs the waiting action once nothing is unsaved.
+     * Called again after each successful save.
+     */
+    private fun saveNextUnsaved() {
+        val parked = parkedView
+        when {
+            _uiState.value.docState.modified -> save(overwrite = false)
+            parked != null && parked.docState.modified -> saveParked(parked, overwrite = false)
+            else -> {
+                val next = pendingActionAfterSave
+                pendingActionAfterSave = null
+                if (next != null) executePendingAction(next)
+                return
             }
+        }
+        // A save that could not start must not leave the action waiting for a later one.
+        val now = _uiState.value
+        if (!now.isSaving && now.saveAsRequest == null && now.saveFolderRequest == null && now.externalChange == null) {
+            pendingActionAfterSave = null
         }
     }
 
@@ -1339,7 +1444,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun openSheet(index: Int, followUp: SheetFollowUp = SheetFollowUp.None) {
         val state = _uiState.value
         val current = state.board ?: return
-        if (!current.isSchematic || index !in current.sheets.indices || state.isLoading) return
+        if (!current.isSchematic || index !in current.sheets.indices) return
+        if (state.isLoading || state.isRebuilding || state.isSaving) return
 
         if (index == current.sheetIndex) {
             runFollowUp(followUp)
@@ -1349,19 +1455,33 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val sheetTitle = current.sheets[index].displayTitle(app.tr("Root sheet"))
         startLoad(sheetTitle)
 
+        val schDoc = schDocument
+        val editing = state.editMode
+
         viewModelScope.launch {
-            val result = loadOnBackground { LoadedPayload(current.openSheet(index), null) }
+            val result = loadOnBackground {
+                val sheet = if (schDoc != null) {
+                    LoadedBoard.load(schDoc, sheet = index, name = current.name, fileSize = current.fileSize)
+                } else {
+                    current.openSheet(index)
+                }
+                LoadedPayload(sheet, null)
+            }
             result.onSuccess { payload ->
                 val view = ParkedView(
                     board = payload.board,
                     document = null,
                     fileUri = null,
                     fileWritable = false,
-                    docState = DocumentState(),
+                    docState = schDoc?.state() ?: DocumentState(),
+                    schDocument = schDoc,
                 )
                 presentView(view, project = _uiState.value.project, keepLayers = true)
                 if (current !== payload.board && current !== parkedView?.board) {
                     current.close()
+                }
+                if (editing && schDoc != null) {
+                    setEditMode(true)
                 }
                 runFollowUp(followUp)
             }.onFailure { error ->
@@ -1412,6 +1532,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if ((panel == ActivePanel.DRC || panel == ActivePanel.FAB) && (state.board == null || state.isViewOnly)) {
             return
         }
+        closePcbUpdate()
         _uiState.update { it.copy(activePanel = panel, activeEditSheet = null) }
         triggerPanelWork(panel)
     }
@@ -1424,6 +1545,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         ) {
             return
         }
+        closePcbUpdate()
         _uiState.update {
             it.copy(
                 activePanel = if (opening) panel else null,
@@ -1457,6 +1579,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openEditSheet(sheet: EditSheet) {
+        closePcbUpdate()
         _uiState.update { it.copy(activeEditSheet = sheet, activePanel = null) }
     }
 
@@ -1594,8 +1717,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             flipped = state.flipped,
         )
 
-        if (state.editMode && !state.isSchematicView) {
-            hits = editCandidates(hits)
+        if (state.editMode) {
+            hits = if (state.isSchematicView) schematicEditCandidates(hits) else editCandidates(hits)
         }
 
         val first = hits.firstOrNull()
@@ -1806,8 +1929,18 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setEditMode(enabled: Boolean) {
         val state = _uiState.value
-        if (enabled && (state.isViewOnly || document == null)) return
         if (enabled == state.editMode) return
+        if (enabled) {
+            if (state.isSchematicView) {
+                if (!state.canEditSchematic) return
+                if (schDocument == null) {
+                    beginSchematicEditing() // edits need the schematic's files as a document
+                    return
+                }
+            } else if (state.isViewOnly || document == null) {
+                return
+            }
+        }
 
         _uiState.update { s ->
             if (enabled) {
@@ -1846,6 +1979,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteTarget(state: BoardUiState = _uiState.value): DeleteTarget? {
         val board = state.board ?: return null
         val sel = state.selection ?: return null
+        if (board.isSchematic) return null // see deleteSchematicSelection
         val fp = state.editFootprint
         if (fp != null) {
             val ref = board.footprints.getOrNull(fp)?.reference.orEmpty()
@@ -1883,13 +2017,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun rebuild(reselect: Reselect, retryAfterFailure: Boolean = true) {
         val board = _uiState.value.board ?: return
-        val doc = document ?: return
+        val doc = document
+        val schDoc = if (board.isSchematic) schDocument else null
+        if (doc == null && schDoc == null) return
 
         rebuildGeneration += 1
         val generation = rebuildGeneration
         val name = board.name
         val size = board.fileSize
-        val updatedDocState = doc.state()
+        val sheet = board.sheetIndex
+        val updatedDocState = schDoc?.state() ?: doc?.state() ?: DocumentState()
 
         _uiState.update {
             it.copy(
@@ -1900,7 +2037,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             val result = loadOnBackground {
-                LoadedPayload(LoadedBoard.load(doc, name = name, fileSize = size), null)
+                val rebuilt = when {
+                    schDoc != null -> LoadedBoard.load(schDoc, sheet = sheet, name = name, fileSize = size)
+                    doc != null -> LoadedBoard.load(doc, name = name, fileSize = size)
+                    else -> throw NetloomException(app.tr("The board could not be built."))
+                }
+                LoadedPayload(rebuilt, null)
             }
             finishRebuild(result, generation = generation, reselect = reselect, retryAfterFailure = retryAfterFailure)
         }
@@ -1958,13 +2100,20 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (_uiState.value.activePanel == ActivePanel.FAB) {
                 makeFabrication()
             }
+
+            val nextEdit = pendingSchematicEdit
+            if (nextEdit != null) {
+                pendingSchematicEdit = null
+                performSchematic(reselect, nextEdit)
+            }
         }.onFailure { error ->
             pendingEditSheet = null
+            pendingSchematicEdit = null
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
             val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The board could not be built.")
             showToast(app.tr("The board could not be updated: %@", msg), isError = true)
 
-            if (retryAfterFailure && document?.undo() == true) {
+            if (retryAfterFailure && (schDocument?.undo() ?: document?.undo()) == true) {
                 rebuild(Reselect.None, retryAfterFailure = false)
             }
         }
@@ -2026,6 +2175,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val newVal = if (value != entry.value) value else null
         if (newRef == null && newVal == null) return
 
+        if (board.isSchematic) {
+            setSchematicFields(fp, newRef, newVal)
+            return
+        }
+
         perform(Reselect.Item(PickedItem.footprint(fp))) { b, doc ->
             b.setReferenceAndValue(fp, newRef, newVal, doc)
         }
@@ -2059,11 +2213,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun undo() {
         val state = _uiState.value
         if (!state.canEdit) return
-        val doc = document ?: return
 
         val label = state.docState.undoLabel
         val reselect = undoReselect()
-        if (!doc.undo()) return
+        if ((schDocument?.undo() ?: document?.undo()) != true) return
 
         rebuild(reselect)
         if (label.isNotEmpty()) {
@@ -2074,11 +2227,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun redo() {
         val state = _uiState.value
         if (!state.canEdit) return
-        val doc = document ?: return
 
         val label = state.docState.redoLabel
         val reselect = undoReselect()
-        if (!doc.redo()) return
+        if ((schDocument?.redo() ?: document?.redo()) != true) return
 
         rebuild(reselect)
         if (label.isNotEmpty()) {
@@ -2092,6 +2244,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (!state.editMode || state.drawTool || !state.canEdit) return false
         val board = state.board ?: return false
+
+        if (state.isSchematicView) {
+            val item = state.schematicEditItem ?: return false
+            val candidates = schematicEditCandidates(
+                board.pick(
+                    point = point,
+                    tolerance = tolerance,
+                    visible = visibilityBytes(board, state.visibleSlots),
+                    hiddenKinds = hiddenKindMask(state.hiddenKinds),
+                    flipped = false,
+                ),
+            )
+            return candidates.any { it.type == item.type && it.index == item.index }
+        }
+
         val fp = state.editFootprint ?: return false
 
         val hits = board.pick(
@@ -2104,9 +2271,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         return hits.any { it.footprint == fp || (it.itemType == ItemType.FOOTPRINT && it.index == fp) }
     }
 
-    /** Offset that places the footprint anchor onto the active grid step. */
+    /** Offset that places the footprint anchor onto the active grid step (schematics: 50 mil steps). */
     fun dragSnapped(raw: PointD): PointD {
         val state = _uiState.value
+        if (state.isSchematicView) {
+            return PointD(
+                roundHalfAwayFromZero(raw.x / SCHEMATIC_GRID) * SCHEMATIC_GRID,
+                roundHalfAwayFromZero(raw.y / SCHEMATIC_GRID) * SCHEMATIC_GRID,
+            )
+        }
         val step = state.gridStep
         if (step <= 0.0) return raw
         val board = state.board ?: return raw
@@ -2121,9 +2294,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dragEnded(raw: PointD): Boolean {
-        val fp = _uiState.value.editFootprint ?: return false
         val delta = dragSnapped(raw)
         if (hypot(delta.x, delta.y) <= 1e-6) return false
+
+        if (_uiState.value.isSchematicView) {
+            val item = _uiState.value.schematicEditItem ?: return false
+            return performSchematic(Reselect.Item(item)) { board, doc ->
+                SchematicEdit.move(doc, board, item.toIntArray(), delta.x, delta.y, drag = true)
+            }
+        }
+
+        val fp = _uiState.value.editFootprint ?: return false
 
         return if (perform(Reselect.Item(PickedItem.footprint(fp))) { board, doc ->
                 board.moveFootprint(fp, delta.x, delta.y, doc)
@@ -2134,6 +2315,252 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             false
         }
+    }
+
+    // ---- Schematic editing (Phase 6) --------------------------------------------------------
+
+    /** Turns the shown schematic into an editable document, staying on the same sheet. */
+    private fun beginSchematicEditing() {
+        val state = _uiState.value
+        val current = state.board ?: return
+        val source = schematicSource ?: return
+        if (state.isLoading || state.isRebuilding || state.isSaving) return
+
+        val sheet = current.sheetIndex
+        val name = current.name
+        startLoad(name)
+
+        viewModelScope.launch {
+            var writable = false
+            val result = loadOnBackground {
+                writable = source.files.all { file ->
+                    source.uris[file.name]?.let { FileWriter.canWrite(app, it) } == true
+                }
+                val doc = SchematicDocument.create(
+                    names = Array(source.files.size) { source.files[it].name },
+                    datas = Array(source.files.size) { source.files[it].data },
+                    root = -1,
+                )
+                val board = try {
+                    LoadedBoard.load(doc, sheet = sheet, name = name, fileSize = current.fileSize)
+                } catch (t: Throwable) {
+                    doc.close()
+                    throw t
+                }
+                LoadedPayload(board, null, doc)
+            }
+            result.onSuccess { payload ->
+                schematicSource = SchematicSource(source.files, source.uris, writable)
+                presentView(
+                    view = ParkedView(
+                        board = payload.board,
+                        document = null,
+                        fileUri = null,
+                        fileWritable = false,
+                        docState = payload.schDocument?.state() ?: DocumentState(),
+                        schDocument = payload.schDocument,
+                    ),
+                    project = _uiState.value.project,
+                    keepLayers = true,
+                )
+                current.close()
+                setEditMode(true)
+
+                if (schematicDemo) {
+                    schematicDemo = false
+                    runSchematicDemo()
+                }
+            }.onFailure { error ->
+                schematicDemo = false
+                _uiState.update { it.copy(isLoading = false) }
+                showToast(
+                    error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be opened."),
+                    isError = true,
+                )
+            }
+        }
+    }
+
+    private fun runSchematicDemo() {
+        val board = _uiState.value.board ?: return
+        val symbol = board.footprints.firstOrNull { it.padCount == 2 } ?: board.footprints.firstOrNull() ?: return
+        val item = PickedItem.symbol(symbol.id)
+        selectItem(board, item, listOf(item), null)
+        performSchematic(Reselect.Item(item)) { b, doc ->
+            SchematicEdit.move(doc, b, item.toIntArray(), 0.0, 5.08, drag = true)
+        }
+    }
+
+    /** In edit mode a pin stands for its symbol. */
+    private fun schematicEditCandidates(hits: List<PickedItem>): List<PickedItem> {
+        val out = ArrayList<PickedItem>(hits.size)
+        for (h in hits) {
+            val item = if (h.itemType == ItemType.SCH_PIN && h.footprint >= 0) PickedItem.symbol(h.footprint) else h
+            if (out.none { it.type == item.type && it.index == item.index }) {
+                out.add(item)
+            }
+        }
+        return out
+    }
+
+    /** Runs one edit against the open sheet, then rebuilds it in the background. */
+    private fun performSchematic(reselect: Reselect, op: (LoadedBoard, SchematicDocument) -> Unit): Boolean {
+        val state = _uiState.value
+        val board = state.board ?: return false
+        val doc = schDocument ?: return false
+        if (!board.isSchematic || state.isRebuilding || state.isSaving || state.isLoading) return false
+
+        try {
+            op(board, doc)
+        } catch (t: Throwable) {
+            showToast(t.message?.takeIf { it.isNotBlank() } ?: app.tr("The edit could not be made."), isError = true)
+            return false
+        }
+
+        rebuild(reselect)
+        return true
+    }
+
+    fun rotateSchematicSelection() {
+        val state = _uiState.value
+        val item = state.schematicEditItem ?: return
+        if (!state.schematicCanRotate) return
+        performSchematic(Reselect.Item(item)) { board, doc ->
+            SchematicEdit.rotate(doc, board, item.toIntArray())
+        }
+    }
+
+    fun mirrorSchematicSelection(vertical: Boolean) {
+        val state = _uiState.value
+        val item = state.schematicEditItem ?: return
+        if (!state.schematicCanRotate) return
+        performSchematic(Reselect.Item(item)) { board, doc ->
+            SchematicEdit.mirror(doc, board, item.toIntArray(), mirrorX = vertical)
+        }
+    }
+
+    fun deleteSchematicSelection() {
+        val state = _uiState.value
+        val item = state.schematicEditItem ?: return
+        val title = state.selection?.info?.title.orEmpty()
+        val deleted = performSchematic(Reselect.None) { board, doc ->
+            SchematicEdit.delete(doc, board, item.toIntArray())
+        }
+        if (deleted) {
+            _uiState.update { it.copy(selection = null) }
+            showToast(app.tr("%@ deleted", title), offersUndo = true)
+        }
+    }
+
+    /** Reference and value of a symbol: one edit each, the second follows the first one's rebuild. */
+    private fun setSchematicFields(symbol: Int, reference: String?, value: String?) {
+        val setReference = { board: LoadedBoard, doc: SchematicDocument ->
+            SchematicEdit.setField(doc, board, symbol, "Reference", reference.orEmpty())
+        }
+        val setValue = { board: LoadedBoard, doc: SchematicDocument ->
+            SchematicEdit.setField(doc, board, symbol, "Value", value.orEmpty())
+        }
+        val first = if (reference != null) setReference else setValue
+        if (performSchematic(Reselect.Item(PickedItem.symbol(symbol)), first)) {
+            pendingSchematicEdit = if (reference != null && value != null) setValue else null
+        }
+    }
+
+    // ---- Update PCB from schematic (Phase 6) ------------------------------------------------
+
+    /** Compares the project's schematic (with its unsaved edits) with the open board. */
+    fun planPcbUpdate() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val project = state.project ?: return
+        if (!state.canUpdateFromSchematic || !state.canEdit || state.pcbUpdateRunning) return
+
+        dropPcbPlan()
+        val generation = pcbUpdateGeneration
+        val parkedSchematic = parkedView?.board?.takeIf { it.isSchematic }
+        _uiState.update {
+            it.copy(
+                pcbUpdateShown = true,
+                pcbUpdateRunning = true,
+                pcbUpdate = null,
+                pcbUpdateError = null,
+                activePanel = null,
+                activeEditSheet = null,
+            )
+        }
+
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.Default) {
+                runCatching {
+                    val own = if (parkedSchematic == null) {
+                        LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name)
+                    } else {
+                        null
+                    }
+                    val schematic = parkedSchematic ?: own!!
+                    val plan = try {
+                        PcbUpdatePlan.create(schematic, board)
+                    } catch (t: Throwable) {
+                        own?.close()
+                        throw t
+                    }
+                    if (plan == null) {
+                        own?.close()
+                        throw NetloomException(app.tr("The schematic could not be compared with the board."))
+                    }
+                    Triple(plan, own, PcbUpdateReport.fromPlan(plan))
+                }
+            }
+
+            if (generation != pcbUpdateGeneration) {
+                result.getOrNull()?.let { (plan, own, _) ->
+                    plan.close()
+                    own?.close()
+                }
+                return@launch
+            }
+
+            result.onSuccess { (plan, own, report) ->
+                pcbPlan = plan
+                pcbPlanSchematic = own
+                _uiState.update { it.copy(pcbUpdateRunning = false, pcbUpdate = report, pcbUpdateError = null) }
+            }.onFailure { error ->
+                val msg = error.message?.takeIf { it.isNotBlank() }
+                    ?: app.tr("The schematic could not be compared with the board.")
+                _uiState.update { it.copy(pcbUpdateRunning = false, pcbUpdate = null, pcbUpdateError = msg) }
+            }
+        }
+    }
+
+    /** Applies the plan on screen as one undo step; saving stays with the user. */
+    fun applyPcbUpdate() {
+        val plan = pcbPlan
+        if (plan == null || plan.board !== _uiState.value.board) {
+            planPcbUpdate() // the board changed since the plan was made
+            return
+        }
+        if (perform(Reselect.None) { _, doc -> plan.apply(doc) }) {
+            _uiState.update { it.copy(selection = null) }
+            closePcbUpdate()
+            setEditMode(true)
+            showToast(app.tr("The board was updated from the schematic."), offersUndo = true)
+        }
+    }
+
+    fun closePcbUpdate() {
+        dropPcbPlan()
+        _uiState.update {
+            it.copy(pcbUpdateShown = false, pcbUpdateRunning = false, pcbUpdate = null, pcbUpdateError = null)
+        }
+    }
+
+    /** Frees the plan and lets a comparison still running end without a result. */
+    private fun dropPcbPlan() {
+        pcbUpdateGeneration += 1
+        pcbPlan?.close()
+        pcbPlan = null
+        pcbPlanSchematic?.close()
+        pcbPlanSchematic = null
     }
 
     // ---- Drawing tracks (Phase 3) -----------------------------------------------------------
@@ -2640,6 +3067,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Saving and Save as -----------------------------------------------------------------
 
     fun save(overwrite: Boolean = false) {
+        val schDoc = schDocument
+        if (schDoc != null) {
+            saveSchematic(schDoc, isParked = false, overwrite = overwrite)
+            return
+        }
         val doc = document ?: return
         saveTargetDocument(
             doc = doc,
@@ -2648,6 +3080,149 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             isParked = false,
             overwrite = overwrite,
         )
+    }
+
+    /** Saves the project's other view without showing it. */
+    private fun saveParked(parked: ParkedView, overwrite: Boolean) {
+        if (parked.schDocument != null) {
+            saveSchematic(parked.schDocument, isParked = true, overwrite = overwrite)
+        } else if (parked.document != null) {
+            saveTargetDocument(
+                doc = parked.document,
+                uri = parked.fileUri,
+                writable = parked.fileWritable,
+                isParked = true,
+                overwrite = overwrite,
+            )
+        }
+    }
+
+    /** Writes the changed sheet files back to where they were opened from. */
+    private fun saveSchematic(doc: SchematicDocument, isParked: Boolean, overwrite: Boolean) {
+        val state = _uiState.value
+        val source = schematicSource ?: return
+        if (state.isRebuilding || state.isSaving || state.isLoading) return
+
+        // Every changed file's text is in memory before the first one is written.
+        val files = (0 until doc.fileCount).filter { doc.isFileModified(it) }
+        val targets = files.map { source.uris[doc.fileName(it)] }
+        val texts = files.map { doc.fileText(it) }
+        if (!source.writable || targets.any { it == null } || texts.any { it.isEmpty() }) {
+            requestSaveAs(isParked)
+            return
+        }
+
+        _uiState.update { it.copy(isSaving = true) }
+        val knownDates = watchedFiles.toMap()
+
+        viewModelScope.launch {
+            if (!overwrite && files.isNotEmpty() && knownDates.isNotEmpty()) {
+                val nowDates = withContext(Dispatchers.IO) { modificationDates(knownDates.keys) }
+                val outside = findChangedUris(knownDates, nowDates)
+                if (outside.isNotEmpty()) {
+                    _uiState.update { it.copy(isSaving = false) }
+                    announceExternalChange(outside, nowDates, whileSaving = true)
+                    return@launch
+                }
+            }
+
+            val written = ArrayList<Int>()
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    for (i in files.indices) {
+                        FileWriter.write(app, targets[i]!!, texts[i])
+                        written.add(files[i])
+                    }
+                }
+            }
+
+            for (file in written) {
+                doc.markSaved(file)
+            }
+            val denied = outcome.exceptionOrNull() is WriteAccessDeniedException
+            if (denied) {
+                schematicSource = SchematicSource(source.files, source.uris, writable = false)
+            }
+            schematicSaved(doc, isParked)
+
+            outcome.onSuccess {
+                val name = targets.singleOrNull()?.let { FileReader.displayName(app, it) }
+                    ?: _uiState.value.documentName
+                showToast(app.tr("Saved: %@", name))
+                resumePendingAfterSaveIfReady()
+            }.onFailure { error ->
+                if (denied) {
+                    requestSaveAs(isParked)
+                } else {
+                    pendingActionAfterSave = null
+                    val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                    showToast(
+                        app.tr("Could not save: %@. Use \"Save as\" to save it somewhere else.", msg),
+                        isError = true,
+                    )
+                }
+            }
+        }
+    }
+
+    /** Shows the document's new state after a save, wherever the document is now. */
+    private fun schematicSaved(doc: SchematicDocument, wasParked: Boolean) {
+        val next = doc.state()
+        val writable = schematicSource?.writable == true
+        val parked = parkedView
+        if (wasParked && parked != null && parked.schDocument === doc) {
+            parkedView = parked.withState(next)
+            _uiState.update {
+                it.copy(isSaving = false, hasParkedUnsavedEdits = next.modified, parkedCanSaveInPlace = writable)
+            }
+        } else if (schDocument === doc) {
+            _uiState.update { it.copy(isSaving = false, docState = next, canSaveInPlace = writable) }
+        } else {
+            _uiState.update { it.copy(isSaving = false) }
+        }
+        watch(watchList())
+    }
+
+    fun consumeSaveFolderRequest() {
+        _uiState.update { it.copy(saveFolderRequest = null) }
+    }
+
+    /** Writes every sheet file into the folder the user picked ("Save as" of a schematic). */
+    fun saveSchematicToFolder(treeUri: Uri?) {
+        _uiState.update { it.copy(saveFolderRequest = null) }
+        val isParked = saveAsIsParked
+        val doc = if (isParked) parkedView?.schDocument else schDocument
+        val state = _uiState.value
+        if (treeUri == null || doc == null || state.isRebuilding || state.isSaving || state.isLoading) {
+            pendingActionAfterSave = null
+            return
+        }
+
+        val files = doc.allFiles().map { NamedFile(name = it.name, data = it.data) }
+        val folderName = (if (isParked) parkedView?.board?.name.orEmpty() else state.documentName)
+            .ifEmpty { "schematic" }
+        _uiState.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    takePersistablePermission(treeUri)
+                    FileWriter.writeToTree(app, treeUri, files, folderName)
+                }
+            }
+            outcome.onSuccess { uris ->
+                doc.markSaved()
+                schematicSource = SchematicSource(files, uris, writable = true)
+                schematicSaved(doc, isParked)
+                showToast(app.tr("Saved: %@", FileReader.treeName(app, treeUri)))
+                resumePendingAfterSaveIfReady()
+            }.onFailure { error ->
+                pendingActionAfterSave = null
+                _uiState.update { it.copy(isSaving = false) }
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                showToast(app.tr("Could not save: %@", msg), isError = true)
+            }
+        }
     }
 
     private fun saveTargetDocument(
@@ -2661,7 +3236,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.isRebuilding || state.isSaving || state.isLoading) return
 
         if (uri == null || !writable) {
-            saveAs()
+            requestSaveAs(isParked)
             return
         }
 
@@ -2702,7 +3277,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 if (isParked) {
                     val p = parkedView
                     if (p != null && p.document === doc) {
-                        parkedView = ParkedView(p.board, p.document, p.fileUri, p.fileWritable, nextDocState)
+                        parkedView = p.withState(nextDocState)
                         _uiState.update { it.copy(hasParkedUnsavedEdits = nextDocState.modified) }
                         watch(watchList())
                     }
@@ -2717,14 +3292,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     if (isParked) {
                         val p = parkedView
                         if (p != null && p.document === doc) {
-                            parkedView = ParkedView(p.board, p.document, p.fileUri, false, p.docState)
-                            _uiState.update { it.copy(canSaveInPlace = false) }
+                            parkedView = p.withState(p.docState, writable = false)
+                            _uiState.update { it.copy(parkedCanSaveInPlace = false) }
                         }
                     } else if (document === doc) {
                         fileWritable = false
                         _uiState.update { it.copy(canSaveInPlace = false) }
                     }
-                    saveAs()
+                    requestSaveAs(isParked)
                 } else {
                     pendingActionAfterSave = null
                     val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
@@ -2738,16 +3313,32 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveAs() {
+        requestSaveAs(isParked = false)
+    }
+
+    /** Asks for a new place: a file for a board, a folder for the sheets of a schematic. */
+    private fun requestSaveAs(isParked: Boolean) {
         val state = _uiState.value
-        val doc = document ?: parkedView?.document ?: return
+        val parked = parkedView
+        val schDoc = if (isParked) parked?.schDocument else schDocument
+        val doc = if (isParked) parked?.document else document
         if (state.isRebuilding || state.isSaving || state.isLoading) return
-        // Ensure the document is still open before launching CreateDocument.
-        if (doc.withHandleOrNull { true } != true) return
+        // Ensure the document is still open before launching the picker.
+        val isOpen = if (schDoc != null) {
+            schDoc.withHandleOrNull { true } == true
+        } else {
+            doc?.withHandleOrNull { true } == true
+        }
+        if (!isOpen) return
 
         saveAsCounter += 1
-        val name = (if (document != null) state.documentName else parkedView?.board?.name ?: state.documentName) +
-            ".kicad_pcb"
-        _uiState.update { it.copy(saveAsRequest = SaveAsRequest(saveAsCounter, name)) }
+        saveAsIsParked = isParked
+        if (schDoc != null) {
+            _uiState.update { it.copy(saveFolderRequest = saveAsCounter) }
+        } else {
+            val name = if (isParked) parked?.board?.name ?: state.documentName else state.documentName
+            _uiState.update { it.copy(saveAsRequest = SaveAsRequest(saveAsCounter, "$name.kicad_pcb")) }
+        }
     }
 
     fun consumeSaveAsRequest() {
@@ -2761,8 +3352,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        val isParked = document == null
-        val doc = document ?: parkedView?.document ?: return
+        val isParked = saveAsIsParked
+        val doc = (if (isParked) parkedView?.document else document) ?: return
         val state = _uiState.value
         if (state.isRebuilding || state.isSaving || state.isLoading) return
 
@@ -2790,8 +3381,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 if (isParked) {
                     val p = parkedView
                     if (p != null && p.document === doc) {
-                        parkedView = ParkedView(p.board, p.document, uri, true, nextDocState)
-                        _uiState.update { it.copy(hasParkedUnsavedEdits = nextDocState.modified) }
+                        parkedView = p.withState(nextDocState, uri = uri, writable = true)
+                        _uiState.update {
+                            it.copy(hasParkedUnsavedEdits = nextDocState.modified, parkedCanSaveInPlace = true)
+                        }
                         watch(watchList())
                     }
                 } else if (document === doc) {
@@ -2816,20 +3409,20 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun resumePendingAfterSaveIfReady() {
-        val action = pendingActionAfterSave ?: return
-        pendingActionAfterSave = null
-        if (!_uiState.value.unsavedEdits) {
-            executePendingAction(action)
+        if (pendingActionAfterSave != null) {
+            saveNextUnsaved()
         }
     }
 
     // ---- External change watching -----------------------------------------------------------
 
     private fun watchList(): List<Uri> {
+        val sheets = schematicSource?.uris?.values?.toList().orEmpty()
+        val boards = listOfNotNull(fileUri, parkedView?.fileUri)
         if (projectFolderUri != null && projectFileUris.isNotEmpty()) {
-            return (projectFileUris.values + listOfNotNull(fileUri, parkedView?.fileUri)).distinct()
+            return (projectFileUris.values + sheets + boards).distinct()
         }
-        return listOfNotNull(fileUri, parkedView?.fileUri).distinct()
+        return (sheets + boards).distinct()
     }
 
     private fun watch(uris: List<Uri>) {
@@ -2901,15 +3494,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.isLoading || state.isSaving) return
         _uiState.update { it.copy(externalChange = null) }
         val folder = projectFolderUri
-        val file = fileUri ?: parkedView?.fileUri
-        if (folder == null && file == null) return
-
-        val oldParked = parkedView
-        parkedView = null
-        if (oldParked != null) {
-            oldParked.board.close()
-            oldParked.document?.close()
+        val files = if (state.project != null && projectFileUris.size > 1) {
+            projectFileUris.values.toList()
+        } else {
+            listOfNotNull(fileUri ?: parkedView?.fileUri ?: schematicSource?.uris?.values?.singleOrNull())
         }
+        if (folder == null && files.isEmpty()) return
+
+        parkedView?.close()
+        parkedView = null
         _uiState.update {
             it.copy(
                 docState = it.docState.copy(modified = false),
@@ -2918,22 +3511,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (folder != null) {
             openTreeUri(folder)
-        } else if (file != null) {
-            openUri(file)
+        } else {
+            openUris(files)
         }
     }
 
     fun overwriteExternalChange() {
         _uiState.update { it.copy(externalChange = null) }
         val parked = parkedView
-        if (document == null && parked?.document != null && parked.docState.modified) {
-            saveTargetDocument(
-                doc = parked.document,
-                uri = parked.fileUri,
-                writable = parked.fileWritable,
-                isParked = true,
-                overwrite = true,
-            )
+        if (!_uiState.value.docState.modified && parked != null && parked.docState.modified) {
+            saveParked(parked, overwrite = true)
         } else {
             save(overwrite = true)
         }
@@ -2941,7 +3528,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveAsInsteadOfOverwriting() {
         _uiState.update { it.copy(externalChange = null) }
-        saveAs()
+        requestSaveAs(isParked = !_uiState.value.docState.modified && parkedView?.docState?.modified == true)
     }
 
     private fun modificationDates(uris: Collection<Uri>): Map<Uri, Long> {
@@ -2977,5 +3564,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_STYLUS_SEEN = "stylus_seen"
         private const val KEY_FAB_PRESET = "fab_preset"
         private const val EXTERNAL_CHECK_INTERVAL_MS = 20_000L
+
+        /** KiCad's 50 mil schematic grid (mm). */
+        private const val SCHEMATIC_GRID = 1.27
     }
 }

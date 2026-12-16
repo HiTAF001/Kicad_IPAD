@@ -58,6 +58,8 @@ shoot_set() {
     shoot "${prefix}20-drc" --es openSample pic_programmer --es demo drc
     shoot "${prefix}21-fab" --es openSample pic_programmer --es demo fab
     shoot "${prefix}22-gerber" --es openSample pic_programmer --es demo gerber
+    shoot "${prefix}24-schematic-edit" --es openSample pic_programmer_sch --es demo schedit
+    shoot "${prefix}25-pcb-update" --es openSample pic_programmer --es demo pcbupdate
 }
 
 adb logcat -c || true
@@ -84,6 +86,7 @@ adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 # Turkish DRC shot on tablet
 adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
 shoot "t23-turkish-drc" --es openSample pic_programmer --es demo drc
+shoot "t26-turkish-pcb-update" --es openSample pic_programmer --es demo pcbupdate
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

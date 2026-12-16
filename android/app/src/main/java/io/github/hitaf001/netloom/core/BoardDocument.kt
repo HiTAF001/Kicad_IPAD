@@ -199,4 +199,40 @@ object FileWriter {
             out.flush()
         }
     }
+
+    /**
+     * Writes [files] (names relative to the folder, `/` between directories) below the picked folder
+     * [treeUri] and returns where each one went. Nothing is overwritten: when one of the files is there
+     * already, all of them go into a new folder [folderName] beside it.
+     */
+    fun writeToTree(context: Context, treeUri: Uri, files: List<NamedFile>, folderName: String): Map<String, Uri> {
+        val failed = context.tr("The file could not be written.")
+        val root = DocumentFile.fromTreeUri(context, treeUri) ?: throw IOException(failed)
+        val paths = files.map { file -> file.name.split('/').filter { it.isNotEmpty() && it != "." && it != ".." } }
+        if (files.isEmpty() || paths.any { it.isEmpty() } || files.any { it.data.isEmpty() }) {
+            throw IOException(failed)
+        }
+
+        val taken = paths.any { path ->
+            var at: DocumentFile? = root
+            for (part in path) {
+                at = at?.findFile(part)
+            }
+            at != null
+        }
+        val target = (if (taken) root.createDirectory(folderName) else root) ?: throw IOException(failed)
+
+        val written = LinkedHashMap<String, Uri>(files.size)
+        for ((i, file) in files.withIndex()) {
+            var dir = target
+            for (part in paths[i].dropLast(1)) {
+                dir = dir.findFile(part)?.takeIf { it.isDirectory } ?: dir.createDirectory(part)
+                    ?: throw IOException(failed)
+            }
+            val created = dir.createFile("application/octet-stream", paths[i].last()) ?: throw IOException(failed)
+            write(context, created.uri, file.data)
+            written[file.name] = created.uri
+        }
+        return written
+    }
 }

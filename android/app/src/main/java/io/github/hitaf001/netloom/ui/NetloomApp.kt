@@ -116,6 +116,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
         viewModel.saveAsToUri(uri)
     }
 
+    val saveFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        viewModel.saveSchematicToFolder(treeUri)
+    }
+
     var pickCustomRules by rememberSaveable { mutableStateOf(false) }
     val importRulesLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -149,6 +155,16 @@ fun NetloomApp(viewModel: BoardViewModel) {
             saveAsLauncher.launch(req.suggestedName)
         } catch (_: Exception) {
             viewModel.saveAsToUri(null)
+        }
+    }
+
+    LaunchedEffect(state.saveFolderRequest) {
+        if (state.saveFolderRequest == null) return@LaunchedEffect
+        viewModel.consumeSaveFolderRequest()
+        try {
+            saveFolderLauncher.launch(null)
+        } catch (_: Exception) {
+            viewModel.saveSchematicToFolder(null)
         }
     }
 
@@ -207,13 +223,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
     // Back closes edit sheets, then panels, then draw tool, then selection, and guards unsaved edits.
     BackHandler(
-        enabled = state.activeEditSheet != null ||
+        enabled = state.pcbUpdateShown ||
+            state.activeEditSheet != null ||
             state.activePanel != null ||
             state.drawTool ||
             state.selection != null ||
             state.unsavedEdits,
     ) {
         when {
+            state.pcbUpdateShown -> viewModel.closePcbUpdate()
             state.activeEditSheet != null -> viewModel.closeEditSheet()
             state.activePanel != null -> viewModel.closePanel()
             state.drawTool -> viewModel.setDrawTool(false)
@@ -228,7 +246,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
         val current = b.currentSheet
         if (b.isSchematic && current != null && current.id != 0) {
             "${b.name} › ${current.displayTitle(rootSheetLabel)}"
-        } else if (state.docState.modified && !b.isSchematic) {
+        } else if (state.docState.modified) {
             "${b.name} •"
         } else {
             b.name
@@ -240,7 +258,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
         val sheetMaxHeight = maxHeight * 0.85f
         val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-        val hasSideContent = state.activePanel != null || state.activeEditSheet != null
+        val hasSideContent = state.activePanel != null || state.activeEditSheet != null || state.pcbUpdateShown
 
         Scaffold(
             contentWindowInsets = safeBottom,
@@ -260,6 +278,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onToggleFlip = viewModel::toggleFlipped,
                         onFit = viewModel::requestFit,
                         onOpenPanel = viewModel::togglePanel,
+                        onUpdatePcb = viewModel::planPcbUpdate,
                     )
                     val board = state.board
                     if (board != null && board.isSchematic && board.sheets.size > 1) {
@@ -338,7 +357,21 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            EditBar(
+                            if (state.isSchematicView) {
+                                SchematicEditBar(
+                                    state = state,
+                                    isWide = isWide,
+                                    onUndo = viewModel::undo,
+                                    onRedo = viewModel::redo,
+                                    onRotate = viewModel::rotateSchematicSelection,
+                                    onMirror = viewModel::mirrorSchematicSelection,
+                                    onDelete = viewModel::deleteSchematicSelection,
+                                    onOpenSheet = viewModel::openEditSheet,
+                                    onSave = { viewModel.save() },
+                                    onSaveAs = viewModel::saveAs,
+                                    onFinishEditing = { viewModel.setEditMode(false) },
+                                )
+                            } else EditBar(
                                 state = state,
                                 deleteTarget = viewModel.deleteTarget(state),
                                 isWide = isWide,
@@ -433,6 +466,11 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             val editSheet = state.activeEditSheet
                             val panel = state.activePanel
                             when {
+                                state.pcbUpdateShown -> PcbUpdatePanel(
+                                    state = state,
+                                    onApply = viewModel::applyPcbUpdate,
+                                    onClose = viewModel::closePcbUpdate,
+                                )
                                 editSheet != null -> EditSheetContent(
                                     sheet = editSheet,
                                     state = state,
@@ -468,7 +506,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
                 onDismissRequest = {
-                    if (editSheet != null) {
+                    if (state.pcbUpdateShown) {
+                        viewModel.closePcbUpdate()
+                    } else if (editSheet != null) {
                         viewModel.closeEditSheet()
                     } else {
                         viewModel.closePanel()
@@ -477,6 +517,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 sheetState = sheetState,
             ) {
                 when {
+                    state.pcbUpdateShown -> PcbUpdatePanel(
+                        state = state,
+                        onApply = viewModel::applyPcbUpdate,
+                        onClose = viewModel::closePcbUpdate,
+                        modifier = Modifier.heightIn(max = sheetMaxHeight),
+                    )
                     editSheet != null -> EditSheetContent(
                         sheet = editSheet,
                         state = state,
@@ -520,7 +566,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
             title = { Text(tr("You have unsaved changes")) },
             text = {
                 Text(
-                    if (state.canSaveInPlace) {
+                    if (state.canSaveAllInPlace) {
                         tr("%@ has unsaved edits.", state.documentName)
                     } else {
                         tr("%@ is a sample board; use \"Save as\" first to keep your changes.", state.documentName)
@@ -532,7 +578,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.End,
                 ) {
-                    if (state.canSaveInPlace) {
+                    if (state.canSaveAllInPlace) {
                         TextButton(onClick = viewModel::saveAndContinue) {
                             Text(tr("Save and continue"))
                         }
@@ -741,13 +787,14 @@ private fun NetloomTopBar(
     onToggleFlip: () -> Unit,
     onFit: () -> Unit,
     onOpenPanel: (ActivePanel) -> Unit,
+    onUpdatePcb: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
     var showSamplesMenu by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     val hasBoard = state.board != null
     val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
-    val canShowEdit = hasBoard && !state.isViewOnly && state.hasDocument
+    val canShowEdit = hasBoard && (state.canEditSchematic || (!state.isViewOnly && state.hasDocument))
     val canShowPcbTools = hasBoard && !state.isViewOnly
 
     TopAppBar(
@@ -846,6 +893,20 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Edit,
                                 contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
                                 tint = if (state.editMode) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canUpdateFromSchematic) {
+                        IconButton(onClick = onUpdatePcb, enabled = state.canEdit) {
+                            Icon(
+                                imageVector = NetloomIcons.UpdatePcb,
+                                contentDescription = tr("Update PCB from schematic"),
+                                tint = if (state.pcbUpdateShown) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -993,6 +1054,24 @@ private fun NetloomTopBar(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                         ) {
+                            if (state.canUpdateFromSchematic) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Update PCB from schematic")) },
+                                    leadingIcon = {
+                                        Icon(
+                                            NetloomIcons.UpdatePcb,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    enabled = state.canEdit,
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onUpdatePcb()
+                                    },
+                                )
+                            }
+
                             if (canShowPcbTools) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Design check")) },
@@ -1312,6 +1391,25 @@ private fun StatusBar(
                             tr("Draw from a pad, via or track end · Two fingers move the board")
                         } else {
                             tr("Draw with a stylus from a pad, via or track end · Fingers move the board")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
+                state.editMode && state.isSchematicView -> {
+                    Icon(
+                        imageVector = NetloomIcons.GestureDrag,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = if (state.schematicEditItem != null) {
+                            tr("Drag it to move it on the 1.27 mm grid; connected wires follow")
+                        } else {
+                            tr("Editing: select a symbol, label or wire")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
