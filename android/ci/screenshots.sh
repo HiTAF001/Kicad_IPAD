@@ -51,6 +51,10 @@ shoot_set() {
     adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
     shoot "${prefix}15-turkish-help" --es openSample pic_programmer --es panel help
     adb shell cmd locale set-app-locales "$PKG" --user current --locales en
+
+    shoot "${prefix}16-edit" --es openSample pic_programmer --es demo edit
+    shoot "${prefix}17-edit-fields" --es openSample pic_programmer --es demo edit --es panel fields
+    shoot "${prefix}18-route" --es openSample pic_programmer --es demo route
 }
 
 adb logcat -c || true
@@ -68,6 +72,11 @@ adb shell wm size 2560x1600
 adb shell wm density 320
 sleep 2
 shoot_set t
+
+# German edit shot on tablet
+adb shell cmd locale set-app-locales "$PKG" --user current --locales de
+shoot "t19-german-edit" --es openSample pic_programmer --es demo edit
+adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true
 adb shell wm size reset || true

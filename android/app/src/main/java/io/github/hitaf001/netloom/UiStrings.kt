@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 @StringRes
 internal fun uiStringRes(key: String): Int? = when (key) {
     "The file could not be opened." -> R.string.t_the_file_could_not_be_opened
+    "The file could not be written." -> R.string.t_the_file_could_not_be_written
     "Close" -> R.string.t_close
     "File" -> R.string.t_file
     "Board" -> R.string.t_board
@@ -46,19 +47,31 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Geometry" -> R.string.t_geometry
     "Connectivity" -> R.string.t_connectivity
     "Triangles" -> R.string.t_triangles
+    "Grid off" -> R.string.t_grid_off
     "PIC programmer (2 layers)" -> R.string.t_pic_programmer_2_layers
     "ECC83 tube amplifier (2 layers)" -> R.string.t_ecc83_tube_amplifier_2_layers
     "The sample file is missing from the app." -> R.string.t_the_sample_file_is_missing_from_the_app
+    "The board could not be updated: %@" -> R.string.t_the_board_could_not_be_updated
     "Footprint" -> R.string.t_footprint
     "Track" -> R.string.t_track
     "Via" -> R.string.t_via
+    "Zone" -> R.string.t_zone
     "Graphic" -> R.string.t_graphic
     "Text" -> R.string.t_text
+    "%@ deleted" -> R.string.t_deleted
+    "Undone: %@" -> R.string.t_undone
+    "Redone: %@" -> R.string.t_redone
+    "Saved: %@" -> R.string.t_saved
+    "Could not save: %@. Use \"Save as\" to save it somewhere else." -> R.string.t_could_not_save_use_save_as_to_save_it_somewhere_
+    "Could not save: %@" -> R.string.t_could_not_save
     "The file could not be read." -> R.string.t_the_file_could_not_be_read
+    "Drag the footprint to move it · %@" -> R.string.t_drag_the_footprint_to_move_it
+    "Editing: select a footprint, track, via, zone or text" -> R.string.t_editing_select_a_footprint_track_via_zone_or_tex
     "Tap: select · Tap again: item underneath · Double tap: zoom · Two fingers: fit" -> R.string.t_tap_select_tap_again_item_underneath_double_tap_
     "BOTTOM VIEW" -> R.string.t_bottom_view
     "Loading %@…" -> R.string.t_loading
     "PCB viewer and editor for KiCad files" -> R.string.t_pcb_viewer_and_editor_for_kicad_files
+    "Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)." -> R.string.t_copper_zone_fills_are_not_recalculated_after_mov
     "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." -> R.string.t_in_the_layers_panel_you_can_turn_layers_and_obje
     "Core version %@" -> R.string.t_core_version
     "Open" -> R.string.t_open
@@ -69,11 +82,16 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Layers" -> R.string.t_layers
     "Info" -> R.string.t_info
     "Help" -> R.string.t_help
+    "Save and continue" -> R.string.t_save_and_continue
+    "Continue without saving" -> R.string.t_continue_without_saving
+    "Cancel" -> R.string.t_cancel
     "OK" -> R.string.t_ok
     "Gestures" -> R.string.t_gestures
     "Tools" -> R.string.t_tools
+    "Editing" -> R.string.t_editing
     "About" -> R.string.t_about
     "The file could not be opened" -> R.string.t_the_file_could_not_be_opened_2
+    "You have unsaved changes" -> R.string.t_you_have_unsaved_changes
     "Drag with one or two fingers" -> R.string.t_drag_with_one_or_two_fingers
     "Pinch" -> R.string.t_pinch
     "Double tap" -> R.string.t_double_tap
@@ -82,6 +100,13 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Tap the same spot again" -> R.string.t_tap_the_same_spot_again
     "Highlight net" -> R.string.t_highlight_net
     "Pad and net names" -> R.string.t_pad_and_net_names
+    "Edit" -> R.string.t_edit
+    "Drag the selected footprint" -> R.string.t_drag_the_selected_footprint
+    "Rotate" -> R.string.t_rotate
+    "Delete" -> R.string.t_delete
+    "Reference / value, track width, via" -> R.string.t_reference_value_track_width_via
+    "Undo / Redo" -> R.string.t_undo_redo
+    "Save" -> R.string.t_save
     "Pans the board" -> R.string.t_pans_the_board
     "Zooms in and out" -> R.string.t_zooms_in_and_out
     "Zooms in 2× where you tap" -> R.string.t_zooms_in_2_where_you_tap
@@ -92,8 +117,45 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Finds a footprint (R12, U3, 10k) or net (GND, SDA) and goes there" -> R.string.t_finds_a_footprint_r12_u3_10k_or_net_gnd_sda_and_
     "Tap two points: distance, ΔX, ΔY and angle. Snaps to pad/via centres" -> R.string.t_tap_two_points_distance_x_y_and_angle_snaps_to_p
     "Pad numbers and net names appear as you zoom in" -> R.string.t_pad_numbers_and_net_names_appear_as_you_zoom_in
+    "Opens the edit bar. Tapping a pad selects its footprint" -> R.string.t_opens_the_edit_bar_tapping_a_pad_selects_its_foo
+    "Moves it and snaps it to the grid; dragging elsewhere pans the board" -> R.string.t_moves_it_and_snaps_it_to_the_grid_dragging_elsew
+    "Rotates the footprint by 90°" -> R.string.t_rotates_the_footprint_by_90
+    "Deletes a footprint, track, via, zone, graphic or text" -> R.string.t_deletes_a_footprint_track_via_zone_graphic_or_te
+    "Appear in the bar depending on the selection" -> R.string.t_appear_in_the_bar_depending_on_the_selection
+    "Every edit can be undone" -> R.string.t_every_edit_can_be_undone
+    "Writes the file back; only changed items are rewritten, the rest stays byte for byte the same" -> R.string.t_writes_the_file_back_only_changed_items_are_rewr
+    "Thin lines between unconnected pads; can be hidden in the Layers panel" -> R.string.t_thin_lines_between_unconnected_pads_can_be_hidde
+    "%@ has unsaved edits." -> R.string.t_has_unsaved_edits
+    "%@ is a sample board; use \"Save as\" first to keep your changes." -> R.string.t_is_a_sample_board_use_save_as_first_to_keep_your
+    "Finish editing" -> R.string.t_finish_editing
     "View from top" -> R.string.t_view_from_top
     "View from bottom" -> R.string.t_view_from_bottom
+    "Text position and size stay the same; only the text changes." -> R.string.t_text_position_and_size_stay_the_same_only_the_te
+    "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." -> R.string.t_only_the_selected_track_segment_changes_copper_z
+    "Diameter" -> R.string.t_diameter
+    "Hole" -> R.string.t_hole
+    "Grid: %@" -> R.string.t_grid
+    "Save as…" -> R.string.t_save_as
+    "Updating the board" -> R.string.t_updating_the_board
+    "Apply" -> R.string.t_apply
+    "Undo" -> R.string.t_undo
+    "Presets" -> R.string.t_presets
+    "Reference and value" -> R.string.t_reference_and_value
+    "Track width" -> R.string.t_track_width
+    "Reference (e.g. R12)" -> R.string.t_reference_e_g_r12
+    "Value (e.g. 10k)" -> R.string.t_value_e_g_10k
+    "Width" -> R.string.t_width
+    "Undo: %@" -> R.string.t_undo_2
+    "Redo" -> R.string.t_redo
+    "Redo: %@" -> R.string.t_redo_2
+    "Rotate 90° left" -> R.string.t_rotate_90_left
+    "Rotate 90° right" -> R.string.t_rotate_90_right
+    "Delete: %@" -> R.string.t_delete_2
+    "Via diameter and hole" -> R.string.t_via_diameter_and_hole
+    "Save…" -> R.string.t_save_2
+    "Save (unsaved changes)" -> R.string.t_save_unsaved_changes
+    "The hole must be smaller than the via diameter." -> R.string.t_the_hole_must_be_smaller_than_the_via_diameter
+    "The hole must be smaller than the via diameter — check the values." -> R.string.t_the_hole_must_be_smaller_than_the_via_diameter_c
     "All layers" -> R.string.t_all_layers
     "Copper only" -> R.string.t_copper_only
     "Front side only" -> R.string.t_front_side_only
@@ -108,6 +170,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Holes" -> R.string.t_holes
     "Pad numbers and net names" -> R.string.t_pad_numbers_and_net_names
     "Unconnected (ratsnest)" -> R.string.t_unconnected_ratsnest
+    "The board could not be built." -> R.string.t_the_board_could_not_be_built
+    "The edit could not be made." -> R.string.t_the_edit_could_not_be_made
     "No matching footprint" -> R.string.t_no_matching_footprint
     "back" -> R.string.t_back
     "No matching net" -> R.string.t_no_matching_net
@@ -125,6 +189,16 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Arc track" -> R.string.t_arc_track
     "Copper zone" -> R.string.t_copper_zone
     "Net" -> R.string.t_net_2
+    "Closer than 0.2 mm to other copper" -> R.string.t_closer_than_0_2_mm_to_other_copper
+    "Draw tracks" -> R.string.t_draw_tracks
+    "Layer, width and via" -> R.string.t_layer_width_and_via
+    "Shorts are refused" -> R.string.t_shorts_are_refused
+    "Chosen in the drawing bar. Starting or ending on a track of another layer adds a via" -> R.string.t_chosen_in_the_drawing_bar_starting_or_ending_on_
+    "A track that would touch another net is not added; red rings show where" -> R.string.t_a_track_that_would_touch_another_net_is_not_adde
+    "Draw from a pad, via or track end · Two fingers move the board" -> R.string.t_draw_from_a_pad_via_or_track_end_two_fingers_mov
+    "Stop drawing tracks" -> R.string.t_stop_drawing_tracks
+    "Copper layer" -> R.string.t_copper_layer
+    "Draw with a finger too" -> R.string.t_draw_with_a_finger_too
     "Gerber and drill files (view only)" -> R.string.t_gerber_and_drill_files_view_only
     "Type" -> R.string.t_type
     "Drill holes" -> R.string.t_drill_holes
@@ -178,11 +252,23 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
     "Eagle files" -> R.string.t_eagle_files
     "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" -> R.string.t_autodesk_eagle_boards_brd_and_schematics_sch_eag
+    "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." -> R.string.t_was_changed_in_another_app_or_on_another_device_
+    "Replace the other version" -> R.string.t_replace_the_other_version
+    "Reload and drop my edits" -> R.string.t_reload_and_drop_my_edits
+    "Reload" -> R.string.t_reload
+    "Keep my version" -> R.string.t_keep_my_version
+    "Changed outside Netloom" -> R.string.t_changed_outside_netloom
     "The folder could not be read." -> R.string.t_the_folder_could_not_be_read
+    "Push other tracks aside" -> R.string.t_push_other_tracks_aside
+    "Pushed aside: %lld" -> R.string.t_pushed_aside
     "Highlight item" -> R.string.t_highlight_item
     "Open files" -> R.string.t_open_files
     "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app." -> R.string.t_opens_kicad_4_10_board_files_and_kicad_6_10_sche
     "More" -> R.string.t_more
     "Mouse wheel" -> R.string.t_mouse_wheel
+    "Stylus draws; fingers move the board" -> R.string.t_stylus_draws_fingers_move_the_board
+    "Draw with a stylus from a pad, via or track end · Fingers move the board" -> R.string.t_draw_with_a_stylus_from_a_pad_via_or_track_end_f
+    "In the edit bar. Draw with a stylus from a pad, via or track end: the line becomes a clean 45° track that locks onto the copper" -> R.string.t_in_the_edit_bar_draw_with_a_stylus_from_a_pad_vi
+    "%@ was changed in another app or on another device, for example through Google Drive or OneDrive." -> R.string.t_was_changed_in_another_app_or_on_another_device__2
     else -> null
 }

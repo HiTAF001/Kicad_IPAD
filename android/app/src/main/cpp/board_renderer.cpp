@@ -497,16 +497,19 @@ void BoardRenderer::drawOverlay( const FrameView& aView )
         switch( s.type )
         {
         case OverlayShape::SEGMENT:
-            addSegment( verts, s.ax, s.ay, s.bx, s.by, s.width * unit );
+        {
+            const double w = s.inDp ? s.width * dp : std::max( s.width, s.extra * dp );
+            addSegment( verts, s.ax, s.ay, s.bx, s.by, w );
 
             // round ends for real tracks
             if( !s.inDp )
             {
-                addDisc( verts, s.ax, s.ay, s.width / 2 );
-                addDisc( verts, s.bx, s.by, s.width / 2 );
+                addDisc( verts, s.ax, s.ay, w / 2 );
+                addDisc( verts, s.bx, s.by, w / 2 );
             }
 
             break;
+        }
 
         case OverlayShape::DISC: addDisc( verts, s.ax, s.ay, s.width * unit ); break;
         case OverlayShape::RING: addRing( verts, s.ax, s.ay, s.width * unit, s.extra * dp ); break;

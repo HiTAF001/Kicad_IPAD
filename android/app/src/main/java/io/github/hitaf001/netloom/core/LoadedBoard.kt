@@ -46,6 +46,8 @@ class LoadedBoard private constructor(
     val isSchematic: Boolean get() = kind == BoardKind.SCHEMATIC
     val isImported: Boolean get() = generator == "eagle"
     val currentSheet: SheetEntry? get() = sheets.getOrNull(sheetIndex)
+    val copperSlots: List<LayerSlot>
+        get() = slots.filter { it.kind == LayerKind.COPPER && it.parentSlot < 0 && it.boardLayer >= 0 }
 
     init {
         try {
@@ -316,6 +318,200 @@ class LoadedBoard private constructor(
         return BoardBounds(raw[0], raw[1], raw[2], raw[3])
     }
 
+    /** Anchor position (mm) and orientation (degrees) of a footprint. */
+    fun footprintPose(index: Int): FootprintPose? {
+        val raw = withHandleOrNull { h -> NativeCore.footprintPose(h, index) } ?: return null
+        if (raw.size < 3) return null
+        return FootprintPose(PointD(raw[0], raw[1]), raw[2])
+    }
+
+    fun trackWidth(item: PickedItem): Double =
+        withHandleOrNull { h -> NativeCore.trackWidth(h, item.toIntArray()) } ?: 0.0
+
+    fun viaGeometry(index: Int): ViaGeometry? {
+        val raw = withHandleOrNull { h -> NativeCore.viaGeometry(h, index) } ?: return null
+        if (raw.size < 2) return null
+        return ViaGeometry(size = raw[0], drill = raw[1])
+    }
+
+    // ---- Edits (main thread; the document must not be in use elsewhere) ---------------------
+
+    fun isCurrent(document: BoardDocument): Boolean =
+        document.withHandleOrNull { dh ->
+            withHandleOrNull { bh -> NativeCore.docIsCurrent(dh, bh) } ?: false
+        } ?: false
+
+    private inline fun runEdit(document: BoardDocument, op: (doc: Long, board: Long) -> Unit) {
+        val ran = document.withHandleOrNull { dh ->
+            withHandleOrNull { bh ->
+                op(dh, bh)
+                true
+            } ?: false
+        } ?: false
+        if (!ran) {
+            throw NetloomException("The edit could not be made.")
+        }
+    }
+
+    fun moveFootprint(index: Int, dx: Double, dy: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editMoveFootprint(doc, board, index, dx, dy)
+        }
+    }
+
+    fun rotateFootprint(index: Int, degrees: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editRotateFootprint(doc, board, index, degrees)
+        }
+    }
+
+    fun delete(item: PickedItem, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editDelete(doc, board, item.toIntArray())
+        }
+    }
+
+    fun setReferenceAndValue(index: Int, reference: String?, value: String?, document: BoardDocument) {
+        if (reference == null && value == null) return
+        runEdit(document) { doc, board ->
+            NativeCore.editSetRefValue(doc, board, index, reference, value)
+        }
+    }
+
+    fun setTrackWidth(item: PickedItem, width: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editSetTrackWidth(doc, board, item.toIntArray(), width)
+        }
+    }
+
+    fun setVia(index: Int, size: Double, drill: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editSetVia(doc, board, index, size, drill)
+        }
+    }
+
+    // ---- Pencil / finger routing (main thread) ----------------------------------------------
+
+    fun buildRoute(
+        points: List<PointD>,
+        settings: RouteSettings,
+        tolerance: Double,
+        snapRadius: Double,
+        clearance: Double,
+    ): RoutePreview? {
+        if (points.size < 2) return null
+        val xy = FloatArray(points.size * 2)
+        for (i in points.indices) {
+            xy[i * 2] = points[i].x.toFloat()
+            xy[i * 2 + 1] = points[i].y.toFloat()
+        }
+
+        val ptr = withHandleOrNull { h ->
+            NativeCore.routeBuild(
+                board = h,
+                xy = xy,
+                slot = settings.slot,
+                width = settings.width,
+                tolerance = tolerance,
+                snapRadius = snapRadius,
+                viaSize = settings.viaSize,
+                viaDrill = settings.viaDrill,
+                clearance = clearance,
+                shove = settings.shove,
+            )
+        } ?: 0L
+        if (ptr == 0L) return null
+
+        val owner = RouteHandle(ptr)
+        return try {
+            val info = NativeCore.routeInfo(ptr)
+            val message = NativeCore.routeMessage(ptr)
+            val rawTracks = NativeCore.routeShapes(ptr, 0)
+            val rawVias = NativeCore.routeShapes(ptr, 1)
+            val rawConflicts = NativeCore.routeShapes(ptr, 2)
+            val rawAnchors = NativeCore.routeShapes(ptr, 3)
+            val rawShoved = NativeCore.routeShapes(ptr, 4)
+
+            val tracks = ArrayList<RouteTrackSegment>(rawTracks.size / 4)
+            var i = 0
+            while (i + 3 < rawTracks.size) {
+                tracks.add(RouteTrackSegment(rawTracks[i], rawTracks[i + 1], rawTracks[i + 2], rawTracks[i + 3]))
+                i += 4
+            }
+
+            val vias = ArrayList<RouteVia>(rawVias.size / 3)
+            i = 0
+            while (i + 2 < rawVias.size) {
+                vias.add(RouteVia(rawVias[i], rawVias[i + 1], rawVias[i + 2]))
+                i += 3
+            }
+
+            val conflicts = ArrayList<RouteConflict>(rawConflicts.size / 3)
+            i = 0
+            while (i + 2 < rawConflicts.size) {
+                conflicts.add(RouteConflict(rawConflicts[i], rawConflicts[i + 1], rawConflicts[i + 2] > 0.5f))
+                i += 3
+            }
+
+            val anchors = ArrayList<PointD>(rawAnchors.size / 2)
+            i = 0
+            while (i + 1 < rawAnchors.size) {
+                anchors.add(PointD(rawAnchors[i].toDouble(), rawAnchors[i + 1].toDouble()))
+                i += 2
+            }
+
+            val shoved = ArrayList<RouteShovedSegment>(rawShoved.size / 5)
+            i = 0
+            while (i + 4 < rawShoved.size) {
+                shoved.add(
+                    RouteShovedSegment(
+                        x1 = rawShoved[i],
+                        y1 = rawShoved[i + 1],
+                        x2 = rawShoved[i + 2],
+                        y2 = rawShoved[i + 3],
+                        width = rawShoved[i + 4],
+                    ),
+                )
+                i += 5
+            }
+
+            RoutePreview(
+                handle = owner,
+                ok = info.getOrElse(0) { 0.0 } != 0.0,
+                blocked = info.getOrElse(1) { 0.0 } != 0.0,
+                net = info.getOrElse(2) { 0.0 }.toInt(),
+                startAnchored = info.getOrElse(3) { 0.0 } != 0.0,
+                endAnchored = info.getOrElse(4) { 0.0 } != 0.0,
+                shorts = info.getOrElse(7) { 0.0 } != 0.0,
+                tooClose = info.getOrElse(8) { 0.0 } != 0.0,
+                length = info.getOrElse(12) { 0.0 },
+                shovedLines = info.getOrElse(13) { 0.0 }.toInt(),
+                message = message,
+                tracks = tracks,
+                vias = vias,
+                conflicts = conflicts,
+                anchors = anchors,
+                width = settings.width,
+                shoved = shoved,
+            )
+        } catch (t: Throwable) {
+            owner.close()
+            throw t
+        }
+    }
+
+    fun commitRoute(route: RoutePreview, document: BoardDocument) {
+        val ran = route.handle.withHandleOrNull { rh ->
+            runEdit(document) { doc, board ->
+                NativeCore.editAddRoute(doc, board, rh)
+            }
+            true
+        } ?: false
+        if (!ran) {
+            throw NetloomException("The edit could not be made.")
+        }
+    }
+
     companion object {
         fun looksLikeSchematic(data: ByteArray): Boolean =
             data.isNotEmpty() && NativeCore.dataIsSchematic(data)
@@ -330,6 +526,13 @@ class LoadedBoard private constructor(
         fun loadBoard(data: ByteArray, name: String): LoadedBoard {
             val handle = NativeCore.loadBoard(data)
             return LoadedBoard(name = name, fileSize = data.size, handle = handle, lineage = 0)
+        }
+
+        /** Builds a board from the current state of an editable [BoardDocument] (off main thread). */
+        fun load(document: BoardDocument, name: String, fileSize: Int): LoadedBoard {
+            val handle = document.withHandleOrNull { dh -> NativeCore.docBoard(dh) }
+                ?: throw NetloomException("The board could not be built.")
+            return LoadedBoard(name = name, fileSize = fileSize, handle = handle, lineage = document.lineage)
         }
 
         /**

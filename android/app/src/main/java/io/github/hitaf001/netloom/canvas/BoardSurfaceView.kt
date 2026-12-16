@@ -6,6 +6,7 @@ package io.github.hitaf001.netloom.canvas
 import android.content.Context
 import android.opengl.EGL14
 import android.opengl.GLSurfaceView
+import android.os.SystemClock
 import android.view.GestureDetector
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -17,6 +18,9 @@ import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.core.ObjectCategory
 import io.github.hitaf001.netloom.core.PointD
+import io.github.hitaf001.netloom.core.RouteOverlayData
+import io.github.hitaf001.netloom.core.RoutePreview
+import io.github.hitaf001.netloom.core.RouteToolConfig
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -31,8 +35,9 @@ import kotlin.math.pow
 
 /**
  * OpenGL ES 3 surface view hosting the native `BoardRenderer`, with stencil 8 + 4x MSAA fallback,
- * `RENDERMODE_WHEN_DIRTY`, custom multi-pointer pan/pinch tracking, tap/double-tap, two-finger tap,
- * and mouse wheel zoom.
+ * `RENDERMODE_WHEN_DIRTY`, multi-pointer pan/pinch tracking, tap/double-tap, two-finger tap,
+ * mouse wheel zoom, edit-mode footprint dragging with grid snapping, and stylus/finger track
+ * drawing with historical motion events and settle animation.
  *
  * Uses default SurfaceView z-ordering (behind the window) so Compose panels, cards and sheets
  * composite cleanly above the board.
@@ -60,7 +65,39 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var measureB: PointD? = null
     private var lastFocusId: Int = 0
 
+    // Footprint dragging (edit mode)
+    private var dragging: Boolean = false
+    private var dragStartScreenX: Double = 0.0
+    private var dragStartScreenY: Double = 0.0
+    private var dragOffset: PointD? = null
+    private var committedDragOffset: PointD? = null
+
+    // Track drawing (stylus / optional finger)
+    private var routeConfig: RouteToolConfig? = null
+    private var strokePointerId: Int = -1
+    private var strokeIsStylus: Boolean = false
+    private var strokeActive: Boolean = false
+    private var strokeStartScreenX: Double = 0.0
+    private var strokeStartScreenY: Double = 0.0
+    private var strokeLastScreenX: Double = 0.0
+    private var strokeLastScreenY: Double = 0.0
+    private val strokeWorldPoints = ArrayList<PointD>(128)
+    private val pendingStrokePoints = ArrayList<PointD>(128)
+    private var ignoreRemainingPointers: Boolean = false
+    private var activeRoutePreview: RoutePreview? = null
+    private var activeRouteOverlay: RouteOverlayData? = null
+    private var committedRouteOverlay: RouteOverlayData? = null
+    private var lastRouteBuildMs: Long = 0L
+    private var settleStartMs: Long = 0L
+    private var lastDemoStroke: List<PointD>? = null
+
     var onTap: ((PointD, Double) -> Unit)? = null
+    var onDragBegin: ((PointD, Double) -> Boolean)? = null
+    var onDragSnap: ((PointD) -> PointD)? = null
+    var onDragEnd: ((PointD) -> Boolean)? = null
+    var routeBuilder: ((List<PointD>, Double, Double) -> RoutePreview?)? = null
+    var onRouteFinished: ((RoutePreview?) -> Boolean)? = null
+    var onStylus: (() -> Unit)? = null
 
     private val density: Double
         get() = resources.displayMetrics.density.toDouble().coerceAtLeast(1.0)
@@ -77,13 +114,31 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private val pointerDownX = HashMap<Int, Float>(4)
     private val pointerDownY = HashMap<Int, Float>(4)
 
+    private val settleRunnable = object : Runnable {
+        override fun run() {
+            val start = settleStartMs
+            if (start == 0L) return
+            val elapsed = SystemClock.uptimeMillis() - start
+            if (elapsed >= SETTLE_DURATION_MS) {
+                settleStartMs = 0L
+                strokeWorldPoints.clear()
+                pushOverlay()
+                requestRender()
+            } else {
+                pushOverlay()
+                requestRender()
+                postOnAnimation(this)
+            }
+        }
+    }
+
     private val gestureDetector = GestureDetector(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent): Boolean = true
 
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                if (maxPointers > 1 || gestureMoved) return false
+                if (maxPointers > 1 || gestureMoved || dragging || strokeActive) return false
                 val point: PointD
                 val tolerance: Double
                 synchronized(cameraLock) {
@@ -102,7 +157,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (maxPointers > 1) return false
+                if (maxPointers > 1 || dragging || strokeActive) return false
                 synchronized(cameraLock) {
                     if (viewportWidth <= 0 || viewportHeight <= 0) return false
                     camera.zoomAt(
@@ -128,8 +183,16 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         renderMode = RENDERMODE_WHEN_DIRTY
     }
 
+    override fun onDetachedFromWindow() {
+        cancelStroke()
+        super.onDetachedFromWindow()
+    }
+
     /** Releases the native renderer after waiting for any active GL draw call to finish. */
     fun release() {
+        stopSettle()
+        activeRoutePreview?.close()
+        activeRoutePreview = null
         onPause()
         rendererLock.write {
             val h = rendererHandle
@@ -150,14 +213,33 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         measureA: PointD?,
         measureB: PointD?,
         focus: FocusRequest?,
+        dragPreview: PointD?,
+        route: RouteToolConfig?,
+        demoStroke: List<PointD>?,
     ) {
         val boardChanged = board !== currentBoard
         var viewDirty = boardChanged
         var highlightDirty = boardChanged
+        var offsetDirty = boardChanged
         var overlayDirty = boardChanged
         var renderDirty = boardChanged
 
+        if (route != routeConfig) {
+            routeConfig = route
+            if (route == null) {
+                cancelStroke()
+                overlayDirty = true
+            } else if (lastDemoStroke != null && strokePointerId == -1) {
+                rebuildDemoStrokeOverlay(lastDemoStroke!!)
+                overlayDirty = true
+            }
+            renderDirty = true
+        }
+
         if (boardChanged) {
+            // The track just committed is part of the rebuilt board now.
+            committedRouteOverlay = null
+
             val sameDocument = board != null && currentBoard != null &&
                 board.lineage != 0 && board.lineage == currentBoard!!.lineage
             currentBoard = board
@@ -172,6 +254,12 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             } else {
                 withRenderer { r -> NativeCore.rendererSetBoard(r, 0L) }
             }
+        }
+
+        if (!dragging && dragPreview != committedDragOffset) {
+            committedDragOffset = dragPreview
+            offsetDirty = true
+            renderDirty = true
         }
 
         if (visibleSlots != this.visibleSlots || hiddenKinds != this.hiddenKinds || flipped != this.flipped) {
@@ -213,6 +301,21 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             renderDirty = true
         }
 
+        if (demoStroke != lastDemoStroke) {
+            lastDemoStroke = demoStroke
+            if (demoStroke != null) {
+                stopSettle()
+                rebuildDemoStrokeOverlay(demoStroke)
+                overlayDirty = true
+                renderDirty = true
+            } else if (strokePointerId == -1 && settleStartMs == 0L) {
+                strokeWorldPoints.clear()
+                activeRouteOverlay = null
+                overlayDirty = true
+                renderDirty = true
+            }
+        }
+
         if (viewDirty) {
             val slotCount = board?.slots?.size ?: 0
             val visBytes = ByteArray(slotCount) { idx -> if (idx in visibleSlots) 1 else 0 }
@@ -236,14 +339,51 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
         }
 
+        if (offsetDirty) {
+            pushHighlightOffset()
+        }
+
         if (overlayDirty) {
-            val shapes = OverlayBuilder.buildMeasureOverlay(this.measureA, this.measureB)
-            withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
+            pushOverlay()
         }
 
         if (renderDirty) {
             requestRender()
         }
+    }
+
+    private fun rebuildDemoStrokeOverlay(points: List<PointD>) {
+        strokeWorldPoints.clear()
+        strokeWorldPoints.addAll(points)
+        activeRoutePreview?.close()
+        activeRoutePreview = null
+        val preview = routeBuilder?.invoke(points, 0.3, 1.0)
+        activeRouteOverlay = preview?.toOverlayData(routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR)
+        preview?.close()
+    }
+
+    private fun pushHighlightOffset() {
+        val offset = dragOffset ?: committedDragOffset
+        withRenderer { r ->
+            NativeCore.rendererSetOffset(r, offset?.x ?: 0.0, offset?.y ?: 0.0)
+        }
+    }
+
+    private fun pushOverlay() {
+        val settle = if (settleStartMs != 0L) {
+            ((SystemClock.uptimeMillis() - settleStartMs).toDouble() / SETTLE_DURATION_MS).coerceIn(0.0, 1.0)
+        } else {
+            0.0
+        }
+        val route = activeRouteOverlay ?: committedRouteOverlay
+        val shapes = OverlayBuilder.buildOverlay(
+            measureA = measureA,
+            measureB = measureB,
+            route = route,
+            strokePoints = strokeWorldPoints,
+            settle = settle,
+        )
+        withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -267,23 +407,75 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
 
         when (action) {
             MotionEvent.ACTION_DOWN -> {
+                ignoreRemainingPointers = false
                 maxPointers = 1
                 gestureMoved = false
                 twoFingerMoved = false
+                dragging = false
                 firstDownTime = event.eventTime
-                prevCentroidX = event.x.toDouble()
-                prevCentroidY = event.y.toDouble()
+                val sx = event.x.toDouble()
+                val sy = event.y.toDouble()
+                prevCentroidX = sx
+                prevCentroidY = sy
+                dragStartScreenX = sx
+                dragStartScreenY = sy
                 prevSpan = 0.0
                 pointerDownX.clear()
                 pointerDownY.clear()
                 val id = event.getPointerId(0)
                 pointerDownX[id] = event.x
                 pointerDownY[id] = event.y
+
+                val rc = routeConfig
+                val isStylus = event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS
+                if (rc != null && (isStylus || rc.allowFinger)) {
+                    strokePointerId = id
+                    strokeIsStylus = isStylus
+                    strokeActive = false
+                    strokeStartScreenX = sx
+                    strokeStartScreenY = sy
+                    strokeLastScreenX = sx
+                    strokeLastScreenY = sy
+                    pendingStrokePoints.clear()
+                    screenToWorld(sx, sy)?.let { pendingStrokePoints.add(it) }
+                    if (isStylus) {
+                        onStylus?.invoke()
+                    }
+                } else {
+                    strokePointerId = -1
+                    strokeIsStylus = false
+                    strokeActive = false
+                    pendingStrokePoints.clear()
+                }
+
                 gestureDetector.onTouchEvent(event)
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
+                if (ignoreRemainingPointers) return true
+                if (strokePointerId != -1 && strokeIsStylus) {
+                    // Palm resting on screen while drawing with a stylus: ignore it.
+                    return true
+                }
                 maxPointers = max(maxPointers, event.pointerCount)
+                if (strokePointerId != -1) {
+                    // Second finger while drawing with a finger: two fingers always pan and zoom.
+                    if (strokeActive) {
+                        cancelStroke()
+                        pushOverlay()
+                        requestRender()
+                    } else {
+                        strokePointerId = -1
+                        strokeIsStylus = false
+                        pendingStrokePoints.clear()
+                    }
+                }
+                if (dragging) {
+                    dragging = false
+                    dragOffset = null
+                    pushHighlightOffset()
+                    requestRender()
+                }
                 val idx = event.actionIndex
                 val id = event.getPointerId(idx)
                 pointerDownX[id] = event.getX(idx)
@@ -293,6 +485,76 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
 
             MotionEvent.ACTION_MOVE -> {
+                if (ignoreRemainingPointers) return true
+                if (strokePointerId != -1) {
+                    val idx = event.findPointerIndex(strokePointerId)
+                    if (idx >= 0) {
+                        val target = if (strokeActive) strokeWorldPoints else pendingStrokePoints
+                        val hist = event.historySize
+                        for (h in 0 until hist) {
+                            appendStrokeScreenPoint(
+                                target,
+                                event.getHistoricalX(idx, h).toDouble(),
+                                event.getHistoricalY(idx, h).toDouble(),
+                            )
+                        }
+                        val curX = event.getX(idx).toDouble()
+                        val curY = event.getY(idx).toDouble()
+                        appendStrokeScreenPoint(target, curX, curY)
+
+                        if (!strokeActive) {
+                            gestureDetector.onTouchEvent(event)
+                            if (hypot(curX - strokeStartScreenX, curY - strokeStartScreenY) > STROKE_START_DP * density) {
+                                strokeActive = true
+                                gestureMoved = true
+                                stopSettle()
+                                cancelGestureDetector(event)
+                                activeRoutePreview?.close()
+                                activeRoutePreview = null
+                                activeRouteOverlay = null
+                                strokeWorldPoints.clear()
+                                strokeWorldPoints.addAll(pendingStrokePoints)
+                                pendingStrokePoints.clear()
+                                lastRouteBuildMs = 0L
+                            }
+                        }
+
+                        if (strokeActive) {
+                            val now = SystemClock.uptimeMillis()
+                            if (now - lastRouteBuildMs >= ROUTE_BUILD_INTERVAL_MS || activeRoutePreview == null) {
+                                lastRouteBuildMs = now
+                                val built = buildLiveRoutePreview()
+                                activeRoutePreview?.close()
+                                activeRoutePreview = built
+                                activeRouteOverlay = built?.toOverlayData(
+                                    routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR,
+                                )
+                            }
+                            pushOverlay()
+                            requestRender()
+                        }
+                    }
+                    return true
+                }
+
+                if (dragging) {
+                    val raw = screenDeltaToWorld(
+                        event.x.toDouble() - dragStartScreenX,
+                        event.y.toDouble() - dragStartScreenY,
+                    )
+                    if (raw != null) {
+                        dragOffset = onDragSnap?.invoke(raw) ?: raw
+                        pushHighlightOffset()
+                        requestRender()
+                    }
+                    return true
+                }
+
+                // When finger drawing is on, one finger does not pan the board; two fingers always pan/zoom.
+                if (routeConfig?.allowFinger == true && event.pointerCount == 1) {
+                    return true
+                }
+
                 if (maxPointers == 1) {
                     gestureDetector.onTouchEvent(event)
                 }
@@ -341,6 +603,22 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                             hypot(cx - prevCentroidX, cy - prevCentroidY) > touchSlop
                         }
                         if (moved) {
+                            if (active == 1 && maxPointers == 1 && routeConfig == null && onDragBegin != null) {
+                                val startWorld = screenToWorld(dragStartScreenX, dragStartScreenY)
+                                val tol = synchronized(cameraLock) { camera.touchToleranceMm(density) }
+                                if (startWorld != null && onDragBegin?.invoke(startWorld, tol) == true) {
+                                    dragging = true
+                                    gestureMoved = true
+                                    cancelGestureDetector(event)
+                                    val raw = screenDeltaToWorld(cx - dragStartScreenX, cy - dragStartScreenY)
+                                    if (raw != null) {
+                                        dragOffset = onDragSnap?.invoke(raw) ?: raw
+                                        pushHighlightOffset()
+                                        requestRender()
+                                    }
+                                    return true
+                                }
+                            }
                             gestureMoved = true
                             prevCentroidX = cx
                             prevCentroidY = cy
@@ -385,14 +663,87 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
 
             MotionEvent.ACTION_POINTER_UP -> {
+                if (ignoreRemainingPointers) return true
                 val upIndex = event.actionIndex
                 val upId = event.getPointerId(upIndex)
+                if (strokePointerId != -1) {
+                    if (upId == strokePointerId) {
+                        val wasStylus = strokeIsStylus
+                        if (strokeActive) {
+                            finishActiveStroke(
+                                event.getX(upIndex).toDouble(),
+                                event.getY(upIndex).toDouble(),
+                            )
+                        } else {
+                            strokePointerId = -1
+                            strokeIsStylus = false
+                            pendingStrokePoints.clear()
+                        }
+                        if (wasStylus) {
+                            ignoreRemainingPointers = true
+                            return true
+                        }
+                    } else {
+                        // An ignored palm pointer lifted while stylus is still drawing.
+                        return true
+                    }
+                }
                 pointerDownX.remove(upId)
                 pointerDownY.remove(upId)
                 rebasePointers(event, ignoreIndex = upIndex)
             }
 
             MotionEvent.ACTION_UP -> {
+                if (ignoreRemainingPointers) {
+                    ignoreRemainingPointers = false
+                    prevSpan = 0.0
+                    pointerDownX.clear()
+                    pointerDownY.clear()
+                    return true
+                }
+                if (strokePointerId != -1) {
+                    val idx = event.findPointerIndex(strokePointerId)
+                    val endX = if (idx >= 0) event.getX(idx).toDouble() else strokeLastScreenX
+                    val endY = if (idx >= 0) event.getY(idx).toDouble() else strokeLastScreenY
+                    val wasActive = strokeActive
+                    if (wasActive) {
+                        finishActiveStroke(endX, endY)
+                    } else {
+                        strokePointerId = -1
+                        strokeIsStylus = false
+                        pendingStrokePoints.clear()
+                        gestureDetector.onTouchEvent(event)
+                        performClick()
+                    }
+                    prevSpan = 0.0
+                    pointerDownX.clear()
+                    pointerDownY.clear()
+                    return true
+                }
+
+                if (dragging) {
+                    val raw = screenDeltaToWorld(
+                        event.x.toDouble() - dragStartScreenX,
+                        event.y.toDouble() - dragStartScreenY,
+                    )
+                    dragging = false
+                    dragOffset = null
+                    if (raw != null) {
+                        val snapped = onDragSnap?.invoke(raw) ?: raw
+                        val accepted = onDragEnd?.invoke(raw) == true
+                        committedDragOffset = if (accepted && hypot(snapped.x, snapped.y) > 1e-6) snapped else null
+                        pushHighlightOffset()
+                        requestRender()
+                    } else {
+                        pushHighlightOffset()
+                        requestRender()
+                    }
+                    prevSpan = 0.0
+                    pointerDownX.clear()
+                    pointerDownY.clear()
+                    return true
+                }
+
                 if (maxPointers == 1) {
                     gestureDetector.onTouchEvent(event)
                 } else if (
@@ -415,6 +766,24 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                ignoreRemainingPointers = false
+                if (strokePointerId != -1) {
+                    if (strokeActive) {
+                        cancelStroke()
+                        pushOverlay()
+                        requestRender()
+                    } else {
+                        strokePointerId = -1
+                        strokeIsStylus = false
+                        pendingStrokePoints.clear()
+                    }
+                }
+                if (dragging) {
+                    dragging = false
+                    dragOffset = null
+                    pushHighlightOffset()
+                    requestRender()
+                }
                 gestureDetector.onTouchEvent(event)
                 prevSpan = 0.0
                 gestureMoved = false
@@ -451,6 +820,107 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             }
         }
         return super.onGenericMotionEvent(event)
+    }
+
+    private fun screenToWorld(px: Double, py: Double): PointD? {
+        synchronized(cameraLock) {
+            if (viewportWidth <= 0 || viewportHeight <= 0) return null
+            return camera.screenToWorld(
+                px = px,
+                py = py,
+                viewportWidth = viewportWidth.toDouble(),
+                viewportHeight = viewportHeight.toDouble(),
+                flipped = flipped,
+            )
+        }
+    }
+
+    private fun screenDeltaToWorld(dxPx: Double, dyPx: Double): PointD? {
+        synchronized(cameraLock) {
+            if (camera.zoom <= 0.0) return null
+            val sign = if (flipped) -1.0 else 1.0
+            return PointD(
+                x = dxPx / camera.zoom * sign,
+                y = dyPx / camera.zoom,
+            )
+        }
+    }
+
+    private fun appendStrokeScreenPoint(target: MutableList<PointD>, sx: Double, sy: Double) {
+        if (target.isNotEmpty()) {
+            val minStep = STROKE_SAMPLE_DP * density
+            if (hypot(sx - strokeLastScreenX, sy - strokeLastScreenY) < minStep) {
+                return
+            }
+        }
+        val world = screenToWorld(sx, sy) ?: return
+        strokeLastScreenX = sx
+        strokeLastScreenY = sy
+        target.add(world)
+    }
+
+    private fun buildLiveRoutePreview(): RoutePreview? {
+        if (strokeWorldPoints.size < 2) return null
+        val zoom = synchronized(cameraLock) { camera.zoom }
+        if (zoom <= 0.0) return null
+        val tol = (5.0 * density / zoom).coerceIn(0.03, 2.0)
+        val snap = (16.0 * density / zoom).coerceIn(0.15, 3.0)
+        return routeBuilder?.invoke(strokeWorldPoints, tol, snap)
+    }
+
+    private fun finishActiveStroke(endScreenX: Double, endScreenY: Double) {
+        screenToWorld(endScreenX, endScreenY)?.let { strokeWorldPoints.add(it) }
+        val finished = buildLiveRoutePreview()
+        activeRoutePreview?.close()
+        activeRoutePreview = null
+        activeRouteOverlay = null
+        strokePointerId = -1
+        strokeIsStylus = false
+        strokeActive = false
+        pendingStrokePoints.clear()
+
+        val overlay = if (finished != null && finished.canCommit) {
+            finished.toOverlayData(routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR)
+        } else {
+            null
+        }
+        val callback = onRouteFinished
+        val accepted = if (callback != null) {
+            callback(finished)
+        } else {
+            finished?.close()
+            false
+        }
+        if (accepted && overlay != null) {
+            committedRouteOverlay = overlay
+        }
+
+        startSettle()
+    }
+
+    private fun cancelStroke() {
+        stopSettle()
+        strokePointerId = -1
+        strokeIsStylus = false
+        strokeActive = false
+        pendingStrokePoints.clear()
+        strokeWorldPoints.clear()
+        activeRoutePreview?.close()
+        activeRoutePreview = null
+        activeRouteOverlay = null
+    }
+
+    private fun startSettle() {
+        settleStartMs = SystemClock.uptimeMillis()
+        removeCallbacks(settleRunnable)
+        pushOverlay()
+        requestRender()
+        postOnAnimation(settleRunnable)
+    }
+
+    private fun stopSettle() {
+        settleStartMs = 0L
+        removeCallbacks(settleRunnable)
     }
 
     private fun rebasePointers(event: MotionEvent, ignoreIndex: Int) {
@@ -666,5 +1136,10 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     companion object {
         private const val MIN_SPAN_PX = 16.0
         private const val TWO_FINGER_TAP_TIMEOUT_MS = 350L
+        private const val STROKE_SAMPLE_DP = 0.75
+        private const val STROKE_START_DP = 6.0
+        private const val ROUTE_BUILD_INTERVAL_MS = 40L
+        private const val SETTLE_DURATION_MS = 450L
+        private const val DEFAULT_ROUTE_COLOR = 0xFFC73333.toInt()
     }
 }

@@ -4,6 +4,7 @@
 package io.github.hitaf001.netloom.canvas
 
 import io.github.hitaf001.netloom.core.PointD
+import io.github.hitaf001.netloom.core.RouteOverlayData
 
 /**
  * Packs overlay shapes into the 12-double-per-shape format expected by `NativeCore.rendererSetOverlay`,
@@ -12,19 +13,54 @@ import io.github.hitaf001.netloom.core.PointD
 object OverlayBuilder {
     private const val SHAPE_SEGMENT = 0.0
     private const val SHAPE_DISC = 1.0
+    private const val SHAPE_RING = 2.0
     private const val STRIDE = 12
 
-    /** Builds the measuring line and endpoint reticles, or `null` when nothing is measured. */
-    fun buildMeasureOverlay(a: PointD?, b: PointD?): DoubleArray? {
-        if (a == null) return null
+    /** Builds only the measuring line and endpoint reticles, or `null` when nothing is measured. */
+    fun buildMeasureOverlay(a: PointD?, b: PointD?): DoubleArray? =
+        buildOverlay(measureA = a, measureB = b, route = null, strokePoints = emptyList(), settle = 0.0)
 
-        val points = if (b != null) listOf(a, b) else listOf(a)
-        val shapeCount = (if (b != null) 2 else 0) + points.size * 3
+    /**
+     * Builds the combined overlay: route preview (shoved tracks in orange, clean tracks, vias,
+     * anchor rings, conflict rings), fading hand-drawn stroke, and measuring overlay.
+     */
+    fun buildOverlay(
+        measureA: PointD?,
+        measureB: PointD?,
+        route: RouteOverlayData?,
+        strokePoints: List<PointD>,
+        settle: Double,
+    ): DoubleArray? {
+        val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
+        val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
+        if (measureA == null && route == null && !hasStroke) return null
+
+        var shapeCount = 0
+        if (route != null) {
+            shapeCount += route.shoved.size
+            shapeCount += route.tracks.size
+            shapeCount += route.vias.size * 2
+            if (route.anchors.size >= 2) {
+                if (route.startAnchored) shapeCount += 1
+                if (route.endAnchored) shapeCount += 1
+            }
+            shapeCount += route.conflicts.size
+        }
+        if (hasStroke) {
+            shapeCount += (strokePoints.size - 1) + strokePoints.size
+        }
+        if (measureA != null) {
+            val pointCount = if (measureB != null) 2 else 1
+            shapeCount += (if (measureB != null) 2 else 0) + pointCount * 3
+        }
+        if (shapeCount == 0) return null
+
         val out = DoubleArray(shapeCount * STRIDE)
         var offset = 0
 
         fun put(
             type: Double,
+            inDp: Boolean,
             r: Double,
             g: Double,
             bl: Double,
@@ -33,11 +69,11 @@ object OverlayBuilder {
             ay: Double,
             bx: Double,
             by: Double,
-            widthDp: Double,
-            extraDp: Double = 0.0,
+            width: Double,
+            extra: Double = 0.0,
         ) {
             out[offset] = type
-            out[offset + 1] = 1.0 // inDp = true
+            out[offset + 1] = if (inDp) 1.0 else 0.0
             out[offset + 2] = r
             out[offset + 3] = g
             out[offset + 4] = bl
@@ -46,30 +82,162 @@ object OverlayBuilder {
             out[offset + 7] = ay
             out[offset + 8] = bx
             out[offset + 9] = by
-            out[offset + 10] = widthDp
-            out[offset + 11] = extraDp
+            out[offset + 10] = width
+            out[offset + 11] = extra
             offset += STRIDE
         }
 
-        // Dark outlines first (3 dp line, 4.5 dp discs)
-        if (b != null) {
-            put(SHAPE_SEGMENT, 0.0, 0.0, 0.0, 0.85, a.x, a.y, b.x, b.y, 3.0)
-        }
-        for (p in points) {
-            put(SHAPE_DISC, 0.0, 0.0, 0.0, 0.85, p.x, p.y, 0.0, 0.0, 4.5)
+        // ---- Route preview (pushed tracks -> clean tracks -> vias -> anchors -> conflicts)
+        if (route != null) {
+            // Other nets' tracks pushed aside, in orange
+            for (s in route.shoved) {
+                put(
+                    type = SHAPE_SEGMENT,
+                    inDp = false,
+                    r = 1.0,
+                    g = 0.72,
+                    bl = 0.22,
+                    alpha = 0.8,
+                    ax = s.x1.toDouble(),
+                    ay = s.y1.toDouble(),
+                    bx = s.x2.toDouble(),
+                    by = s.y2.toDouble(),
+                    width = s.width.toDouble(),
+                    extra = 1.5,
+                )
+            }
+
+            // Clean tracks of the route
+            val trR: Double
+            val trG: Double
+            val trB: Double
+            val trA: Double
+            if (route.blocked) {
+                trR = 1.0
+                trG = 0.27
+                trB = 0.23
+                trA = 0.9
+            } else {
+                val baseR = ((route.colorArgb ushr 16) and 0xFF) / 255.0
+                val baseG = ((route.colorArgb ushr 8) and 0xFF) / 255.0
+                val baseB = (route.colorArgb and 0xFF) / 255.0
+                val mix = 0.35
+                trR = baseR + (1.0 - baseR) * mix
+                trG = baseG + (1.0 - baseG) * mix
+                trB = baseB + (1.0 - baseB) * mix
+                trA = 0.92
+            }
+
+            for (t in route.tracks) {
+                put(
+                    type = SHAPE_SEGMENT,
+                    inDp = false,
+                    r = trR,
+                    g = trG,
+                    bl = trB,
+                    alpha = trA,
+                    ax = t.x1.toDouble(),
+                    ay = t.y1.toDouble(),
+                    bx = t.x2.toDouble(),
+                    by = t.y2.toDouble(),
+                    width = route.width,
+                    extra = 1.5,
+                )
+            }
+
+            // Vias: annular rings first, then drill holes (grouped by colour)
+            for (v in route.vias) {
+                put(
+                    type = SHAPE_DISC,
+                    inDp = false,
+                    r = 0.85,
+                    g = 0.85,
+                    bl = 0.82,
+                    alpha = 0.95,
+                    ax = v.x.toDouble(),
+                    ay = v.y.toDouble(),
+                    bx = 0.0,
+                    by = 0.0,
+                    width = v.diameter.toDouble() / 2.0,
+                )
+            }
+            for (v in route.vias) {
+                put(
+                    type = SHAPE_DISC,
+                    inDp = false,
+                    r = 0.1,
+                    g = 0.1,
+                    bl = 0.1,
+                    alpha = 0.95,
+                    ax = v.x.toDouble(),
+                    ay = v.y.toDouble(),
+                    bx = 0.0,
+                    by = 0.0,
+                    width = v.diameter.toDouble() / 4.0,
+                )
+            }
+
+            // Anchor lock rings (green)
+            if (route.anchors.size >= 2) {
+                if (route.startAnchored) {
+                    val a0 = route.anchors[0]
+                    put(SHAPE_RING, true, 0.3, 0.95, 0.45, 1.0, a0.x, a0.y, 0.0, 0.0, 7.0, 2.2)
+                }
+                if (route.endAnchored) {
+                    val a1 = route.anchors[1]
+                    put(SHAPE_RING, true, 0.3, 0.95, 0.45, 1.0, a1.x, a1.y, 0.0, 0.0, 7.0, 2.2)
+                }
+            }
+
+            // Conflict rings: shorts (red), then too-close warnings (amber)
+            for (c in route.conflicts) {
+                if (c.isShort) {
+                    put(SHAPE_RING, true, 1.0, 0.2, 0.2, 1.0, c.x.toDouble(), c.y.toDouble(), 0.0, 0.0, 9.0, 2.5)
+                }
+            }
+            for (c in route.conflicts) {
+                if (!c.isShort) {
+                    put(SHAPE_RING, true, 1.0, 0.72, 0.1, 1.0, c.x.toDouble(), c.y.toDouble(), 0.0, 0.0, 9.0, 2.5)
+                }
+            }
         }
 
-        // Bright yellow line and discs (1.5 dp line, 3 dp discs)
-        if (b != null) {
-            put(SHAPE_SEGMENT, 1.0, 0.84, 0.04, 1.0, a.x, a.y, b.x, b.y, 1.5)
-        }
-        for (p in points) {
-            put(SHAPE_DISC, 1.0, 0.84, 0.04, 1.0, p.x, p.y, 0.0, 0.0, 3.0)
+        // ---- Hand-drawn stroke (fading white line)
+        if (hasStroke) {
+            for (i in 0 until strokePoints.size - 1) {
+                val p0 = strokePoints[i]
+                val p1 = strokePoints[i + 1]
+                put(SHAPE_SEGMENT, true, 1.0, 1.0, 1.0, strokeAlpha, p0.x, p0.y, p1.x, p1.y, 2.5)
+            }
+            for (p in strokePoints) {
+                put(SHAPE_DISC, true, 1.0, 1.0, 1.0, strokeAlpha, p.x, p.y, 0.0, 0.0, 1.25)
+            }
         }
 
-        // Dark centre dots (1.25 dp)
-        for (p in points) {
-            put(SHAPE_DISC, 0.0, 0.0, 0.0, 0.85, p.x, p.y, 0.0, 0.0, 1.25)
+        // ---- Measuring overlay
+        if (measureA != null) {
+            val points = if (measureB != null) listOf(measureA, measureB) else listOf(measureA)
+
+            // Dark outlines first (3 dp line, 4.5 dp discs)
+            if (measureB != null) {
+                put(SHAPE_SEGMENT, true, 0.0, 0.0, 0.0, 0.85, measureA.x, measureA.y, measureB.x, measureB.y, 3.0)
+            }
+            for (p in points) {
+                put(SHAPE_DISC, true, 0.0, 0.0, 0.0, 0.85, p.x, p.y, 0.0, 0.0, 4.5)
+            }
+
+            // Bright yellow line and discs (1.5 dp line, 3 dp discs)
+            if (measureB != null) {
+                put(SHAPE_SEGMENT, true, 1.0, 0.84, 0.04, 1.0, measureA.x, measureA.y, measureB.x, measureB.y, 1.5)
+            }
+            for (p in points) {
+                put(SHAPE_DISC, true, 1.0, 0.84, 0.04, 1.0, p.x, p.y, 0.0, 0.0, 3.0)
+            }
+
+            // Dark centre dots (1.25 dp)
+            for (p in points) {
+                put(SHAPE_DISC, true, 0.0, 0.0, 0.0, 0.85, p.x, p.y, 0.0, 0.0, 1.25)
+            }
         }
 
         return out

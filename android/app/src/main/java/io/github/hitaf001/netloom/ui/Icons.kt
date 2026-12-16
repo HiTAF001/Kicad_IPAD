@@ -449,4 +449,148 @@ object NetloomIcons {
             moveTo(12f, 7f); lineTo(12f, 11f)
         }
     }
+
+    val Edit: ImageVector by lazy {
+        strokeIcon("Edit") {
+            circle(12f, 12f, 9f)
+            moveTo(8.5f, 15.5f); lineTo(9.5f, 12.2f); lineTo(14.5f, 7.2f); lineTo(16.8f, 9.5f)
+            lineTo(11.8f, 14.5f); close()
+        }
+    }
+
+    val Undo: ImageVector by lazy {
+        strokeIcon("Undo") {
+            moveTo(8.5f, 6.5f); lineTo(4.5f, 10.5f); lineTo(8.5f, 14.5f)
+            moveTo(4.5f, 10.5f); lineTo(14.5f, 10.5f)
+            quadTo(19.5f, 10.5f, 19.5f, 15f)
+            quadTo(19.5f, 19f, 15f, 19f)
+            lineTo(11f, 19f)
+        }
+    }
+
+    val Redo: ImageVector by lazy {
+        strokeIcon("Redo") {
+            moveTo(15.5f, 6.5f); lineTo(19.5f, 10.5f); lineTo(15.5f, 14.5f)
+            moveTo(19.5f, 10.5f); lineTo(9.5f, 10.5f)
+            quadTo(4.5f, 10.5f, 4.5f, 15f)
+            quadTo(4.5f, 19f, 9f, 19f)
+            lineTo(13f, 19f)
+        }
+    }
+
+    val DrawTrack: ImageVector by lazy {
+        strokeIcon("DrawTrack") {
+            moveTo(4f, 20f); lineTo(5.5f, 15.5f); lineTo(15.5f, 5.5f); lineTo(18.5f, 8.5f)
+            lineTo(8.5f, 18.5f); close()
+            moveTo(13.5f, 7.5f); lineTo(16.5f, 10.5f)
+            moveTo(14.5f, 19.5f); lineTo(20f, 19.5f)
+        }
+    }
+
+    val RotateLeft: ImageVector by lazy {
+        strokeIcon("RotateLeft") {
+            moveTo(8.5f, 5.5f); lineTo(5f, 9f); lineTo(8.5f, 12.5f)
+            moveTo(5f, 9f); lineTo(13.5f, 9f)
+            quadTo(18.5f, 9f, 18.5f, 14f)
+            quadTo(18.5f, 19f, 13.5f, 19f)
+            lineTo(8f, 19f)
+        }
+    }
+
+    val RotateRight: ImageVector by lazy {
+        strokeIcon("RotateRight") {
+            moveTo(15.5f, 5.5f); lineTo(19f, 9f); lineTo(15.5f, 12.5f)
+            moveTo(19f, 9f); lineTo(10.5f, 9f)
+            quadTo(5.5f, 9f, 5.5f, 14f)
+            quadTo(5.5f, 19f, 10.5f, 19f)
+            lineTo(16f, 19f)
+        }
+    }
+
+    val Delete: ImageVector by lazy {
+        strokeIcon("Delete") {
+            moveTo(4.5f, 7f); lineTo(19.5f, 7f)
+            moveTo(9f, 7f); lineTo(9.8f, 4.5f); lineTo(14.2f, 4.5f); lineTo(15f, 7f)
+            moveTo(6.5f, 7f); lineTo(7.5f, 19.5f); lineTo(16.5f, 19.5f); lineTo(17.5f, 7f)
+            moveTo(10f, 10.5f); lineTo(10f, 16.5f)
+            moveTo(14f, 10.5f); lineTo(14f, 16.5f)
+        }
+    }
+
+    val TextFields: ImageVector by lazy {
+        strokeIcon("TextFields") {
+            moveTo(9f, 5f); lineTo(15f, 5f)
+            moveTo(12f, 5f); lineTo(12f, 19f)
+            moveTo(9f, 19f); lineTo(15f, 19f)
+            moveTo(5f, 9.5f); lineTo(9f, 9.5f)
+            moveTo(15f, 14.5f); lineTo(19f, 14.5f)
+        }
+    }
+
+    val TrackWidth: ImageVector by lazy {
+        strokeIcon("TrackWidth") {
+            moveTo(4f, 7f); lineTo(20f, 7f)
+            moveTo(6f, 12f); lineTo(18f, 12f)
+            moveTo(8.5f, 17f); lineTo(15.5f, 17f)
+        }
+    }
+
+    val Grid: ImageVector by lazy {
+        strokeIcon("Grid") {
+            rect(4f, 4f, 20f, 20f)
+            moveTo(9.33f, 4f); lineTo(9.33f, 20f)
+            moveTo(14.67f, 4f); lineTo(14.67f, 20f)
+            moveTo(4f, 9.33f); lineTo(20f, 9.33f)
+            moveTo(4f, 14.67f); lineTo(20f, 14.67f)
+        }
+    }
+
+    val Save: ImageVector by lazy {
+        strokeIcon("Save") {
+            moveTo(12f, 4f); lineTo(12f, 15f)
+            moveTo(8.5f, 11.5f); lineTo(12f, 15f); lineTo(15.5f, 11.5f)
+            moveTo(5f, 15f); lineTo(5f, 19.5f); lineTo(19f, 19.5f); lineTo(19f, 15f)
+        }
+    }
+
+    val Shove: ImageVector by lazy {
+        strokeIcon("Shove") {
+            moveTo(4f, 12f); lineTo(20f, 12f)
+            moveTo(8f, 8f); lineTo(4f, 12f); lineTo(8f, 16f)
+            moveTo(16f, 8f); lineTo(20f, 12f); lineTo(16f, 16f)
+        }
+    }
+
+    val FingerDraw: ImageVector by lazy {
+        strokeIcon("FingerDraw") {
+            moveTo(10.5f, 13f); lineTo(10.5f, 5.5f)
+            quadTo(10.5f, 4f, 12f, 4f)
+            quadTo(13.5f, 4f, 13.5f, 5.5f)
+            lineTo(13.5f, 11.5f)
+            lineTo(16f, 11.5f)
+            quadTo(18f, 11.5f, 18f, 13.5f)
+            lineTo(18f, 16.5f)
+            quadTo(18f, 20f, 14.5f, 20f)
+            lineTo(10.5f, 20f)
+            quadTo(7.5f, 20f, 6.5f, 17f)
+            lineTo(5.5f, 14f)
+            quadTo(5f, 12.5f, 6.5f, 12f)
+            quadTo(8f, 11.5f, 9f, 13f)
+            lineTo(10.5f, 14.5f)
+        }
+    }
+
+    val CheckCircle: ImageVector by lazy {
+        strokeIcon("CheckCircle") {
+            circle(12f, 12f, 9f)
+            moveTo(8f, 12.5f); lineTo(10.8f, 15.3f); lineTo(16.2f, 9.2f)
+        }
+    }
+
+    val HandStop: ImageVector by lazy {
+        strokeIcon("HandStop") {
+            circle(12f, 12f, 9f)
+            moveTo(6.5f, 6.5f); lineTo(17.5f, 17.5f)
+        }
+    }
 }

@@ -4,13 +4,17 @@
 package io.github.hitaf001.netloom
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.BoardBounds
+import io.github.hitaf001.netloom.core.BoardDocument
+import io.github.hitaf001.netloom.core.DocumentState
 import io.github.hitaf001.netloom.core.EagleKind
 import io.github.hitaf001.netloom.core.FileReader
+import io.github.hitaf001.netloom.core.FileWriter
 import io.github.hitaf001.netloom.core.FocusRequest
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.ItemType
@@ -23,27 +27,67 @@ import io.github.hitaf001.netloom.core.ObjectCategory
 import io.github.hitaf001.netloom.core.PickedItem
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.ProjectFiles
+import io.github.hitaf001.netloom.core.RoutePreview
+import io.github.hitaf001.netloom.core.RouteSettings
+import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.core.SchematicSymbolEntry
 import io.github.hitaf001.netloom.core.Selection
 import io.github.hitaf001.netloom.core.SheetEntry
+import io.github.hitaf001.netloom.core.WriteAccessDeniedException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.round
+import kotlin.math.sin
 
-/** Side sheet (wide) or modal bottom sheet (narrow) panels in Phase 1. */
+/** Grid steps offered for moving footprints (mm, 0 = off), matching `gridSteps` in `App/BoardStore.swift`. */
+val GRID_STEPS: List<Double> = listOf(0.0, 0.1, 0.25, 0.5, 1.0, 0.635, 1.27, 2.54)
+
+/** Formats a positive millimetre value cleanly like `%g` (e.g. `1.27`, `0.25`, `1`). */
+fun formatMillimetres(v: Double): String {
+    val rounded = round(v * 1_000_000.0) / 1_000_000.0
+    if (rounded == 0.0) return "0"
+    val s = String.format(Locale.US, "%.6f", rounded)
+    return s.trimEnd('0').trimEnd('.')
+}
+
+/** Parses `"0,25"` as well as `"0.25"`, returning `null` for non-positive or non-finite values. */
+fun parseMillimetres(text: String): Double? {
+    val normalized = text.trim().replace(',', '.')
+    val v = normalized.toDoubleOrNull() ?: return null
+    return if (v.isFinite() && v > 0.0) v else null
+}
+
+/** Localized grid label, e.g. `"1.27 mm (50 mil)"` or `"Grid off"`. */
+fun gridTitle(step: Double, offLabel: String): String {
+    if (step <= 0.0) return offLabel
+    val mil = step / 0.0254
+    val roundedMil = round(mil)
+    if (abs(mil - roundedMil) < 1e-6 && (roundedMil == 25.0 || roundedMil == 50.0 || roundedMil == 100.0)) {
+        return "${formatMillimetres(step)} mm (${formatMillimetres(roundedMil)} mil)"
+    }
+    return "${formatMillimetres(step)} mm"
+}
+
+/** Side sheet (wide) or modal bottom sheet (narrow) panels. */
 enum class ActivePanel {
     LAYERS,
     INFO,
@@ -51,10 +95,47 @@ enum class ActivePanel {
     HELP,
 }
 
-/** Short notice shown as a snackbar. */
-data class SnackbarNotice(
+/** Edit sheets presented in the side sheet (wide) or modal bottom sheet (narrow). */
+enum class EditSheet {
+    FIELDS,
+    TRACK_WIDTH,
+    VIA,
+}
+
+/** Floating toast message over the board, with an optional Undo action. */
+data class Toast(
     val id: Int,
-    val message: String,
+    val text: String,
+    val isError: Boolean = false,
+    val offersUndo: Boolean = false,
+)
+
+/** Item that "Delete" in the edit bar would remove, with its localized label. */
+data class DeleteTarget(
+    val item: PickedItem,
+    val title: String,
+)
+
+/** Triggers SAF `CreateDocument` for "Save as". */
+data class SaveAsRequest(
+    val id: Int,
+    val suggestedName: String,
+)
+
+/** An action that would discard unsaved edits, waiting for confirmation. */
+sealed interface PendingAction {
+    data class OpenUri(val uri: Uri) : PendingAction
+    data class OpenUris(val uris: List<Uri>) : PendingAction
+    data class OpenTreeUri(val treeUri: Uri) : PendingAction
+    data class OpenSample(val sample: SampleBoard) : PendingAction
+    data object Leave : PendingAction
+}
+
+/** Open files were modified outside Netloom (another app or cloud sync). */
+data class ExternalChange(
+    val names: String,
+    val whileSaving: Boolean,
+    val dates: Map<Uri, Long>,
 )
 
 /** Immutable UI state observed by Compose screens. */
@@ -63,7 +144,6 @@ data class BoardUiState(
     val isLoading: Boolean = false,
     val loadingName: String = "",
     val errorMessage: String? = null,
-    val snackbar: SnackbarNotice? = null,
     val visibleSlots: Set<Int> = emptySet(),
     val hiddenKinds: Set<Int> = emptySet(),
     val flipped: Boolean = false,
@@ -79,12 +159,67 @@ data class BoardUiState(
     val focusRequest: FocusRequest? = null,
     val project: ProjectFiles? = null,
     val activePanel: ActivePanel? = null,
+    // Editing (Phase 2)
+    val editMode: Boolean = false,
+    val hasDocument: Boolean = false,
+    val docState: DocumentState = DocumentState(),
+    val hasParkedUnsavedEdits: Boolean = false,
+    val canSaveInPlace: Boolean = false,
+    val isRebuilding: Boolean = false,
+    val isSaving: Boolean = false,
+    val dragPreview: PointD? = null,
+    val gridStep: Double = 1.27,
+    val activeEditSheet: EditSheet? = null,
+    val toast: Toast? = null,
+    val pendingAction: PendingAction? = null,
+    val externalChange: ExternalChange? = null,
+    val saveAsRequest: SaveAsRequest? = null,
+    val leaveRequested: Boolean = false,
+    // Track routing (Phase 3)
+    val drawTool: Boolean = false,
+    val routeSettings: RouteSettings = RouteSettings(),
+    val fingerDrawing: Boolean = true,
+    val routeHint: String? = null,
+    val routeHintIsProblem: Boolean = false,
+    val demoStroke: List<PointD>? = null,
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
+    val isImportedView: Boolean get() = board?.isImported == true
+    val isViewOnly: Boolean get() = isFabricationView || isSchematicView || isImportedView
+    val documentName: String get() = board?.name ?: "board"
+
+    val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving
+    val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
 
     val canSwitchView: Boolean
-        get() = project?.hasBoard == true && project.hasSchematic && board != null && !isLoading
+        get() = project?.hasBoard == true && project.hasSchematic && board != null &&
+            !isLoading && !isRebuilding && !isSaving
+
+    val copperSlots: List<LayerSlot> get() = board?.copperSlots ?: emptyList()
+
+    val routeToolConfig: RouteToolConfig?
+        get() {
+            val b = board ?: return null
+            if (!drawTool) return null
+            val slot = routeSettings.slot
+            if (slot !in b.slots.indices) return null
+            return RouteToolConfig(
+                settings = routeSettings,
+                colorArgb = b.slots[slot].colorArgb,
+                allowFinger = fingerDrawing,
+            )
+        }
+
+    /** The footprint edits apply to: the selected footprint, or the footprint of a selected pad. */
+    val editFootprint: Int?
+        get() {
+            val item = selection?.item ?: return null
+            if (item.itemType == ItemType.FOOTPRINT || item.itemType == ItemType.SCH_SYMBOL) {
+                return item.index
+            }
+            return if (item.footprint >= 0) item.footprint else null
+        }
 
     val highlight: HighlightSpec?
         get() {
@@ -138,14 +273,20 @@ sealed interface SheetFollowUp {
 }
 
 /**
- * Viewer state and commands, the Android counterpart of `App/BoardStore.swift`.
- * Survives configuration changes (rotation) and frees replaced native board handles safely.
+ * Board viewer, editor and track-routing state and commands, the Android counterpart of
+ * `App/BoardStore.swift`. Survives configuration changes (rotation) and frees native handles safely.
  */
 class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app: Application get() = getApplication()
+    private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _uiState = MutableStateFlow(BoardUiState())
+    private val _uiState = MutableStateFlow(
+        BoardUiState(
+            gridStep = loadSavedGridStep(),
+            fingerDrawing = prefs.getBoolean(KEY_FINGER_DRAW, true),
+        ),
+    )
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
 
     val samples: List<SampleBoard> = listOf(
@@ -166,19 +307,74 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         ),
     )
 
-    private var parkedView: LoadedBoard? = null
-    private var focusCounter: Int = 0
-    private var snackbarCounter: Int = 0
+    private class ParkedView(
+        val board: LoadedBoard,
+        val document: BoardDocument?,
+        val fileUri: Uri?,
+        val fileWritable: Boolean,
+        val docState: DocumentState,
+    )
 
+    private class LoadedPayload(
+        val board: LoadedBoard,
+        val document: BoardDocument?,
+    )
+
+    private sealed interface Reselect {
+        data object None : Reselect
+        data class Item(val item: PickedItem) : Reselect
+        data class Footprint(val reference: String, val index: Int) : Reselect
+    }
+
+    private var document: BoardDocument? = null
+    private var fileUri: Uri? = null
+    private var fileWritable: Boolean = false
+    private var projectFolderUri: Uri? = null
+    private var projectFileUris: Map<String, Uri> = emptyMap()
+    private var parkedView: ParkedView? = null
+
+    private var focusCounter: Int = 0
+    private var toastCounter: Int = 0
+    private var toastJob: Job? = null
+    private var saveAsCounter: Int = 0
+    private var rebuildGeneration: Int = 0
+    private var pendingActionAfterSave: PendingAction? = null
+
+    // External change watching
+    private var watchedFiles: MutableMap<Uri, Long> = LinkedHashMap()
+    private var announcedChanges: MutableMap<Uri, Long> = LinkedHashMap()
+    private var watchGeneration: Int = 0
+    private var checkingChanges: Boolean = false
+
+    // Debug launch extras
     private var launchHandled: Boolean = false
     private var pendingFlip: Boolean = false
     private var pendingPanel: ActivePanel? = null
+    private var pendingEditSheet: EditSheet? = null
     private var pendingDemo: String? = null
+
+    init {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(EXTERNAL_CHECK_INTERVAL_MS)
+                checkExternalChanges()
+            }
+        }
+    }
+
+    private fun loadSavedGridStep(): Double {
+        if (!prefs.contains(KEY_GRID_STEP)) return 1.27
+        val raw = java.lang.Double.longBitsToDouble(prefs.getLong(KEY_GRID_STEP, java.lang.Double.doubleToRawLongBits(1.27)))
+        return if (raw.isFinite() && raw >= 0.0) raw else 1.27
+    }
 
     override fun onCleared() {
         super.onCleared()
         _uiState.value.board?.close()
-        parkedView?.close()
+        document?.close()
+        document = null
+        parkedView?.board?.close()
+        parkedView?.document?.close()
         parkedView = null
     }
 
@@ -199,7 +395,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         if (BuildConfig.DEBUG) {
             val sampleId = intent.getStringExtra("openSample")
-            val panel = parsePanel(intent.getStringExtra("panel"))
+            val rawPanel = intent.getStringExtra("panel")
+            val panel = parsePanel(rawPanel)
+            val editSheet = parseEditSheet(rawPanel)
             val demo = intent.getStringExtra("demo")
             val flip = intent.getBooleanExtra("flip", false)
 
@@ -208,6 +406,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 if (sample != null) {
                     pendingFlip = flip
                     pendingPanel = panel
+                    pendingEditSheet = editSheet
                     pendingDemo = demo
                     openSample(sample)
                     return
@@ -234,6 +433,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         else -> null
     }
 
+    private fun parseEditSheet(raw: String?): EditSheet? = when (raw?.lowercase(Locale.ROOT)) {
+        "fields" -> EditSheet.FIELDS
+        "trackwidth" -> EditSheet.TRACK_WIDTH
+        "via" -> EditSheet.VIA
+        else -> null
+    }
+
     private fun runDemo(demo: String) {
         val board = _uiState.value.board ?: return
         val target = board.footprints.maxByOrNull { it.padCount }?.id ?: 0
@@ -253,6 +459,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         measureMode = true,
+                        editMode = false,
+                        drawTool = false,
                         selection = null,
                         measureA = PointD(b.minX + b.width * 0.2, b.minY + b.height * 0.3),
                         measureB = PointD(b.minX + b.width * 0.7, b.minY + b.height * 0.7),
@@ -283,6 +491,65 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
+            "edit" -> {
+                setEditMode(true)
+                selectFootprint(target)
+                rotateSelection(90.0)
+            }
+
+            "route" -> {
+                setDrawTool(true)
+                val pose = board.footprintPose(target) ?: return
+                val start = board.snap(
+                    point = pose.position,
+                    tolerance = 6.0,
+                    visible = visibilityBytes(board, _uiState.value.visibleSlots),
+                ) ?: pose.position
+
+                fun makeStroke(dx: Double, dy: Double): List<PointD> = List(61) { i ->
+                    val t = i / 60.0
+                    PointD(
+                        x = start.x + dx * t,
+                        y = start.y + (if (t < 0.5) 0.0 else dy * (t - 0.5) * 2.0) + 0.25 * sin(t * 19.0),
+                    )
+                }
+
+                val tries = listOf(
+                    14.0 to 9.0, -14.0 to 9.0, 14.0 to -9.0, -14.0 to -9.0,
+                    10.0 to 4.0, -10.0 to 4.0, 10.0 to -4.0, -10.0 to -4.0,
+                    6.0 to 3.0, -6.0 to 3.0, 6.0 to -3.0, -6.0 to -3.0,
+                )
+                var chosen = makeStroke(14.0, 9.0)
+                val settings = _uiState.value.routeSettings
+
+                for ((dx, dy) in tries) {
+                    val points = makeStroke(dx, dy)
+                    val ok = board.buildRoute(
+                        points = points,
+                        settings = settings,
+                        tolerance = 0.3,
+                        snapRadius = 1.0,
+                        clearance = 0.2,
+                    )?.use { it.canCommit } == true
+                    if (ok) {
+                        chosen = points
+                        break
+                    }
+                }
+
+                _uiState.update { it.copy(demoStroke = chosen) }
+
+                val minX = chosen.minOf { it.x }
+                val minY = chosen.minOf { it.y }
+                val maxX = chosen.maxOf { it.x }
+                val maxY = chosen.maxOf { it.y }
+                focus(
+                    bounds = BoardBounds(minX - 6.0, minY - 6.0, maxX + 6.0, maxY + 6.0),
+                    minSize = 20.0,
+                    reserveRight = false,
+                )
+            }
+
             "sheet" -> {
                 val child = board.sheets.firstOrNull { it.parent == board.sheetIndex }
                 if (child != null) {
@@ -295,28 +562,50 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Opening files, folders and samples -------------------------------------------------
 
     fun openUri(uri: Uri) {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenUri(uri)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
 
+        takePersistablePermission(uri)
         val display = FileReader.displayName(app, uri)
         val stem = ProjectFiles.fileStem(display)
         startLoad(stem)
 
         viewModelScope.launch {
+            var writable = false
             val result = loadOnBackground {
                 val named = FileReader.read(app, uri)
                 val name = ProjectFiles.fileStem(named.name)
                 when {
                     LoadedBoard.looksLikeSchematic(named.data) ->
-                        LoadedBoard.loadSchematic(listOf(named), root = 0, name = name)
+                        LoadedPayload(LoadedBoard.loadSchematic(listOf(named), root = 0, name = name), null)
                     LoadedBoard.eagleKind(named.data) != EagleKind.NONE ->
-                        LoadedBoard.loadBoard(named.data, name = name)
+                        LoadedPayload(LoadedBoard.loadBoard(named.data, name = name), null)
                     LoadedBoard.looksLikeFabrication(named.data) ->
-                        LoadedBoard.loadFabrication(listOf(named), name = name)
-                    else ->
-                        LoadedBoard.loadBoard(named.data, name = name)
+                        LoadedPayload(LoadedBoard.loadFabrication(listOf(named), name = name), null)
+                    else -> {
+                        writable = FileWriter.canWrite(app, uri)
+                        val doc = BoardDocument.create(named.data)
+                        val board = try {
+                            LoadedBoard.load(doc, name = name, fileSize = named.data.size)
+                        } catch (t: Throwable) {
+                            doc.close()
+                            throw t
+                        }
+                        LoadedPayload(board, doc)
+                    }
                 }
             }
-            finishLoad(result, project = null)
+            finishLoad(
+                result = result,
+                fileUri = uri,
+                fileWritable = writable,
+                project = null,
+                folderUri = null,
+                fileUris = emptyMap(),
+            )
         }
     }
 
@@ -326,7 +615,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             openUri(uris[0])
             return
         }
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenUris(uris)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        for (uri in uris) {
+            takePersistablePermission(uri)
+        }
 
         val names = uris.map { FileReader.displayName(app, it) }
         val fallback = app.tr("Gerber files")
@@ -335,53 +632,93 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             var foundProject: ProjectFiles? = null
+            var boardUri: Uri? = null
+            var writable = false
+            var urisByName: Map<String, Uri> = emptyMap()
+
             val result = loadOnBackground {
-                val projectFiles = FileReader.readProjectUris(app, uris)
-                val project = projectFiles?.let { ProjectFiles.from(it, label) }
+                val read = FileReader.readProjectUrisWithUris(app, uris)
+                val project = read?.let { ProjectFiles.from(it.files, label) }
                 if (project != null) {
                     foundProject = project
+                    urisByName = read.urisByName
+                    val boardFile = project.board
+                    if (boardFile != null && !project.isEagle) {
+                        boardUri = read.urisByName[boardFile.name]
+                        writable = boardUri != null && FileWriter.canWrite(app, boardUri!!)
+                    }
                     loadProjectInitial(project)
                 } else {
-                    LoadedBoard.loadFabrication(FileReader.readAllUris(app, uris), name = label)
+                    LoadedPayload(
+                        LoadedBoard.loadFabrication(FileReader.readAllUris(app, uris), name = label),
+                        null,
+                    )
                 }
             }
-            finishLoad(result, project = foundProject)
+            finishLoad(
+                result = result,
+                fileUri = boardUri,
+                fileWritable = writable,
+                project = foundProject,
+                folderUri = null,
+                fileUris = urisByName,
+            )
         }
     }
 
     fun openTreeUri(treeUri: Uri) {
-        if (_uiState.value.isLoading) return
-
-        try {
-            app.contentResolver.takePersistableUriPermission(
-                treeUri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-        } catch (_: SecurityException) {
-            // Transient permission is still valid for this session.
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenTreeUri(treeUri)) }
+            return
         }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
 
+        takePersistablePermission(treeUri)
         val folderName = FileReader.treeName(app, treeUri)
         startLoad(folderName)
 
         viewModelScope.launch {
             var foundProject: ProjectFiles? = null
+            var boardUri: Uri? = null
+            var writable = false
+            var urisByName: Map<String, Uri> = emptyMap()
+
             val result = loadOnBackground {
-                val projectFiles = FileReader.readProjectTree(app, treeUri)
-                val project = projectFiles?.let { ProjectFiles.from(it, folderName) }
+                val read = FileReader.readProjectTreeWithUris(app, treeUri)
+                val project = read?.let { ProjectFiles.from(it.files, folderName) }
                 if (project != null) {
                     foundProject = project
+                    urisByName = read.urisByName
+                    val boardFile = project.board
+                    if (boardFile != null && !project.isEagle) {
+                        boardUri = read.urisByName[boardFile.name]
+                        writable = boardUri != null && FileWriter.canWrite(app, boardUri!!)
+                    }
                     loadProjectInitial(project)
                 } else {
-                    LoadedBoard.loadFabrication(FileReader.readAllTree(app, treeUri), name = folderName)
+                    LoadedPayload(
+                        LoadedBoard.loadFabrication(FileReader.readAllTree(app, treeUri), name = folderName),
+                        null,
+                    )
                 }
             }
-            finishLoad(result, project = foundProject)
+            finishLoad(
+                result = result,
+                fileUri = boardUri,
+                fileWritable = writable,
+                project = foundProject,
+                folderUri = if (foundProject != null) treeUri else null,
+                fileUris = urisByName,
+            )
         }
     }
 
     fun openSample(sample: SampleBoard) {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenSample(sample)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
 
         startLoad(sample.resource)
 
@@ -391,7 +728,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 val boardFileName = "${sample.resource}.kicad_pcb"
                 val boardData = readSampleAsset(boardFileName)
                 if (sample.schematics.isEmpty()) {
-                    LoadedBoard.loadBoard(boardData, name = sample.resource)
+                    val doc = BoardDocument.create(boardData)
+                    val board = try {
+                        LoadedBoard.load(doc, name = sample.resource, fileSize = boardData.size)
+                    } catch (t: Throwable) {
+                        doc.close()
+                        throw t
+                    }
+                    LoadedPayload(board, doc)
                 } else {
                     val schFiles = sample.schematics.map { sch ->
                         val fileName = "$sch.kicad_sch"
@@ -403,13 +747,43 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         schematic = schFiles,
                     )
                     if (sample.startWithSchematic) {
-                        LoadedBoard.loadSchematic(schFiles, root = 0, name = sample.resource)
+                        LoadedPayload(
+                            LoadedBoard.loadSchematic(schFiles, root = 0, name = sample.resource),
+                            null,
+                        )
                     } else {
-                        LoadedBoard.loadBoard(boardData, name = sample.resource)
+                        val doc = BoardDocument.create(boardData)
+                        val board = try {
+                            LoadedBoard.load(doc, name = sample.resource, fileSize = boardData.size)
+                        } catch (t: Throwable) {
+                            doc.close()
+                            throw t
+                        }
+                        LoadedPayload(board, doc)
                     }
                 }
             }
-            finishLoad(result, project = sampleProject)
+            finishLoad(
+                result = result,
+                fileUri = null,
+                fileWritable = false,
+                project = sampleProject,
+                folderUri = null,
+                fileUris = emptyMap(),
+            )
+        }
+    }
+
+    private fun takePersistablePermission(uri: Uri) {
+        val rw = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        try {
+            app.contentResolver.takePersistableUriPermission(uri, rw)
+        } catch (_: SecurityException) {
+            try {
+                app.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) {
+                // Transient permission is still valid for this session.
+            }
         }
     }
 
@@ -421,21 +795,32 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun loadProjectInitial(project: ProjectFiles): LoadedBoard {
+    private fun loadProjectInitial(project: ProjectFiles): LoadedPayload {
         val boardFile = project.board
-        return if (boardFile != null) {
-            LoadedBoard.loadBoard(boardFile.data, name = project.name)
-        } else {
-            LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name)
+        return when {
+            boardFile != null && project.isEagle ->
+                LoadedPayload(LoadedBoard.loadBoard(boardFile.data, name = project.name), null)
+            boardFile != null -> {
+                val doc = BoardDocument.create(boardFile.data)
+                val board = try {
+                    LoadedBoard.load(doc, name = project.name, fileSize = boardFile.data.size)
+                } catch (t: Throwable) {
+                    doc.close()
+                    throw t
+                }
+                LoadedPayload(board, doc)
+            }
+            else ->
+                LoadedPayload(LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name), null)
         }
     }
 
     /**
-     * Runs a board load on [Dispatchers.Default] and closes the native handle if the coroutine is
+     * Runs a board load on [Dispatchers.Default] and closes the native handles if the coroutine is
      * cancelled before ownership is handed to the main thread.
      */
-    private suspend fun loadOnBackground(block: () -> LoadedBoard): Result<LoadedBoard> {
-        val pending = AtomicReference<LoadedBoard?>(null)
+    private suspend fun loadOnBackground(block: () -> LoadedPayload): Result<LoadedPayload> {
+        val pending = AtomicReference<LoadedPayload?>(null)
         return try {
             val result = withContext(Dispatchers.Default) {
                 runCatching {
@@ -445,7 +830,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             pending.set(null)
             result
         } finally {
-            pending.getAndSet(null)?.close()
+            pending.getAndSet(null)?.let {
+                it.board.close()
+                it.document?.close()
+            }
         }
     }
 
@@ -459,36 +847,79 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun finishLoad(result: Result<LoadedBoard>, project: ProjectFiles?) {
-        result.onSuccess { loaded ->
+    private fun finishLoad(
+        result: Result<LoadedPayload>,
+        fileUri: Uri?,
+        fileWritable: Boolean,
+        project: ProjectFiles?,
+        folderUri: Uri?,
+        fileUris: Map<String, Uri>,
+    ) {
+        result.onSuccess { payload ->
             val oldBoard = _uiState.value.board
+            val oldDocument = document
             val oldParked = parkedView
             parkedView = null
+            projectFolderUri = folderUri
+            projectFileUris = fileUris
 
-            val applyFlip = pendingFlip && !loaded.isSchematic
+            val applyFlip = pendingFlip && !payload.board.isSchematic
             val panel = pendingPanel
+            val editSheet = pendingEditSheet
             val demo = pendingDemo
             pendingFlip = false
             pendingPanel = null
+            pendingEditSheet = null
             pendingDemo = null
 
-            presentBoard(
-                loaded = loaded,
+            val view = ParkedView(
+                board = payload.board,
+                document = payload.document,
+                fileUri = if (payload.document != null) fileUri else null,
+                fileWritable = if (payload.document != null) fileWritable else false,
+                docState = payload.document?.state() ?: DocumentState(),
+            )
+
+            presentView(
+                view = view,
                 project = project,
                 keepLayers = false,
                 initialFlip = applyFlip,
             )
 
-            // Free old board handles only after the new state is published.
-            if (oldBoard != null && oldBoard !== loaded) {
+            // Free old native handles only after the new state is published.
+            if (oldBoard != null && oldBoard !== payload.board) {
                 oldBoard.close()
             }
-            if (oldParked != null && oldParked !== loaded && oldParked !== oldBoard) {
-                oldParked.close()
+            if (oldDocument != null && oldDocument !== payload.document) {
+                oldDocument.close()
+            }
+            if (oldParked != null) {
+                if (oldParked.board !== payload.board && oldParked.board !== oldBoard) {
+                    oldParked.board.close()
+                }
+                if (oldParked.document != null && oldParked.document !== payload.document &&
+                    oldParked.document !== oldDocument
+                ) {
+                    oldParked.document.close()
+                }
             }
 
             if (demo != null) {
+                pendingEditSheet = editSheet
                 runDemo(demo)
+            } else if (editSheet != null) {
+                pendingEditSheet = editSheet
+            }
+
+            // If no rebuild is in flight, open any requested edit sheet directly.
+            val sheetToOpen = pendingEditSheet
+            if (sheetToOpen != null && !_uiState.value.isRebuilding) {
+                pendingEditSheet = null
+                viewModelScope.launch {
+                    delay(350L)
+                    openEditSheet(sheetToOpen)
+                }
             }
 
             if (panel != null) {
@@ -500,6 +931,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }.onFailure { error ->
             pendingFlip = false
             pendingPanel = null
+            pendingEditSheet = null
             pendingDemo = null
             _uiState.update {
                 it.copy(
@@ -511,23 +943,28 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun presentBoard(
-        loaded: LoadedBoard,
+    private fun presentView(
+        view: ParkedView,
         project: ProjectFiles?,
         keepLayers: Boolean,
         initialFlip: Boolean = false,
     ) {
+        rebuildGeneration += 1
+        document = view.document
+        fileUri = view.fileUri
+        fileWritable = view.fileWritable
+
         _uiState.update { state ->
-            val sameLayers = keepLayers && state.board?.slots?.size == loaded.slots.size
+            val sameLayers = keepLayers && state.board?.slots?.size == view.board.slots.size
             val visible = if (sameLayers) {
                 state.visibleSlots
             } else {
-                loaded.slots.filter { it.defaultVisible }.map { it.id }.toSet()
+                view.board.slots.filter { it.defaultVisible }.map { it.id }.toSet()
             }
             val hidden = if (sameLayers) state.hiddenKinds else emptySet()
 
             state.copy(
-                board = loaded,
+                board = view.board,
                 project = project,
                 isLoading = false,
                 visibleSlots = visible,
@@ -543,41 +980,96 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 measureSnapA = false,
                 measureSnapB = false,
                 focusRequest = null,
+                editMode = false,
+                hasDocument = view.document != null,
+                docState = view.docState,
+                hasParkedUnsavedEdits = parkedView?.docState?.modified == true,
+                canSaveInPlace = if (view.document != null) {
+                    view.fileUri != null && view.fileWritable
+                } else {
+                    parkedView?.let { it.docState.modified && it.fileUri != null && it.fileWritable } == true
+                },
+                isRebuilding = false,
+                dragPreview = null,
+                activeEditSheet = null,
+                drawTool = false,
+                routeSettings = state.routeSettings.copy(slot = -1),
+                routeHint = null,
+                routeHintIsProblem = false,
+                demoStroke = null,
             )
         }
+
+        watch(watchList())
     }
 
     // ---- Project view switching (Board <-> Schematic) ---------------------------------------
 
+    /**
+     * Switches between the board and the schematic of the open project; the other view (including
+     * any unsaved board edits and undo history) is kept in [parkedView].
+     */
     fun switchView() {
         val state = _uiState.value
         val current = state.board ?: return
         val project = state.project ?: return
         if (!state.canSwitchView) return
 
+        val parked = ParkedView(
+            board = current,
+            document = document,
+            fileUri = fileUri,
+            fileWritable = fileWritable,
+            docState = state.docState,
+        )
+
         val other = parkedView
         if (other != null) {
-            parkedView = current
-            presentBoard(other, project = project, keepLayers = false)
+            parkedView = parked
+            presentView(other, project = project, keepLayers = false)
             return
         }
 
         val toSchematic = !current.isSchematic
+        val boardUri = project.board?.let { projectFileUris[it.name] }
         startLoad(project.name)
 
         viewModelScope.launch {
+            var writable = false
             val result = loadOnBackground {
                 if (toSchematic) {
-                    LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name)
+                    LoadedPayload(
+                        LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name),
+                        null,
+                    )
                 } else {
                     val boardFile = project.board
                         ?: throw NetloomException(app.tr("The file could not be opened."))
-                    LoadedBoard.loadBoard(boardFile.data, name = project.name)
+                    if (project.isEagle) {
+                        LoadedPayload(LoadedBoard.loadBoard(boardFile.data, name = project.name), null)
+                    } else {
+                        writable = boardUri != null && FileWriter.canWrite(app, boardUri)
+                        val doc = BoardDocument.create(boardFile.data)
+                        val loaded = try {
+                            LoadedBoard.load(doc, name = project.name, fileSize = boardFile.data.size)
+                        } catch (t: Throwable) {
+                            doc.close()
+                            throw t
+                        }
+                        LoadedPayload(loaded, doc)
+                    }
                 }
             }
-            result.onSuccess { loaded ->
-                parkedView = current
-                presentBoard(loaded, project = project, keepLayers = false)
+            result.onSuccess { payload ->
+                parkedView = parked
+                val nextView = ParkedView(
+                    board = payload.board,
+                    document = payload.document,
+                    fileUri = if (payload.document != null) boardUri else null,
+                    fileWritable = if (payload.document != null) writable else false,
+                    docState = payload.document?.state() ?: DocumentState(),
+                )
+                presentView(nextView, project = project, keepLayers = false)
             }.onFailure { error ->
                 _uiState.update {
                     it.copy(
@@ -587,6 +1079,95 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
+        }
+    }
+
+    // ---- Pending action dialogs (never lose edits) ------------------------------------------
+
+    fun requestLeave() {
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.Leave) }
+        } else {
+            _uiState.update { it.copy(leaveRequested = true) }
+        }
+    }
+
+    fun consumeLeaveRequest() {
+        _uiState.update { it.copy(leaveRequested = false) }
+    }
+
+    fun cancelPendingAction() {
+        pendingActionAfterSave = null
+        _uiState.update { it.copy(pendingAction = null) }
+    }
+
+    fun discardAndContinue() {
+        val state = _uiState.value
+        val action = state.pendingAction ?: return
+        if (state.isLoading || state.isSaving) return
+        pendingActionAfterSave = null
+
+        // Clear modified flags so the action proceeds; handles are closed when replaced.
+        val oldParked = parkedView
+        parkedView = null
+        if (oldParked != null) {
+            oldParked.board.close()
+            oldParked.document?.close()
+        }
+
+        _uiState.update {
+            it.copy(
+                pendingAction = null,
+                docState = it.docState.copy(modified = false),
+                hasParkedUnsavedEdits = false,
+            )
+        }
+
+        executePendingAction(action)
+    }
+
+    fun saveAndContinue() {
+        val state = _uiState.value
+        val action = state.pendingAction ?: return
+        pendingActionAfterSave = action
+        _uiState.update { it.copy(pendingAction = null) }
+
+        // If the edited board is parked while viewing its schematic, save the parked board.
+        val parked = parkedView
+        if (document == null && parked?.document != null && parked.docState.modified) {
+            saveTargetDocument(
+                doc = parked.document,
+                uri = parked.fileUri,
+                writable = parked.fileWritable,
+                isParked = true,
+                overwrite = false,
+            )
+            return
+        }
+
+        if (state.canSaveInPlace) {
+            save(overwrite = false)
+        } else {
+            // Sample or read-only file: prompt Save as; continue after Save as succeeds.
+            saveAs()
+        }
+        // If save did not start (e.g. nothing left to save), clear or execute immediately.
+        if (!_uiState.value.isSaving && _uiState.value.saveAsRequest == null && _uiState.value.externalChange == null) {
+            val next = pendingActionAfterSave
+            pendingActionAfterSave = null
+            if (next != null && !_uiState.value.unsavedEdits) {
+                executePendingAction(next)
+            }
+        }
+    }
+
+    private fun executePendingAction(action: PendingAction) {
+        when (action) {
+            is PendingAction.OpenUri -> openUri(action.uri)
+            is PendingAction.OpenUris -> openUris(action.uris)
+            is PendingAction.OpenTreeUri -> openTreeUri(action.treeUri)
+            is PendingAction.OpenSample -> openSample(action.sample)
+            PendingAction.Leave -> _uiState.update { it.copy(leaveRequested = true) }
         }
     }
 
@@ -606,18 +1187,26 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         startLoad(sheetTitle)
 
         viewModelScope.launch {
-            val result = loadOnBackground { current.openSheet(index) }
-            result.onSuccess { loaded ->
-                presentBoard(loaded, project = _uiState.value.project, keepLayers = true)
-                if (current !== loaded && current !== parkedView) {
+            val result = loadOnBackground { LoadedPayload(current.openSheet(index), null) }
+            result.onSuccess { payload ->
+                val view = ParkedView(
+                    board = payload.board,
+                    document = null,
+                    fileUri = null,
+                    fileWritable = false,
+                    docState = DocumentState(),
+                )
+                presentView(view, project = _uiState.value.project, keepLayers = true)
+                if (current !== payload.board && current !== parkedView?.board) {
                     current.close()
                 }
                 runFollowUp(followUp)
             }.onFailure { error ->
                 _uiState.update { it.copy(isLoading = false) }
-                showSnackbar(
+                showToast(
                     error.message?.takeIf { m -> m.isNotBlank() }
                         ?: app.tr("The sheet could not be opened."),
+                    isError = true,
                 )
             }
         }
@@ -653,15 +1242,18 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         selectNet(net)
     }
 
-    // ---- Panels, dialogs and notices --------------------------------------------------------
+    // ---- Panels, edit sheets, dialogs and toasts --------------------------------------------
 
     fun openPanel(panel: ActivePanel) {
-        _uiState.update { it.copy(activePanel = panel) }
+        _uiState.update { it.copy(activePanel = panel, activeEditSheet = null) }
     }
 
     fun togglePanel(panel: ActivePanel) {
         _uiState.update {
-            it.copy(activePanel = if (it.activePanel == panel) null else panel)
+            it.copy(
+                activePanel = if (it.activePanel == panel) null else panel,
+                activeEditSheet = null,
+            )
         }
     }
 
@@ -669,17 +1261,35 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(activePanel = null) }
     }
 
+    fun openEditSheet(sheet: EditSheet) {
+        _uiState.update { it.copy(activeEditSheet = sheet, activePanel = null) }
+    }
+
+    fun closeEditSheet() {
+        _uiState.update { it.copy(activeEditSheet = null) }
+    }
+
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
 
-    fun showSnackbar(message: String) {
-        snackbarCounter += 1
-        _uiState.update { it.copy(snackbar = SnackbarNotice(snackbarCounter, message)) }
+    fun showToast(text: String, isError: Boolean = false, offersUndo: Boolean = false) {
+        toastCounter += 1
+        val id = toastCounter
+        _uiState.update { it.copy(toast = Toast(id = id, text = text, isError = isError, offersUndo = offersUndo)) }
+        toastJob?.cancel()
+        toastJob = viewModelScope.launch {
+            delay(if (isError) 5_000L else 3_000L)
+            _uiState.update { state ->
+                if (state.toast?.id == id) state.copy(toast = null) else state
+            }
+        }
     }
 
-    fun clearSnackbar() {
-        _uiState.update { it.copy(snackbar = null) }
+    fun dismissToast() {
+        toastJob?.cancel()
+        toastJob = null
+        _uiState.update { it.copy(toast = null) }
     }
 
     // ---- View state & layer visibility ------------------------------------------------------
@@ -776,12 +1386,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     netInfo = if (nextItem.net > 0) board.describeNet(nextItem.net) else null,
                     candidateIndex = nextIndex,
                 )
-                _uiState.update { it.copy(selection = nextSel) }
+                _uiState.update { it.copy(selection = nextSel, activeEditSheet = null) }
                 return
             }
         }
 
-        val hits = board.pick(
+        var hits = board.pick(
             point = point,
             tolerance = tolerance,
             visible = visibilityBytes(board, state.visibleSlots),
@@ -789,13 +1399,55 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             flipped = state.flipped,
         )
 
+        if (state.editMode && !state.isSchematicView) {
+            hits = editCandidates(hits)
+        }
+
         val first = hits.firstOrNull()
         if (first == null) {
-            _uiState.update { it.copy(selection = null) }
+            _uiState.update { it.copy(selection = null, activeEditSheet = null) }
             return
         }
 
         selectItem(board, first, hits, point)
+        if (_uiState.value.activeEditSheet != null) {
+            _uiState.update { it.copy(activeEditSheet = null) }
+        }
+    }
+
+    /** In edit mode a pad or footprint text stands for its footprint. */
+    private fun editCandidates(hits: List<PickedItem>): List<PickedItem> {
+        val out = ArrayList<PickedItem>(hits.size)
+        for (h in hits) {
+            val item = if (h.footprint >= 0 && h.itemType != ItemType.FOOTPRINT) {
+                PickedItem.footprint(h.footprint)
+            } else {
+                h
+            }
+            if (out.none { it.type == item.type && it.index == item.index }) {
+                out.add(item)
+            }
+        }
+        return out
+    }
+
+    private fun promoteSelectionForEditing() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val sel = state.selection ?: return
+        if (!state.editMode || state.isSchematicView) return
+        if (sel.item.itemType == ItemType.FOOTPRINT || sel.item.footprint < 0) return
+
+        val item = PickedItem.footprint(sel.item.footprint)
+        val promoted = Selection(
+            item = item,
+            info = board.describe(item),
+            netInfo = null,
+            candidates = editCandidates(sel.candidates),
+            candidateIndex = 0,
+            tapPoint = sel.tapPoint,
+        )
+        _uiState.update { it.copy(selection = promoted, highlightWholeNet = false) }
     }
 
     private fun selectItem(
@@ -833,7 +1485,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             netInfo = if (nextItem.net > 0) board.describeNet(nextItem.net) else null,
             candidateIndex = nextIndex,
         )
-        _uiState.update { it.copy(selection = nextSel) }
+        _uiState.update { it.copy(selection = nextSel, activeEditSheet = null) }
     }
 
     fun toggleHighlightWholeNet() {
@@ -841,7 +1493,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearSelection() {
-        _uiState.update { it.copy(selection = null, highlightWholeNet = false) }
+        _uiState.update { it.copy(selection = null, highlightWholeNet = false, activeEditSheet = null) }
     }
 
     fun selectFootprint(index: Int) {
@@ -896,7 +1548,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun setMeasureMode(enabled: Boolean) {
         _uiState.update { state ->
             if (enabled) {
-                state.copy(measureMode = true)
+                state.copy(
+                    measureMode = true,
+                    editMode = false,
+                    drawTool = false,
+                    activeEditSheet = null,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    demoStroke = null,
+                )
             } else {
                 state.copy(
                     measureMode = false,
@@ -943,9 +1603,821 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---- Editing (Phase 2) ------------------------------------------------------------------
+
+    fun toggleEditMode() {
+        setEditMode(!_uiState.value.editMode)
+    }
+
+    fun setEditMode(enabled: Boolean) {
+        val state = _uiState.value
+        if (enabled && (state.isViewOnly || document == null)) return
+        if (enabled == state.editMode) return
+
+        _uiState.update { s ->
+            if (enabled) {
+                s.copy(
+                    editMode = true,
+                    measureMode = false,
+                    measureA = null,
+                    measureB = null,
+                    measureSnapA = false,
+                    measureSnapB = false,
+                )
+            } else {
+                s.copy(
+                    editMode = false,
+                    drawTool = false,
+                    activeEditSheet = null,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    demoStroke = null,
+                )
+            }
+        }
+
+        if (enabled) {
+            promoteSelectionForEditing()
+        }
+    }
+
+    fun setGridStep(step: Double) {
+        val safe = if (step.isFinite() && step >= 0.0) step else 0.0
+        prefs.edit().putLong(KEY_GRID_STEP, java.lang.Double.doubleToRawLongBits(safe)).apply()
+        _uiState.update { it.copy(gridStep = safe) }
+    }
+
+    /** What "Delete" would remove, with a localized label for buttons and toasts. */
+    fun deleteTarget(state: BoardUiState = _uiState.value): DeleteTarget? {
+        val board = state.board ?: return null
+        val sel = state.selection ?: return null
+        val fp = state.editFootprint
+        if (fp != null) {
+            val ref = board.footprints.getOrNull(fp)?.reference.orEmpty()
+            return DeleteTarget(
+                item = PickedItem.footprint(fp),
+                title = ref.ifEmpty { app.tr("Footprint") },
+            )
+        }
+        return when (sel.item.itemType) {
+            ItemType.TRACK, ItemType.ARC -> DeleteTarget(sel.item, app.tr("Track"))
+            ItemType.VIA -> DeleteTarget(sel.item, app.tr("Via"))
+            ItemType.ZONE -> DeleteTarget(sel.item, app.tr("Zone"))
+            ItemType.SHAPE -> DeleteTarget(sel.item, app.tr("Graphic"))
+            ItemType.TEXT -> DeleteTarget(sel.item, app.tr("Text"))
+            else -> null
+        }
+    }
+
+    private fun perform(reselect: Reselect, op: (LoadedBoard, BoardDocument) -> Unit): Boolean {
+        val state = _uiState.value
+        val board = state.board ?: return false
+        val doc = document ?: return false
+        if (state.isRebuilding || state.isSaving || state.isLoading) return false
+
+        try {
+            op(board, doc)
+        } catch (t: Throwable) {
+            showToast(t.message?.takeIf { it.isNotBlank() } ?: app.tr("The edit could not be made."), isError = true)
+            return false
+        }
+
+        rebuild(reselect)
+        return true
+    }
+
+    private fun rebuild(reselect: Reselect, retryAfterFailure: Boolean = true) {
+        val board = _uiState.value.board ?: return
+        val doc = document ?: return
+
+        rebuildGeneration += 1
+        val generation = rebuildGeneration
+        val name = board.name
+        val size = board.fileSize
+        val updatedDocState = doc.state()
+
+        _uiState.update {
+            it.copy(
+                docState = updatedDocState,
+                isRebuilding = true,
+            )
+        }
+
+        viewModelScope.launch {
+            val result = loadOnBackground {
+                LoadedPayload(LoadedBoard.load(doc, name = name, fileSize = size), null)
+            }
+            finishRebuild(result, generation = generation, reselect = reselect, retryAfterFailure = retryAfterFailure)
+        }
+    }
+
+    private fun finishRebuild(
+        result: Result<LoadedPayload>,
+        generation: Int,
+        reselect: Reselect,
+        retryAfterFailure: Boolean,
+    ) {
+        if (generation != rebuildGeneration) {
+            result.getOrNull()?.board?.close()
+            return
+        }
+
+        result.onSuccess { payload ->
+            val oldBoard = _uiState.value.board
+            val loaded = payload.board
+            val slotCount = loaded.slots.size
+            val restored = restoreSelection(reselect, loaded)
+            val sheetToOpen = pendingEditSheet
+            pendingEditSheet = null
+
+            _uiState.update { state ->
+                state.copy(
+                    board = loaded,
+                    isRebuilding = false,
+                    dragPreview = null,
+                    visibleSlots = state.visibleSlots.filterTo(LinkedHashSet()) { it < slotCount },
+                    selection = restored,
+                    activeEditSheet = sheetToOpen ?: state.activeEditSheet,
+                )
+            }
+
+            if (oldBoard != null && oldBoard !== loaded && oldBoard !== parkedView?.board) {
+                oldBoard.close()
+            }
+        }.onFailure { error ->
+            pendingEditSheet = null
+            _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
+            val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The board could not be built.")
+            showToast(app.tr("The board could not be updated: %@", msg), isError = true)
+
+            if (retryAfterFailure && document?.undo() == true) {
+                rebuild(Reselect.None, retryAfterFailure = false)
+            }
+        }
+    }
+
+    private fun restoreSelection(reselect: Reselect, loaded: LoadedBoard): Selection? {
+        val item: PickedItem = when (reselect) {
+            Reselect.None -> return null
+            is Reselect.Item -> reselect.item
+            is Reselect.Footprint -> {
+                val matches = loaded.footprints.filter { it.reference == reselect.reference }
+                when {
+                    matches.size == 1 -> PickedItem.footprint(matches[0].id)
+                    reselect.index in loaded.footprints.indices -> PickedItem.footprint(reselect.index)
+                    else -> return null
+                }
+            }
+        }
+
+        val info = loaded.describe(item)
+        if (info.title.isEmpty() && info.rows.isEmpty()) return null
+
+        return Selection(
+            item = item,
+            info = info,
+            netInfo = if (item.net > 0 && item.itemType != ItemType.NOTHING) {
+                loaded.describeNet(item.net)
+            } else {
+                null
+            },
+            candidates = listOf(item),
+            candidateIndex = 0,
+            tapPoint = null,
+        )
+    }
+
+    fun rotateSelection(degrees: Double) {
+        val fp = _uiState.value.editFootprint ?: return
+        perform(Reselect.Item(PickedItem.footprint(fp))) { board, doc ->
+            board.rotateFootprint(fp, degrees, doc)
+        }
+    }
+
+    fun deleteSelection() {
+        val target = deleteTarget() ?: return
+        if (perform(Reselect.None) { board, doc -> board.delete(target.item, doc) }) {
+            _uiState.update { it.copy(selection = null) }
+            showToast(app.tr("%@ deleted", target.title), offersUndo = true)
+        }
+    }
+
+    fun setFields(reference: String, value: String) {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val fp = state.editFootprint ?: return
+        val entry = board.footprints.getOrNull(fp) ?: return
+
+        val newRef = if (reference != entry.reference) reference else null
+        val newVal = if (value != entry.value) value else null
+        if (newRef == null && newVal == null) return
+
+        perform(Reselect.Item(PickedItem.footprint(fp))) { b, doc ->
+            b.setReferenceAndValue(fp, newRef, newVal, doc)
+        }
+    }
+
+    fun setTrackWidth(width: Double) {
+        val sel = _uiState.value.selection ?: return
+        if (sel.item.itemType != ItemType.TRACK && sel.item.itemType != ItemType.ARC) return
+        perform(Reselect.Item(sel.item)) { board, doc ->
+            board.setTrackWidth(sel.item, width, doc)
+        }
+    }
+
+    fun setVia(size: Double, drill: Double) {
+        val sel = _uiState.value.selection ?: return
+        if (sel.item.itemType != ItemType.VIA) return
+        perform(Reselect.Item(sel.item)) { board, doc ->
+            board.setVia(sel.item.index, size, drill, doc)
+        }
+    }
+
+    private fun undoReselect(): Reselect {
+        val state = _uiState.value
+        val board = state.board ?: return Reselect.None
+        if (state.isSchematicView) return Reselect.None
+        val fp = state.editFootprint ?: return Reselect.None
+        val entry = board.footprints.getOrNull(fp) ?: return Reselect.None
+        return Reselect.Footprint(reference = entry.reference, index = fp)
+    }
+
+    fun undo() {
+        val state = _uiState.value
+        if (!state.canEdit) return
+        val doc = document ?: return
+
+        val label = state.docState.undoLabel
+        val reselect = undoReselect()
+        if (!doc.undo()) return
+
+        rebuild(reselect)
+        if (label.isNotEmpty()) {
+            showToast(app.tr("Undone: %@", label))
+        }
+    }
+
+    fun redo() {
+        val state = _uiState.value
+        if (!state.canEdit) return
+        val doc = document ?: return
+
+        val label = state.docState.redoLabel
+        val reselect = undoReselect()
+        if (!doc.redo()) return
+
+        rebuild(reselect)
+        if (label.isNotEmpty()) {
+            showToast(app.tr("Redone: %@", label))
+        }
+    }
+
+    // ---- Dragging footprints with grid snapping ---------------------------------------------
+
+    fun dragCanBegin(point: PointD, tolerance: Double): Boolean {
+        val state = _uiState.value
+        if (!state.editMode || state.drawTool || !state.canEdit) return false
+        val board = state.board ?: return false
+        val fp = state.editFootprint ?: return false
+
+        val hits = board.pick(
+            point = point,
+            tolerance = tolerance,
+            visible = visibilityBytes(board, state.visibleSlots),
+            hiddenKinds = hiddenKindMask(state.hiddenKinds),
+            flipped = state.flipped,
+        )
+        return hits.any { it.footprint == fp || (it.itemType == ItemType.FOOTPRINT && it.index == fp) }
+    }
+
+    /** Offset that places the footprint anchor onto the active grid step. */
+    fun dragSnapped(raw: PointD): PointD {
+        val state = _uiState.value
+        val step = state.gridStep
+        if (step <= 0.0) return raw
+        val board = state.board ?: return raw
+        val fp = state.editFootprint ?: return raw
+        val pose = board.footprintPose(fp) ?: return raw
+
+        val targetX = pose.position.x + raw.x
+        val targetY = pose.position.y + raw.y
+        val snappedX = roundHalfAwayFromZero(targetX / step) * step
+        val snappedY = roundHalfAwayFromZero(targetY / step) * step
+        return PointD(snappedX - pose.position.x, snappedY - pose.position.y)
+    }
+
+    fun dragEnded(raw: PointD): Boolean {
+        val fp = _uiState.value.editFootprint ?: return false
+        val delta = dragSnapped(raw)
+        if (hypot(delta.x, delta.y) <= 1e-6) return false
+
+        return if (perform(Reselect.Item(PickedItem.footprint(fp))) { board, doc ->
+                board.moveFootprint(fp, delta.x, delta.y, doc)
+            }
+        ) {
+            _uiState.update { it.copy(dragPreview = delta) }
+            true
+        } else {
+            false
+        }
+    }
+
+    // ---- Drawing tracks (Phase 3) -----------------------------------------------------------
+
+    fun toggleDrawTool() {
+        setDrawTool(!_uiState.value.drawTool)
+    }
+
+    fun setDrawTool(enabled: Boolean) {
+        val state = _uiState.value
+        if (enabled == state.drawTool) return
+        if (enabled && (state.isViewOnly || document == null)) return
+
+        if (enabled) {
+            val chosenSlot = chooseRouteLayer(state)
+            _uiState.update { s ->
+                s.copy(
+                    editMode = true,
+                    measureMode = false,
+                    measureA = null,
+                    measureB = null,
+                    measureSnapA = false,
+                    measureSnapB = false,
+                    drawTool = true,
+                    selection = null,
+                    highlightWholeNet = false,
+                    activeEditSheet = null,
+                    routeSettings = s.routeSettings.copy(slot = chosenSlot),
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    demoStroke = null,
+                )
+            }
+        } else {
+            _uiState.update { s ->
+                s.copy(
+                    drawTool = false,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    demoStroke = null,
+                )
+            }
+        }
+    }
+
+    private fun chooseRouteLayer(state: BoardUiState): Int {
+        val copper = state.copperSlots
+        if (copper.isEmpty()) return -1
+        val current = state.routeSettings.slot
+        if (copper.any { it.id == current }) return current
+        return (if (state.flipped) copper.last() else copper.first()).id
+    }
+
+    fun setRouteLayer(slot: Int) {
+        _uiState.update { it.copy(routeSettings = it.routeSettings.copy(slot = slot)) }
+    }
+
+    fun setRouteWidth(width: Double) {
+        _uiState.update { it.copy(routeSettings = it.routeSettings.copy(width = width)) }
+    }
+
+    fun setRouteVia(size: Double, drill: Double) {
+        _uiState.update { it.copy(routeSettings = it.routeSettings.copy(viaSize = size, viaDrill = drill)) }
+    }
+
+    fun toggleRouteShove() {
+        _uiState.update { it.copy(routeSettings = it.routeSettings.copy(shove = !it.routeSettings.shove)) }
+    }
+
+    fun toggleFingerDrawing() {
+        val next = !_uiState.value.fingerDrawing
+        prefs.edit().putBoolean(KEY_FINGER_DRAW, next).apply()
+        _uiState.update { it.copy(fingerDrawing = next) }
+    }
+
+    fun buildRoute(points: List<PointD>, tolerance: Double, snapRadius: Double): RoutePreview? {
+        val state = _uiState.value
+        val board = state.board ?: return null
+        if (!state.drawTool || state.isRebuilding || state.isSaving || state.routeSettings.slot < 0) {
+            return null
+        }
+        val preview = board.buildRoute(
+            points = points,
+            settings = state.routeSettings,
+            tolerance = tolerance,
+            snapRadius = snapRadius,
+            clearance = 0.2,
+        )
+        updateRouteHint(board, preview)
+        return preview
+    }
+
+    private fun updateRouteHint(board: LoadedBoard, preview: RoutePreview?) {
+        var text: String? = null
+        var problem = false
+
+        if (preview != null) {
+            when {
+                preview.message.isNotEmpty() -> {
+                    text = preview.message
+                    problem = preview.blocked
+                }
+                preview.tooClose -> {
+                    text = app.tr("Closer than 0.2 mm to other copper")
+                    problem = true
+                }
+                preview.ok -> {
+                    val netName = if (preview.net > 0) {
+                        board.nets.firstOrNull { it.id == preview.net }?.name
+                    } else {
+                        null
+                    }
+                    val length = String.format(Locale.US, "%.2f mm", preview.length)
+                    text = if (netName != null) "$netName · $length" else length
+                    if (preview.shovedLines > 0) {
+                        text = "$text · ${app.tr("Pushed aside: %lld", preview.shovedLines)}"
+                    }
+                }
+            }
+        }
+
+        val current = _uiState.value
+        if (text != current.routeHint || problem != current.routeHintIsProblem) {
+            _uiState.update { it.copy(routeHint = text, routeHintIsProblem = problem) }
+        }
+    }
+
+    fun finishRoute(route: RoutePreview?): Boolean {
+        if (route == null) {
+            _uiState.update { it.copy(routeHint = null, routeHintIsProblem = false) }
+            return false
+        }
+        return route.use { r ->
+            if (!r.canCommit) {
+                if (r.message.isNotEmpty()) {
+                    showToast(r.message, isError = r.blocked)
+                }
+                return@use false
+            }
+
+            val note = r.message
+            val started = perform(Reselect.None) { board, doc -> board.commitRoute(r, doc) }
+            if (started && note.isNotEmpty()) {
+                showToast(note)
+            }
+            started
+        }
+    }
+
+    /** First stylus touch turns finger drawing off so fingers pan and zoom the board. */
+    fun stylusSeen() {
+        if (prefs.getBoolean(KEY_STYLUS_SEEN, false)) return
+        prefs.edit().putBoolean(KEY_STYLUS_SEEN, true).apply()
+        if (_uiState.value.fingerDrawing) {
+            prefs.edit().putBoolean(KEY_FINGER_DRAW, false).apply()
+            _uiState.update { it.copy(fingerDrawing = false) }
+            showToast(app.tr("Stylus draws; fingers move the board"))
+        }
+    }
+
+    // ---- Saving and Save as -----------------------------------------------------------------
+
+    fun save(overwrite: Boolean = false) {
+        val doc = document ?: return
+        saveTargetDocument(
+            doc = doc,
+            uri = fileUri,
+            writable = fileWritable,
+            isParked = false,
+            overwrite = overwrite,
+        )
+    }
+
+    private fun saveTargetDocument(
+        doc: BoardDocument,
+        uri: Uri?,
+        writable: Boolean,
+        isParked: Boolean,
+        overwrite: Boolean,
+    ) {
+        val state = _uiState.value
+        if (state.isRebuilding || state.isSaving || state.isLoading) return
+
+        if (uri == null || !writable) {
+            saveAs()
+            return
+        }
+
+        // Write the complete file text to memory first on the main thread before streaming.
+        val bytes = doc.text()
+        if (bytes.isEmpty()) {
+            pendingActionAfterSave = null
+            showToast(
+                app.tr("Could not save: %@. Use \"Save as\" to save it somewhere else.", app.tr("The file could not be written.")),
+                isError = true,
+            )
+            return
+        }
+
+        _uiState.update { it.copy(isSaving = true) }
+        val knownDates = watchedFiles.toMap()
+
+        viewModelScope.launch {
+            if (!overwrite && knownDates.isNotEmpty()) {
+                val nowDates = withContext(Dispatchers.IO) { modificationDates(knownDates.keys) }
+                val changed = findChangedUris(knownDates, nowDates)
+                if (changed.isNotEmpty()) {
+                    _uiState.update { it.copy(isSaving = false) }
+                    announceExternalChange(changed, nowDates, whileSaving = true)
+                    return@launch
+                }
+            }
+
+            val writeOutcome = withContext(Dispatchers.IO) {
+                runCatching { FileWriter.write(app, uri, bytes) }
+            }
+
+            _uiState.update { it.copy(isSaving = false) }
+
+            writeOutcome.onSuccess {
+                doc.markSaved()
+                val nextDocState = doc.state()
+                if (isParked) {
+                    val p = parkedView
+                    if (p != null && p.document === doc) {
+                        parkedView = ParkedView(p.board, p.document, p.fileUri, p.fileWritable, nextDocState)
+                        _uiState.update { it.copy(hasParkedUnsavedEdits = nextDocState.modified) }
+                        watch(watchList())
+                    }
+                } else if (document === doc) {
+                    _uiState.update { it.copy(docState = nextDocState) }
+                    watch(watchList())
+                }
+                showToast(app.tr("Saved: %@", FileReader.displayName(app, uri)))
+                resumePendingAfterSaveIfReady()
+            }.onFailure { error ->
+                if (error is WriteAccessDeniedException) {
+                    if (isParked) {
+                        val p = parkedView
+                        if (p != null && p.document === doc) {
+                            parkedView = ParkedView(p.board, p.document, p.fileUri, false, p.docState)
+                            _uiState.update { it.copy(canSaveInPlace = false) }
+                        }
+                    } else if (document === doc) {
+                        fileWritable = false
+                        _uiState.update { it.copy(canSaveInPlace = false) }
+                    }
+                    saveAs()
+                } else {
+                    pendingActionAfterSave = null
+                    val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                    showToast(
+                        app.tr("Could not save: %@. Use \"Save as\" to save it somewhere else.", msg),
+                        isError = true,
+                    )
+                }
+            }
+        }
+    }
+
+    fun saveAs() {
+        val state = _uiState.value
+        val doc = document ?: parkedView?.document ?: return
+        if (state.isRebuilding || state.isSaving || state.isLoading) return
+        // Ensure the document is still open before launching CreateDocument.
+        if (doc.withHandleOrNull { true } != true) return
+
+        saveAsCounter += 1
+        val name = (if (document != null) state.documentName else parkedView?.board?.name ?: state.documentName) +
+            ".kicad_pcb"
+        _uiState.update { it.copy(saveAsRequest = SaveAsRequest(saveAsCounter, name)) }
+    }
+
+    fun consumeSaveAsRequest() {
+        _uiState.update { it.copy(saveAsRequest = null) }
+    }
+
+    fun saveAsToUri(uri: Uri?) {
+        _uiState.update { it.copy(saveAsRequest = null) }
+        if (uri == null) {
+            pendingActionAfterSave = null
+            return
+        }
+
+        val isParked = document == null
+        val doc = document ?: parkedView?.document ?: return
+        val state = _uiState.value
+        if (state.isRebuilding || state.isSaving || state.isLoading) return
+
+        // Write the complete file text to memory first before streaming.
+        val bytes = doc.text()
+        if (bytes.isEmpty()) {
+            pendingActionAfterSave = null
+            showToast(app.tr("Could not save: %@", app.tr("The file could not be written.")), isError = true)
+            return
+        }
+
+        _uiState.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val writeOutcome = withContext(Dispatchers.IO) {
+                runCatching { FileWriter.write(app, uri, bytes) }
+            }
+
+            _uiState.update { it.copy(isSaving = false) }
+
+            writeOutcome.onSuccess {
+                takePersistablePermission(uri)
+                doc.markSaved()
+                val nextDocState = doc.state()
+                if (isParked) {
+                    val p = parkedView
+                    if (p != null && p.document === doc) {
+                        parkedView = ParkedView(p.board, p.document, uri, true, nextDocState)
+                        _uiState.update { it.copy(hasParkedUnsavedEdits = nextDocState.modified) }
+                        watch(watchList())
+                    }
+                } else if (document === doc) {
+                    fileUri = uri
+                    fileWritable = true
+                    _uiState.update {
+                        it.copy(
+                            docState = nextDocState,
+                            canSaveInPlace = true,
+                        )
+                    }
+                    watch(watchList())
+                }
+                showToast(app.tr("Saved: %@", FileReader.displayName(app, uri)))
+                resumePendingAfterSaveIfReady()
+            }.onFailure { error ->
+                pendingActionAfterSave = null
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                showToast(app.tr("Could not save: %@", msg), isError = true)
+            }
+        }
+    }
+
+    private fun resumePendingAfterSaveIfReady() {
+        val action = pendingActionAfterSave ?: return
+        pendingActionAfterSave = null
+        if (!_uiState.value.unsavedEdits) {
+            executePendingAction(action)
+        }
+    }
+
+    // ---- External change watching -----------------------------------------------------------
+
+    private fun watchList(): List<Uri> {
+        if (projectFolderUri != null && projectFileUris.isNotEmpty()) {
+            return (projectFileUris.values + listOfNotNull(fileUri, parkedView?.fileUri)).distinct()
+        }
+        return listOfNotNull(fileUri, parkedView?.fileUri).distinct()
+    }
+
+    private fun watch(uris: List<Uri>) {
+        watchGeneration += 1
+        watchedFiles.clear()
+        announcedChanges.clear()
+        if (uris.isEmpty()) return
+
+        val generation = watchGeneration
+        viewModelScope.launch {
+            val dates = withContext(Dispatchers.IO) { modificationDates(uris) }
+            if (generation == watchGeneration) {
+                watchedFiles.clear()
+                watchedFiles.putAll(dates)
+            }
+        }
+    }
+
+    fun checkExternalChanges() {
+        val state = _uiState.value
+        if (watchedFiles.isEmpty() || state.externalChange != null || state.isLoading || state.isSaving ||
+            checkingChanges
+        ) {
+            return
+        }
+
+        checkingChanges = true
+        val known = watchedFiles.toMap()
+        val generation = watchGeneration
+
+        viewModelScope.launch {
+            val now = withContext(Dispatchers.IO) { modificationDates(known.keys) }
+            checkingChanges = false
+            if (generation != watchGeneration || _uiState.value.externalChange != null) return@launch
+
+            val changed = findChangedUris(known, now).filter { announcedChanges[it] != now[it] }
+            if (changed.isNotEmpty()) {
+                announceExternalChange(changed, now, whileSaving = false)
+            }
+        }
+    }
+
+    private fun announceExternalChange(changed: List<Uri>, now: Map<Uri, Long>, whileSaving: Boolean) {
+        for (uri in changed) {
+            now[uri]?.let { announcedChanges[uri] = it }
+        }
+        val names = changed.map { FileReader.displayName(app, it) }.sorted().joinToString(", ")
+        _uiState.update {
+            it.copy(externalChange = ExternalChange(names = names, whileSaving = whileSaving, dates = now))
+        }
+    }
+
+    fun dismissExternalChange() {
+        val change = _uiState.value.externalChange ?: return
+        _uiState.update { it.copy(externalChange = null) }
+        if (change.whileSaving) {
+            pendingActionAfterSave = null
+        } else {
+            for ((uri, date) in change.dates) {
+                if (uri in watchedFiles) {
+                    watchedFiles[uri] = date
+                }
+            }
+        }
+    }
+
+    fun reloadExternalChange() {
+        val state = _uiState.value
+        if (state.isLoading || state.isSaving) return
+        _uiState.update { it.copy(externalChange = null) }
+        val folder = projectFolderUri
+        val file = fileUri ?: parkedView?.fileUri
+        if (folder == null && file == null) return
+
+        val oldParked = parkedView
+        parkedView = null
+        if (oldParked != null) {
+            oldParked.board.close()
+            oldParked.document?.close()
+        }
+        _uiState.update {
+            it.copy(
+                docState = it.docState.copy(modified = false),
+                hasParkedUnsavedEdits = false,
+            )
+        }
+        if (folder != null) {
+            openTreeUri(folder)
+        } else if (file != null) {
+            openUri(file)
+        }
+    }
+
+    fun overwriteExternalChange() {
+        _uiState.update { it.copy(externalChange = null) }
+        val parked = parkedView
+        if (document == null && parked?.document != null && parked.docState.modified) {
+            saveTargetDocument(
+                doc = parked.document,
+                uri = parked.fileUri,
+                writable = parked.fileWritable,
+                isParked = true,
+                overwrite = true,
+            )
+        } else {
+            save(overwrite = true)
+        }
+    }
+
+    fun saveAsInsteadOfOverwriting() {
+        _uiState.update { it.copy(externalChange = null) }
+        saveAs()
+    }
+
+    private fun modificationDates(uris: Collection<Uri>): Map<Uri, Long> {
+        val out = LinkedHashMap<Uri, Long>(uris.size)
+        for (uri in uris) {
+            FileReader.lastModified(app, uri)?.let { out[uri] = it }
+        }
+        return out
+    }
+
+    private fun findChangedUris(known: Map<Uri, Long>, now: Map<Uri, Long>): List<Uri> =
+        known.keys.filter { uri ->
+            val before = known[uri] ?: return@filter false
+            val after = now[uri] ?: return@filter false
+            after - before > 500L
+        }
+
+    // ---- Core bitmask helpers ---------------------------------------------------------------
+
     private fun visibilityBytes(board: LoadedBoard, visibleSlots: Set<Int>): ByteArray =
         ByteArray(board.slots.size) { idx -> if (idx in visibleSlots) 1 else 0 }
 
     private fun hiddenKindMask(hiddenKinds: Set<Int>): Int =
         hiddenKinds.fold(0) { mask, kind -> if (kind in 0 until 32) mask or (1 shl kind) else mask }
+
+    private fun roundHalfAwayFromZero(v: Double): Double =
+        if (v >= 0.0) floor(v + 0.5) else ceil(v - 0.5)
+
+    companion object {
+        private const val PREFS_NAME = "netloom_prefs"
+        private const val KEY_GRID_STEP = "grid_step"
+        private const val KEY_FINGER_DRAW = "finger_draw"
+        private const val KEY_STYLUS_SEEN = "stylus_seen"
+        private const val EXTERNAL_CHECK_INTERVAL_MS = 20_000L
+    }
 }

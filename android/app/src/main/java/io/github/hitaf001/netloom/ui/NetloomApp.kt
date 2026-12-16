@@ -3,6 +3,9 @@
 
 package io.github.hitaf001.netloom.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -41,8 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +53,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,28 +61,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hitaf001.netloom.ActivePanel
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.BoardViewModel
+import io.github.hitaf001.netloom.EditSheet
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.SampleBoard
+import io.github.hitaf001.netloom.gridTitle
 import io.github.hitaf001.netloom.tr
 
 /**
- * Root Compose UI for Phase 1 (viewer): top toolbar, schematic sheet bar, OpenGL ES board canvas,
- * overlays (status bar, selection card, measure bar, loading card), wide side sheet / narrow modal
- * bottom sheets, error dialog, snackbar, and back-button handling.
+ * Root Compose UI: top toolbar, schematic sheet bar, OpenGL ES board canvas, floating edit and
+ * track-routing bars, status bar, selection card, measure bar, toast with undo, wide side sheet /
+ * narrow modal bottom sheets, and unsaved-edits / external-change confirmation dialogs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetloomApp(viewModel: BoardViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     val openFilesLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
@@ -97,29 +107,69 @@ fun NetloomApp(viewModel: BoardViewModel) {
         }
     }
 
+    val saveAsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        viewModel.saveAsToUri(uri)
+    }
+
     val openFiles = { openFilesLauncher.launch(arrayOf("*/*")) }
     val openFolder = { openFolderLauncher.launch(null) }
 
-    // Back closes the panel first, then clears the selection, then leaves the app without prompting.
-    BackHandler(enabled = state.activePanel != null || state.selection != null) {
-        when {
-            state.activePanel != null -> viewModel.closePanel()
-            state.selection != null -> viewModel.clearSelection()
+    LaunchedEffect(state.saveAsRequest?.id) {
+        val req = state.saveAsRequest ?: return@LaunchedEffect
+        viewModel.consumeSaveAsRequest()
+        try {
+            saveAsLauncher.launch(req.suggestedName)
+        } catch (_: Exception) {
+            viewModel.saveAsToUri(null)
         }
     }
 
-    LaunchedEffect(state.snackbar?.id) {
-        val notice = state.snackbar ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(notice.message)
-        viewModel.clearSnackbar()
+    LaunchedEffect(state.leaveRequested) {
+        if (state.leaveRequested) {
+            viewModel.consumeLeaveRequest()
+            context.findActivity()?.finish()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.checkExternalChanges()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Back closes edit sheets, then panels, then draw tool, then selection, and guards unsaved edits.
+    BackHandler(
+        enabled = state.activeEditSheet != null ||
+            state.activePanel != null ||
+            state.drawTool ||
+            state.selection != null ||
+            state.unsavedEdits,
+    ) {
+        when {
+            state.activeEditSheet != null -> viewModel.closeEditSheet()
+            state.activePanel != null -> viewModel.closePanel()
+            state.drawTool -> viewModel.setDrawTool(false)
+            state.selection != null -> viewModel.clearSelection()
+            state.unsavedEdits -> viewModel.requestLeave()
+        }
     }
 
     val rootSheetLabel = tr("Root sheet")
-    val barTitle = remember(state.board, rootSheetLabel) {
+    val barTitle = remember(state.board, state.docState.modified, rootSheetLabel) {
         val b = state.board ?: return@remember "Netloom"
         val current = b.currentSheet
         if (b.isSchematic && current != null && current.id != 0) {
             "${b.name} › ${current.displayTitle(rootSheetLabel)}"
+        } else if (state.docState.modified && !b.isSchematic) {
+            "${b.name} •"
         } else {
             b.name
         }
@@ -130,12 +180,10 @@ fun NetloomApp(viewModel: BoardViewModel) {
         val sheetMaxHeight = maxHeight * 0.85f
         val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+        val hasSideContent = state.activePanel != null || state.activeEditSheet != null
 
         Scaffold(
             contentWindowInsets = safeBottom,
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState)
-            },
             topBar = {
                 Column {
                     NetloomTopBar(
@@ -147,6 +195,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onOpenFolder = openFolder,
                         onOpenSample = viewModel::openSample,
                         onSwitchView = viewModel::switchView,
+                        onToggleEdit = viewModel::toggleEditMode,
                         onToggleMeasure = viewModel::toggleMeasureMode,
                         onToggleFlip = viewModel::toggleFlipped,
                         onFit = viewModel::requestFit,
@@ -181,12 +230,22 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         measureA = state.measureA,
                         measureB = state.measureB,
                         focus = state.focusRequest,
+                        dragPreview = state.dragPreview,
+                        route = state.routeToolConfig,
+                        demoStroke = state.demoStroke,
                         onTap = viewModel::handleTap,
+                        onDragBegin = viewModel::dragCanBegin,
+                        onDragSnap = viewModel::dragSnapped,
+                        onDragEnd = viewModel::dragEnded,
+                        routeBuilder = viewModel::buildRoute,
+                        onRouteFinished = viewModel::finishRoute,
+                        onStylus = viewModel::stylusSeen,
                         modifier = Modifier.fillMaxSize(),
                     )
 
                     val showSelectionCard = state.selection != null && !state.measureMode &&
-                        !(isWide && state.activePanel != null)
+                        !(isWide && hasSideContent)
+                    val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
 
                     // Status bar (hidden on narrow windows while the bottom selection card is open)
                     if (isWide || !showSelectionCard) {
@@ -194,7 +253,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             state = state,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
-                                .padding(12.dp),
+                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp + sideEndPadding),
                         )
                     }
 
@@ -203,8 +262,46 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             state = state,
                             onReset = viewModel::clearMeasurement,
                             onClose = { viewModel.setMeasureMode(false) },
-                            modifier = Modifier.align(Alignment.TopCenter),
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(end = sideEndPadding),
                         )
+                    }
+
+                    if (state.editMode) {
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 10.dp, end = sideEndPadding),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            EditBar(
+                                state = state,
+                                deleteTarget = viewModel.deleteTarget(state),
+                                onUndo = viewModel::undo,
+                                onRedo = viewModel::redo,
+                                onToggleDrawTool = viewModel::toggleDrawTool,
+                                onRotate = viewModel::rotateSelection,
+                                onDelete = viewModel::deleteSelection,
+                                onOpenSheet = viewModel::openEditSheet,
+                                onSelectGrid = viewModel::setGridStep,
+                                onSave = { viewModel.save() },
+                                onSaveAs = viewModel::saveAs,
+                                onFinishEditing = { viewModel.setEditMode(false) },
+                            )
+                            if (state.drawTool) {
+                                RouteToolBar(
+                                    state = state,
+                                    isWide = isWide,
+                                    onSelectLayer = viewModel::setRouteLayer,
+                                    onSelectWidth = viewModel::setRouteWidth,
+                                    onSelectVia = viewModel::setRouteVia,
+                                    onToggleShove = viewModel::toggleRouteShove,
+                                    onToggleFinger = viewModel::toggleFingerDrawing,
+                                )
+                            }
+                        }
                     }
 
                     val selection = state.selection
@@ -221,7 +318,30 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onNextCandidate = viewModel::nextCandidate,
                             modifier = Modifier
                                 .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
-                                .padding(12.dp),
+                                .padding(
+                                    top = when {
+                                        isWide && state.editMode && state.drawTool -> 118.dp
+                                        isWide && state.editMode -> 68.dp
+                                        else -> 12.dp
+                                    },
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    bottom = 12.dp,
+                                ),
+                        )
+                    }
+
+                    val toast = state.toast
+                    if (toast != null) {
+                        ToastView(
+                            toast = toast,
+                            canUndo = state.docState.canUndo,
+                            canEdit = state.canEdit,
+                            onUndo = viewModel::undo,
+                            onDismiss = viewModel::dismissToast,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 56.dp, start = 16.dp, end = 16.dp + sideEndPadding),
                         )
                     }
                 } else {
@@ -234,8 +354,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 }
 
                 // Wide screens: 380 dp side sheet on the right over the board.
-                val panel = state.activePanel
-                if (isWide && panel != null) {
+                if (isWide && hasSideContent) {
                     Row(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
@@ -248,12 +367,22 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             color = MaterialTheme.colorScheme.surface,
                             shadowElevation = 8.dp,
                         ) {
-                            PanelContent(
-                                panel = panel,
-                                state = state,
-                                viewModel = viewModel,
-                                modifier = Modifier.imePadding(),
-                            )
+                            val editSheet = state.activeEditSheet
+                            val panel = state.activePanel
+                            when {
+                                editSheet != null -> EditSheetContent(
+                                    sheet = editSheet,
+                                    state = state,
+                                    viewModel = viewModel,
+                                    modifier = Modifier.imePadding(),
+                                )
+                                panel != null -> PanelContent(
+                                    panel = panel,
+                                    state = state,
+                                    viewModel = viewModel,
+                                    modifier = Modifier.imePadding(),
+                                )
+                            }
                         }
                     }
                 }
@@ -267,20 +396,39 @@ fun NetloomApp(viewModel: BoardViewModel) {
             }
         }
 
-        // Narrow screens: modal bottom sheet for panels.
-        val panel = state.activePanel
-        if (!isWide && panel != null) {
+        // Narrow screens: modal bottom sheet for panels and edit sheets.
+        if (!isWide && hasSideContent) {
+            val editSheet = state.activeEditSheet
+            val panel = state.activePanel
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ModalBottomSheet(
-                onDismissRequest = viewModel::closePanel,
+                onDismissRequest = {
+                    if (editSheet != null) {
+                        viewModel.closeEditSheet()
+                    } else {
+                        viewModel.closePanel()
+                    }
+                },
                 sheetState = sheetState,
             ) {
-                PanelContent(
-                    panel = panel,
-                    state = state,
-                    viewModel = viewModel,
-                    modifier = Modifier.heightIn(max = sheetMaxHeight),
-                )
+                when {
+                    editSheet != null -> EditSheetContent(
+                        sheet = editSheet,
+                        state = state,
+                        viewModel = viewModel,
+                        modifier = Modifier
+                            .heightIn(max = sheetMaxHeight)
+                            .imePadding(),
+                    )
+                    panel != null -> PanelContent(
+                        panel = panel,
+                        state = state,
+                        viewModel = viewModel,
+                        modifier = Modifier
+                            .heightIn(max = sheetMaxHeight)
+                            .imePadding(),
+                    )
+                }
             }
         }
     }
@@ -296,6 +444,138 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     Text(tr("OK"))
                 }
             },
+        )
+    }
+
+    if (state.pendingAction != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::cancelPendingAction,
+            title = { Text(tr("You have unsaved changes")) },
+            text = {
+                Text(
+                    if (state.canSaveInPlace) {
+                        tr("%@ has unsaved edits.", state.documentName)
+                    } else {
+                        tr("%@ is a sample board; use \"Save as\" first to keep your changes.", state.documentName)
+                    },
+                )
+            },
+            confirmButton = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    if (state.canSaveInPlace) {
+                        TextButton(onClick = viewModel::saveAndContinue) {
+                            Text(tr("Save and continue"))
+                        }
+                    }
+                    TextButton(
+                        onClick = viewModel::discardAndContinue,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
+                        Text(tr("Continue without saving"))
+                    }
+                    TextButton(onClick = viewModel::cancelPendingAction) {
+                        Text(tr("Cancel"))
+                    }
+                }
+            },
+        )
+    }
+
+    val extChange = state.externalChange
+    if (extChange != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissExternalChange,
+            title = { Text(tr("Changed outside Netloom")) },
+            text = {
+                Text(
+                    if (extChange.whileSaving) {
+                        tr(
+                            "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.",
+                            extChange.names,
+                        )
+                    } else {
+                        tr(
+                            "%@ was changed in another app or on another device, for example through Google Drive or OneDrive.",
+                            extChange.names,
+                        )
+                    },
+                )
+            },
+            confirmButton = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    if (extChange.whileSaving) {
+                        TextButton(
+                            onClick = viewModel::overwriteExternalChange,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        ) {
+                            Text(tr("Replace the other version"))
+                        }
+                        TextButton(onClick = viewModel::saveAsInsteadOfOverwriting) {
+                            Text(tr("Save as…"))
+                        }
+                        TextButton(onClick = viewModel::dismissExternalChange) {
+                            Text(tr("Cancel"))
+                        }
+                    } else {
+                        if (state.unsavedEdits) {
+                            TextButton(
+                                onClick = viewModel::reloadExternalChange,
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            ) {
+                                Text(tr("Reload and drop my edits"))
+                            }
+                        } else {
+                            TextButton(onClick = viewModel::reloadExternalChange) {
+                                Text(tr("Reload"))
+                            }
+                        }
+                        TextButton(onClick = viewModel::dismissExternalChange) {
+                            Text(tr("Keep my version"))
+                        }
+                    }
+                }
+            },
+        )
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
+private fun EditSheetContent(
+    sheet: EditSheet,
+    state: BoardUiState,
+    viewModel: BoardViewModel,
+    modifier: Modifier = Modifier,
+) {
+    when (sheet) {
+        EditSheet.FIELDS -> FieldEditPanel(
+            state = state,
+            onApply = viewModel::setFields,
+            onDismiss = viewModel::closeEditSheet,
+            modifier = modifier,
+        )
+        EditSheet.TRACK_WIDTH -> TrackWidthPanel(
+            state = state,
+            onApply = viewModel::setTrackWidth,
+            onDismiss = viewModel::closeEditSheet,
+            modifier = modifier,
+        )
+        EditSheet.VIA -> ViaPanel(
+            state = state,
+            onApply = viewModel::setVia,
+            onDismiss = viewModel::closeEditSheet,
+            modifier = modifier,
         )
     }
 }
@@ -358,6 +638,7 @@ private fun NetloomTopBar(
     onOpenFolder: () -> Unit,
     onOpenSample: (SampleBoard) -> Unit,
     onSwitchView: () -> Unit,
+    onToggleEdit: () -> Unit,
     onToggleMeasure: () -> Unit,
     onToggleFlip: () -> Unit,
     onFit: () -> Unit,
@@ -368,6 +649,7 @@ private fun NetloomTopBar(
     var showOverflowMenu by remember { mutableStateOf(false) }
     val hasBoard = state.board != null
     val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
+    val canShowEdit = hasBoard && !state.isViewOnly && state.hasDocument
 
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.union(
@@ -459,6 +741,20 @@ private fun NetloomTopBar(
                         }
                     }
 
+                    if (canShowEdit) {
+                        IconButton(onClick = onToggleEdit) {
+                            Icon(
+                                imageVector = NetloomIcons.Edit,
+                                contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
+                                tint = if (state.editMode) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
                     IconButton(onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
                         Icon(
                             imageVector = NetloomIcons.Search,
@@ -523,7 +819,21 @@ private fun NetloomTopBar(
                         )
                     }
                 } else {
-                    // Narrow screens: most-used viewer actions inline, the rest in an overflow menu.
+                    // Narrow screens: most-used actions inline, the rest in an overflow menu.
+                    if (canShowEdit) {
+                        IconButton(onClick = onToggleEdit) {
+                            Icon(
+                                imageVector = NetloomIcons.Edit,
+                                contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
+                                tint = if (state.editMode) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
                     IconButton(onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
                         Icon(
                             imageVector = NetloomIcons.Layers,
@@ -543,18 +853,6 @@ private fun NetloomTopBar(
                         )
                     }
 
-                    IconButton(onClick = onToggleMeasure) {
-                        Icon(
-                            imageVector = NetloomIcons.Ruler,
-                            contentDescription = tr("Measure"),
-                            tint = if (state.measureMode) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        )
-                    }
-
                     Box {
                         IconButton(onClick = { showOverflowMenu = true }) {
                             Icon(
@@ -566,6 +864,17 @@ private fun NetloomTopBar(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                         ) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Measure")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Ruler, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onToggleMeasure()
+                                },
+                            )
+
                             if (hasBothViews) {
                                 DropdownMenuItem(
                                     text = { Text(if (state.isSchematicView) tr("Board") else tr("Schematic")) },
@@ -810,6 +1119,7 @@ private fun StatusBar(
     modifier: Modifier = Modifier,
 ) {
     val board = state.board
+    val gridOffLabel = tr("Grid off")
     val missingSheets = board != null && board.isSchematic && board.missingSheetFiles.isNotEmpty() &&
         state.cursorText == null
 
@@ -826,6 +1136,55 @@ private fun StatusBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when {
+                state.drawTool -> {
+                    Icon(
+                        imageVector = NetloomIcons.DrawTrack,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = if (state.fingerDrawing) {
+                            tr("Draw from a pad, via or track end · Two fingers move the board")
+                        } else {
+                            tr("Draw with a stylus from a pad, via or track end · Fingers move the board")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
+                state.editMode && state.editFootprint != null -> {
+                    Icon(
+                        imageVector = NetloomIcons.GestureDrag,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = tr("Drag the footprint to move it · %@", gridTitle(state.gridStep, gridOffLabel)),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
+                state.editMode -> {
+                    Icon(
+                        imageVector = NetloomIcons.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = tr("Editing: select a footprint, track, via, zone or text"),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
                 missingSheets -> {
                     Icon(
                         imageVector = NetloomIcons.Warning,

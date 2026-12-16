@@ -19,6 +19,8 @@ import io.github.hitaf001.netloom.core.FocusRequest
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.PointD
+import io.github.hitaf001.netloom.core.RoutePreview
+import io.github.hitaf001.netloom.core.RouteToolConfig
 
 /**
  * Compose wrapper around [BoardSurfaceView] that syncs view state and forwards lifecycle
@@ -35,10 +37,25 @@ fun BoardCanvas(
     measureA: PointD?,
     measureB: PointD?,
     focus: FocusRequest?,
+    dragPreview: PointD?,
+    route: RouteToolConfig?,
+    demoStroke: List<PointD>?,
     onTap: (PointD, Double) -> Unit,
+    onDragBegin: (PointD, Double) -> Boolean,
+    onDragSnap: (PointD) -> PointD,
+    onDragEnd: (PointD) -> Boolean,
+    routeBuilder: (List<PointD>, Double, Double) -> RoutePreview?,
+    onRouteFinished: (RoutePreview?) -> Boolean,
+    onStylus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
+    val latestOnDragBegin by rememberUpdatedState(onDragBegin)
+    val latestOnDragSnap by rememberUpdatedState(onDragSnap)
+    val latestOnDragEnd by rememberUpdatedState(onDragEnd)
+    val latestRouteBuilder by rememberUpdatedState(routeBuilder)
+    val latestOnRouteFinished by rememberUpdatedState(onRouteFinished)
+    val latestOnStylus by rememberUpdatedState(onStylus)
     var surfaceView by remember { mutableStateOf<BoardSurfaceView?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -63,10 +80,22 @@ fun BoardCanvas(
             BoardSurfaceView(context).also { view ->
                 surfaceView = view
                 view.onTap = { point, tolerance -> latestOnTap(point, tolerance) }
+                view.onDragBegin = { point, tolerance -> latestOnDragBegin(point, tolerance) }
+                view.onDragSnap = { raw -> latestOnDragSnap(raw) }
+                view.onDragEnd = { raw -> latestOnDragEnd(raw) }
+                view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
+                view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
+                view.onStylus = { latestOnStylus() }
             }
         },
         update = { view ->
             view.onTap = { point, tolerance -> latestOnTap(point, tolerance) }
+            view.onDragBegin = { point, tolerance -> latestOnDragBegin(point, tolerance) }
+            view.onDragSnap = { raw -> latestOnDragSnap(raw) }
+            view.onDragEnd = { raw -> latestOnDragEnd(raw) }
+            view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
+            view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
+            view.onStylus = { latestOnStylus() }
             view.updateState(
                 board = board,
                 visibleSlots = visibleSlots,
@@ -77,6 +106,9 @@ fun BoardCanvas(
                 measureA = measureA,
                 measureB = measureB,
                 focus = focus,
+                dragPreview = dragPreview,
+                route = route,
+                demoStroke = demoStroke,
             )
         },
         onRelease = { view ->

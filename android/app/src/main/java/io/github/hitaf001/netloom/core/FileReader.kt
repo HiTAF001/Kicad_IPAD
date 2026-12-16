@@ -5,10 +5,17 @@ package io.github.hitaf001.netloom.core
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
 import java.io.ByteArrayOutputStream
+
+/** Project files read from SAF along with the source URI of each file (for saving and watching). */
+data class ProjectReadResult(
+    val files: List<NamedFile>,
+    val urisByName: Map<String, Uri>,
+)
 
 /**
  * Reads picked files and Storage Access Framework project folders, mirroring `FileReader` in
@@ -43,6 +50,34 @@ object FileReader {
         return segment.substringAfterLast('/').substringAfterLast(':').ifBlank { "board" }
     }
 
+    /** Last modification time (ms since epoch) reported by the SAF provider, or `null` if unavailable. */
+    fun lastModified(context: Context, uri: Uri): Long? {
+        try {
+            context.contentResolver.query(
+                uri,
+                arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                    if (idx >= 0 && !cursor.isNull(idx)) {
+                        val ms = cursor.getLong(idx)
+                        if (ms > 0L) return ms
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Provider may not expose metadata or permission may have lapsed.
+        }
+        return try {
+            DocumentFile.fromSingleUri(context, uri)?.lastModified()?.takeIf { it > 0L }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun treeName(context: Context, treeUri: Uri): String {
         val doc = DocumentFile.fromTreeUri(context, treeUri)
         val name = doc?.name
@@ -60,10 +95,18 @@ object FileReader {
      * Reads KiCad / Eagle project files from a SAF folder tree, named relative to the folder.
      * Returns `null` when no board or schematic is found inside.
      */
-    fun readProjectTree(context: Context, treeUri: Uri): List<NamedFile>? {
+    fun readProjectTree(context: Context, treeUri: Uri): List<NamedFile>? =
+        readProjectTreeWithUris(context, treeUri)?.files
+
+    /**
+     * Reads KiCad / Eagle project files from a SAF folder tree together with each file's SAF URI.
+     * Returns `null` when no board or schematic is found inside.
+     */
+    fun readProjectTreeWithUris(context: Context, treeUri: Uri): ProjectReadResult? {
         val root = DocumentFile.fromTreeUri(context, treeUri)
             ?: throw NetloomException(context.tr("The folder could not be read."))
         val files = ArrayList<NamedFile>()
+        val uris = LinkedHashMap<String, Uri>()
         val totalBytes = LongArray(1)
 
         fun walk(dir: DocumentFile, prefix: String, depth: Int) {
@@ -86,12 +129,13 @@ object FileReader {
                     }
                     val relName = if (prefix.isEmpty()) childName else "$prefix/$childName"
                     files.add(NamedFile(name = relName, data = data))
+                    uris[relName] = child.uri
                 }
             }
         }
 
         walk(root, "", 0)
-        return if (containsDesign(files)) files else null
+        return if (containsDesign(files)) ProjectReadResult(files = files, urisByName = uris) else null
     }
 
     /**
@@ -126,8 +170,16 @@ object FileReader {
      * Reads KiCad / Eagle project files among multiple picked file URIs.
      * Returns `null` when none of them is a board or schematic.
      */
-    fun readProjectUris(context: Context, uris: List<Uri>): List<NamedFile>? {
+    fun readProjectUris(context: Context, uris: List<Uri>): List<NamedFile>? =
+        readProjectUrisWithUris(context, uris)?.files
+
+    /**
+     * Reads KiCad / Eagle project files among multiple picked file URIs together with each file's URI.
+     * Returns `null` when none of them is a board or schematic.
+     */
+    fun readProjectUrisWithUris(context: Context, uris: List<Uri>): ProjectReadResult? {
         val files = ArrayList<NamedFile>()
+        val uriMap = LinkedHashMap<String, Uri>()
         var total = 0L
 
         for (uri in uris) {
@@ -139,9 +191,10 @@ object FileReader {
                 throw NetloomException(context.tr("The selected files are too large."))
             }
             files.add(NamedFile(name = name, data = data))
+            uriMap[name] = uri
         }
 
-        return if (containsDesign(files)) files else null
+        return if (containsDesign(files)) ProjectReadResult(files = files, urisByName = uriMap) else null
     }
 
     /** Reads all picked file URIs (for Gerber / drill / ZIP sets). */

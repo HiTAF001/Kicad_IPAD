@@ -1,0 +1,1078 @@
+// Netloom - PCB design for Android
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+package io.github.hitaf001.netloom.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.hitaf001.netloom.BoardUiState
+import io.github.hitaf001.netloom.DeleteTarget
+import io.github.hitaf001.netloom.EditSheet
+import io.github.hitaf001.netloom.GRID_STEPS
+import io.github.hitaf001.netloom.Toast
+import io.github.hitaf001.netloom.core.ItemType
+import io.github.hitaf001.netloom.formatMillimetres
+import io.github.hitaf001.netloom.gridTitle
+import io.github.hitaf001.netloom.parseMillimetres
+import io.github.hitaf001.netloom.tr
+
+private val ROUTE_WIDTHS = listOf(0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.8, 1.0, 1.5, 2.0)
+private val ROUTE_VIAS = listOf(0.45 to 0.2, 0.6 to 0.3, 0.8 to 0.4, 1.0 to 0.5, 1.2 to 0.6)
+private val ToastSuccessGreen = Color(0xFF2E7D32)
+
+/**
+ * Floating edit toolbar at the top of the board while editing, matching `EditBar` in
+ * `App/EditViews.swift`. Horizontally scrollable on narrow phones.
+ */
+@Composable
+fun EditBar(
+    state: BoardUiState,
+    deleteTarget: DeleteTarget?,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onToggleDrawTool: () -> Unit,
+    onRotate: (Double) -> Unit,
+    onDelete: () -> Unit,
+    onOpenSheet: (EditSheet) -> Unit,
+    onSelectGrid: (Double) -> Unit,
+    onSave: () -> Unit,
+    onSaveAs: () -> Unit,
+    onFinishEditing: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selectedType = state.selection?.item?.itemType ?: ItemType.NOTHING
+    val gridOffLabel = tr("Grid off")
+    var showGridMenu by remember { mutableStateOf(false) }
+    var showSaveMenu by remember { mutableStateOf(false) }
+
+    val undoLabel = if (state.docState.undoLabel.isEmpty()) {
+        tr("Undo")
+    } else {
+        tr("Undo: %@", state.docState.undoLabel)
+    }
+    val redoLabel = if (state.docState.redoLabel.isEmpty()) {
+        tr("Redo")
+    } else {
+        tr("Redo: %@", state.docState.redoLabel)
+    }
+    val deleteLabel = if (deleteTarget != null) {
+        tr("Delete: %@", deleteTarget.title)
+    } else {
+        tr("Delete")
+    }
+    val gridDesc = tr("Grid: %@", gridTitle(state.gridStep, gridOffLabel))
+    val saveDesc = if (state.docState.modified) tr("Save (unsaved changes)") else tr("Save")
+
+    Surface(
+        modifier = modifier.padding(horizontal = 8.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            EditBarButton(
+                icon = NetloomIcons.Undo,
+                description = undoLabel,
+                enabled = state.docState.canUndo && state.canEdit,
+                onClick = onUndo,
+            )
+
+            EditBarButton(
+                icon = NetloomIcons.Redo,
+                description = redoLabel,
+                enabled = state.docState.canRedo && state.canEdit,
+                onClick = onRedo,
+            )
+
+            BarDivider()
+
+            // Draw tracks toggle
+            IconButton(
+                onClick = onToggleDrawTool,
+                enabled = state.canEdit || state.drawTool,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (state.drawTool) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                Color.Transparent
+                            },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = NetloomIcons.DrawTrack,
+                        contentDescription = if (state.drawTool) tr("Stop drawing tracks") else tr("Draw tracks"),
+                        tint = if (state.drawTool) {
+                            MaterialTheme.colorScheme.primary
+                        } else if (state.canEdit) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        },
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+
+            BarDivider()
+
+            EditBarButton(
+                icon = NetloomIcons.RotateLeft,
+                description = tr("Rotate 90° left"),
+                enabled = state.editFootprint != null && state.canEdit,
+                onClick = { onRotate(90.0) },
+            )
+
+            EditBarButton(
+                icon = NetloomIcons.RotateRight,
+                description = tr("Rotate 90° right"),
+                enabled = state.editFootprint != null && state.canEdit,
+                onClick = { onRotate(-90.0) },
+            )
+
+            EditBarButton(
+                icon = NetloomIcons.Delete,
+                description = deleteLabel,
+                enabled = deleteTarget != null && state.canEdit,
+                destructive = true,
+                onClick = onDelete,
+            )
+
+            when {
+                state.editFootprint != null -> {
+                    EditBarButton(
+                        icon = NetloomIcons.TextFields,
+                        description = tr("Reference and value"),
+                        enabled = state.canEdit,
+                        onClick = { onOpenSheet(EditSheet.FIELDS) },
+                    )
+                }
+                selectedType == ItemType.TRACK || selectedType == ItemType.ARC -> {
+                    EditBarButton(
+                        icon = NetloomIcons.TrackWidth,
+                        description = tr("Track width"),
+                        enabled = state.canEdit,
+                        onClick = { onOpenSheet(EditSheet.TRACK_WIDTH) },
+                    )
+                }
+                selectedType == ItemType.VIA -> {
+                    EditBarButton(
+                        icon = NetloomIcons.Via,
+                        description = tr("Via diameter and hole"),
+                        enabled = state.canEdit,
+                        onClick = { onOpenSheet(EditSheet.VIA) },
+                    )
+                }
+            }
+
+            BarDivider()
+
+            // Grid picker
+            Box {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { showGridMenu = true }
+                        .semantics { contentDescription = gridDesc }
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = NetloomIcons.Grid,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = if (state.gridStep > 0.0) formatMillimetres(state.gridStep) else "—",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showGridMenu,
+                    onDismissRequest = { showGridMenu = false },
+                ) {
+                    for (step in GRID_STEPS) {
+                        DropdownMenuItem(
+                            text = { Text(gridTitle(step, gridOffLabel)) },
+                            trailingIcon = if (step == state.gridStep) {
+                                {
+                                    Icon(
+                                        imageVector = NetloomIcons.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            onClick = {
+                                showGridMenu = false
+                                onSelectGrid(step)
+                            },
+                        )
+                    }
+                }
+            }
+
+            BarDivider()
+
+            // Save / Save as menu with unsaved dot
+            Box {
+                IconButton(
+                    onClick = { showSaveMenu = true },
+                    enabled = state.canEdit,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        Icon(
+                            imageVector = NetloomIcons.Save,
+                            contentDescription = saveDesc,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        if (state.docState.modified) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(NetloomWarningOrange),
+                            )
+                        }
+                    }
+                }
+
+                DropdownMenu(
+                    expanded = showSaveMenu,
+                    onDismissRequest = { showSaveMenu = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(if (state.canSaveInPlace) tr("Save") else tr("Save…")) },
+                        leadingIcon = {
+                            Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        onClick = {
+                            showSaveMenu = false
+                            onSave()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("Save as…")) },
+                        leadingIcon = {
+                            Icon(NetloomIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
+                        onClick = {
+                            showSaveMenu = false
+                            onSaveAs()
+                        },
+                    )
+                }
+            }
+
+            if (state.isRebuilding || state.isSaving) {
+                val updatingDesc = tr("Updating the board")
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier
+                        .padding(horizontal = 6.dp)
+                        .size(18.dp)
+                        .semantics { contentDescription = updatingDesc },
+                )
+            }
+
+            IconButton(
+                onClick = onFinishEditing,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Close,
+                    contentDescription = tr("Finish editing"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Second floating bar under [EditBar] while drawing tracks, matching `RouteToolBar` in
+ * `App/ToolViews.swift`: copper layer, track width, via preset, shove toggle, finger drawing,
+ * and live route status hint.
+ */
+@Composable
+fun RouteToolBar(
+    state: BoardUiState,
+    isWide: Boolean,
+    onSelectLayer: (Int) -> Unit,
+    onSelectWidth: (Double) -> Unit,
+    onSelectVia: (Double, Double) -> Unit,
+    onToggleShove: () -> Unit,
+    onToggleFinger: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val copperSlots = state.copperSlots
+    val currentSlot = copperSlots.firstOrNull { it.id == state.routeSettings.slot }
+    var showLayerMenu by remember { mutableStateOf(false) }
+    var showWidthMenu by remember { mutableStateOf(false) }
+    var showViaMenu by remember { mutableStateOf(false) }
+
+    val layerDesc = tr("Copper layer")
+    val widthDesc = tr("Track width")
+    val viaDesc = tr("Via diameter and hole")
+
+    Column(
+        modifier = modifier.padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            shadowElevation = 4.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Copper layer picker
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showLayerMenu = true }
+                            .semantics { contentDescription = layerDesc }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val dotColor = currentSlot?.let { Color(it.colorArgb).copy(alpha = 1f) } ?: Color.Gray
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(dotColor),
+                        )
+                        Text(
+                            text = currentSlot?.title ?: "—",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showLayerMenu,
+                        onDismissRequest = { showLayerMenu = false },
+                    ) {
+                        for (slot in copperSlots) {
+                            DropdownMenuItem(
+                                text = { Text(slot.title) },
+                                leadingIcon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(slot.colorArgb).copy(alpha = 1f)),
+                                    )
+                                },
+                                trailingIcon = if (slot.id == state.routeSettings.slot) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showLayerMenu = false
+                                    onSelectLayer(slot.id)
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // Track width picker
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showWidthMenu = true }
+                            .semantics { contentDescription = widthDesc }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Track,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = "${formatMillimetres(state.routeSettings.width)} mm",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showWidthMenu,
+                        onDismissRequest = { showWidthMenu = false },
+                    ) {
+                        for (w in ROUTE_WIDTHS) {
+                            DropdownMenuItem(
+                                text = { Text("${formatMillimetres(w)} mm") },
+                                trailingIcon = if (w == state.routeSettings.width) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showWidthMenu = false
+                                    onSelectWidth(w)
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // Via size / drill picker
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showViaMenu = true }
+                            .semantics { contentDescription = viaDesc }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Via,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = "${formatMillimetres(state.routeSettings.viaSize)}/${formatMillimetres(state.routeSettings.viaDrill)}",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showViaMenu,
+                        onDismissRequest = { showViaMenu = false },
+                    ) {
+                        for ((size, drill) in ROUTE_VIAS) {
+                            val selected = size == state.routeSettings.viaSize && drill == state.routeSettings.viaDrill
+                            DropdownMenuItem(
+                                text = { Text("${formatMillimetres(size)} / ${formatMillimetres(drill)} mm") },
+                                trailingIcon = if (selected) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showViaMenu = false
+                                    onSelectVia(size, drill)
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // Push-and-shove toggle
+                RouteToggleIconButton(
+                    icon = NetloomIcons.Shove,
+                    description = tr("Push other tracks aside"),
+                    checked = state.routeSettings.shove,
+                    onClick = onToggleShove,
+                )
+
+                // Finger drawing toggle
+                RouteToggleIconButton(
+                    icon = NetloomIcons.FingerDraw,
+                    description = tr("Draw with a finger too"),
+                    checked = state.fingerDrawing,
+                    onClick = onToggleFinger,
+                )
+
+                // Inline route hint on wide screens
+                val hint = state.routeHint
+                if (isWide && hint != null) {
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (state.routeHintIsProblem) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .widthIn(max = 320.dp)
+                            .padding(horizontal = 4.dp),
+                    )
+                }
+            }
+        }
+
+        // Compact route hint pill below the bar on narrow phones
+        val hint = state.routeHint
+        if (!isWide && hint != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                border = BorderStroke(
+                    1.dp,
+                    if (state.routeHintIsProblem) {
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                ),
+                shadowElevation = 2.dp,
+            ) {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (state.routeHintIsProblem) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteToggleIconButton(
+    icon: ImageVector,
+    description: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(36.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(
+                    if (checked) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = description,
+                tint = if (checked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditBarButton(
+    icon: ImageVector,
+    description: String,
+    enabled: Boolean,
+    destructive: Boolean = false,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(40.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = when {
+                !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                destructive -> MaterialTheme.colorScheme.error
+                else -> MaterialTheme.colorScheme.onSurface
+            },
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun BarDivider() {
+    VerticalDivider(
+        modifier = Modifier
+            .height(22.dp)
+            .padding(horizontal = 3.dp),
+    )
+}
+
+// ---- Edit panels (side sheet on wide screens, modal bottom sheet on narrow screens) ---------
+
+@Composable
+fun FieldEditPanel(
+    state: BoardUiState,
+    onApply: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fp = state.editFootprint
+    val entry = fp?.let { state.board?.footprints?.getOrNull(it) }
+    var reference by rememberSaveable(fp) { mutableStateOf(entry?.reference.orEmpty()) }
+    var value by rememberSaveable(fp) { mutableStateOf(entry?.value.orEmpty()) }
+    var loaded by rememberSaveable(fp) { mutableStateOf(entry != null) }
+
+    LaunchedEffect(entry) {
+        if (!loaded && entry != null) {
+            loaded = true
+            reference = entry.reference
+            value = entry.value
+        }
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        EditSheetHeader(
+            title = tr("Reference and value"),
+            canApply = reference.trim().isNotEmpty(),
+            onCancel = onDismiss,
+            onApply = {
+                onApply(reference, value)
+                onDismiss()
+            },
+        )
+        HorizontalDivider()
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = reference,
+                onValueChange = { reference = it },
+                label = { Text(tr("Reference (e.g. R12)")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    autoCorrectEnabled = false,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                label = { Text(tr("Value (e.g. 10k)")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
+                text = tr("Text position and size stay the same; only the text changes."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TrackWidthPanel(
+    state: BoardUiState,
+    onApply: (Double) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val item = state.selection?.item
+    val initialWidth = remember(item, state.board) {
+        if (item != null && state.board != null) {
+            val w = state.board.trackWidth(item)
+            if (w > 0.0) formatMillimetres(w) else ""
+        } else {
+            ""
+        }
+    }
+    var text by rememberSaveable(item?.type, item?.index) { mutableStateOf(initialWidth) }
+    val parsed = parseMillimetres(text)
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        EditSheetHeader(
+            title = tr("Track width"),
+            canApply = parsed != null,
+            onCancel = onDismiss,
+            onApply = {
+                if (parsed != null) {
+                    onApply(parsed)
+                }
+                onDismiss()
+            },
+        )
+        HorizontalDivider()
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(tr("Width")) },
+                suffix = { Text("mm") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
+                text = tr("Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = tr("Presets"),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                for (preset in ROUTE_WIDTHS) {
+                    val label = formatMillimetres(preset)
+                    OutlinedButton(
+                        onClick = { text = label },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(label)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ViaPanel(
+    state: BoardUiState,
+    onApply: (Double, Double) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val item = state.selection?.item
+    val geom = remember(item, state.board) {
+        if (item != null && item.itemType == ItemType.VIA && state.board != null) {
+            state.board.viaGeometry(item.index)
+        } else {
+            null
+        }
+    }
+    var sizeText by rememberSaveable(item?.type, item?.index) {
+        mutableStateOf(geom?.let { formatMillimetres(it.size) }.orEmpty())
+    }
+    var drillText by rememberSaveable(item?.type, item?.index) {
+        mutableStateOf(geom?.let { formatMillimetres(it.drill) }.orEmpty())
+    }
+
+    val parsedSize = parseMillimetres(sizeText)
+    val parsedDrill = parseMillimetres(drillText)
+    val valid = parsedSize != null && parsedDrill != null && parsedDrill < parsedSize
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        EditSheetHeader(
+            title = tr("Via"),
+            canApply = valid,
+            onCancel = onDismiss,
+            onApply = {
+                if (parsedSize != null && parsedDrill != null && parsedDrill < parsedSize) {
+                    onApply(parsedSize, parsedDrill)
+                }
+                onDismiss()
+            },
+        )
+        HorizontalDivider()
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = sizeText,
+                onValueChange = { sizeText = it },
+                label = { Text(tr("Diameter")) },
+                suffix = { Text("mm") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = drillText,
+                onValueChange = { drillText = it },
+                label = { Text(tr("Hole")) },
+                suffix = { Text("mm") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            val showErrorHint = !valid && sizeText.isNotEmpty()
+            Text(
+                text = if (showErrorHint) {
+                    tr("The hole must be smaller than the via diameter — check the values.")
+                } else {
+                    tr("The hole must be smaller than the via diameter.")
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (showErrorHint) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+
+            Text(
+                text = tr("Presets"),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                for ((size, drill) in ROUTE_VIAS) {
+                    val s = formatMillimetres(size)
+                    val d = formatMillimetres(drill)
+                    OutlinedButton(
+                        onClick = {
+                            sizeText = s
+                            drillText = d
+                        },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text("$s / $d")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditSheetHeader(
+    title: String,
+    canApply: Boolean,
+    onCancel: () -> Unit,
+    onApply: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = onCancel) {
+            Text(tr("Cancel"))
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp),
+        )
+        TextButton(
+            onClick = onApply,
+            enabled = canApply,
+        ) {
+            Text(tr("Apply"))
+        }
+    }
+}
+
+// ---- Floating toast with optional Undo action -----------------------------------------------
+
+@Composable
+fun ToastView(
+    toast: Toast,
+    canUndo: Boolean,
+    canEdit: Boolean,
+    onUndo: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .widthIn(max = 560.dp)
+            .clickable(onClick = onDismiss),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (toast.isError) {
+                NetloomWarningOrange.copy(alpha = 0.7f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = if (toast.isError) NetloomIcons.Warning else NetloomIcons.CheckCircle,
+                contentDescription = null,
+                tint = if (toast.isError) NetloomWarningOrange else ToastSuccessGreen,
+                modifier = Modifier.size(20.dp),
+            )
+
+            Text(
+                text = toast.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+
+            if (toast.offersUndo && canUndo) {
+                TextButton(
+                    onClick = {
+                        onDismiss()
+                        onUndo()
+                    },
+                    enabled = canEdit,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = tr("Undo"),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}

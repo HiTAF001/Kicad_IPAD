@@ -36,7 +36,7 @@ struct OverlayShape
 {
     enum Type
     {
-        SEGMENT = 0, ///< a -> b, width
+        SEGMENT = 0, ///< a -> b, width (when !inDp, extra is minimum width in dp)
         DISC = 1,    ///< centre a, radius = width
         RING = 2,    ///< centre a, radius = width, line width = extra
         DIAMOND = 3  ///< centre a, radius = width

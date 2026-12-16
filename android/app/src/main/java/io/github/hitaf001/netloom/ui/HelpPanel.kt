@@ -123,6 +123,75 @@ fun HelpPanel(
                 )
             }
 
+            item(key = "editing") {
+                SectionTitle(tr("Editing"))
+                HelpRow(
+                    icon = NetloomIcons.Edit,
+                    title = tr("Edit"),
+                    detail = tr("Opens the edit bar. Tapping a pad selects its footprint"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.GestureDrag,
+                    title = tr("Drag the selected footprint"),
+                    detail = tr("Moves it and snaps it to the grid; dragging elsewhere pans the board"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.RotateLeft,
+                    title = tr("Rotate"),
+                    detail = tr("Rotates the footprint by 90°"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Delete,
+                    title = tr("Delete"),
+                    detail = tr("Deletes a footprint, track, via, zone, graphic or text"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.TextFields,
+                    title = tr("Reference / value, track width, via"),
+                    detail = tr("Appear in the bar depending on the selection"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Undo,
+                    title = tr("Undo / Redo"),
+                    detail = tr("Every edit can be undone"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Save,
+                    title = tr("Save"),
+                    detail = tr("Writes the file back; only changed items are rewritten, the rest stays byte for byte the same"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Ratsnest,
+                    title = "Ratsnest",
+                    detail = tr("Thin lines between unconnected pads; can be hidden in the Layers panel"),
+                )
+                Text(
+                    text = tr("Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                )
+            }
+
+            item(key = "routing") {
+                SectionTitle(tr("Draw tracks"))
+                HelpRow(
+                    icon = NetloomIcons.DrawTrack,
+                    title = tr("Draw tracks"),
+                    detail = tr("In the edit bar. Draw with a stylus from a pad, via or track end: the line becomes a clean 45° track that locks onto the copper"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Layers,
+                    title = tr("Layer, width and via"),
+                    detail = tr("Chosen in the drawing bar. Starting or ending on a track of another layer adds a via"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.HandStop,
+                    title = tr("Shorts are refused"),
+                    detail = tr("A track that would touch another net is not added; red rings show where"),
+                )
+            }
+
             item(key = "schematics") {
                 SectionTitle(tr("Schematics"))
                 HelpRow(

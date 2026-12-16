@@ -358,3 +358,138 @@ class NamedFile(
     val name: String,
     val data: ByteArray,
 )
+
+/** Anchor position (mm) and orientation (degrees) of a footprint. */
+data class FootprintPose(
+    val position: PointD,
+    val angle: Double,
+)
+
+/** Diameter and hole size (mm) of a via. */
+data class ViaGeometry(
+    val size: Double,
+    val drill: Double,
+)
+
+/** Where and how tracks are drawn with the route tool, matching `RouteSettings` in `App/LoadedBoard.swift`. */
+data class RouteSettings(
+    val slot: Int = -1,
+    val width: Double = 0.25,
+    val viaSize: Double = 0.6,
+    val viaDrill: Double = 0.3,
+    val shove: Boolean = true,
+)
+
+/** Route tool configuration passed from Compose to the GL surface view. */
+data class RouteToolConfig(
+    val settings: RouteSettings,
+    val colorArgb: Int,
+    val allowFinger: Boolean,
+)
+
+/** One straight track segment in a route preview (mm). */
+data class RouteTrackSegment(
+    val x1: Float,
+    val y1: Float,
+    val x2: Float,
+    val y2: Float,
+)
+
+/** One via in a route preview (mm). */
+data class RouteVia(
+    val x: Float,
+    val y: Float,
+    val diameter: Float,
+)
+
+/** One conflict marker in a route preview (mm). */
+data class RouteConflict(
+    val x: Float,
+    val y: Float,
+    val isShort: Boolean,
+)
+
+/** One pushed-aside track segment of another net (mm). */
+data class RouteShovedSegment(
+    val x1: Float,
+    val y1: Float,
+    val x2: Float,
+    val y2: Float,
+    val width: Float,
+)
+
+/** Owns a native `kp_route` pointer and frees it on [close]. */
+class RouteHandle(handle: Long) : AutoCloseable {
+    private val lock = Any()
+    private var nativeHandle: Long = handle
+
+    fun <T> withHandleOrNull(block: (Long) -> T): T? = synchronized(lock) {
+        val h = nativeHandle
+        if (h == 0L) null else block(h)
+    }
+
+    override fun close() {
+        val toFree = synchronized(lock) {
+            val h = nativeHandle
+            nativeHandle = 0L
+            h
+        }
+        if (toFree != 0L) {
+            NativeCore.routeFree(toFree)
+        }
+    }
+}
+
+/** A clean track built from a stroke, ready to display as a preview and commit to a document. */
+class RoutePreview(
+    val handle: RouteHandle,
+    val ok: Boolean,
+    val blocked: Boolean,
+    val shorts: Boolean,
+    val tooClose: Boolean,
+    val startAnchored: Boolean,
+    val endAnchored: Boolean,
+    val net: Int,
+    val length: Double,
+    val message: String,
+    val tracks: List<RouteTrackSegment>,
+    val vias: List<RouteVia>,
+    val conflicts: List<RouteConflict>,
+    val anchors: List<PointD>,
+    val width: Double,
+    val shoved: List<RouteShovedSegment>,
+    val shovedLines: Int,
+) : AutoCloseable {
+    val canCommit: Boolean get() = ok && !blocked && tracks.isNotEmpty()
+
+    fun toOverlayData(colorArgb: Int): RouteOverlayData = RouteOverlayData(
+        colorArgb = colorArgb,
+        blocked = blocked,
+        width = width,
+        startAnchored = startAnchored,
+        endAnchored = endAnchored,
+        tracks = tracks,
+        vias = vias,
+        conflicts = conflicts,
+        anchors = anchors,
+        shoved = shoved,
+    )
+
+    override fun close() {
+        handle.close()
+    }
+}
+
+/** Pure-Kotlin route geometry snapshot drawn on the canvas without keeping a native `kp_route` alive. */
+data class RouteOverlayData(
+    val colorArgb: Int,
+    val blocked: Boolean,
+    val width: Double,
+    val startAnchored: Boolean,
+    val endAnchored: Boolean,
+    val tracks: List<RouteTrackSegment>,
+    val vias: List<RouteVia>,
+    val conflicts: List<RouteConflict>,
+    val anchors: List<PointD>,
+    val shoved: List<RouteShovedSegment>,
+)
