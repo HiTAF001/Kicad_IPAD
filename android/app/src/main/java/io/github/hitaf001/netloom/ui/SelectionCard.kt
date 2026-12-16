@@ -133,10 +133,10 @@ fun SelectionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .heightIn(max = if (isWide) 360.dp else 200.dp)
+                    .heightIn(max = if (isWide) 360.dp else 236.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 for (row in selection.info.rows) {
                     InfoKeyValueRow(row = row)

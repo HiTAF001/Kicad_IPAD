@@ -41,6 +41,7 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 
 /** Side sheet (wide) or modal bottom sheet (narrow) panels in Phase 1. */
 enum class ActivePanel {
@@ -125,7 +126,7 @@ data class BoardUiState(
             // KiCad angle sense: counter-clockwise on screen (Y axis points down).
             var angle = atan2(-dy, dx) * 180.0 / PI
             if (angle < 0.0) angle += 360.0
-            return String.format(Locale.US, "%.3f mm   ΔX %.3f   ΔY %.3f   %.1f°", dist, dx, dy, angle)
+            return String.format(Locale.US, "%.3f\u00A0mm   ΔX\u00A0%.3f   ΔY\u00A0%.3f   %.1f°", dist, dx, dy, angle)
         }
 }
 
@@ -264,7 +265,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             "labels" -> {
                 val bounds = board.boundsOf(PickedItem.footprint(0), wholeNet = false)
                 if (bounds != null) {
-                    focus(bounds, minSize = 12.0, reserveRight = false)
+                    val metrics = app.resources.displayMetrics
+                    val widthDp = metrics.widthPixels / metrics.density.coerceAtLeast(1f)
+                    val targetBounds = if (widthDp < 700f && bounds.width > 12.0) {
+                        val halfW = 6.0
+                        val halfH = min(bounds.height / 2.0, 6.0)
+                        BoardBounds(
+                            minX = bounds.midX - halfW,
+                            minY = bounds.midY - halfH,
+                            maxX = bounds.midX + halfW,
+                            maxY = bounds.midY + halfH,
+                        )
+                    } else {
+                        bounds
+                    }
+                    focus(targetBounds, minSize = 12.0, reserveRight = false)
                 }
             }
 

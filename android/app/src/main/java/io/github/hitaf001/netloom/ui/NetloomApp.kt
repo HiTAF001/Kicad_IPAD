@@ -15,12 +15,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -131,12 +132,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
 
         Scaffold(
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            contentWindowInsets = safeBottom,
             snackbarHost = {
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier.windowInsetsPadding(safeBottom),
-                )
+                SnackbarHost(hostState = snackbarHostState)
             },
             topBar = {
                 Column {
@@ -167,7 +165,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
             ) {
                 val board = state.board
                 if (board != null) {
@@ -195,7 +194,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             state = state,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
-                                .windowInsetsPadding(safeBottom)
                                 .padding(12.dp),
                         )
                     }
@@ -205,13 +203,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             state = state,
                             onReset = viewModel::clearMeasurement,
                             onClose = { viewModel.setMeasureMode(false) },
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .windowInsetsPadding(
-                                    WindowInsets.navigationBars
-                                        .union(WindowInsets.displayCutout)
-                                        .only(WindowInsetsSides.Horizontal),
-                                ),
+                            modifier = Modifier.align(Alignment.TopCenter),
                         )
                     }
 
@@ -229,7 +221,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onNextCandidate = viewModel::nextCandidate,
                             modifier = Modifier
                                 .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
-                                .windowInsetsPadding(safeBottom)
                                 .padding(12.dp),
                         )
                     }
@@ -239,7 +230,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onOpenFiles = openFiles,
                         onOpenFolder = openFolder,
                         onOpenSample = viewModel::openSample,
-                        modifier = Modifier.windowInsetsPadding(safeBottom),
                     )
                 }
 
@@ -262,12 +252,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 panel = panel,
                                 state = state,
                                 viewModel = viewModel,
-                                modifier = Modifier.windowInsetsPadding(
-                                    WindowInsets.navigationBars
-                                        .union(WindowInsets.displayCutout)
-                                        .union(WindowInsets.ime)
-                                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.End),
-                                ),
+                                modifier = Modifier.imePadding(),
                             )
                         }
                     }
@@ -853,6 +838,7 @@ private fun StatusBar(
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
 
@@ -866,6 +852,8 @@ private fun StatusBar(
                         text = state.cursorText,
                         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
 
@@ -875,6 +863,7 @@ private fun StatusBar(
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
             }
@@ -885,6 +874,8 @@ private fun StatusBar(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = NetloomWarningOrange,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

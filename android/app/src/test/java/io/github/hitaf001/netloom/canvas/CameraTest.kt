@@ -98,11 +98,11 @@ class CameraTest {
     }
 
     @Test
-    fun focusReservesRightSpaceOnWideWindowOnly() {
+    fun focusReservesCardSpaceRightOnWideAndBottomOnNarrow() {
         val boardBounds = BoardBounds(0.0, 0.0, 100.0, 80.0)
         val target = BoardBounds(40.0, 30.0, 50.0, 40.0)
 
-        // Wide window: 2560x1600 @ density 2.0 => 1280 dp wide (> 700 dp), reserve = min(820, 1075.2) = 820 px
+        // Wide window: 2560x1600 @ density 2.0 => 1280 dp wide (> 700 dp), reserveX = min(820, 1075.2) = 820 px
         val wide = Camera()
         wide.fit(boardBounds, 2560.0, 1600.0)
         wide.focus(
@@ -119,7 +119,7 @@ class CameraTest {
         assertEquals(45.0, worldAtFreeCentre.x, 1e-9)
         assertEquals(35.0, worldAtFreeCentre.y, 1e-9)
 
-        // Narrow window: 1080x2400 @ density 2.625 => ~411 dp wide (<= 700 dp), no reserve
+        // Narrow window: 1080x2400 @ density 2.625 => ~411 dp wide (<= 700 dp), reserveY = min(945, 1152) = 945 px
         val narrow = Camera()
         narrow.fit(boardBounds, 1080.0, 2400.0)
         narrow.focus(
@@ -131,8 +131,10 @@ class CameraTest {
             reserveRight = true,
             flipped = false,
         )
-        assertEquals(45.0, narrow.centerX, 1e-9)
-        assertEquals(35.0, narrow.centerY, 1e-9)
+        // Target midY (35.0) should land at the middle of the free height (2400 - 945) / 2 = 727.5 px
+        val narrowWorld = narrow.screenToWorld(540.0, 727.5, 1080.0, 2400.0, flipped = false)
+        assertEquals(45.0, narrowWorld.x, 1e-9)
+        assertEquals(35.0, narrowWorld.y, 1e-9)
     }
 
     @Test

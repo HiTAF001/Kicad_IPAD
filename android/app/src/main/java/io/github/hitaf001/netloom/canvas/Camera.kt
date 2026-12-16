@@ -50,8 +50,9 @@ class Camera {
     }
 
     /**
-     * Frames [target] in the viewport. On wide surfaces (> 700 dp) with [reserveRight] set,
-     * reserves space on the right for the selection card and centres the target in the remaining area.
+     * Frames [target] in the viewport. When [reserveRight] is set, reserves space for the
+     * selection card (on the right for wide surfaces > 700 dp, at the bottom for narrow surfaces)
+     * and centres the target in the remaining area.
      */
     fun focus(
         target: BoardBounds,
@@ -67,23 +68,30 @@ class Camera {
         val bh = max(target.height, 0.5)
 
         val scale = if (density > 0.0) density else 2.0
-        val reserve = if (reserveRight && viewportWidth > 700.0 * scale) {
+        val isWide = viewportWidth > 700.0 * scale
+        val reserveX = if (reserveRight && isWide) {
             min(410.0 * scale, viewportWidth * 0.42)
         } else {
             0.0
         }
+        val reserveY = if (reserveRight && !isWide) {
+            min(360.0 * scale, viewportHeight * 0.48)
+        } else {
+            0.0
+        }
 
-        val availW = max(viewportWidth - reserve, 1.0)
+        val availW = max(viewportWidth - reserveX, 1.0)
+        val availH = max(viewportHeight - reserveY, 1.0)
         var factor = 2.2
         if (boardBounds != null) {
             val rel = max(bw / max(boardBounds.width, 1.0), bh / max(boardBounds.height, 1.0))
             factor = if (rel > 0.35) 1.1 else 2.2
         }
 
-        zoom = clampZoom(min(availW / (bw * factor), viewportHeight / (bh * factor)))
+        zoom = clampZoom(min(availW / (bw * factor), availH / (bh * factor)))
         val sign = flipSign(flipped)
-        centerX = target.midX + (reserve / 2.0) / zoom * sign
-        centerY = target.midY
+        centerX = target.midX + (reserveX / 2.0) / zoom * sign
+        centerY = target.midY + (reserveY / 2.0) / zoom
     }
 
     /** Converts a surface pixel coordinate `(px, py)` to board millimetres. */
