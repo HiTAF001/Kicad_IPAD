@@ -5,6 +5,7 @@ package io.github.hitaf001.netloom.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,229 +63,324 @@ fun WelcomeScreen(
     onOpenSample: (SampleBoard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-    ) {
-        Icon(
-            imageVector = NetloomIcons.Cpu,
-            contentDescription = null,
-            tint = NetloomCpuRed,
-            modifier = Modifier.size(48.dp),
-        )
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isWide = maxWidth >= 700.dp
 
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isWide) 12.dp else 8.dp, Alignment.CenterVertically),
         ) {
-            Text(
-                text = "Netloom",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+            Icon(
+                imageVector = NetloomIcons.Cpu,
+                contentDescription = null,
+                tint = NetloomCpuRed,
+                modifier = Modifier.size(if (isWide) 44.dp else 40.dp),
             )
-            Text(
-                text = tr("PCB viewer and editor for KiCad files"),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
 
-        Column(
-            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Button(
-                onClick = onOpenFiles,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    imageVector = NetloomIcons.Folder,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("Open files"))
-            }
-
-            OutlinedButton(
-                onClick = onOpenFolder,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    imageVector = NetloomIcons.FolderOpen,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("Open the project folder"))
-            }
-
-            OutlinedButton(
-                onClick = onNewBoard,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    imageVector = NetloomIcons.NewBoard,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("New board"))
-            }
-
-            OutlinedButton(
-                onClick = onNewPart,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    imageVector = NetloomIcons.Cpu,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("New part"))
-            }
-
-            OutlinedButton(
-                onClick = onOpenLocations,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    imageVector = NetloomIcons.Locations,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(tr("Projects and locations"))
-            }
-        }
-
-        if (recents.isNotEmpty()) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                ) {
-                    Text(
-                        text = tr("Recent"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(bottom = 2.dp),
-                    )
-                    for (item in recents.take(5)) {
-                        TextButton(
-                            onClick = { onOpenRecent(item) },
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Icon(
-                                    imageVector = if (item.isFolder) NetloomIcons.Folder else NetloomIcons.Document,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text = item.name,
-                                    textAlign = TextAlign.Start,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Text(
-            text = tr(
-                "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.",
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 460.dp),
-        )
-
-        Surface(
-            shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
-        ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = tr("Samples"),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(bottom = 2.dp),
+                    text = "Netloom",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                 )
-                for (sample in samples) {
-                    TextButton(
-                        onClick = { onOpenSample(sample) },
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                Text(
+                    text = tr("PCB viewer and editor for KiCad files"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            if (isWide) {
+                Row(
+                    modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    WelcomeActionsColumn(
+                        onOpenFiles = onOpenFiles,
+                        onOpenFolder = onOpenFolder,
+                        onNewBoard = onNewBoard,
+                        onNewPart = onNewPart,
+                        onOpenLocations = onOpenLocations,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Icon(
-                                imageVector = NetloomIcons.Samples,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                text = sampleTitle(sample),
-                                textAlign = TextAlign.Start,
+                        if (recents.isNotEmpty()) {
+                            WelcomeRecentCard(
+                                recents = recents,
+                                onOpenRecent = onOpenRecent,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
+                        WelcomeSamplesCard(
+                            samples = samples,
+                            onOpenSample = onOpenSample,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            } else {
+                WelcomeActionsColumn(
+                    onOpenFiles = onOpenFiles,
+                    onOpenFolder = onOpenFolder,
+                    onNewBoard = onNewBoard,
+                    onNewPart = onNewPart,
+                    onOpenLocations = onOpenLocations,
+                    modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+                )
+
+                if (recents.isNotEmpty()) {
+                    WelcomeRecentCard(
+                        recents = recents,
+                        onOpenRecent = onOpenRecent,
+                        modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+                    )
+                }
+
+                Text(
+                    text = tr(
+                        "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 460.dp),
+                )
+
+                WelcomeSamplesCard(
+                    samples = samples,
+                    onOpenSample = onOpenSample,
+                    modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+                )
+            }
+
+            if (isWide) {
+                Text(
+                    text = tr(
+                        "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 640.dp),
+                )
+            }
+
+            Text(
+                text = tr(
+                    "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app.",
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = if (isWide) 640.dp else 460.dp),
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.netloom_mark),
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                )
+                Text(
+                    text = "Netloom",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeActionsColumn(
+    onOpenFiles: () -> Unit,
+    onOpenFolder: () -> Unit,
+    onNewBoard: () -> Unit,
+    onNewPart: () -> Unit,
+    onOpenLocations: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Button(
+            onClick = onOpenFiles,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.Folder,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("Open files"))
+        }
+
+        OutlinedButton(
+            onClick = onOpenFolder,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.FolderOpen,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("Open the project folder"))
+        }
+
+        OutlinedButton(
+            onClick = onNewBoard,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.NewBoard,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("New board"))
+        }
+
+        OutlinedButton(
+            onClick = onNewPart,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.Cpu,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("New part"))
+        }
+
+        OutlinedButton(
+            onClick = onOpenLocations,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.Locations,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("Projects and locations"))
+        }
+    }
+}
+
+@Composable
+private fun WelcomeRecentCard(
+    recents: List<RecentItem>,
+    onOpenRecent: (RecentItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            Text(
+                text = tr("Recent"),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+            for (item in recents.take(5)) {
+                TextButton(
+                    onClick = { onOpenRecent(item) },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (item.isFolder) NetloomIcons.Folder else NetloomIcons.Document,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = item.name,
+                            textAlign = TextAlign.Start,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
         }
+    }
+}
 
-        Text(
-            text = tr(
-                "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app.",
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 460.dp),
-        )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+@Composable
+private fun WelcomeSamplesCard(
+    samples: List<SampleBoard>,
+    onOpenSample: (SampleBoard) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            Image(
-                painter = painterResource(R.drawable.netloom_mark),
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-            )
             Text(
-                text = "Netloom",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = tr("Samples"),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 2.dp),
             )
+            for (sample in samples) {
+                TextButton(
+                    onClick = { onOpenSample(sample) },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Samples,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = sampleTitle(sample),
+                            textAlign = TextAlign.Start,
+                        )
+                    }
+                }
+            }
         }
     }
 }

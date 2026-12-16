@@ -259,7 +259,7 @@ private fun LocationsOverviewContent(
             item(key = "locations-footer") {
                 Text(
                     text = tr(
-                        "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.",
+                        "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

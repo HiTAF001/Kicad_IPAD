@@ -64,6 +64,7 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.GeneratedLibraryText
+import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LibGen
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.PackageKind
@@ -440,11 +441,22 @@ private fun fitBox(board: LoadedBoard, item: PickedItem): BoardBounds {
             maxY = f.maxY + margin,
         )
     }
+    var minX = min(b.minX, f.minX)
+    var minY = min(b.minY, f.minY)
+    var maxX = max(b.maxX, f.maxX)
+    var maxY = max(b.maxY, f.maxY)
+    for (i in 0 until board.stats.texts) {
+        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false) ?: continue
+        minX = min(minX, tb.minX)
+        minY = min(minY, tb.minY)
+        maxX = max(maxX, tb.maxX)
+        maxY = max(maxY, tb.maxY)
+    }
     return BoardBounds(
-        minX = min(b.minX, f.minX),
-        minY = min(b.minY, f.minY),
-        maxX = max(b.maxX, f.maxX),
-        maxY = max(b.maxY, f.maxY),
+        minX = minX,
+        minY = minY,
+        maxX = maxX,
+        maxY = maxY,
     )
 }
 

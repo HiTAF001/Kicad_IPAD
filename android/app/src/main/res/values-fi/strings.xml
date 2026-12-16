@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Säilytä oma versioni</string>
     <string name="t_changed_outside_netloom">Muutettu Netloomin ulkopuolella</string>
     <string name="t_locations">Sijainnit</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Linkitä kansio mistä tahansa Tiedostot-apin näyttämästä tallennustilasta: iCloud Drive, OneDrive, Google Drive, Dropbox, palvelin tai USB-asema. Netloom avaa ja tallentaa tiedostot suoraan sinne eikä lähetä niitä itse minnekään. Sijainnin poistaminen poistaa vain linkin, ei tiedostojasi.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">Tästä kansiosta ei löytynyt KiCad-projekteja.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Vain pilvessä olevat tiedostot ladataan, kun avaat projektin.</string>
     <string name="t_looking_for_projects">Etsitään projekteja…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Jaa</string>
     <string name="t_share_2">Jaa %1$s</string>
     <string name="t_view_gerber">Näytä Gerber</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Linkitä kansio mistä tahansa Tiedostot-apin näyttämästä tallennustilasta: Google Drive, OneDrive, Dropbox, palvelin tai USB-asema. Netloom avaa ja tallentaa tiedostot suoraan sinne eikä lähetä niitä itse minnekään. Sijainnin poistaminen poistaa vain linkin, ei tiedostojasi.</string>
 </resources>

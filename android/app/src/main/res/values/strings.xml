@@ -330,7 +330,6 @@
     <string name="t_keep_my_version">Keep my version</string>
     <string name="t_changed_outside_netloom">Changed outside Netloom</string>
     <string name="t_locations">Locations</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">No KiCad projects were found in this folder.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Files that are only in the cloud download when you open the project.</string>
     <string name="t_looking_for_projects">Looking for projects…</string>
@@ -483,4 +482,5 @@
     <string name="t_share">Share</string>
     <string name="t_share_2">Share %1$s</string>
     <string name="t_view_gerber">View Gerber</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.</string>
 </resources>

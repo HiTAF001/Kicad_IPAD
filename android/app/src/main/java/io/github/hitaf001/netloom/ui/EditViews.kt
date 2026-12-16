@@ -99,10 +99,10 @@ fun EditBar(
     val gridOffLabel = tr("Grid off")
     var showGridMenu by remember { mutableStateOf(false) }
 
-    val buttonWidth = if (isWide) 40.dp else 34.dp
+    val buttonWidth = if (isWide) 40.dp else 30.dp
     val buttonHeight = if (isWide) 40.dp else 36.dp
-    val iconSize = if (isWide) 20.dp else 18.dp
-    val dividerPadding = if (isWide) 3.dp else 1.dp
+    val iconSize = if (isWide) 20.dp else 17.dp
+    val dividerPadding = if (isWide) 3.dp else 0.dp
 
     val undoLabel = if (state.docState.undoLabel.isEmpty()) {
         tr("Undo")
@@ -131,7 +131,7 @@ fun EditBar(
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = 2.dp),
+                .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
         ) {
@@ -165,7 +165,7 @@ fun EditBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (isWide) 34.dp else 30.dp)
+                        .size(if (isWide) 34.dp else 28.dp)
                         .clip(CircleShape)
                         .background(
                             if (state.drawTool) {
@@ -291,7 +291,7 @@ fun EditBar(
                         .clip(RoundedCornerShape(18.dp))
                         .clickable { showGridMenu = true }
                         .semantics { contentDescription = gridDesc }
-                        .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = if (isWide) 8.dp else 6.dp),
+                        .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = if (isWide) 8.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(if (isWide) 4.dp else 2.dp),
                 ) {
@@ -454,10 +454,10 @@ fun SchematicEditBar(
     onFinishEditing: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val buttonWidth = if (isWide) 40.dp else 34.dp
+    val buttonWidth = if (isWide) 40.dp else 30.dp
     val buttonHeight = if (isWide) 40.dp else 36.dp
-    val iconSize = if (isWide) 20.dp else 18.dp
-    val dividerPadding = if (isWide) 3.dp else 1.dp
+    val iconSize = if (isWide) 20.dp else 17.dp
+    val dividerPadding = if (isWide) 3.dp else 0.dp
     val docState = state.docState
 
     Surface(
@@ -470,7 +470,7 @@ fun SchematicEditBar(
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = 2.dp),
+                .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
         ) {

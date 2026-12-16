@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Benim sürümüm kalsın</string>
     <string name="t_changed_outside_netloom">Netloom dışında değiştirildi</string>
     <string name="t_locations">Konumlar</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: iCloud Drive, OneDrive, Google Drive, Dropbox, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">Bu klasörde KiCad projesi bulunamadı.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Yalnız bulutta olan dosyalar projeyi açtığında iner.</string>
     <string name="t_looking_for_projects">Projeler aranıyor…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Paylaş</string>
     <string name="t_share_2">%1$s dosyasını paylaş</string>
     <string name="t_view_gerber">Gerber\'i görüntüle</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: Google Drive, OneDrive, Dropbox, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.</string>
 </resources>

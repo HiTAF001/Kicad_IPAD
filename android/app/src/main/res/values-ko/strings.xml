@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">내 버전 유지</string>
     <string name="t_changed_outside_netloom">Netloom 밖에서 변경됨</string>
     <string name="t_locations">위치</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">파일 앱에 표시되는 모든 저장 공간(iCloud Drive, OneDrive, Google Drive, Dropbox, 서버 또는 USB 드라이브)에서 폴더를 연결하세요. Netloom은 파일을 그 자리에서 열고 저장하며 직접 어디에도 업로드하지 않습니다. 위치를 제거해도 링크만 제거되고 파일은 그대로 남습니다.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">이 폴더에서 KiCad 프로젝트를 찾지 못했습니다.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">클라우드에만 있는 파일은 프로젝트를 열 때 다운로드됩니다.</string>
     <string name="t_looking_for_projects">프로젝트를 찾는 중…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">공유</string>
     <string name="t_share_2">%1$s 공유</string>
     <string name="t_view_gerber">Gerber 보기</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">파일 앱에 표시되는 모든 저장 공간(Google Drive, OneDrive, Dropbox, 서버 또는 USB 드라이브)에서 폴더를 연결하세요. Netloom은 파일을 그 자리에서 열고 저장하며 직접 어디에도 업로드하지 않습니다. 위치를 제거해도 링크만 제거되고 파일은 그대로 남습니다.</string>
 </resources>

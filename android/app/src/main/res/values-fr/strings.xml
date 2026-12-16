@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Garder ma version</string>
     <string name="t_changed_outside_netloom">Modifié en dehors de Netloom</string>
     <string name="t_locations">Emplacements</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : iCloud Drive, OneDrive, Google Drive, Dropbox, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">Aucun projet KiCad n’a été trouvé dans ce dossier.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Les fichiers qui ne sont que dans le cloud sont téléchargés à l’ouverture du projet.</string>
     <string name="t_looking_for_projects">Recherche de projets…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Partager</string>
     <string name="t_share_2">Partager %1$s</string>
     <string name="t_view_gerber">Afficher le Gerber</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : Google Drive, OneDrive, Dropbox, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.</string>
 </resources>

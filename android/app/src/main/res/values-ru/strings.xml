@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Оставить мою версию</string>
     <string name="t_changed_outside_netloom">Изменено вне Netloom</string>
     <string name="t_locations">Расположения</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Подключите папку из любого хранилища, которое показывает приложение «Файлы»: iCloud Drive, OneDrive, Google Drive, Dropbox, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">В этой папке не найдено проектов KiCad.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Файлы, которые есть только в облаке, загружаются при открытии проекта.</string>
     <string name="t_looking_for_projects">Поиск проектов…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Поделиться</string>
     <string name="t_share_2">Поделиться %1$s</string>
     <string name="t_view_gerber">Посмотреть Gerber</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Подключите папку из любого хранилища, которое показывает приложение «Файлы»: Google Drive, OneDrive, Dropbox, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.</string>
 </resources>

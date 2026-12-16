@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Meine Version behalten</string>
     <string name="t_changed_outside_netloom">Außerhalb von Netloom geändert</string>
     <string name="t_locations">Orte</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Verknüpfen Sie einen Ordner aus einem beliebigen Speicher, den die Dateien-App anzeigt: iCloud Drive, OneDrive, Google Drive, Dropbox, ein Server oder ein USB-Laufwerk. Netloom öffnet und speichert die Dateien direkt dort und lädt sie selbst nirgendwohin hoch. Wenn Sie einen Ort entfernen, wird nur die Verknüpfung entfernt, nicht Ihre Dateien.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">In diesem Ordner wurden keine KiCad-Projekte gefunden.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">Dateien, die nur in der Cloud liegen, werden beim Öffnen des Projekts geladen.</string>
     <string name="t_looking_for_projects">Projekte werden gesucht…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Teilen</string>
     <string name="t_share_2">%1$s teilen</string>
     <string name="t_view_gerber">Gerber ansehen</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Verknüpfen Sie einen Ordner aus einem beliebigen Speicher, den die Dateien-App anzeigt: Google Drive, OneDrive, Dropbox, ein Server oder ein USB-Laufwerk. Netloom öffnet und speichert die Dateien direkt dort und lädt sie selbst nirgendwohin hoch. Wenn Sie einen Ort entfernen, wird nur die Verknüpfung entfernt, nicht Ihre Dateien.</string>
 </resources>

@@ -2873,7 +2873,19 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     val board = LoadedBoard.loadFootprintPreview(footprint.text, name)
                     val b = board.bounds
                     val f = board.boundsOf(PickedItem.footprint(0), wholeNet = false) ?: b
-                    val fit = BoardBounds(min(b.minX, f.minX), min(b.minY, f.minY), max(b.maxX, f.maxX), max(b.maxY, f.maxY))
+                    var minX = min(b.minX, f.minX)
+                    var minY = min(b.minY, f.minY)
+                    var maxX = max(b.maxX, f.maxX)
+                    var maxY = max(b.maxY, f.maxY)
+                    for (i in 0 until board.stats.texts) {
+                        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false)
+                            ?: continue
+                        minX = min(minX, tb.minX)
+                        minY = min(minY, tb.minY)
+                        maxX = max(maxX, tb.maxX)
+                        maxY = max(maxY, tb.maxY)
+                    }
+                    val fit = BoardBounds(minX, minY, maxX, maxY)
                     FootprintPreview(footprint, board, fit)
                 }
             }

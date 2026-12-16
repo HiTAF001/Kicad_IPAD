@@ -251,8 +251,8 @@ private fun FootprintBrowserDialog(
     var value by rememberSaveable { mutableStateOf("") }
     var angle by rememberSaveable { mutableDoubleStateOf(0.0) }
     var showDetail by rememberSaveable { mutableStateOf(false) }
-    val detailOnly = !isWide && showDetail
     val preview = state.browser.preview
+    val detailOnly = !isWide && showDetail && preview != null
 
     Dialog(
         onDismissRequest = { if (detailOnly) showDetail = false else viewModel.closePlacement() },
@@ -307,23 +307,12 @@ private fun FootprintBrowserDialog(
                         onSelectLibrary = viewModel::selectLibrary,
                         onChooseLibraryFolder = onChooseLibraryFolder,
                         onSelect = {
-                            if (it != state.browser.selected || preview == null) viewModel.selectLibraryFootprint(it)
-                            showDetail = true
+                            if (it != state.browser.selected || preview == null) {
+                                viewModel.selectLibraryFootprint(it)
+                            } else if (!isWide) {
+                                showDetail = true
+                            }
                         },
-                        modifier = modifier,
-                    )
-                }
-                val detail: @Composable (Modifier) -> Unit = { modifier ->
-                    FootprintDetail(
-                        preview = preview,
-                        error = state.browser.error,
-                        loading = state.browser.loading,
-                        reference = reference,
-                        value = value,
-                        angle = angle,
-                        onReference = { reference = it },
-                        onValue = { value = it },
-                        onAngle = { angle = it },
                         modifier = modifier,
                     )
                 }
@@ -332,12 +321,80 @@ private fun FootprintBrowserDialog(
                     Row(modifier = Modifier.weight(1f)) {
                         list(Modifier.width(320.dp).fillMaxHeight())
                         VerticalDivider()
-                        detail(Modifier.weight(1f).fillMaxHeight())
+                        FootprintDetail(
+                            preview = preview,
+                            error = state.browser.error,
+                            loading = state.browser.loading,
+                            reference = reference,
+                            value = value,
+                            angle = angle,
+                            onReference = { reference = it },
+                            onValue = { value = it },
+                            onAngle = { angle = it },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
-                } else if (showDetail) {
-                    detail(Modifier.weight(1f).fillMaxWidth())
                 } else {
-                    list(Modifier.weight(1f).fillMaxWidth())
+                    FootprintPreviewPane(
+                        preview = preview,
+                        error = state.browser.error,
+                        loading = state.browser.loading,
+                        modifier = Modifier.fillMaxWidth().height(210.dp),
+                    )
+                    HorizontalDivider()
+                    if (showDetail && preview != null) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            FootprintPlacementFields(
+                                preview = preview,
+                                reference = reference,
+                                value = value,
+                                angle = angle,
+                                onReference = { reference = it },
+                                onValue = { value = it },
+                                onAngle = { angle = it },
+                            )
+                        }
+                    } else {
+                        if (preview != null) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showDetail = true }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = preview.footprint.id,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    imageVector = NetloomIcons.Edit,
+                                    contentDescription = tr("Reference and value"),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Icon(
+                                    imageVector = NetloomIcons.ChevronRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                        list(Modifier.weight(1f).fillMaxWidth())
+                    }
                 }
             }
         }
@@ -458,7 +515,29 @@ private fun FootprintList(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FootprintPreviewPane(
+    preview: FootprintPreview?,
+    error: String?,
+    loading: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (preview == null) {
+        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            when {
+                error != null -> Text(text = error, color = NetloomWarningOrange)
+                loading -> CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                else -> Text(
+                    text = tr("Pick a footprint from the list."),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    } else {
+        FootprintCanvas(preview = preview, modifier = modifier)
+    }
+}
+
 @Composable
 private fun FootprintDetail(
     preview: FootprintPreview?,
@@ -473,66 +552,78 @@ private fun FootprintDetail(
     modifier: Modifier = Modifier,
 ) {
     if (preview == null) {
-        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
-            when {
-                error != null -> Text(text = error, color = NetloomWarningOrange)
-                loading -> CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-                else -> Text(
-                    text = tr("Pick a footprint from the list."),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        FootprintPreviewPane(preview = null, error = error, loading = loading, modifier = modifier)
         return
     }
 
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
         FootprintCanvas(preview = preview, modifier = Modifier.fillMaxWidth().height(260.dp))
+        FootprintPlacementFields(
+            preview = preview,
+            reference = reference,
+            value = value,
+            angle = angle,
+            onReference = onReference,
+            onValue = onValue,
+            onAngle = onAngle,
+        )
+    }
+}
 
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = preview.footprint.id,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedTextField(
-                value = reference,
-                onValueChange = onReference,
-                label = { Text(tr("Reference (e.g. R12)")) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
-                    autoCorrectEnabled = false,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValue,
-                label = { Text(tr("Value (e.g. 10k)")) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(tr("Rotation"), style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                ROTATION_CHOICES.forEachIndexed { i, a ->
-                    SegmentedButton(
-                        selected = angle == a,
-                        onClick = { onAngle(a) },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = ROTATION_CHOICES.size),
-                        icon = {},
-                    ) {
-                        Text(text = "${a.toInt()}°", maxLines = 1)
-                    }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FootprintPlacementFields(
+    preview: FootprintPreview,
+    reference: String,
+    value: String,
+    angle: Double,
+    onReference: (String) -> Unit,
+    onValue: (String) -> Unit,
+    onAngle: (Double) -> Unit,
+) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = preview.footprint.id,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = reference,
+            onValueChange = onReference,
+            label = { Text(tr("Reference (e.g. R12)")) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                autoCorrectEnabled = false,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValue,
+            label = { Text(tr("Value (e.g. 10k)")) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(tr("Rotation"), style = MaterialTheme.typography.labelLarge)
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            ROTATION_CHOICES.forEachIndexed { i, a ->
+                SegmentedButton(
+                    selected = angle == a,
+                    onClick = { onAngle(a) },
+                    shape = SegmentedButtonDefaults.itemShape(index = i, count = ROTATION_CHOICES.size),
+                    icon = {},
+                ) {
+                    Text(text = "${a.toInt()}°", maxLines = 1)
                 }
             }
-            FormNote(tr("Placed on the front side below the board outline; drag it into place."))
         }
+        FormNote(tr("Placed on the front side below the board outline; drag it into place."))
     }
 }
 

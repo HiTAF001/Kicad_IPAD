@@ -335,7 +335,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Keep my version" -> R.string.t_keep_my_version
     "Changed outside Netloom" -> R.string.t_changed_outside_netloom
     "Locations" -> R.string.t_locations
-    "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
     "No KiCad projects were found in this folder." -> R.string.t_no_kicad_projects_were_found_in_this_folder
     "Files that are only in the cloud download when you open the project." -> R.string.t_files_that_are_only_in_the_cloud_download_when_y
     "Looking for projects…" -> R.string.t_looking_for_projects
@@ -488,5 +487,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Share" -> R.string.t_share
     "Share %@" -> R.string.t_share_2
     "View Gerber" -> R.string.t_view_gerber
+    "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
     else -> null
 }

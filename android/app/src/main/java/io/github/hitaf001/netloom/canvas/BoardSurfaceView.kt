@@ -61,6 +61,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var hiddenKinds: Set<Int> = emptySet()
     private var flipped: Boolean = false
     private var lastFitToken: Int = -1
+    private var lastFitBounds: BoardBounds? = null
     private var highlight: HighlightSpec? = null
     private var measureA: PointD? = null
     private var measureB: PointD? = null
@@ -291,9 +292,19 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             renderDirty = true
         }
 
+        if (fitBounds != lastFitBounds) {
+            lastFitBounds = fitBounds
+            synchronized(cameraLock) {
+                boardBounds = fitBounds ?: board?.bounds
+                needsFit = true
+            }
+            renderDirty = true
+        }
+
         if (fitToken != lastFitToken) {
             lastFitToken = fitToken
             synchronized(cameraLock) {
+                boardBounds = fitBounds ?: board?.bounds
                 needsFit = true
             }
             renderDirty = true

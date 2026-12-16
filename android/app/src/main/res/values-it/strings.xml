@@ -329,7 +329,6 @@
     <string name="t_keep_my_version">Mantieni la mia versione</string>
     <string name="t_changed_outside_netloom">Modificato fuori da Netloom</string>
     <string name="t_locations">Posizioni</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Collega una cartella da qualsiasi archivio mostrato dall’app File: iCloud Drive, OneDrive, Google Drive, Dropbox, un server o una chiavetta USB. Netloom apre e salva i file lì dove sono e non li carica da nessuna parte. Rimuovere una posizione rimuove solo il collegamento, non i tuoi file.</string>
     <string name="t_no_kicad_projects_were_found_in_this_folder">Nessun progetto KiCad trovato in questa cartella.</string>
     <string name="t_files_that_are_only_in_the_cloud_download_when_y">I file presenti solo nel cloud vengono scaricati quando apri il progetto.</string>
     <string name="t_looking_for_projects">Ricerca dei progetti…</string>
@@ -482,4 +481,5 @@
     <string name="t_share">Condividi</string>
     <string name="t_share_2">Condividi %1$s</string>
     <string name="t_view_gerber">Visualizza Gerber</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Collega una cartella da qualsiasi archivio mostrato dall’app File: Google Drive, OneDrive, Dropbox, un server o una chiavetta USB. Netloom apre e salva i file lì dove sono e non li carica da nessuna parte. Rimuovere una posizione rimuove solo il collegamento, non i tuoi file.</string>
 </resources>
