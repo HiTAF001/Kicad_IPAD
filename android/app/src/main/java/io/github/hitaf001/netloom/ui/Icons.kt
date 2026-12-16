@@ -776,4 +776,42 @@ object NetloomIcons {
             moveTo(6.5f, 9.5f); lineTo(12f, 15f); lineTo(17.5f, 9.5f)
         }
     }
+
+    val ChevronRight: ImageVector by lazy {
+        strokeIcon("ChevronRight") {
+            moveTo(9.5f, 6.5f); lineTo(15f, 12f); lineTo(9.5f, 17.5f)
+        }
+    }
+
+    val Plus: ImageVector by lazy {
+        strokeIcon("Plus") {
+            moveTo(12f, 5f); lineTo(12f, 19f)
+            moveTo(5f, 12f); lineTo(19f, 12f)
+        }
+    }
+
+    /** Cloud / drive folder: projects and locations. */
+    val Locations: ImageVector by lazy {
+        strokeIcon("Locations") {
+            moveTo(4f, 14.5f)
+            lineTo(4f, 17.5f)
+            quadTo(4f, 19.5f, 6f, 19.5f)
+            lineTo(18f, 19.5f)
+            quadTo(20f, 19.5f, 20f, 17.5f)
+            lineTo(20f, 14.5f)
+            quadTo(20f, 13f, 18.5f, 13f)
+            lineTo(5.5f, 13f)
+            quadTo(4f, 13f, 4f, 14.5f)
+            close()
+            moveTo(7.5f, 16.25f); lineTo(7.6f, 16.25f)
+            moveTo(7.5f, 10.5f)
+            quadTo(5.5f, 10.5f, 5.5f, 8.5f)
+            quadTo(5.5f, 6.5f, 7.8f, 6.5f)
+            quadTo(8.5f, 4f, 11.8f, 4f)
+            quadTo(15.2f, 4f, 15.8f, 6.8f)
+            quadTo(18.5f, 6.8f, 18.5f, 8.8f)
+            quadTo(18.5f, 10.5f, 16.5f, 10.5f)
+            close()
+        }
+    }
 }

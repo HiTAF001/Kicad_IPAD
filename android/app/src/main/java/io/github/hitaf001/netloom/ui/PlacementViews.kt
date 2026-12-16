@@ -95,6 +95,17 @@ fun PlacementDialog(
             isWide = isWide,
             onChooseLibraryFolder = onChooseLibraryFolder,
         )
+        PlacementSheet.NEW_PART -> PartMakerDialog(
+            isWide = isWide,
+            initialDemo = state.partMakerDemo,
+            onDismiss = viewModel::closePlacement,
+        )
+        PlacementSheet.LOCATIONS -> LocationsDialog(
+            state = state,
+            viewModel = viewModel,
+            isWide = isWide,
+            onDismiss = viewModel::closePlacement,
+        )
         null -> Unit
     }
 }

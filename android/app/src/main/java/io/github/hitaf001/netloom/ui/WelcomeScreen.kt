@@ -32,8 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.R
+import io.github.hitaf001.netloom.core.RecentItem
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.tr
 
@@ -50,9 +52,13 @@ fun sampleTitle(sample: SampleBoard): String = when (sample.id) {
 @Composable
 fun WelcomeScreen(
     samples: List<SampleBoard>,
+    recents: List<RecentItem>,
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
     onNewBoard: () -> Unit,
+    onNewPart: () -> Unit,
+    onOpenLocations: () -> Unit,
+    onOpenRecent: (RecentItem) -> Unit,
     onOpenSample: (SampleBoard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,6 +135,77 @@ fun WelcomeScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(tr("New board"))
+            }
+
+            OutlinedButton(
+                onClick = onNewPart,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Cpu,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(tr("New part"))
+            }
+
+            OutlinedButton(
+                onClick = onOpenLocations,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Locations,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(tr("Projects and locations"))
+            }
+        }
+
+        if (recents.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    Text(
+                        text = tr("Recent"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(bottom = 2.dp),
+                    )
+                    for (item in recents.take(5)) {
+                        TextButton(
+                            onClick = { onOpenRecent(item) },
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (item.isFolder) NetloomIcons.Folder else NetloomIcons.Document,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = item.name,
+                                    textAlign = TextAlign.Start,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 

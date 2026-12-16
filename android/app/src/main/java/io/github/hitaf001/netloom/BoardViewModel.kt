@@ -31,6 +31,7 @@ import io.github.hitaf001.netloom.core.LayerKind
 import io.github.hitaf001.netloom.core.LayerSlot
 import io.github.hitaf001.netloom.core.LibraryFootprint
 import io.github.hitaf001.netloom.core.LoadedBoard
+import io.github.hitaf001.netloom.core.LocationScanner
 import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
@@ -38,7 +39,11 @@ import io.github.hitaf001.netloom.core.PcbUpdatePlan
 import io.github.hitaf001.netloom.core.PcbUpdateReport
 import io.github.hitaf001.netloom.core.PickedItem
 import io.github.hitaf001.netloom.core.PointD
+import io.github.hitaf001.netloom.core.ProjectEntry
 import io.github.hitaf001.netloom.core.ProjectFiles
+import io.github.hitaf001.netloom.core.ProjectLocation
+import io.github.hitaf001.netloom.core.ProjectLocationsStore
+import io.github.hitaf001.netloom.core.RecentItem
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteSettings
 import io.github.hitaf001.netloom.core.RouteToolConfig
@@ -122,12 +127,25 @@ enum class EditSheet {
     VIA,
 }
 
-/** Dialogs for boards from scratch, matching the sheets of `App/PlacementViews.swift`. */
+/** Dialogs for boards from scratch, new parts and locations. */
 enum class PlacementSheet {
     NEW_BOARD,
     OUTLINE,
     LIBRARY,
+    NEW_PART,
+    LOCATIONS,
 }
+
+/** Linked project folders, discovered projects and recent items, matching `LocationStore`. */
+data class LocationsUiState(
+    val locations: List<ProjectLocation> = emptyList(),
+    val recents: List<RecentItem> = emptyList(),
+    val projects: Map<String, List<ProjectEntry>> = emptyMap(),
+    val scanning: Set<String> = emptySet(),
+    val problems: Map<String, String> = emptyMap(),
+    val lastProblem: String? = null,
+    val initialLocationId: String? = null,
+)
 
 /** A library footprint with the board that shows it. */
 class FootprintPreview(
@@ -187,6 +205,13 @@ sealed interface PendingAction {
     data class OpenUri(val uri: Uri) : PendingAction
     data class OpenUris(val uris: List<Uri>) : PendingAction
     data class OpenTreeUri(val treeUri: Uri) : PendingAction
+    data class OpenLocationProject(
+        val treeUri: Uri,
+        val folderUri: Uri,
+        val displayName: String,
+        val recentEntry: ProjectEntry? = null,
+        val recentLocation: ProjectLocation? = null,
+    ) : PendingAction
     data class OpenSample(val sample: SampleBoard) : PendingAction
     class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
     data class NewBoard(val layers: Int, val width: Double, val height: Double) : PendingAction
@@ -271,8 +296,10 @@ data class BoardUiState(
     val pcbUpdate: PcbUpdateReport? = null,
     val pcbUpdateError: String? = null,
     val placementSheet: PlacementSheet? = null,
+    val partMakerDemo: Boolean = false,
     val libraries: FootprintLibraryState = FootprintLibraryState(),
     val browser: FootprintBrowserState = FootprintBrowserState(),
+    val locationsState: LocationsUiState = LocationsUiState(),
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
@@ -441,12 +468,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app: Application get() = getApplication()
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val locationsStore = ProjectLocationsStore(application)
 
     private val _uiState = MutableStateFlow(
         BoardUiState(
             gridStep = loadSavedGridStep(),
             fingerDrawing = prefs.getBoolean(KEY_FINGER_DRAW, true),
             fabPreset = FabPreset.fromRaw(prefs.getInt(KEY_FAB_PRESET, FabPreset.GENERIC.raw)),
+            locationsState = LocationsUiState(
+                locations = locationsStore.loadLocations(),
+                recents = locationsStore.loadRecents(),
+            ),
         ),
     )
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
@@ -526,6 +558,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var fileUri: Uri? = null
     private var fileWritable: Boolean = false
     private var projectFolderUri: Uri? = null
+    private var projectTreeUri: Uri? = null
     private var projectFileUris: Map<String, Uri> = emptyMap()
     private var parkedView: ParkedView? = null
 
@@ -559,6 +592,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingEditSheet: EditSheet? = null
     private var pendingDemo: String? = null
     private var pendingPlacement: PlacementSheet? = null
+    private var pendingPartDemo: Boolean = false
     private var schematicDemo: Boolean = false
 
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
@@ -611,12 +645,19 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (BuildConfig.DEBUG) {
             val sampleId = intent.getStringExtra("openSample")
             val rawPanel = intent.getStringExtra("panel")
+            val panelLower = rawPanel?.lowercase(Locale.ROOT)
             val panel = parsePanel(rawPanel)
             val editSheet = parseEditSheet(rawPanel)
             val placement = parsePlacementSheet(rawPanel)
             val demo = intent.getStringExtra("demo")
+            val demoLocation = intent.getBooleanExtra("demoLocation", false)
             impedanceLine = intent.getStringExtra("impedanceLine")
             val flip = intent.getBooleanExtra("flip", false)
+
+            if (demoLocation) {
+                prepareDemoLocation(openSheet = placement == PlacementSheet.LOCATIONS, openFirst = panelLower == "location")
+                if (sampleId == null && placement == PlacementSheet.LOCATIONS) return
+            }
 
             if (sampleId != null) {
                 val sample = samples.firstOrNull { it.id == sampleId }
@@ -626,6 +667,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     pendingEditSheet = editSheet
                     pendingDemo = demo
                     pendingPlacement = placement
+                    pendingPartDemo = placement == PlacementSheet.NEW_PART
                     openSample(sample)
                     return
                 }
@@ -633,7 +675,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 runNewBoardDemo()
                 return
             } else if (placement != null) {
-                openPlacement(placement)
+                val initialLoc = if (panelLower == "location") {
+                    _uiState.value.locationsState.locations.firstOrNull()?.id
+                } else {
+                    null
+                }
+                openPlacement(
+                    sheet = placement,
+                    demo = placement == PlacementSheet.NEW_PART,
+                    initialLocationId = initialLoc,
+                )
                 return
             } else if (panel != null) {
                 openPanel(panel)
@@ -671,6 +722,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "newboard" -> PlacementSheet.NEW_BOARD
         "outline" -> PlacementSheet.OUTLINE
         "library" -> PlacementSheet.LIBRARY
+        "newpart" -> PlacementSheet.NEW_PART
+        "locations", "location" -> PlacementSheet.LOCATIONS
         else -> null
     }
 
@@ -836,7 +889,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Opening files, folders and samples -------------------------------------------------
 
-    fun openUri(uri: Uri) {
+    fun openUri(uri: Uri, recordRecent: Boolean = true) {
         if (_uiState.value.unsavedEdits) {
             _uiState.update { it.copy(pendingAction = PendingAction.OpenUri(uri)) }
             return
@@ -845,6 +898,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         takePersistablePermission(uri)
         val display = FileReader.displayName(app, uri)
+        if (recordRecent) {
+            val nextRecents = locationsStore.notePickedFile(_uiState.value.locationsState.recents, uri, display)
+            _uiState.update { it.copy(locationsState = it.locationsState.copy(recents = nextRecents)) }
+        }
         val stem = ProjectFiles.fileStem(display)
         startLoad(stem)
 
@@ -946,7 +1003,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun openTreeUri(treeUri: Uri) {
+    fun openTreeUri(treeUri: Uri, recordRecent: Boolean = true) {
         if (_uiState.value.unsavedEdits) {
             _uiState.update { it.copy(pendingAction = PendingAction.OpenTreeUri(treeUri)) }
             return
@@ -955,6 +1012,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         takePersistablePermission(treeUri)
         val folderName = FileReader.treeName(app, treeUri)
+        if (recordRecent) {
+            val nextRecents = locationsStore.notePickedFolder(_uiState.value.locationsState.recents, treeUri, folderName)
+            _uiState.update { it.copy(locationsState = it.locationsState.copy(recents = nextRecents)) }
+        }
         startLoad(folderName)
 
         viewModelScope.launch {
@@ -1132,6 +1193,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         folderUri: Uri?,
         fileUris: Map<String, Uri>,
         sheetFile: NamedFile? = null,
+        treeUri: Uri? = null,
     ) {
         result.onSuccess { payload ->
             val oldBoard = _uiState.value.board
@@ -1140,6 +1202,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val oldParked = parkedView
             parkedView = null
             projectFolderUri = folderUri
+            projectTreeUri = treeUri
             projectFileUris = fileUris
             schematicSource = when {
                 sheetFile != null && fileUri != null ->
@@ -1158,11 +1221,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val editSheet = pendingEditSheet
             val demo = pendingDemo
             val placement = pendingPlacement
+            val partDemo = pendingPartDemo
             pendingFlip = false
             pendingPanel = null
             pendingEditSheet = null
             pendingDemo = null
             pendingPlacement = null
+            pendingPartDemo = false
 
             val view = ParkedView(
                 board = payload.board,
@@ -1213,9 +1278,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     openPanel(panel)
                 }
             }
-            if (placement != null) openPlacement(placement)
+            if (placement != null) openPlacement(placement, demo = partDemo)
         }.onFailure { error ->
             pendingPlacement = null
+            pendingPartDemo = false
             pendingFlip = false
             pendingPanel = null
             pendingEditSheet = null
@@ -1498,6 +1564,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             is PendingAction.OpenUri -> openUri(action.uri)
             is PendingAction.OpenUris -> openUris(action.uris)
             is PendingAction.OpenTreeUri -> openTreeUri(action.treeUri)
+            is PendingAction.OpenLocationProject -> {
+                if (action.recentEntry != null && action.recentLocation != null) {
+                    openLocationProject(action.recentEntry, action.recentLocation)
+                } else {
+                    openLocationProject(action.treeUri, action.folderUri, action.displayName)
+                }
+            }
             is PendingAction.OpenSample -> openSample(action.sample)
             is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
             is PendingAction.NewBoard -> newBoard(action.layers, action.width, action.height)
@@ -2643,13 +2716,28 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pcbPlanSchematic = null
     }
 
-    // ---- Boards from scratch (App/PlacementViews.swift) -------------------------------------
+    // ---- Boards from scratch, new part & locations ------------------------------------------
 
-    fun openPlacement(sheet: PlacementSheet) {
+    fun openPlacement(
+        sheet: PlacementSheet,
+        demo: Boolean = false,
+        initialLocationId: String? = null,
+    ) {
         val state = _uiState.value
-        if (sheet != PlacementSheet.NEW_BOARD && (document == null || state.isViewOnly)) return
+        val needsBoard = sheet == PlacementSheet.OUTLINE || sheet == PlacementSheet.LIBRARY
+        if (needsBoard && (document == null || state.isViewOnly)) return
         closePcbUpdate()
-        _uiState.update { it.copy(placementSheet = sheet, activePanel = null, activeEditSheet = null) }
+        _uiState.update {
+            it.copy(
+                placementSheet = sheet,
+                partMakerDemo = sheet == PlacementSheet.NEW_PART && demo,
+                activePanel = null,
+                activeEditSheet = null,
+                locationsState = it.locationsState.copy(
+                    initialLocationId = if (sheet == PlacementSheet.LOCATIONS) initialLocationId else null,
+                ),
+            )
+        }
         if (sheet == PlacementSheet.LIBRARY) {
             showLibrary(state.browser.library, state.browser.selected)
         }
@@ -2657,7 +2745,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closePlacement() {
         browserGeneration += 1
-        _uiState.update { it.copy(placementSheet = null, browser = it.browser.copy(loading = false)) }
+        _uiState.update {
+            it.copy(
+                placementSheet = null,
+                partMakerDemo = false,
+                browser = it.browser.copy(loading = false),
+                locationsState = it.locationsState.copy(initialLocationId = null),
+            )
+        }
         replacePreview(null)
     }
 
@@ -2840,6 +2935,264 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } ?: return@launch
             uiState.first { it.hasDocument && !it.isLoading && it.editMode }
             placeFootprint(footprint, reference = "R1", value = "10k", angle = 0.0)
+        }
+    }
+
+    // ---- Projects and locations (App/ProjectLocations.swift) --------------------------------
+
+    /** Links a picked SAF tree folder as a location and scans it for KiCad projects. */
+    fun addLocation(treeUri: Uri) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    locationsStore.addLocation(_uiState.value.locationsState.locations, treeUri)
+                }
+            }
+            outcome.onSuccess { (nextLocations, location) ->
+                _uiState.update { it.copy(locationsState = it.locationsState.copy(locations = nextLocations)) }
+                refreshLocation(location)
+            }.onFailure {
+                reportLocationLinkError()
+            }
+        }
+    }
+
+    /** Removes a linked location, drops its recent entries and releases its persisted permission. */
+    fun removeLocation(locationId: String) {
+        val locState = _uiState.value.locationsState
+        val (nextLocations, nextRecents) = locationsStore.removeLocation(
+            locations = locState.locations,
+            recents = locState.recents,
+            locationId = locationId,
+        )
+        _uiState.update { state ->
+            state.copy(
+                locationsState = state.locationsState.copy(
+                    locations = nextLocations,
+                    recents = nextRecents,
+                    projects = state.locationsState.projects - locationId,
+                    scanning = state.locationsState.scanning - locationId,
+                    problems = state.locationsState.problems - locationId,
+                ),
+            )
+        }
+    }
+
+    /** Scans [location] for KiCad projects on `Dispatchers.IO` using `SafTree`. */
+    fun refreshLocation(location: ProjectLocation) {
+        if (location.id in _uiState.value.locationsState.scanning) return
+        _uiState.update { state ->
+            state.copy(
+                locationsState = state.locationsState.copy(
+                    scanning = state.locationsState.scanning + location.id,
+                    problems = state.locationsState.problems - location.id,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching { LocationScanner.projects(app, location) }
+            }
+            _uiState.update { state ->
+                val locState = state.locationsState
+                if (locState.locations.none { it.id == location.id }) {
+                    return@update state.copy(
+                        locationsState = locState.copy(scanning = locState.scanning - location.id),
+                    )
+                }
+                val nextScanning = locState.scanning - location.id
+                outcome.fold(
+                    onSuccess = { found ->
+                        state.copy(
+                            locationsState = locState.copy(
+                                scanning = nextScanning,
+                                projects = locState.projects + (location.id to found),
+                                problems = locState.problems - location.id,
+                            ),
+                        )
+                    },
+                    onFailure = { err ->
+                        val msg = err.message?.takeIf { it.isNotBlank() } ?: app.tr("The folder could not be read.")
+                        state.copy(
+                            locationsState = locState.copy(
+                                scanning = nextScanning,
+                                problems = locState.problems + (location.id to msg),
+                            ),
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    /** Opens a KiCad project found inside a linked location and remembers it in recents. */
+    fun openLocationProject(entry: ProjectEntry, location: ProjectLocation) {
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update {
+                it.copy(
+                    pendingAction = PendingAction.OpenLocationProject(
+                        treeUri = location.uri,
+                        folderUri = entry.folderUri,
+                        displayName = entry.name,
+                        recentEntry = entry,
+                        recentLocation = location,
+                    ),
+                )
+            }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+        val nextRecents = locationsStore.noteOpenedProject(_uiState.value.locationsState.recents, entry, location)
+        _uiState.update { it.copy(locationsState = it.locationsState.copy(recents = nextRecents)) }
+        openLocationProject(location.uri, entry.folderUri, entry.name)
+    }
+
+    private fun openLocationProject(treeUri: Uri, folderUri: Uri, displayName: String) {
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update {
+                it.copy(pendingAction = PendingAction.OpenLocationProject(treeUri, folderUri, displayName))
+            }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        startLoad(displayName)
+        viewModelScope.launch {
+            var foundProject: ProjectFiles? = null
+            var boardUri: Uri? = null
+            var writable = false
+            var urisByName: Map<String, Uri> = emptyMap()
+
+            val result = loadOnBackground {
+                if (folderUri.scheme == "file") {
+                    val path = folderUri.path ?: throw NetloomException(app.tr("The folder could not be read."))
+                    val files = FileReader.readLocalProjectDir(app, File(path))
+                        ?: throw NetloomException(app.tr("The file could not be opened."))
+                    val project = ProjectFiles.from(files, displayName)
+                        ?: throw NetloomException(app.tr("The file could not be opened."))
+                    foundProject = project
+                    loadProjectInitial(project)
+                } else {
+                    val read = FileReader.readProjectFolderWithUris(app, treeUri, folderUri)
+                    val project = read?.let { ProjectFiles.from(it.files, displayName) }
+                    if (project != null) {
+                        foundProject = project
+                        urisByName = read.urisByName
+                        val boardFile = project.board
+                        if (boardFile != null && !project.isEagle) {
+                            boardUri = read.urisByName[boardFile.name]
+                            writable = boardUri != null && FileWriter.canWrite(app, boardUri!!)
+                        }
+                        loadProjectInitial(project)
+                    } else {
+                        LoadedPayload(
+                            LoadedBoard.loadFabrication(
+                                FileReader.readAllFolder(app, treeUri, folderUri),
+                                name = displayName,
+                            ),
+                            null,
+                        )
+                    }
+                }
+            }
+            finishLoad(
+                result = result,
+                fileUri = boardUri,
+                fileWritable = writable,
+                project = foundProject,
+                folderUri = if (foundProject != null && folderUri.scheme != "file") folderUri else null,
+                fileUris = urisByName,
+                treeUri = if (foundProject != null && folderUri.scheme != "file") treeUri else null,
+            )
+        }
+    }
+
+    /** Opens a recent file, folder or location project; reports a clear message if unreachable. */
+    fun openRecent(item: RecentItem, closeLocations: Boolean = false) {
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+        val locations = _uiState.value.locationsState.locations
+        viewModelScope.launch {
+            val reachable = withContext(Dispatchers.IO) {
+                locationsStore.canReach(item, locations)
+            }
+            if (!reachable) {
+                val message = app.tr(
+                    "“%@” cannot be reached any more. It may have been moved, renamed or deleted.",
+                    item.name,
+                )
+                if (closeLocations) {
+                    _uiState.update { it.copy(locationsState = it.locationsState.copy(lastProblem = message)) }
+                } else {
+                    _uiState.update { it.copy(errorMessage = message) }
+                }
+                return@launch
+            }
+            if (_uiState.value.isLoading || _uiState.value.isSaving) return@launch
+
+            val nextRecents = locationsStore.touchRecent(_uiState.value.locationsState.recents, item)
+            _uiState.update { it.copy(locationsState = it.locationsState.copy(recents = nextRecents)) }
+            if (closeLocations) {
+                closePlacement()
+            }
+
+            val parsed = Uri.parse(item.uri)
+            when {
+                item.locationId != null -> openLocationProject(
+                    treeUri = Uri.parse(item.treeUri ?: item.uri),
+                    folderUri = parsed,
+                    displayName = item.name,
+                )
+                item.isFolder -> openTreeUri(parsed, recordRecent = false)
+                else -> openUri(parsed, recordRecent = false)
+            }
+        }
+    }
+
+    fun removeRecent(id: String) {
+        val nextRecents = locationsStore.removeRecent(_uiState.value.locationsState.recents, id)
+        _uiState.update { it.copy(locationsState = it.locationsState.copy(recents = nextRecents)) }
+    }
+
+    fun recentPlaceName(item: RecentItem): String =
+        locationsStore.placeName(item, _uiState.value.locationsState.locations)
+
+    fun reportLocationLinkError() {
+        _uiState.update {
+            it.copy(locationsState = it.locationsState.copy(lastProblem = app.tr("The folder could not be linked.")))
+        }
+    }
+
+    fun clearLocationProblem() {
+        _uiState.update { it.copy(locationsState = it.locationsState.copy(lastProblem = null)) }
+    }
+
+    /** CI screenshot helper (`--ez demoLocation true`): copies bundled samples into a demo location. */
+    private fun prepareDemoLocation(openSheet: Boolean, openFirst: Boolean) {
+        viewModelScope.launch {
+            val (nextLocations, nextRecents) = withContext(Dispatchers.IO) {
+                locationsStore.ensureDemoLocation(
+                    _uiState.value.locationsState.locations,
+                    _uiState.value.locationsState.recents,
+                )
+            }
+            _uiState.update { state ->
+                state.copy(
+                    locationsState = state.locationsState.copy(
+                        locations = nextLocations,
+                        recents = nextRecents,
+                    ),
+                )
+            }
+            val first = nextLocations.firstOrNull()
+            if (first != null) {
+                refreshLocation(first)
+            }
+            if (openSheet) {
+                openPlacement(
+                    sheet = PlacementSheet.LOCATIONS,
+                    initialLocationId = if (openFirst) first?.id else null,
+                )
+            }
         }
     }
 
@@ -3774,6 +4127,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.isLoading || state.isSaving) return
         _uiState.update { it.copy(externalChange = null) }
         val folder = projectFolderUri
+        val tree = projectTreeUri
         val files = if (state.project != null && projectFileUris.size > 1) {
             projectFileUris.values.toList()
         } else {
@@ -3789,8 +4143,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 hasParkedUnsavedEdits = false,
             )
         }
-        if (folder != null) {
-            openTreeUri(folder)
+        if (tree != null && folder != null) {
+            openLocationProject(tree, folder, state.documentName)
+        } else if (folder != null) {
+            openTreeUri(folder, recordRecent = false)
         } else {
             openUris(files)
         }

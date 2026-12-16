@@ -734,6 +734,10 @@ class LoadedBoard private constructor(
         fun loadFootprintPreview(text: ByteArray, name: String): LoadedBoard =
             LoadedBoard(name = name, fileSize = text.size, handle = NativeCore.footprintPreview(text), lineage = 0)
 
+        /** One library symbol alone on a schematic sheet, for the new part preview (off main thread). */
+        fun loadSymbolPreview(text: ByteArray, name: String): LoadedBoard =
+            LoadedBoard(name = name, fileSize = text.size, handle = NativeCore.symbolPreview(text), lineage = 0)
+
         /** Builds one sheet from the current state of an editable [SchematicDocument] (off main thread). */
         fun load(schematic: SchematicDocument, sheet: Int, name: String, fileSize: Int): LoadedBoard =
             LoadedBoard(name = name, fileSize = fileSize, handle = schematic.board(sheet), lineage = schematic.lineage)

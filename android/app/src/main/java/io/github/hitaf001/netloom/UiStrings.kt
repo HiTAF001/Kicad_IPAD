@@ -327,12 +327,97 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Save %@" -> R.string.t_save_3
     "Save Gerber ZIP…" -> R.string.t_save_gerber_zip
     "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." -> R.string.t_was_changed_in_another_app_or_on_another_device_
+    "Recent" -> R.string.t_recent
+    "Projects and locations" -> R.string.t_projects_and_locations
     "Replace the other version" -> R.string.t_replace_the_other_version
     "Reload and drop my edits" -> R.string.t_reload_and_drop_my_edits
     "Reload" -> R.string.t_reload
     "Keep my version" -> R.string.t_keep_my_version
     "Changed outside Netloom" -> R.string.t_changed_outside_netloom
+    "Locations" -> R.string.t_locations
+    "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
+    "No KiCad projects were found in this folder." -> R.string.t_no_kicad_projects_were_found_in_this_folder
+    "Files that are only in the cloud download when you open the project." -> R.string.t_files_that_are_only_in_the_cloud_download_when_y
+    "Looking for projects…" -> R.string.t_looking_for_projects
+    "Projects: %lld" -> R.string.t_projects
+    "Link a folder" -> R.string.t_link_a_folder
+    "Refresh" -> R.string.t_refresh
+    "The item cannot be opened" -> R.string.t_the_item_cannot_be_opened
+    "“%@” cannot be reached any more. It may have been moved, renamed or deleted." -> R.string.t_cannot_be_reached_any_more_it_may_have_been_move
+    "The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." -> R.string.t_the_folder_cannot_be_reached_it_may_have_been_mo
+    "The folder could not be linked." -> R.string.t_the_folder_could_not_be_linked
+    "Opened from the Files app" -> R.string.t_opened_from_the_files_app
     "The folder could not be read." -> R.string.t_the_folder_could_not_be_read
+    "New part" -> R.string.t_new_part
+    "Part" -> R.string.t_part
+    "Part name (e.g. 74HC595)" -> R.string.t_part_name_e_g_74hc595
+    "Datasheet link" -> R.string.t_datasheet_link
+    "Package" -> R.string.t_package
+    "Pitch (mm)" -> R.string.t_pitch_mm
+    "Row spacing (mm)" -> R.string.t_row_spacing_mm
+    "Hole (mm)" -> R.string.t_hole_mm
+    "Body width (mm)" -> R.string.t_body_width_mm
+    "Body length (mm)" -> R.string.t_body_length_mm
+    "Lead span, tip to tip (mm)" -> R.string.t_lead_span_tip_to_tip_mm
+    "Lead length (mm)" -> R.string.t_lead_length_mm
+    "Lead width (mm)" -> R.string.t_lead_width_mm
+    "Terminal length (mm)" -> R.string.t_terminal_length_mm
+    "Terminal width (mm)" -> R.string.t_terminal_width_mm
+    "Exposed pad" -> R.string.t_exposed_pad
+    "Exposed pad width (mm)" -> R.string.t_exposed_pad_width_mm
+    "Exposed pad length (mm)" -> R.string.t_exposed_pad_length_mm
+    "Chip resistor" -> R.string.t_chip_resistor
+    "Chip capacitor" -> R.string.t_chip_capacitor
+    "Chip inductor" -> R.string.t_chip_inductor
+    "Custom size" -> R.string.t_custom_size
+    "Hand soldering (longer pads)" -> R.string.t_hand_soldering_longer_pads
+    "Leads (without the tab)" -> R.string.t_leads_without_the_tab
+    "Tab width (mm)" -> R.string.t_tab_width_mm
+    "Tab pin number" -> R.string.t_tab_pin_number
+    "Centre lead cut (the tab takes its number)" -> R.string.t_centre_lead_cut_the_tab_takes_its_number
+    "Lead pad (mm)" -> R.string.t_lead_pad_mm
+    "Tab pad (mm)" -> R.string.t_tab_pad_mm
+    "Land pattern length (mm)" -> R.string.t_land_pattern_length_mm
+    "Body along the leads (mm)" -> R.string.t_body_along_the_leads_mm
+    "Body across the leads (mm)" -> R.string.t_body_across_the_leads_mm
+    "length" -> R.string.t_length
+    "width" -> R.string.t_width_2
+    "Sizes from the KiCad library's tables; another size takes the body and terminal length. Pads follow IPC-7351B (nominal density)." -> R.string.t_sizes_from_the_kicad_library_s_tables_another_si
+    "Pads as the datasheet's recommended land pattern: pad length along the leads, then width. Left empty, the land pattern the KiCad library uses for this lead count and pitch." -> R.string.t_pads_as_the_datasheet_s_recommended_land_pattern
+    "min" -> R.string.t_min
+    "max" -> R.string.t_max
+    "Type the minimum and maximum from the datasheet; one value alone is taken as exact. Pads follow IPC-7351B (nominal density), drawings the KiCad library conventions." -> R.string.t_type_the_minimum_and_maximum_from_the_datasheet_
+    "Add pin" -> R.string.t_add_pin
+    "Make %lld rows" -> R.string.t_make_rows
+    "No." -> R.string.t_no
+    "Side" -> R.string.t_side
+    "The table has %lld pins, the package %lld." -> R.string.t_the_table_has_pins_the_package
+    "Names like ~OE or /RESET get an overbar. Same-named power pins (GND, VCC) are stacked." -> R.string.t_names_like_oe_or_reset_get_an_overbar_same_named
+    "Library name" -> R.string.t_library_name
+    "In the project folder you choose, the footprint goes into %@.pretty and the symbol into %@.kicad_sym; the library tables get a row for each." -> R.string.t_in_the_project_folder_you_choose_the_footprint_g
+    "Enter the package dimensions." -> R.string.t_enter_the_package_dimensions
+    "Enter a name and the pins." -> R.string.t_enter_a_name_and_the_pins
+    "Add to project" -> R.string.t_add_to_project
+    "Part added" -> R.string.t_part_added
+    "The part could not be added" -> R.string.t_the_part_could_not_be_added
+    "The project already has a library named %@ that points elsewhere. Choose another library name." -> R.string.t_the_project_already_has_a_library_named_that_poi
+    "Input" -> R.string.t_input
+    "Output" -> R.string.t_output
+    "Bidirectional" -> R.string.t_bidirectional
+    "Tri-state" -> R.string.t_tri_state
+    "Passive" -> R.string.t_passive
+    "Power input" -> R.string.t_power_input
+    "Power output" -> R.string.t_power_output
+    "Open collector" -> R.string.t_open_collector
+    "Open emitter" -> R.string.t_open_emitter
+    "Not connected" -> R.string.t_not_connected
+    "Unspecified" -> R.string.t_unspecified
+    "Free pin" -> R.string.t_free_pin
+    "Automatic" -> R.string.t_automatic
+    "Left" -> R.string.t_left
+    "Right" -> R.string.t_right
+    "Top" -> R.string.t_top
+    "Bottom" -> R.string.t_bottom
     "Impedance" -> R.string.t_impedance
     "Line" -> R.string.t_line
     "Microstrip" -> R.string.t_microstrip

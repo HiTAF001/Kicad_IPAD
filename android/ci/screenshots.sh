@@ -63,6 +63,8 @@ shoot_set() {
     shoot "${prefix}27-new-board" --es panel newboard
     shoot "${prefix}28-new-board-placed" --es demo newboard
     shoot "${prefix}29-library" --es openSample pic_programmer --es panel library
+    shoot "${prefix}31-new-part" --es panel newpart
+    shoot "${prefix}32-locations" --es panel locations --ez demoLocation true
     shoot "${prefix}34-impedance" --es openSample pic_programmer --es panel impedance
     shoot "${prefix}35-impedance-coated" --es openSample pic_programmer --es panel impedance --es impedanceLine coated_microstrip
 }
@@ -93,6 +95,7 @@ adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
 shoot "t23-turkish-drc" --es openSample pic_programmer --es demo drc
 shoot "t26-turkish-pcb-update" --es openSample pic_programmer --es demo pcbupdate
 shoot "t30-turkish-library" --es openSample pic_programmer --es panel library
+shoot "t33-turkish-new-part" --es panel newpart
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

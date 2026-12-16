@@ -10,6 +10,7 @@ import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 /** Project files read from SAF along with the source URI of each file (for saving and watching). */
 data class ProjectReadResult(
@@ -79,6 +80,12 @@ object FileReader {
     }
 
     fun treeName(context: Context, treeUri: Uri): String {
+        val safName = try {
+            SafTree.name(context, SafTree.root(treeUri))
+        } catch (_: Exception) {
+            null
+        }
+        if (!safName.isNullOrBlank()) return safName
         val doc = DocumentFile.fromTreeUri(context, treeUri)
         val name = doc?.name
         if (!name.isNullOrBlank()) return name
@@ -103,67 +110,160 @@ object FileReader {
      * Returns `null` when no board or schematic is found inside.
      */
     fun readProjectTreeWithUris(context: Context, treeUri: Uri): ProjectReadResult? {
-        val root = DocumentFile.fromTreeUri(context, treeUri)
-            ?: throw NetloomException(context.tr("The folder could not be read."))
+        val root = try {
+            SafTree.root(treeUri)
+        } catch (_: Exception) {
+            throw NetloomException(context.tr("The folder could not be read."))
+        }
+        return readProjectFolderWithUris(context, treeUri, root)
+    }
+
+    /**
+     * Reads KiCad / Eagle project files from a folder [folderDocUri] inside a SAF tree [treeUri]
+     * using [SafTree] (one query per folder). Returns `null` when no board or schematic is found.
+     */
+    fun readProjectFolderWithUris(context: Context, treeUri: Uri, folderDocUri: Uri): ProjectReadResult? {
         val files = ArrayList<NamedFile>()
         val uris = LinkedHashMap<String, Uri>()
         val totalBytes = LongArray(1)
 
-        fun walk(dir: DocumentFile, prefix: String, depth: Int) {
+        fun walk(dir: Uri, prefix: String, depth: Int) {
             if (depth > MAX_DEPTH) return
-            val children = dir.listFiles()
+            val children = try {
+                SafTree.children(context, treeUri, dir)
+            } catch (_: SecurityException) {
+                if (depth == 0) {
+                    throw NetloomException(
+                        context.tr(
+                            "The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out.",
+                        ),
+                    )
+                }
+                return
+            } catch (_: Exception) {
+                if (depth == 0) {
+                    throw NetloomException(context.tr("The folder could not be read."))
+                }
+                return
+            }
             for (child in children) {
-                val childName = child.name ?: continue
-                if (child.isDirectory) {
-                    if (childName.endsWith("-backups") || childName.startsWith('.')) continue
-                    val nextPrefix = if (prefix.isEmpty()) childName else "$prefix/$childName"
-                    walk(child, nextPrefix, depth + 1)
-                } else if (child.isFile) {
-                    if (childName.startsWith('.')) continue
-                    if (ProjectFiles.pathExtension(childName) !in PROJECT_EXTENSIONS) continue
+                if (child.isFolder) {
+                    if (child.name.endsWith("-backups") || child.name.startsWith('.')) continue
+                    val nextPrefix = if (prefix.isEmpty()) child.name else "$prefix/${child.name}"
+                    walk(child.uri, nextPrefix, depth + 1)
+                } else {
+                    if (child.name.startsWith('.')) continue
+                    if (ProjectFiles.pathExtension(child.name) !in PROJECT_EXTENSIONS) continue
                     val remaining = SIZE_LIMIT_BYTES - totalBytes[0]
                     val data = readBytesCapped(context, child.uri, remaining)
                     totalBytes[0] += data.size.toLong()
                     if (totalBytes[0] > SIZE_LIMIT_BYTES) {
                         throw NetloomException(context.tr("The selected files are too large."))
                     }
-                    val relName = if (prefix.isEmpty()) childName else "$prefix/$childName"
+                    val relName = if (prefix.isEmpty()) child.name else "$prefix/${child.name}"
                     files.add(NamedFile(name = relName, data = data))
                     uris[relName] = child.uri
                 }
             }
         }
 
-        walk(root, "", 0)
+        walk(folderDocUri, "", 0)
         return if (containsDesign(files)) ProjectReadResult(files = files, urisByName = uris) else null
     }
 
     /**
-     * Reads direct regular non-hidden files from a SAF folder tree (one level deep, for Gerber sets).
+     * Reads direct regular non-hidden files from a folder [folderDocUri] inside a SAF tree
+     * [treeUri] (one level deep, for Gerber sets).
      */
-    fun readAllTree(context: Context, treeUri: Uri): List<NamedFile> {
-        val root = DocumentFile.fromTreeUri(context, treeUri)
-            ?: throw NetloomException(context.tr("The folder could not be read."))
-        val children = root.listFiles()
-            .filter { it.isFile && !(it.name.orEmpty().startsWith('.')) }
-            .sortedBy { it.name.orEmpty() }
+    fun readAllFolder(context: Context, treeUri: Uri, folderDocUri: Uri): List<NamedFile> {
+        val rawChildren = try {
+            SafTree.children(context, treeUri, folderDocUri)
+        } catch (_: SecurityException) {
+            throw NetloomException(
+                context.tr(
+                    "The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out.",
+                ),
+            )
+        } catch (_: Exception) {
+            throw NetloomException(context.tr("The folder could not be read."))
+        }
+        val children = rawChildren
+            .filter { !it.isFolder && !it.name.startsWith('.') }
+            .sortedBy { it.name }
         val files = ArrayList<NamedFile>(children.size)
         var total = 0L
 
         for (child in children) {
-            val childName = child.name ?: continue
             val data = readBytesCapped(context, child.uri, SIZE_LIMIT_BYTES - total)
             total += data.size.toLong()
             if (total > SIZE_LIMIT_BYTES) {
                 throw NetloomException(context.tr("The selected files are too large."))
             }
-            files.add(NamedFile(name = childName, data = data))
+            files.add(NamedFile(name = child.name, data = data))
         }
 
         if (files.isEmpty()) {
             throw NetloomException(context.tr("The folder is empty."))
         }
         return files
+    }
+
+    /**
+     * Reads KiCad / Eagle project files from a local directory on disk (used by demo locations).
+     * Returns `null` when no board or schematic is found inside.
+     */
+    fun readLocalProjectDir(context: Context, dir: File): List<NamedFile>? {
+        if (!dir.isDirectory) {
+            throw NetloomException(context.tr("The folder could not be read."))
+        }
+        val files = ArrayList<NamedFile>()
+        var totalBytes = 0L
+
+        fun walk(current: File, prefix: String, depth: Int) {
+            if (depth > MAX_DEPTH) return
+            val children = current.listFiles() ?: return
+            for (child in children) {
+                val childName = child.name
+                if (childName.startsWith('.')) continue
+                if (child.isDirectory) {
+                    if (childName.endsWith("-backups")) continue
+                    val nextPrefix = if (prefix.isEmpty()) childName else "$prefix/$childName"
+                    walk(child, nextPrefix, depth + 1)
+                } else if (child.isFile) {
+                    if (ProjectFiles.pathExtension(childName) !in PROJECT_EXTENSIONS) continue
+                    val size = child.length()
+                    if (size > SIZE_LIMIT_BYTES - totalBytes) {
+                        throw NetloomException(context.tr("The selected files are too large."))
+                    }
+                    val data = try {
+                        child.readBytes()
+                    } catch (_: Exception) {
+                        throw NetloomException(context.tr("The file could not be read."))
+                    }
+                    totalBytes += data.size.toLong()
+                    if (totalBytes > SIZE_LIMIT_BYTES) {
+                        throw NetloomException(context.tr("The selected files are too large."))
+                    }
+                    val relName = if (prefix.isEmpty()) childName else "$prefix/$childName"
+                    files.add(NamedFile(name = relName, data = data))
+                }
+            }
+        }
+
+        walk(dir, "", 0)
+        return if (containsDesign(files)) files else null
+    }
+
+    /**
+     * Reads direct regular non-hidden files from a SAF folder tree (one level deep, for Gerber sets).
+     */
+    fun readAllTree(context: Context, treeUri: Uri): List<NamedFile> {
+        val root = try {
+            SafTree.root(treeUri)
+        } catch (_: Exception) {
+            throw NetloomException(context.tr("The folder could not be read."))
+        }
+        return readAllFolder(context, treeUri, root)
     }
 
     /**
