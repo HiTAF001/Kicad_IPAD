@@ -296,6 +296,9 @@
     <string name="t_folder">Ordner: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">In diesem Ordner wurden keine Footprint-Bibliotheken (.pretty-Ordner) gefunden.</string>
     <string name="t_search_footprints">Footprints suchen</string>
+    <string name="t_all_libraries">Alle Bibliotheken</string>
+    <string name="t_built_in_library">Integrierte Bibliothek: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Die ersten %1$d Footprints werden aufgelistet; weitere finden Sie über die Suche.</string>
     <string name="t_rotation">Drehung</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Wird auf der Oberseite unterhalb des Platinenumrisses platziert; ziehen Sie es an seinen Platz.</string>
     <string name="t_pick_a_footprint_from_the_list">Wählen Sie einen Footprint aus der Liste.</string>

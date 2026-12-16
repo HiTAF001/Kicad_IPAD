@@ -296,6 +296,9 @@
     <string name="t_folder">文件夹：%1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">此文件夹中未找到封装库（.pretty 文件夹）。</string>
     <string name="t_search_footprints">搜索封装</string>
+    <string name="t_all_libraries">所有库</string>
+    <string name="t_built_in_library">内置库：%1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">仅列出前 %1$d 个封装；其他封装请通过搜索查找。</string>
     <string name="t_rotation">旋转</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">放置在顶面、电路板外形下方；拖动到所需位置。</string>
     <string name="t_pick_a_footprint_from_the_list">从列表中选择一个封装。</string>

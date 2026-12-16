@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -66,8 +68,10 @@ import io.github.hitaf001.netloom.BoardViewModel
 import io.github.hitaf001.netloom.FootprintPreview
 import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.canvas.BoardCanvas
+import io.github.hitaf001.netloom.core.FootprintId
 import io.github.hitaf001.netloom.core.FootprintLibraryEntry
 import io.github.hitaf001.netloom.core.FootprintLibraryState
+import io.github.hitaf001.netloom.core.FootprintOrigin
 import io.github.hitaf001.netloom.formatMillimetres
 import io.github.hitaf001.netloom.parseMillimetres
 import io.github.hitaf001.netloom.tr
@@ -305,6 +309,7 @@ private fun FootprintBrowserDialog(
                     FootprintList(
                         state = state,
                         onSelectLibrary = viewModel::selectLibrary,
+                        onSearch = viewModel::searchLibrary,
                         onChooseLibraryFolder = onChooseLibraryFolder,
                         onSelect = {
                             if (it != state.browser.selected || preview == null) {
@@ -403,14 +408,22 @@ private fun FootprintBrowserDialog(
 
 @Composable
 private fun libraryTitle(entry: FootprintLibraryEntry): String =
-    if (entry.folder == null) tr("Examples") else entry.name
+    when (entry.origin) {
+        FootprintOrigin.ALL -> tr("All libraries")
+        FootprintOrigin.EXAMPLES -> tr("Examples")
+        FootprintOrigin.FOLDER, FootprintOrigin.PACK -> entry.name
+    }
 
-/** The folder the libraries come from, or why none were found. */
+/** The folder the libraries come from, or why none were found, and the KiCad library in the app. */
 @Composable
 private fun LibraryFolderNotes(libraries: FootprintLibraryState) {
     val folder = libraries.folderName
     if (folder != null) {
         FormNote(tr("Folder: %@", folder))
+    }
+    val pack = libraries.packTitle
+    if (pack != null) {
+        FormNote(tr("Built-in library: %@", pack))
     }
     val problem = libraries.problem
     if (problem != null) {
@@ -422,16 +435,20 @@ private fun LibraryFolderNotes(libraries: FootprintLibraryState) {
 private fun FootprintList(
     state: BoardUiState,
     onSelectLibrary: (String) -> Unit,
+    onSearch: (String) -> Unit,
     onChooseLibraryFolder: () -> Unit,
-    onSelect: (String) -> Unit,
+    onSelect: (FootprintId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showLibraries by remember { mutableStateOf(false) }
-    var search by rememberSaveable(state.browser.library) { mutableStateOf("") }
+    var search by rememberSaveable(state.browser.library) { mutableStateOf(state.browser.query) }
     val current = state.libraries.libraries.firstOrNull { it.name == state.browser.library }
-    val names = remember(state.browser.names, search) {
-        val wanted = search.trim()
-        if (wanted.isEmpty()) state.browser.names else state.browser.names.filter { it.contains(wanted, ignoreCase = true) }
+    val matches = state.browser.matches
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(matches) {
+        val shown = matches.items.indexOf(state.browser.selected)
+        listState.scrollToItem(if (shown > 0) shown else 0)
     }
 
     Column(
@@ -477,7 +494,10 @@ private fun FootprintList(
 
         OutlinedTextField(
             value = search,
-            onValueChange = { search = it },
+            onValueChange = {
+                search = it
+                onSearch(it)
+            },
             placeholder = { Text(tr("Search footprints")) },
             leadingIcon = {
                 Icon(NetloomIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -490,26 +510,43 @@ private fun FootprintList(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            items(names, key = { it }) { name ->
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            items(matches.items, key = { it.toString() }) { id ->
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            color = if (name == state.browser.selected) {
+                            color = if (id == state.browser.selected) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {
                                 Color.Transparent
                             },
                             shape = RoundedCornerShape(8.dp),
                         )
-                        .clickable { onSelect(name) }
+                        .clickable { onSelect(id) }
                         .padding(horizontal = 10.dp, vertical = 12.dp),
-                )
+                ) {
+                    Text(
+                        text = id.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (current?.origin == FootprintOrigin.ALL) {
+                        Text(
+                            text = id.library,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            if (matches.more) {
+                item {
+                    FormNote(tr("The first %lld footprints are listed; search to find others.", matches.items.size))
+                }
             }
         }
     }

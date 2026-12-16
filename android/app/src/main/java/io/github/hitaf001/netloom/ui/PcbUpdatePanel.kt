@@ -155,10 +155,16 @@ private fun PcbUpdateReportList(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     val folder = libraries.folderName
-                    Text(
-                        text = if (folder != null) tr("Folder: %@", folder) else tr("No library folder chosen."),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    val pack = libraries.packTitle
+                    if (folder != null || pack == null) {
+                        Text(
+                            text = if (folder != null) tr("Folder: %@", folder) else tr("No library folder chosen."),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (pack != null) {
+                        Text(tr("Built-in library: %@", pack), style = MaterialTheme.typography.bodyMedium)
+                    }
                     OutlinedButton(onClick = onChooseLibraryFolder) {
                         Icon(
                             imageVector = NetloomIcons.FolderAdd,

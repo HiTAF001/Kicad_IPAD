@@ -175,6 +175,7 @@
 "Add {0}" = "Добавить {0}";
 "Not a library table" = "Это не таблица библиотек";
 "Not a symbol library" = "Это не библиотека символов";
+"The library file is damaged." = "Файл библиотеки повреждён.";
 "Hole walls" = "Стенки отверстий";
 "Holes" = "Отверстия";
 "Labels ({0})" = "Подписи ({0})";

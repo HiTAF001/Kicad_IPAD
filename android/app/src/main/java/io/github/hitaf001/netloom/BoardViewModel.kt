@@ -26,8 +26,11 @@ import io.github.hitaf001.netloom.core.FabPreset
 import io.github.hitaf001.netloom.core.FileReader
 import io.github.hitaf001.netloom.core.FileWriter
 import io.github.hitaf001.netloom.core.FocusRequest
+import io.github.hitaf001.netloom.core.FootprintId
 import io.github.hitaf001.netloom.core.FootprintLibrary
 import io.github.hitaf001.netloom.core.FootprintLibraryState
+import io.github.hitaf001.netloom.core.FootprintMatches
+import io.github.hitaf001.netloom.core.FootprintOrigin
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LayerKind
@@ -174,9 +177,10 @@ class FootprintPreview(
 /** The footprint library browser: the open library, its footprints and the one picked. */
 data class FootprintBrowserState(
     val library: String = "",
-    val names: List<String> = emptyList(),
+    val query: String = "",
+    val matches: FootprintMatches = FootprintMatches(),
     val loading: Boolean = false,
-    val selected: String? = null,
+    val selected: FootprintId? = null,
     val preview: FootprintPreview? = null,
     val error: String? = null,
 )
@@ -2920,7 +2924,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         if (sheet == PlacementSheet.LIBRARY) {
-            showLibrary(state.browser.library, state.browser.selected)
+            showLibrary(state.browser.library, state.browser.query, state.browser.selected)
         }
     }
 
@@ -2992,30 +2996,36 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Shows the footprints of the library called [name] (else of the first one). */
-    private fun showLibrary(name: String, selected: String?) {
+    /** Shows the footprints of the library called [name] (else of the first one) that match [query]. */
+    private fun showLibrary(name: String, query: String, selected: FootprintId?) {
         browserGeneration += 1
         val generation = browserGeneration
-        _uiState.update { it.copy(browser = it.browser.copy(loading = true)) }
+        _uiState.update { it.copy(browser = it.browser.copy(query = query, loading = true)) }
         viewModelScope.launch {
-            val (libraries, entry, names) = withContext(Dispatchers.IO) {
+            val (libraries, entry, matches) = withContext(Dispatchers.IO) {
                 val found = library.state()
                 val entry = found.libraries.firstOrNull { it.name == name }
                     ?: found.libraries.first { it.name == found.firstLibraryName }
-                Triple(found, entry, library.footprints(entry))
+                Triple(found, entry, library.search(entry, query, MAX_LISTED_FOOTPRINTS))
             }
             if (generation != browserGeneration) return@launch
             _uiState.update {
                 it.copy(
                     libraries = libraries,
-                    browser = it.browser.copy(library = entry.name, names = names, loading = false, error = null),
+                    browser = it.browser.copy(library = entry.name, matches = matches, loading = false, error = null),
                 )
             }
-            selectLibraryFootprint(selected?.takeIf { it in names } ?: names.firstOrNull())
+            selectLibraryFootprint(selected?.takeIf { it in matches.items } ?: matches.items.firstOrNull())
         }
     }
 
-    fun selectLibrary(name: String) = showLibrary(name, selected = null)
+    fun selectLibrary(name: String) = showLibrary(name, query = "", selected = null)
+
+    /** Searches the open library as the user types; the footprint on show stays while it matches. */
+    fun searchLibrary(query: String) {
+        val browser = _uiState.value.browser
+        if (query != browser.query) showLibrary(browser.library, query, browser.selected)
+    }
 
     /** A library folder picked in the system's file browser. */
     fun chooseLibraryFolder(treeUri: Uri?) {
@@ -3026,7 +3036,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(libraries = libraries, browser = it.browser.copy(loading = false)) }
             val state = _uiState.value
             if (state.placementSheet == PlacementSheet.LIBRARY) {
-                showLibrary(libraries.firstLibraryName, selected = null)
+                showLibrary(libraries.firstLibraryName, query = "", selected = null)
             } else if (state.pcbUpdateShown) {
                 planPcbUpdate() // the new folder may have the missing footprints
             }
@@ -3034,24 +3044,27 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Reads a footprint of the open library and shows it. */
-    fun selectLibraryFootprint(name: String?) {
+    fun selectLibraryFootprint(id: FootprintId?) {
         browserGeneration += 1
         val generation = browserGeneration
-        val libraryName = _uiState.value.browser.library
         _uiState.update {
-            it.copy(browser = it.browser.copy(selected = name, loading = name != null, error = null))
+            it.copy(browser = it.browser.copy(selected = id, loading = id != null, error = null))
         }
-        if (name == null) {
+        if (id == null) {
             replacePreview(null)
+            return
+        }
+        if (id.toString() == _uiState.value.browser.preview?.footprint?.id) {
+            _uiState.update { it.copy(browser = it.browser.copy(loading = false)) }
             return
         }
 
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val footprint = library.read(libraryName, name)
+                    val footprint = library.read(id)
                         ?: throw NetloomException(app.tr("The file could not be opened."))
-                    val board = LoadedBoard.loadFootprintPreview(footprint.text, name)
+                    val board = LoadedBoard.loadFootprintPreview(footprint.text, id.name)
                     val fit = board.previewFitBounds(PickedItem.footprint(0))
                     FootprintPreview(footprint, board, fit)
                 }
@@ -3115,11 +3128,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         newBoard(layers = 2, width = 60.0, height = 40.0)
         viewModelScope.launch {
             val footprint = withContext(Dispatchers.IO) {
-                val examples = library.state().libraries.first { it.folder == null }
-                val names = library.footprints(examples)
-                val preferred = names.firstOrNull { it == "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
-                    ?: names.firstOrNull()
-                preferred?.let { library.read(examples.name, it) }
+                val examples = library.state().libraries.first { it.origin == FootprintOrigin.EXAMPLES }
+                val found = library.search(examples, "", MAX_LISTED_FOOTPRINTS).items
+                val preferred = found.firstOrNull { it.name == "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+                    ?: found.firstOrNull()
+                preferred?.let { library.read(it) }
             } ?: return@launch
             uiState.first { it.hasDocument && !it.isLoading && it.editMode }
             placeFootprint(footprint, reference = "R1", value = "10k", angle = 0.0, focus = false)
@@ -4551,6 +4564,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_STYLUS_SEEN = "stylus_seen"
         private const val KEY_FAB_PRESET = "fab_preset"
         private const val EXTERNAL_CHECK_INTERVAL_MS = 20_000L
+        private const val MAX_LISTED_FOOTPRINTS = 500
 
         /** KiCad's 50 mil schematic grid (mm). */
         private const val SCHEMATIC_GRID = 1.27

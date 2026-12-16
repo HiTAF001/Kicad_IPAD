@@ -36,6 +36,20 @@ were composed or drawn for Netloom.
 `tools/stb_image_write.h` - Sean Barrett, public domain / MIT (dual). Used only by the `kpcli`
 desktop tool, not by the app.
 
+## KiCad footprint library
+
+The apps may contain KiCad's official footprint library (`footprints.nlpack`, made as described in
+`tools/library/README.md`; it is not part of this repository) - Copyright the KiCad library
+contributors, <https://gitlab.com/kicad/libraries/kicad-footprints>.
+
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0),
+<https://creativecommons.org/licenses/by-sa/4.0/legalcode>, with KiCad's exception: the licence's
+conditions do not extend to electronic designs that use the library, nor to the files made from them
+(<https://www.kicad.org/libraries/license/>).
+
+Changes: the files were collected into one compressed file with a search index; the footprints
+themselves were not changed. The packed library stays under CC-BY-SA 4.0.
+
 ## Example boards and schematics
 
 `samples/pic_programmer.kicad_pcb`, `samples/pic_programmer.kicad_sch`,

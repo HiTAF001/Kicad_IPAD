@@ -3,6 +3,8 @@
 
 package io.github.hitaf001.netloom.core
 
+import android.content.res.AssetManager
+
 /**
  * Direct JNI bindings to the C++ core (`kpcore.h`) and the OpenGL ES renderer (`BoardRenderer`).
  *
@@ -883,6 +885,36 @@ object NativeCore {
     /** Returns 2 strings: `[druText, skippedClasses]`. */
     @JvmStatic
     external fun zrulesDru(rules: Long): Array<String>
+
+    // ---- Library packs shipped as assets (jni_library.cpp) ----------------------------------
+
+    /**
+     * Opens the library pack stored as asset [path]; 0 when the app was built without it. It stays open
+     * while the app runs, and so must [assets]. Throws [NetloomException] when the pack is damaged.
+     */
+    @JvmStatic
+    external fun libpackOpen(assets: AssetManager, path: String): Long
+
+    /** Returns 3 strings: `[source, version, licence]`. */
+    @JvmStatic
+    external fun libpackInfo(pack: Long): Array<String>
+
+    @JvmStatic
+    external fun libpackItemCount(pack: Long): Int
+
+    @JvmStatic
+    external fun libpackLibraries(pack: Long): Array<String>
+
+    /**
+     * Returns "Library:Name" of at most [max] items that contain every word of [query], best match first;
+     * an empty query gives all items. [library] is an index into [libpackLibraries], -1 = all of them.
+     */
+    @JvmStatic
+    external fun libpackSearch(pack: Long, query: String, library: Int, max: Int): Array<String>
+
+    /** Returns the file text of "Library:Name", null when the pack does not have it. */
+    @JvmStatic
+    external fun libpackRead(pack: Long, id: String): ByteArray?
 
     // ---- Autodesk Eagle conversion (jni_tools.cpp) ------------------------------------------
 

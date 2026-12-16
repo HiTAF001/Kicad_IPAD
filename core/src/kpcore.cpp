@@ -2775,6 +2775,7 @@ extern "C" int32_t kp_edit_update_from_schematic( kp_doc* doc, const kp_board* b
 // ---- Phase 8: boards from scratch
 
 #include "place.h"
+#include "libpack.h"
 
 extern "C" kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, size_t error_size )
 {
@@ -2940,6 +2941,159 @@ extern "C" const char* kp_fp_lib_table_descr( const kp_fp_lib_table* t, int32_t 
 
 #include "fpgen.h"
 #include "symgen.h"
+
+struct kp_libpack
+{
+    kp::LibPack pack;
+
+    const kp::LibPack::Library* Library( int32_t aIndex ) const
+    {
+        return aIndex >= 0 && size_t( aIndex ) < pack.Libraries().size() ? &pack.Libraries()[size_t( aIndex )] : nullptr;
+    }
+
+    const kp::LibPack::Item* Item( int32_t aIndex ) const
+    {
+        return aIndex >= 0 && size_t( aIndex ) < pack.Items().size() ? &pack.Items()[size_t( aIndex )] : nullptr;
+    }
+};
+
+extern "C" kp_libpack* kp_libpack_open( const void* data, size_t length, char* error, size_t error_size )
+{
+    try
+    {
+        return new kp_libpack { kp::LibPack( static_cast<const uint8_t*>( data ), length ) };
+    }
+    catch( const std::bad_alloc& )
+    {
+        copyError( error, error_size, kp::Tr( "Out of memory" ) );
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+    }
+
+    return nullptr;
+}
+
+extern "C" void kp_libpack_free( kp_libpack* pack )
+{
+    delete pack;
+}
+
+extern "C" const char* kp_libpack_source( const kp_libpack* pack )
+{
+    return pack ? pack->pack.Source().c_str() : "";
+}
+
+extern "C" const char* kp_libpack_version( const kp_libpack* pack )
+{
+    return pack ? pack->pack.Version().c_str() : "";
+}
+
+extern "C" const char* kp_libpack_licence( const kp_libpack* pack )
+{
+    return pack ? pack->pack.Licence().c_str() : "";
+}
+
+extern "C" int32_t kp_libpack_library_count( const kp_libpack* pack )
+{
+    return pack ? int32_t( pack->pack.Libraries().size() ) : 0;
+}
+
+extern "C" const char* kp_libpack_library_name( const kp_libpack* pack, int32_t library )
+{
+    const auto* lib = pack ? pack->Library( library ) : nullptr;
+    return lib ? lib->name.c_str() : "";
+}
+
+extern "C" int32_t kp_libpack_library_first( const kp_libpack* pack, int32_t library )
+{
+    const auto* lib = pack ? pack->Library( library ) : nullptr;
+    return lib ? lib->first : 0;
+}
+
+extern "C" int32_t kp_libpack_library_size( const kp_libpack* pack, int32_t library )
+{
+    const auto* lib = pack ? pack->Library( library ) : nullptr;
+    return lib ? lib->count : 0;
+}
+
+extern "C" int32_t kp_libpack_item_count( const kp_libpack* pack )
+{
+    return pack ? int32_t( pack->pack.Items().size() ) : 0;
+}
+
+extern "C" int32_t kp_libpack_item_library( const kp_libpack* pack, int32_t item )
+{
+    const auto* it = pack ? pack->Item( item ) : nullptr;
+    return it ? it->library : -1;
+}
+
+extern "C" const char* kp_libpack_item_name( const kp_libpack* pack, int32_t item )
+{
+    const auto* it = pack ? pack->Item( item ) : nullptr;
+    return it ? it->name.c_str() : "";
+}
+
+extern "C" const char* kp_libpack_item_descr( const kp_libpack* pack, int32_t item )
+{
+    const auto* it = pack ? pack->Item( item ) : nullptr;
+    return it ? it->descr.c_str() : "";
+}
+
+extern "C" int32_t kp_libpack_find( const kp_libpack* pack, const char* id )
+{
+    return pack && id ? pack->pack.Find( id ) : -1;
+}
+
+extern "C" int32_t kp_libpack_search( const kp_libpack* pack, const char* query, int32_t library, int32_t* items,
+                                      int32_t max )
+{
+    if( !pack || !items || max <= 0 )
+        return 0;
+
+    try
+    {
+        std::vector<int32_t> found = pack->pack.Search( query ? query : "", library, size_t( max ) );
+        std::copy( found.begin(), found.end(), items );
+        return int32_t( found.size() );
+    }
+    catch( const std::exception& )
+    {
+        return 0;
+    }
+}
+
+extern "C" char* kp_libpack_read( const kp_libpack* pack, int32_t item, size_t* length )
+{
+    if( length )
+        *length = 0;
+
+    try
+    {
+        std::string text;
+
+        if( !pack || !pack->pack.Read( item, text ) )
+            return nullptr;
+
+        char* out = new char[text.size() + 1];
+        std::memcpy( out, text.c_str(), text.size() + 1 );
+
+        if( length )
+            *length = text.size();
+
+        return out;
+    }
+    catch( const std::exception& )
+    {
+        return nullptr;
+    }
+}
+
+extern "C" void kp_libpack_text_free( char* text )
+{
+    delete[] text;
+}
 
 struct kp_libgen
 {

@@ -35,6 +35,7 @@ add_library( kpcore STATIC
     core/src/sch_edit.cpp
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
+    core/src/libpack.cpp
     core/src/xml.cpp
     core/src/eagle_util.cpp
     core/src/eagle_board.cpp
@@ -67,7 +68,7 @@ if( NETLOOM_SANITIZE )
 endif()
 
 add_executable( kpcli tools/kpcli.cpp )
-target_include_directories( kpcli PRIVATE tools )
+target_include_directories( kpcli PRIVATE tools core/src ) # core/src: the pack writer (libpack.h)
 target_link_libraries( kpcli PRIVATE kpcore )
 
 enable_testing()
@@ -241,6 +242,12 @@ add_test( NAME edit_teardrop_paren
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_TEARDROP_PAREN}
                   -DOUT=${CMAKE_BINARY_DIR}/teardrop_paren_roundtrip.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
+# library packs: every file of the sample library comes back byte for byte, damaged packs are refused
+add_test( NAME libpack_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DLIB=${CMAKE_SOURCE_DIR}/samples/testlib
+                  -DOUT=${CMAKE_BINARY_DIR}/testlib.nlpack
+                  -P ${CMAKE_SOURCE_DIR}/tools/libpack_check.cmake )
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

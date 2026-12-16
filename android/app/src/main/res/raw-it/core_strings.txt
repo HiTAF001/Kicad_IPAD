@@ -174,6 +174,7 @@ No schematic	Nessuno schema
 Add {0}	Aggiungi {0}
 Not a library table	Non è una tabella delle librerie
 Not a symbol library	Non è una libreria di simboli
+The library file is damaged.	Il file della libreria è danneggiato.
 Hole walls	Pareti dei fori
 Holes	Fori
 Labels ({0})	Etichette ({0})

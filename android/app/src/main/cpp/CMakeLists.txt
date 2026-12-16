@@ -17,8 +17,9 @@ add_library( netloom SHARED
     jni_board.cpp
     jni_edit.cpp
     jni_tools.cpp
+    jni_library.cpp
 )
 target_compile_options( netloom PRIVATE -Wall -Wextra -Wno-unused-parameter )
-target_link_libraries( netloom PRIVATE kpcore GLESv3 EGL log )
+target_link_libraries( netloom PRIVATE kpcore GLESv3 EGL log android )
 # 16 KB memory pages (Android 15 devices)
 target_link_options( netloom PRIVATE "-Wl,-z,max-page-size=16384" )

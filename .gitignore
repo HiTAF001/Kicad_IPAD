@@ -12,3 +12,6 @@ xcuserdata/
 # Claude Code agent worktrees
 .claude/worktrees/
 __pycache__/
+
+# KiCad library packs for the apps (tools/library)
+/library-packs/

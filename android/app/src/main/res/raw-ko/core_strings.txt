@@ -174,6 +174,7 @@ No schematic	회로도가 없습니다
 Add {0}	{0} 추가
 Not a library table	라이브러리 테이블이 아닙니다
 Not a symbol library	심볼 라이브러리가 아닙니다
+The library file is damaged.	라이브러리 파일이 손상되었습니다.
 Hole walls	홀 벽면
 Holes	홀
 Labels ({0})	레이블 ({0})

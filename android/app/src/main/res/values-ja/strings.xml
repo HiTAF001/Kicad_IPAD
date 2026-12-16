@@ -296,6 +296,9 @@
     <string name="t_folder">フォルダ: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">このフォルダにフットプリントライブラリ (.pretty フォルダ) が見つかりませんでした。</string>
     <string name="t_search_footprints">フットプリントを検索</string>
+    <string name="t_all_libraries">すべてのライブラリ</string>
+    <string name="t_built_in_library">内蔵ライブラリ: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">最初の %1$d 個のフットプリントを表示しています。ほかは検索で見つけられます。</string>
     <string name="t_rotation">回転</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">表面の基板外形の下に配置されます。ドラッグして位置を決めてください。</string>
     <string name="t_pick_a_footprint_from_the_list">リストからフットプリントを選んでください。</string>

@@ -296,6 +296,9 @@
     <string name="t_folder">Папка: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">В этой папке не найдено библиотек посадочных мест (папок .pretty).</string>
     <string name="t_search_footprints">Поиск посадочных мест</string>
+    <string name="t_all_libraries">Все библиотеки</string>
+    <string name="t_built_in_library">Встроенная библиотека: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Показаны первые посадочные места (%1$d); остальные можно найти поиском.</string>
     <string name="t_rotation">Поворот</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Размещается на верхней стороне под контуром платы; перетащите его на место.</string>
     <string name="t_pick_a_footprint_from_the_list">Выберите посадочное место в списке.</string>

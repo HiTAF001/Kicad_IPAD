@@ -296,6 +296,9 @@
     <string name="t_folder">Klasör: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">Bu klasörde footprint kütüphanesi (.pretty klasörü) bulunamadı.</string>
     <string name="t_search_footprints">Footprint ara</string>
+    <string name="t_all_libraries">Tüm kütüphaneler</string>
+    <string name="t_built_in_library">Yerleşik kütüphane: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">İlk %1$d footprint listeleniyor; diğerlerini bulmak için arama yap.</string>
     <string name="t_rotation">Döndürme</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Ön yüze, kart kenarının altına yerleştirilir; sürükleyerek yerine taşıyın.</string>
     <string name="t_pick_a_footprint_from_the_list">Listeden bir footprint seçin.</string>

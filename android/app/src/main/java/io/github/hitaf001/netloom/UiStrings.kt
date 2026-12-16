@@ -302,6 +302,9 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Folder: %@" -> R.string.t_folder
     "No footprint libraries (.pretty folders) were found in this folder." -> R.string.t_no_footprint_libraries_pretty_folders_were_found
     "Search footprints" -> R.string.t_search_footprints
+    "All libraries" -> R.string.t_all_libraries
+    "Built-in library: %@" -> R.string.t_built_in_library
+    "The first %lld footprints are listed; search to find others." -> R.string.t_the_first_footprints_are_listed_search_to_find_o
     "Rotation" -> R.string.t_rotation
     "Placed on the front side below the board outline; drag it into place." -> R.string.t_placed_on_the_front_side_below_the_board_outline
     "Pick a footprint from the list." -> R.string.t_pick_a_footprint_from_the_list

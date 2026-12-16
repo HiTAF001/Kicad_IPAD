@@ -296,6 +296,9 @@
     <string name="t_folder">Cartella: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">In questa cartella non sono state trovate librerie di footprint (cartelle .pretty).</string>
     <string name="t_search_footprints">Cerca footprint</string>
+    <string name="t_all_libraries">Tutte le librerie</string>
+    <string name="t_built_in_library">Libreria integrata: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Sono elencati i primi %1$d footprint; usa la ricerca per trovare gli altri.</string>
     <string name="t_rotation">Rotazione</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Viene posizionato sul lato superiore sotto il contorno della scheda; trascinalo al suo posto.</string>
     <string name="t_pick_a_footprint_from_the_list">Scegli un footprint dall’elenco.</string>

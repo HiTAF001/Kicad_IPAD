@@ -296,6 +296,9 @@
     <string name="t_folder">Dossier : %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">Aucune bibliothèque d’empreintes (dossier .pretty) n’a été trouvée dans ce dossier.</string>
     <string name="t_search_footprints">Rechercher des empreintes</string>
+    <string name="t_all_libraries">Toutes les bibliothèques</string>
+    <string name="t_built_in_library">Bibliothèque intégrée : %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Les %1$d premières empreintes sont affichées ; utilisez la recherche pour trouver les autres.</string>
     <string name="t_rotation">Rotation</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Placée sur la face avant sous le contour de la carte ; faites-la glisser à sa place.</string>
     <string name="t_pick_a_footprint_from_the_list">Choisissez une empreinte dans la liste.</string>

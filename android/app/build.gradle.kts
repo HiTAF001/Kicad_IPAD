@@ -3,9 +3,11 @@
 
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -76,6 +78,35 @@ abstract class SyncSamplesTask : DefaultTask() {
     }
 }
 
+/** The library packs (tools/library/README.md); the app works without them, with a picked folder. */
+abstract class SyncLibraryPacksTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val packs: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun syncPacks() {
+        if (packs.isEmpty) {
+            logger.warn("w: no library packs in the library folder: the app is built without KiCad's footprints")
+        }
+        fileSystemOperations.sync {
+            from(packs) { into("library") }
+            into(outputDir)
+        }
+    }
+}
+
+// -Pnetloom.libraryDir=<folder>, else <repository>/library-packs
+val libraryPacks = fileTree(
+    providers.gradleProperty("netloom.libraryDir").orNull ?: rootDir.resolve("../library-packs"),
+) { include("*.nlpack") }
+
 android {
     namespace = "io.github.hitaf001.netloom"
     compileSdk = 36
@@ -118,6 +149,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // stored as they are, so that the app can map them
+    androidResources {
+        noCompress += "nlpack"
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -145,6 +181,14 @@ androidComponents {
         variant.sources.assets?.addGeneratedSourceDirectory(
             syncTask,
             SyncSamplesTask::outputDir,
+        )
+
+        val packTask = tasks.register<SyncLibraryPacksTask>("sync${variantName}LibraryPacks") {
+            packs.from(libraryPacks)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            packTask,
+            SyncLibraryPacksTask::outputDir,
         )
     }
 }

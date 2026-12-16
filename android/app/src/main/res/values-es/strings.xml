@@ -296,6 +296,9 @@
     <string name="t_folder">Carpeta: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">No se encontraron bibliotecas de huellas (carpetas .pretty) en esta carpeta.</string>
     <string name="t_search_footprints">Buscar huellas</string>
+    <string name="t_all_libraries">Todas las bibliotecas</string>
+    <string name="t_built_in_library">Biblioteca integrada: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Se muestran las primeras %1$d huellas; usa la búsqueda para encontrar las demás.</string>
     <string name="t_rotation">Rotación</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Se coloca en la cara superior debajo del contorno de la placa; arrástrela a su sitio.</string>
     <string name="t_pick_a_footprint_from_the_list">Elija una huella de la lista.</string>

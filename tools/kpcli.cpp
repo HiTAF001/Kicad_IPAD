@@ -29,11 +29,13 @@
  *             width TRACK_INDEX W | undo | redo
  */
 #include "kpcore.h"
+#include "libpack.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -2505,6 +2507,231 @@ static int cmdStackupEdit( int aArgc, char** aArgv )
 }
 
 
+/// Library packs: kpcli libpack footprints <dir of .pretty folders> <out> [--version V]
+///                              check <pack> <dir>    every item against its file
+///                              info <pack> | search <pack> <words...> | extract <pack> <Lib:Name>
+static int cmdLibpack( int argc, char** argv )
+{
+    namespace fs = std::filesystem;
+
+    if( argc < 3 )
+    {
+        fprintf( stderr, "usage: kpcli libpack footprints <dir> <out.nlpack> [--version V]\n"
+                         "       kpcli libpack check <pack> <dir>\n       kpcli libpack info <pack>\n"
+                         "       kpcli libpack search <pack> <words...>\n"
+                         "       kpcli libpack extract <pack> <Lib:Name>\n" );
+        return 2;
+    }
+
+    std::string mode = argv[1];
+
+    // KiCad's files as the repository has them: the Windows installer writes CRLF
+    auto readUnix = []( const fs::path& aPath, std::string& aOut )
+    {
+        if( !readFile( aPath.string().c_str(), aOut ) )
+            return false;
+
+        aOut.erase( std::remove( aOut.begin(), aOut.end(), '\r' ), aOut.end() );
+        return true;
+    };
+
+    // library -> footprint names, both in the order the apps list them
+    auto scan = []( const fs::path& aRoot )
+    {
+        auto less = []( const std::string& a, const std::string& b )
+        {
+            auto key = []( const std::string& s )
+            {
+                std::string k = s;
+                std::transform( k.begin(), k.end(), k.begin(), []( unsigned char c ) { return char( tolower( c ) ); } );
+                return k;
+            };
+
+            std::string ka = key( a ), kb = key( b );
+            return ka != kb ? ka < kb : a < b;
+        };
+
+        std::map<std::string, std::vector<std::string>, decltype( less )> libs( less );
+
+        for( const auto& dir : fs::directory_iterator( aRoot ) )
+        {
+            if( !dir.is_directory() || dir.path().extension() != ".pretty" )
+                continue;
+
+            std::vector<std::string>& names = libs[dir.path().stem().string()];
+
+            for( const auto& file : fs::directory_iterator( dir.path() ) )
+            {
+                if( file.path().extension() == ".kicad_mod" )
+                    names.push_back( file.path().stem().string() );
+            }
+
+            std::sort( names.begin(), names.end(), less );
+        }
+
+        return std::vector<std::pair<std::string, std::vector<std::string>>>( libs.begin(), libs.end() );
+    };
+
+    if( mode == "footprints" && argc >= 4 )
+    {
+        std::string version;
+
+        for( int i = 4; i + 1 < argc; ++i )
+        {
+            if( !strcmp( argv[i], "--version" ) )
+                version = argv[++i];
+        }
+
+        kp::LibPackWriter writer( kp::LibPack::FOOTPRINTS, "KiCad footprint library", version, "CC-BY-SA 4.0" );
+        size_t            files = 0, bytes = 0;
+
+        for( const auto& [lib, names] : scan( argv[2] ) )
+        {
+            for( const std::string& name : names )
+            {
+                std::string text;
+
+                if( !readUnix( fs::path( argv[2] ) / ( lib + ".pretty" ) / ( name + ".kicad_mod" ), text ) )
+                {
+                    fprintf( stderr, "cannot read %s:%s\n", lib.c_str(), name.c_str() );
+                    return 1;
+                }
+
+                try
+                {
+                    writer.AddFootprint( lib, name, text );
+                }
+                catch( const std::exception& e )
+                {
+                    fprintf( stderr, "%s:%s: %s\n", lib.c_str(), name.c_str(), e.what() );
+                    return 1;
+                }
+
+                ++files;
+                bytes += text.size();
+            }
+        }
+
+        if( files == 0 )
+        {
+            fprintf( stderr, "no .pretty folders with footprints in %s\n", argv[2] );
+            return 1;
+        }
+
+        std::string out = writer.Finish();
+        FILE*       f = fopen( argv[3], "wb" );
+        bool        ok = f && fwrite( out.data(), 1, out.size(), f ) == out.size();
+
+        if( f )
+            ok = fclose( f ) == 0 && ok;
+
+        printf( "footprints=%zu text=%.1fMB pack=%.2fMB %s\n", files, double( bytes ) / 1048576,
+                double( out.size() ) / 1048576, ok ? "written" : "WRITE FAILED" );
+        return ok ? 0 : 1;
+    }
+
+    std::string data;
+
+    if( !readFile( argv[2], data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", argv[2] );
+        return 1;
+    }
+
+    char  err[512] = { 0 };
+    auto  start = std::chrono::steady_clock::now();
+    auto* pack = kp_libpack_open( data.data(), data.size(), err, sizeof( err ) );
+    auto  ms = [&]() { return std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - start ).count(); };
+
+    if( !pack )
+    {
+        fprintf( stderr, "%s\n", err );
+        return 1;
+    }
+
+    int rc = 0;
+
+    if( mode == "info" )
+    {
+        printf( "%s %s (%s)\nlibraries: %d  items: %d  size: %.2f MB  opened in %.1f ms\n", kp_libpack_source( pack ),
+                kp_libpack_version( pack ), kp_libpack_licence( pack ), kp_libpack_library_count( pack ),
+                kp_libpack_item_count( pack ), double( data.size() ) / 1048576, ms() );
+    }
+    else if( mode == "search" )
+    {
+        std::string query;
+
+        for( int i = 3; i < argc; ++i )
+            query += std::string( i > 3 ? " " : "" ) + argv[i];
+
+        std::vector<int32_t> hits( size_t( std::max( 1, kp_libpack_item_count( pack ) ) ) );
+        start = std::chrono::steady_clock::now();
+
+        int    n = kp_libpack_search( pack, query.c_str(), -1, hits.data(), int32_t( hits.size() ) );
+        double took = ms();
+
+        for( int i = 0; i < std::min( n, 20 ); ++i )
+        {
+            printf( "%s:%s\n", kp_libpack_library_name( pack, kp_libpack_item_library( pack, hits[size_t( i )] ) ),
+                    kp_libpack_item_name( pack, hits[size_t( i )] ) );
+        }
+
+        printf( "matches: %d in %.1f ms\n", n, took );
+    }
+    else if( mode == "extract" && argc >= 4 )
+    {
+        size_t length = 0;
+        char*  text = kp_libpack_read( pack, kp_libpack_find( pack, argv[3] ), &length );
+
+        if( text )
+            fwrite( text, 1, length, stdout );
+        else
+            rc = 1;
+
+        kp_libpack_text_free( text );
+    }
+    else if( mode == "check" && argc >= 4 )
+    {
+        int same = 0, different = 0, files = 0;
+
+        for( const auto& [lib, names] : scan( argv[3] ) )
+        {
+            for( const std::string& name : names )
+            {
+                std::string want;
+                size_t      length = 0;
+                std::string id = lib + ":" + name;
+                char*       text = kp_libpack_read( pack, kp_libpack_find( pack, id.c_str() ), &length );
+                bool        ok = text && readUnix( fs::path( argv[3] ) / ( lib + ".pretty" ) / ( name + ".kicad_mod" ), want )
+                          && want.size() == length && !memcmp( want.data(), text, length );
+
+                ++files;
+                same += ok;
+                different += !ok;
+
+                if( !ok && different <= 10 )
+                    printf( "DIFFERENT %s\n", id.c_str() );
+
+                kp_libpack_text_free( text );
+            }
+        }
+
+        bool ok = different == 0 && files == kp_libpack_item_count( pack );
+        printf( "files=%d same=%d different=%d pack items=%d: %s\n", files, same, different, kp_libpack_item_count( pack ),
+                ok ? "OK" : "FAILED" );
+        rc = ok ? 0 : 1;
+    }
+    else
+    {
+        fprintf( stderr, "unknown libpack command\n" );
+        rc = 2;
+    }
+
+    kp_libpack_free( pack );
+    return rc;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -2515,6 +2742,9 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 2 && !strcmp( argv[1], "libpack" ) )
+        return cmdLibpack( argc - 1, argv + 1 );
 
     if( argc >= 4 && !strcmp( argv[1], "edit" ) )
         return cmdEdit( argc - 2, argv + 2 );

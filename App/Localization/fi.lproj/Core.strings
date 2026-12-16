@@ -175,6 +175,7 @@
 "Add {0}" = "Lisää {0}";
 "Not a library table" = "Ei ole kirjastotaulukko";
 "Not a symbol library" = "Ei ole symbolikirjasto";
+"The library file is damaged." = "Kirjastotiedosto on vioittunut.";
 "Hole walls" = "Reikien seinämät";
 "Holes" = "Reiät";
 "Labels ({0})" = "Nimiöt ({0})";

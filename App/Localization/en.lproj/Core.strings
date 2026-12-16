@@ -175,6 +175,7 @@
 "Add {0}" = "Add {0}";
 "Not a library table" = "Not a library table";
 "Not a symbol library" = "Not a symbol library";
+"The library file is damaged." = "The library file is damaged.";
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";

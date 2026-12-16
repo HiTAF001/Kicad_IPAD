@@ -296,6 +296,9 @@
     <string name="t_folder">Kansio: %1$s</string>
     <string name="t_no_footprint_libraries_pretty_folders_were_found">Tästä kansiosta ei löytynyt footprint-kirjastoja (.pretty-kansioita).</string>
     <string name="t_search_footprints">Hae footprinteja</string>
+    <string name="t_all_libraries">Kaikki kirjastot</string>
+    <string name="t_built_in_library">Sisäänrakennettu kirjasto: %1$s</string>
+    <string name="t_the_first_footprints_are_listed_search_to_find_o">Luettelossa on ensimmäiset %1$d footprintia; löydät muut haulla.</string>
     <string name="t_rotation">Kierto</string>
     <string name="t_placed_on_the_front_side_below_the_board_outline">Sijoitetaan etupuolelle piirilevyn ääriviivan alle; vedä se paikalleen.</string>
     <string name="t_pick_a_footprint_from_the_list">Valitse footprint luettelosta.</string>

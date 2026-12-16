@@ -741,6 +741,39 @@ const char*      kp_fp_lib_table_uri( const kp_fp_lib_table* table, int32_t inde
 const char*      kp_fp_lib_table_descr( const kp_fp_lib_table* table, int32_t index );
 
 /*
+ * Library packs: a whole KiCad library (all footprint libraries) in one read-only file that
+ * ships with the app; made with `kpcli libpack`. Opening reads only the index. All calls on an
+ * open pack may come from several threads at once.
+ */
+typedef struct kp_libpack kp_libpack;
+
+/** data is not copied: keep it (a mapped file) alive and unchanged until kp_libpack_free. */
+kp_libpack* kp_libpack_open( const void* data, size_t length, char* error, size_t error_size );
+void        kp_libpack_free( kp_libpack* pack );
+/** Where the library comes from, e.g. "KiCad footprint library", "10.0.4", "CC-BY-SA 4.0". */
+const char* kp_libpack_source( const kp_libpack* pack );
+const char* kp_libpack_version( const kp_libpack* pack );
+const char* kp_libpack_licence( const kp_libpack* pack );
+int32_t     kp_libpack_library_count( const kp_libpack* pack );
+const char* kp_libpack_library_name( const kp_libpack* pack, int32_t library );
+/** The items of a library are library_first .. library_first + library_size - 1. */
+int32_t     kp_libpack_library_first( const kp_libpack* pack, int32_t library );
+int32_t     kp_libpack_library_size( const kp_libpack* pack, int32_t library );
+int32_t     kp_libpack_item_count( const kp_libpack* pack );
+int32_t     kp_libpack_item_library( const kp_libpack* pack, int32_t item );
+const char* kp_libpack_item_name( const kp_libpack* pack, int32_t item );
+const char* kp_libpack_item_descr( const kp_libpack* pack, int32_t item );
+/** "Library:Name" -> item, -1 when the pack does not have it. */
+int32_t     kp_libpack_find( const kp_libpack* pack, const char* id );
+/** Items that contain every word of query in their name, library, description or keywords, best
+ *  match first; library = -1 searches all. Writes up to max items and returns how many. */
+int32_t     kp_libpack_search( const kp_libpack* pack, const char* query, int32_t library, int32_t* items,
+                               int32_t max );
+/** The item's file text (free with kp_libpack_text_free), NULL when it cannot be read. */
+char*       kp_libpack_read( const kp_libpack* pack, int32_t item, size_t* length );
+void        kp_libpack_text_free( char* text );
+
+/*
  * Phase 9: library parts from datasheet data (docs/faz9-datasheet-kutuphane.md). A footprint
  * from package dimensions (IPC-7351B land patterns) and a symbol from a pin list, both
  * described as JSON, and the helpers that add them to a project's libraries. Every call

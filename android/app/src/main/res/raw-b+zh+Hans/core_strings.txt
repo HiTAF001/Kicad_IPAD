@@ -174,6 +174,7 @@ No schematic	没有原理图
 Add {0}	添加 {0}
 Not a library table	不是库表
 Not a symbol library	不是符号库
+The library file is damaged.	库文件已损坏。
 Hole walls	孔壁
 Holes	孔
 Labels ({0})	标签（{0}）
