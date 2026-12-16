@@ -15,7 +15,7 @@ private val PLACEHOLDER_REGEX = Regex("%lld|%@")
  */
 @Composable
 fun tr(key: String, vararg args: Any): String {
-    val id = UI_STRINGS[key]
+    val id = uiStringRes(key)
     if (id != null) {
         return if (args.isEmpty()) stringResource(id) else stringResource(id, *args)
     }
@@ -27,7 +27,7 @@ fun tr(key: String, vararg args: Any): String {
  * Missing keys fall back to the English key with `%@` / `%lld` placeholders filled in.
  */
 fun Context.tr(key: String, vararg args: Any): String {
-    val id = UI_STRINGS[key]
+    val id = uiStringRes(key)
     if (id != null) {
         return if (args.isEmpty()) getString(id) else getString(id, *args)
     }

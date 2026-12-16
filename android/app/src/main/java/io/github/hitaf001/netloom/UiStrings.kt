@@ -4,181 +4,185 @@
 
 package io.github.hitaf001.netloom
 
-internal val UI_STRINGS: Map<String, Int> = mapOf(
-    "The file could not be opened." to R.string.t_the_file_could_not_be_opened,
-    "Close" to R.string.t_close,
-    "File" to R.string.t_file,
-    "Board" to R.string.t_board,
-    "Contents" to R.string.t_contents,
-    "Performance" to R.string.t_performance,
-    "Warnings" to R.string.t_warnings,
-    "Board info" to R.string.t_board_info,
-    "No board outline (Edge.Cuts)" to R.string.t_no_board_outline_edge_cuts,
-    "%lld straight + %lld arc" to R.string.t_straight_arc,
-    "%lld (+%lld keepout)" to R.string.t_keepout,
-    "None — all connections complete" to R.string.t_none_all_connections_complete,
-    "%lld connections missing (ratsnest)" to R.string.t_connections_missing_ratsnest,
-    "Unknown" to R.string.t_unknown,
-    "Name" to R.string.t_name,
-    "Title" to R.string.t_title,
-    "Revision" to R.string.t_revision,
-    "Company" to R.string.t_company,
-    "Date" to R.string.t_date,
-    "File format" to R.string.t_file_format,
-    "Size" to R.string.t_size,
-    "Dimensions" to R.string.t_dimensions,
-    "Thickness" to R.string.t_thickness,
-    "Copper layers" to R.string.t_copper_layers,
-    "Footprints" to R.string.t_footprints,
-    "Pads" to R.string.t_pads,
-    "Tracks" to R.string.t_tracks,
-    "Vias" to R.string.t_vias,
-    "Holes (total)" to R.string.t_holes_total,
-    "Copper zones" to R.string.t_copper_zones,
-    "Nets" to R.string.t_nets,
-    "Unconnected" to R.string.t_unconnected,
-    "Board graphics" to R.string.t_board_graphics,
-    "Board texts" to R.string.t_board_texts,
-    "Parsing" to R.string.t_parsing,
-    "Geometry" to R.string.t_geometry,
-    "Connectivity" to R.string.t_connectivity,
-    "Triangles" to R.string.t_triangles,
-    "PIC programmer (2 layers)" to R.string.t_pic_programmer_2_layers,
-    "ECC83 tube amplifier (2 layers)" to R.string.t_ecc83_tube_amplifier_2_layers,
-    "The sample file is missing from the app." to R.string.t_the_sample_file_is_missing_from_the_app,
-    "Footprint" to R.string.t_footprint,
-    "Track" to R.string.t_track,
-    "Via" to R.string.t_via,
-    "Graphic" to R.string.t_graphic,
-    "Text" to R.string.t_text,
-    "The file could not be read." to R.string.t_the_file_could_not_be_read,
-    "Tap: select · Tap again: item underneath · Double tap: zoom · Two fingers: fit" to R.string.t_tap_select_tap_again_item_underneath_double_tap_,
-    "BOTTOM VIEW" to R.string.t_bottom_view,
-    "Loading %@…" to R.string.t_loading,
-    "PCB viewer and editor for KiCad files" to R.string.t_pcb_viewer_and_editor_for_kicad_files,
-    "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." to R.string.t_in_the_layers_panel_you_can_turn_layers_and_obje,
-    "Core version %@" to R.string.t_core_version,
-    "Open" to R.string.t_open,
-    "Samples" to R.string.t_samples,
-    "Search" to R.string.t_search,
-    "Measure" to R.string.t_measure,
-    "Fit" to R.string.t_fit,
-    "Layers" to R.string.t_layers,
-    "Info" to R.string.t_info,
-    "Help" to R.string.t_help,
-    "OK" to R.string.t_ok,
-    "Gestures" to R.string.t_gestures,
-    "Tools" to R.string.t_tools,
-    "About" to R.string.t_about,
-    "The file could not be opened" to R.string.t_the_file_could_not_be_opened_2,
-    "Drag with one or two fingers" to R.string.t_drag_with_one_or_two_fingers,
-    "Pinch" to R.string.t_pinch,
-    "Double tap" to R.string.t_double_tap,
-    "Two-finger tap" to R.string.t_two_finger_tap,
-    "Tap" to R.string.t_tap,
-    "Tap the same spot again" to R.string.t_tap_the_same_spot_again,
-    "Highlight net" to R.string.t_highlight_net,
-    "Pad and net names" to R.string.t_pad_and_net_names,
-    "Pans the board" to R.string.t_pans_the_board,
-    "Zooms in and out" to R.string.t_zooms_in_and_out,
-    "Zooms in 2× where you tap" to R.string.t_zooms_in_2_where_you_tap,
-    "Fits the board to the screen" to R.string.t_fits_the_board_to_the_screen,
-    "Selects an item (pad, via, track, footprint, zone…) and shows its details" to R.string.t_selects_an_item_pad_via_track_footprint_zone_and,
-    "Steps through overlapping items" to R.string.t_steps_through_overlapping_items,
-    "Brightens everything on the selected item's net and dims the rest" to R.string.t_brightens_everything_on_the_selected_item_s_net_,
-    "Finds a footprint (R12, U3, 10k) or net (GND, SDA) and goes there" to R.string.t_finds_a_footprint_r12_u3_10k_or_net_gnd_sda_and_,
-    "Tap two points: distance, ΔX, ΔY and angle. Snaps to pad/via centres" to R.string.t_tap_two_points_distance_x_y_and_angle_snaps_to_p,
-    "Pad numbers and net names appear as you zoom in" to R.string.t_pad_numbers_and_net_names_appear_as_you_zoom_in,
-    "View from top" to R.string.t_view_from_top,
-    "View from bottom" to R.string.t_view_from_bottom,
-    "All layers" to R.string.t_all_layers,
-    "Copper only" to R.string.t_copper_only,
-    "Front side only" to R.string.t_front_side_only,
-    "Back side only" to R.string.t_back_side_only,
-    "Bottom view" to R.string.t_bottom_view_2,
-    "Quick select" to R.string.t_quick_select,
-    "Objects" to R.string.t_objects,
-    "Technical layers" to R.string.t_technical_layers,
-    "Edge and user layers" to R.string.t_edge_and_user_layers,
-    "Graphics" to R.string.t_graphics,
-    "Texts" to R.string.t_texts,
-    "Holes" to R.string.t_holes,
-    "Pad numbers and net names" to R.string.t_pad_numbers_and_net_names,
-    "Unconnected (ratsnest)" to R.string.t_unconnected_ratsnest,
-    "No matching footprint" to R.string.t_no_matching_footprint,
-    "back" to R.string.t_back,
-    "No matching net" to R.string.t_no_matching_net,
-    "(unnamed)" to R.string.t_unnamed,
-    "Net: %@" to R.string.t_net,
-    "snapped to pad/via centre" to R.string.t_snapped_to_pad_via_centre,
-    "Tap the second point" to R.string.t_tap_the_second_point,
-    "Tap the first point to measure (snaps to pad and via centres)" to R.string.t_tap_the_first_point_to_measure_snaps_to_pad_and_,
-    "Focus" to R.string.t_focus,
-    "Item underneath" to R.string.t_item_underneath,
-    "Reset measurement" to R.string.t_reset_measurement,
-    "Close measurement" to R.string.t_close_measurement,
-    "Selection" to R.string.t_selection,
-    "Pad" to R.string.t_pad,
-    "Arc track" to R.string.t_arc_track,
-    "Copper zone" to R.string.t_copper_zone,
-    "Net" to R.string.t_net_2,
-    "Gerber and drill files (view only)" to R.string.t_gerber_and_drill_files_view_only,
-    "Type" to R.string.t_type,
-    "Drill holes" to R.string.t_drill_holes,
-    "Drawn objects" to R.string.t_drawn_objects,
-    "Gerber files" to R.string.t_gerber_files,
-    "The selected files are too large." to R.string.t_the_selected_files_are_too_large,
-    "The folder is empty." to R.string.t_the_folder_is_empty,
-    "Viewing Gerber files" to R.string.t_viewing_gerber_files,
-    "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" to R.string.t_open_the_gerber_and_drill_files_of_any_cad_progr,
-    "Schematic" to R.string.t_schematic,
-    "Schematics" to R.string.t_schematics,
-    "Schematic info" to R.string.t_schematic_info,
-    "Schematic (view only)" to R.string.t_schematic_view_only,
-    "Schematic layers" to R.string.t_schematic_layers,
-    "Sheets" to R.string.t_sheets,
-    "Sheet" to R.string.t_sheet,
-    "This sheet" to R.string.t_this_sheet,
-    "On this sheet" to R.string.t_on_this_sheet,
-    "Root sheet" to R.string.t_root_sheet,
-    "Parent sheet" to R.string.t_parent_sheet,
-    "Open sheet" to R.string.t_open_sheet,
-    "Other sheets" to R.string.t_other_sheets,
-    "Missing sub-sheet files" to R.string.t_missing_sub_sheet_files,
-    "Open the project folder to see these sheets." to R.string.t_open_the_project_folder_to_see_these_sheets,
-    "Some sub-sheet files are missing: open the project folder to see every sheet" to R.string.t_some_sub_sheet_files_are_missing_open_the_projec,
-    "Paper" to R.string.t_paper,
-    "Symbol" to R.string.t_symbol,
-    "Symbols" to R.string.t_symbols,
-    "No matching symbol" to R.string.t_no_matching_symbol,
-    "Pin" to R.string.t_pin,
-    "Pins" to R.string.t_pins,
-    "Wire" to R.string.t_wire,
-    "Wires" to R.string.t_wires,
-    "Junction" to R.string.t_junction,
-    "Label" to R.string.t_label,
-    "Labels" to R.string.t_labels,
-    "Note" to R.string.t_note,
-    "Sheet pin" to R.string.t_sheet_pin,
-    "PIC programmer schematic (2 sheets)" to R.string.t_pic_programmer_schematic_2_sheets,
-    "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." to R.string.t_boards_kicad_pcb_and_schematics_kicad_sch_open_d,
-    "Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." to R.string.t_netloom_opens_and_edits_kicad_kicad_pcb_files_an,
-    "Open the project folder" to R.string.t_open_the_project_folder,
-    "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" to R.string.t_brings_every_sheet_of_a_schematic_a_single_kicad,
-    "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" to R.string.t_lists_the_sheets_of_the_hierarchy_parent_sheet_g,
-    "Tap a sheet box" to R.string.t_tap_a_sheet_box,
-    "\"Open sheet\" in its card goes into that sheet" to R.string.t_open_sheet_in_its_card_goes_into_that_sheet,
-    "Shows the net on this sheet; \"Other sheets\" jumps to where it continues" to R.string.t_shows_the_net_on_this_sheet_other_sheets_jumps_t,
-    "Finds symbols and nets on every sheet" to R.string.t_finds_symbols_and_nets_on_every_sheet,
-    "Board / Schematic" to R.string.t_board_schematic,
-    "Switches between the board and the schematic of a project; board edits are kept" to R.string.t_switches_between_the_board_and_the_schematic_of_,
-    "The sheet could not be opened." to R.string.t_the_sheet_could_not_be_opened,
-    "Eagle files" to R.string.t_eagle_files,
-    "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" to R.string.t_autodesk_eagle_boards_brd_and_schematics_sch_eag,
-    "The folder could not be read." to R.string.t_the_folder_could_not_be_read,
-    "Highlight item" to R.string.t_highlight_item,
-    "Open files" to R.string.t_open_files,
-    "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app." to R.string.t_opens_kicad_4_10_board_files_and_kicad_6_10_sche,
-    "More" to R.string.t_more,
-    "Mouse wheel" to R.string.t_mouse_wheel,
-)
+import androidx.annotation.StringRes
+
+@StringRes
+internal fun uiStringRes(key: String): Int? = when (key) {
+    "The file could not be opened." -> R.string.t_the_file_could_not_be_opened
+    "Close" -> R.string.t_close
+    "File" -> R.string.t_file
+    "Board" -> R.string.t_board
+    "Contents" -> R.string.t_contents
+    "Performance" -> R.string.t_performance
+    "Warnings" -> R.string.t_warnings
+    "Board info" -> R.string.t_board_info
+    "No board outline (Edge.Cuts)" -> R.string.t_no_board_outline_edge_cuts
+    "%lld straight + %lld arc" -> R.string.t_straight_arc
+    "%lld (+%lld keepout)" -> R.string.t_keepout
+    "None — all connections complete" -> R.string.t_none_all_connections_complete
+    "%lld connections missing (ratsnest)" -> R.string.t_connections_missing_ratsnest
+    "Unknown" -> R.string.t_unknown
+    "Name" -> R.string.t_name
+    "Title" -> R.string.t_title
+    "Revision" -> R.string.t_revision
+    "Company" -> R.string.t_company
+    "Date" -> R.string.t_date
+    "File format" -> R.string.t_file_format
+    "Size" -> R.string.t_size
+    "Dimensions" -> R.string.t_dimensions
+    "Thickness" -> R.string.t_thickness
+    "Copper layers" -> R.string.t_copper_layers
+    "Footprints" -> R.string.t_footprints
+    "Pads" -> R.string.t_pads
+    "Tracks" -> R.string.t_tracks
+    "Vias" -> R.string.t_vias
+    "Holes (total)" -> R.string.t_holes_total
+    "Copper zones" -> R.string.t_copper_zones
+    "Nets" -> R.string.t_nets
+    "Unconnected" -> R.string.t_unconnected
+    "Board graphics" -> R.string.t_board_graphics
+    "Board texts" -> R.string.t_board_texts
+    "Parsing" -> R.string.t_parsing
+    "Geometry" -> R.string.t_geometry
+    "Connectivity" -> R.string.t_connectivity
+    "Triangles" -> R.string.t_triangles
+    "PIC programmer (2 layers)" -> R.string.t_pic_programmer_2_layers
+    "ECC83 tube amplifier (2 layers)" -> R.string.t_ecc83_tube_amplifier_2_layers
+    "The sample file is missing from the app." -> R.string.t_the_sample_file_is_missing_from_the_app
+    "Footprint" -> R.string.t_footprint
+    "Track" -> R.string.t_track
+    "Via" -> R.string.t_via
+    "Graphic" -> R.string.t_graphic
+    "Text" -> R.string.t_text
+    "The file could not be read." -> R.string.t_the_file_could_not_be_read
+    "Tap: select · Tap again: item underneath · Double tap: zoom · Two fingers: fit" -> R.string.t_tap_select_tap_again_item_underneath_double_tap_
+    "BOTTOM VIEW" -> R.string.t_bottom_view
+    "Loading %@…" -> R.string.t_loading
+    "PCB viewer and editor for KiCad files" -> R.string.t_pcb_viewer_and_editor_for_kicad_files
+    "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." -> R.string.t_in_the_layers_panel_you_can_turn_layers_and_obje
+    "Core version %@" -> R.string.t_core_version
+    "Open" -> R.string.t_open
+    "Samples" -> R.string.t_samples
+    "Search" -> R.string.t_search
+    "Measure" -> R.string.t_measure
+    "Fit" -> R.string.t_fit
+    "Layers" -> R.string.t_layers
+    "Info" -> R.string.t_info
+    "Help" -> R.string.t_help
+    "OK" -> R.string.t_ok
+    "Gestures" -> R.string.t_gestures
+    "Tools" -> R.string.t_tools
+    "About" -> R.string.t_about
+    "The file could not be opened" -> R.string.t_the_file_could_not_be_opened_2
+    "Drag with one or two fingers" -> R.string.t_drag_with_one_or_two_fingers
+    "Pinch" -> R.string.t_pinch
+    "Double tap" -> R.string.t_double_tap
+    "Two-finger tap" -> R.string.t_two_finger_tap
+    "Tap" -> R.string.t_tap
+    "Tap the same spot again" -> R.string.t_tap_the_same_spot_again
+    "Highlight net" -> R.string.t_highlight_net
+    "Pad and net names" -> R.string.t_pad_and_net_names
+    "Pans the board" -> R.string.t_pans_the_board
+    "Zooms in and out" -> R.string.t_zooms_in_and_out
+    "Zooms in 2× where you tap" -> R.string.t_zooms_in_2_where_you_tap
+    "Fits the board to the screen" -> R.string.t_fits_the_board_to_the_screen
+    "Selects an item (pad, via, track, footprint, zone…) and shows its details" -> R.string.t_selects_an_item_pad_via_track_footprint_zone_and
+    "Steps through overlapping items" -> R.string.t_steps_through_overlapping_items
+    "Brightens everything on the selected item's net and dims the rest" -> R.string.t_brightens_everything_on_the_selected_item_s_net_
+    "Finds a footprint (R12, U3, 10k) or net (GND, SDA) and goes there" -> R.string.t_finds_a_footprint_r12_u3_10k_or_net_gnd_sda_and_
+    "Tap two points: distance, ΔX, ΔY and angle. Snaps to pad/via centres" -> R.string.t_tap_two_points_distance_x_y_and_angle_snaps_to_p
+    "Pad numbers and net names appear as you zoom in" -> R.string.t_pad_numbers_and_net_names_appear_as_you_zoom_in
+    "View from top" -> R.string.t_view_from_top
+    "View from bottom" -> R.string.t_view_from_bottom
+    "All layers" -> R.string.t_all_layers
+    "Copper only" -> R.string.t_copper_only
+    "Front side only" -> R.string.t_front_side_only
+    "Back side only" -> R.string.t_back_side_only
+    "Bottom view" -> R.string.t_bottom_view_2
+    "Quick select" -> R.string.t_quick_select
+    "Objects" -> R.string.t_objects
+    "Technical layers" -> R.string.t_technical_layers
+    "Edge and user layers" -> R.string.t_edge_and_user_layers
+    "Graphics" -> R.string.t_graphics
+    "Texts" -> R.string.t_texts
+    "Holes" -> R.string.t_holes
+    "Pad numbers and net names" -> R.string.t_pad_numbers_and_net_names
+    "Unconnected (ratsnest)" -> R.string.t_unconnected_ratsnest
+    "No matching footprint" -> R.string.t_no_matching_footprint
+    "back" -> R.string.t_back
+    "No matching net" -> R.string.t_no_matching_net
+    "(unnamed)" -> R.string.t_unnamed
+    "Net: %@" -> R.string.t_net
+    "snapped to pad/via centre" -> R.string.t_snapped_to_pad_via_centre
+    "Tap the second point" -> R.string.t_tap_the_second_point
+    "Tap the first point to measure (snaps to pad and via centres)" -> R.string.t_tap_the_first_point_to_measure_snaps_to_pad_and_
+    "Focus" -> R.string.t_focus
+    "Item underneath" -> R.string.t_item_underneath
+    "Reset measurement" -> R.string.t_reset_measurement
+    "Close measurement" -> R.string.t_close_measurement
+    "Selection" -> R.string.t_selection
+    "Pad" -> R.string.t_pad
+    "Arc track" -> R.string.t_arc_track
+    "Copper zone" -> R.string.t_copper_zone
+    "Net" -> R.string.t_net_2
+    "Gerber and drill files (view only)" -> R.string.t_gerber_and_drill_files_view_only
+    "Type" -> R.string.t_type
+    "Drill holes" -> R.string.t_drill_holes
+    "Drawn objects" -> R.string.t_drawn_objects
+    "Gerber files" -> R.string.t_gerber_files
+    "The selected files are too large." -> R.string.t_the_selected_files_are_too_large
+    "The folder is empty." -> R.string.t_the_folder_is_empty
+    "Viewing Gerber files" -> R.string.t_viewing_gerber_files
+    "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" -> R.string.t_open_the_gerber_and_drill_files_of_any_cad_progr
+    "Schematic" -> R.string.t_schematic
+    "Schematics" -> R.string.t_schematics
+    "Schematic info" -> R.string.t_schematic_info
+    "Schematic (view only)" -> R.string.t_schematic_view_only
+    "Schematic layers" -> R.string.t_schematic_layers
+    "Sheets" -> R.string.t_sheets
+    "Sheet" -> R.string.t_sheet
+    "This sheet" -> R.string.t_this_sheet
+    "On this sheet" -> R.string.t_on_this_sheet
+    "Root sheet" -> R.string.t_root_sheet
+    "Parent sheet" -> R.string.t_parent_sheet
+    "Open sheet" -> R.string.t_open_sheet
+    "Other sheets" -> R.string.t_other_sheets
+    "Missing sub-sheet files" -> R.string.t_missing_sub_sheet_files
+    "Open the project folder to see these sheets." -> R.string.t_open_the_project_folder_to_see_these_sheets
+    "Some sub-sheet files are missing: open the project folder to see every sheet" -> R.string.t_some_sub_sheet_files_are_missing_open_the_projec
+    "Paper" -> R.string.t_paper
+    "Symbol" -> R.string.t_symbol
+    "Symbols" -> R.string.t_symbols
+    "No matching symbol" -> R.string.t_no_matching_symbol
+    "Pin" -> R.string.t_pin
+    "Pins" -> R.string.t_pins
+    "Wire" -> R.string.t_wire
+    "Wires" -> R.string.t_wires
+    "Junction" -> R.string.t_junction
+    "Label" -> R.string.t_label
+    "Labels" -> R.string.t_labels
+    "Note" -> R.string.t_note
+    "Sheet pin" -> R.string.t_sheet_pin
+    "PIC programmer schematic (2 sheets)" -> R.string.t_pic_programmer_schematic_2_sheets
+    "Boards (.kicad_pcb) and schematics (.kicad_sch) open directly; pick the project folder to get every sheet and switch between board and schematic. Gerber and drill files can be opened too: pick them all at once, their folder or their ZIP." -> R.string.t_boards_kicad_pcb_and_schematics_kicad_sch_open_d
+    "Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." -> R.string.t_netloom_opens_and_edits_kicad_kicad_pcb_files_an
+    "Open the project folder" -> R.string.t_open_the_project_folder
+    "Brings every sheet of a schematic; a single .kicad_sch file shows only its own sheet" -> R.string.t_brings_every_sheet_of_a_schematic_a_single_kicad
+    "Lists the sheets of the hierarchy; \"Parent sheet\" goes one level up" -> R.string.t_lists_the_sheets_of_the_hierarchy_parent_sheet_g
+    "Tap a sheet box" -> R.string.t_tap_a_sheet_box
+    "\"Open sheet\" in its card goes into that sheet" -> R.string.t_open_sheet_in_its_card_goes_into_that_sheet
+    "Shows the net on this sheet; \"Other sheets\" jumps to where it continues" -> R.string.t_shows_the_net_on_this_sheet_other_sheets_jumps_t
+    "Finds symbols and nets on every sheet" -> R.string.t_finds_symbols_and_nets_on_every_sheet
+    "Board / Schematic" -> R.string.t_board_schematic
+    "Switches between the board and the schematic of a project; board edits are kept" -> R.string.t_switches_between_the_board_and_the_schematic_of_
+    "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
+    "Eagle files" -> R.string.t_eagle_files
+    "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" -> R.string.t_autodesk_eagle_boards_brd_and_schematics_sch_eag
+    "The folder could not be read." -> R.string.t_the_folder_could_not_be_read
+    "Highlight item" -> R.string.t_highlight_item
+    "Open files" -> R.string.t_open_files
+    "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app." -> R.string.t_opens_kicad_4_10_board_files_and_kicad_6_10_sche
+    "More" -> R.string.t_more
+    "Mouse wheel" -> R.string.t_mouse_wheel
+    else -> null
+}

@@ -1,6 +1,15 @@
 // Netloom - PCB design for Android
 // Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
+import javax.inject.Inject
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -34,21 +43,37 @@ require(versionMajor >= 0 && versionMinor in 0..9999 && versionPatch in 0..99) {
 }
 val derivedVersionCode = versionMajor * 1_000_000 + versionMinor * 100 + versionPatch
 
-val samplesAssetsRoot = layout.buildDirectory.dir("generated/netloomSamples")
+abstract class SyncSamplesTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceDir: DirectoryProperty
 
-val syncSamples by tasks.registering(Sync::class) {
-    from(file("../../samples")) {
-        include(
-            "pic_programmer.kicad_pcb",
-            "pic_programmer.kicad_sch",
-            "pic_sockets.kicad_sch",
-            "ecc83-pp.kicad_pcb",
-            "netloom_test.kicad_mod",
-            "testlib/**",
-        )
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun syncSamples() {
+        val src = sourceDir.get().asFile
+        val dst = outputDir.get().asFile
+        fileSystemOperations.sync {
+            from(src) {
+                include(
+                    "pic_programmer.kicad_pcb",
+                    "pic_programmer.kicad_sch",
+                    "pic_sockets.kicad_sch",
+                    "ecc83-pp.kicad_pcb",
+                    "netloom_test.kicad_mod",
+                    "testlib/**",
+                )
+                into("samples")
+            }
+            includeEmptyDirs = false
+            into(dst)
+        }
     }
-    includeEmptyDirs = false
-    into(samplesAssetsRoot.map { it.dir("samples") })
 }
 
 android {
@@ -105,27 +130,28 @@ android {
         }
     }
 
-    sourceSets {
-        getByName("main") {
-            assets.srcDir(samplesAssetsRoot)
-        }
-    }
-
     lint {
         abortOnError = true
         warningsAsErrors = false
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
+        val syncTask = tasks.register<SyncSamplesTask>("sync${variantName}Samples") {
+            sourceDir.set(layout.projectDirectory.dir("../../samples"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            syncTask,
+            SyncSamplesTask::outputDir,
+        )
     }
 }
 
-tasks.configureEach {
-    if (name != syncSamples.name && (name == "preBuild" || name.contains("Assets") || name.contains("Lint") || name.startsWith("lint"))) {
-        dependsOn(syncSamples)
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

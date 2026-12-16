@@ -14,7 +14,7 @@
         android:name=".NetloomApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Netloom"
+        android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
@@ -39,14 +39,14 @@
                 <data android:scheme="file" />
                 <data android:host="*" />
                 <data android:mimeType="*/*" />
-                <data android:pathPattern=".*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\..*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sch" />
             </intent-filter>
 
             <intent-filter>
@@ -56,14 +56,14 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:host="*" />
-                <data android:pathPattern=".*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_pcb" />
-                <data android:pathPattern=".*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\..*\\.kicad_sch" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_pcb" />
+                <data android:pathPattern="/.*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sch" />
             </intent-filter>
 
         </activity>

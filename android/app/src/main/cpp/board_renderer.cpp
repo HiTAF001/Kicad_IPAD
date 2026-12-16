@@ -35,7 +35,8 @@ void main()
 )";
 
 /// KiCad's default ratsnest colour.
-const float RATSNEST_COLOR[4] = { 245.0f / 255, 1.0f, 213.0f / 255, 0.75f };
+const float      RATSNEST_COLOR[4] = { 245.0f / 255, 1.0f, 213.0f / 255, 0.75f };
+constexpr double PI = 3.14159265358979323846;
 
 GLuint compileShader( GLenum aType, const char* aSource )
 {
@@ -81,7 +82,7 @@ void addDisc( std::vector<float>& aOut, double aX, double aY, double aRadius )
 
     for( int i = 0; i < segments; i++ )
     {
-        const double a0 = 2 * M_PI * i / segments, a1 = 2 * M_PI * ( i + 1 ) / segments;
+        const double a0 = 2 * PI * i / segments, a1 = 2 * PI * ( i + 1 ) / segments;
         addTriangle( aOut, aX, aY, aX + std::cos( a0 ) * aRadius, aY + std::sin( a0 ) * aRadius,
                      aX + std::cos( a1 ) * aRadius, aY + std::sin( a1 ) * aRadius );
     }
@@ -94,7 +95,7 @@ void addRing( std::vector<float>& aOut, double aX, double aY, double aRadius, do
 
     for( int i = 0; i < segments; i++ )
     {
-        const double a0 = 2 * M_PI * i / segments, a1 = 2 * M_PI * ( i + 1 ) / segments;
+        const double a0 = 2 * PI * i / segments, a1 = 2 * PI * ( i + 1 ) / segments;
         const double c0 = std::cos( a0 ), s0 = std::sin( a0 ), c1 = std::cos( a1 ), s1 = std::sin( a1 );
         addTriangle( aOut, aX + c0 * r0, aY + s0 * r0, aX + c0 * r1, aY + s0 * r1, aX + c1 * r1, aY + s1 * r1 );
         addTriangle( aOut, aX + c0 * r0, aY + s0 * r0, aX + c1 * r1, aY + s1 * r1, aX + c1 * r0, aY + s1 * r0 );
@@ -207,9 +208,10 @@ void BoardRenderer::surfaceCreated()
     GLint samples = 0, stencil = 0;
     glGetIntegerv( GL_SAMPLES, &samples );
     glGetIntegerv( GL_STENCIL_BITS, &stencil );
-    LOG_INFO( "GL: %s, %s, samples %d, stencil %d",
-                         (const char*) glGetString( GL_RENDERER ), (const char*) glGetString( GL_VERSION ), samples,
-                         stencil );
+    const char* glRenderer = reinterpret_cast<const char*>( glGetString( GL_RENDERER ) );
+    const char* glVersion = reinterpret_cast<const char*>( glGetString( GL_VERSION ) );
+    LOG_INFO( "GL: %s, %s, samples %d, stencil %d", glRenderer ? glRenderer : "?", glVersion ? glVersion : "?",
+              samples, stencil );
     m_reload = true;
 }
 

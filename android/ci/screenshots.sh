@@ -32,7 +32,7 @@ shoot() {
 
 shoot_set() {
     local prefix="$1"
-    adb shell cmd locale set-app-locales "$PKG" --locales en || true
+    adb shell cmd locale set-app-locales "$PKG" --user current --locales en || true
     shoot "${prefix}01-welcome"
     shoot "${prefix}02-pic-front" --es openSample pic_programmer
     shoot "${prefix}03-pic-back" --es openSample pic_programmer --ez flip true
@@ -48,9 +48,9 @@ shoot_set() {
     shoot "${prefix}13-schematic-select" --es openSample pic_programmer_sch --es demo select
     shoot "${prefix}14-schematic-sheet" --es openSample pic_programmer_sch --es demo sheet
 
-    adb shell cmd locale set-app-locales "$PKG" --locales tr
+    adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
     shoot "${prefix}15-turkish-help" --es openSample pic_programmer --es panel help
-    adb shell cmd locale set-app-locales "$PKG" --locales en
+    adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 }
 
 adb logcat -c || true

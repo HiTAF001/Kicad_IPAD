@@ -189,10 +189,14 @@ def ui_strings_kt(keys, names):
              '\n',
              'package io.github.hitaf001.netloom\n',
              '\n',
-             'internal val UI_STRINGS: Map<String, Int> = mapOf(\n']
+             'import androidx.annotation.StringRes\n',
+             '\n',
+             '@StringRes\n',
+             'internal fun uiStringRes(key: String): Int? = when (key) {\n']
     for k in keys:
-        lines.append('    "%s" to R.string.%s,\n' % (kotlin_escape(k), names[k]))
-    lines.append(')\n')
+        lines.append('    "%s" -> R.string.%s\n' % (kotlin_escape(k), names[k]))
+    lines.append('    else -> null\n')
+    lines.append('}\n')
     return ''.join(lines)
 
 
