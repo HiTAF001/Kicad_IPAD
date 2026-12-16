@@ -164,6 +164,8 @@
     <string name="t_holes">Delikler</string>
     <string name="t_pad_numbers_and_net_names">Pad numaraları ve net adları</string>
     <string name="t_unconnected_ratsnest">Bağlanmamış bağlantılar (ratsnest)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">Kart bu cihazın grafik belleği için çok büyük (%1$d MB köşe, %2$d MB indeks).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Grafik belleği ayrılamadı (kart çok büyük olabilir).</string>
     <string name="t_the_board_could_not_be_built">Kart oluşturulamadı.</string>
     <string name="t_the_edit_could_not_be_made">Düzenleme yapılamadı.</string>
     <string name="t_no_matching_footprint">Eşleşen footprint yok</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">Klasör boş.</string>
     <string name="t_viewing_gerber_files">Gerber dosyalarını görüntüleme</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Herhangi bir CAD programının Gerber ve delik dosyalarını (birkaçını birden, klasörünü ya da ZIP\'ini) aç; sipariş vermeden önce katman katman incele</string>
+    <string name="t_out_of_memory">Bellek yetersiz.</string>
+    <string name="t_the_files_could_not_be_opened">Dosyalar açılamadı.</string>
     <string name="t_schematic">Şema</string>
     <string name="t_schematics">Şemalar</string>
     <string name="t_schematic_info">Şema bilgisi</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Tüm sayfalardaki sembolleri ve netleri bulur</string>
     <string name="t_board_schematic">Kart / Şema</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Projenin kartı ile şeması arasında geçiş yapar; karttaki düzenlemeler korunur</string>
+    <string name="t_no_schematic_file_was_found">Şema dosyası bulunamadı.</string>
     <string name="t_the_sheet_could_not_be_opened">Sayfa açılamadı.</string>
     <string name="t_new_board">Yeni kart</string>
     <string name="t_create">Oluştur</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Projeler: %1$d</string>
     <string name="t_link_a_folder">Klasör bağla</string>
     <string name="t_refresh">Yenile</string>
+    <string name="t_not_downloaded_yet">Henüz indirilmedi</string>
     <string name="t_the_item_cannot_be_opened">Öğe açılamıyor</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">“%1$s” artık bulunamıyor. Taşınmış, adı değiştirilmiş ya da silinmiş olabilir.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">Klasöre ulaşılamıyor. Taşınmış, adı değiştirilmiş ya da silinmiş olabilir ya da depolama uygulamasında oturum kapanmış olabilir.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Alt</string>
     <string name="t_impedance">Empedans</string>
     <string name="t_line">Hat</string>
+    <string name="t_calculate">Hesapla</string>
     <string name="t_microstrip">Mikroşerit</string>
     <string name="t_stripline">Şerit hat</string>
     <string name="t_differential_microstrip">Diferansiyel mikroşerit</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Paylaş</string>
     <string name="t_share_2">%1$s dosyasını paylaş</string>
     <string name="t_view_gerber">Gerber\'i görüntüle</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: Google Drive, OneDrive, Dropbox, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: Google Drive, OneDrive, Dropbox, Nextcloud, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.</string>
     <string name="t_single_ended_impedance">Tek uçlu empedans</string>
     <string name="t_tolerance">Tolerans</string>
     <string name="t_pair_width">Çift genişliği</string>
     <string name="t_loss_tangent">Kayıp tanjantı</string>
+    <string name="t_remove_from_list">Listeden kaldır</string>
 </resources>

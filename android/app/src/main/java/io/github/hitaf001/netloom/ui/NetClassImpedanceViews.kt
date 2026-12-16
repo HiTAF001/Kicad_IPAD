@@ -349,12 +349,12 @@ private fun NetClassTargetDetail(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var z0Text by remember(holder, index) { mutableStateOf(if (target.z0 > 0.0) formatZNumber(target.z0) else "") }
-    var zDiffText by remember(holder, index) {
+    var z0Text by rememberSaveable(className, index) { mutableStateOf(if (target.z0 > 0.0) formatZNumber(target.z0) else "") }
+    var zDiffText by rememberSaveable(className, index) {
         mutableStateOf(if (target.zDiff > 0.0) formatZNumber(target.zDiff) else "")
     }
-    var gapText by remember(holder, index) { mutableStateOf(if (target.gap > 0.0) formatZNumber(target.gap) else "") }
-    var toleranceText by remember(holder, index) { mutableStateOf(formatZNumber(target.tolerance)) }
+    var gapText by rememberSaveable(className, index) { mutableStateOf(if (target.gap > 0.0) formatZNumber(target.gap) else "") }
+    var toleranceText by rememberSaveable(className, index) { mutableStateOf(formatZNumber(target.tolerance)) }
 
     fun applyFields(
         nextZ0: String = z0Text,

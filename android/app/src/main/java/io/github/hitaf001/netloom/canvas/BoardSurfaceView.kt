@@ -107,6 +107,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     var routeBuilder: ((List<PointD>, Double, Double) -> RoutePreview?)? = null
     var onRouteFinished: ((RoutePreview?) -> Boolean)? = null
     var onStylus: (() -> Unit)? = null
+    var onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null
 
     private val density: Double
         get() = resources.displayMetrics.density.toDouble().coerceAtLeast(1.0)
@@ -1054,7 +1055,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 camera.snapshot()
             }
             withRenderer { r ->
-                NativeCore.rendererDraw(
+                val status = NativeCore.rendererDraw(
                     renderer = r,
                     width = w,
                     height = h,
@@ -1063,6 +1064,12 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                     zoom = snapshot.zoom,
                     density = density,
                 )
+                if (status != 0) {
+                    val sizes = NativeCore.rendererErrorSizesMB(r)
+                    val vMB = sizes.getOrElse(0) { 0 }
+                    val iMB = sizes.getOrElse(1) { 0 }
+                    post { onRenderError?.invoke(status, vMB, iMB) }
+                }
             }
         }
     }

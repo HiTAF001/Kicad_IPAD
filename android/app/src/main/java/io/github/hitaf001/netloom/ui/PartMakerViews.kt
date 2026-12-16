@@ -64,7 +64,6 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.GeneratedLibraryText
-import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LibGen
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.PackageKind
@@ -82,8 +81,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.max
-import kotlin.math.min
 
 private class PartPreviewHolder {
     var footprint: LoadedBoard? = null
@@ -428,46 +425,9 @@ private fun buildPartPreview(draft: PartDraft, libraryName: String): PartBuildOu
     )
 }
 
-/** The part and its texts (the board bounds leave out the texts). */
-private fun fitBox(board: LoadedBoard, item: PickedItem): BoardBounds {
-    val b = board.bounds
-    val f = board.boundsOf(item, wholeNet = false) ?: return b
-    if (board.isSchematic) {
-        val margin = 2.54
-        return BoardBounds(
-            minX = f.minX - margin,
-            minY = f.minY - margin,
-            maxX = f.maxX + margin,
-            maxY = f.maxY + margin,
-        )
-    }
-    var minX = min(b.minX, f.minX)
-    var minY = min(b.minY, f.minY)
-    var maxX = max(b.maxX, f.maxX)
-    var maxY = max(b.maxY, f.maxY)
-    // stats.texts only counts board-level texts, not footprint texts; scan until a run of misses.
-    var i = 0
-    var misses = 0
-    while (i < 256 && (i < board.stats.texts || misses < 16)) {
-        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false)
-        if (tb != null) {
-            minX = min(minX, tb.minX)
-            minY = min(minY, tb.minY)
-            maxX = max(maxX, tb.maxX)
-            maxY = max(maxY, tb.maxY)
-            misses = 0
-        } else {
-            misses += 1
-        }
-        i += 1
-    }
-    return BoardBounds(
-        minX = minX,
-        minY = minY,
-        maxX = maxX,
-        maxY = maxY,
-    )
-}
+/** The part and its drawn texts (the board bounds leave out the footprint texts). */
+private fun fitBox(board: LoadedBoard, item: PickedItem): BoardBounds =
+    board.previewFitBounds(item)
 
 // ---- Previews -------------------------------------------------------------------------------
 

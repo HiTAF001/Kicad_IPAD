@@ -170,6 +170,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Holes" -> R.string.t_holes
     "Pad numbers and net names" -> R.string.t_pad_numbers_and_net_names
     "Unconnected (ratsnest)" -> R.string.t_unconnected_ratsnest
+    "The board is too large for this device's graphics memory (%lld MB vertices, %lld MB indices)." -> R.string.t_the_board_is_too_large_for_this_device_s_graphic
+    "Could not allocate graphics memory (the board may be too large)." -> R.string.t_could_not_allocate_graphics_memory_the_board_may
     "The board could not be built." -> R.string.t_the_board_could_not_be_built
     "The edit could not be made." -> R.string.t_the_edit_could_not_be_made
     "No matching footprint" -> R.string.t_no_matching_footprint
@@ -237,6 +239,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The folder is empty." -> R.string.t_the_folder_is_empty
     "Viewing Gerber files" -> R.string.t_viewing_gerber_files
     "Open the Gerber and drill files of any CAD program (several at once, their folder or a ZIP) to look at them layer by layer before ordering" -> R.string.t_open_the_gerber_and_drill_files_of_any_cad_progr
+    "Out of memory." -> R.string.t_out_of_memory
+    "The files could not be opened." -> R.string.t_the_files_could_not_be_opened
     "Schematic" -> R.string.t_schematic
     "Schematics" -> R.string.t_schematics
     "Schematic info" -> R.string.t_schematic_info
@@ -278,6 +282,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Finds symbols and nets on every sheet" -> R.string.t_finds_symbols_and_nets_on_every_sheet
     "Board / Schematic" -> R.string.t_board_schematic
     "Switches between the board and the schematic of a project; board edits are kept" -> R.string.t_switches_between_the_board_and_the_schematic_of_
+    "No schematic file was found." -> R.string.t_no_schematic_file_was_found
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
     "New board" -> R.string.t_new_board
     "Create" -> R.string.t_create
@@ -341,6 +346,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Projects: %lld" -> R.string.t_projects
     "Link a folder" -> R.string.t_link_a_folder
     "Refresh" -> R.string.t_refresh
+    "Not downloaded yet" -> R.string.t_not_downloaded_yet
     "The item cannot be opened" -> R.string.t_the_item_cannot_be_opened
     "“%@” cannot be reached any more. It may have been moved, renamed or deleted." -> R.string.t_cannot_be_reached_any_more_it_may_have_been_move
     "The folder cannot be reached. It may have been moved, renamed or deleted, or its storage app may be signed out." -> R.string.t_the_folder_cannot_be_reached_it_may_have_been_mo
@@ -419,6 +425,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Bottom" -> R.string.t_bottom
     "Impedance" -> R.string.t_impedance
     "Line" -> R.string.t_line
+    "Calculate" -> R.string.t_calculate
     "Microstrip" -> R.string.t_microstrip
     "Stripline" -> R.string.t_stripline
     "Differential microstrip" -> R.string.t_differential_microstrip
@@ -511,10 +518,11 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Share" -> R.string.t_share
     "Share %@" -> R.string.t_share_2
     "View Gerber" -> R.string.t_view_gerber
-    "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
+    "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, Nextcloud, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
     "Single-ended impedance" -> R.string.t_single_ended_impedance
     "Tolerance" -> R.string.t_tolerance
     "Pair width" -> R.string.t_pair_width
     "Loss tangent" -> R.string.t_loss_tangent
+    "Remove from list" -> R.string.t_remove_from_list
     else -> null
 }

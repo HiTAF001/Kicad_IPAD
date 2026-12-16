@@ -76,6 +76,9 @@ class FootprintLibrary(private val context: Context) {
     /** The libraries; the picked folder is searched the first time. */
     fun state(): FootprintLibraryState = current ?: scan()
 
+    /** The persisted SAF tree URI string currently chosen as the footprint library folder, if any. */
+    fun treeUriString(): String? = tree?.toString()
+
     /** Takes the folder picked in the system's file browser and remembers it. */
     fun choose(treeUri: Uri): FootprintLibraryState {
         try {

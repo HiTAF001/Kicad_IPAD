@@ -70,8 +70,8 @@ The samples are taken from `samples/` at build time, not copied into `android/`.
 
 Wide windows (700 dp and more): panels as a 380 dp side sheet on the right, selection card top right.
 Narrow windows: panels as modal bottom sheets, selection card at the bottom, toolbar actions that do
-not fit in an overflow menu. Everything works with one hand, a stylus, a mouse (wheel = zoom) and in
-both orientations. Rotation keeps the open file and its edits (view model).
+not fit in an overflow menu. Designed for one hand, a stylus, a mouse (wheel = zoom) and both
+orientations. Rotation keeps the open file and its edits (view model).
 
 Gestures: one or two finger drag pans, pinch zooms around the fingers, double tap zooms 2x, two finger
 tap fits, tap selects, tap again takes the item underneath. Touch tolerance is 12 dp.
@@ -103,13 +103,97 @@ Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programm
 | 4 | Design rule check with `.kicad_pro` / `.kicad_dru` | done, seen in the emulator (CI); not tried on a device |
 | 5 | Fabrication files with JLCPCB / PCBWay presets, opening them as Gerber | done, seen in the emulator (CI); not tried on a device |
 | 6 | Schematic editing, "Update PCB from schematic" | done, seen in the emulator (CI); not tried on a device |
-| 7 | New board, outline, footprint library, new part, projects and locations | written, awaiting CI build and emulator screenshots |
-| 8 | Impedance calculator, net class impedance, stackup editor | impedance calculator written; net class impedance and stackup editor open |
+| 7 | New board, outline, footprint library, new part, projects and locations | done, seen in the emulator (CI); not tried on a device |
+| 8 | Impedance calculator, net class impedance, stackup editor | done, seen in the emulator (CI); not tried on a device |
+| 9 | Parity pass: text parity, GPU memory errors, phone edit bar, preview bounds, SAF tree permission release, bottom sheet insets, missing CI shots | written, awaiting CI build and emulator screenshots |
 
 A phase is done when CI builds the APK, the screenshots match the iPad's, and the 31 core tests and
-`generate.py --check` pass. What was not tried on a real device is listed here:
+`generate.py --check` pass.
 
-- Nothing has been tried on a physical device yet; 32-bit (armeabi-v7a) is built but untested.
+## Not tested on a real device
+
+Nothing has been tried on a physical Android device yet (only emulator screenshots in CI, and the
+parity pass changes have not been built or run in CI yet). In particular, all of the following are
+untested on real hardware:
+
+- Touch gestures (pan, pinch zoom, double tap, two-finger tap, footprint dragging, finger track drawing)
+- Stylus drawing and palm rejection / stylus-vs-finger switching
+- Real folders and cloud storage providers through the system file picker (Google Drive, OneDrive, Dropbox, Nextcloud, SMB/network providers, USB drives), including cloud-only (`FLAG_PARTIAL`) files
+- Saving boards, schematics, `.kicad_dru` files, new parts and fabrication ZIPs back to SAF folders and cloud providers, and external-change conflict handling there
+- Sharing exported files through `FileProvider` and other installed apps
+- Screen rotation, dark mode, soft keyboard insets and process death on a real phone and tablet
+- Performance, frame rate and GPU buffer memory limits on large boards
+- 32-bit `armeabi-v7a` binaries (built in CI, never executed)
+
+## Deliberate differences
+
+Texts used in `App/*.swift` that are intentionally not used on Android:
+
+| iPad text | Reason |
+|---|---|
+| "Keyboard / trackpad" | Apple iPad trackpad section; Android lists "Mouse wheel" under "Gestures". |
+| "Scroll on the trackpad" | Apple trackpad gesture; Android lists "Mouse wheel" ("Zooms in and out"). |
+| "Pinch on the trackpad" | Apple trackpad gesture; Android uses touch "Pinch" and "Mouse wheel". |
+| "Zooms in" | Used on iPad only for "Pinch on the trackpad"; Android "Mouse wheel" uses "Zooms in and out". |
+| "This device does not support Metal graphics." | Apple Metal only; Android uses OpenGL ES 3 (`glEsVersion="0x00030000"`). |
+| "Apple Pencil draws; fingers move the board" | Apple Pencil wording; Android uses "Stylus draws; fingers move the board". |
+| "In the edit bar. Draw with Apple Pencil from a pad, via or track end: the line becomes a clean 45° track that locks onto the copper" | Apple Pencil wording; Android uses "In the edit bar. Draw with a stylus from a pad, via or track end: the line becomes a clean 45° track that locks onto the copper". |
+| "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" | Apple Pencil wording; Android uses "Draw with a stylus from a pad, via or track end · Fingers move the board". |
+| "Layer" | iPad uses a nested `Picker("Layer")` inside the route bar; Android's dropdown uses "Copper layer" directly. |
+| "Open a KiCad file or project folder" | iOS opens files and folders from one picker; Android SAF separates "Open files" and "Open the project folder". |
+| "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick a file from the Files app, iCloud Drive or AirDrop." | iCloud Drive and AirDrop are Apple-only; Android uses "Opens KiCad 4 – 10 board files and KiCad 6 – 10 schematics. Pick files or a project folder from the Files app.". |
+| "Netloom Pro" | Hidden in 0.10.0; Android has no Pro purchase screens and no network access. |
+| "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." | iCloud Drive is Apple-only; Android uses "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, Nextcloud, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.". |
+| "From datasheet" | Hidden in 0.10.0 (Netloom Pro datasheet import feature, excluded on Android). |
+| "Read from the datasheet. Check every row against it before adding the part." | Hidden in 0.10.0 (Netloom Pro datasheet import feature, excluded on Android). |
+
+## Screenshots
+
+Counterparts of every iPad simulator shot (`33-netloom-pro` is omitted because Netloom Pro is hidden in 0.10.0), taken by `android/ci/screenshots.sh`:
+
+| iPad | Android |
+|---|---|
+| 1-welcome | p01-welcome, t01-welcome |
+| 2-pic-front | p02-pic-front, t02-pic-front |
+| 3-pic-back | p03-pic-back, t03-pic-back |
+| 4-ecc83-layers | p04-ecc83-layers, t04-ecc83-layers |
+| 5-pic-info | p05-pic-info, t05-pic-info |
+| 6-select-footprint | p06-select-footprint, t06-select-footprint |
+| 7-net-highlight | p07-net-highlight, t07-net-highlight |
+| 8-measure | p08-measure, t08-measure |
+| 9-labels | p09-labels, t09-labels |
+| 10-search | p10-search, t10-search |
+| 11-edit-rotate | p16-edit, t16-edit |
+| 12-edit-fields | p17-edit-fields, t17-edit-fields |
+| 13-japanese | t39-japanese |
+| 14-german-edit | t19-german-edit |
+| 15-turkish-help | p15-turkish-help, t15-turkish-help |
+| 16-route | p18-route, t18-route |
+| 17-drc | p20-drc, t20-drc |
+| 18-fab | p21-fab, t21-fab |
+| 19-turkish-drc | t23-turkish-drc |
+| 20-gerber | p22-gerber, t22-gerber |
+| 21-gerber-layers | p40-gerber-layers, t40-gerber-layers |
+| 22-schematic | p11-schematic, t11-schematic |
+| 23-schematic-net | p12-schematic-net, t12-schematic-net |
+| 24-schematic-symbol | p13-schematic-select, t13-schematic-select |
+| 25-schematic-subsheet | p14-schematic-sheet, t14-schematic-sheet |
+| 26-schematic-info | p41-schematic-info, t41-schematic-info |
+| 27-schematic-search | p42-schematic-search, t42-schematic-search |
+| 28-new-board | p27-new-board, t27-new-board, p28-new-board-placed, t28-new-board-placed |
+| 29-footprint-library | p29-library, t29-library |
+| 30-pcb-update | p25-pcb-update, t25-pcb-update, t26-turkish-pcb-update |
+| 31-turkish-library | t30-turkish-library |
+| 32-schematic-edit | p24-schematic-edit, t24-schematic-edit |
+| 34-new-part | p31-new-part, t31-new-part, t33-turkish-new-part |
+| 35-locations | p32-locations, t32-locations |
+| 36-location-projects | p43-location-projects, t43-location-projects |
+| 37-turkish-locations | t44-turkish-locations |
+| 38-welcome-recent | p45-welcome-recent, t45-welcome-recent |
+| 39-impedance | p34-impedance, t34-impedance, p35-impedance-coated, t35-impedance-coated |
+| 40-impedance-cpwg | p46-impedance-cpwg, t46-impedance-cpwg |
+| 41-netclass-impedance | p36-net-class-impedance, t36-net-class-impedance |
+| 42-stackup-editor | p37-stackup-editor, t37-stackup-editor, t38-turkish-stackup-editor |
 
 ## Building
 

@@ -164,6 +164,8 @@
     <string name="t_holes">Отверстия</string>
     <string name="t_pad_numbers_and_net_names">Номера площадок и имена цепей</string>
     <string name="t_unconnected_ratsnest">Несоединённое (линии связей)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">Плата слишком велика для графической памяти устройства (%1$d МБ вершин, %2$d МБ индексов).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Не удалось выделить графическую память (плата может быть слишком большой).</string>
     <string name="t_the_board_could_not_be_built">Не удалось построить плату.</string>
     <string name="t_the_edit_could_not_be_made">Не удалось внести изменение.</string>
     <string name="t_no_matching_footprint">Посадочных мест не найдено</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">Папка пуста.</string>
     <string name="t_viewing_gerber_files">Просмотр файлов Gerber</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Откройте файлы Gerber и сверловки из любой САПР (несколько сразу, их папку или ZIP), чтобы проверить их слой за слоем перед заказом</string>
+    <string name="t_out_of_memory">Недостаточно памяти.</string>
+    <string name="t_the_files_could_not_be_opened">Не удалось открыть файлы.</string>
     <string name="t_schematic">Схема</string>
     <string name="t_schematics">Схемы</string>
     <string name="t_schematic_info">Сведения о схеме</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Находит символы и цепи на всех листах</string>
     <string name="t_board_schematic">Плата / Схема</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Переключает между платой и схемой проекта; изменения платы сохраняются</string>
+    <string name="t_no_schematic_file_was_found">Файл схемы не найден.</string>
     <string name="t_the_sheet_could_not_be_opened">Не удалось открыть лист.</string>
     <string name="t_new_board">Новая плата</string>
     <string name="t_create">Создать</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Проектов: %1$d</string>
     <string name="t_link_a_folder">Подключить папку</string>
     <string name="t_refresh">Обновить</string>
+    <string name="t_not_downloaded_yet">Ещё не загружено</string>
     <string name="t_the_item_cannot_be_opened">Не удаётся открыть объект</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">«%1$s» больше недоступен. Возможно, его переместили, переименовали или удалили.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">Папка недоступна. Возможно, её переместили, переименовали или удалили, либо в приложении хранилища выполнен выход.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Снизу</string>
     <string name="t_impedance">Импеданс</string>
     <string name="t_line">Линия</string>
+    <string name="t_calculate">Рассчитать</string>
     <string name="t_microstrip">Микрополосковая линия</string>
     <string name="t_stripline">Полосковая линия</string>
     <string name="t_differential_microstrip">Дифференциальная микрополосковая линия</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Поделиться</string>
     <string name="t_share_2">Поделиться %1$s</string>
     <string name="t_view_gerber">Посмотреть Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Подключите папку из любого хранилища, которое показывает приложение «Файлы»: Google Drive, OneDrive, Dropbox, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Подключите папку из любого хранилища, которое показывает приложение «Файлы»: Google Drive, OneDrive, Dropbox, Nextcloud, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.</string>
     <string name="t_single_ended_impedance">Несимметричный импеданс</string>
     <string name="t_tolerance">Допуск</string>
     <string name="t_pair_width">Ширина пары</string>
     <string name="t_loss_tangent">Тангенс угла потерь</string>
+    <string name="t_remove_from_list">Убрать из списка</string>
 </resources>

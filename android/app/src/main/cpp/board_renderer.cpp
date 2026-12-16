@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -247,6 +248,9 @@ void BoardRenderer::upload()
     m_slots.clear();
     m_groups.clear();
     m_hasMesh = false;
+    m_uploadStatus = UPLOAD_OK;
+    m_vertexMB = 0;
+    m_indexMB = 0;
     m_ratsnestZoom = 0;
     m_ratsnestVertices = 0;
 
@@ -274,20 +278,55 @@ void BoardRenderer::upload()
     if( !vertexData || !indexData || floats == 0 || indices == 0 )
         return;
 
+    const size_t maxSize = static_cast<size_t>( std::numeric_limits<GLsizeiptr>::max() );
+    const bool   vertexOverflow = floats > maxSize / sizeof( float );
+    const bool   indexOverflow = indices > maxSize / sizeof( uint32_t );
+    const size_t vBytes = vertexOverflow ? maxSize : floats * sizeof( float );
+    const size_t iBytes = indexOverflow ? maxSize : indices * sizeof( uint32_t );
+    m_vertexMB = static_cast<int32_t>( ( vBytes + 1048575 ) / 1048576 );
+    m_indexMB = static_cast<int32_t>( ( iBytes + 1048575 ) / 1048576 );
+
+    if( vertexOverflow || indexOverflow )
+    {
+        m_uploadStatus = UPLOAD_TOO_LARGE;
+        LOG_ERROR( "mesh too large for GL buffer: %d MB vertices, %d MB indices", m_vertexMB, m_indexMB );
+        return;
+    }
+
     while( glGetError() != GL_NO_ERROR )
     {
     }
 
     // The mesh stays in the core: the highlight reads it, and a lost GL context needs it again.
     glBindBuffer( GL_ARRAY_BUFFER, m_vertexBuffer );
-    glBufferData( GL_ARRAY_BUFFER, (GLsizeiptr) ( floats * sizeof( float ) ), vertexData, GL_STATIC_DRAW );
-    glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_indexBuffer );
-    glBufferData( GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr) ( indices * sizeof( uint32_t ) ), indexData, GL_STATIC_DRAW );
-    const GLenum error = glGetError();
+    glBufferData( GL_ARRAY_BUFFER, static_cast<GLsizeiptr>( vBytes ), vertexData, GL_STATIC_DRAW );
+    const GLenum vertexError = glGetError();
+    GLenum       indexError = GL_NO_ERROR;
+
+    if( vertexError == GL_NO_ERROR )
+    {
+        glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_indexBuffer );
+        glBufferData( GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>( iBytes ), indexData, GL_STATIC_DRAW );
+        indexError = glGetError();
+    }
+
+    const GLenum error = vertexError != GL_NO_ERROR ? vertexError : indexError;
     m_hasMesh = error == GL_NO_ERROR;
 
     if( !m_hasMesh )
-        LOG_ERROR( "mesh upload failed: 0x%x", error );
+    {
+        glBindBuffer( GL_ARRAY_BUFFER, m_vertexBuffer );
+        glBufferData( GL_ARRAY_BUFFER, 0, nullptr, GL_STATIC_DRAW );
+        glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_indexBuffer );
+        glBufferData( GL_ELEMENT_ARRAY_BUFFER, 0, nullptr, GL_STATIC_DRAW );
+
+        while( glGetError() != GL_NO_ERROR )
+        {
+        }
+
+        m_uploadStatus = UPLOAD_ALLOC_FAILED;
+        LOG_ERROR( "mesh upload failed: 0x%x (%d MB vertices, %d MB indices)", error, m_vertexMB, m_indexMB );
+    }
 }
 
 
@@ -531,7 +570,14 @@ void BoardRenderer::drawOverlay( const FrameView& aView )
 }
 
 
-void BoardRenderer::draw( const FrameView& aView )
+void BoardRenderer::lastUploadSizesMB( int32_t& aVertexMB, int32_t& aIndexMB ) const
+{
+    aVertexMB = m_vertexMB;
+    aIndexMB = m_indexMB;
+}
+
+
+int BoardRenderer::draw( const FrameView& aView )
 {
     std::shared_ptr<kp_board> previous; // freed at the end of the frame, not under the lock
     bool                      newBoard = false, newList = false, newHighlight = false;
@@ -566,8 +612,16 @@ void BoardRenderer::draw( const FrameView& aView )
     glClearStencil( 0 );
     glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT );
 
+    int reportError = UPLOAD_OK;
+
+    if( m_uploadStatus != UPLOAD_OK && m_errorReportedSerial != m_now.boardSerial )
+    {
+        m_errorReportedSerial = m_now.boardSerial;
+        reportError = m_uploadStatus;
+    }
+
     if( !m_now.board || !m_hasMesh || aView.width <= 0 || aView.height <= 0 || aView.zoom <= 0 )
-        return;
+        return reportError;
 
     const double sx = aView.zoom / ( aView.width / 2.0 ) * ( m_now.flipped ? -1 : 1 );
     const double sy = -aView.zoom / ( aView.height / 2.0 );
@@ -640,4 +694,6 @@ void BoardRenderer::draw( const FrameView& aView )
         setUniforms( sx, sy, ox, oy, white );
         drawOverlay( aView );
     }
+
+    return reportError;
 }

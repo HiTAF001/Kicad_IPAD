@@ -29,6 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,7 +125,39 @@ fun StackupEditorPanel(
     }
 
     val originalFinish = remember(pcb) { stack.copperFinish.ifEmpty { "None" } }
-    var drafts by remember(pcb) {
+    val draftSaver = remember {
+        listSaver<Map<String, StackupDraft>, String>(
+            save = { map ->
+                buildList(map.size * 5) {
+                    for ((id, d) in map) {
+                        add(id)
+                        add(d.thickness)
+                        add(d.material)
+                        add(d.epsilonR)
+                        add(d.lossTangent)
+                    }
+                }
+            },
+            restore = { list ->
+                buildMap {
+                    var i = 0
+                    while (i + 4 < list.size) {
+                        put(
+                            list[i],
+                            StackupDraft(
+                                thickness = list[i + 1],
+                                material = list[i + 2],
+                                epsilonR = list[i + 3],
+                                lossTangent = list[i + 4],
+                            ),
+                        )
+                        i += 5
+                    }
+                }
+            },
+        )
+    }
+    var drafts by rememberSaveable(pcb?.name, stack.layers.hashCode(), stateSaver = draftSaver) {
         mutableStateOf(
             rows.associate { row ->
                 row.id to StackupDraft(
@@ -135,7 +169,7 @@ fun StackupEditorPanel(
             },
         )
     }
-    var finish by remember(pcb) { mutableStateOf(originalFinish) }
+    var finish by rememberSaveable(pcb?.name, originalFinish) { mutableStateOf(originalFinish) }
 
     val allMaterials = remember { StackupMaterial.all }
     val dielectricMaterials = remember(allMaterials) { allMaterials.filter { !it.isMask } }

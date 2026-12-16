@@ -164,6 +164,8 @@
     <string name="t_holes">Reiät</string>
     <string name="t_pad_numbers_and_net_names">Padien numerot ja nettien nimet</string>
     <string name="t_unconnected_ratsnest">Kytkemättömät (ratsnest)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">Piirilevy on liian suuri tämän laitteen grafiikkamuistille (%1$d Mt kärkipisteitä, %2$d Mt indeksejä).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Grafiikkamuistia ei voitu varata (piirilevy voi olla liian suuri).</string>
     <string name="t_the_board_could_not_be_built">Piirilevyä ei voitu muodostaa.</string>
     <string name="t_the_edit_could_not_be_made">Muutosta ei voitu tehdä.</string>
     <string name="t_no_matching_footprint">Ei vastaavaa footprintiä</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">Kansio on tyhjä.</string>
     <string name="t_viewing_gerber_files">Gerber-tiedostojen katselu</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Avaa minkä tahansa CAD-ohjelman Gerber- ja poraustiedostot (useita kerralla, niiden kansio tai ZIP) ja tarkista ne kerros kerrokselta ennen tilaamista</string>
+    <string name="t_out_of_memory">Muisti ei riitä.</string>
+    <string name="t_the_files_could_not_be_opened">Tiedostoja ei voitu avata.</string>
     <string name="t_schematic">Piirikaavio</string>
     <string name="t_schematics">Piirikaaviot</string>
     <string name="t_schematic_info">Piirikaavion tiedot</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Löytää symbolit ja netit kaikilta arkeilta</string>
     <string name="t_board_schematic">Piirilevy / Piirikaavio</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Vaihtaa projektin piirilevyn ja piirikaavion välillä; piirilevyn muutokset säilyvät</string>
+    <string name="t_no_schematic_file_was_found">Piirikaaviotiedostoa ei löytynyt.</string>
     <string name="t_the_sheet_could_not_be_opened">Arkkia ei voitu avata.</string>
     <string name="t_new_board">Uusi piirilevy</string>
     <string name="t_create">Luo</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Projekteja: %1$d</string>
     <string name="t_link_a_folder">Linkitä kansio</string>
     <string name="t_refresh">Päivitä</string>
+    <string name="t_not_downloaded_yet">Ei vielä ladattu</string>
     <string name="t_the_item_cannot_be_opened">Kohdetta ei voi avata</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">”%1$s” ei ole enää käytettävissä. Se on ehkä siirretty, nimetty uudelleen tai poistettu.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">Kansioon ei saada yhteyttä. Se on ehkä siirretty, nimetty uudelleen tai poistettu, tai sen tallennusapista on kirjauduttu ulos.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Ala</string>
     <string name="t_impedance">Impedanssi</string>
     <string name="t_line">Johto</string>
+    <string name="t_calculate">Laske</string>
     <string name="t_microstrip">Mikroliuska</string>
     <string name="t_stripline">Liuskajohto</string>
     <string name="t_differential_microstrip">Differentiaalinen mikroliuska</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Jaa</string>
     <string name="t_share_2">Jaa %1$s</string>
     <string name="t_view_gerber">Näytä Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Linkitä kansio mistä tahansa Tiedostot-apin näyttämästä tallennustilasta: Google Drive, OneDrive, Dropbox, palvelin tai USB-asema. Netloom avaa ja tallentaa tiedostot suoraan sinne eikä lähetä niitä itse minnekään. Sijainnin poistaminen poistaa vain linkin, ei tiedostojasi.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Linkitä kansio mistä tahansa Tiedostot-apin näyttämästä tallennustilasta: Google Drive, OneDrive, Dropbox, Nextcloud, palvelin tai USB-asema. Netloom avaa ja tallentaa tiedostot suoraan sinne eikä lähetä niitä itse minnekään. Sijainnin poistaminen poistaa vain linkin, ei tiedostojasi.</string>
     <string name="t_single_ended_impedance">Yksipäinen impedanssi</string>
     <string name="t_tolerance">Toleranssi</string>
     <string name="t_pair_width">Parin leveys</string>
     <string name="t_loss_tangent">Häviökerroin</string>
+    <string name="t_remove_from_list">Poista luettelosta</string>
 </resources>

@@ -164,6 +164,8 @@
     <string name="t_holes">Taladros</string>
     <string name="t_pad_numbers_and_net_names">Números de pad y nombres de red</string>
     <string name="t_unconnected_ratsnest">Sin conectar (ratsnest)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">La placa es demasiado grande para la memoria gráfica de este dispositivo (%1$d MB de vértices, %2$d MB de índices).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">No se pudo reservar memoria gráfica (la placa puede ser demasiado grande).</string>
     <string name="t_the_board_could_not_be_built">No se pudo construir la placa.</string>
     <string name="t_the_edit_could_not_be_made">No se pudo realizar el cambio.</string>
     <string name="t_no_matching_footprint">Ninguna huella coincide</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">La carpeta está vacía.</string>
     <string name="t_viewing_gerber_files">Ver archivos Gerber</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Abre los archivos Gerber y de taladrado de cualquier programa CAD (varios a la vez, su carpeta o un ZIP) para revisarlos capa por capa antes de pedir</string>
+    <string name="t_out_of_memory">Memoria insuficiente.</string>
+    <string name="t_the_files_could_not_be_opened">No se pudieron abrir los archivos.</string>
     <string name="t_schematic">Esquema</string>
     <string name="t_schematics">Esquemas</string>
     <string name="t_schematic_info">Información del esquema</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Encuentra símbolos y redes en todas las hojas</string>
     <string name="t_board_schematic">Placa / Esquema</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Cambia entre la placa y el esquema de un proyecto; los cambios en la placa se conservan</string>
+    <string name="t_no_schematic_file_was_found">No se encontró ningún archivo de esquema.</string>
     <string name="t_the_sheet_could_not_be_opened">No se pudo abrir la hoja.</string>
     <string name="t_new_board">Nueva placa</string>
     <string name="t_create">Crear</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Proyectos: %1$d</string>
     <string name="t_link_a_folder">Vincular una carpeta</string>
     <string name="t_refresh">Actualizar</string>
+    <string name="t_not_downloaded_yet">Aún no descargado</string>
     <string name="t_the_item_cannot_be_opened">No se puede abrir el elemento</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">«%1$s» ya no está disponible. Puede que se haya movido, renombrado o eliminado.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">No se puede acceder a la carpeta. Puede que se haya movido, renombrado o eliminado, o que su app de almacenamiento haya cerrado la sesión.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Abajo</string>
     <string name="t_impedance">Impedancia</string>
     <string name="t_line">Línea</string>
+    <string name="t_calculate">Calcular</string>
     <string name="t_microstrip">Microcinta</string>
     <string name="t_stripline">Stripline</string>
     <string name="t_differential_microstrip">Microcinta diferencial</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Compartir</string>
     <string name="t_share_2">Compartir %1$s</string>
     <string name="t_view_gerber">Ver Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Vincula una carpeta de cualquier almacenamiento que muestre la app Archivos: Google Drive, OneDrive, Dropbox, un servidor o una memoria USB. Netloom abre y guarda los archivos ahí mismo y no los sube a ningún sitio por su cuenta. Quitar una ubicación solo quita el enlace, no tus archivos.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Vincula una carpeta de cualquier almacenamiento que muestre la app Archivos: Google Drive, OneDrive, Dropbox, Nextcloud, un servidor o una memoria USB. Netloom abre y guarda los archivos ahí mismo y no los sube a ningún sitio por su cuenta. Quitar una ubicación solo quita el enlace, no tus archivos.</string>
     <string name="t_single_ended_impedance">Impedancia de extremo único</string>
     <string name="t_tolerance">Tolerancia</string>
     <string name="t_pair_width">Ancho de par</string>
     <string name="t_loss_tangent">Tangente de pérdida</string>
+    <string name="t_remove_from_list">Quitar de la lista</string>
 </resources>

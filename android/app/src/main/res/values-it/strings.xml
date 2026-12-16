@@ -164,6 +164,8 @@
     <string name="t_holes">Fori</string>
     <string name="t_pad_numbers_and_net_names">Numeri piazzola e nomi net</string>
     <string name="t_unconnected_ratsnest">Non connesso (ratsnest)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">La scheda è troppo grande per la memoria grafica di questo dispositivo (%1$d MB di vertici, %2$d MB di indici).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Impossibile allocare la memoria grafica (la scheda potrebbe essere troppo grande).</string>
     <string name="t_the_board_could_not_be_built">Impossibile costruire la scheda.</string>
     <string name="t_the_edit_could_not_be_made">Impossibile effettuare la modifica.</string>
     <string name="t_no_matching_footprint">Nessun footprint corrispondente</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">La cartella è vuota.</string>
     <string name="t_viewing_gerber_files">Visualizzare file Gerber</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Apri i file Gerber e di foratura di qualsiasi programma CAD (più file insieme, la loro cartella o uno ZIP) per controllarli strato per strato prima di ordinare</string>
+    <string name="t_out_of_memory">Memoria insufficiente.</string>
+    <string name="t_the_files_could_not_be_opened">Impossibile aprire i file.</string>
     <string name="t_schematic">Schema</string>
     <string name="t_schematics">Schemi</string>
     <string name="t_schematic_info">Informazioni sullo schema</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Trova simboli e net in tutti i fogli</string>
     <string name="t_board_schematic">Circuito / Schema</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Passa dal circuito allo schema di un progetto; le modifiche al circuito restano</string>
+    <string name="t_no_schematic_file_was_found">Nessun file di schema trovato.</string>
     <string name="t_the_sheet_could_not_be_opened">Impossibile aprire il foglio.</string>
     <string name="t_new_board">Nuova scheda</string>
     <string name="t_create">Crea</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Progetti: %1$d</string>
     <string name="t_link_a_folder">Collega una cartella</string>
     <string name="t_refresh">Aggiorna</string>
+    <string name="t_not_downloaded_yet">Non ancora scaricato</string>
     <string name="t_the_item_cannot_be_opened">Impossibile aprire l’elemento</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">«%1$s» non è più raggiungibile. Potrebbe essere stato spostato, rinominato o eliminato.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">La cartella non è raggiungibile. Potrebbe essere stata spostata, rinominata o eliminata, oppure l’app di archiviazione potrebbe essere disconnessa.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Basso</string>
     <string name="t_impedance">Impedenza</string>
     <string name="t_line">Linea</string>
+    <string name="t_calculate">Calcola</string>
     <string name="t_microstrip">Microstrip</string>
     <string name="t_stripline">Stripline</string>
     <string name="t_differential_microstrip">Microstrip differenziale</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Condividi</string>
     <string name="t_share_2">Condividi %1$s</string>
     <string name="t_view_gerber">Visualizza Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Collega una cartella da qualsiasi archivio mostrato dall’app File: Google Drive, OneDrive, Dropbox, un server o una chiavetta USB. Netloom apre e salva i file lì dove sono e non li carica da nessuna parte. Rimuovere una posizione rimuove solo il collegamento, non i tuoi file.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Collega una cartella da qualsiasi archivio mostrato dall’app File: Google Drive, OneDrive, Dropbox, Nextcloud, un server o una chiavetta USB. Netloom apre e salva i file lì dove sono e non li carica da nessuna parte. Rimuovere una posizione rimuove solo il collegamento, non i tuoi file.</string>
     <string name="t_single_ended_impedance">Impedenza single-ended</string>
     <string name="t_tolerance">Tolleranza</string>
     <string name="t_pair_width">Larghezza coppia</string>
     <string name="t_loss_tangent">Tangente di perdita</string>
+    <string name="t_remove_from_list">Rimuovi dall’elenco</string>
 </resources>

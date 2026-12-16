@@ -164,6 +164,8 @@
     <string name="t_holes">Trous</string>
     <string name="t_pad_numbers_and_net_names">Numéros de pastilles et noms de nets</string>
     <string name="t_unconnected_ratsnest">Non connecté (chevelu)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">La carte est trop grande pour la mémoire graphique de cet appareil (%1$d Mo de sommets, %2$d Mo d’indices).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Impossible d’allouer la mémoire graphique (la carte est peut-être trop grande).</string>
     <string name="t_the_board_could_not_be_built">Impossible de construire la carte.</string>
     <string name="t_the_edit_could_not_be_made">Impossible d’effectuer la modification.</string>
     <string name="t_no_matching_footprint">Aucune empreinte correspondante</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">Le dossier est vide.</string>
     <string name="t_viewing_gerber_files">Afficher des fichiers Gerber</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Ouvrez les fichiers Gerber et de perçage de n\'importe quel logiciel de CAO (plusieurs à la fois, leur dossier ou un ZIP) pour les examiner couche par couche avant de commander</string>
+    <string name="t_out_of_memory">Mémoire insuffisante.</string>
+    <string name="t_the_files_could_not_be_opened">Impossible d\'ouvrir les fichiers.</string>
     <string name="t_schematic">Schéma</string>
     <string name="t_schematics">Schémas</string>
     <string name="t_schematic_info">Infos sur le schéma</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Trouve les symboles et les nets sur toutes les feuilles</string>
     <string name="t_board_schematic">Circuit / Schéma</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Passe du circuit au schéma d\'un projet ; les modifications du circuit sont conservées</string>
+    <string name="t_no_schematic_file_was_found">Aucun fichier de schéma n\'a été trouvé.</string>
     <string name="t_the_sheet_could_not_be_opened">Impossible d\'ouvrir la feuille.</string>
     <string name="t_new_board">Nouvelle carte</string>
     <string name="t_create">Créer</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Projets : %1$d</string>
     <string name="t_link_a_folder">Lier un dossier</string>
     <string name="t_refresh">Actualiser</string>
+    <string name="t_not_downloaded_yet">Pas encore téléchargé</string>
     <string name="t_the_item_cannot_be_opened">Impossible d’ouvrir l’élément</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">« %1$s » n’est plus accessible. Il a peut-être été déplacé, renommé ou supprimé.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">Le dossier est inaccessible. Il a peut-être été déplacé, renommé ou supprimé, ou son app de stockage est déconnectée.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Bas</string>
     <string name="t_impedance">Impédance</string>
     <string name="t_line">Ligne</string>
+    <string name="t_calculate">Calculer</string>
     <string name="t_microstrip">Microruban</string>
     <string name="t_stripline">Triplaque</string>
     <string name="t_differential_microstrip">Microruban différentiel</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Partager</string>
     <string name="t_share_2">Partager %1$s</string>
     <string name="t_view_gerber">Afficher le Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : Google Drive, OneDrive, Dropbox, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : Google Drive, OneDrive, Dropbox, Nextcloud, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.</string>
     <string name="t_single_ended_impedance">Impédance asymétrique</string>
     <string name="t_tolerance">Tolérance</string>
     <string name="t_pair_width">Largeur de paire</string>
     <string name="t_loss_tangent">Tangente de perte</string>
+    <string name="t_remove_from_list">Retirer de la liste</string>
 </resources>

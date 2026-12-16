@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -278,10 +277,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 700.dp
         val sheetMaxHeight = maxHeight * 0.85f
-        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val sheetNavInset = Modifier
-            .padding(bottom = navBarBottom)
-            .consumeWindowInsets(PaddingValues(bottom = navBarBottom))
         val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
         val hasSideContent = state.activePanel != null || state.activeEditSheet != null || state.pcbUpdateShown
@@ -351,6 +346,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         routeBuilder = viewModel::buildRoute,
                         onRouteFinished = viewModel::finishRoute,
                         onStylus = viewModel::stylusSeen,
+                        onRenderError = viewModel::handleRenderError,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -559,9 +555,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onClose = viewModel::closePcbUpdate,
                         onChooseLibraryFolder = chooseLibraryFolder,
                         // A fixed height: the sheet stays too low when its content grows while it opens.
-                        modifier = Modifier
-                            .height(sheetMaxHeight)
-                            .then(sheetNavInset),
+                        // ModalBottomSheet already applies BottomSheetDefaults.windowInsets for the nav bar.
+                        modifier = Modifier.height(sheetMaxHeight),
                     )
                     editSheet != null -> EditSheetContent(
                         sheet = editSheet,
@@ -569,7 +564,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         viewModel = viewModel,
                         modifier = Modifier
                             .heightIn(max = sheetMaxHeight)
-                            .then(sheetNavInset)
                             .imePadding(),
                     )
                     panel != null -> PanelContent(
@@ -590,7 +584,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     Modifier.heightIn(max = sheetMaxHeight)
                                 },
                             )
-                            .then(sheetNavInset)
                             .imePadding(),
                     )
                 }
@@ -1081,6 +1074,20 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.ShippingBox,
                                 contentDescription = tr("Fabrication files"),
                                 tint = if (state.activePanel == ActivePanel.FAB) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (!state.isSchematicView) {
+                        IconButton(onClick = { onOpenPanel(ActivePanel.IMPEDANCE) }) {
+                            Icon(
+                                imageVector = NetloomIcons.Impedance,
+                                contentDescription = tr("Impedance"),
+                                tint = if (state.activePanel == ActivePanel.IMPEDANCE) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface

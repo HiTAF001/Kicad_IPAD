@@ -814,4 +814,19 @@ object NetloomIcons {
             close()
         }
     }
+
+    /** Cloud with a downward arrow: item only in the cloud, not downloaded yet. */
+    val CloudDownload: ImageVector by lazy {
+        strokeIcon("CloudDownload") {
+            moveTo(6.5f, 15.5f)
+            quadTo(3.5f, 15.5f, 3.5f, 12.5f)
+            quadTo(3.5f, 9.8f, 6.2f, 9.5f)
+            quadTo(7.2f, 5.5f, 11.5f, 5.5f)
+            quadTo(15.8f, 5.5f, 16.8f, 9.2f)
+            quadTo(20.5f, 9.4f, 20.5f, 12.5f)
+            quadTo(20.5f, 15.5f, 17.5f, 15.5f)
+            moveTo(12f, 11f); lineTo(12f, 19f)
+            moveTo(9f, 16f); lineTo(12f, 19f); lineTo(15f, 16f)
+        }
+    }
 }

@@ -38,6 +38,8 @@ class LoadedBoard private constructor(
     val slots: List<LayerSlot>
     val bounds: BoardBounds
     val hasContent: Boolean
+    val vertexBytes: Long
+    val indexBytes: Long
     val warnings: List<String>
     val footprints: List<FootprintEntry>
     val nets: List<NetEntry>
@@ -106,6 +108,10 @@ class LoadedBoard private constructor(
             } else {
                 BoardBounds(0.0, 0.0, 297.0, 210.0)
             }
+
+            val meshBytes = NativeCore.boardMeshBytes(handle)
+            vertexBytes = meshBytes.getOrElse(0) { 0L }
+            indexBytes = meshBytes.getOrElse(1) { 0L }
 
             warnings = NativeCore.boardWarnings(handle).toList()
 
@@ -326,6 +332,50 @@ class LoadedBoard private constructor(
         } ?: return null
         if (raw.size < 4) return null
         return BoardBounds(raw[0], raw[1], raw[2], raw[3])
+    }
+
+    /** Axis-aligned extent of all drawn vertices on default-visible layers, including footprint texts. */
+    fun meshBounds(): BoardBounds? {
+        val raw = withHandleOrNull { h -> NativeCore.meshBounds(h) } ?: return null
+        if (raw.size < 4) return null
+        return BoardBounds(raw[0], raw[1], raw[2], raw[3])
+    }
+
+    /**
+     * Fit rectangle for a single-part preview (footprint or symbol): includes the full drawn mesh
+     * extent on PCB previews so Reference and Value texts are never clipped.
+     */
+    fun previewFitBounds(item: PickedItem): BoardBounds {
+        val f = boundsOf(item, wholeNet = false)
+        if (isSchematic) {
+            val base = f ?: return bounds
+            val margin = 2.54
+            return BoardBounds(
+                minX = base.minX - margin,
+                minY = base.minY - margin,
+                maxX = base.maxX + margin,
+                maxY = base.maxY + margin,
+            )
+        }
+        val drawn = meshBounds()
+        val seed = (if (hasContent) bounds else null) ?: drawn ?: f ?: return bounds
+        var minX = seed.minX
+        var minY = seed.minY
+        var maxX = seed.maxX
+        var maxY = seed.maxY
+        if (f != null) {
+            minX = minOf(minX, f.minX)
+            minY = minOf(minY, f.minY)
+            maxX = maxOf(maxX, f.maxX)
+            maxY = maxOf(maxY, f.maxY)
+        }
+        if (drawn != null) {
+            minX = minOf(minX, drawn.minX)
+            minY = minOf(minY, drawn.minY)
+            maxX = maxOf(maxX, drawn.maxX)
+            maxY = maxOf(maxY, drawn.maxY)
+        }
+        return BoardBounds(minX, minY, maxX, maxY)
     }
 
     /** Anchor position (mm) and orientation (degrees) of a footprint. */

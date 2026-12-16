@@ -53,6 +53,7 @@ fun BoardCanvas(
     onStylus: () -> Unit,
     modifier: Modifier = Modifier,
     fitBounds: BoardBounds? = null,
+    onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -61,6 +62,7 @@ fun BoardCanvas(
     val latestRouteBuilder by rememberUpdatedState(routeBuilder)
     val latestOnRouteFinished by rememberUpdatedState(onRouteFinished)
     val latestOnStylus by rememberUpdatedState(onStylus)
+    val latestOnRenderError by rememberUpdatedState(onRenderError)
     var surfaceView by remember { mutableStateOf<BoardSurfaceView?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -91,6 +93,7 @@ fun BoardCanvas(
                 view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
                 view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
                 view.onStylus = { latestOnStylus() }
+                view.onRenderError = { status, vMB, iMB -> latestOnRenderError?.invoke(status, vMB, iMB) }
             }
         },
         update = { view ->
@@ -101,6 +104,7 @@ fun BoardCanvas(
             view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
             view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
             view.onStylus = { latestOnStylus() }
+            view.onRenderError = { status, vMB, iMB -> latestOnRenderError?.invoke(status, vMB, iMB) }
             view.updateState(
                 board = board,
                 visibleSlots = visibleSlots,

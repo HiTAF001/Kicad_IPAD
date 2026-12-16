@@ -5,6 +5,7 @@ package io.github.hitaf001.netloom.core
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 
@@ -15,6 +16,8 @@ data class SafEntry(
     val isFolder: Boolean,
     /** Last change in milliseconds, 0 when the storage does not say. */
     val lastModified: Long,
+    /** True when the provider marks the document as not completely present locally. */
+    val isPartial: Boolean = false,
 )
 
 /**
@@ -28,6 +31,7 @@ object SafTree {
         Document.COLUMN_DISPLAY_NAME,
         Document.COLUMN_MIME_TYPE,
         Document.COLUMN_LAST_MODIFIED,
+        Document.COLUMN_FLAGS,
     )
 
     /** The document of the picked folder itself. */
@@ -43,11 +47,15 @@ object SafTree {
                 val id = c.getString(0) ?: continue
                 val name = c.getString(1) ?: continue
                 if (name.startsWith('.')) continue
+                val flags = if (c.isNull(4)) 0 else c.getInt(4)
+                val partial = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    (flags and Document.FLAG_PARTIAL) != 0
                 out += SafEntry(
                     uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, id),
                     name = name,
                     isFolder = c.getString(2) == Document.MIME_TYPE_DIR,
                     lastModified = if (c.isNull(3)) 0L else c.getLong(3),
+                    isPartial = partial,
                 )
             }
         }

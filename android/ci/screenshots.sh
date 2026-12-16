@@ -69,6 +69,12 @@ shoot_set() {
     shoot "${prefix}35-impedance-coated" --es openSample pic_programmer --es panel impedance --es impedanceLine coated_microstrip
     shoot "${prefix}36-net-class-impedance" --es openSample pic_programmer --es panel impedance --es impedanceTarget "'50 90 0.15'"
     shoot "${prefix}37-stackup-editor" --es openSample pic_programmer --es panel impedance --ez stackupEditor true
+    shoot "${prefix}40-gerber-layers" --es openSample pic_programmer --es demo gerber --es panel layers
+    shoot "${prefix}41-schematic-info" --es openSample pic_programmer_sch --es panel info
+    shoot "${prefix}42-schematic-search" --es openSample pic_programmer_sch --es panel search
+    shoot "${prefix}43-location-projects" --es panel location --ez demoLocation true
+    shoot "${prefix}45-welcome-recent" --ez demoLocation true
+    shoot "${prefix}46-impedance-cpwg" --es openSample pic_programmer --es panel impedance --es impedanceLine grounded_coplanar
 }
 
 adb logcat -c || true
@@ -92,13 +98,19 @@ adb shell cmd locale set-app-locales "$PKG" --user current --locales de
 shoot "t19-german-edit" --es openSample pic_programmer --es demo edit
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
-# Turkish DRC shot on tablet
+# Japanese selection shot on tablet
+adb shell cmd locale set-app-locales "$PKG" --user current --locales ja
+shoot "t39-japanese" --es openSample pic_programmer --es demo select
+adb shell cmd locale set-app-locales "$PKG" --user current --locales en
+
+# Turkish shots on tablet
 adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
 shoot "t23-turkish-drc" --es openSample pic_programmer --es demo drc
 shoot "t26-turkish-pcb-update" --es openSample pic_programmer --es demo pcbupdate
 shoot "t30-turkish-library" --es openSample pic_programmer --es panel library
 shoot "t33-turkish-new-part" --es panel newpart
 shoot "t38-turkish-stackup-editor" --es openSample pic_programmer --es panel impedance --ez stackupEditor true
+shoot "t44-turkish-locations" --es panel location --ez demoLocation true
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

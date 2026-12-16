@@ -164,6 +164,8 @@
     <string name="t_holes">孔</string>
     <string name="t_pad_numbers_and_net_names">焊盘编号和网络名称</string>
     <string name="t_unconnected_ratsnest">未连接（飞线）</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">电路板过大，超出此设备的图形内存（顶点 %1$d MB，索引 %2$d MB）。</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">无法分配图形内存（电路板可能过大）。</string>
     <string name="t_the_board_could_not_be_built">无法构建电路板。</string>
     <string name="t_the_edit_could_not_be_made">无法进行编辑。</string>
     <string name="t_no_matching_footprint">没有匹配的封装</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">文件夹为空。</string>
     <string name="t_viewing_gerber_files">查看 Gerber 文件</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">打开任何 CAD 软件的 Gerber 和钻孔文件（可一次多个、其文件夹或 ZIP），在下单前逐层检查</string>
+    <string name="t_out_of_memory">内存不足。</string>
+    <string name="t_the_files_could_not_be_opened">无法打开文件。</string>
     <string name="t_schematic">原理图</string>
     <string name="t_schematics">原理图</string>
     <string name="t_schematic_info">原理图信息</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">在所有图纸中查找符号和网络</string>
     <string name="t_board_schematic">电路板 / 原理图</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">在项目的电路板和原理图之间切换；电路板的修改会保留</string>
+    <string name="t_no_schematic_file_was_found">未找到原理图文件。</string>
     <string name="t_the_sheet_could_not_be_opened">无法打开图纸。</string>
     <string name="t_new_board">新建电路板</string>
     <string name="t_create">创建</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">项目：%1$d</string>
     <string name="t_link_a_folder">链接文件夹</string>
     <string name="t_refresh">刷新</string>
+    <string name="t_not_downloaded_yet">尚未下载</string>
     <string name="t_the_item_cannot_be_opened">无法打开该项目</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">无法再访问“%1$s”。它可能已被移动、重命名或删除。</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">无法访问该文件夹。它可能已被移动、重命名或删除，或者其存储 App 已退出登录。</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">下</string>
     <string name="t_impedance">阻抗</string>
     <string name="t_line">传输线</string>
+    <string name="t_calculate">计算</string>
     <string name="t_microstrip">微带线</string>
     <string name="t_stripline">带状线</string>
     <string name="t_differential_microstrip">差分微带线</string>
@@ -505,9 +512,10 @@
     <string name="t_share">分享</string>
     <string name="t_share_2">分享 %1$s</string>
     <string name="t_view_gerber">查看 Gerber</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">从“文件”App 显示的任何存储位置链接文件夹：Google Drive、OneDrive、Dropbox、服务器或 USB 驱动器。Netloom 直接在原处打开和保存文件，自身不会将其上传到任何地方。移除位置只会移除链接，不会删除你的文件。</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">从“文件”App 显示的任何存储位置链接文件夹：Google Drive、OneDrive、Dropbox、Nextcloud、服务器或 USB 驱动器。Netloom 直接在原处打开和保存文件，自身不会将其上传到任何地方。移除位置只会移除链接，不会删除你的文件。</string>
     <string name="t_single_ended_impedance">单端阻抗</string>
     <string name="t_tolerance">公差</string>
     <string name="t_pair_width">差分对线宽</string>
     <string name="t_loss_tangent">损耗角正切</string>
+    <string name="t_remove_from_list">从列表中移除</string>
 </resources>

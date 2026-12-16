@@ -259,7 +259,7 @@ private fun LocationsOverviewContent(
             item(key = "locations-footer") {
                 Text(
                     text = tr(
-                        "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.",
+                        "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, Nextcloud, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -442,8 +442,9 @@ private fun RecentItemRow(
             )
             IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = NetloomIcons.Delete,
-                    contentDescription = tr("Delete"),
+                    imageVector = NetloomIcons.Close,
+                    contentDescription = tr("Remove from list"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -495,8 +496,9 @@ private fun LocationItemRow(
             }
             IconButton(onClick = onRemove) {
                 Icon(
-                    imageVector = NetloomIcons.Delete,
-                    contentDescription = tr("Delete"),
+                    imageVector = NetloomIcons.Close,
+                    contentDescription = tr("Remove from list"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -558,6 +560,14 @@ private fun ProjectEntryRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (entry.inCloud) {
+                Icon(
+                    imageVector = NetloomIcons.CloudDownload,
+                    contentDescription = tr("Not downloaded yet"),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
             if (modifiedText != null) {

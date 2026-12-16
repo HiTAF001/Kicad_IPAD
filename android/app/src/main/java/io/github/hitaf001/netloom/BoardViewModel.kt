@@ -3,6 +3,7 @@
 
 package io.github.hitaf001.netloom
 
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -61,6 +62,7 @@ import io.github.hitaf001.netloom.core.WriteAccessDeniedException
 import io.github.hitaf001.netloom.core.ZRulesHandle
 import io.github.hitaf001.netloom.core.openZRules
 import io.github.hitaf001.netloom.core.setStackup
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -1191,8 +1193,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val pending = AtomicReference<LoadedPayload?>(null)
         return try {
             val result = withContext(Dispatchers.Default) {
-                runCatching {
-                    block().also { pending.set(it) }
+                try {
+                    Result.success(block().also { pending.set(it) })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: OutOfMemoryError) {
+                    Result.failure(NetloomException(app.tr("Out of memory.")))
+                } catch (e: Exception) {
+                    Result.failure(e)
                 }
             }
             pending.set(null)
@@ -1200,6 +1208,65 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         } finally {
             pending.getAndSet(null)?.close()
         }
+    }
+
+    /** Translates known native C++ fallback messages and JVM OOM errors to the active app locale. */
+    private fun localizeError(error: Throwable, fallback: String): String {
+        if (error is OutOfMemoryError) return app.tr("Out of memory.")
+        val raw = error.message?.takeIf { it.isNotBlank() } ?: return fallback
+        return when (raw) {
+            "Out of memory." -> app.tr("Out of memory.")
+            "No schematic file was found." -> app.tr("No schematic file was found.")
+            "The files could not be opened." -> app.tr("The files could not be opened.")
+            "The file could not be opened." -> app.tr("The file could not be opened.")
+            "The sheet could not be opened." -> app.tr("The sheet could not be opened.")
+            "The board could not be built." -> app.tr("The board could not be built.")
+            "The edit could not be made." -> app.tr("The edit could not be made.")
+            else -> raw
+        }
+    }
+
+    /** Returns an error message when the board's vertex/index buffers exceed safe device memory. */
+    private fun checkGraphicsMemory(board: LoadedBoard): String? {
+        val am = app.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val memInfo = ActivityManager.MemoryInfo()
+        val totalMem = if (am != null) {
+            am.getMemoryInfo(memInfo)
+            memInfo.totalMem
+        } else {
+            0L
+        }
+        val limit = if (totalMem > 0L) {
+            minOf(Int.MAX_VALUE.toLong(), maxOf(256L * 1024L * 1024L, totalMem / 2L))
+        } else {
+            Int.MAX_VALUE.toLong()
+        }
+        val vBytes = board.vertexBytes
+        val iBytes = board.indexBytes
+        if (vBytes <= limit && iBytes <= limit && (vBytes + iBytes) <= limit) {
+            return null
+        }
+        val vMB = ((vBytes + 1_048_575L) / 1_048_576L).toInt()
+        val iMB = ((iBytes + 1_048_575L) / 1_048_576L).toInt()
+        return app.tr(
+            "The board is too large for this device's graphics memory (%lld MB vertices, %lld MB indices).",
+            vMB,
+            iMB,
+        )
+    }
+
+    /** Called when the OpenGL ES renderer could not allocate or upload the board's GPU buffers. */
+    fun handleRenderError(status: Int, vertexMB: Int, indexMB: Int) {
+        val message = if (status == 1) {
+            app.tr(
+                "The board is too large for this device's graphics memory (%lld MB vertices, %lld MB indices).",
+                vertexMB,
+                indexMB,
+            )
+        } else {
+            app.tr("Could not allocate graphics memory (the board may be too large).")
+        }
+        _uiState.update { it.copy(errorMessage = message) }
     }
 
     private fun startLoad(name: String) {
@@ -1223,6 +1290,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         treeUri: Uri? = null,
     ) {
         result.onSuccess { payload ->
+            val memError = checkGraphicsMemory(payload.board)
+            if (memError != null) {
+                payload.close()
+                pendingPlacement = null
+                pendingPartDemo = false
+                pendingFlip = false
+                pendingPanel = null
+                pendingEditSheet = null
+                pendingDemo = null
+                pendingStackupEditor = false
+                impedanceTarget = null
+                _uiState.update { it.copy(isLoading = false, errorMessage = memError) }
+                return
+            }
+
             val oldBoard = _uiState.value.board
             val oldDocument = document
             val oldSchDocument = schDocument
@@ -1284,6 +1366,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             if (demo != null) {
                 pendingEditSheet = editSheet
+                if (demo == "gerber" && panel != null) {
+                    // Gerber demo starts a second load; open the requested panel after it finishes.
+                    pendingPanel = panel
+                }
                 runDemo(demo)
             } else if (editSheet != null) {
                 pendingEditSheet = editSheet
@@ -1299,7 +1385,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
-            if (panel != null) {
+            if (panel != null && demo != "gerber") {
                 viewModelScope.launch {
                     delay(350L)
                     openPanel(panel)
@@ -1318,8 +1404,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update {
                 it.copy(
                     isLoading = false,
-                    errorMessage = error.message?.takeIf { m -> m.isNotBlank() }
-                        ?: app.tr("The file could not be opened."),
+                    errorMessage = localizeError(error, app.tr("The file could not be opened.")),
                 )
             }
         }
@@ -1510,6 +1595,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             result.onSuccess { payload ->
+                val memError = checkGraphicsMemory(payload.board)
+                if (memError != null) {
+                    payload.close()
+                    _uiState.update { it.copy(isLoading = false, errorMessage = memError) }
+                    return@launch
+                }
                 parkedView = parked
                 val nextView = ParkedView(
                     board = payload.board,
@@ -1523,8 +1614,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = error.message?.takeIf { m -> m.isNotBlank() }
-                            ?: app.tr("The file could not be opened."),
+                        errorMessage = localizeError(error, app.tr("The file could not be opened.")),
                     )
                 }
             }
@@ -1670,8 +1760,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }.onFailure { error ->
                 _uiState.update { it.copy(isLoading = false) }
                 showToast(
-                    error.message?.takeIf { m -> m.isNotBlank() }
-                        ?: app.tr("The sheet could not be opened."),
+                    localizeError(error, app.tr("The sheet could not be opened.")),
                     isError = true,
                 )
             }
@@ -2230,7 +2319,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         try {
             op(board, doc)
         } catch (t: Throwable) {
-            showToast(t.message?.takeIf { it.isNotBlank() } ?: app.tr("The edit could not be made."), isError = true)
+            showToast(localizeError(t, app.tr("The edit could not be made.")), isError = true)
             return false
         }
 
@@ -2339,7 +2428,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             pendingSchematicEdit = null
             focusAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
-            val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The board could not be built.")
+            val msg = localizeError(error, app.tr("The board could not be built."))
             showToast(app.tr("The board could not be updated: %@", msg), isError = true)
 
             if (retryAfterFailure && (schDocument?.undo() ?: document?.undo()) == true) {
@@ -2611,7 +2700,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicDemo = false
                 _uiState.update { it.copy(isLoading = false) }
                 showToast(
-                    error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be opened."),
+                    localizeError(error, app.tr("The file could not be opened.")),
                     isError = true,
                 )
             }
@@ -2650,7 +2739,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         try {
             op(board, doc)
         } catch (t: Throwable) {
-            showToast(t.message?.takeIf { it.isNotBlank() } ?: app.tr("The edit could not be made."), isError = true)
+            showToast(localizeError(t, app.tr("The edit could not be made.")), isError = true)
             return false
         }
 
@@ -2770,8 +2859,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 pcbPlanSchematic = own
                 _uiState.update { it.copy(pcbUpdateRunning = false, pcbUpdate = report, pcbUpdateError = null) }
             }.onFailure { error ->
-                val msg = error.message?.takeIf { it.isNotBlank() }
-                    ?: app.tr("The schematic could not be compared with the board.")
+                val msg = localizeError(error, app.tr("The schematic could not be compared with the board."))
                 _uiState.update { it.copy(pcbUpdateRunning = false, pcbUpdate = null, pcbUpdateError = msg) }
             }
         }
@@ -2963,29 +3051,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     val footprint = library.read(libraryName, name)
                         ?: throw NetloomException(app.tr("The file could not be opened."))
                     val board = LoadedBoard.loadFootprintPreview(footprint.text, name)
-                    val b = board.bounds
-                    val f = board.boundsOf(PickedItem.footprint(0), wholeNet = false) ?: b
-                    var minX = min(b.minX, f.minX)
-                    var minY = min(b.minY, f.minY)
-                    var maxX = max(b.maxX, f.maxX)
-                    var maxY = max(b.maxY, f.maxY)
-                    // stats.texts only counts board-level texts, not footprint texts; scan until a run of misses.
-                    var i = 0
-                    var misses = 0
-                    while (i < 256 && (i < board.stats.texts || misses < 16)) {
-                        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false)
-                        if (tb != null) {
-                            minX = min(minX, tb.minX)
-                            minY = min(minY, tb.minY)
-                            maxX = max(maxX, tb.maxX)
-                            maxY = max(maxY, tb.maxY)
-                            misses = 0
-                        } else {
-                            misses += 1
-                        }
-                        i += 1
-                    }
-                    val fit = BoardBounds(minX, minY, maxX, maxY)
+                    val fit = board.previewFitBounds(PickedItem.footprint(0))
                     FootprintPreview(footprint, board, fit)
                 }
             }
@@ -2999,7 +3065,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     browser = it.browser.copy(
                         loading = false,
                         error = error?.let { e ->
-                            e.message?.takeIf { m -> m.isNotBlank() } ?: app.tr("The file could not be opened.")
+                            localizeError(e, app.tr("The file could not be opened."))
                         },
                     ),
                 )
@@ -3080,13 +3146,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Removes a linked location, drops its recent entries and releases its persisted permission. */
+    /** Removes a linked location, drops its recent entries and releases its persisted permission if unused. */
     fun removeLocation(locationId: String) {
         val locState = _uiState.value.locationsState
+        val openTrees = listOfNotNull(projectTreeUri?.toString(), projectFolderUri?.toString())
         val (nextLocations, nextRecents) = locationsStore.removeLocation(
             locations = locState.locations,
             recents = locState.recents,
             locationId = locationId,
+            libraryTreeUri = library.treeUriString(),
+            openProjectTreeUris = openTrees,
         )
         _uiState.update { state ->
             state.copy(

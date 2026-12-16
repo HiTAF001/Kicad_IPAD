@@ -129,207 +129,213 @@ fun EditBar(
         shadowElevation = 6.dp,
     ) {
         Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
         ) {
-            EditBarButton(
-                icon = NetloomIcons.Undo,
-                description = undoLabel,
-                enabled = state.docState.canUndo && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onUndo,
-            )
-
-            EditBarButton(
-                icon = NetloomIcons.Redo,
-                description = redoLabel,
-                enabled = state.docState.canRedo && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onRedo,
-            )
-
-            BarDivider(horizontalPadding = dividerPadding)
-
-            // Draw tracks toggle
-            IconButton(
-                onClick = onToggleDrawTool,
-                enabled = state.canEdit || state.drawTool,
-                modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+            Row(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (isWide) 34.dp else 28.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (state.drawTool) {
-                                MaterialTheme.colorScheme.primaryContainer
+                EditBarButton(
+                    icon = NetloomIcons.Undo,
+                    description = undoLabel,
+                    enabled = state.docState.canUndo && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onUndo,
+                )
+
+                EditBarButton(
+                    icon = NetloomIcons.Redo,
+                    description = redoLabel,
+                    enabled = state.docState.canRedo && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onRedo,
+                )
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                // Draw tracks toggle
+                IconButton(
+                    onClick = onToggleDrawTool,
+                    enabled = state.canEdit || state.drawTool,
+                    modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (isWide) 34.dp else 28.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (state.drawTool) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    Color.Transparent
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.DrawTrack,
+                            contentDescription = if (state.drawTool) tr("Stop drawing tracks") else tr("Draw tracks"),
+                            tint = if (state.drawTool) {
+                                MaterialTheme.colorScheme.primary
+                            } else if (state.canEdit) {
+                                MaterialTheme.colorScheme.onSurface
                             } else {
-                                Color.Transparent
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                             },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = NetloomIcons.DrawTrack,
-                        contentDescription = if (state.drawTool) tr("Stop drawing tracks") else tr("Draw tracks"),
-                        tint = if (state.drawTool) {
-                            MaterialTheme.colorScheme.primary
-                        } else if (state.canEdit) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        },
-                        modifier = Modifier.size(iconSize),
-                    )
-                }
-            }
-
-            BarDivider(horizontalPadding = dividerPadding)
-
-            EditBarButton(
-                icon = NetloomIcons.RotateLeft,
-                description = tr("Rotate 90° left"),
-                enabled = state.editFootprint != null && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onRotate(90.0) },
-            )
-
-            EditBarButton(
-                icon = NetloomIcons.RotateRight,
-                description = tr("Rotate 90° right"),
-                enabled = state.editFootprint != null && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onRotate(-90.0) },
-            )
-
-            EditBarButton(
-                icon = NetloomIcons.Delete,
-                description = deleteLabel,
-                enabled = deleteTarget != null && state.canEdit,
-                destructive = true,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onDelete,
-            )
-
-            when {
-                state.editFootprint != null -> {
-                    EditBarButton(
-                        icon = NetloomIcons.TextFields,
-                        description = tr("Reference and value"),
-                        enabled = state.canEdit,
-                        buttonWidth = buttonWidth,
-                        buttonHeight = buttonHeight,
-                        iconSize = iconSize,
-                        onClick = { onOpenSheet(EditSheet.FIELDS) },
-                    )
-                }
-                selectedType == ItemType.TRACK || selectedType == ItemType.ARC -> {
-                    EditBarButton(
-                        icon = NetloomIcons.TrackWidth,
-                        description = tr("Track width"),
-                        enabled = state.canEdit,
-                        buttonWidth = buttonWidth,
-                        buttonHeight = buttonHeight,
-                        iconSize = iconSize,
-                        onClick = { onOpenSheet(EditSheet.TRACK_WIDTH) },
-                    )
-                }
-                selectedType == ItemType.VIA -> {
-                    EditBarButton(
-                        icon = NetloomIcons.Via,
-                        description = tr("Via diameter and hole"),
-                        enabled = state.canEdit,
-                        buttonWidth = buttonWidth,
-                        buttonHeight = buttonHeight,
-                        iconSize = iconSize,
-                        onClick = { onOpenSheet(EditSheet.VIA) },
-                    )
-                }
-            }
-
-            BarDivider(horizontalPadding = dividerPadding)
-
-            EditBarButton(
-                icon = NetloomIcons.AddFootprint,
-                description = tr("Add footprint"),
-                enabled = state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onOpenPlacement(PlacementSheet.LIBRARY) },
-            )
-
-            EditBarButton(
-                icon = NetloomIcons.BoardOutline,
-                description = tr("Board outline"),
-                enabled = state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onOpenPlacement(PlacementSheet.OUTLINE) },
-            )
-
-            BarDivider(horizontalPadding = dividerPadding)
-
-            // Grid picker
-            Box {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { showGridMenu = true }
-                        .semantics { contentDescription = gridDesc }
-                        .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = if (isWide) 8.dp else 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (isWide) 4.dp else 2.dp),
-                ) {
-                    Icon(
-                        imageVector = NetloomIcons.Grid,
-                        contentDescription = null,
-                        modifier = Modifier.size(if (isWide) 18.dp else 16.dp),
-                    )
-                    Text(
-                        text = if (state.gridStep > 0.0) formatMillimetres(state.gridStep) else "—",
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                    )
-                }
-
-                DropdownMenu(
-                    expanded = showGridMenu,
-                    onDismissRequest = { showGridMenu = false },
-                ) {
-                    for (step in GRID_STEPS) {
-                        DropdownMenuItem(
-                            text = { Text(gridTitle(step, gridOffLabel)) },
-                            trailingIcon = if (step == state.gridStep) {
-                                {
-                                    Icon(
-                                        imageVector = NetloomIcons.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            } else {
-                                null
-                            },
-                            onClick = {
-                                showGridMenu = false
-                                onSelectGrid(step)
-                            },
+                            modifier = Modifier.size(iconSize),
                         )
+                    }
+                }
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                EditBarButton(
+                    icon = NetloomIcons.RotateLeft,
+                    description = tr("Rotate 90° left"),
+                    enabled = state.editFootprint != null && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onRotate(90.0) },
+                )
+
+                EditBarButton(
+                    icon = NetloomIcons.RotateRight,
+                    description = tr("Rotate 90° right"),
+                    enabled = state.editFootprint != null && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onRotate(-90.0) },
+                )
+
+                EditBarButton(
+                    icon = NetloomIcons.Delete,
+                    description = deleteLabel,
+                    enabled = deleteTarget != null && state.canEdit,
+                    destructive = true,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onDelete,
+                )
+
+                when {
+                    state.editFootprint != null -> {
+                        EditBarButton(
+                            icon = NetloomIcons.TextFields,
+                            description = tr("Reference and value"),
+                            enabled = state.canEdit,
+                            buttonWidth = buttonWidth,
+                            buttonHeight = buttonHeight,
+                            iconSize = iconSize,
+                            onClick = { onOpenSheet(EditSheet.FIELDS) },
+                        )
+                    }
+                    selectedType == ItemType.TRACK || selectedType == ItemType.ARC -> {
+                        EditBarButton(
+                            icon = NetloomIcons.TrackWidth,
+                            description = tr("Track width"),
+                            enabled = state.canEdit,
+                            buttonWidth = buttonWidth,
+                            buttonHeight = buttonHeight,
+                            iconSize = iconSize,
+                            onClick = { onOpenSheet(EditSheet.TRACK_WIDTH) },
+                        )
+                    }
+                    selectedType == ItemType.VIA -> {
+                        EditBarButton(
+                            icon = NetloomIcons.Via,
+                            description = tr("Via diameter and hole"),
+                            enabled = state.canEdit,
+                            buttonWidth = buttonWidth,
+                            buttonHeight = buttonHeight,
+                            iconSize = iconSize,
+                            onClick = { onOpenSheet(EditSheet.VIA) },
+                        )
+                    }
+                }
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                EditBarButton(
+                    icon = NetloomIcons.AddFootprint,
+                    description = tr("Add footprint"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onOpenPlacement(PlacementSheet.LIBRARY) },
+                )
+
+                EditBarButton(
+                    icon = NetloomIcons.BoardOutline,
+                    description = tr("Board outline"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onOpenPlacement(PlacementSheet.OUTLINE) },
+                )
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                // Grid picker
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { showGridMenu = true }
+                            .semantics { contentDescription = gridDesc }
+                            .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = if (isWide) 8.dp else 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (isWide) 4.dp else 2.dp),
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Grid,
+                            contentDescription = null,
+                            modifier = Modifier.size(if (isWide) 18.dp else 16.dp),
+                        )
+                        Text(
+                            text = if (state.gridStep > 0.0) formatMillimetres(state.gridStep) else "—",
+                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showGridMenu,
+                        onDismissRequest = { showGridMenu = false },
+                    ) {
+                        for (step in GRID_STEPS) {
+                            DropdownMenuItem(
+                                text = { Text(gridTitle(step, gridOffLabel)) },
+                                trailingIcon = if (step == state.gridStep) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showGridMenu = false
+                                    onSelectGrid(step)
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -468,80 +474,86 @@ fun SchematicEditBar(
         shadowElevation = 6.dp,
     ) {
         Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = if (isWide) 8.dp else 3.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
         ) {
-            EditBarButton(
-                icon = NetloomIcons.Undo,
-                description = if (docState.undoLabel.isEmpty()) tr("Undo") else tr("Undo: %@", docState.undoLabel),
-                enabled = docState.canUndo && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onUndo,
-            )
-            EditBarButton(
-                icon = NetloomIcons.Redo,
-                description = if (docState.redoLabel.isEmpty()) tr("Redo") else tr("Redo: %@", docState.redoLabel),
-                enabled = docState.canRedo && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onRedo,
-            )
-
-            BarDivider(horizontalPadding = dividerPadding)
-
-            EditBarButton(
-                icon = NetloomIcons.RotateLeft,
-                description = tr("Rotate 90° left"),
-                enabled = state.schematicCanRotate && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onRotate,
-            )
-            EditBarButton(
-                icon = NetloomIcons.MirrorHorizontal,
-                description = tr("Mirror left to right"),
-                enabled = state.schematicCanRotate && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onMirror(false) },
-            )
-            EditBarButton(
-                icon = NetloomIcons.MirrorVertical,
-                description = tr("Mirror top to bottom"),
-                enabled = state.schematicCanRotate && state.canEdit,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = { onMirror(true) },
-            )
-            EditBarButton(
-                icon = NetloomIcons.Delete,
-                description = tr("Delete"),
-                enabled = state.schematicEditItem != null && state.canEdit,
-                destructive = true,
-                buttonWidth = buttonWidth,
-                buttonHeight = buttonHeight,
-                iconSize = iconSize,
-                onClick = onDelete,
-            )
-            if (state.editFootprint != null) {
+            Row(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
+            ) {
                 EditBarButton(
-                    icon = NetloomIcons.TextFields,
-                    description = tr("Reference and value"),
-                    enabled = state.canEdit,
+                    icon = NetloomIcons.Undo,
+                    description = if (docState.undoLabel.isEmpty()) tr("Undo") else tr("Undo: %@", docState.undoLabel),
+                    enabled = docState.canUndo && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
-                    onClick = { onOpenSheet(EditSheet.FIELDS) },
+                    onClick = onUndo,
                 )
+                EditBarButton(
+                    icon = NetloomIcons.Redo,
+                    description = if (docState.redoLabel.isEmpty()) tr("Redo") else tr("Redo: %@", docState.redoLabel),
+                    enabled = docState.canRedo && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onRedo,
+                )
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                EditBarButton(
+                    icon = NetloomIcons.RotateLeft,
+                    description = tr("Rotate 90° left"),
+                    enabled = state.schematicCanRotate && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onRotate,
+                )
+                EditBarButton(
+                    icon = NetloomIcons.MirrorHorizontal,
+                    description = tr("Mirror left to right"),
+                    enabled = state.schematicCanRotate && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onMirror(false) },
+                )
+                EditBarButton(
+                    icon = NetloomIcons.MirrorVertical,
+                    description = tr("Mirror top to bottom"),
+                    enabled = state.schematicCanRotate && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = { onMirror(true) },
+                )
+                EditBarButton(
+                    icon = NetloomIcons.Delete,
+                    description = tr("Delete"),
+                    enabled = state.schematicEditItem != null && state.canEdit,
+                    destructive = true,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onDelete,
+                )
+                if (state.editFootprint != null) {
+                    EditBarButton(
+                        icon = NetloomIcons.TextFields,
+                        description = tr("Reference and value"),
+                        enabled = state.canEdit,
+                        buttonWidth = buttonWidth,
+                        buttonHeight = buttonHeight,
+                        iconSize = iconSize,
+                        onClick = { onOpenSheet(EditSheet.FIELDS) },
+                    )
+                }
             }
 
             BarDivider(horizontalPadding = dividerPadding)

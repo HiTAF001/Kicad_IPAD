@@ -164,6 +164,8 @@
     <string name="t_holes">Bohrungen</string>
     <string name="t_pad_numbers_and_net_names">Padnummern und Netznamen</string>
     <string name="t_unconnected_ratsnest">Nicht verbunden (Ratsnest)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">Die Platine ist zu groß für den Grafikspeicher dieses Geräts (%1$d MB Vertices, %2$d MB Indizes).</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">Grafikspeicher konnte nicht reserviert werden (Platine evtl. zu groß).</string>
     <string name="t_the_board_could_not_be_built">Die Platine konnte nicht aufgebaut werden.</string>
     <string name="t_the_edit_could_not_be_made">Die Änderung konnte nicht vorgenommen werden.</string>
     <string name="t_no_matching_footprint">Kein passender Footprint</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">Der Ordner ist leer.</string>
     <string name="t_viewing_gerber_files">Gerber-Dateien ansehen</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">Gerber- und Bohrdateien aus jedem CAD-Programm öffnen (mehrere auf einmal, ihren Ordner oder ein ZIP) und vor der Bestellung Lage für Lage prüfen</string>
+    <string name="t_out_of_memory">Nicht genügend Speicher.</string>
+    <string name="t_the_files_could_not_be_opened">Die Dateien konnten nicht geöffnet werden.</string>
     <string name="t_schematic">Schaltplan</string>
     <string name="t_schematics">Schaltpläne</string>
     <string name="t_schematic_info">Schaltplan-Info</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">Findet Symbole und Netze auf allen Blättern</string>
     <string name="t_board_schematic">Platine / Schaltplan</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">Wechselt zwischen Platine und Schaltplan eines Projekts; Änderungen an der Platine bleiben erhalten</string>
+    <string name="t_no_schematic_file_was_found">Es wurde keine Schaltplandatei gefunden.</string>
     <string name="t_the_sheet_could_not_be_opened">Das Blatt konnte nicht geöffnet werden.</string>
     <string name="t_new_board">Neue Platine</string>
     <string name="t_create">Erstellen</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">Projekte: %1$d</string>
     <string name="t_link_a_folder">Ordner verknüpfen</string>
     <string name="t_refresh">Aktualisieren</string>
+    <string name="t_not_downloaded_yet">Noch nicht geladen</string>
     <string name="t_the_item_cannot_be_opened">Das Objekt kann nicht geöffnet werden</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">„%1$s“ ist nicht mehr erreichbar. Es wurde vielleicht verschoben, umbenannt oder gelöscht.</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">Der Ordner ist nicht erreichbar. Er wurde vielleicht verschoben, umbenannt oder gelöscht, oder die Speicher-App ist abgemeldet.</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">Unten</string>
     <string name="t_impedance">Impedanz</string>
     <string name="t_line">Leitung</string>
+    <string name="t_calculate">Berechnen</string>
     <string name="t_microstrip">Mikrostreifenleitung</string>
     <string name="t_stripline">Streifenleitung</string>
     <string name="t_differential_microstrip">Differenzielle Mikrostreifenleitung</string>
@@ -505,9 +512,10 @@
     <string name="t_share">Teilen</string>
     <string name="t_share_2">%1$s teilen</string>
     <string name="t_view_gerber">Gerber ansehen</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Verknüpfen Sie einen Ordner aus einem beliebigen Speicher, den die Dateien-App anzeigt: Google Drive, OneDrive, Dropbox, ein Server oder ein USB-Laufwerk. Netloom öffnet und speichert die Dateien direkt dort und lädt sie selbst nirgendwohin hoch. Wenn Sie einen Ort entfernen, wird nur die Verknüpfung entfernt, nicht Ihre Dateien.</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">Verknüpfen Sie einen Ordner aus einem beliebigen Speicher, den die Dateien-App anzeigt: Google Drive, OneDrive, Dropbox, Nextcloud, ein Server oder ein USB-Laufwerk. Netloom öffnet und speichert die Dateien direkt dort und lädt sie selbst nirgendwohin hoch. Wenn Sie einen Ort entfernen, wird nur die Verknüpfung entfernt, nicht Ihre Dateien.</string>
     <string name="t_single_ended_impedance">Unsymmetrische Impedanz</string>
     <string name="t_tolerance">Toleranz</string>
     <string name="t_pair_width">Paarbreite</string>
     <string name="t_loss_tangent">Verlustfaktor</string>
+    <string name="t_remove_from_list">Aus Liste entfernen</string>
 </resources>

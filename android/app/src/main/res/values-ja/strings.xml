@@ -164,6 +164,8 @@
     <string name="t_holes">穴</string>
     <string name="t_pad_numbers_and_net_names">パッド番号とネット名</string>
     <string name="t_unconnected_ratsnest">未接続 (ラッツネスト)</string>
+    <string name="t_the_board_is_too_large_for_this_device_s_graphic">基板がこのデバイスのグラフィックメモリには大きすぎます (頂点 %1$d MB、インデックス %2$d MB)。</string>
+    <string name="t_could_not_allocate_graphics_memory_the_board_may">グラフィックメモリを確保できませんでした (基板が大きすぎる可能性があります)。</string>
     <string name="t_the_board_could_not_be_built">基板を構築できませんでした。</string>
     <string name="t_the_edit_could_not_be_made">編集できませんでした。</string>
     <string name="t_no_matching_footprint">一致するフットプリントはありません</string>
@@ -231,6 +233,8 @@
     <string name="t_the_folder_is_empty">フォルダーが空です。</string>
     <string name="t_viewing_gerber_files">Gerber ファイルの表示</string>
     <string name="t_open_the_gerber_and_drill_files_of_any_cad_progr">どの CAD ソフトの Gerber とドリルファイルでも (複数まとめて、フォルダー、または ZIP で) 開き、発注前に層ごとに確認できます</string>
+    <string name="t_out_of_memory">メモリが不足しています。</string>
+    <string name="t_the_files_could_not_be_opened">ファイルを開けませんでした。</string>
     <string name="t_schematic">回路図</string>
     <string name="t_schematics">回路図</string>
     <string name="t_schematic_info">回路図の情報</string>
@@ -272,6 +276,7 @@
     <string name="t_finds_symbols_and_nets_on_every_sheet">すべてのシートのシンボルとネットを探します</string>
     <string name="t_board_schematic">基板 / 回路図</string>
     <string name="t_switches_between_the_board_and_the_schematic_of_">プロジェクトの基板と回路図を切り替えます。基板の編集は保持されます</string>
+    <string name="t_no_schematic_file_was_found">回路図ファイルが見つかりませんでした。</string>
     <string name="t_the_sheet_could_not_be_opened">シートを開けませんでした。</string>
     <string name="t_new_board">新しい基板</string>
     <string name="t_create">作成</string>
@@ -335,6 +340,7 @@
     <string name="t_projects">プロジェクト: %1$d</string>
     <string name="t_link_a_folder">フォルダをリンク</string>
     <string name="t_refresh">更新</string>
+    <string name="t_not_downloaded_yet">未ダウンロード</string>
     <string name="t_the_item_cannot_be_opened">項目を開けません</string>
     <string name="t_cannot_be_reached_any_more_it_may_have_been_move">「%1$s」にアクセスできなくなりました。移動、名前変更、または削除された可能性があります。</string>
     <string name="t_the_folder_cannot_be_reached_it_may_have_been_mo">フォルダにアクセスできません。移動、名前変更、削除されたか、ストレージ App からサインアウトしている可能性があります。</string>
@@ -413,6 +419,7 @@
     <string name="t_bottom">下</string>
     <string name="t_impedance">インピーダンス</string>
     <string name="t_line">線路</string>
+    <string name="t_calculate">計算</string>
     <string name="t_microstrip">マイクロストリップ</string>
     <string name="t_stripline">ストリップライン</string>
     <string name="t_differential_microstrip">差動マイクロストリップ</string>
@@ -505,9 +512,10 @@
     <string name="t_share">共有</string>
     <string name="t_share_2">%1$s を共有</string>
     <string name="t_view_gerber">Gerber を表示</string>
-    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">「ファイル」App に表示される任意のストレージ（Google Drive、OneDrive、Dropbox、サーバ、USB ドライブ）からフォルダをリンクします。Netloom はその場でファイルを開いて保存し、自らどこかにアップロードすることはありません。場所を削除してもリンクが消えるだけで、ファイルは削除されません。</string>
+    <string name="t_link_a_folder_from_any_storage_the_files_app_sho">「ファイル」App に表示される任意のストレージ（Google Drive、OneDrive、Dropbox、Nextcloud、サーバ、USB ドライブ）からフォルダをリンクします。Netloom はその場でファイルを開いて保存し、自らどこかにアップロードすることはありません。場所を削除してもリンクが消えるだけで、ファイルは削除されません。</string>
     <string name="t_single_ended_impedance">シングルエンドインピーダンス</string>
     <string name="t_tolerance">許容差</string>
     <string name="t_pair_width">ペア幅</string>
     <string name="t_loss_tangent">誘電正接</string>
+    <string name="t_remove_from_list">リストから削除</string>
 </resources>

@@ -116,6 +116,14 @@ object NativeCore {
     @JvmStatic
     external fun boardBounds(board: Long): DoubleArray
 
+    /** Returns the drawn extent of default-visible layers as 4 doubles `[minX, minY, maxX, maxY]`, or `null`. */
+    @JvmStatic
+    external fun meshBounds(board: Long): DoubleArray?
+
+    /** Returns vertex and index buffer sizes in bytes: `[vertexBytes, indexBytes]`. */
+    @JvmStatic
+    external fun boardMeshBytes(board: Long): LongArray
+
     /** Returns 2 strings per footprint (or sheet symbol): `[reference, value]`. */
     @JvmStatic
     external fun footprintTexts(board: Long): Array<String>
@@ -254,6 +262,7 @@ object NativeCore {
     @JvmStatic
     external fun rendererSurfaceCreated(renderer: Long)
 
+    /** Draws one frame; returns 0 on success, 1 if mesh is too large, 2 if GPU buffer allocation failed. */
     @JvmStatic
     external fun rendererDraw(
         renderer: Long,
@@ -263,7 +272,11 @@ object NativeCore {
         centerY: Double,
         zoom: Double,
         density: Double,
-    )
+    ): Int
+
+    /** Returns `[vertexMB, indexMB]` of the last failed GPU mesh upload. */
+    @JvmStatic
+    external fun rendererErrorSizesMB(renderer: Long): IntArray
 
     // ---- Board document & edits (jni_edit.cpp) ----------------------------------------------
 

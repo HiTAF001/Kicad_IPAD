@@ -8,6 +8,7 @@
 #include "jni_util.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -78,19 +79,40 @@ JNI_FN( jlong, loadBoard )( JNIEnv* aEnv, jclass, jbyteArray aBytes )
 JNI_FN( jlong, loadSchematic )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas, jint aRoot,
                                 jint aSheet )
 {
-    FileSet   files( aEnv, aNames, aDatas );
+    FileSet files( aEnv, aNames, aDatas );
+
+    if( !files.get() )
+    {
+        throwNetloom( aEnv, "Out of memory." );
+        return 0;
+    }
+
+    const int32_t root = aRoot >= 0 ? aRoot : kp_sch_guess_root( files.get() );
+
+    if( root < 0 )
+    {
+        throwNetloom( aEnv, "No schematic file was found." );
+        return 0;
+    }
+
     char      error[1024] = "";
-    kp_board* b = files.get() ? kp_board_load_sch( files.get(), files.root( aRoot ), aSheet, error, sizeof( error ) )
-                              : nullptr;
+    kp_board* b = kp_board_load_sch( files.get(), root, aSheet, error, sizeof( error ) );
     return wrap( aEnv, b, error );
 }
 
 
 JNI_FN( jlong, loadFab )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas )
 {
-    FileSet   files( aEnv, aNames, aDatas );
+    FileSet files( aEnv, aNames, aDatas );
+
+    if( !files.get() )
+    {
+        throwNetloom( aEnv, "Out of memory." );
+        return 0;
+    }
+
     char      error[1024] = "";
-    kp_board* b = files.get() ? kp_board_load_fab( files.get(), error, sizeof( error ) ) : nullptr;
+    kp_board* b = kp_board_load_fab( files.get(), error, sizeof( error ) );
     return wrap( aEnv, b, error, "The files could not be opened." );
 }
 
@@ -297,6 +319,133 @@ JNI_FN( jdoubleArray, boardBounds )( JNIEnv* aEnv, jclass, jlong aBoard )
         kp_board_bounds( b, &bounds[0], &bounds[1], &bounds[2], &bounds[3] );
 
     return toJDoubleArray( aEnv, bounds, 4 );
+}
+
+
+/** Axis-aligned extent of the drawn mesh (default-visible layers) as 4 doubles, or null if empty. */
+JNI_FN( jdoubleArray, meshBounds )( JNIEnv* aEnv, jclass, jlong aBoard )
+{
+    const kp_board* b = boardPtr( aBoard );
+
+    if( !b )
+        return nullptr;
+
+    size_t          floats = 0, indexCount = 0;
+    const float*    vertices = kp_board_vertices( b, &floats );
+    const uint32_t* indices = kp_board_indices( b, &indexCount );
+    const size_t    vertexCount = floats / 2;
+
+    if( !vertices || vertexCount == 0 )
+        return nullptr;
+
+    const int32_t             slotCount = kp_board_slot_count( b );
+    std::vector<kp_slot_info> slots( static_cast<size_t>( std::max( slotCount, 0 ) ) );
+
+    for( int32_t i = 0; i < slotCount; i++ )
+        kp_board_slot_info( b, i, &slots[static_cast<size_t>( i )] );
+
+    auto slotVisible = [&]( int32_t aSlot ) -> bool
+    {
+        if( aSlot < 0 || aSlot >= slotCount )
+            return false;
+
+        const kp_slot_info& s = slots[static_cast<size_t>( aSlot )];
+
+        if( s.parent_slot >= 0 && s.parent_slot < slotCount )
+            return slots[static_cast<size_t>( s.parent_slot )].default_visible != 0 && s.view_side >= 0;
+
+        return s.default_visible != 0;
+    };
+
+    bool   hasPoint = false;
+    double minX = 0.0, minY = 0.0, maxX = 0.0, maxY = 0.0;
+
+    auto includeVertex = [&]( size_t aVertex )
+    {
+        if( aVertex >= vertexCount )
+            return;
+
+        const double x = vertices[aVertex * 2];
+        const double y = vertices[aVertex * 2 + 1];
+
+        if( !std::isfinite( x ) || !std::isfinite( y ) )
+            return;
+
+        if( !hasPoint )
+        {
+            minX = maxX = x;
+            minY = maxY = y;
+            hasPoint = true;
+        }
+        else
+        {
+            if( x < minX )
+                minX = x;
+            else if( x > maxX )
+                maxX = x;
+
+            if( y < minY )
+                minY = y;
+            else if( y > maxY )
+                maxY = y;
+        }
+    };
+
+    if( indices && indexCount > 0 )
+    {
+        const int32_t groupCount = kp_board_group_count( b );
+
+        for( int32_t gi = 0; gi < groupCount; gi++ )
+        {
+            kp_group g = {};
+            kp_board_group( b, gi, &g );
+
+            if( !slotVisible( g.slot ) || g.index_count == 0 )
+                continue;
+
+            const size_t start = static_cast<size_t>( g.index_start );
+            const size_t end = std::min( indexCount, start + static_cast<size_t>( g.index_count ) );
+
+            for( size_t i = start; i < end; i++ )
+                includeVertex( indices[i] );
+        }
+    }
+
+    if( !hasPoint )
+    {
+        for( size_t v = 0; v < vertexCount; v++ )
+            includeVertex( v );
+    }
+
+    if( !hasPoint )
+        return nullptr;
+
+    const double out[4] = { minX, minY, maxX, maxY };
+    return toJDoubleArray( aEnv, out, 4 );
+}
+
+
+/** Vertex and index buffer byte sizes of a board's mesh as 2 longs [vertexBytes, indexBytes]. */
+JNI_FN( jlongArray, boardMeshBytes )( JNIEnv* aEnv, jclass, jlong aBoard )
+{
+    const kp_board* b = boardPtr( aBoard );
+    jlong           out[2] = { 0, 0 };
+
+    if( b )
+    {
+        size_t floats = 0, indices = 0;
+        kp_board_vertices( b, &floats );
+        kp_board_indices( b, &indices );
+        out[0] = static_cast<jlong>( floats ) * static_cast<jlong>( sizeof( float ) );
+        out[1] = static_cast<jlong>( indices ) * static_cast<jlong>( sizeof( uint32_t ) );
+    }
+
+    jlongArray arr = aEnv->NewLongArray( 2 );
+
+    if( arr )
+        aEnv->SetLongArrayRegion( arr, 0, 2, out );
+
+    return arr;
 }
 
 
@@ -776,9 +925,23 @@ JNI_FN( void, rendererSurfaceCreated )( JNIEnv*, jclass, jlong aRenderer )
 }
 
 
-JNI_FN( void, rendererDraw )( JNIEnv*, jclass, jlong aRenderer, jint aWidth, jint aHeight, jdouble aCenterX,
+JNI_FN( jint, rendererDraw )( JNIEnv*, jclass, jlong aRenderer, jint aWidth, jint aHeight, jdouble aCenterX,
                               jdouble aCenterY, jdouble aZoom, jdouble aDensity )
 {
     if( auto* r = ptr<BoardRenderer>( aRenderer ) )
-        r->draw( { aWidth, aHeight, aCenterX, aCenterY, aZoom, aDensity } );
+        return r->draw( { aWidth, aHeight, aCenterX, aCenterY, aZoom, aDensity } );
+
+    return 0;
+}
+
+
+/** Last failed GPU upload sizes as 2 ints [vertexMB, indexMB]. */
+JNI_FN( jintArray, rendererErrorSizesMB )( JNIEnv* aEnv, jclass, jlong aRenderer )
+{
+    int32_t sizes[2] = { 0, 0 };
+
+    if( auto* r = ptr<BoardRenderer>( aRenderer ) )
+        r->lastUploadSizesMB( sizes[0], sizes[1] );
+
+    return toJIntArray( aEnv, sizes, 2 );
 }

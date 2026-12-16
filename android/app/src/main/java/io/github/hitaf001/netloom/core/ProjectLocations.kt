@@ -55,6 +55,8 @@ data class ProjectEntry(
     val hasSchematic: Boolean,
     /** Latest modification time (ms since epoch), or `null` if unknown. */
     val modifiedMs: Long?,
+    /** True when at least one project file is reported as not completely downloaded locally. */
+    val inCloud: Boolean = false,
 )
 
 /**
@@ -73,6 +75,7 @@ object LocationScanner {
         var modifiedMs: Long = 0L
         var projectName: String? = null
         var boardName: String? = null
+        var inCloud: Boolean = false
     }
 
     /** The projects below [location], newest first. Call from a background thread (`Dispatchers.IO`). */
@@ -112,7 +115,7 @@ object LocationScanner {
                     val nextPath = if (relPath.isEmpty()) child.name else "$relPath/${child.name}"
                     walk(child.uri, nextPath, depth + 1)
                 } else {
-                    recordFile(folders, relPath, dir, child.name, child.lastModified)
+                    recordFile(folders, relPath, dir, child.name, child.lastModified, child.isPartial)
                 }
             }
         }
@@ -172,6 +175,7 @@ object LocationScanner {
         folderUri: Uri,
         fileName: String,
         lastModified: Long,
+        isPartial: Boolean = false,
     ) {
         val ext = ProjectFiles.pathExtension(fileName)
         if (ext !in DESIGN_EXTENSIONS) return
@@ -193,6 +197,9 @@ object LocationScanner {
         }
         if (lastModified > folder.modifiedMs) {
             folder.modifiedMs = lastModified
+        }
+        if (isPartial) {
+            folder.inCloud = true
         }
     }
 
@@ -219,6 +226,7 @@ object LocationScanner {
                     hasBoard = folder.hasBoard,
                     hasSchematic = folder.hasSchematic,
                     modifiedMs = folder.modifiedMs.takeIf { it > 0L },
+                    inCloud = folder.inCloud,
                 ),
             )
         }
@@ -363,16 +371,28 @@ class ProjectLocationsStore(private val context: Context) {
         return next to location
     }
 
-    /** Removes a linked location, drops its recent entries, and releases its persisted SAF permission. */
+    /**
+     * Removes a linked location and drops its recent entries. Releases the persisted SAF tree
+     * permission only when nothing else in the app still uses the same tree URI.
+     */
     fun removeLocation(
         locations: List<ProjectLocation>,
         recents: List<RecentItem>,
         locationId: String,
+        libraryTreeUri: String? = null,
+        openProjectTreeUris: Collection<String> = emptyList(),
     ): Pair<List<ProjectLocation>, List<RecentItem>> {
         val removed = locations.firstOrNull { it.id == locationId }
         val nextLocations = locations.filterNot { it.id == locationId }
         val nextRecents = recents.filterNot { it.locationId == locationId }
-        if (removed != null && !removed.isLocalFile) {
+        if (removed != null && shouldReleaseTreePermission(
+                removedTreeUri = removed.treeUri,
+                remainingLocationTreeUris = nextLocations.map { it.treeUri },
+                remainingRecentTreeUris = nextRecents.flatMap { listOfNotNull(it.treeUri, it.uri) },
+                libraryTreeUri = libraryTreeUri,
+                openProjectTreeUris = openProjectTreeUris,
+            )
+        ) {
             releasePersistablePermission(removed.uri)
         }
         saveLocations(nextLocations)
@@ -587,4 +607,25 @@ class ProjectLocationsStore(private val context: Context) {
         private const val MAX_RECENTS = 12
         private const val DEMO_FOLDER_NAME = "Netloom samples"
     }
+}
+
+/**
+ * Decides whether removing a location may release Android's persisted SAF permission for
+ * [removedTreeUri]. Android stores one grant per tree URI across the whole app, so the grant must
+ * stay active while any remaining location, recent entry, footprint library folder or open project
+ * still references the same tree URI.
+ */
+internal fun shouldReleaseTreePermission(
+    removedTreeUri: String,
+    remainingLocationTreeUris: Collection<String>,
+    remainingRecentTreeUris: Collection<String>,
+    libraryTreeUri: String?,
+    openProjectTreeUris: Collection<String>,
+): Boolean {
+    if (removedTreeUri.isEmpty() || removedTreeUri.startsWith("file:")) return false
+    if (removedTreeUri in remainingLocationTreeUris) return false
+    if (removedTreeUri in remainingRecentTreeUris) return false
+    if (libraryTreeUri != null && removedTreeUri == libraryTreeUri) return false
+    if (removedTreeUri in openProjectTreeUris) return false
+    return true
 }

@@ -53,6 +53,13 @@ struct OverlayShape
 class BoardRenderer
 {
 public:
+    enum UploadStatus
+    {
+        UPLOAD_OK = 0,
+        UPLOAD_TOO_LARGE = 1,
+        UPLOAD_ALLOC_FAILED = 2
+    };
+
     void setBoard( std::shared_ptr<kp_board> aBoard );
     void setView( std::vector<uint8_t> aVisibleSlots, uint32_t aHiddenKinds, bool aRatsnest, bool aFlipped );
     /** Highlight an item (or its whole net); pass a null item for none. */
@@ -62,7 +69,9 @@ public:
     void setOverlay( std::vector<OverlayShape> aShapes );
 
     void surfaceCreated();
-    void draw( const FrameView& aView );
+    /** Draws one frame; returns a non-zero UploadStatus once when a board's GPU upload failed. */
+    int  draw( const FrameView& aView );
+    void lastUploadSizesMB( int32_t& aVertexMB, int32_t& aIndexMB ) const;
 
 private:
     struct DrawItem
@@ -122,6 +131,10 @@ private:
     double m_ratsnestZoom = 0;
     bool   m_hasMesh = false;
     bool   m_reload = true; ///< new surface: upload everything again
+    int    m_uploadStatus = UPLOAD_OK;
+    int    m_errorReportedSerial = 0;
+    int32_t m_vertexMB = 0;
+    int32_t m_indexMB = 0;
 };
 
 #endif
