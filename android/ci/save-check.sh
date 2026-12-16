@@ -266,18 +266,35 @@ if [ "$case5_failed" -eq 0 ]; then
     record_pass "case 5 (folder integrity) verified across all cases"
 fi
 
-# Case 7: negative check — compare case 1 with a kpcli file made with another move distance; must differ
+# Case 7: negative check. 7a needs no app output: the comparison itself must see another move distance.
+# 7b: what the app saved must differ from that other distance too; any case with C1 moved will do.
 log "=== Case 7: negative check (different distance must differ) ==="
-if [ -f "$WORK_DIR/case1/pic_programmer.kicad_pcb" ]; then
-    "$KPCLI" edit "$SAMPLES/pic_programmer.kicad_pcb" "$WORK_DIR/exp_case7_other.kicad_pcb" \
-        move C1 5.08 -1.27 rotate C2 90 field C1 Value 470uF >> "$REPORT" 2>&1
-    if cmp -s "$WORK_DIR/case1/pic_programmer.kicad_pcb" "$WORK_DIR/exp_case7_other.kicad_pcb"; then
-        record_fail "case 7 (negative check): comparison failed to detect a different move distance"
-    else
-        record_pass "case 7 (negative check) detected difference against another move distance"
-    fi
+for dx in 2.54 5.08; do
+    "$KPCLI" edit "$SAMPLES/pic_programmer.kicad_pcb" "$WORK_DIR/move_$dx.kicad_pcb" \
+        move C1 "$dx" -1.27 >> "$REPORT" 2>&1
+    "$KPCLI" edit "$SAMPLES/pic_programmer.kicad_pcb" "$WORK_DIR/edit_$dx.kicad_pcb" \
+        move C1 "$dx" -1.27 rotate C2 90 field C1 Value 470uF >> "$REPORT" 2>&1
+done
+if cmp -s "$WORK_DIR/move_2.54.kicad_pcb" "$WORK_DIR/move_5.08.kicad_pcb"; then
+    record_fail "case 7a (negative check): the comparison does not see a different move distance"
 else
-    record_fail "case 7 (negative check): missing case 1 output"
+    record_pass "case 7a (negative check) the comparison sees a different move distance"
+fi
+
+compared=0
+for pair in "case1 edit" "case6b move"; do
+    read -r dir kind <<< "$pair"
+    saved="$WORK_DIR/$dir/pic_programmer.kicad_pcb"
+    [ -s "$saved" ] || continue
+    compared=$((compared + 1))
+    if cmp -s "$saved" "$WORK_DIR/${kind}_5.08.kicad_pcb"; then
+        record_fail "case 7b (negative check): the file saved in $dir equals one with another move distance"
+    else
+        record_pass "case 7b (negative check) the file saved in $dir differs from another move distance"
+    fi
+done
+if [ "$compared" -eq 0 ]; then
+    log "SKIP: case 7b, the app saved no board with C1 moved (see the failures above)"
 fi
 
 adb shell am force-stop "$PKG" || true
