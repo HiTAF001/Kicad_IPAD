@@ -249,6 +249,18 @@ if run_case fail_restore && pull_and_check_folder fail_restore "$WORK_DIR/case6"
     fi
 fi
 
+# Case 6b: saving again after the failure works at once -> board move == kpcli
+log "=== Case 6b: failed save, then a second save ==="
+if run_case fail_then_save && pull_and_check_folder fail_then_save "$WORK_DIR/case6b" pic_programmer.kicad_pcb; then
+    "$KPCLI" edit "$SAMPLES/pic_programmer.kicad_pcb" "$WORK_DIR/exp_case6b.kicad_pcb" \
+        move C1 2.54 -1.27 >> "$REPORT" 2>&1
+    if cmp -s "$WORK_DIR/case6b/pic_programmer.kicad_pcb" "$WORK_DIR/exp_case6b.kicad_pcb"; then
+        record_pass "case 6b (second save after a failure) matches kpcli byte for byte"
+    else
+        record_fail "case 6b (second save after a failure) differs from kpcli"
+    fi
+fi
+
 # Case 5 summary: every case above verified exact 4-file directory listing and untouched sibling files
 if [ "$case5_failed" -eq 0 ]; then
     record_pass "case 5 (folder integrity) verified across all cases"

@@ -3743,6 +3743,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }.onFailure { error ->
                 if (error is WriteAccessDeniedException) {
                     _uiState.update { it.copy(canSaveDesignRules = false) }
+                } else {
+                    watch(watchList()) // the old content was put back, with a new date
                 }
                 val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
                 showToast(app.tr("Could not save: %@", msg), isError = true)
@@ -4285,6 +4287,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         app.tr("Could not save: %@. Use \"Save as\" to save it somewhere else.", msg),
                         isError = true,
                     )
+                    // Putting the old content back gave the file a new date: not a change by another app.
+                    watch(watchList())
                 }
             }
         }

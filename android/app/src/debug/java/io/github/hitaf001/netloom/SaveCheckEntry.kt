@@ -5,6 +5,9 @@ package io.github.hitaf001.netloom
 
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Process
 import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.debug.TestDocumentsProvider
@@ -66,6 +69,7 @@ internal object SaveCheckEntry {
         }
 
         val treeUri = TestDocumentsProvider.treeUri(app)
+        grantLikeSystemPicker(app, treeUri)
         viewModel.openTreeUri(treeUri, recordRecent = false)
         val loaded = awaitLoad(viewModel)
         check(loaded.errorMessage == null) { "Open failed: ${loaded.errorMessage}" }
@@ -80,8 +84,28 @@ internal object SaveCheckEntry {
             "sch_edit" -> runSchematicEdit(viewModel)
             "undo_roundtrip" -> runUndoRoundtrip(viewModel)
             "fail_restore" -> runFailRestore(viewModel, app)
+            "fail_then_save" -> {
+                runFailRestore(viewModel, app)
+                // Must not ask about a change by another app: the app itself put the old content back.
+                saveAndExpectSuccess(viewModel)
+            }
             else -> error("Unknown saveCheck case: $caseName")
         }
+    }
+
+    /**
+     * The system's folder picker hands the app a persistable grant for the whole tree. Nobody does that
+     * here, and without it Android reports the app's own provider documents as not writable.
+     */
+    private fun grantLikeSystemPicker(app: Application, treeUri: Uri) {
+        val access = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        app.grantUriPermission(
+            app.packageName,
+            treeUri,
+            access or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
+        )
+        val granted = app.checkUriPermission(treeUri, Process.myPid(), Process.myUid(), access)
+        check(granted == PackageManager.PERMISSION_GRANTED) { "No uri grant for $treeUri" }
     }
 
     private suspend fun runBoardEdit(viewModel: BoardViewModel, addTrack: Boolean) {
