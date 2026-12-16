@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
@@ -64,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +78,7 @@ import io.github.hitaf001.netloom.ActivePanel
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.BoardViewModel
 import io.github.hitaf001.netloom.EditSheet
+import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.SampleBoard
@@ -120,6 +123,19 @@ fun NetloomApp(viewModel: BoardViewModel) {
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { treeUri ->
         viewModel.saveSchematicToFolder(treeUri)
+    }
+
+    val libraryFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        viewModel.chooseLibraryFolder(treeUri)
+    }
+    val chooseLibraryFolder = {
+        try {
+            libraryFolderLauncher.launch(null)
+        } catch (_: Exception) {
+            viewModel.showToast(context.tr("The folder could not be read."), isError = true)
+        }
     }
 
     var pickCustomRules by rememberSaveable { mutableStateOf(false) }
@@ -279,6 +295,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onFit = viewModel::requestFit,
                         onOpenPanel = viewModel::togglePanel,
                         onUpdatePcb = viewModel::planPcbUpdate,
+                        onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
                     )
                     val board = state.board
                     if (board != null && board.isSchematic && board.sheets.size > 1) {
@@ -381,6 +398,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 onRotate = viewModel::rotateSelection,
                                 onDelete = viewModel::deleteSelection,
                                 onOpenSheet = viewModel::openEditSheet,
+                                onOpenPlacement = viewModel::openPlacement,
                                 onSelectGrid = viewModel::setGridStep,
                                 onSave = { viewModel.save() },
                                 onSaveAs = viewModel::saveAs,
@@ -445,6 +463,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         samples = viewModel.samples,
                         onOpenFiles = openFiles,
                         onOpenFolder = openFolder,
+                        onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
                         onOpenSample = viewModel::openSample,
                     )
                 }
@@ -470,6 +489,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     state = state,
                                     onApply = viewModel::applyPcbUpdate,
                                     onClose = viewModel::closePcbUpdate,
+                                    onChooseLibraryFolder = chooseLibraryFolder,
                                 )
                                 editSheet != null -> EditSheetContent(
                                     sheet = editSheet,
@@ -521,7 +541,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         state = state,
                         onApply = viewModel::applyPcbUpdate,
                         onClose = viewModel::closePcbUpdate,
-                        modifier = Modifier.heightIn(max = sheetMaxHeight),
+                        onChooseLibraryFolder = chooseLibraryFolder,
+                        // A fixed height: the sheet stays too low when its content grows while it opens.
+                        modifier = Modifier.height(sheetMaxHeight),
                     )
                     editSheet != null -> EditSheetContent(
                         sheet = editSheet,
@@ -547,6 +569,14 @@ fun NetloomApp(viewModel: BoardViewModel) {
     }
 
     val error = state.errorMessage
+    if (error == null && state.pendingAction == null) {
+        PlacementDialog(
+            state = state,
+            viewModel = viewModel,
+            isWide = LocalConfiguration.current.screenWidthDp >= 700,
+            onChooseLibraryFolder = chooseLibraryFolder,
+        )
+    }
     if (error != null) {
         AlertDialog(
             onDismissRequest = viewModel::clearError,
@@ -788,6 +818,7 @@ private fun NetloomTopBar(
     onFit: () -> Unit,
     onOpenPanel: (ActivePanel) -> Unit,
     onUpdatePcb: () -> Unit,
+    onNewBoard: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
     var showSamplesMenu by remember { mutableStateOf(false) }
@@ -843,6 +874,16 @@ private fun NetloomTopBar(
                             onClick = {
                                 showOpenMenu = false
                                 onOpenFolder()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("New board")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.NewBoard, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onNewBoard()
                             },
                         )
                     }
@@ -1203,6 +1244,17 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onOpenFolder()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(tr("New board")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.NewBoard, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onNewBoard()
                                 },
                             )
 

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.DeleteTarget
 import io.github.hitaf001.netloom.EditSheet
+import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.GRID_STEPS
 import io.github.hitaf001.netloom.Toast
 import io.github.hitaf001.netloom.core.ItemType
@@ -87,6 +88,7 @@ fun EditBar(
     onRotate: (Double) -> Unit,
     onDelete: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
+    onOpenPlacement: (PlacementSheet) -> Unit,
     onSelectGrid: (Double) -> Unit,
     onSave: () -> Unit,
     onSaveAs: () -> Unit,
@@ -257,6 +259,28 @@ fun EditBar(
                     )
                 }
             }
+
+            BarDivider(horizontalPadding = dividerPadding)
+
+            EditBarButton(
+                icon = NetloomIcons.AddFootprint,
+                description = tr("Add footprint"),
+                enabled = state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = { onOpenPlacement(PlacementSheet.LIBRARY) },
+            )
+
+            EditBarButton(
+                icon = NetloomIcons.BoardOutline,
+                description = tr("Board outline"),
+                enabled = state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
+                onClick = { onOpenPlacement(PlacementSheet.OUTLINE) },
+            )
 
             BarDivider(horizontalPadding = dividerPadding)
 

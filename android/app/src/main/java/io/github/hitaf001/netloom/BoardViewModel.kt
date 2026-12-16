@@ -23,10 +23,13 @@ import io.github.hitaf001.netloom.core.FabPreset
 import io.github.hitaf001.netloom.core.FileReader
 import io.github.hitaf001.netloom.core.FileWriter
 import io.github.hitaf001.netloom.core.FocusRequest
+import io.github.hitaf001.netloom.core.FootprintLibrary
+import io.github.hitaf001.netloom.core.FootprintLibraryState
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LayerKind
 import io.github.hitaf001.netloom.core.LayerSlot
+import io.github.hitaf001.netloom.core.LibraryFootprint
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NetloomException
@@ -52,6 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -117,6 +121,31 @@ enum class EditSheet {
     VIA,
 }
 
+/** Dialogs for boards from scratch, matching the sheets of `App/PlacementViews.swift`. */
+enum class PlacementSheet {
+    NEW_BOARD,
+    OUTLINE,
+    LIBRARY,
+}
+
+/** A library footprint with the board that shows it. */
+class FootprintPreview(
+    val footprint: LibraryFootprint,
+    val board: LoadedBoard,
+    /** The footprint with its texts, which the board bounds leave out. */
+    val bounds: BoardBounds,
+)
+
+/** The footprint library browser: the open library, its footprints and the one picked. */
+data class FootprintBrowserState(
+    val library: String = "",
+    val names: List<String> = emptyList(),
+    val loading: Boolean = false,
+    val selected: String? = null,
+    val preview: FootprintPreview? = null,
+    val error: String? = null,
+)
+
 /** Floating toast message over the board, with an optional Undo action. */
 data class Toast(
     val id: Int,
@@ -159,6 +188,7 @@ sealed interface PendingAction {
     data class OpenTreeUri(val treeUri: Uri) : PendingAction
     data class OpenSample(val sample: SampleBoard) : PendingAction
     class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
+    data class NewBoard(val layers: Int, val width: Double, val height: Double) : PendingAction
     data object Leave : PendingAction
 }
 
@@ -239,6 +269,9 @@ data class BoardUiState(
     val pcbUpdateRunning: Boolean = false,
     val pcbUpdate: PcbUpdateReport? = null,
     val pcbUpdateError: String? = null,
+    val placementSheet: PlacementSheet? = null,
+    val libraries: FootprintLibraryState = FootprintLibraryState(),
+    val browser: FootprintBrowserState = FootprintBrowserState(),
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
@@ -486,6 +519,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pcbPlan: PcbUpdatePlan? = null
     private var pcbPlanSchematic: LoadedBoard? = null
     private var pcbUpdateGeneration: Int = 0
+    private val library = FootprintLibrary(application)
+    private var browserGeneration: Int = 0
+    private var focusAfterRebuild: Boolean = false
     private var fileUri: Uri? = null
     private var fileWritable: Boolean = false
     private var projectFolderUri: Uri? = null
@@ -521,6 +557,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingPanel: ActivePanel? = null
     private var pendingEditSheet: EditSheet? = null
     private var pendingDemo: String? = null
+    private var pendingPlacement: PlacementSheet? = null
     private var schematicDemo: Boolean = false
 
     init {
@@ -541,6 +578,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         super.onCleared()
         dropPcbPlan()
+        _uiState.value.browser.preview?.board?.close()
         _uiState.value.board?.close()
         document?.close()
         document = null
@@ -570,6 +608,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val rawPanel = intent.getStringExtra("panel")
             val panel = parsePanel(rawPanel)
             val editSheet = parseEditSheet(rawPanel)
+            val placement = parsePlacementSheet(rawPanel)
             val demo = intent.getStringExtra("demo")
             val flip = intent.getBooleanExtra("flip", false)
 
@@ -580,9 +619,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     pendingPanel = panel
                     pendingEditSheet = editSheet
                     pendingDemo = demo
+                    pendingPlacement = placement
                     openSample(sample)
                     return
                 }
+            } else if (demo == "newboard") {
+                runNewBoardDemo()
+                return
+            } else if (placement != null) {
+                openPlacement(placement)
+                return
             } else if (panel != null) {
                 openPanel(panel)
                 return
@@ -611,6 +657,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "fields" -> EditSheet.FIELDS
         "trackwidth" -> EditSheet.TRACK_WIDTH
         "via" -> EditSheet.VIA
+        else -> null
+    }
+
+    private fun parsePlacementSheet(raw: String?): PlacementSheet? = when (raw?.lowercase(Locale.ROOT)) {
+        "newboard" -> PlacementSheet.NEW_BOARD
+        "outline" -> PlacementSheet.OUTLINE
+        "library" -> PlacementSheet.LIBRARY
         else -> null
     }
 
@@ -1097,10 +1150,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val panel = pendingPanel
             val editSheet = pendingEditSheet
             val demo = pendingDemo
+            val placement = pendingPlacement
             pendingFlip = false
             pendingPanel = null
             pendingEditSheet = null
             pendingDemo = null
+            pendingPlacement = null
 
             val view = ParkedView(
                 board = payload.board,
@@ -1151,7 +1206,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     openPanel(panel)
                 }
             }
+            if (placement != null) openPlacement(placement)
         }.onFailure { error ->
+            pendingPlacement = null
             pendingFlip = false
             pendingPanel = null
             pendingEditSheet = null
@@ -1178,6 +1235,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         fabRunGeneration += 1
         pendingFabExportBytes = null
         pendingSchematicEdit = null
+        focusAfterRebuild = false
         dropPcbPlan()
         document = view.document
         schDocument = view.schDocument
@@ -1435,6 +1493,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             is PendingAction.OpenTreeUri -> openTreeUri(action.treeUri)
             is PendingAction.OpenSample -> openSample(action.sample)
             is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
+            is PendingAction.NewBoard -> newBoard(action.layers, action.width, action.height)
             PendingAction.Leave -> _uiState.update { it.copy(leaveRequested = true) }
         }
     }
@@ -2094,6 +2153,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 oldBoard.close()
             }
 
+            if (focusAfterRebuild) {
+                focusAfterRebuild = false
+                focusOnSelection()
+            }
+
             if (wasDrcRunning && _uiState.value.activePanel == ActivePanel.DRC) {
                 runDRC()
             }
@@ -2109,6 +2173,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }.onFailure { error ->
             pendingEditSheet = null
             pendingSchematicEdit = null
+            focusAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
             val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The board could not be built.")
             showToast(app.tr("The board could not be updated: %@", msg), isError = true)
@@ -2490,7 +2555,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            val result = withContext(Dispatchers.Default) {
+            var libraries = state.libraries
+            val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val own = if (parkedSchematic == null) {
                         LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name)
@@ -2508,9 +2574,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         own?.close()
                         throw NetloomException(app.tr("The schematic could not be compared with the board."))
                     }
+                    libraries = library.state()
+                    for (id in plan.neededFootprints) {
+                        val footprint = library.read(id) ?: continue
+                        // A library file that cannot be used leaves its line in the report as it is.
+                        runCatching { plan.resolveFootprint(footprint.id, footprint.text) }
+                    }
                     Triple(plan, own, PcbUpdateReport.fromPlan(plan))
                 }
             }
+            _uiState.update { it.copy(libraries = libraries) }
 
             if (generation != pcbUpdateGeneration) {
                 result.getOrNull()?.let { (plan, own, _) ->
@@ -2561,6 +2634,206 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pcbPlan = null
         pcbPlanSchematic?.close()
         pcbPlanSchematic = null
+    }
+
+    // ---- Boards from scratch (App/PlacementViews.swift) -------------------------------------
+
+    fun openPlacement(sheet: PlacementSheet) {
+        val state = _uiState.value
+        if (sheet != PlacementSheet.NEW_BOARD && (document == null || state.isViewOnly)) return
+        closePcbUpdate()
+        _uiState.update { it.copy(placementSheet = sheet, activePanel = null, activeEditSheet = null) }
+        if (sheet == PlacementSheet.LIBRARY) {
+            showLibrary(state.browser.library, state.browser.selected)
+        }
+    }
+
+    fun closePlacement() {
+        browserGeneration += 1
+        _uiState.update { it.copy(placementSheet = null, browser = it.browser.copy(loading = false)) }
+        replacePreview(null)
+    }
+
+    /** A new board with a rectangular outline in the middle of the page, opened for editing. */
+    fun newBoard(layers: Int, width: Double, height: Double) {
+        closePlacement()
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.NewBoard(layers, width, height)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        val name = app.tr("New board")
+        startLoad(name)
+        viewModelScope.launch {
+            val result = loadOnBackground {
+                val doc = BoardDocument.createNew(layers)
+                try {
+                    val x0 = roundHalfAwayFromZero(148.5 - width / 2)
+                    val y0 = roundHalfAwayFromZero(105.0 - height / 2)
+                    LoadedBoard.load(doc, name = name, fileSize = 0).use { empty ->
+                        empty.addOutline(listOf(PointD(x0, y0), PointD(x0 + width, y0 + height)), doc)
+                    }
+                    LoadedPayload(LoadedBoard.load(doc, name = name, fileSize = 0), doc)
+                } catch (t: Throwable) {
+                    doc.close()
+                    throw t
+                }
+            }
+            finishLoad(
+                result = result,
+                fileUri = null,
+                fileWritable = false,
+                project = null,
+                folderUri = null,
+                fileUris = emptyMap(),
+            )
+            if (result.isSuccess) setEditMode(true)
+        }
+    }
+
+    /** Outline rectangle to start from: around what is on the board, else 100 x 80 mm mid-page. */
+    fun outlineSuggestion(): BoardBounds {
+        val board = _uiState.value.board
+        if (board == null || !board.hasContent || board.bounds.width < 1.0 || board.bounds.height < 1.0) {
+            return BoardBounds(98.5, 65.0, 198.5, 145.0)
+        }
+        val b = board.bounds
+        return BoardBounds(floor(b.minX - 2), floor(b.minY - 2), ceil(b.maxX + 2), ceil(b.maxY + 2))
+    }
+
+    fun addOutline(x: Double, y: Double, width: Double, height: Double) {
+        closePlacement()
+        perform(Reselect.None) { board, doc ->
+            board.addOutline(listOf(PointD(x, y), PointD(x + width, y + height)), doc)
+        }
+    }
+
+    /** Shows the footprints of the library called [name] (else of the first one). */
+    private fun showLibrary(name: String, selected: String?) {
+        browserGeneration += 1
+        val generation = browserGeneration
+        _uiState.update { it.copy(browser = it.browser.copy(loading = true)) }
+        viewModelScope.launch {
+            val (libraries, entry, names) = withContext(Dispatchers.IO) {
+                val found = library.state()
+                val entry = found.libraries.firstOrNull { it.name == name }
+                    ?: found.libraries.first { it.name == found.firstLibraryName }
+                Triple(found, entry, library.footprints(entry))
+            }
+            if (generation != browserGeneration) return@launch
+            _uiState.update {
+                it.copy(
+                    libraries = libraries,
+                    browser = it.browser.copy(library = entry.name, names = names, loading = false, error = null),
+                )
+            }
+            selectLibraryFootprint(selected?.takeIf { it in names } ?: names.firstOrNull())
+        }
+    }
+
+    fun selectLibrary(name: String) = showLibrary(name, selected = null)
+
+    /** A library folder picked in the system's file browser. */
+    fun chooseLibraryFolder(treeUri: Uri?) {
+        if (treeUri == null) return
+        _uiState.update { it.copy(browser = it.browser.copy(loading = true)) }
+        viewModelScope.launch {
+            val libraries = withContext(Dispatchers.IO) { library.choose(treeUri) }
+            _uiState.update { it.copy(libraries = libraries, browser = it.browser.copy(loading = false)) }
+            val state = _uiState.value
+            if (state.placementSheet == PlacementSheet.LIBRARY) {
+                showLibrary(libraries.firstLibraryName, selected = null)
+            } else if (state.pcbUpdateShown) {
+                planPcbUpdate() // the new folder may have the missing footprints
+            }
+        }
+    }
+
+    /** Reads a footprint of the open library and shows it. */
+    fun selectLibraryFootprint(name: String?) {
+        browserGeneration += 1
+        val generation = browserGeneration
+        val libraryName = _uiState.value.browser.library
+        _uiState.update {
+            it.copy(browser = it.browser.copy(selected = name, loading = name != null, error = null))
+        }
+        if (name == null) {
+            replacePreview(null)
+            return
+        }
+
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val footprint = library.read(libraryName, name)
+                        ?: throw NetloomException(app.tr("The file could not be opened."))
+                    val board = LoadedBoard.loadFootprintPreview(footprint.text, name)
+                    val b = board.bounds
+                    val f = board.boundsOf(PickedItem.footprint(0), wholeNet = false) ?: b
+                    val fit = BoardBounds(min(b.minX, f.minX), min(b.minY, f.minY), max(b.maxX, f.maxX), max(b.maxY, f.maxY))
+                    FootprintPreview(footprint, board, fit)
+                }
+            }
+            if (generation != browserGeneration) {
+                result.getOrNull()?.board?.close()
+                return@launch
+            }
+            val error = result.exceptionOrNull()
+            _uiState.update {
+                it.copy(
+                    browser = it.browser.copy(
+                        loading = false,
+                        error = error?.let { e ->
+                            e.message?.takeIf { m -> m.isNotBlank() } ?: app.tr("The file could not be opened.")
+                        },
+                    ),
+                )
+            }
+            replacePreview(result.getOrNull())
+        }
+    }
+
+    private fun replacePreview(next: FootprintPreview?) {
+        val old = _uiState.value.browser.preview
+        _uiState.update { it.copy(browser = it.browser.copy(preview = next)) }
+        if (old !== next) old?.board?.close()
+    }
+
+    /** Places the footprint on show below the board (as KiCad does), selected for moving. */
+    fun placeFootprint(reference: String, value: String, angle: Double) {
+        val footprint = _uiState.value.browser.preview?.footprint ?: return
+        closePlacement()
+        placeFootprint(footprint, reference, value, angle)
+    }
+
+    private fun placeFootprint(footprint: LibraryFootprint, reference: String, value: String, angle: Double) {
+        val board = _uiState.value.board ?: return
+        val b = board.bounds
+        val position = if (board.hasContent) {
+            PointD(roundHalfAwayFromZero(b.midX), roundHalfAwayFromZero(b.maxY + 10))
+        } else {
+            PointD(148.5, 105.0)
+        }
+        setEditMode(true)
+        focusAfterRebuild = true
+        val placed = perform(Reselect.Footprint(reference, board.footprints.size)) { current, doc ->
+            current.addFootprint(footprint, position, angle, reference, value, doc)
+        }
+        if (!placed) focusAfterRebuild = false
+    }
+
+    /** CI screenshot: a new board with one of the bundled footprints placed on it. */
+    private fun runNewBoardDemo() {
+        newBoard(layers = 2, width = 60.0, height = 40.0)
+        viewModelScope.launch {
+            val footprint = withContext(Dispatchers.IO) {
+                val examples = library.state().libraries.first { it.folder == null }
+                library.footprints(examples).firstOrNull()?.let { library.read(examples.name, it) }
+            } ?: return@launch
+            uiState.first { it.hasDocument && !it.isLoading && it.editMode }
+            placeFootprint(footprint, reference = "R1", value = "10k", angle = 0.0)
+        }
     }
 
     // ---- Drawing tracks (Phase 3) -----------------------------------------------------------

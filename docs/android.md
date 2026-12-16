@@ -102,8 +102,8 @@ Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programm
 | 3 | Drawing tracks with stylus or finger, push-and-shove, layer change vias | done, seen in the emulator (CI); not tried on a device |
 | 4 | Design rule check with `.kicad_pro` / `.kicad_dru` | done, seen in the emulator (CI); not tried on a device |
 | 5 | Fabrication files with JLCPCB / PCBWay presets, opening them as Gerber | done, seen in the emulator (CI); not tried on a device |
-| 6 | Schematic editing, "Update PCB from schematic" | written |
-| 7 | New board, outline, footprint library, new part, projects and locations | |
+| 6 | Schematic editing, "Update PCB from schematic" | done, seen in the emulator (CI); not tried on a device |
+| 7 | New board, outline, footprint library, new part, projects and locations | new board, outline and footprint library written; new part, projects and locations open |
 | 8 | Impedance calculator, net class impedance, stackup editor | |
 
 A phase is done when CI builds the APK, the screenshots match the iPad's, and the 31 core tests and

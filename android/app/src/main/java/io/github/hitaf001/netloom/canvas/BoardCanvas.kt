@@ -15,6 +15,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.FocusRequest
 import io.github.hitaf001.netloom.core.HighlightSpec
@@ -51,6 +52,7 @@ fun BoardCanvas(
     onRouteFinished: (RoutePreview?) -> Boolean,
     onStylus: () -> Unit,
     modifier: Modifier = Modifier,
+    fitBounds: BoardBounds? = null,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -114,6 +116,7 @@ fun BoardCanvas(
                 drcMarkers = drcMarkers,
                 drcFocus = drcFocus,
                 demoStroke = demoStroke,
+                fitBounds = fitBounds,
             )
         },
         onRelease = { view ->

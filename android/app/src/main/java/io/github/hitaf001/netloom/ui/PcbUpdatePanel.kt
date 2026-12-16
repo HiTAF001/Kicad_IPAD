@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
+import io.github.hitaf001.netloom.core.FootprintLibraryState
 import io.github.hitaf001.netloom.core.PcbUpdateReport
 import io.github.hitaf001.netloom.core.UpdateLine
 import io.github.hitaf001.netloom.tr
@@ -42,6 +44,7 @@ fun PcbUpdatePanel(
     state: BoardUiState,
     onApply: () -> Unit,
     onClose: () -> Unit,
+    onChooseLibraryFolder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val report = state.pcbUpdate
@@ -92,7 +95,7 @@ fun PcbUpdatePanel(
                 )
             }
 
-            report != null -> PcbUpdateReportList(report)
+            report != null -> PcbUpdateReportList(report, state.libraries, onChooseLibraryFolder)
 
             error != null -> PanelNote(
                 icon = NetloomIcons.Warning,
@@ -105,7 +108,11 @@ fun PcbUpdatePanel(
 }
 
 @Composable
-private fun PcbUpdateReportList(report: PcbUpdateReport) {
+private fun PcbUpdateReportList(
+    report: PcbUpdateReport,
+    libraries: FootprintLibraryState,
+    onChooseLibraryFolder: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(16.dp),
@@ -132,6 +139,42 @@ private fun PcbUpdateReportList(report: PcbUpdateReport) {
                 }
                 Text(tr("Symbols: %lld", report.symbols), style = MaterialTheme.typography.bodyMedium)
                 Text(tr("Footprints on the board: %lld", report.footprints), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        if (report.missingFootprints > 0 || report.footprintsAdded > 0) {
+            item {
+                Column(
+                    modifier = Modifier.padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = tr("Footprint libraries"),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    val folder = libraries.folderName
+                    Text(
+                        text = if (folder != null) tr("Folder: %@", folder) else tr("No library folder chosen."),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedButton(onClick = onChooseLibraryFolder) {
+                        Icon(
+                            imageVector = NetloomIcons.FolderAdd,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(text = tr("Choose library folder"), modifier = Modifier.padding(start = 8.dp))
+                    }
+                    Text(
+                        text = tr(
+                            "Missing footprints are added from a KiCad footprints folder that holds Library.pretty folders.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 

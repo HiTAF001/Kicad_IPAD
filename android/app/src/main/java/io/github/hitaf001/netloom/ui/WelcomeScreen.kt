@@ -52,6 +52,7 @@ fun WelcomeScreen(
     samples: List<SampleBoard>,
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
+    onNewBoard: () -> Unit,
     onOpenSample: (SampleBoard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,6 +116,19 @@ fun WelcomeScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(tr("Open the project folder"))
+            }
+
+            OutlinedButton(
+                onClick = onNewBoard,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.NewBoard,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(tr("New board"))
             }
         }
 

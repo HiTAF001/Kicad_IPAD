@@ -375,6 +375,30 @@ class LoadedBoard private constructor(
         }
     }
 
+    /** Places a library footprint on the front side with its reference and value. */
+    fun addFootprint(
+        footprint: LibraryFootprint,
+        position: PointD,
+        angle: Double,
+        reference: String,
+        value: String,
+        document: BoardDocument,
+    ) {
+        runEdit(document) { doc, board ->
+            NativeCore.editAddFootprint(
+                doc, board, footprint.text, footprint.id, position.x, position.y, angle, reference, value,
+            )
+        }
+    }
+
+    /** Adds an Edge.Cuts outline: two points are the corners of a rectangle, more are a polygon. */
+    fun addOutline(points: List<PointD>, document: BoardDocument) {
+        val xy = DoubleArray(points.size * 2) { if (it % 2 == 0) points[it / 2].x else points[it / 2].y }
+        runEdit(document) { doc, board ->
+            NativeCore.editAddOutline(doc, board, xy)
+        }
+    }
+
     fun delete(item: PickedItem, document: BoardDocument) {
         runEdit(document) { doc, board ->
             NativeCore.editDelete(doc, board, item.toIntArray())
@@ -705,6 +729,10 @@ class LoadedBoard private constructor(
             val handle = NativeCore.loadSchematic(names, datas, root, 0)
             return LoadedBoard(name = name, fileSize = total, handle = handle, lineage = 0)
         }
+
+        /** One library footprint alone on a board, for the library browser (off main thread). */
+        fun loadFootprintPreview(text: ByteArray, name: String): LoadedBoard =
+            LoadedBoard(name = name, fileSize = text.size, handle = NativeCore.footprintPreview(text), lineage = 0)
 
         /** Builds one sheet from the current state of an editable [SchematicDocument] (off main thread). */
         fun load(schematic: SchematicDocument, sheet: Int, name: String, fileSize: Int): LoadedBoard =

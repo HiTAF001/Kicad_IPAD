@@ -278,6 +278,27 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Board / Schematic" -> R.string.t_board_schematic
     "Switches between the board and the schematic of a project; board edits are kept" -> R.string.t_switches_between_the_board_and_the_schematic_of_
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
+    "New board" -> R.string.t_new_board
+    "Create" -> R.string.t_create
+    "The board is saved in KiCad 10 format." -> R.string.t_the_board_is_saved_in_kicad_10_format
+    "Width (mm)" -> R.string.t_width_mm
+    "Height (mm)" -> R.string.t_height_mm
+    "Board outline" -> R.string.t_board_outline
+    "A rectangle on Edge.Cuts, in the middle of the page." -> R.string.t_a_rectangle_on_edge_cuts_in_the_middle_of_the_pa
+    "Left edge X (mm)" -> R.string.t_left_edge_x_mm
+    "Top edge Y (mm)" -> R.string.t_top_edge_y_mm
+    "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." -> R.string.t_adds_a_rectangle_on_edge_cuts_to_replace_the_old
+    "Add footprint" -> R.string.t_add_footprint
+    "Place" -> R.string.t_place
+    "Library" -> R.string.t_library
+    "Examples" -> R.string.t_examples
+    "Choose library folder" -> R.string.t_choose_library_folder
+    "Folder: %@" -> R.string.t_folder
+    "No footprint libraries (.pretty folders) were found in this folder." -> R.string.t_no_footprint_libraries_pretty_folders_were_found
+    "Search footprints" -> R.string.t_search_footprints
+    "Rotation" -> R.string.t_rotation
+    "Placed on the front side below the board outline; drag it into place." -> R.string.t_placed_on_the_front_side_below_the_board_outline
+    "Pick a footprint from the list." -> R.string.t_pick_a_footprint_from_the_list
     "Update PCB from schematic" -> R.string.t_update_pcb_from_schematic
     "Update PCB" -> R.string.t_update_pcb
     "Comparing the schematic with the board…" -> R.string.t_comparing_the_schematic_with_the_board
@@ -286,6 +307,9 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Changes to make: %lld" -> R.string.t_changes_to_make
     "Symbols: %lld" -> R.string.t_symbols_2
     "Footprints on the board: %lld" -> R.string.t_footprints_on_the_board
+    "Footprint libraries" -> R.string.t_footprint_libraries
+    "No library folder chosen." -> R.string.t_no_library_folder_chosen
+    "Missing footprints are added from a KiCad footprints folder that holds Library.pretty folders." -> R.string.t_missing_footprints_are_added_from_a_kicad_footpr
     "Changes and messages" -> R.string.t_changes_and_messages
     "The schematic could not be compared with the board." -> R.string.t_the_schematic_could_not_be_compared_with_the_boa
     "The board was updated from the schematic." -> R.string.t_the_board_was_updated_from_the_schematic

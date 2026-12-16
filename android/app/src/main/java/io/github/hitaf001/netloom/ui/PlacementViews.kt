@@ -1,0 +1,559 @@
+// Netloom - PCB design for Android
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+package io.github.hitaf001.netloom.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import io.github.hitaf001.netloom.BoardUiState
+import io.github.hitaf001.netloom.BoardViewModel
+import io.github.hitaf001.netloom.FootprintPreview
+import io.github.hitaf001.netloom.PlacementSheet
+import io.github.hitaf001.netloom.canvas.BoardCanvas
+import io.github.hitaf001.netloom.core.FootprintLibraryEntry
+import io.github.hitaf001.netloom.core.FootprintLibraryState
+import io.github.hitaf001.netloom.formatMillimetres
+import io.github.hitaf001.netloom.parseMillimetres
+import io.github.hitaf001.netloom.tr
+
+private val COPPER_LAYER_CHOICES = listOf(2, 4, 6)
+private val ROTATION_CHOICES = listOf(0.0, 90.0, 180.0, 270.0)
+
+/** The dialog for boards from scratch that is open, matching `App/PlacementViews.swift`. */
+@Composable
+fun PlacementDialog(
+    state: BoardUiState,
+    viewModel: BoardViewModel,
+    isWide: Boolean,
+    onChooseLibraryFolder: () -> Unit,
+) {
+    when (state.placementSheet) {
+        PlacementSheet.NEW_BOARD -> NewBoardDialog(
+            onCreate = viewModel::newBoard,
+            onCancel = viewModel::closePlacement,
+        )
+        PlacementSheet.OUTLINE -> OutlineDialog(viewModel = viewModel)
+        PlacementSheet.LIBRARY -> FootprintBrowserDialog(
+            state = state,
+            viewModel = viewModel,
+            isWide = isWide,
+            onChooseLibraryFolder = onChooseLibraryFolder,
+        )
+        null -> Unit
+    }
+}
+
+@Composable
+private fun MillimetreField(label: String, value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = true,
+        isError = value.isNotBlank() && parseMillimetres(value) == null,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun FormNote(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Layer count and outline size of a new board. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NewBoardDialog(onCreate: (Int, Double, Double) -> Unit, onCancel: () -> Unit) {
+    var layers by rememberSaveable { mutableIntStateOf(2) }
+    var width by rememberSaveable { mutableStateOf("100") }
+    var height by rememberSaveable { mutableStateOf("80") }
+    val w = parseMillimetres(width)?.takeIf { it in 1.0..1000.0 }
+    val h = parseMillimetres(height)?.takeIf { it in 1.0..1000.0 }
+
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(tr("New board")) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(tr("Copper layers"), style = MaterialTheme.typography.labelLarge)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    COPPER_LAYER_CHOICES.forEachIndexed { i, n ->
+                        SegmentedButton(
+                            selected = layers == n,
+                            onClick = { layers = n },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = COPPER_LAYER_CHOICES.size),
+                        ) {
+                            Text("$n")
+                        }
+                    }
+                }
+                FormNote(tr("The board is saved in KiCad 10 format."))
+
+                Text(
+                    text = tr("Board outline"),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                MillimetreField(tr("Width (mm)"), width) { width = it }
+                MillimetreField(tr("Height (mm)"), height) { height = it }
+                FormNote(tr("A rectangle on Edge.Cuts, in the middle of the page."))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { if (w != null && h != null) onCreate(layers, w, h) },
+                enabled = w != null && h != null,
+            ) {
+                Text(tr("Create"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text(tr("Cancel")) }
+        },
+    )
+}
+
+/** A rectangular board outline added to the open board. */
+@Composable
+private fun OutlineDialog(viewModel: BoardViewModel) {
+    val suggestion = remember { viewModel.outlineSuggestion() }
+    var x by rememberSaveable { mutableStateOf(formatMillimetres(suggestion.minX)) }
+    var y by rememberSaveable { mutableStateOf(formatMillimetres(suggestion.minY)) }
+    var width by rememberSaveable { mutableStateOf(formatMillimetres(suggestion.width)) }
+    var height by rememberSaveable { mutableStateOf(formatMillimetres(suggestion.height)) }
+    val x0 = parseMillimetres(x)
+    val y0 = parseMillimetres(y)
+    val w = parseMillimetres(width)?.takeIf { it >= 1.0 }
+    val h = parseMillimetres(height)?.takeIf { it >= 1.0 }
+
+    AlertDialog(
+        onDismissRequest = viewModel::closePlacement,
+        title = { Text(tr("Board outline")) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MillimetreField(tr("Left edge X (mm)"), x) { x = it }
+                MillimetreField(tr("Top edge Y (mm)"), y) { y = it }
+                MillimetreField(tr("Width (mm)"), width) { width = it }
+                MillimetreField(tr("Height (mm)"), height) { height = it }
+                FormNote(
+                    tr("Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first."),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (x0 != null && y0 != null && w != null && h != null) viewModel.addOutline(x0, y0, w, h)
+                },
+                enabled = x0 != null && y0 != null && w != null && h != null,
+            ) {
+                Text(tr("Apply"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = viewModel::closePlacement) { Text(tr("Cancel")) }
+        },
+    )
+}
+
+// ---- Footprint library ----------------------------------------------------------------------
+
+/**
+ * Pick a footprint from a library, preview it and place it on the board. Side by side on wide
+ * screens; on phones the list comes first and the picked footprint takes its place.
+ */
+@Composable
+private fun FootprintBrowserDialog(
+    state: BoardUiState,
+    viewModel: BoardViewModel,
+    isWide: Boolean,
+    onChooseLibraryFolder: () -> Unit,
+) {
+    var reference by rememberSaveable { mutableStateOf("") }
+    var value by rememberSaveable { mutableStateOf("") }
+    var angle by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var showDetail by rememberSaveable { mutableStateOf(false) }
+    val detailOnly = !isWide && showDetail
+    val preview = state.browser.preview
+
+    Dialog(
+        onDismissRequest = { if (detailOnly) showDetail = false else viewModel.closePlacement() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+    ) {
+        Surface(
+            modifier = if (isWide) {
+                Modifier
+                    .widthIn(max = 960.dp)
+                    .fillMaxWidth(0.9f)
+                    .fillMaxHeight(0.92f)
+            } else {
+                Modifier.fillMaxSize()
+            },
+            shape = RoundedCornerShape(if (isWide) 24.dp else 0.dp),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(modifier = Modifier.imePadding()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = { if (detailOnly) showDetail = false else viewModel.closePlacement() },
+                    ) {
+                        Text(if (detailOnly) tr("Library") else tr("Cancel"))
+                    }
+                    Text(
+                        text = tr("Add footprint"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp),
+                    )
+                    TextButton(
+                        onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle) },
+                        enabled = preview != null && !state.browser.loading && state.canEdit,
+                    ) {
+                        Text(tr("Place"))
+                    }
+                }
+                HorizontalDivider()
+
+                val list: @Composable (Modifier) -> Unit = { modifier ->
+                    FootprintList(
+                        state = state,
+                        onSelectLibrary = viewModel::selectLibrary,
+                        onChooseLibraryFolder = onChooseLibraryFolder,
+                        onSelect = {
+                            if (it != state.browser.selected || preview == null) viewModel.selectLibraryFootprint(it)
+                            showDetail = true
+                        },
+                        modifier = modifier,
+                    )
+                }
+                val detail: @Composable (Modifier) -> Unit = { modifier ->
+                    FootprintDetail(
+                        preview = preview,
+                        error = state.browser.error,
+                        loading = state.browser.loading,
+                        reference = reference,
+                        value = value,
+                        angle = angle,
+                        onReference = { reference = it },
+                        onValue = { value = it },
+                        onAngle = { angle = it },
+                        modifier = modifier,
+                    )
+                }
+
+                if (isWide) {
+                    Row(modifier = Modifier.weight(1f)) {
+                        list(Modifier.width(320.dp).fillMaxHeight())
+                        VerticalDivider()
+                        detail(Modifier.weight(1f).fillMaxHeight())
+                    }
+                } else if (showDetail) {
+                    detail(Modifier.weight(1f).fillMaxWidth())
+                } else {
+                    list(Modifier.weight(1f).fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun libraryTitle(entry: FootprintLibraryEntry): String =
+    if (entry.folder == null) tr("Examples") else entry.name
+
+/** The folder the libraries come from, or why none were found. */
+@Composable
+private fun LibraryFolderNotes(libraries: FootprintLibraryState) {
+    val folder = libraries.folderName
+    if (folder != null) {
+        FormNote(tr("Folder: %@", folder))
+    }
+    val problem = libraries.problem
+    if (problem != null) {
+        Text(text = problem, style = MaterialTheme.typography.bodySmall, color = NetloomWarningOrange)
+    }
+}
+
+@Composable
+private fun FootprintList(
+    state: BoardUiState,
+    onSelectLibrary: (String) -> Unit,
+    onChooseLibraryFolder: () -> Unit,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showLibraries by remember { mutableStateOf(false) }
+    var search by rememberSaveable(state.browser.library) { mutableStateOf("") }
+    val current = state.libraries.libraries.firstOrNull { it.name == state.browser.library }
+    val names = remember(state.browser.names, search) {
+        val wanted = search.trim()
+        if (wanted.isEmpty()) state.browser.names else state.browser.names.filter { it.contains(wanted, ignoreCase = true) }
+    }
+
+    Column(
+        modifier = modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.weight(1f)) {
+                TextButton(onClick = { showLibraries = true }) {
+                    Text(
+                        text = current?.let { libraryTitle(it) } ?: tr("Library"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(NetloomIcons.ChevronDown, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                DropdownMenu(
+                    expanded = showLibraries,
+                    onDismissRequest = { showLibraries = false },
+                    modifier = Modifier.heightIn(max = 420.dp),
+                ) {
+                    for (entry in state.libraries.libraries) {
+                        DropdownMenuItem(
+                            text = { Text(libraryTitle(entry)) },
+                            onClick = {
+                                showLibraries = false
+                                onSelectLibrary(entry.name)
+                            },
+                        )
+                    }
+                }
+            }
+            if (state.browser.loading) {
+                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+            }
+            IconButton(onClick = onChooseLibraryFolder) {
+                Icon(NetloomIcons.FolderAdd, contentDescription = tr("Choose library folder"))
+            }
+        }
+
+        LibraryFolderNotes(state.libraries)
+
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            placeholder = { Text(tr("Search footprints")) },
+            leadingIcon = {
+                Icon(NetloomIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            items(names, key = { it }) { name ->
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = if (name == state.browser.selected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                Color.Transparent
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                        )
+                        .clickable { onSelect(name) }
+                        .padding(horizontal = 10.dp, vertical = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FootprintDetail(
+    preview: FootprintPreview?,
+    error: String?,
+    loading: Boolean,
+    reference: String,
+    value: String,
+    angle: Double,
+    onReference: (String) -> Unit,
+    onValue: (String) -> Unit,
+    onAngle: (Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (preview == null) {
+        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            when {
+                error != null -> Text(text = error, color = NetloomWarningOrange)
+                loading -> CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+                else -> Text(
+                    text = tr("Pick a footprint from the list."),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        return
+    }
+
+    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+        FootprintCanvas(preview = preview, modifier = Modifier.fillMaxWidth().height(260.dp))
+
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = preview.footprint.id,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = reference,
+                onValueChange = onReference,
+                label = { Text(tr("Reference (e.g. R12)")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    autoCorrectEnabled = false,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValue,
+                label = { Text(tr("Value (e.g. 10k)")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(tr("Rotation"), style = MaterialTheme.typography.labelLarge)
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                ROTATION_CHOICES.forEachIndexed { i, a ->
+                    SegmentedButton(
+                        selected = angle == a,
+                        onClick = { onAngle(a) },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = ROTATION_CHOICES.size),
+                        icon = {},
+                    ) {
+                        Text(text = "${a.toInt()}°", maxLines = 1)
+                    }
+                }
+            }
+            FormNote(tr("Placed on the front side below the board outline; drag it into place."))
+        }
+    }
+}
+
+/** The board canvas showing one footprint; it can be panned and zoomed but not edited. */
+@Composable
+private fun FootprintCanvas(preview: FootprintPreview, modifier: Modifier = Modifier) {
+    val board = preview.board
+    val visible = remember(board) { board.slots.filter { it.defaultVisible }.map { it.id }.toSet() }
+
+    BoardCanvas(
+        board = board,
+        visibleSlots = visible,
+        hiddenKinds = emptySet(),
+        flipped = false,
+        fitToken = 0,
+        highlight = null,
+        measureA = null,
+        measureB = null,
+        focus = null,
+        dragPreview = null,
+        route = null,
+        drcMarkers = emptyList(),
+        drcFocus = null,
+        demoStroke = null,
+        onTap = { _, _ -> },
+        onDragBegin = { _, _ -> false },
+        onDragSnap = { it },
+        onDragEnd = { false },
+        routeBuilder = { _, _, _ -> null },
+        onRouteFinished = { false },
+        onStylus = {},
+        fitBounds = preview.bounds,
+        modifier = modifier,
+    )
+}

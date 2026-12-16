@@ -66,6 +66,9 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var measureB: PointD? = null
     private var lastFocusId: Int = 0
 
+    /** Fits the board again whenever the view changes size (previews). */
+    private var keepFitted: Boolean = false
+
     // Footprint dragging (edit mode)
     private var dragging: Boolean = false
     private var dragStartScreenX: Double = 0.0
@@ -223,7 +226,9 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         drcMarkers: List<DRCMarker>,
         drcFocus: PointD?,
         demoStroke: List<PointD>?,
+        fitBounds: BoardBounds? = null,
     ) {
+        keepFitted = fitBounds != null
         val boardChanged = board !== currentBoard
         var viewDirty = boardChanged
         var highlightDirty = boardChanged
@@ -258,7 +263,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 board.lineage != 0 && board.lineage == currentBoard!!.lineage
             currentBoard = board
             synchronized(cameraLock) {
-                boardBounds = board?.bounds
+                boardBounds = fitBounds ?: board?.bounds
                 needsFit = needsFit || !sameDocument
             }
             if (board != null) {
@@ -408,6 +413,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             synchronized(cameraLock) {
                 viewportWidth = w
                 viewportHeight = h
+                needsFit = needsFit || keepFitted
                 applyPendingCameraLocked(w, h)
             }
             requestRender()

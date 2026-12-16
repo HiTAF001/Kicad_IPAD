@@ -525,6 +525,50 @@ object NetloomIcons {
         }
     }
 
+    /** A sheet of paper with a plus: new board. */
+    val NewBoard: ImageVector by lazy {
+        strokeIcon("NewBoard") {
+            moveTo(13.5f, 3.5f); lineTo(6f, 3.5f); lineTo(6f, 20.5f); lineTo(18f, 20.5f); lineTo(18f, 8f); close()
+            moveTo(13.5f, 3.5f); lineTo(13.5f, 8f); lineTo(18f, 8f)
+            moveTo(12f, 11f); lineTo(12f, 17f)
+            moveTo(9f, 14f); lineTo(15f, 14f)
+        }
+    }
+
+    /** A folder with a plus: choose the library folder. */
+    val FolderAdd: ImageVector by lazy {
+        strokeIcon("FolderAdd") {
+            moveTo(3.5f, 19f); lineTo(3.5f, 5.5f); lineTo(9.5f, 5.5f); lineTo(11.5f, 8f); lineTo(20.5f, 8f)
+            lineTo(20.5f, 19f); close()
+            moveTo(12f, 10.5f); lineTo(12f, 16.5f)
+            moveTo(9f, 13.5f); lineTo(15f, 13.5f)
+        }
+    }
+
+    /** A part with pads and a plus: add a footprint from a library. */
+    val AddFootprint: ImageVector by lazy {
+        strokeIcon("AddFootprint") {
+            moveTo(8f, 4f); lineTo(20f, 4f); lineTo(20f, 16f); lineTo(8f, 16f); close()
+            moveTo(4f, 8f); lineTo(4f, 20f); lineTo(16f, 20f)
+            moveTo(14f, 7f); lineTo(14f, 13f)
+            moveTo(11f, 10f); lineTo(17f, 10f)
+        }
+    }
+
+    /** A dashed rectangle: board outline. */
+    val BoardOutline: ImageVector by lazy {
+        strokeIcon("BoardOutline") {
+            moveTo(4f, 7.5f); lineTo(4f, 4f); lineTo(7.5f, 4f)
+            moveTo(10.5f, 4f); lineTo(13.5f, 4f)
+            moveTo(16.5f, 4f); lineTo(20f, 4f); lineTo(20f, 7.5f)
+            moveTo(20f, 10.5f); lineTo(20f, 13.5f)
+            moveTo(20f, 16.5f); lineTo(20f, 20f); lineTo(16.5f, 20f)
+            moveTo(13.5f, 20f); lineTo(10.5f, 20f)
+            moveTo(7.5f, 20f); lineTo(4f, 20f); lineTo(4f, 16.5f)
+            moveTo(4f, 13.5f); lineTo(4f, 10.5f)
+        }
+    }
+
     /** Two arrows chasing each other: update the board from the schematic. */
     val UpdatePcb: ImageVector by lazy {
         strokeIcon("UpdatePcb") {
