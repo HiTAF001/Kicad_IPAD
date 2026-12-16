@@ -243,12 +243,11 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    val showSelectionCard = state.selection != null && !state.measureMode &&
-                        !(isWide && hasSideContent)
+                    val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent
                     val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
 
-                    // Status bar (hidden on narrow windows while the bottom selection card is open)
-                    if (isWide || !showSelectionCard) {
+                    // Status bar (hidden on narrow windows while the bottom selection card or a sheet is open)
+                    if (isWide || (!showSelectionCard && !hasSideContent)) {
                         StatusBar(
                             state = state,
                             modifier = Modifier
@@ -279,6 +278,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             EditBar(
                                 state = state,
                                 deleteTarget = viewModel.deleteTarget(state),
+                                isWide = isWide,
                                 onUndo = viewModel::undo,
                                 onRedo = viewModel::redo,
                                 onToggleDrawTool = viewModel::toggleDrawTool,

@@ -489,21 +489,21 @@ object NetloomIcons {
 
     val RotateLeft: ImageVector by lazy {
         strokeIcon("RotateLeft") {
-            moveTo(8.5f, 5.5f); lineTo(5f, 9f); lineTo(8.5f, 12.5f)
-            moveTo(5f, 9f); lineTo(13.5f, 9f)
-            quadTo(18.5f, 9f, 18.5f, 14f)
-            quadTo(18.5f, 19f, 13.5f, 19f)
-            lineTo(8f, 19f)
+            rect(4.5f, 11.5f, 13.5f, 20.5f)
+            moveTo(14.3f, 3f); lineTo(11.5f, 5.5f); lineTo(14.3f, 8f)
+            moveTo(11.5f, 5.5f); lineTo(14f, 5.5f)
+            quadTo(19.5f, 5.5f, 19.5f, 11f)
+            lineTo(19.5f, 13.5f)
         }
     }
 
     val RotateRight: ImageVector by lazy {
         strokeIcon("RotateRight") {
-            moveTo(15.5f, 5.5f); lineTo(19f, 9f); lineTo(15.5f, 12.5f)
-            moveTo(19f, 9f); lineTo(10.5f, 9f)
-            quadTo(5.5f, 9f, 5.5f, 14f)
-            quadTo(5.5f, 19f, 10.5f, 19f)
-            lineTo(16f, 19f)
+            rect(10.5f, 11.5f, 19.5f, 20.5f)
+            moveTo(9.7f, 3f); lineTo(12.5f, 5.5f); lineTo(9.7f, 8f)
+            moveTo(12.5f, 5.5f); lineTo(10f, 5.5f)
+            quadTo(4.5f, 5.5f, 4.5f, 11f)
+            lineTo(4.5f, 13.5f)
         }
     }
 

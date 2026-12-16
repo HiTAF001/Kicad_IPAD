@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.DeleteTarget
@@ -79,6 +80,7 @@ private val ToastSuccessGreen = Color(0xFF2E7D32)
 fun EditBar(
     state: BoardUiState,
     deleteTarget: DeleteTarget?,
+    isWide: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onToggleDrawTool: () -> Unit,
@@ -95,6 +97,11 @@ fun EditBar(
     val gridOffLabel = tr("Grid off")
     var showGridMenu by remember { mutableStateOf(false) }
     var showSaveMenu by remember { mutableStateOf(false) }
+
+    val buttonWidth = if (isWide) 40.dp else 34.dp
+    val buttonHeight = if (isWide) 40.dp else 36.dp
+    val iconSize = if (isWide) 20.dp else 18.dp
+    val dividerPadding = if (isWide) 3.dp else 1.dp
 
     val undoLabel = if (state.docState.undoLabel.isEmpty()) {
         tr("Undo")
@@ -115,7 +122,7 @@ fun EditBar(
     val saveDesc = if (state.docState.modified) tr("Save (unsaved changes)") else tr("Save")
 
     Surface(
-        modifier = modifier.padding(horizontal = 8.dp),
+        modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
@@ -124,14 +131,17 @@ fun EditBar(
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 2.dp),
+                .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
         ) {
             EditBarButton(
                 icon = NetloomIcons.Undo,
                 description = undoLabel,
                 enabled = state.docState.canUndo && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
                 onClick = onUndo,
             )
 
@@ -139,20 +149,23 @@ fun EditBar(
                 icon = NetloomIcons.Redo,
                 description = redoLabel,
                 enabled = state.docState.canRedo && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
                 onClick = onRedo,
             )
 
-            BarDivider()
+            BarDivider(horizontalPadding = dividerPadding)
 
             // Draw tracks toggle
             IconButton(
                 onClick = onToggleDrawTool,
                 enabled = state.canEdit || state.drawTool,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(if (isWide) 34.dp else 30.dp)
                         .clip(CircleShape)
                         .background(
                             if (state.drawTool) {
@@ -173,17 +186,20 @@ fun EditBar(
                         } else {
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                         },
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(iconSize),
                     )
                 }
             }
 
-            BarDivider()
+            BarDivider(horizontalPadding = dividerPadding)
 
             EditBarButton(
                 icon = NetloomIcons.RotateLeft,
                 description = tr("Rotate 90° left"),
                 enabled = state.editFootprint != null && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
                 onClick = { onRotate(90.0) },
             )
 
@@ -191,6 +207,9 @@ fun EditBar(
                 icon = NetloomIcons.RotateRight,
                 description = tr("Rotate 90° right"),
                 enabled = state.editFootprint != null && state.canEdit,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
                 onClick = { onRotate(-90.0) },
             )
 
@@ -199,6 +218,9 @@ fun EditBar(
                 description = deleteLabel,
                 enabled = deleteTarget != null && state.canEdit,
                 destructive = true,
+                buttonWidth = buttonWidth,
+                buttonHeight = buttonHeight,
+                iconSize = iconSize,
                 onClick = onDelete,
             )
 
@@ -208,6 +230,9 @@ fun EditBar(
                         icon = NetloomIcons.TextFields,
                         description = tr("Reference and value"),
                         enabled = state.canEdit,
+                        buttonWidth = buttonWidth,
+                        buttonHeight = buttonHeight,
+                        iconSize = iconSize,
                         onClick = { onOpenSheet(EditSheet.FIELDS) },
                     )
                 }
@@ -216,6 +241,9 @@ fun EditBar(
                         icon = NetloomIcons.TrackWidth,
                         description = tr("Track width"),
                         enabled = state.canEdit,
+                        buttonWidth = buttonWidth,
+                        buttonHeight = buttonHeight,
+                        iconSize = iconSize,
                         onClick = { onOpenSheet(EditSheet.TRACK_WIDTH) },
                     )
                 }
@@ -224,12 +252,15 @@ fun EditBar(
                         icon = NetloomIcons.Via,
                         description = tr("Via diameter and hole"),
                         enabled = state.canEdit,
+                        buttonWidth = buttonWidth,
+                        buttonHeight = buttonHeight,
+                        iconSize = iconSize,
                         onClick = { onOpenSheet(EditSheet.VIA) },
                     )
                 }
             }
 
-            BarDivider()
+            BarDivider(horizontalPadding = dividerPadding)
 
             // Grid picker
             Box {
@@ -238,14 +269,14 @@ fun EditBar(
                         .clip(RoundedCornerShape(18.dp))
                         .clickable { showGridMenu = true }
                         .semantics { contentDescription = gridDesc }
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                        .padding(horizontal = if (isWide) 8.dp else 4.dp, vertical = if (isWide) 8.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (isWide) 4.dp else 2.dp),
                 ) {
                     Icon(
                         imageVector = NetloomIcons.Grid,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(if (isWide) 18.dp else 16.dp),
                     )
                     Text(
                         text = if (state.gridStep > 0.0) formatMillimetres(state.gridStep) else "—",
@@ -281,20 +312,20 @@ fun EditBar(
                 }
             }
 
-            BarDivider()
+            BarDivider(horizontalPadding = dividerPadding)
 
             // Save / Save as menu with unsaved dot
             Box {
                 IconButton(
                     onClick = { showSaveMenu = true },
                     enabled = state.canEdit,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
                         Icon(
                             imageVector = NetloomIcons.Save,
                             contentDescription = saveDesc,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(iconSize),
                         )
                         if (state.docState.modified) {
                             Box(
@@ -347,13 +378,13 @@ fun EditBar(
 
             IconButton(
                 onClick = onFinishEditing,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
             ) {
                 Icon(
                     imageVector = NetloomIcons.Close,
                     contentDescription = tr("Finish editing"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(iconSize),
                 )
             }
         }
@@ -675,13 +706,16 @@ private fun EditBarButton(
     icon: ImageVector,
     description: String,
     enabled: Boolean,
+    buttonWidth: Dp,
+    buttonHeight: Dp,
+    iconSize: Dp,
     destructive: Boolean = false,
     onClick: () -> Unit,
 ) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
     ) {
         Icon(
             imageVector = icon,
@@ -691,17 +725,17 @@ private fun EditBarButton(
                 destructive -> MaterialTheme.colorScheme.error
                 else -> MaterialTheme.colorScheme.onSurface
             },
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(iconSize),
         )
     }
 }
 
 @Composable
-private fun BarDivider() {
+private fun BarDivider(horizontalPadding: Dp = 3.dp) {
     VerticalDivider(
         modifier = Modifier
             .height(22.dp)
-            .padding(horizontal = 3.dp),
+            .padding(horizontal = horizontalPadding),
     )
 }
 
