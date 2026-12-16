@@ -445,12 +445,21 @@ private fun fitBox(board: LoadedBoard, item: PickedItem): BoardBounds {
     var minY = min(b.minY, f.minY)
     var maxX = max(b.maxX, f.maxX)
     var maxY = max(b.maxY, f.maxY)
-    for (i in 0 until board.stats.texts) {
-        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false) ?: continue
-        minX = min(minX, tb.minX)
-        minY = min(minY, tb.minY)
-        maxX = max(maxX, tb.maxX)
-        maxY = max(maxY, tb.maxY)
+    // stats.texts only counts board-level texts, not footprint texts; scan until a run of misses.
+    var i = 0
+    var misses = 0
+    while (i < 256 && (i < board.stats.texts || misses < 16)) {
+        val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false)
+        if (tb != null) {
+            minX = min(minX, tb.minX)
+            minY = min(minY, tb.minY)
+            maxX = max(maxX, tb.maxX)
+            maxY = max(maxY, tb.maxY)
+            misses = 0
+        } else {
+            misses += 1
+        }
+        i += 1
     }
     return BoardBounds(
         minX = minX,

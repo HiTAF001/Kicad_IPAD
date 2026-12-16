@@ -575,7 +575,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         isWide = false,
                         onPickRules = pickRulesFile,
                         modifier = Modifier
-                            .heightIn(max = sheetMaxHeight)
+                            .then(
+                                // Fixed height for panels whose content arrives asynchronously, so the sheet
+                                // does not stay anchored too low and push content under the navigation bar.
+                                if (panel == ActivePanel.DRC || panel == ActivePanel.FAB) {
+                                    Modifier.height(sheetMaxHeight)
+                                } else {
+                                    Modifier.heightIn(max = sheetMaxHeight)
+                                },
+                            )
                             .then(sheetNavInset)
                             .imePadding(),
                     )

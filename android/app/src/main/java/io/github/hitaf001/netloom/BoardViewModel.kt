@@ -2877,13 +2877,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     var minY = min(b.minY, f.minY)
                     var maxX = max(b.maxX, f.maxX)
                     var maxY = max(b.maxY, f.maxY)
-                    for (i in 0 until board.stats.texts) {
+                    // stats.texts only counts board-level texts, not footprint texts; scan until a run of misses.
+                    var i = 0
+                    var misses = 0
+                    while (i < 256 && (i < board.stats.texts || misses < 16)) {
                         val tb = board.boundsOf(PickedItem(type = ItemType.TEXT.raw, index = i), wholeNet = false)
-                            ?: continue
-                        minX = min(minX, tb.minX)
-                        minY = min(minY, tb.minY)
-                        maxX = max(maxX, tb.maxX)
-                        maxY = max(maxY, tb.maxY)
+                        if (tb != null) {
+                            minX = min(minX, tb.minX)
+                            minY = min(minY, tb.minY)
+                            maxX = max(maxX, tb.maxX)
+                            maxY = max(maxY, tb.maxY)
+                            misses = 0
+                        } else {
+                            misses += 1
+                        }
+                        i += 1
                     }
                     val fit = BoardBounds(minX, minY, maxX, maxY)
                     FootprintPreview(footprint, board, fit)
@@ -2921,7 +2929,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         placeFootprint(footprint, reference, value, angle)
     }
 
-    private fun placeFootprint(footprint: LibraryFootprint, reference: String, value: String, angle: Double) {
+    private fun placeFootprint(
+        footprint: LibraryFootprint,
+        reference: String,
+        value: String,
+        angle: Double,
+        focus: Boolean = true,
+    ) {
         val board = _uiState.value.board ?: return
         val b = board.bounds
         val position = if (board.hasContent) {
@@ -2930,7 +2944,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             PointD(148.5, 105.0)
         }
         setEditMode(true)
-        focusAfterRebuild = true
+        focusAfterRebuild = focus
         val placed = perform(Reselect.Footprint(reference, board.footprints.size)) { current, doc ->
             current.addFootprint(footprint, position, angle, reference, value, doc)
         }
@@ -2943,10 +2957,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val footprint = withContext(Dispatchers.IO) {
                 val examples = library.state().libraries.first { it.folder == null }
-                library.footprints(examples).firstOrNull()?.let { library.read(examples.name, it) }
+                val names = library.footprints(examples)
+                val preferred = names.firstOrNull { it == "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" }
+                    ?: names.firstOrNull()
+                preferred?.let { library.read(examples.name, it) }
             } ?: return@launch
             uiState.first { it.hasDocument && !it.isLoading && it.editMode }
-            placeFootprint(footprint, reference = "R1", value = "10k", angle = 0.0)
+            placeFootprint(footprint, reference = "R1", value = "10k", angle = 0.0, focus = false)
+            val placed = uiState.first { !it.isRebuilding && (it.board?.footprints?.isNotEmpty() == true) }
+            placed.board?.let { focus(it.bounds, minSize = 10.0, reserveRight = true) }
         }
     }
 
