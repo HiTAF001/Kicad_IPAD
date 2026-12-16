@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -469,16 +468,30 @@ private fun FootprintList(
                 DropdownMenu(
                     expanded = showLibraries,
                     onDismissRequest = { showLibraries = false },
-                    modifier = Modifier.heightIn(max = 420.dp),
                 ) {
-                    for (entry in state.libraries.libraries) {
-                        DropdownMenuItem(
-                            text = { Text(libraryTitle(entry)) },
-                            onClick = {
-                                showLibraries = false
-                                onSelectLibrary(entry.name)
-                            },
-                        )
+                    // KiCad has 155 libraries: only the rows on screen are made, which needs a fixed size
+                    val libraries = state.libraries.libraries
+                    val open = libraries.indexOf(current)
+                    LazyColumn(
+                        state = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, open - 2)),
+                        modifier = Modifier.size(width = 300.dp, height = minOf(420.dp, 48.dp * libraries.size)),
+                    ) {
+                        items(libraries, key = { it.name }) { entry ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = libraryTitle(entry),
+                                        fontWeight = if (entry == current) FontWeight.SemiBold else null,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                onClick = {
+                                    showLibraries = false
+                                    onSelectLibrary(entry.name)
+                                },
+                            )
+                        }
                     }
                 }
             }
