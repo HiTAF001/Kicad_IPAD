@@ -7,8 +7,15 @@ import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Editable lossless KiCad board document (`kp_doc` in the core), counterpart of `App/BoardDocument.swift`.
@@ -160,8 +167,97 @@ data class DocumentState(
 /** Thrown when a SAF document URI cannot be opened for writing so the caller can fall back to "Save as". */
 class WriteAccessDeniedException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-/** Writes serialized board bytes back through a Storage Access Framework URI using mode `"wt"`. */
+/** Minimal document I/O contract used by [FileWriter.safeOverwrite] so its step order can be unit tested. */
+internal interface DocumentIO {
+    fun readExisting(): ByteArray?
+    fun write(data: ByteArray)
+    fun readBack(): ByteArray
+    fun restore(data: ByteArray)
+}
+
+/** Persists the pre-overwrite bytes of a file in private storage. */
+internal interface BackupSink {
+    fun save(fileName: String, data: ByteArray): Boolean
+}
+
+/** Localized messages used by [FileWriter.safeOverwrite]. */
+internal data class SafeWriteMessages(
+    val writeFailed: String,
+    val verifyFailed: String,
+    val restoreFailedWithBackup: String,
+    val restoreFailedNoBackup: String,
+)
+
+/**
+ * Keeps the newest [MAX_BACKUPS] pre-overwrite snapshots in `filesDir/backup` with timestamped names.
+ */
+internal object BackupStorage {
+    private const val MAX_BACKUPS = 10
+    private const val MAX_NAME_LENGTH = 120
+    private val lock = Any()
+    private val sequence = AtomicLong(0L)
+
+    fun dir(context: Context): File = File(context.filesDir, "backup")
+
+    fun saveToDir(
+        backupDir: File,
+        fileName: String,
+        data: ByteArray,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Boolean {
+        synchronized(lock) {
+            if (!backupDir.exists() && !backupDir.mkdirs() && !backupDir.isDirectory) {
+                return false
+            }
+            val timestamp = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date(nowMs))
+            val safeName = sanitizeName(fileName)
+            val seq = sequence.getAndIncrement()
+            val target = File(backupDir, "${timestamp}-${String.format(Locale.US, "%06d", seq)}_${safeName}")
+            val tmp = File(backupDir, ".tmp-${System.nanoTime()}")
+            try {
+                tmp.writeBytes(data)
+                if (!tmp.renameTo(target)) {
+                    target.writeBytes(data)
+                    tmp.delete()
+                }
+            } catch (_: Exception) {
+                tmp.delete()
+                return false
+            }
+            prune(backupDir)
+            return true
+        }
+    }
+
+    private fun prune(backupDir: File) {
+        val files = backupDir.listFiles { f -> f.isFile && !f.name.startsWith(".") } ?: return
+        if (files.size <= MAX_BACKUPS) return
+        files.sortWith(compareByDescending<File> { it.name }.thenByDescending { it.lastModified() })
+        for (i in MAX_BACKUPS until files.size) {
+            files[i].delete()
+        }
+    }
+
+    internal fun sanitizeName(fileName: String): String {
+        val base = fileName.substringAfterLast('/').substringAfterLast('\\')
+        val cleaned = buildString(base.length) {
+            for (ch in base) {
+                append(if (ch.isLetterOrDigit() || ch == '.' || ch == '_' || ch == '-') ch else '_')
+            }
+        }.replace("..", "_").trimStart('.')
+        val nonEmpty = cleaned.ifBlank { "file" }
+        return if (nonEmpty.length > MAX_NAME_LENGTH) nonEmpty.take(MAX_NAME_LENGTH) else nonEmpty
+    }
+}
+
+/**
+ * Writes serialized files back through a Storage Access Framework URI using safe overwrite:
+ * back up existing bytes, write with `"wt"`, verify by reading back once, and restore the previous
+ * bytes if writing or verification fails.
+ */
 object FileWriter {
+    private const val WRITE_CHUNK_BYTES = 8192
+
     /** Returns true when the SAF URI grants write permission and advertises write support. */
     fun canWrite(context: Context, uri: Uri): Boolean {
         return try {
@@ -172,31 +268,176 @@ object FileWriter {
     }
 
     /**
-     * Writes the complete in-memory [data] to [uri] using truncate-write mode (`"wt"`).
+     * Safely writes the complete in-memory [data] to [uri] using truncate-write mode (`"wt"`).
+     * Existing bytes are backed up to `filesDir/backup` before overwriting, verified by reading
+     * back once after writing, and restored if writing or verification fails.
+     *
      * Throws [WriteAccessDeniedException] if the provider refuses write access, or [IOException]
-     * if writing or flushing fails.
+     * if writing, flushing or verification fails.
      */
-    fun write(context: Context, uri: Uri, data: ByteArray) {
-        if (data.isEmpty()) {
-            throw IOException(context.tr("The file could not be written."))
+    fun write(context: Context, uri: Uri, data: ByteArray, allowEmpty: Boolean = false) {
+        val messages = SafeWriteMessages(
+            writeFailed = context.tr("The file could not be written."),
+            verifyFailed = context.tr("The saved file did not match what was written."),
+            restoreFailedWithBackup = context.tr("The previous file could not be restored either. A backup copy is kept in the app."),
+            restoreFailedNoBackup = context.tr("The previous file could not be restored either."),
+        )
+        val fileName = try {
+            FileReader.displayName(context, uri)
+        } catch (_: Exception) {
+            "file"
         }
-        val stream = try {
-            context.contentResolver.openOutputStream(uri, "wt")
-        } catch (e: SecurityException) {
-            throw WriteAccessDeniedException(
-                e.message?.takeIf { it.isNotBlank() } ?: context.tr("The file could not be written."),
-                e,
-            )
-        } catch (e: UnsupportedOperationException) {
-            throw WriteAccessDeniedException(
-                e.message?.takeIf { it.isNotBlank() } ?: context.tr("The file could not be written."),
-                e,
-            )
-        } ?: throw IOException(context.tr("The file could not be written."))
+        val io = ContentResolverDocumentIO(context, uri, messages.writeFailed)
+        val backup = object : BackupSink {
+            override fun save(fileName: String, data: ByteArray): Boolean =
+                BackupStorage.saveToDir(BackupStorage.dir(context), fileName, data)
+        }
+        safeOverwrite(
+            data = data,
+            fileName = fileName,
+            io = io,
+            backup = backup,
+            messages = messages,
+            allowEmpty = allowEmpty,
+        )
+    }
 
-        stream.use { out ->
-            out.write(data)
-            out.flush()
+    internal fun safeOverwrite(
+        data: ByteArray,
+        fileName: String,
+        io: DocumentIO,
+        backup: BackupSink,
+        messages: SafeWriteMessages,
+        allowEmpty: Boolean = false,
+    ) {
+        if (!allowEmpty && data.isEmpty()) {
+            throw IOException(messages.writeFailed)
+        }
+
+        val previous: ByteArray? = try {
+            io.readExisting()
+        } catch (_: Exception) {
+            null
+        }
+
+        val hasBackup = if (previous != null && previous.isNotEmpty()) {
+            try {
+                backup.save(fileName, previous)
+            } catch (_: Exception) {
+                false
+            }
+        } else {
+            false
+        }
+
+        try {
+            io.write(data)
+        } catch (e: WriteAccessDeniedException) {
+            throw e
+        } catch (e: Exception) {
+            throw handleWriteFailure(io, previous, hasBackup, e, messages)
+        }
+
+        val readBack: ByteArray? = try {
+            io.readBack()
+        } catch (_: Exception) {
+            null
+        }
+
+        if (readBack != null && !readBack.contentEquals(data)) {
+            val mismatch = IOException(messages.verifyFailed)
+            throw handleWriteFailure(io, previous, hasBackup, mismatch, messages)
+        }
+    }
+
+    private fun handleWriteFailure(
+        io: DocumentIO,
+        previous: ByteArray?,
+        hasBackup: Boolean,
+        failure: Exception,
+        messages: SafeWriteMessages,
+    ): IOException {
+        val base = failure.message?.takeIf { it.isNotBlank() } ?: messages.writeFailed
+        if (previous == null) {
+            return if (failure is IOException && !failure.message.isNullOrBlank()) {
+                failure
+            } else {
+                IOException(base, failure)
+            }
+        }
+        return try {
+            io.restore(previous)
+            if (failure is IOException && !failure.message.isNullOrBlank()) {
+                failure
+            } else {
+                IOException(base, failure)
+            }
+        } catch (restoreError: Exception) {
+            val suffix = if (hasBackup) messages.restoreFailedWithBackup else messages.restoreFailedNoBackup
+            IOException("$base $suffix", failure).apply {
+                addSuppressed(restoreError)
+            }
+        }
+    }
+
+    private class ContentResolverDocumentIO(
+        private val context: Context,
+        private val uri: Uri,
+        private val writeFailed: String,
+    ) : DocumentIO {
+        override fun readExisting(): ByteArray? {
+            val stream = context.contentResolver.openInputStream(uri) ?: return null
+            return stream.use { readAllBytes(it) }
+        }
+
+        override fun write(data: ByteArray) {
+            writeRaw(data)
+        }
+
+        override fun readBack(): ByteArray {
+            val stream = context.contentResolver.openInputStream(uri) ?: throw IOException(writeFailed)
+            return stream.use { readAllBytes(it) }
+        }
+
+        override fun restore(data: ByteArray) {
+            writeRaw(data)
+        }
+
+        private fun writeRaw(data: ByteArray) {
+            val stream = try {
+                context.contentResolver.openOutputStream(uri, "wt")
+            } catch (e: SecurityException) {
+                throw WriteAccessDeniedException(
+                    e.message?.takeIf { it.isNotBlank() } ?: writeFailed,
+                    e,
+                )
+            } catch (e: UnsupportedOperationException) {
+                throw WriteAccessDeniedException(
+                    e.message?.takeIf { it.isNotBlank() } ?: writeFailed,
+                    e,
+                )
+            } ?: throw IOException(writeFailed)
+
+            stream.use { out ->
+                var offset = 0
+                while (offset < data.size) {
+                    val len = minOf(WRITE_CHUNK_BYTES, data.size - offset)
+                    out.write(data, offset, len)
+                    offset += len
+                }
+                out.flush()
+            }
+        }
+
+        private fun readAllBytes(input: InputStream): ByteArray {
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(WRITE_CHUNK_BYTES)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (n > 0) out.write(buf, 0, n)
+            }
+            return out.toByteArray()
         }
     }
 

@@ -524,5 +524,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Pair width" -> R.string.t_pair_width
     "Loss tangent" -> R.string.t_loss_tangent
     "Remove from list" -> R.string.t_remove_from_list
+    "The saved file did not match what was written." -> R.string.t_the_saved_file_did_not_match_what_was_written
+    "The previous file could not be restored either. A backup copy is kept in the app." -> R.string.t_the_previous_file_could_not_be_restored_either_a
+    "The previous file could not be restored either." -> R.string.t_the_previous_file_could_not_be_restored_either
     else -> null
 }

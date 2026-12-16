@@ -117,6 +117,11 @@ adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 adb shell am force-stop "$PKG" || true
 adb shell wm size reset || true
 adb shell wm density reset || true
+sleep 1
+
+if ! bash "$(dirname "$0")/save-check.sh" "$OUT_DIR"; then
+    shot_failed=1
+fi
 
 adb logcat -d -v threadtime > "$OUT_DIR/logcat-full.tmp" 2>&1 || true
 grep -E 'AndroidRuntime|io\.github\.hitaf001\.netloom|itaf001\.netloom|Netloom|Fatal signal|[[:space:]]F[[:space:]]+DEBUG[[:space:]]*:' \

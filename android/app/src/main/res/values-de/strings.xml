@@ -518,4 +518,7 @@
     <string name="t_pair_width">Paarbreite</string>
     <string name="t_loss_tangent">Verlustfaktor</string>
     <string name="t_remove_from_list">Aus Liste entfernen</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Die gespeicherte Datei stimmt nicht mit dem geschriebenen Inhalt überein.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Die vorherige Datei konnte ebenfalls nicht wiederhergestellt werden. Eine Sicherungskopie wird in der App aufbewahrt.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Die vorherige Datei konnte ebenfalls nicht wiederhergestellt werden.</string>
 </resources>

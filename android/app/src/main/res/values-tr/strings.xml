@@ -518,4 +518,7 @@
     <string name="t_pair_width">Çift genişliği</string>
     <string name="t_loss_tangent">Kayıp tanjantı</string>
     <string name="t_remove_from_list">Listeden kaldır</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Kaydedilen dosya yazılan içerikle eşleşmedi.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Önceki dosya da geri yüklenemedi. Uygulamada bir yedek kopya saklanıyor.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Önceki dosya da geri yüklenemedi.</string>
 </resources>

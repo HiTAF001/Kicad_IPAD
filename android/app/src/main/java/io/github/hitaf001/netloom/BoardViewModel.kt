@@ -670,6 +670,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (intent == null) return
 
         if (BuildConfig.DEBUG) {
+            if (SaveCheckEntry.handle(this, intent)) return
             val sampleId = intent.getStringExtra("openSample")
             val rawPanel = intent.getStringExtra("panel")
             val panelLower = rawPanel?.lowercase(Locale.ROOT)
@@ -3811,19 +3812,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun writeBytesAllowEmpty(uri: Uri, data: ByteArray) {
-        if (data.isNotEmpty()) {
-            FileWriter.write(app, uri, data)
-            return
-        }
-        val failed = app.tr("The file could not be written.")
-        val stream = try {
-            app.contentResolver.openOutputStream(uri, "wt")
-        } catch (e: SecurityException) {
-            throw WriteAccessDeniedException(e.message?.takeIf { it.isNotBlank() } ?: failed, e)
-        } catch (e: UnsupportedOperationException) {
-            throw WriteAccessDeniedException(e.message?.takeIf { it.isNotBlank() } ?: failed, e)
-        } ?: throw IOException(failed)
-        stream.use { it.flush() }
+        FileWriter.write(app, uri, data, allowEmpty = true)
     }
 
     // ---- Fabrication outputs (Phase 5) ------------------------------------------------------

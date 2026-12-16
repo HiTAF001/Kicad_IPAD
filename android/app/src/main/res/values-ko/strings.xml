@@ -518,4 +518,7 @@
     <string name="t_pair_width">쌍 폭</string>
     <string name="t_loss_tangent">유전 손실 탄젠트</string>
     <string name="t_remove_from_list">목록에서 제거</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">저장된 파일이 기록된 내용과 일치하지 않습니다.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">이전 파일도 복원할 수 없었습니다. 백업 사본이 앱에 보관되어 있습니다.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">이전 파일도 복원할 수 없었습니다.</string>
 </resources>

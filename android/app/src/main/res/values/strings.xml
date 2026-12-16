@@ -519,4 +519,7 @@
     <string name="t_pair_width">Pair width</string>
     <string name="t_loss_tangent">Loss tangent</string>
     <string name="t_remove_from_list">Remove from list</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">The saved file did not match what was written.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">The previous file could not be restored either. A backup copy is kept in the app.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">The previous file could not be restored either.</string>
 </resources>

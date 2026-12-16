@@ -518,4 +518,7 @@
     <string name="t_pair_width">Ancho de par</string>
     <string name="t_loss_tangent">Tangente de pérdida</string>
     <string name="t_remove_from_list">Quitar de la lista</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">El archivo guardado no coincide con lo que se escribió.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Tampoco se pudo restaurar el archivo anterior. Se guarda una copia de seguridad en la app.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Tampoco se pudo restaurar el archivo anterior.</string>
 </resources>

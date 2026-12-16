@@ -518,4 +518,7 @@
     <string name="t_pair_width">差分对线宽</string>
     <string name="t_loss_tangent">损耗角正切</string>
     <string name="t_remove_from_list">从列表中移除</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">保存的文件与写入的内容不一致。</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">也无法恢复之前的文件。应用中保留了一份备份副本。</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">也无法恢复之前的文件。</string>
 </resources>

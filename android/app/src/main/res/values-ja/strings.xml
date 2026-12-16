@@ -518,4 +518,7 @@
     <string name="t_pair_width">ペア幅</string>
     <string name="t_loss_tangent">誘電正接</string>
     <string name="t_remove_from_list">リストから削除</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">保存されたファイルが書き込んだ内容と一致しませんでした。</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">以前のファイルも復元できませんでした。バックアップのコピーがアプリ内に保存されています。</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">以前のファイルも復元できませんでした。</string>
 </resources>

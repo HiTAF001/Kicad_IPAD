@@ -518,4 +518,7 @@
     <string name="t_pair_width">Parin leveys</string>
     <string name="t_loss_tangent">Häviökerroin</string>
     <string name="t_remove_from_list">Poista luettelosta</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Tallennettu tiedosto ei vastannut kirjoitettua sisältöä.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Edellistä tiedostoakaan ei voitu palauttaa. Varmuuskopio säilytetään apissa.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Edellistä tiedostoakaan ei voitu palauttaa.</string>
 </resources>

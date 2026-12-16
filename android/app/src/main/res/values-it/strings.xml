@@ -518,4 +518,7 @@
     <string name="t_pair_width">Larghezza coppia</string>
     <string name="t_loss_tangent">Tangente di perdita</string>
     <string name="t_remove_from_list">Rimuovi dall’elenco</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Il file salvato non corrisponde a quanto è stato scritto.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Non è stato possibile ripristinare nemmeno il file precedente. Nell’app è conservata una copia di backup.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Non è stato possibile ripristinare nemmeno il file precedente.</string>
 </resources>

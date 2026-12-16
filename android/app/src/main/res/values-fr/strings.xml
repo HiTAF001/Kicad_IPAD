@@ -518,4 +518,7 @@
     <string name="t_pair_width">Largeur de paire</string>
     <string name="t_loss_tangent">Tangente de perte</string>
     <string name="t_remove_from_list">Retirer de la liste</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Le fichier enregistré ne correspond pas à ce qui a été écrit.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Le fichier précédent n’a pas non plus pu être restauré. Une copie de sauvegarde est conservée dans l’app.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Le fichier précédent n’a pas non plus pu être restauré.</string>
 </resources>

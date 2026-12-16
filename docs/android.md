@@ -110,6 +110,10 @@ Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programm
 A phase is done when CI builds the APK, the screenshots match the iPad's, and the 31 core tests and
 `generate.py --check` pass.
 
+## Save check
+
+At the end of `android/ci/screenshots.sh` (at phone size), `android/ci/save-check.sh` drives a debug-only `DocumentsProvider` over private storage through `openTreeUri` and `BoardViewModel.save()`, pulls the saved files with `adb exec-out run-as`, and compares them byte for byte with host `kpcli` across board edits, footprint deletion, schematic edits (keeping unedited sheets and sibling files untouched), undo roundtrips, a simulated 1000-byte write failure that must restore the original file, and a negative check with a different move distance. Because `core/src/edit.cpp` generates an unseeded random v4 UUID (`newUuid()`) for each newly added track, the add-track subcase verifies exact byte equality everywhere except that single UUID; raw `cmp` for newly added tracks would require a seedable UUID hook in `core/`. Saving through real cloud storage providers on a physical device is still untested.
+
 ## Not tested on a real device
 
 Nothing has been tried on a physical Android device yet (only emulator screenshots in CI, and the

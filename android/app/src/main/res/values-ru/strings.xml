@@ -518,4 +518,7 @@
     <string name="t_pair_width">Ширина пары</string>
     <string name="t_loss_tangent">Тангенс угла потерь</string>
     <string name="t_remove_from_list">Убрать из списка</string>
+    <string name="t_the_saved_file_did_not_match_what_was_written">Сохранённый файл не совпадает с записанными данными.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either_a">Предыдущий файл также не удалось восстановить. Резервная копия сохранена в приложении.</string>
+    <string name="t_the_previous_file_could_not_be_restored_either">Предыдущий файл также не удалось восстановить.</string>
 </resources>
