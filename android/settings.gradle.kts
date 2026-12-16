@@ -10,6 +10,11 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Prefer Google's Maven Central mirror to avoid HTTP 429 rate limits on shared CI runners.
+        maven {
+            name = "Google Maven Central Mirror"
+            url = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -19,6 +24,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven {
+            name = "Google Maven Central Mirror"
+            url = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
     }
 }
