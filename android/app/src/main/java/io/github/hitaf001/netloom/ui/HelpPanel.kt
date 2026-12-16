@@ -3,6 +3,7 @@
 
 package io.github.hitaf001.netloom.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,8 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.hitaf001.netloom.R
 import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.tr
 
@@ -174,11 +177,10 @@ fun HelpPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Icon(
-                        imageVector = NetloomIcons.Cpu,
+                    Image(
+                        painter = painterResource(R.drawable.netloom_mark),
                         contentDescription = null,
-                        tint = NetloomAccent,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(64.dp),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(

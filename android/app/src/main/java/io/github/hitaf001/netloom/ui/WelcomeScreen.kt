@@ -3,6 +3,7 @@
 
 package io.github.hitaf001.netloom.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,9 +29,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.hitaf001.netloom.R
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.tr
 
@@ -180,11 +183,10 @@ fun WelcomeScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = NetloomIcons.Cpu,
+            Image(
+                painter = painterResource(R.drawable.netloom_mark),
                 contentDescription = null,
-                tint = NetloomAccent,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(28.dp),
             )
             Text(
                 text = "Netloom",
