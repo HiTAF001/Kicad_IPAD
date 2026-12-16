@@ -85,6 +85,8 @@ enum class LayerKind(val raw: Int) {
     }
 }
 
+private const val RATSNEST_ITEM_KIND: Int = 100
+
 /** Object categories the user can toggle in the Layers panel. */
 enum class ObjectCategory(val kinds: IntArray) {
     TRACKS(intArrayOf(ItemKind.TRACK.raw)),
@@ -110,11 +112,11 @@ enum class ObjectCategory(val kinds: IntArray) {
             ItemKind.LABEL4.raw,
         ),
     ),
-    RATSNEST(intArrayOf(RATSNEST_KIND));
+    RATSNEST(intArrayOf(RATSNEST_ITEM_KIND));
 
     companion object {
         /** Pseudo item kind for airwires (not a mesh kind, ignored by picking). */
-        const val RATSNEST_KIND: Int = 100
+        const val RATSNEST_KIND: Int = RATSNEST_ITEM_KIND
     }
 }
 

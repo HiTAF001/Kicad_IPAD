@@ -126,6 +126,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 700.dp
+        val sheetMaxHeight = maxHeight * 0.85f
         val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
 
@@ -293,7 +294,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     panel = panel,
                     state = state,
                     viewModel = viewModel,
-                    modifier = Modifier.heightIn(max = maxHeight * 0.85f),
+                    modifier = Modifier.heightIn(max = sheetMaxHeight),
                 )
             }
         }
