@@ -632,7 +632,7 @@ private fun PartMakerForm(
             }
         }
 
-        SectionTitle(tr("Part"))
+        PartSectionTitle(tr("Part"))
         OutlinedTextField(
             value = draft.name,
             onValueChange = { onDraftChange(draft.copy(name = it)) },
@@ -664,7 +664,7 @@ private fun PartMakerForm(
         PinSection(draft = draft, onDraftChange = onDraftChange)
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-        SectionTitle(tr("Library"))
+        PartSectionTitle(tr("Library"))
         OutlinedTextField(
             value = draft.libraryName,
             onValueChange = { onDraftChange(draft.copy(libraryName = it)) },
@@ -693,7 +693,7 @@ private fun PackageSection(
 ) {
     var showFamilyMenu by remember { mutableStateOf(false) }
 
-    SectionTitle(tr("Package"))
+    PartSectionTitle(tr("Package"))
     Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             onClick = { showFamilyMenu = true },
@@ -1100,7 +1100,7 @@ private fun PinSection(
     draft: PartDraft,
     onDraftChange: (PartDraft) -> Unit,
 ) {
-    SectionTitle(tr("Pins"))
+    PartSectionTitle(tr("Pins"))
 
     for (row in draft.pins) {
         key(row.id) {
@@ -1273,7 +1273,7 @@ private fun PinRowEditor(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+private fun PartSectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
