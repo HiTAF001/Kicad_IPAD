@@ -1,0 +1,917 @@
+// Netloom - PCB design for Android
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+package io.github.hitaf001.netloom.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.hitaf001.netloom.ActivePanel
+import io.github.hitaf001.netloom.BoardUiState
+import io.github.hitaf001.netloom.BoardViewModel
+import io.github.hitaf001.netloom.canvas.BoardCanvas
+import io.github.hitaf001.netloom.core.LoadedBoard
+import io.github.hitaf001.netloom.core.SampleBoard
+import io.github.hitaf001.netloom.tr
+
+/**
+ * Root Compose UI for Phase 1 (viewer): top toolbar, schematic sheet bar, OpenGL ES board canvas,
+ * overlays (status bar, selection card, measure bar, loading card), wide side sheet / narrow modal
+ * bottom sheets, error dialog, snackbar, and back-button handling.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NetloomApp(viewModel: BoardViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val openFilesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            viewModel.openUris(uris)
+        }
+    }
+
+    val openFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        if (treeUri != null) {
+            viewModel.openTreeUri(treeUri)
+        }
+    }
+
+    val openFiles = { openFilesLauncher.launch(arrayOf("*/*")) }
+    val openFolder = { openFolderLauncher.launch(null) }
+
+    // Back closes the panel first, then clears the selection, then leaves the app without prompting.
+    BackHandler(enabled = state.activePanel != null || state.selection != null) {
+        when {
+            state.activePanel != null -> viewModel.closePanel()
+            state.selection != null -> viewModel.clearSelection()
+        }
+    }
+
+    LaunchedEffect(state.snackbar?.id) {
+        val notice = state.snackbar ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(notice.message)
+        viewModel.clearSnackbar()
+    }
+
+    val rootSheetLabel = tr("Root sheet")
+    val barTitle = remember(state.board, rootSheetLabel) {
+        val b = state.board ?: return@remember "Netloom"
+        val current = b.currentSheet
+        if (b.isSchematic && current != null && current.id != 0) {
+            "${b.name} › ${current.displayTitle(rootSheetLabel)}"
+        } else {
+            b.name
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isWide = maxWidth >= 700.dp
+        val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.windowInsetsPadding(safeBottom),
+                )
+            },
+            topBar = {
+                Column {
+                    NetloomTopBar(
+                        title = barTitle,
+                        state = state,
+                        samples = viewModel.samples,
+                        isWide = isWide,
+                        onOpenFiles = openFiles,
+                        onOpenFolder = openFolder,
+                        onOpenSample = viewModel::openSample,
+                        onSwitchView = viewModel::switchView,
+                        onToggleMeasure = viewModel::toggleMeasureMode,
+                        onToggleFlip = viewModel::toggleFlipped,
+                        onFit = viewModel::requestFit,
+                        onOpenPanel = viewModel::togglePanel,
+                    )
+                    val board = state.board
+                    if (board != null && board.isSchematic && board.sheets.size > 1) {
+                        SchematicSheetBar(
+                            board = board,
+                            onOpenSheet = { viewModel.openSheet(it) },
+                        )
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                val board = state.board
+                if (board != null) {
+                    // GL canvas sits at the bottom of the Box so Compose overlays stay on top.
+                    BoardCanvas(
+                        board = board,
+                        visibleSlots = state.visibleSlots,
+                        hiddenKinds = state.hiddenKinds,
+                        flipped = state.flipped,
+                        fitToken = state.fitToken,
+                        highlight = state.highlight,
+                        measureA = state.measureA,
+                        measureB = state.measureB,
+                        focus = state.focusRequest,
+                        onTap = viewModel::handleTap,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    val showSelectionCard = state.selection != null && !state.measureMode &&
+                        !(isWide && state.activePanel != null)
+
+                    // Status bar (hidden on narrow windows while the bottom selection card is open)
+                    if (isWide || !showSelectionCard) {
+                        StatusBar(
+                            state = state,
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .windowInsetsPadding(safeBottom)
+                                .padding(12.dp),
+                        )
+                    }
+
+                    if (state.measureMode) {
+                        MeasureBar(
+                            state = state,
+                            onReset = viewModel::clearMeasurement,
+                            onClose = { viewModel.setMeasureMode(false) },
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .windowInsetsPadding(
+                                    WindowInsets.navigationBars
+                                        .union(WindowInsets.displayCutout)
+                                        .only(WindowInsetsSides.Horizontal),
+                                ),
+                        )
+                    }
+
+                    val selection = state.selection
+                    if (showSelectionCard && selection != null) {
+                        SelectionCard(
+                            state = state,
+                            selection = selection,
+                            isWide = isWide,
+                            onClose = viewModel::clearSelection,
+                            onToggleHighlightNet = viewModel::toggleHighlightWholeNet,
+                            onFocus = viewModel::focusOnSelection,
+                            onOpenSheet = { viewModel.openSheet(it) },
+                            onShowNetOnSheet = viewModel::showNetOnSheet,
+                            onNextCandidate = viewModel::nextCandidate,
+                            modifier = Modifier
+                                .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
+                                .windowInsetsPadding(safeBottom)
+                                .padding(12.dp),
+                        )
+                    }
+                } else {
+                    WelcomeScreen(
+                        samples = viewModel.samples,
+                        onOpenFiles = openFiles,
+                        onOpenFolder = openFolder,
+                        onOpenSample = viewModel::openSample,
+                        modifier = Modifier.windowInsetsPadding(safeBottom),
+                    )
+                }
+
+                // Wide screens: 380 dp side sheet on the right over the board.
+                val panel = state.activePanel
+                if (isWide && panel != null) {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .fillMaxHeight()
+                            .width(380.dp),
+                    ) {
+                        VerticalDivider()
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.surface,
+                            shadowElevation = 8.dp,
+                        ) {
+                            PanelContent(
+                                panel = panel,
+                                state = state,
+                                viewModel = viewModel,
+                                modifier = Modifier.windowInsetsPadding(
+                                    WindowInsets.navigationBars
+                                        .union(WindowInsets.displayCutout)
+                                        .union(WindowInsets.ime)
+                                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.End),
+                                ),
+                            )
+                        }
+                    }
+                }
+
+                if (state.isLoading) {
+                    LoadingOverlay(
+                        name = state.loadingName,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
+            }
+        }
+
+        // Narrow screens: modal bottom sheet for panels.
+        val panel = state.activePanel
+        if (!isWide && panel != null) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
+                onDismissRequest = viewModel::closePanel,
+                sheetState = sheetState,
+            ) {
+                PanelContent(
+                    panel = panel,
+                    state = state,
+                    viewModel = viewModel,
+                    modifier = Modifier.heightIn(max = maxHeight * 0.85f),
+                )
+            }
+        }
+    }
+
+    val error = state.errorMessage
+    if (error != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::clearError,
+            title = { Text(tr("The file could not be opened")) },
+            text = { Text(error) },
+            confirmButton = {
+                TextButton(onClick = viewModel::clearError) {
+                    Text(tr("OK"))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PanelContent(
+    panel: ActivePanel,
+    state: BoardUiState,
+    viewModel: BoardViewModel,
+    modifier: Modifier = Modifier,
+) {
+    when (panel) {
+        ActivePanel.LAYERS -> LayerPanel(
+            state = state,
+            onShowAllLayers = viewModel::showAllLayers,
+            onShowCopperOnly = viewModel::showCopperOnly,
+            onShowSide = viewModel::showSide,
+            onSetFlipped = viewModel::setFlipped,
+            onSetSlotVisible = viewModel::setSlotVisible,
+            onSetCategoryShown = viewModel::setCategoryShown,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.INFO -> {
+            val board = state.board
+            if (board != null) {
+                BoardInfoPanel(
+                    board = board,
+                    onClose = viewModel::closePanel,
+                    modifier = modifier,
+                )
+            }
+        }
+
+        ActivePanel.SEARCH -> SearchPanel(
+            board = state.board,
+            onSelectFootprint = viewModel::selectFootprint,
+            onSelectSymbol = viewModel::selectSchematicSymbol,
+            onSelectNet = viewModel::goToNet,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.HELP -> HelpPanel(
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NetloomTopBar(
+    title: String,
+    state: BoardUiState,
+    samples: List<SampleBoard>,
+    isWide: Boolean,
+    onOpenFiles: () -> Unit,
+    onOpenFolder: () -> Unit,
+    onOpenSample: (SampleBoard) -> Unit,
+    onSwitchView: () -> Unit,
+    onToggleMeasure: () -> Unit,
+    onToggleFlip: () -> Unit,
+    onFit: () -> Unit,
+    onOpenPanel: (ActivePanel) -> Unit,
+) {
+    var showOpenMenu by remember { mutableStateOf(false) }
+    var showSamplesMenu by remember { mutableStateOf(false) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    val hasBoard = state.board != null
+    val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
+
+    TopAppBar(
+        windowInsets = TopAppBarDefaults.windowInsets.union(
+            WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+        ),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        title = {
+            Text(
+                text = title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        actions = {
+            if (isWide || !hasBoard) {
+                // Open menu (files or project folder)
+                Box {
+                    IconButton(onClick = { showOpenMenu = true }) {
+                        Icon(
+                            imageVector = NetloomIcons.Folder,
+                            contentDescription = tr("Open"),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showOpenMenu,
+                        onDismissRequest = { showOpenMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(tr("Open files")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.Folder, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onOpenFiles()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Open the project folder")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onOpenFolder()
+                            },
+                        )
+                    }
+                }
+
+                // Samples menu
+                Box {
+                    IconButton(onClick = { showSamplesMenu = true }) {
+                        Icon(
+                            imageVector = NetloomIcons.Samples,
+                            contentDescription = tr("Samples"),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showSamplesMenu,
+                        onDismissRequest = { showSamplesMenu = false },
+                    ) {
+                        for (sample in samples) {
+                            DropdownMenuItem(
+                                text = { Text(sampleTitle(sample)) },
+                                onClick = {
+                                    showSamplesMenu = false
+                                    onOpenSample(sample)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (hasBoard) {
+                if (isWide) {
+                    if (hasBothViews) {
+                        IconButton(
+                            onClick = onSwitchView,
+                            enabled = state.canSwitchView,
+                        ) {
+                            Icon(
+                                imageVector = if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
+                                contentDescription = if (state.isSchematicView) tr("Board") else tr("Schematic"),
+                            )
+                        }
+                    }
+
+                    IconButton(onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Search,
+                            contentDescription = tr("Search"),
+                            tint = if (state.activePanel == ActivePanel.SEARCH) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+
+                    IconButton(onClick = onToggleMeasure) {
+                        Icon(
+                            imageVector = NetloomIcons.Ruler,
+                            contentDescription = tr("Measure"),
+                            tint = if (state.measureMode) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+
+                    if (!state.isSchematicView) {
+                        IconButton(onClick = onToggleFlip) {
+                            Icon(
+                                imageVector = if (state.flipped) NetloomIcons.FlipTop else NetloomIcons.FlipBottom,
+                                contentDescription = if (state.flipped) tr("View from top") else tr("View from bottom"),
+                            )
+                        }
+                    }
+
+                    IconButton(onClick = onFit) {
+                        Icon(
+                            imageVector = NetloomIcons.Fit,
+                            contentDescription = tr("Fit"),
+                        )
+                    }
+
+                    IconButton(onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Layers,
+                            contentDescription = tr("Layers"),
+                            tint = if (state.activePanel == ActivePanel.LAYERS) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+
+                    IconButton(onClick = { onOpenPanel(ActivePanel.INFO) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Info,
+                            contentDescription = tr("Info"),
+                            tint = if (state.activePanel == ActivePanel.INFO) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+                } else {
+                    // Narrow screens: most-used viewer actions inline, the rest in an overflow menu.
+                    IconButton(onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Layers,
+                            contentDescription = tr("Layers"),
+                            tint = if (state.activePanel == ActivePanel.LAYERS) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+
+                    IconButton(onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Search,
+                            contentDescription = tr("Search"),
+                        )
+                    }
+
+                    IconButton(onClick = onToggleMeasure) {
+                        Icon(
+                            imageVector = NetloomIcons.Ruler,
+                            contentDescription = tr("Measure"),
+                            tint = if (state.measureMode) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
+
+                    Box {
+                        IconButton(onClick = { showOverflowMenu = true }) {
+                            Icon(
+                                imageVector = NetloomIcons.More,
+                                contentDescription = tr("More"),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showOverflowMenu,
+                            onDismissRequest = { showOverflowMenu = false },
+                        ) {
+                            if (hasBothViews) {
+                                DropdownMenuItem(
+                                    text = { Text(if (state.isSchematicView) tr("Board") else tr("Schematic")) },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    enabled = state.canSwitchView,
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onSwitchView()
+                                    },
+                                )
+                            }
+
+                            if (!state.isSchematicView) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(if (state.flipped) tr("View from top") else tr("View from bottom"))
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (state.flipped) NetloomIcons.FlipTop else NetloomIcons.FlipBottom,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onToggleFlip()
+                                    },
+                                )
+                            }
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Fit")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Fit, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onFit()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Info")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Info, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenPanel(ActivePanel.INFO)
+                                },
+                            )
+
+                            HorizontalDivider()
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Open files")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Folder, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenFiles()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Open the project folder")) },
+                                leadingIcon = {
+                                    Icon(
+                                        NetloomIcons.FolderOpen,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenFolder()
+                                },
+                            )
+
+                            HorizontalDivider()
+
+                            for (sample in samples) {
+                                DropdownMenuItem(
+                                    text = { Text(sampleTitle(sample)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            NetloomIcons.Samples,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenSample(sample)
+                                    },
+                                )
+                            }
+
+                            HorizontalDivider()
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Help")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Help, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenPanel(ActivePanel.HELP)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isWide || !hasBoard) {
+                IconButton(onClick = { onOpenPanel(ActivePanel.HELP) }) {
+                    Icon(
+                        imageVector = NetloomIcons.Help,
+                        contentDescription = tr("Help"),
+                        tint = if (state.activePanel == ActivePanel.HELP) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                }
+            }
+        },
+    )
+}
+
+/**
+ * Compact sheet navigation bar shown below the toolbar for multi-sheet schematics,
+ * matching `sheetMenu` in `App/ContentView.swift`.
+ */
+@Composable
+private fun SchematicSheetBar(
+    board: LoadedBoard,
+    onOpenSheet: (Int) -> Unit,
+) {
+    val rootSheetLabel = tr("Root sheet")
+    val current = board.currentSheet
+    var showSheetMenu by remember { mutableStateOf(false) }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (current != null && current.parent >= 0) {
+                    TextButton(onClick = { onOpenSheet(current.parent) }) {
+                        Icon(
+                            imageVector = NetloomIcons.ParentSheet,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = tr("Parent sheet"),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Box(modifier = Modifier.weight(1f, fill = false)) {
+                    TextButton(onClick = { showSheetMenu = true }) {
+                        Icon(
+                            imageVector = NetloomIcons.Sheets,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        val currentLabel = current?.let { s ->
+                            val t = s.displayTitle(rootSheetLabel)
+                            if (s.page.isEmpty()) t else "$t (${s.page})"
+                        } ?: tr("Sheets")
+                        Text(
+                            text = currentLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = showSheetMenu,
+                        onDismissRequest = { showSheetMenu = false },
+                    ) {
+                        for (sheet in board.sheets) {
+                            val indent = "    ".repeat(sheet.depth.coerceAtLeast(0))
+                            val page = if (sheet.page.isEmpty()) "" else "  (${sheet.page})"
+                            val label = indent + sheet.displayTitle(rootSheetLabel) + page
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                trailingIcon = if (sheet.id == board.sheetIndex) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showSheetMenu = false
+                                    onOpenSheet(sheet.id)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+@Composable
+private fun StatusBar(
+    state: BoardUiState,
+    modifier: Modifier = Modifier,
+) {
+    val board = state.board
+    val missingSheets = board != null && board.isSchematic && board.missingSheetFiles.isNotEmpty() &&
+        state.cursorText == null
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        shadowElevation = 2.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when {
+                missingSheets -> {
+                    Icon(
+                        imageVector = NetloomIcons.Warning,
+                        contentDescription = null,
+                        tint = NetloomWarningOrange,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = tr("Some sub-sheet files are missing: open the project folder to see every sheet"),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                state.cursorText != null -> {
+                    Icon(
+                        imageVector = NetloomIcons.Scope,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = state.cursorText,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1,
+                    )
+                }
+
+                else -> {
+                    Text(
+                        text = tr("Tap: select · Tap again: item underneath · Double tap: zoom · Two fingers: fit"),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            if (state.flipped) {
+                Text(
+                    text = tr("BOTTOM VIEW"),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = NetloomWarningOrange,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingOverlay(
+    name: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.padding(24.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 28.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator()
+            Text(
+                text = tr("Loading %@…", name),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
