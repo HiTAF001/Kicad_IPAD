@@ -470,7 +470,31 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "2-D field solution: static values, without dispersion." -> R.string.t_2_d_field_solution_static_values_without_dispers
     "Target impedance per net class, kept as width rules that KiCad's design rule check uses." -> R.string.t_target_impedance_per_net_class_kept_as_width_rul
     "Net class impedance" -> R.string.t_net_class_impedance
+    "Open a board to set impedance targets for its net classes." -> R.string.t_open_a_board_to_set_impedance_targets_for_its_ne
+    "Net classes" -> R.string.t_net_classes
+    "No project file next to the board: only the Default class is known." -> R.string.t_no_project_file_next_to_the_board_only_the_defau
+    "Each target becomes a width rule per copper layer in the project's custom rules (.kicad_dru), with the tolerance as its minimum and maximum width. KiCad's design rule check and router use these rules; other rules in the file stay as they are." -> R.string.t_each_target_becomes_a_width_rule_per_copper_laye
+    "The board was opened on its own: export the file and put it next to the board, or open the project folder." -> R.string.t_the_board_was_opened_on_its_own_export_the_file_
+    "Left out, its name cannot be written in a rule: %@" -> R.string.t_left_out_its_name_cannot_be_written_in_a_rule
+    "No target" -> R.string.t_no_target
+    "%@ Ω · %@ Ω pair" -> R.string.t_pair
+    "%@ Ω pair" -> R.string.t_pair_2
+    "Target" -> R.string.t_target
+    "Leave an impedance empty for no rule. A differential target needs the gap; its rule applies to the class's differential pairs." -> R.string.t_leave_an_impedance_empty_for_no_rule_a_different
+    "Width per layer" -> R.string.t_width_per_layer
+    "From the board's stackup: microstrip on outer layers (without solder mask, like KiCad's calculator), stripline on inner layers, at 1 GHz." -> R.string.t_from_the_board_s_stackup_microstrip_on_outer_lay
+    "No reference plane" -> R.string.t_no_reference_plane
+    "Out of range" -> R.string.t_out_of_range
+    "Save to %@" -> R.string.t_save_to
+    "Export %@" -> R.string.t_export
     "Edit stackup" -> R.string.t_edit_stackup
+    "Open a board to edit its stackup." -> R.string.t_open_a_board_to_edit_its_stackup
+    "Sublayer %lld of %lld" -> R.string.t_sublayer_of
+    "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." -> R.string.t_the_board_thickness_follows_the_stack_total_as_i
+    "The file has no stackup yet: KiCad's default stack is written with your changes." -> R.string.t_the_file_has_no_stackup_yet_kicad_s_default_stac
+    "Material" -> R.string.t_material
+    "Material library" -> R.string.t_material_library
+    "Copper finish" -> R.string.t_copper_finish
     "Custom rules: %@" -> R.string.t_custom_rules
     "Use custom rules (.kicad_dru)…" -> R.string.t_use_custom_rules_kicad_dru
     "Push other tracks aside" -> R.string.t_push_other_tracks_aside
@@ -488,5 +512,9 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Share %@" -> R.string.t_share_2
     "View Gerber" -> R.string.t_view_gerber
     "Link a folder from any storage the Files app shows: Google Drive, OneDrive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." -> R.string.t_link_a_folder_from_any_storage_the_files_app_sho
+    "Single-ended impedance" -> R.string.t_single_ended_impedance
+    "Tolerance" -> R.string.t_tolerance
+    "Pair width" -> R.string.t_pair_width
+    "Loss tangent" -> R.string.t_loss_tangent
     else -> null
 }

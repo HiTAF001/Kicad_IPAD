@@ -67,6 +67,8 @@ shoot_set() {
     shoot "${prefix}32-locations" --es panel locations --ez demoLocation true
     shoot "${prefix}34-impedance" --es openSample pic_programmer --es panel impedance
     shoot "${prefix}35-impedance-coated" --es openSample pic_programmer --es panel impedance --es impedanceLine coated_microstrip
+    shoot "${prefix}36-net-class-impedance" --es openSample pic_programmer --es panel impedance --es impedanceTarget "'50 90 0.15'"
+    shoot "${prefix}37-stackup-editor" --es openSample pic_programmer --es panel impedance --ez stackupEditor true
 }
 
 adb logcat -c || true
@@ -96,6 +98,7 @@ shoot "t23-turkish-drc" --es openSample pic_programmer --es demo drc
 shoot "t26-turkish-pcb-update" --es openSample pic_programmer --es demo pcbupdate
 shoot "t30-turkish-library" --es openSample pic_programmer --es panel library
 shoot "t33-turkish-new-part" --es panel newpart
+shoot "t38-turkish-stackup-editor" --es openSample pic_programmer --es panel impedance --ez stackupEditor true
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

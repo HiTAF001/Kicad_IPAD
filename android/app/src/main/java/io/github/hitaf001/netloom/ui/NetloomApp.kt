@@ -80,8 +80,10 @@ import io.github.hitaf001.netloom.ActivePanel
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.BoardViewModel
 import io.github.hitaf001.netloom.EditSheet
+import io.github.hitaf001.netloom.ImpedancePage
 import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.canvas.BoardCanvas
+import io.github.hitaf001.netloom.core.BoardKind
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.gridTitle
@@ -251,6 +253,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
         when {
             state.pcbUpdateShown -> viewModel.closePcbUpdate()
             state.activeEditSheet != null -> viewModel.closeEditSheet()
+            state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
+                viewModel.openImpedancePage(ImpedancePage.CALCULATOR)
             state.activePanel != null -> viewModel.closePanel()
             state.drawTool -> viewModel.setDrawTool(false)
             state.selection != null -> viewModel.clearSelection()
@@ -578,7 +582,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             .then(
                                 // Fixed height for panels whose content arrives asynchronously, so the sheet
                                 // does not stay anchored too low and push content under the navigation bar.
-                                if (panel == ActivePanel.DRC || panel == ActivePanel.FAB) {
+                                if (panel == ActivePanel.DRC || panel == ActivePanel.FAB ||
+                                    panel == ActivePanel.IMPEDANCE
+                                ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
                                     Modifier.heightIn(max = sheetMaxHeight)
@@ -809,12 +815,47 @@ private fun PanelContent(
             modifier = modifier,
         )
 
-        ActivePanel.IMPEDANCE -> ImpedancePanel(
-            board = state.board,
-            onClose = viewModel::closePanel,
-            initialLine = viewModel.impedanceLine,
-            modifier = modifier,
-        )
+        ActivePanel.IMPEDANCE -> when (state.impedancePage) {
+            ImpedancePage.CALCULATOR -> ImpedancePanel(
+                board = state.board,
+                onClose = viewModel::closePanel,
+                initialLine = viewModel.impedanceLine,
+                onOpenNetClasses = if (state.board?.kind == BoardKind.PCB) {
+                    { viewModel.openImpedancePage(ImpedancePage.NET_CLASSES) }
+                } else {
+                    null
+                },
+                onEditStackup = if (state.canEditStackup) {
+                    { viewModel.openImpedancePage(ImpedancePage.STACKUP_EDITOR) }
+                } else {
+                    null
+                },
+                modifier = modifier,
+            )
+
+            ImpedancePage.NET_CLASSES -> NetClassImpedancePanel(
+                board = state.board,
+                projectRulesName = state.projectRulesName,
+                designRulesFileName = state.designRulesFileName,
+                canSaveDesignRules = state.canSaveDesignRules,
+                openRules = viewModel::openNetClassImpedance,
+                onSaveDesignRules = viewModel::saveDesignRules,
+                onExportDesignRules = viewModel::exportDesignRulesToUri,
+                onBack = { viewModel.openImpedancePage(ImpedancePage.CALCULATOR) },
+                onClose = viewModel::closePanel,
+                initialTarget = viewModel.impedanceTarget,
+                onConsumeInitialTarget = viewModel::consumeImpedanceTarget,
+                modifier = modifier,
+            )
+
+            ImpedancePage.STACKUP_EDITOR -> StackupEditorPanel(
+                board = state.board,
+                canEditStackup = state.canEditStackup,
+                onApply = { changes, finish -> viewModel.setStackup(changes, finish) },
+                onBack = { viewModel.openImpedancePage(ImpedancePage.CALCULATOR) },
+                modifier = modifier,
+            )
+        }
         ActivePanel.FAB -> FabPanel(
             state = state,
             onSelectPreset = viewModel::setFabPreset,
