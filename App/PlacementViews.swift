@@ -146,7 +146,8 @@ private struct FootprintBrowser: View {
     @Environment(\.dismiss) private var dismiss
     @State private var libraryName = ""
     @State private var search = ""
-    @State private var selected: String?
+    @State private var matches = FootprintMatches()
+    @State private var selected: FootprintID?
     @State private var footprint: LibraryFootprint?
     @State private var preview: LoadedBoard?
     @State private var previewToken = 0
@@ -163,11 +164,12 @@ private struct FootprintBrowser: View {
 
     private var entry: FootprintLibraryEntry? { library.libraries.first { $0.name == libraryName } }
 
-    private var names: [String] {
-        guard let entry else { return [] }
+    private static let maxListed = 500
 
-        let all = library.footprints(in: entry)
-        return search.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(search) }
+    /// Searches the open library and shows the best match.
+    private func refresh() {
+        matches = entry.map { library.search(search, in: $0, limit: Self.maxListed) } ?? FootprintMatches()
+        selected = matches.items.first
     }
 
     var body: some View {
@@ -200,34 +202,40 @@ private struct FootprintBrowser: View {
                 if case .success(let url) = result {
                     library.choose(url)
                     libraryName = library.firstLibraryName
-                    selected = nil
+                    search = ""
+                    refresh()
                 }
             }
         }
         .onAppear {
             if libraryName.isEmpty {
                 libraryName = library.firstLibraryName
+                // CI screenshots: -NetloomLibrarySearch "usb c receptacle"
+                search = UserDefaults.standard.string(forKey: "NetloomLibrarySearch") ?? ""
             }
 
             if selected == nil {
-                selected = names.first
+                refresh()
             }
         }
         .onChange(of: selected) { _ in
             loadSelected()
         }
-        .onChange(of: libraryName) { _ in
-            search = ""
-            selected = names.first
+        .onChange(of: search) { _ in
+            refresh()
         }
     }
 
     private var listColumn: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Picker("Library", selection: $libraryName) {
+                Picker("Library", selection: Binding(get: { libraryName }, set: { name in
+                    libraryName = name
+                    search = ""
+                    refresh()
+                })) {
                     ForEach(library.libraries) { lib in
-                        Text(lib.url == nil ? String(localized: "Examples") : lib.name).tag(lib.name)
+                        Text(verbatim: lib.title).tag(lib.name)
                     }
                 }
                 .pickerStyle(.menu)
@@ -255,23 +263,46 @@ private struct FootprintBrowser: View {
                     .foregroundStyle(.orange)
             }
 
+            if let pack = library.packTitle {
+                Text("Built-in library: \(pack)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             TextField("Search footprints", text: $search)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
 
-            List(names, id: \.self) { name in
-                Button {
-                    selected = name
-                } label: {
-                    Text(verbatim: name)
-                        .font(.callout)
-                        .foregroundStyle(Color.primary)
-                        .lineLimit(2)
+            List {
+                ForEach(matches.items) { item in
+                    Button {
+                        selected = item
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: item.name)
+                                .font(.callout)
+                                .foregroundStyle(Color.primary)
+                                .lineLimit(2)
+
+                            if entry?.origin == .all {
+                                Text(verbatim: item.library)
+                                    .font(.caption)
+                                    .foregroundStyle(Color.secondary)
+                            }
+                        }
+                    }
+                    .listRowBackground(selected == item ? Color.accentColor.opacity(0.18) : Color.clear)
                 }
-                .listRowBackground(selected == name ? Color.accentColor.opacity(0.18) : Color.clear)
+
+                if matches.more {
+                    Text("The first \(matches.items.count) footprints are listed; search to find others.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .listStyle(.plain)
+            .id(libraryName + "\n" + search) // a new search starts at the top
         }
         .padding([.horizontal, .top], 12)
     }
@@ -349,30 +380,29 @@ private struct FootprintBrowser: View {
     }
 
     private func loadSelected() {
-        guard let name = selected, let entry else {
+        guard let wanted = selected else {
             footprint = nil
             preview = nil
             return
         }
 
         let source = library.source
-        let lib = entry.name
         previewError = nil
 
         Task {
             let outcome = await Task.detached(priority: .userInitiated) { () -> Result<(LibraryFootprint, LoadedBoard), Error> in
-                guard let fp = source.read(library: lib, name: name) else {
+                guard let fp = source.read(wanted) else {
                     return .failure(NetloomError.message(String(localized: "The file could not be opened.")))
                 }
 
                 do {
-                    return .success((fp, try LoadedBoard.loadFootprintPreview(fp.text, name: name)))
+                    return .success((fp, try LoadedBoard.loadFootprintPreview(fp.text, name: wanted.name)))
                 } catch {
                     return .failure(error)
                 }
             }.value
 
-            guard selected == name else { return }
+            guard selected == wanted else { return }
 
             switch outcome {
             case .success(let (fp, board)):
@@ -463,8 +493,12 @@ struct PcbUpdateSheet: View {
                 Section {
                     if let folder = store.library.folderName {
                         Text("Folder: \(folder)")
-                    } else {
+                    } else if store.library.packTitle == nil {
                         Text("No library folder chosen.")
+                    }
+
+                    if let pack = store.library.packTitle {
+                        Text("Built-in library: \(pack)")
                     }
 
                     Button {

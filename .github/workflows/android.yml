@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: ./.github/actions/library-packs
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -70,6 +72,7 @@ jobs:
             echo "::error title=Privacy check::APK requests android.permission.INTERNET"
             exit 1
           fi
+          unzip -l "$APK" | grep assets/library/footprints.nlpack
           VERSION=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)".*/\1/p' project.yml)
           test -n "$VERSION"
           mkdir -p apk-out

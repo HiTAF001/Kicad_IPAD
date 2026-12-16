@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Enregistrer (modifications non enregistrées)";
 "The hole must be smaller than the via diameter." = "Le perçage doit être plus petit que le diamètre du via.";
 "The hole must be smaller than the via diameter — check the values." = "Le perçage doit être plus petit que le diamètre du via — vérifiez les valeurs.";
+"All libraries" = "Toutes les bibliothèques";
+"Examples" = "Exemples";
 "No footprint libraries (.pretty folders) were found in this folder." = "Aucune bibliothèque d’empreintes (dossier .pretty) n’a été trouvée dans ce dossier.";
 "Dielectric" = "Diélectrique";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "L'espacement des plans se mesure de plan à plan, cuivre de la piste inclus. Laissez l'espace supérieur vide pour une piste centrée entre les plans.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Un rectangle sur Edge.Cuts, au milieu de la page.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Ajoute un rectangle sur Edge.Cuts. Pour remplacer l’ancien contour, sélectionnez-le et supprimez-le d’abord.";
 "Folder: %@" = "Dossier : %@";
+"Built-in library: %@" = "Bibliothèque intégrée : %@";
+"The first %lld footprints are listed; search to find others." = "Les %lld premières empreintes sont affichées ; utilisez la recherche pour trouver les autres.";
 "Placed on the front side below the board outline; drag it into place." = "Placée sur la face avant sous le contour de la carte ; faites-la glisser à sa place.";
 "Pick a footprint from the list." = "Choisissez une empreinte dans la liste.";
 "Comparing the schematic with the board…" = "Comparaison du schéma avec la carte…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Bord supérieur Y (mm)";
 "Search footprints" = "Rechercher des empreintes";
 "Rotation" = "Rotation";
-"Examples" = "Exemples";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Votre adresse e-mail et vos sessions sont supprimées du serveur de licences, ainsi que toute licence obtenue via ce compte. Les achats sur l’App Store ne sont pas concernés.";
 "Buy Netloom Pro" = "Acheter Netloom Pro";
 "App Store" = "App Store";

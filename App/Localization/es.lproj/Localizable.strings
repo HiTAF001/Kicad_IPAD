@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Guardar (cambios sin guardar)";
 "The hole must be smaller than the via diameter." = "El taladro debe ser menor que el diámetro de la vía.";
 "The hole must be smaller than the via diameter — check the values." = "El taladro debe ser menor que el diámetro de la vía — revisa los valores.";
+"All libraries" = "Todas las bibliotecas";
+"Examples" = "Ejemplos";
 "No footprint libraries (.pretty folders) were found in this folder." = "No se encontraron bibliotecas de huellas (carpetas .pretty) en esta carpeta.";
 "Dielectric" = "Dieléctrico";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "La separación entre planos se mide de plano a plano, incluido el cobre de la pista. Deje vacía la separación superior para una pista centrada entre los planos.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Un rectángulo en Edge.Cuts, en el centro de la página.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Añade un rectángulo en Edge.Cuts. Para sustituir el contorno anterior, selecciónelo y elimínelo primero.";
 "Folder: %@" = "Carpeta: %@";
+"Built-in library: %@" = "Biblioteca integrada: %@";
+"The first %lld footprints are listed; search to find others." = "Se muestran las primeras %lld huellas; usa la búsqueda para encontrar las demás.";
 "Placed on the front side below the board outline; drag it into place." = "Se coloca en la cara superior debajo del contorno de la placa; arrástrela a su sitio.";
 "Pick a footprint from the list." = "Elija una huella de la lista.";
 "Comparing the schematic with the board…" = "Comparando el esquema con la placa…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Borde superior Y (mm)";
 "Search footprints" = "Buscar huellas";
 "Rotation" = "Rotación";
-"Examples" = "Ejemplos";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Tu dirección de correo y tus sesiones se eliminan del servidor de licencias, junto con cualquier licencia obtenida a través de la cuenta. Las compras en App Store no se ven afectadas.";
 "Buy Netloom Pro" = "Comprar Netloom Pro";
 "App Store" = "App Store";

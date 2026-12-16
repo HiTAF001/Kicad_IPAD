@@ -47,6 +47,10 @@ targets:
         buildPhase: resources
         excludes:
           - "calc/**"   # impedance / stackup test data, not app content
+      # KiCad's footprint library (tools/library/README.md); not in the repository, the app works without it
+      - path: library-packs
+        buildPhase: resources
+        optional: true
       - path: Support/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:

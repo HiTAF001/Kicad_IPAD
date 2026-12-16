@@ -1,9 +1,10 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 //
-// Footprint libraries for placing parts and for "Update PCB from Schematic": a folder the user
-// picked (a KiCad footprints folder with <Library>.pretty folders, or one .pretty folder) and
-// the example footprints that ship with the app.
+// Footprint libraries for placing parts and for "Update PCB from Schematic": KiCad's own library,
+// packed into the app (tools/library), a folder the user picked (a KiCad footprints folder with
+// <Library>.pretty folders, or one .pretty folder), whose libraries go before KiCad's of the same
+// name, and the example footprints of the app.
 
 import Foundation
 
@@ -14,12 +15,132 @@ struct LibraryFootprint: Sendable {
     let text: Data
 }
 
-/// One .pretty library (url nil = the examples built into the app).
+/// Where the footprints of a library entry come from.
+enum FootprintOrigin: Hashable, Sendable {
+    /// Every library at hand, to search them together.
+    case all
+    /// A .pretty folder inside the folder the user picked.
+    case folder(URL)
+    /// KiCad's library, packed into the app.
+    case pack
+    /// The example footprints of the app.
+    case examples
+}
+
+/// One library of the browser's list.
 struct FootprintLibraryEntry: Identifiable, Hashable, Sendable {
     let name: String
-    let url: URL?
+    let origin: FootprintOrigin
 
     var id: String { name }
+
+    var isFolder: Bool {
+        if case .folder = origin { return true }
+        return false
+    }
+
+    /// The name to show.
+    var title: String {
+        switch origin {
+        case .all: return String(localized: "All libraries")
+        case .examples: return String(localized: "Examples")
+        case .folder, .pack: return name
+        }
+    }
+}
+
+/// A footprint as KiCad names it on the board: "Library:Name".
+struct FootprintID: Identifiable, Hashable, Sendable {
+    let library: String
+    let name: String
+
+    var id: String { "\(library):\(name)" }
+
+    init(library: String, name: String) {
+        self.library = library
+        self.name = name
+    }
+
+    init?(_ text: String) {
+        guard let colon = text.firstIndex(of: ":"), colon != text.startIndex else { return nil }
+
+        library = String(text[..<colon])
+        name = String(text[text.index(after: colon)...])
+    }
+}
+
+/// What a search found: the best matches, and whether there were more than asked for.
+struct FootprintMatches: Sendable {
+    var items: [FootprintID] = []
+    var more = false
+}
+
+/// KiCad's footprint library as one read-only file in the app, searched and read by the C++ core.
+/// The file is mapped, so only the parts in use take memory.
+final class FootprintPack: @unchecked Sendable {
+    /// Opened once and kept; nil when the app was built without the pack.
+    static let shared: FootprintPack? = {
+        guard let url = Bundle.main.url(forResource: "footprints", withExtension: "nlpack"),
+              let data = try? NSData(contentsOf: url, options: .mappedIfSafe),
+              let handle = kp_libpack_open(data.bytes, data.length, nil, 0) else { return nil }
+
+        return FootprintPack(data: data, handle: handle)
+    }()
+
+    let libraries: [String]
+    /// Version and licence: "KiCad 10.0.4, CC-BY-SA 4.0".
+    let title: String
+
+    /// The core reads from these bytes while the pack is open.
+    private let data: NSData
+    private let handle: OpaquePointer
+
+    private init(data: NSData, handle: OpaquePointer) {
+        self.data = data
+        self.handle = handle
+        libraries = (0..<kp_libpack_library_count(handle)).map { String(cString: kp_libpack_library_name(handle, $0)) }
+        title = "KiCad \(String(cString: kp_libpack_version(handle))), \(String(cString: kp_libpack_licence(handle)))"
+    }
+
+    deinit {
+        kp_libpack_free(handle)
+    }
+
+    /// Footprints that contain every word of the query in their name, library, description or keywords,
+    /// best match first (no words = all, in library order); library nil = all of them.
+    func search(_ query: String, library: String?, limit: Int) -> [FootprintID] {
+        var index: Int32 = -1
+
+        if let library {
+            guard let found = libraries.firstIndex(of: library) else { return [] }
+
+            index = Int32(found)
+        }
+
+        let count = min(Int32(clamping: limit), kp_libpack_item_count(handle))
+
+        guard count > 0 else { return [] }
+
+        var items = [Int32](repeating: 0, count: Int(count))
+        let found = items.withUnsafeMutableBufferPointer { buffer in
+            kp_libpack_search(handle, query, index, buffer.baseAddress, count)
+        }
+
+        return items.prefix(Int(found)).map { item in
+            FootprintID(library: libraries[Int(kp_libpack_item_library(handle, item))],
+                        name: String(cString: kp_libpack_item_name(handle, item)))
+        }
+    }
+
+    /// The footprint's file text, nil when the pack does not have it.
+    func read(_ footprint: FootprintID) -> Data? {
+        var length = 0
+
+        guard let text = kp_libpack_read(handle, kp_libpack_find(handle, footprint.id), &length) else { return nil }
+
+        defer { kp_libpack_text_free(text) }
+        return Data(bytes: text, count: length)
+    }
 }
 
 /// The .kicad_mod files bundled with the app.
@@ -43,38 +164,43 @@ struct FootprintSource: Sendable {
     let root: URL?
     let libraries: [FootprintLibraryEntry]
 
-    /// Reads "Library:Name"; nil when the library or the file is not there.
+    /// Reads "Library:Name"; nil when no library has it.
     func read(_ id: String) -> LibraryFootprint? {
-        let parts = id.split(separator: ":", maxSplits: 1).map(String.init)
-
-        guard parts.count == 2 else { return nil }
-
-        return read(library: parts[0], name: parts[1])
+        FootprintID(id).flatMap { read($0) }
     }
 
-    func read(library: String, name: String) -> LibraryFootprint? {
-        guard let entry = libraries.first(where: { $0.name == library }) else { return nil }
+    /// The picked folder's file goes first; a footprint it does not have comes from KiCad's library.
+    func read(_ footprint: FootprintID) -> LibraryFootprint? {
+        guard let text = readFile(footprint) ?? FootprintPack.shared?.read(footprint), !text.isEmpty else { return nil }
 
-        let file: URL
+        return LibraryFootprint(id: footprint.id, text: text)
+    }
 
-        if let url = entry.url {
-            file = url.appendingPathComponent(name + ".kicad_mod")
-        } else if let bundled = BuiltInFootprints.files.first(where: { $0.deletingPathExtension().lastPathComponent == name }) {
-            file = bundled
-        } else {
-            return nil
-        }
+    /// The footprint's file in the picked folder or among the examples.
+    private func readFile(_ footprint: FootprintID) -> Data? {
+        let data: Data?
 
-        let scoped = entry.url != nil && (root?.startAccessingSecurityScopedResource() ?? false)
-        defer {
-            if scoped {
-                root?.stopAccessingSecurityScopedResource()
+        switch libraries.first(where: { $0.name == footprint.library })?.origin {
+        case .folder(let url):
+            let scoped = root?.startAccessingSecurityScopedResource() ?? false
+            defer {
+                if scoped {
+                    root?.stopAccessingSecurityScopedResource()
+                }
             }
+
+            data = try? Data(contentsOf: url.appendingPathComponent(footprint.name + ".kicad_mod"))
+
+        case .examples:
+            data = BuiltInFootprints.files
+                .first { $0.deletingPathExtension().lastPathComponent == footprint.name }
+                .flatMap { try? Data(contentsOf: $0) }
+
+        case .all, .pack, nil:
+            data = nil
         }
 
-        guard let data = try? Data(contentsOf: file), !data.isEmpty else { return nil }
-
-        return LibraryFootprint(id: "\(library):\(name)", text: data)
+        return data?.isEmpty == false ? data : nil
     }
 }
 
@@ -89,6 +215,8 @@ final class FootprintLibrary: ObservableObject {
     private var footprintCache: [String: [String]] = [:]
 
     static let builtInName = "Netloom"
+    /// Name of the entry for all libraries; KiCad does not allow it as a library name.
+    static let allName = ":"
     private static let bookmarkKey = "NetloomFootprintFolder"
 
     init() {
@@ -109,8 +237,13 @@ final class FootprintLibrary: ObservableObject {
 
     var source: FootprintSource { FootprintSource(root: root, libraries: libraries) }
 
-    /// The first library from the picked folder (else the examples).
-    var firstLibraryName: String { libraries.first { $0.url != nil }?.name ?? Self.builtInName }
+    /// Version and licence of the KiCad library in the app; nil when it was built without it.
+    var packTitle: String? { FootprintPack.shared?.title }
+
+    /// The first library from the picked folder, else all of KiCad's (else the examples).
+    var firstLibraryName: String {
+        (libraries.first { $0.isFolder } ?? libraries.first { $0.origin == .all })?.name ?? Self.builtInName
+    }
 
     /// A folder picked in the file browser.
     func choose(_ url: URL) {
@@ -120,15 +253,59 @@ final class FootprintLibrary: ObservableObject {
         scan()
     }
 
-    /// Footprint names of a library, sorted.
-    func footprints(in library: FootprintLibraryEntry) -> [String] {
+    /// The footprints of a library that contain every word of the query, best match first (no words = all
+    /// of them in library order). KiCad's library is also searched by description and keywords.
+    func search(_ query: String, in library: FootprintLibraryEntry, limit: Int) -> FootprintMatches {
+        let found: [FootprintID]
+
+        switch library.origin {
+        case .folder, .examples:
+            found = searchNames(query, in: library)
+        case .pack:
+            found = FootprintPack.shared?.search(query, library: library.name, limit: limit + 1) ?? []
+        case .all:
+            let own = libraries.filter { $0.isFolder }
+            let hidden = Set(own.map { $0.name })
+            // the hidden libraries' items are left out below: ask for enough to fill the list
+            let packed = FootprintPack.shared?.search(query, library: nil,
+                                                      limit: hidden.isEmpty ? limit + 1 : Int.max) ?? []
+            found = own.flatMap { searchNames(query, in: $0) } + packed.filter { !hidden.contains($0.library) }
+        }
+
+        return FootprintMatches(items: Array(found.prefix(limit)), more: found.count > limit)
+    }
+
+    private func searchNames(_ query: String, in library: FootprintLibraryEntry) -> [FootprintID] {
+        Self.matching(footprints(in: library), query).map { FootprintID(library: library.name, name: $0) }
+    }
+
+    /// The names that contain every word of the query (case ignored), shorter ones first; all of them when
+    /// it is empty.
+    static func matching(_ names: [String], _ query: String) -> [String] {
+        let words = query.lowercased().split(whereSeparator: { $0.isWhitespace }).map(String.init)
+
+        guard !words.isEmpty else { return names }
+
+        let hits = names.filter { name in
+            let lower = name.lowercased()
+            return words.allSatisfy { lower.contains($0) }
+        }
+
+        // equal lengths keep the order of the library
+        return hits.enumerated()
+            .sorted { ($0.element.count, $0.offset) < ($1.element.count, $1.offset) }
+            .map { $0.element }
+    }
+
+    /// Footprint names of a library in the picked folder or of the examples, sorted.
+    private func footprints(in library: FootprintLibraryEntry) -> [String] {
         if let cached = footprintCache[library.name] {
             return cached
         }
 
         var names: [String] = []
 
-        if let url = library.url {
+        if case .folder(let url) = library.origin {
             let scoped = root?.startAccessingSecurityScopedResource() ?? false
             defer {
                 if scoped {
@@ -163,7 +340,7 @@ final class FootprintLibrary: ObservableObject {
     }
 
     private func scan() {
-        var found = [FootprintLibraryEntry(name: Self.builtInName, url: nil)]
+        var own: [FootprintLibraryEntry] = []
         problem = nil
         folderName = root?.lastPathComponent
 
@@ -174,7 +351,17 @@ final class FootprintLibrary: ObservableObject {
                 problem = String(localized: "No footprint libraries (.pretty folders) were found in this folder.")
             }
 
-            found += libs.filter { $0.name != Self.builtInName }
+            own = libs.filter { $0.name != Self.builtInName }
+        }
+
+        let ownNames = Set(own.map { $0.name })
+        let packed = (FootprintPack.shared?.libraries ?? [])
+            .filter { !ownNames.contains($0) && $0 != Self.builtInName }
+            .map { FootprintLibraryEntry(name: $0, origin: .pack) }
+        var found = own + packed + [FootprintLibraryEntry(name: Self.builtInName, origin: .examples)]
+
+        if own.count + packed.count > 1 {
+            found.insert(FootprintLibraryEntry(name: Self.allName, origin: .all), at: 0)
         }
 
         libraries = found
@@ -191,7 +378,7 @@ final class FootprintLibrary: ObservableObject {
 
         func isPretty(_ url: URL) -> Bool { url.pathExtension.lowercased() == "pretty" }
         func entry(_ url: URL) -> FootprintLibraryEntry {
-            FootprintLibraryEntry(name: url.deletingPathExtension().lastPathComponent, url: url)
+            FootprintLibraryEntry(name: url.deletingPathExtension().lastPathComponent, origin: .folder(url))
         }
         func children(_ url: URL) -> [URL] {
             (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isDirectoryKey],

@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "保存（有未保存的更改）";
 "The hole must be smaller than the via diameter." = "孔径必须小于过孔直径。";
 "The hole must be smaller than the via diameter — check the values." = "孔径必须小于过孔直径 — 请检查数值。";
+"All libraries" = "所有库";
+"Examples" = "示例";
 "No footprint libraries (.pretty folders) were found in this folder." = "此文件夹中未找到封装库（.pretty 文件夹）。";
 "Dielectric" = "介质";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "平面间距为平面到平面的距离，包含走线铜厚。走线位于两平面正中时，上方间距留空。";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "页面中央 Edge.Cuts 层上的矩形。";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "在 Edge.Cuts 上添加一个矩形。要替换旧外形，请先选中并删除它。";
 "Folder: %@" = "文件夹：%@";
+"Built-in library: %@" = "内置库：%@";
+"The first %lld footprints are listed; search to find others." = "仅列出前 %lld 个封装；其他封装请通过搜索查找。";
 "Placed on the front side below the board outline; drag it into place." = "放置在顶面、电路板外形下方；拖动到所需位置。";
 "Pick a footprint from the list." = "从列表中选择一个封装。";
 "Comparing the schematic with the board…" = "正在比较原理图与电路板…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "上边缘 Y (mm)";
 "Search footprints" = "搜索封装";
 "Rotation" = "旋转";
-"Examples" = "示例";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "你的电子邮件地址和会话将从许可证服务器删除，通过该账户获得的许可证也会一并删除。App Store 购买不受影响。";
 "Buy Netloom Pro" = "购买 Netloom Pro";
 "App Store" = "App Store";

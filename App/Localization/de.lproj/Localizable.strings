@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Sichern (ungesicherte Änderungen)";
 "The hole must be smaller than the via diameter." = "Die Bohrung muss kleiner als der Via-Durchmesser sein.";
 "The hole must be smaller than the via diameter — check the values." = "Die Bohrung muss kleiner als der Via-Durchmesser sein — Werte prüfen.";
+"All libraries" = "Alle Bibliotheken";
+"Examples" = "Beispiele";
 "No footprint libraries (.pretty folders) were found in this folder." = "In diesem Ordner wurden keine Footprint-Bibliotheken (.pretty-Ordner) gefunden.";
 "Dielectric" = "Dielektrikum";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "Der Ebenenabstand wird von Ebene zu Ebene gemessen, einschließlich des Kupfers der Leiterbahn. Lassen Sie den oberen Abstand leer, wenn die Leiterbahn mittig zwischen den Ebenen liegt.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Ein Rechteck auf Edge.Cuts in der Mitte der Seite.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Fügt ein Rechteck auf Edge.Cuts hinzu. Um den alten Umriss zu ersetzen, wählen Sie ihn zuerst aus und löschen Sie ihn.";
 "Folder: %@" = "Ordner: %@";
+"Built-in library: %@" = "Integrierte Bibliothek: %@";
+"The first %lld footprints are listed; search to find others." = "Die ersten %lld Footprints werden aufgelistet; weitere finden Sie über die Suche.";
 "Placed on the front side below the board outline; drag it into place." = "Wird auf der Oberseite unterhalb des Platinenumrisses platziert; ziehen Sie es an seinen Platz.";
 "Pick a footprint from the list." = "Wählen Sie einen Footprint aus der Liste.";
 "Comparing the schematic with the board…" = "Schaltplan wird mit der Platine verglichen…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Oberer Rand Y (mm)";
 "Search footprints" = "Footprints suchen";
 "Rotation" = "Drehung";
-"Examples" = "Beispiele";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-Mail-Adresse und Sitzungen werden vom Lizenzserver gelöscht, zusammen mit jeder Lizenz, die über das Konto kam. Käufe im App Store bleiben erhalten.";
 "Buy Netloom Pro" = "Netloom Pro kaufen";
 "App Store" = "App Store";

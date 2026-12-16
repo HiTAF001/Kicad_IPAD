@@ -46,6 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: ./.github/actions/library-packs
+
       # App Store uploads must be built with a recent SDK: use the newest stable Xcode
       - name: Select Xcode
         run: |
@@ -108,6 +110,7 @@ jobs:
         run: |
           APP="$RUNNER_TEMP/Netloom.xcarchive/Products/Applications/Netloom.app"
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/footprints.nlpack"
           P=/usr/libexec/PlistBuddy
           VERSION=$($P -c "Print CFBundleShortVersionString" "$APP/Info.plist")
           BUILD=$($P -c "Print CFBundleVersion" "$APP/Info.plist")

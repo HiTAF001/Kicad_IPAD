@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Tallenna (tallentamattomia muutoksia)";
 "The hole must be smaller than the via diameter." = "Reiän on oltava vian halkaisijaa pienempi.";
 "The hole must be smaller than the via diameter — check the values." = "Reiän on oltava vian halkaisijaa pienempi — tarkista arvot.";
+"All libraries" = "Kaikki kirjastot";
+"Examples" = "Esimerkit";
 "No footprint libraries (.pretty folders) were found in this folder." = "Tästä kansiosta ei löytynyt footprint-kirjastoja (.pretty-kansioita).";
 "Dielectric" = "Eriste";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "Tasoväli mitataan tasosta tasoon johtimen kupari mukaan lukien. Jätä yläväli tyhjäksi, jos johdin on tasojen keskellä.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Suorakulmio Edge.Cuts-kerroksella sivun keskellä.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Lisää suorakulmion Edge.Cuts-kerrokselle. Jos haluat korvata vanhan ääriviivan, valitse ja poista se ensin.";
 "Folder: %@" = "Kansio: %@";
+"Built-in library: %@" = "Sisäänrakennettu kirjasto: %@";
+"The first %lld footprints are listed; search to find others." = "Luettelossa on ensimmäiset %lld footprintia; löydät muut haulla.";
 "Placed on the front side below the board outline; drag it into place." = "Sijoitetaan etupuolelle piirilevyn ääriviivan alle; vedä se paikalleen.";
 "Pick a footprint from the list." = "Valitse footprint luettelosta.";
 "Comparing the schematic with the board…" = "Verrataan piirikaaviota piirilevyyn…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Yläreuna Y (mm)";
 "Search footprints" = "Hae footprinteja";
 "Rotation" = "Kierto";
-"Examples" = "Esimerkit";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Sähköpostiosoitteesi ja istuntosi poistetaan lisenssipalvelimelta yhdessä tilin kautta saatujen lisenssien kanssa. App Store -ostot eivät muutu.";
 "Buy Netloom Pro" = "Osta Netloom Pro";
 "App Store" = "App Store";

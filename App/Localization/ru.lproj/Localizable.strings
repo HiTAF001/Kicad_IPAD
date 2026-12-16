@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Сохранить (есть несохранённые изменения)";
 "The hole must be smaller than the via diameter." = "Отверстие должно быть меньше диаметра переходного отверстия.";
 "The hole must be smaller than the via diameter — check the values." = "Отверстие должно быть меньше диаметра переходного отверстия — проверьте значения.";
+"All libraries" = "Все библиотеки";
+"Examples" = "Примеры";
 "No footprint libraries (.pretty folders) were found in this folder." = "В этой папке не найдено библиотек посадочных мест (папок .pretty).";
 "Dielectric" = "Диэлектрик";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "Расстояние между плоскостями измеряется от плоскости до плоскости, включая медь дорожки. Оставьте верхний зазор пустым, если дорожка находится посередине между плоскостями.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Прямоугольник на слое Edge.Cuts в центре листа.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Добавляет прямоугольник на слой Edge.Cuts. Чтобы заменить старый контур, сначала выделите и удалите его.";
 "Folder: %@" = "Папка: %@";
+"Built-in library: %@" = "Встроенная библиотека: %@";
+"The first %lld footprints are listed; search to find others." = "Показаны первые посадочные места (%lld); остальные можно найти поиском.";
 "Placed on the front side below the board outline; drag it into place." = "Размещается на верхней стороне под контуром платы; перетащите его на место.";
 "Pick a footprint from the list." = "Выберите посадочное место в списке.";
 "Comparing the schematic with the board…" = "Сравнение схемы с платой…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Верхний край Y (мм)";
 "Search footprints" = "Поиск посадочных мест";
 "Rotation" = "Поворот";
-"Examples" = "Примеры";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Адрес электронной почты и сеансы будут удалены с сервера лицензий вместе со всеми лицензиями, полученными через эту учётную запись. Покупки в App Store это не затронет.";
 "Buy Netloom Pro" = "Купить Netloom Pro";
 "App Store" = "App Store";

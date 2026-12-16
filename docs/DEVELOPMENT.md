@@ -34,6 +34,8 @@ core/            Portable C++17 core (compiles on iOS, Linux, Windows, macOS)
   src/sch_connectivity.* Schematic nets: KiCad connectivity engine rules (sheets, label
                      claims, page / global / hierarchical port scopes, bus members)
   src/sch_pick.*     Selection in schematic (with drawn triangles), readouts, highlight
+  src/libpack.*      KiCad's footprint library as one searchable read-only file that the apps
+                     carry (tools/library/README.md)
   include/kpcore.h   Flat C API used by Swift
 App/             SwiftUI UI + Metal renderer
 tools/kpcli.cpp  Desktop test tool: stats, PNG output (mimics Metal renderer)

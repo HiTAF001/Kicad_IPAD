@@ -546,8 +546,8 @@ final class BoardStore: ObservableObject {
 
         case "newboard":
             // a new board with an example footprint placed below its outline
-            if let fp = library.source.read(library: FootprintLibrary.builtInName,
-                                            name: "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal") {
+            if let fp = library.source.read(FootprintID(library: FootprintLibrary.builtInName,
+                                                       name: "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")) {
                 placeFootprint(fp, reference: "R1", value: "10k", angle: 0, focus: false)
             }
 

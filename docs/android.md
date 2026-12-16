@@ -117,10 +117,12 @@ At the end of `android/ci/screenshots.sh` (at phone size), `android/ci/save-chec
 
 Before a file is overwritten, its old content is kept in the app's private storage (`filesDir/backup`, the newest 10). The app has no screen to open these copies yet; after a failed save the edited document stays open and "Save as" can write it somewhere else.
 
-## Not tested on a real device
+## Tests on a real device
 
-Nothing has been tried on a physical Android device yet: there are only the emulator screenshots and
-the save check in CI. In particular, all of the following are untested on real hardware:
+On a phone (Tecno Spark 20C, Android 13, 2026-12-17) the app opens the sample boards, searches KiCad's
+built-in footprint library, places a footprint from it, and "Update PCB from schematic" brings a deleted
+part back from it. Everything else has only the emulator screenshots and the save check in CI. In
+particular, the following have not been checked one by one on real hardware:
 
 - Touch gestures (pan, pinch zoom, double tap, two-finger tap, footprint dragging, finger track drawing)
 - Stylus drawing and palm rejection / stylus-vs-finger switching

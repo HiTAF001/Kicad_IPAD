@@ -214,6 +214,19 @@ değişmedi. Uygulama: fabrika sayfasında üretici seçici, Gerber ZIP / BOM / 
 kart düzenlendiyse "dolgular güncel değil" uyarısı. Swift Windows'ta derlenmedi (CI derler).
 Sıradaki: Fatih'in seçimine göre (plan belgesi 5. bölüm).
 
+### Gömülü KiCad kütüphanesi (dal `phase-library`, 2026-12-17; `phase-android`'den ayrıldı)
+
+KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `footprints.nlpack`, 11,6 MB.
+- Çekirdek `libpack.*`, `kp_libpack_*`, `kpcli libpack footprints|check|info|search|extract`, ctest
+  `libpack_roundtrip`. Paket repoya girmez (`library-packs/`, gitignore); `tools/library/README.md`.
+  CI iki uygulama için `.github/actions/library-packs` ile KiCad'in 10.0.4 etiketinden üretir.
+- Android: sıkıştırılmadan asset (`jni_library.cpp`, `FootprintPack`), `-Pnetloom.libraryDir`. iPad:
+  bellek eşlemeli `NSData` (`FootprintPack`, `project.yml` `optional: true`), CI 43 (`-NetloomLibrarySearch`).
+- Kullanıcının klasöründeki aynı adlı kütüphane önce gelir; orada olmayan footprint paketten okunur
+  ("Update PCB" de). Paket yoksa uygulama eskisi gibi örneklerle çalışır.
+- Lisans CC-BY-SA 4.0: `THIRD_PARTY_NOTICES.md`; Pro'ya kilitlenemez.
+- Sırada: 3B modeller (üçgene çevrilmiş, ~45 MB), sonra semboller (önce şemaya yeni sembol ekleme gerekir).
+
 ### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
 
 Kararlar (Gemini sohbeti + Fatih): KiCad eşdeğeri çekirdek hep ücretsiz; Pro **tek seferlik, ömür

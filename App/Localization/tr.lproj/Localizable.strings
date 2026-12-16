@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Kaydet (kaydedilmemiş değişiklik var)";
 "The hole must be smaller than the via diameter." = "Delik, via çapından küçük olmalı.";
 "The hole must be smaller than the via diameter — check the values." = "Delik, via çapından küçük olmalı — değerleri kontrol et.";
+"All libraries" = "Tüm kütüphaneler";
+"Examples" = "Örnekler";
 "No footprint libraries (.pretty folders) were found in this folder." = "Bu klasörde footprint kütüphanesi (.pretty klasörü) bulunamadı.";
 "Dielectric" = "Dielektrik";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "Düzlem aralığı düzlemden düzleme, pistin bakırı dahil ölçülür. Pist düzlemlerin tam ortasındaysa üst aralığı boş bırakın.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "Edge.Cuts katmanında, sayfanın ortasında bir dikdörtgen.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts katmanına bir dikdörtgen ekler. Eski kenarı değiştirmek için önce onu seçip silin.";
 "Folder: %@" = "Klasör: %@";
+"Built-in library: %@" = "Yerleşik kütüphane: %@";
+"The first %lld footprints are listed; search to find others." = "İlk %lld footprint listeleniyor; diğerlerini bulmak için arama yap.";
 "Placed on the front side below the board outline; drag it into place." = "Ön yüze, kart kenarının altına yerleştirilir; sürükleyerek yerine taşıyın.";
 "Pick a footprint from the list." = "Listeden bir footprint seçin.";
 "Comparing the schematic with the board…" = "Şema kartla karşılaştırılıyor…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Üst kenar Y (mm)";
 "Search footprints" = "Footprint ara";
 "Rotation" = "Döndürme";
-"Examples" = "Örnekler";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-posta adresin ve oturumların, hesap üzerinden gelen lisanslarla birlikte lisans sunucusundan silinir. App Store satın almaları etkilenmez.";
 "Buy Netloom Pro" = "Netloom Pro satın al";
 "App Store" = "App Store";

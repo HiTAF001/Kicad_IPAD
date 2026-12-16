@@ -253,6 +253,8 @@
 "Save (unsaved changes)" = "Save (unsaved changes)";
 "The hole must be smaller than the via diameter." = "The hole must be smaller than the via diameter.";
 "The hole must be smaller than the via diameter — check the values." = "The hole must be smaller than the via diameter — check the values.";
+"All libraries" = "All libraries";
+"Examples" = "Examples";
 "No footprint libraries (.pretty folders) were found in this folder." = "No footprint libraries (.pretty folders) were found in this folder.";
 "Dielectric" = "Dielectric";
 "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." = "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes.";
@@ -458,6 +460,8 @@
 "A rectangle on Edge.Cuts, in the middle of the page." = "A rectangle on Edge.Cuts, in the middle of the page.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.";
 "Folder: %@" = "Folder: %@";
+"Built-in library: %@" = "Built-in library: %@";
+"The first %lld footprints are listed; search to find others." = "The first %lld footprints are listed; search to find others.";
 "Placed on the front side below the board outline; drag it into place." = "Placed on the front side below the board outline; drag it into place.";
 "Pick a footprint from the list." = "Pick a footprint from the list.";
 "Comparing the schematic with the board…" = "Comparing the schematic with the board…";
@@ -480,7 +484,6 @@
 "Top edge Y (mm)" = "Top edge Y (mm)";
 "Search footprints" = "Search footprints";
 "Rotation" = "Rotation";
-"Examples" = "Examples";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected.";
 "Buy Netloom Pro" = "Buy Netloom Pro";
 "App Store" = "App Store";

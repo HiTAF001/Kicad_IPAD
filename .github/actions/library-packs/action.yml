@@ -1,0 +1,37 @@
+name: Library packs
+description: Makes library-packs/footprints.nlpack from KiCad's footprint library (tools/library/README.md)
+
+inputs:
+  kicad-version:
+    description: Tag of the KiCad library
+    default: "10.0.4"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: cache
+      with:
+        path: library-packs
+        key: library-packs-${{ inputs.kicad-version }}-${{ hashFiles('core/src/libpack.cpp', 'core/src/libpack.h') }}
+        enableCrossOsArchive: true
+
+    - name: Make the pack
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.kicad-version }}
+      run: |
+        LIB="$RUNNER_TEMP/kicad-footprints"
+        git -c advice.detachedHead=false clone -q --depth 1 --branch "$VERSION" \
+          https://gitlab.com/kicad/libraries/kicad-footprints.git "$LIB"
+        cmake -S . -B build-packs -DCMAKE_BUILD_TYPE=Release
+        cmake --build build-packs -j --target kpcli
+        mkdir -p library-packs
+        ./build-packs/kpcli libpack footprints "$LIB" library-packs/footprints.nlpack --version "$VERSION"
+        ./build-packs/kpcli libpack check library-packs/footprints.nlpack "$LIB"
+        rm -rf "$LIB" build-packs
+
+    - name: Show the pack
+      shell: bash
+      run: ls -l library-packs/footprints.nlpack
