@@ -3,6 +3,7 @@
 
 package io.github.hitaf001.netloom.canvas
 
+import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RouteOverlayData
 
@@ -14,6 +15,7 @@ object OverlayBuilder {
     private const val SHAPE_SEGMENT = 0.0
     private const val SHAPE_DISC = 1.0
     private const val SHAPE_RING = 2.0
+    private const val SHAPE_DIAMOND = 3.0
     private const val STRIDE = 12
 
     /** Builds only the measuring line and endpoint reticles, or `null` when nothing is measured. */
@@ -22,7 +24,8 @@ object OverlayBuilder {
 
     /**
      * Builds the combined overlay: route preview (shoved tracks in orange, clean tracks, vias,
-     * anchor rings, conflict rings), fading hand-drawn stroke, and measuring overlay.
+     * anchor rings, conflict rings), fading hand-drawn stroke, DRC markers and focus ring,
+     * and measuring overlay.
      */
     fun buildOverlay(
         measureA: PointD?,
@@ -30,10 +33,14 @@ object OverlayBuilder {
         route: RouteOverlayData?,
         strokePoints: List<PointD>,
         settle: Double,
+        drcMarkers: List<DRCMarker> = emptyList(),
+        drcFocus: PointD? = null,
     ): DoubleArray? {
         val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
         val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
-        if (measureA == null && route == null && !hasStroke) return null
+        if (measureA == null && route == null && !hasStroke && drcMarkers.isEmpty() && drcFocus == null) {
+            return null
+        }
 
         var shapeCount = 0
         if (route != null) {
@@ -48,6 +55,12 @@ object OverlayBuilder {
         }
         if (hasStroke) {
             shapeCount += (strokePoints.size - 1) + strokePoints.size
+        }
+        if (drcMarkers.isNotEmpty()) {
+            shapeCount += drcMarkers.size * 2
+        }
+        if (drcFocus != null) {
+            shapeCount += 1
         }
         if (measureA != null) {
             val pointCount = if (measureB != null) 2 else 1
@@ -212,6 +225,29 @@ object OverlayBuilder {
             for (p in strokePoints) {
                 put(SHAPE_DISC, true, 1.0, 1.0, 1.0, strokeAlpha, p.x, p.y, 0.0, 0.0, 1.25)
             }
+        }
+
+        // ---- DRC markers and focus ring (matching drawDRCMarkers in App/BoardRenderer.swift)
+        if (drcMarkers.isNotEmpty()) {
+            // Dark outlines first (8 dp diamonds)
+            for (m in drcMarkers) {
+                put(SHAPE_DIAMOND, true, 0.0, 0.0, 0.0, 0.8, m.position.x, m.position.y, 0.0, 0.0, 8.0)
+            }
+            // Error diamonds (red, 6 dp)
+            for (m in drcMarkers) {
+                if (m.isError) {
+                    put(SHAPE_DIAMOND, true, 1.0, 0.25, 0.25, 1.0, m.position.x, m.position.y, 0.0, 0.0, 6.0)
+                }
+            }
+            // Warning diamonds (amber, 6 dp)
+            for (m in drcMarkers) {
+                if (!m.isError) {
+                    put(SHAPE_DIAMOND, true, 1.0, 0.78, 0.1, 1.0, m.position.x, m.position.y, 0.0, 0.0, 6.0)
+                }
+            }
+        }
+        if (drcFocus != null) {
+            put(SHAPE_RING, true, 1.0, 1.0, 1.0, 0.95, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
         }
 
         // ---- Measuring overlay

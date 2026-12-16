@@ -130,4 +130,47 @@ class ProjectFilesTest {
         assertEquals("MyBoard", ProjectFiles.fileStem("dir/MyBoard.kicad_pcb"))
         assertEquals(".hidden", ProjectFiles.fileStem(".hidden"))
     }
+
+    @Test
+    fun findsSiblingProjectAndDesignRuleFilesInBoardDirectory() {
+        val files = listOf(
+            file("board/amp.kicad_pcb"),
+            file("board/amp.kicad_pro", "{}"),
+            file("board/amp.kicad_dru", "(version 1)"),
+            file("other/amp.kicad_pro", "{\"other\":true}"),
+            file("other/amp.kicad_dru", "(version 1) other"),
+        )
+
+        val project = ProjectFiles.from(files, name = "root") { EagleKind.NONE }
+
+        assertNotNull(project)
+        assertEquals("board/amp.kicad_pro", project!!.projectRules?.name)
+        assertEquals("board/amp.kicad_dru", project.designRules?.name)
+    }
+
+    @Test
+    fun fallsBackToMatchingStemWhenRulesFileInDifferentFolder() {
+        val files = listOf(
+            file("pcb/main.kicad_pcb"),
+            file("main.kicad_pro", "{}"),
+            file("rules/main.kicad_dru", "(version 1)"),
+        )
+
+        val project = ProjectFiles.from(files, name = "root") { EagleKind.NONE }
+
+        assertNotNull(project)
+        assertEquals("main.kicad_pro", project!!.projectRules?.name)
+        assertEquals("rules/main.kicad_dru", project.designRules?.name)
+    }
+
+    @Test
+    fun leavesRulesNullWhenOnlySchematicOrEagle() {
+        val schOnly = ProjectFiles.from(
+            listOf(file("main.kicad_sch"), file("main.kicad_pro"), file("main.kicad_dru")),
+            name = "sch",
+        ) { EagleKind.NONE }
+        assertNotNull(schOnly)
+        assertNull(schOnly!!.projectRules)
+        assertNull(schOnly.designRules)
+    }
 }

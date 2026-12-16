@@ -174,7 +174,7 @@ fun HelpPanel(
             }
 
             item(key = "routing") {
-                SectionTitle(tr("Draw tracks"))
+                SectionTitle(tr("Tracks, design check and fabrication"))
                 HelpRow(
                     icon = NetloomIcons.DrawTrack,
                     title = tr("Draw tracks"),
@@ -189,6 +189,16 @@ fun HelpPanel(
                     icon = NetloomIcons.HandStop,
                     title = tr("Shorts are refused"),
                     detail = tr("A track that would touch another net is not added; red rings show where"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.ShieldCheck,
+                    title = tr("Design check"),
+                    detail = tr("Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.ShippingBox,
+                    title = tr("Fabrication files"),
+                    detail = tr("Gerber, drill, bill of materials and placement files in one ZIP for any board house"),
                 )
             }
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 val NetloomAccent = Color(0xFFE64E41)
 val NetloomCpuRed = Color(0xFFC83434)
 val NetloomWarningOrange = Color(0xFFF57C00)
+val NetloomSuccessGreen = Color(0xFF2E7D32)
 val NetloomMeasureYellow = Color(0xFFFFD60A)
 
 private val LightColors = lightColorScheme(

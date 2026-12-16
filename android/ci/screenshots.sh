@@ -55,6 +55,9 @@ shoot_set() {
     shoot "${prefix}16-edit" --es openSample pic_programmer --es demo edit
     shoot "${prefix}17-edit-fields" --es openSample pic_programmer --es demo edit --es panel fields
     shoot "${prefix}18-route" --es openSample pic_programmer --es demo route
+    shoot "${prefix}20-drc" --es openSample pic_programmer --es demo drc
+    shoot "${prefix}21-fab" --es openSample pic_programmer --es demo fab
+    shoot "${prefix}22-gerber" --es openSample pic_programmer --es demo gerber
 }
 
 adb logcat -c || true
@@ -76,6 +79,11 @@ shoot_set t
 # German edit shot on tablet
 adb shell cmd locale set-app-locales "$PKG" --user current --locales de
 shoot "t19-german-edit" --es openSample pic_programmer --es demo edit
+adb shell cmd locale set-app-locales "$PKG" --user current --locales en
+
+# Turkish DRC shot on tablet
+adb shell cmd locale set-app-locales "$PKG" --user current --locales tr
+shoot "t23-turkish-drc" --es openSample pic_programmer --es demo drc
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

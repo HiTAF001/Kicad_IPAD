@@ -190,15 +190,43 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Copper zone" -> R.string.t_copper_zone
     "Net" -> R.string.t_net_2
     "Closer than 0.2 mm to other copper" -> R.string.t_closer_than_0_2_mm_to_other_copper
+    "Saved %@" -> R.string.t_saved_2
+    "Design check" -> R.string.t_design_check
+    "Fabrication files" -> R.string.t_fabrication_files
+    "Tracks, design check and fabrication" -> R.string.t_tracks_design_check_and_fabrication
     "Draw tracks" -> R.string.t_draw_tracks
     "Layer, width and via" -> R.string.t_layer_width_and_via
     "Shorts are refused" -> R.string.t_shorts_are_refused
     "Chosen in the drawing bar. Starting or ending on a track of another layer adds a via" -> R.string.t_chosen_in_the_drawing_bar_starting_or_ending_on_
     "A track that would touch another net is not added; red rings show where" -> R.string.t_a_track_that_would_touch_another_net_is_not_adde
+    "Clearances, shorts, holes, board edge, courtyards and missing connections, with the rules of the KiCad project file when available" -> R.string.t_clearances_shorts_holes_board_edge_courtyards_an
+    "Gerber, drill, bill of materials and placement files in one ZIP for any board house" -> R.string.t_gerber_drill_bill_of_materials_and_placement_fil
     "Draw from a pad, via or track end · Two fingers move the board" -> R.string.t_draw_from_a_pad_via_or_track_end_two_fingers_mov
     "Stop drawing tracks" -> R.string.t_stop_drawing_tracks
+    "Checking…" -> R.string.t_checking
+    "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." -> R.string.t_checks_clearances_shorts_holes_the_board_edge_co
+    "… and %@ more" -> R.string.t_and_more
+    "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." -> R.string.t_gerber_rs_274x_x2_for_every_copper_solder_mask_p
+    "Making the files…" -> R.string.t_making_the_files
+    "Files" -> R.string.t_files
     "Copper layer" -> R.string.t_copper_layer
     "Draw with a finger too" -> R.string.t_draw_with_a_finger_too
+    "Errors: %@" -> R.string.t_errors
+    "Warnings: %@" -> R.string.t_warnings_2
+    "The board changed since this check" -> R.string.t_the_board_changed_since_this_check
+    "No problems found" -> R.string.t_no_problems_found
+    "Run again" -> R.string.t_run_again
+    "Run the design check first" -> R.string.t_run_the_design_check_first
+    "Save ZIP…" -> R.string.t_save_zip
+    "Coordinates from the drill/place origin" -> R.string.t_coordinates_from_the_drill_place_origin
+    "Rules: %@" -> R.string.t_rules
+    "Rules: project file" -> R.string.t_rules_project_file
+    "Rules: from the board file (KiCad 5)" -> R.string.t_rules_from_the_board_file_kicad_5
+    "Rules: KiCad defaults" -> R.string.t_rules_kicad_defaults
+    "Use rules from a KiCad project file…" -> R.string.t_use_rules_from_a_kicad_project_file
+    "Choose another project file…" -> R.string.t_choose_another_project_file
+    "Design check: no errors" -> R.string.t_design_check_no_errors
+    "Design check: %@ errors" -> R.string.t_design_check_errors
     "Gerber and drill files (view only)" -> R.string.t_gerber_and_drill_files_view_only
     "Type" -> R.string.t_type
     "Drill holes" -> R.string.t_drill_holes
@@ -252,6 +280,12 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
     "Eagle files" -> R.string.t_eagle_files
     "Autodesk Eagle boards (.brd) and schematics (.sch, Eagle 6 and later) open for viewing; open their folder to switch between board and schematic" -> R.string.t_autodesk_eagle_boards_brd_and_schematics_sch_eag
+    "Board house" -> R.string.t_board_house
+    "Any board house" -> R.string.t_any_board_house
+    "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." -> R.string.t_upload_the_gerber_zip_as_the_board_files_for_ass
+    "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." -> R.string.t_this_board_has_copper_zones_and_was_edited_here_
+    "Save %@" -> R.string.t_save_3
+    "Save Gerber ZIP…" -> R.string.t_save_gerber_zip
     "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." -> R.string.t_was_changed_in_another_app_or_on_another_device_
     "Replace the other version" -> R.string.t_replace_the_other_version
     "Reload and drop my edits" -> R.string.t_reload_and_drop_my_edits
@@ -259,6 +293,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Keep my version" -> R.string.t_keep_my_version
     "Changed outside Netloom" -> R.string.t_changed_outside_netloom
     "The folder could not be read." -> R.string.t_the_folder_could_not_be_read
+    "Custom rules: %@" -> R.string.t_custom_rules
+    "Use custom rules (.kicad_dru)…" -> R.string.t_use_custom_rules_kicad_dru
     "Push other tracks aside" -> R.string.t_push_other_tracks_aside
     "Pushed aside: %lld" -> R.string.t_pushed_aside
     "Highlight item" -> R.string.t_highlight_item
@@ -270,5 +306,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Draw with a stylus from a pad, via or track end · Fingers move the board" -> R.string.t_draw_with_a_stylus_from_a_pad_via_or_track_end_f
     "In the edit bar. Draw with a stylus from a pad, via or track end: the line becomes a clean 45° track that locks onto the copper" -> R.string.t_in_the_edit_bar_draw_with_a_stylus_from_a_pad_vi
     "%@ was changed in another app or on another device, for example through Google Drive or OneDrive." -> R.string.t_was_changed_in_another_app_or_on_another_device__2
+    "Share" -> R.string.t_share
+    "Share %@" -> R.string.t_share_2
+    "View Gerber" -> R.string.t_view_gerber
     else -> null
 }

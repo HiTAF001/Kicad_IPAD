@@ -4,8 +4,10 @@
 package io.github.hitaf001.netloom.ui
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,6 +60,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,8 +116,31 @@ fun NetloomApp(viewModel: BoardViewModel) {
         viewModel.saveAsToUri(uri)
     }
 
+    var pickCustomRules by rememberSaveable { mutableStateOf(false) }
+    val importRulesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        viewModel.importRules(uri, preferCustomRules = pickCustomRules)
+    }
+
+    val exportZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        viewModel.finishFabExport(uri)
+    }
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        viewModel.finishFabExport(uri)
+    }
+
     val openFiles = { openFilesLauncher.launch(arrayOf("*/*")) }
     val openFolder = { openFolderLauncher.launch(null) }
+    val pickRulesFile: (Boolean) -> Unit = { custom ->
+        pickCustomRules = custom
+        importRulesLauncher.launch(arrayOf("*/*"))
+    }
 
     LaunchedEffect(state.saveAsRequest?.id) {
         val req = state.saveAsRequest ?: return@LaunchedEffect
@@ -123,6 +149,40 @@ fun NetloomApp(viewModel: BoardViewModel) {
             saveAsLauncher.launch(req.suggestedName)
         } catch (_: Exception) {
             viewModel.saveAsToUri(null)
+        }
+    }
+
+    LaunchedEffect(state.fabExportRequest?.id) {
+        val req = state.fabExportRequest ?: return@LaunchedEffect
+        viewModel.consumeFabExportRequest()
+        try {
+            if (req.mimeType == "application/zip") {
+                exportZipLauncher.launch(req.suggestedName)
+            } else {
+                exportCsvLauncher.launch(req.suggestedName)
+            }
+        } catch (_: Exception) {
+            viewModel.finishFabExport(null)
+        }
+    }
+
+    LaunchedEffect(state.shareFileRequest?.id) {
+        val req = state.shareFileRequest ?: return@LaunchedEffect
+        viewModel.consumeShareFileRequest()
+        try {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = req.mimeType
+                putExtra(Intent.EXTRA_STREAM, req.uri)
+                putExtra(Intent.EXTRA_SUBJECT, req.title)
+                clipData = ClipData.newRawUri(req.title, req.uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(send, req.title).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(chooser)
+        } catch (_: Exception) {
+            viewModel.showToast(context.tr("The file could not be written."), isError = true)
         }
     }
 
@@ -219,6 +279,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
             ) {
                 val board = state.board
                 if (board != null) {
+                    val drcMarkers = remember(state.drcReport, state.drcStale) { state.drcMarkers }
                     // GL canvas sits at the bottom of the Box so Compose overlays stay on top.
                     BoardCanvas(
                         board = board,
@@ -232,6 +293,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         focus = state.focusRequest,
                         dragPreview = state.dragPreview,
                         route = state.routeToolConfig,
+                        drcMarkers = drcMarkers,
+                        drcFocus = state.drcFocusPosition,
                         demoStroke = state.demoStroke,
                         onTap = viewModel::handleTap,
                         onDragBegin = viewModel::dragCanBegin,
@@ -380,6 +443,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     panel = panel,
                                     state = state,
                                     viewModel = viewModel,
+                                    isWide = true,
+                                    onPickRules = pickRulesFile,
                                     modifier = Modifier.imePadding(),
                                 )
                             }
@@ -424,6 +489,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         panel = panel,
                         state = state,
                         viewModel = viewModel,
+                        isWide = false,
+                        onPickRules = pickRulesFile,
                         modifier = Modifier
                             .heightIn(max = sheetMaxHeight)
                             .imePadding(),
@@ -585,6 +652,8 @@ private fun PanelContent(
     panel: ActivePanel,
     state: BoardUiState,
     viewModel: BoardViewModel,
+    isWide: Boolean,
+    onPickRules: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (panel) {
@@ -624,6 +693,35 @@ private fun PanelContent(
             onClose = viewModel::closePanel,
             modifier = modifier,
         )
+
+        ActivePanel.DRC -> DrcPanel(
+            state = state,
+            onRunAgain = viewModel::runDRC,
+            onFocusEntry = { entry ->
+                viewModel.focusDRC(entry)
+                if (!isWide) {
+                    viewModel.closePanel()
+                }
+            },
+            onPickProjectRules = { onPickRules(false) },
+            onPickCustomRules = { onPickRules(true) },
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.FAB -> FabPanel(
+            state = state,
+            onSelectPreset = viewModel::setFabPreset,
+            onSetUseAuxOrigin = viewModel::setFabUseAuxOrigin,
+            onRunDRC = viewModel::runDRC,
+            onExportZip = viewModel::exportFabrication,
+            onShareZip = viewModel::shareFabrication,
+            onViewGerber = viewModel::viewGeneratedGerber,
+            onExportFile = viewModel::exportFabFile,
+            onShareFile = viewModel::shareFabFile,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
     }
 }
 
@@ -650,6 +748,7 @@ private fun NetloomTopBar(
     val hasBoard = state.board != null
     val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
     val canShowEdit = hasBoard && !state.isViewOnly && state.hasDocument
+    val canShowPcbTools = hasBoard && !state.isViewOnly
 
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.union(
@@ -747,6 +846,36 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Edit,
                                 contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
                                 tint = if (state.editMode) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (canShowPcbTools) {
+                        IconButton(onClick = { onOpenPanel(ActivePanel.DRC) }) {
+                            Icon(
+                                imageVector = if (!state.hasDrcMarkers) {
+                                    NetloomIcons.ShieldCheck
+                                } else {
+                                    NetloomIcons.ShieldAlert
+                                },
+                                contentDescription = tr("Design check"),
+                                tint = if (state.activePanel == ActivePanel.DRC) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+
+                        IconButton(onClick = { onOpenPanel(ActivePanel.FAB) }) {
+                            Icon(
+                                imageVector = NetloomIcons.ShippingBox,
+                                contentDescription = tr("Fabrication files"),
+                                tint = if (state.activePanel == ActivePanel.FAB) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -864,6 +993,42 @@ private fun NetloomTopBar(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                         ) {
+                            if (canShowPcbTools) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Design check")) },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (!state.hasDrcMarkers) {
+                                                NetloomIcons.ShieldCheck
+                                            } else {
+                                                NetloomIcons.ShieldAlert
+                                            },
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.DRC)
+                                    },
+                                )
+
+                                DropdownMenuItem(
+                                    text = { Text(tr("Fabrication files")) },
+                                    leadingIcon = {
+                                        Icon(
+                                            NetloomIcons.ShippingBox,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.FAB)
+                                    },
+                                )
+                            }
+
                             DropdownMenuItem(
                                 text = { Text(tr("Measure")) },
                                 leadingIcon = {

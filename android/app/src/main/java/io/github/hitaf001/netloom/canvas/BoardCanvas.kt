@@ -15,6 +15,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.FocusRequest
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.LoadedBoard
@@ -39,6 +40,8 @@ fun BoardCanvas(
     focus: FocusRequest?,
     dragPreview: PointD?,
     route: RouteToolConfig?,
+    drcMarkers: List<DRCMarker>,
+    drcFocus: PointD?,
     demoStroke: List<PointD>?,
     onTap: (PointD, Double) -> Unit,
     onDragBegin: (PointD, Double) -> Boolean,
@@ -108,6 +111,8 @@ fun BoardCanvas(
                 focus = focus,
                 dragPreview = dragPreview,
                 route = route,
+                drcMarkers = drcMarkers,
+                drcFocus = drcFocus,
                 demoStroke = demoStroke,
             )
         },

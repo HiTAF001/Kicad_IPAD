@@ -12,6 +12,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import io.github.hitaf001.netloom.core.BoardBounds
+import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.FocusRequest
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.LoadedBoard
@@ -90,6 +91,10 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var lastRouteBuildMs: Long = 0L
     private var settleStartMs: Long = 0L
     private var lastDemoStroke: List<PointD>? = null
+
+    // Design rule check markers
+    private var drcMarkers: List<DRCMarker> = emptyList()
+    private var drcFocus: PointD? = null
 
     var onTap: ((PointD, Double) -> Unit)? = null
     var onDragBegin: ((PointD, Double) -> Boolean)? = null
@@ -215,6 +220,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         focus: FocusRequest?,
         dragPreview: PointD?,
         route: RouteToolConfig?,
+        drcMarkers: List<DRCMarker>,
+        drcFocus: PointD?,
         demoStroke: List<PointD>?,
     ) {
         val boardChanged = board !== currentBoard
@@ -233,6 +240,13 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 rebuildDemoStrokeOverlay(lastDemoStroke!!)
                 overlayDirty = true
             }
+            renderDirty = true
+        }
+
+        if (drcMarkers != this.drcMarkers || drcFocus != this.drcFocus) {
+            this.drcMarkers = drcMarkers
+            this.drcFocus = drcFocus
+            overlayDirty = true
             renderDirty = true
         }
 
@@ -382,6 +396,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             route = route,
             strokePoints = strokeWorldPoints,
             settle = settle,
+            drcMarkers = drcMarkers,
+            drcFocus = drcFocus,
         )
         withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }

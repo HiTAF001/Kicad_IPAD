@@ -14,6 +14,8 @@ data class ProjectFiles(
     val board: NamedFile?,
     val schematic: List<NamedFile>,
     val isEagle: Boolean = false,
+    val projectRules: NamedFile? = null,
+    val designRules: NamedFile? = null,
 ) {
     val hasBoard: Boolean get() = board != null
     val hasSchematic: Boolean get() = schematic.isNotEmpty()
@@ -71,11 +73,24 @@ data class ProjectFiles(
                 )
             }
 
+            val projectRules = if (board != null && !isEagle) {
+                findSibling(files, board.name, "kicad_pro")
+            } else {
+                null
+            }
+            val designRules = if (board != null && !isEagle) {
+                findSibling(files, board.name, "kicad_dru")
+            } else {
+                null
+            }
+
             return ProjectFiles(
                 name = title,
                 board = board,
                 schematic = schematics,
                 isEagle = isEagle,
+                projectRules = projectRules,
+                designRules = designRules,
             )
         }
 
@@ -106,6 +121,22 @@ data class ProjectFiles(
             val trimmed = path.trimEnd('/')
             val slash = trimmed.lastIndexOf('/')
             return if (slash >= 0) trimmed.substring(slash + 1) else trimmed
+        }
+
+        private fun parentDir(path: String): String {
+            val trimmed = path.trimEnd('/')
+            val slash = trimmed.lastIndexOf('/')
+            return if (slash >= 0) trimmed.substring(0, slash) else ""
+        }
+
+        private fun findSibling(files: List<NamedFile>, boardPath: String, extension: String): NamedFile? {
+            val dir = parentDir(boardPath)
+            val stem = fileStem(boardPath)
+            return files.firstOrNull {
+                pathExtension(it.name) == extension && parentDir(it.name) == dir && fileStem(it.name) == stem
+            } ?: files.firstOrNull {
+                pathExtension(it.name) == extension && fileStem(it.name) == stem
+            }
         }
 
         internal fun pathExtension(path: String): String {

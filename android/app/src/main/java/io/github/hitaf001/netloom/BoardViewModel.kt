@@ -7,12 +7,19 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
+import io.github.hitaf001.netloom.core.DRCEntry
+import io.github.hitaf001.netloom.core.DRCMarker
+import io.github.hitaf001.netloom.core.DRCReport
 import io.github.hitaf001.netloom.core.DocumentState
 import io.github.hitaf001.netloom.core.EagleKind
+import io.github.hitaf001.netloom.core.FabFileEntry
+import io.github.hitaf001.netloom.core.FabPackage
+import io.github.hitaf001.netloom.core.FabPreset
 import io.github.hitaf001.netloom.core.FileReader
 import io.github.hitaf001.netloom.core.FileWriter
 import io.github.hitaf001.netloom.core.FocusRequest
@@ -45,6 +52,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
@@ -93,6 +102,8 @@ enum class ActivePanel {
     INFO,
     SEARCH,
     HELP,
+    DRC,
+    FAB,
 }
 
 /** Edit sheets presented in the side sheet (wide) or modal bottom sheet (narrow). */
@@ -122,12 +133,28 @@ data class SaveAsRequest(
     val suggestedName: String,
 )
 
+/** Triggers SAF `CreateDocument` for exporting a fabrication ZIP, BOM or CPL file. */
+data class FabExportRequest(
+    val id: Int,
+    val suggestedName: String,
+    val mimeType: String,
+)
+
+/** Triggers an Android share chooser (`Intent.ACTION_SEND`) for a FileProvider cache URI. */
+data class ShareFileRequest(
+    val id: Int,
+    val uri: Uri,
+    val mimeType: String,
+    val title: String,
+)
+
 /** An action that would discard unsaved edits, waiting for confirmation. */
 sealed interface PendingAction {
     data class OpenUri(val uri: Uri) : PendingAction
     data class OpenUris(val uris: List<Uri>) : PendingAction
     data class OpenTreeUri(val treeUri: Uri) : PendingAction
     data class OpenSample(val sample: SampleBoard) : PendingAction
+    class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
     data object Leave : PendingAction
 }
 
@@ -182,6 +209,22 @@ data class BoardUiState(
     val routeHint: String? = null,
     val routeHintIsProblem: Boolean = false,
     val demoStroke: List<PointD>? = null,
+    // Design rule check (Phase 4)
+    val boardGeneration: Int = 0,
+    val drcReport: DRCReport? = null,
+    val drcRunning: Boolean = false,
+    val drcFocusId: Int? = null,
+    val drcBoardGeneration: Int = -1,
+    val projectRulesName: String? = null,
+    val designRulesSourceName: String? = null,
+    // Fabrication outputs (Phase 5)
+    val fabPackage: FabPackage? = null,
+    val fabRunning: Boolean = false,
+    val fabUseAuxOrigin: Boolean = false,
+    val fabPreset: FabPreset = FabPreset.GENERIC,
+    val fabBoardGeneration: Int = -1,
+    val fabExportRequest: FabExportRequest? = null,
+    val shareFileRequest: ShareFileRequest? = null,
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
@@ -197,6 +240,41 @@ data class BoardUiState(
             !isLoading && !isRebuilding && !isSaving
 
     val copperSlots: List<LayerSlot> get() = board?.copperSlots ?: emptyList()
+
+    val drcStale: Boolean
+        get() = drcReport != null && board != null && drcBoardGeneration != boardGeneration
+
+    val hasDrcMarkers: Boolean
+        get() = drcReport != null && !drcStale && drcReport.entries.isNotEmpty()
+
+    val drcMarkers: List<DRCMarker>
+        get() {
+            val report = drcReport
+            if (report == null || drcStale) return emptyList()
+            return report.entries.map { DRCMarker(position = it.position, isError = it.isError) }
+        }
+
+    val drcFocusPosition: PointD?
+        get() {
+            val id = drcFocusId ?: return null
+            val report = drcReport ?: return null
+            if (drcStale) return null
+            return report.entries.getOrNull(id)?.position
+        }
+
+    val fabStale: Boolean
+        get() = fabPackage != null && board != null && fabBoardGeneration != boardGeneration
+
+    /**
+     * The board has copper zones and was edited here: Netloom does not refill zones, so the copper
+     * in the Gerbers may no longer match the tracks and parts.
+     */
+    val fabZonesMayBeStale: Boolean
+        get() {
+            val b = board ?: return false
+            if (b.stats.zones <= 0) return false
+            return docState.modified || docState.canUndo
+        }
 
     val routeToolConfig: RouteToolConfig?
         get() {
@@ -285,6 +363,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         BoardUiState(
             gridStep = loadSavedGridStep(),
             fingerDrawing = prefs.getBoolean(KEY_FINGER_DRAW, true),
+            fabPreset = FabPreset.fromRaw(prefs.getInt(KEY_FAB_PRESET, FabPreset.GENERIC.raw)),
         ),
     )
     val uiState: StateFlow<BoardUiState> = _uiState.asStateFlow()
@@ -339,6 +418,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var saveAsCounter: Int = 0
     private var rebuildGeneration: Int = 0
     private var pendingActionAfterSave: PendingAction? = null
+
+    // DRC and fabrication rules / export state
+    private var projectRules: ByteArray? = null
+    private var designRulesText: ByteArray? = null
+    private var drcRunGeneration: Int = 0
+    private var fabRunGeneration: Int = 0
+    private var fabExportCounter: Int = 0
+    private var pendingFabExportBytes: ByteArray? = null
+    private var shareCounter: Int = 0
 
     // External change watching
     private var watchedFiles: MutableMap<Uri, Long> = LinkedHashMap()
@@ -430,6 +518,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "info" -> ActivePanel.INFO
         "search" -> ActivePanel.SEARCH
         "help" -> ActivePanel.HELP
+        "drc" -> ActivePanel.DRC
+        "fab" -> ActivePanel.FAB
         else -> null
     }
 
@@ -554,6 +644,39 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 val child = board.sheets.firstOrNull { it.parent == board.sheetIndex }
                 if (child != null) {
                     openSheet(child.id)
+                }
+            }
+
+            "drc" -> openPanel(ActivePanel.DRC)
+
+            "fab" -> openPanel(ActivePanel.FAB)
+
+            "gerber" -> {
+                val name = board.name
+                startLoad(name)
+                viewModelScope.launch {
+                    val result = loadOnBackground {
+                        val zip = board.makeFabrication(
+                            baseName = name,
+                            useAuxOrigin = false,
+                            preset = FabPreset.GENERIC,
+                        ).zip
+                        LoadedPayload(
+                            LoadedBoard.loadFabrication(
+                                files = listOf(NamedFile(name = "$name-fab.zip", data = zip)),
+                                name = name,
+                            ),
+                            null,
+                        )
+                    }
+                    finishLoad(
+                        result = result,
+                        fileUri = null,
+                        fileWritable = false,
+                        project = null,
+                        folderUri = null,
+                        fileUris = emptyMap(),
+                    )
                 }
             }
         }
@@ -885,6 +1008,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 project = project,
                 keepLayers = false,
                 initialFlip = applyFlip,
+                resetRules = true,
             )
 
             // Free old native handles only after the new state is published.
@@ -948,11 +1072,32 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         project: ProjectFiles?,
         keepLayers: Boolean,
         initialFlip: Boolean = false,
+        resetRules: Boolean = false,
     ) {
         rebuildGeneration += 1
+        drcRunGeneration += 1
+        fabRunGeneration += 1
+        pendingFabExportBytes = null
         document = view.document
         fileUri = view.fileUri
         fileWritable = view.fileWritable
+
+        if (resetRules) {
+            val pro = if (project != null && !project.isEagle) project.projectRules else null
+            val dru = if (project != null && !project.isEagle) project.designRules else null
+            projectRules = pro?.data?.takeIf { it.isNotEmpty() }
+            designRulesText = dru?.data?.takeIf { it.isNotEmpty() }
+        }
+        val nextProjectRulesName = if (resetRules) {
+            if (projectRules != null) project?.projectRules?.let { ProjectFiles.lastPathComponent(it.name) } else null
+        } else {
+            _uiState.value.projectRulesName
+        }
+        val nextDesignRulesName = if (resetRules) {
+            if (designRulesText != null) project?.designRules?.let { ProjectFiles.lastPathComponent(it.name) } else null
+        } else {
+            _uiState.value.designRulesSourceName
+        }
 
         _uiState.update { state ->
             val sameLayers = keepLayers && state.board?.slots?.size == view.board.slots.size
@@ -962,9 +1107,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 view.board.slots.filter { it.defaultVisible }.map { it.id }.toSet()
             }
             val hidden = if (sameLayers) state.hiddenKinds else emptySet()
+            val nextPanel = if (state.activePanel == ActivePanel.DRC || state.activePanel == ActivePanel.FAB) {
+                null
+            } else {
+                state.activePanel
+            }
 
             state.copy(
                 board = view.board,
+                boardGeneration = state.boardGeneration + 1,
                 project = project,
                 isLoading = false,
                 visibleSlots = visible,
@@ -980,6 +1131,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 measureSnapA = false,
                 measureSnapB = false,
                 focusRequest = null,
+                activePanel = nextPanel,
                 editMode = false,
                 hasDocument = view.document != null,
                 docState = view.docState,
@@ -997,6 +1149,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 routeHint = null,
                 routeHintIsProblem = false,
                 demoStroke = null,
+                drcReport = null,
+                drcRunning = false,
+                drcFocusId = null,
+                drcBoardGeneration = -1,
+                projectRulesName = nextProjectRulesName,
+                designRulesSourceName = nextDesignRulesName,
+                fabPackage = null,
+                fabRunning = false,
+                fabBoardGeneration = -1,
+                fabExportRequest = null,
             )
         }
 
@@ -1167,6 +1329,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             is PendingAction.OpenUris -> openUris(action.uris)
             is PendingAction.OpenTreeUri -> openTreeUri(action.treeUri)
             is PendingAction.OpenSample -> openSample(action.sample)
+            is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
             PendingAction.Leave -> _uiState.update { it.copy(leaveRequested = true) }
         }
     }
@@ -1245,15 +1408,47 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Panels, edit sheets, dialogs and toasts --------------------------------------------
 
     fun openPanel(panel: ActivePanel) {
+        val state = _uiState.value
+        if ((panel == ActivePanel.DRC || panel == ActivePanel.FAB) && (state.board == null || state.isViewOnly)) {
+            return
+        }
         _uiState.update { it.copy(activePanel = panel, activeEditSheet = null) }
+        triggerPanelWork(panel)
     }
 
     fun togglePanel(panel: ActivePanel) {
+        val state = _uiState.value
+        val opening = state.activePanel != panel
+        if (opening && (panel == ActivePanel.DRC || panel == ActivePanel.FAB) &&
+            (state.board == null || state.isViewOnly)
+        ) {
+            return
+        }
         _uiState.update {
             it.copy(
-                activePanel = if (it.activePanel == panel) null else panel,
+                activePanel = if (opening) panel else null,
                 activeEditSheet = null,
             )
+        }
+        if (opening) {
+            triggerPanelWork(panel)
+        }
+    }
+
+    private fun triggerPanelWork(panel: ActivePanel) {
+        val state = _uiState.value
+        when (panel) {
+            ActivePanel.DRC -> {
+                if (state.drcReport == null || state.drcStale) {
+                    runDRC()
+                }
+            }
+            ActivePanel.FAB -> {
+                if (state.fabPackage == null || state.fabStale) {
+                    makeFabrication()
+                }
+            }
+            else -> Unit
         }
     }
 
@@ -1723,26 +1918,45 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         result.onSuccess { payload ->
-            val oldBoard = _uiState.value.board
+            val oldState = _uiState.value
+            val oldBoard = oldState.board
+            val wasDrcRunning = oldState.drcRunning
             val loaded = payload.board
             val slotCount = loaded.slots.size
             val restored = restoreSelection(reselect, loaded)
             val sheetToOpen = pendingEditSheet
             pendingEditSheet = null
 
+            if (wasDrcRunning) {
+                drcRunGeneration += 1
+            }
+            if (oldState.fabRunning || oldState.activePanel == ActivePanel.FAB) {
+                fabRunGeneration += 1
+            }
+
             _uiState.update { state ->
                 state.copy(
                     board = loaded,
+                    boardGeneration = state.boardGeneration + 1,
                     isRebuilding = false,
                     dragPreview = null,
                     visibleSlots = state.visibleSlots.filterTo(LinkedHashSet()) { it < slotCount },
                     selection = restored,
                     activeEditSheet = sheetToOpen ?: state.activeEditSheet,
+                    drcRunning = false,
+                    fabRunning = false,
                 )
             }
 
             if (oldBoard != null && oldBoard !== loaded && oldBoard !== parkedView?.board) {
                 oldBoard.close()
+            }
+
+            if (wasDrcRunning && _uiState.value.activePanel == ActivePanel.DRC) {
+                runDRC()
+            }
+            if (_uiState.value.activePanel == ActivePanel.FAB) {
+                makeFabrication()
             }
         }.onFailure { error ->
             pendingEditSheet = null
@@ -2077,6 +2291,349 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             prefs.edit().putBoolean(KEY_FINGER_DRAW, false).apply()
             _uiState.update { it.copy(fingerDrawing = false) }
             showToast(app.tr("Stylus draws; fingers move the board"))
+        }
+    }
+
+    // ---- Design rule check (Phase 4) --------------------------------------------------------
+
+    fun runDRC() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (state.drcRunning || state.isViewOnly) return
+
+        drcRunGeneration += 1
+        val runGen = drcRunGeneration
+        val checkedGen = state.boardGeneration
+        val proBytes = projectRules
+        val druBytes = designRulesText
+
+        _uiState.update { it.copy(drcRunning = true, drcFocusId = null) }
+
+        viewModelScope.launch {
+            val report = withContext(Dispatchers.Default) {
+                board.runDRC(project = proBytes, designRules = druBytes)
+            }
+            if (runGen != drcRunGeneration) return@launch
+            _uiState.update {
+                it.copy(
+                    drcRunning = false,
+                    drcReport = report,
+                    drcBoardGeneration = checkedGen,
+                )
+            }
+        }
+    }
+
+    fun focusDRC(entry: DRCEntry) {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val r = 2.0
+        focus(
+            bounds = BoardBounds(
+                minX = entry.position.x - r,
+                minY = entry.position.y - r,
+                maxX = entry.position.x + r,
+                maxY = entry.position.y + r,
+            ),
+            minSize = 4.0,
+            reserveRight = true,
+        )
+
+        var nextSelection = state.selection
+        val itemA = entry.itemA
+        if (itemA != null) {
+            val info = board.describe(itemA)
+            if (info.title.isNotEmpty() || info.rows.isNotEmpty()) {
+                nextSelection = Selection(
+                    item = itemA,
+                    info = info,
+                    netInfo = if (itemA.net > 0) board.describeNet(itemA.net) else null,
+                    candidates = listOfNotNull(entry.itemA, entry.itemB),
+                    candidateIndex = 0,
+                    tapPoint = null,
+                )
+            }
+        }
+
+        _uiState.update {
+            it.copy(
+                drcFocusId = entry.id,
+                selection = nextSelection,
+                highlightWholeNet = false,
+            )
+        }
+    }
+
+    fun clearDRC() {
+        _uiState.update { it.copy(drcReport = null, drcFocusId = null, drcBoardGeneration = -1) }
+    }
+
+    /**
+     * Imports a user-picked `.kicad_pro` or `.kicad_dru` file and immediately re-runs DRC.
+     */
+    fun importRules(uri: Uri?, preferCustomRules: Boolean = false) {
+        if (uri == null) return
+        val startBoard = _uiState.value.board ?: return
+        if (_uiState.value.isViewOnly) return
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { FileReader.read(app, uri) }
+            }
+            result.onSuccess { named ->
+                val currentBoard = _uiState.value.board
+                if (currentBoard == null || _uiState.value.isViewOnly) return@launch
+                if (currentBoard !== startBoard &&
+                    (startBoard.lineage == 0 || currentBoard.lineage != startBoard.lineage)
+                ) {
+                    return@launch
+                }
+                val ext = ProjectFiles.pathExtension(named.name)
+                val isDru = when (ext) {
+                    "kicad_dru" -> true
+                    "kicad_pro" -> false
+                    else -> preferCustomRules
+                }
+                val baseName = ProjectFiles.lastPathComponent(named.name)
+                drcRunGeneration += 1
+                if (isDru) {
+                    designRulesText = named.data
+                    _uiState.update { it.copy(designRulesSourceName = baseName, drcRunning = false) }
+                } else {
+                    projectRules = named.data
+                    _uiState.update { it.copy(projectRulesName = baseName, drcRunning = false) }
+                }
+                runDRC()
+            }.onFailure { error ->
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be read.")
+                showToast(msg, isError = true)
+            }
+        }
+    }
+
+    // ---- Fabrication outputs (Phase 5) ------------------------------------------------------
+
+    fun setFabPreset(preset: FabPreset) {
+        if (_uiState.value.fabPreset == preset) return
+        prefs.edit().putInt(KEY_FAB_PRESET, preset.raw).apply()
+        fabRunGeneration += 1
+        _uiState.update {
+            it.copy(
+                fabPreset = preset,
+                fabPackage = null,
+                fabRunning = false,
+                fabBoardGeneration = -1,
+            )
+        }
+        makeFabrication()
+    }
+
+    fun setFabUseAuxOrigin(useAuxOrigin: Boolean) {
+        if (_uiState.value.fabUseAuxOrigin == useAuxOrigin) return
+        fabRunGeneration += 1
+        _uiState.update {
+            it.copy(
+                fabUseAuxOrigin = useAuxOrigin,
+                fabPackage = null,
+                fabRunning = false,
+                fabBoardGeneration = -1,
+            )
+        }
+        makeFabrication()
+    }
+
+    fun makeFabrication() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (state.fabRunning || state.isViewOnly) return
+
+        fabRunGeneration += 1
+        val runGen = fabRunGeneration
+        val madeGen = state.boardGeneration
+        val name = state.documentName
+        val aux = state.fabUseAuxOrigin
+        val preset = state.fabPreset
+
+        _uiState.update { it.copy(fabRunning = true) }
+
+        viewModelScope.launch {
+            val pkg = withContext(Dispatchers.Default) {
+                board.makeFabrication(baseName = name, useAuxOrigin = aux, preset = preset)
+            }
+            if (runGen != fabRunGeneration) return@launch
+            _uiState.update {
+                it.copy(
+                    fabRunning = false,
+                    fabPackage = pkg,
+                    fabBoardGeneration = madeGen,
+                )
+            }
+        }
+    }
+
+    /** Saves the ZIP via SAF `CreateDocument` (all files for generic, Gerber+drill for a board house). */
+    fun exportFabrication() {
+        val state = _uiState.value
+        val pkg = state.fabPackage ?: return
+        val houseZip = state.fabPreset != FabPreset.GENERIC && pkg.boardZip.isNotEmpty()
+        val data = if (houseZip) pkg.boardZip else pkg.zip
+        if (data.isEmpty()) return
+
+        fabExportCounter += 1
+        pendingFabExportBytes = data
+        val fileName = state.documentName + if (houseZip) "-gerbers.zip" else "-fab.zip"
+        _uiState.update {
+            it.copy(
+                fabExportRequest = FabExportRequest(
+                    id = fabExportCounter,
+                    suggestedName = fileName,
+                    mimeType = "application/zip",
+                ),
+            )
+        }
+    }
+
+    /** Saves one BOM or placement (CPL) CSV file via SAF `CreateDocument`. */
+    fun exportFabFile(file: FabFileEntry) {
+        val data = file.data ?: return
+        if (data.isEmpty()) return
+
+        fabExportCounter += 1
+        pendingFabExportBytes = data
+        _uiState.update {
+            it.copy(
+                fabExportRequest = FabExportRequest(
+                    id = fabExportCounter,
+                    suggestedName = file.name,
+                    mimeType = "text/csv",
+                ),
+            )
+        }
+    }
+
+    fun consumeFabExportRequest() {
+        _uiState.update { it.copy(fabExportRequest = null) }
+    }
+
+    fun finishFabExport(uri: Uri?) {
+        val bytes = pendingFabExportBytes
+        pendingFabExportBytes = null
+        _uiState.update { it.copy(fabExportRequest = null) }
+        if (uri == null || bytes == null || bytes.isEmpty()) return
+
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    FileWriter.write(app, uri, bytes)
+                    FileReader.displayName(app, uri)
+                }
+            }
+            outcome.onSuccess { savedName ->
+                showToast(app.tr("Saved %@", savedName))
+            }.onFailure { error ->
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                showToast(app.tr("Could not save: %@", msg), isError = true)
+            }
+        }
+    }
+
+    /** Shares the generated ZIP through `FileProvider` from the app's cache directory. */
+    fun shareFabrication() {
+        val state = _uiState.value
+        val pkg = state.fabPackage ?: return
+        val houseZip = state.fabPreset != FabPreset.GENERIC && pkg.boardZip.isNotEmpty()
+        val data = if (houseZip) pkg.boardZip else pkg.zip
+        if (data.isEmpty()) return
+        val fileName = state.documentName + if (houseZip) "-gerbers.zip" else "-fab.zip"
+        shareBytes(fileName = fileName, mimeType = "application/zip", data = data)
+    }
+
+    /** Shares one BOM or placement (CPL) CSV file through `FileProvider` from the app's cache directory. */
+    fun shareFabFile(file: FabFileEntry) {
+        val data = file.data ?: return
+        if (data.isEmpty()) return
+        shareBytes(fileName = file.name, mimeType = "text/csv", data = data)
+    }
+
+    private fun shareBytes(fileName: String, mimeType: String, data: ByteArray) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dir = File(app.cacheDir, "fab")
+                    if (!dir.exists() && !dir.mkdirs() && !dir.isDirectory) {
+                        throw IOException(app.tr("The file could not be written."))
+                    }
+                    val safeName = fileName
+                        .replace('/', '_')
+                        .replace('\\', '_')
+                        .replace("..", "_")
+                        .let { if (it.isBlank() || it == ".") "netloom-fab.zip" else it }
+                    val target = File(dir, safeName)
+                    target.writeBytes(data)
+                    FileProvider.getUriForFile(
+                        app,
+                        "${app.packageName}.fileprovider",
+                        target,
+                    )
+                }
+            }
+            outcome.onSuccess { uri ->
+                shareCounter += 1
+                _uiState.update {
+                    it.copy(
+                        shareFileRequest = ShareFileRequest(
+                            id = shareCounter,
+                            uri = uri,
+                            mimeType = mimeType,
+                            title = fileName,
+                        ),
+                    )
+                }
+            }.onFailure { error ->
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                showToast(app.tr("Could not save: %@", msg), isError = true)
+            }
+        }
+    }
+
+    fun consumeShareFileRequest() {
+        _uiState.update { it.copy(shareFileRequest = null) }
+    }
+
+    /** Opens the generated Gerber ZIP in the built-in Gerber viewer. */
+    fun viewGeneratedGerber() {
+        val state = _uiState.value
+        val pkg = state.fabPackage ?: return
+        val zip = if (pkg.boardZip.isNotEmpty()) pkg.boardZip else pkg.zip
+        if (zip.isEmpty()) return
+        openGerberZip(name = state.documentName, zipBytes = zip)
+    }
+
+    fun openGerberZip(name: String, zipBytes: ByteArray) {
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenGerber(name, zipBytes)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        startLoad(name)
+        viewModelScope.launch {
+            val result = loadOnBackground {
+                LoadedPayload(
+                    LoadedBoard.loadFabrication(
+                        files = listOf(NamedFile(name = "$name-fab.zip", data = zipBytes)),
+                        name = name,
+                    ),
+                    null,
+                )
+            }
+            finishLoad(
+                result = result,
+                fileUri = null,
+                fileWritable = false,
+                project = null,
+                folderUri = null,
+                fileUris = emptyMap(),
+            )
         }
     }
 
@@ -2418,6 +2975,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_GRID_STEP = "grid_step"
         private const val KEY_FINGER_DRAW = "finger_draw"
         private const val KEY_STYLUS_SEEN = "stylus_seen"
+        private const val KEY_FAB_PRESET = "fab_preset"
         private const val EXTERNAL_CHECK_INTERVAL_MS = 20_000L
     }
 }

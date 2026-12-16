@@ -493,3 +493,68 @@ data class RouteOverlayData(
     val anchors: List<PointD>,
     val shoved: List<RouteShovedSegment>,
 )
+
+// ---- Design rule check (Phase 4) ------------------------------------------------------------
+
+/** A design rule check marker drawn on the board canvas, matching `DRCMarker` in `App/BoardRenderer.swift`. */
+data class DRCMarker(
+    val position: PointD,
+    val isError: Boolean,
+)
+
+/** One problem reported by `kp_board_drc_rules`, matching `DRCEntry` in `App/LoadedBoard.swift`. */
+data class DRCEntry(
+    val id: Int,
+    val code: Int,
+    val key: String,
+    val title: String,
+    val isError: Boolean,
+    val position: PointD,
+    val message: String,
+    val itemA: PickedItem?,
+    val itemB: PickedItem?,
+)
+
+/** Complete design rule check result, matching `DRCReport` in `App/LoadedBoard.swift`. */
+data class DRCReport(
+    val entries: List<DRCEntry>,
+    val errors: Int,
+    val warnings: Int,
+    /** `0` = KiCad defaults, `1` = board file (KiCad 5), `2` = project file (`.kicad_pro`). */
+    val rulesSource: Int,
+    val note: String,
+    val milliseconds: Double,
+)
+
+// ---- Fabrication outputs (Phase 5) ----------------------------------------------------------
+
+/** Board house whose file names and BOM / CPL columns the outputs follow (`kp_board_fab_preset`). */
+enum class FabPreset(val raw: Int) {
+    GENERIC(0),
+    JLCPCB(1),
+    PCBWAY(2);
+
+    companion object {
+        fun fromRaw(raw: Int): FabPreset = entries.firstOrNull { it.raw == raw } ?: GENERIC
+    }
+}
+
+/** One generated fabrication file, matching `FabFileEntry` in `App/LoadedBoard.swift`. */
+class FabFileEntry(
+    val id: Int,
+    val name: String,
+    val kind: String,
+    val size: Int,
+    /** Contents of the BOM and placement files (saved or shared on their own for assembly). */
+    val data: ByteArray?,
+)
+
+/** Complete fabrication output package, matching `FabPackage` in `App/LoadedBoard.swift`. */
+class FabPackage(
+    val files: List<FabFileEntry>,
+    val zip: ByteArray,
+    /** Gerber and drill files only: what a board house's PCB upload takes (empty for generic). */
+    val boardZip: ByteArray,
+    val warnings: List<String>,
+    val ok: Boolean,
+)

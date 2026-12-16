@@ -3,6 +3,10 @@
 
 package io.github.hitaf001.netloom.core
 
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
 /**
  * Kotlin wrapper around a native `kp_board` handle (`std::shared_ptr<kp_board>` on the C++ side).
  *
@@ -510,6 +514,155 @@ class LoadedBoard private constructor(
         if (!ran) {
             throw NetloomException("The edit could not be made.")
         }
+    }
+
+    // ---- Design rule check & fabrication (off main thread) ----------------------------------
+
+    /**
+     * Runs the design rule check on this board (any thread; [withHandleOrNull] keeps the native
+     * board alive while checking). Optional `.kicad_pro` ([project]) and `.kicad_dru` ([designRules])
+     * bytes override the default rules.
+     */
+    fun runDRC(project: ByteArray?, designRules: ByteArray? = null): DRCReport {
+        val empty = DRCReport(
+            entries = emptyList(),
+            errors = 0,
+            warnings = 0,
+            rulesSource = 0,
+            note = "",
+            milliseconds = 0.0,
+        )
+        return withHandleOrNull { h ->
+            val drc = NativeCore.drcRun(
+                board = h,
+                projectJson = project?.takeIf { it.isNotEmpty() },
+                rules = designRules?.takeIf { it.isNotEmpty() },
+            )
+            if (drc == 0L) return@withHandleOrNull empty
+            try {
+                val rawItems = NativeCore.drcItems(drc)
+                val rawTexts = NativeCore.drcTexts(drc)
+                val summary = NativeCore.drcSummary(drc)
+                val titles = NativeCore.drcTitles()
+                val count = rawItems.size / 17
+                val entries = ArrayList<DRCEntry>(count)
+                for (i in 0 until count) {
+                    val base = i * 17
+                    val code = rawItems[base].toInt()
+                    val isError = rawItems[base + 1].toInt() == 0
+                    val x = rawItems[base + 2]
+                    val y = rawItems[base + 3]
+                    val aType = rawItems[base + 5].toInt()
+                    val itemA = if (aType != 0) {
+                        PickedItem(
+                            type = aType,
+                            index = rawItems[base + 6].toInt(),
+                            footprint = rawItems[base + 7].toInt(),
+                            net = rawItems[base + 8].toInt(),
+                            layer = rawItems[base + 9].toInt(),
+                        )
+                    } else {
+                        null
+                    }
+                    val bType = rawItems[base + 10].toInt()
+                    val itemB = if (bType != 0) {
+                        PickedItem(
+                            type = bType,
+                            index = rawItems[base + 11].toInt(),
+                            footprint = rawItems[base + 12].toInt(),
+                            net = rawItems[base + 13].toInt(),
+                            layer = rawItems[base + 14].toInt(),
+                        )
+                    } else {
+                        null
+                    }
+                    entries.add(
+                        DRCEntry(
+                            id = i,
+                            code = code,
+                            key = titles.getOrElse(code * 2) { "" },
+                            title = titles.getOrElse(code * 2 + 1) { "" },
+                            isError = isError,
+                            position = PointD(x, y),
+                            message = rawTexts.getOrElse(i) { "" },
+                            itemA = itemA,
+                            itemB = itemB,
+                        ),
+                    )
+                }
+                val note = if (rawTexts.size > count) rawTexts[count] else ""
+                DRCReport(
+                    entries = entries,
+                    errors = summary.getOrElse(0) { 0.0 }.toInt(),
+                    warnings = summary.getOrElse(1) { 0.0 }.toInt(),
+                    rulesSource = summary.getOrElse(2) { 0.0 }.toInt(),
+                    note = note,
+                    milliseconds = summary.getOrElse(3) { 0.0 },
+                )
+            } finally {
+                NativeCore.drcFree(drc)
+            }
+        } ?: empty
+    }
+
+    /**
+     * Generates Gerbers, drill files, BOM and placement files plus their ZIP archive(s) (any thread).
+     */
+    fun makeFabrication(
+        baseName: String,
+        useAuxOrigin: Boolean,
+        preset: FabPreset = FabPreset.GENERIC,
+    ): FabPackage {
+        val empty = FabPackage(
+            files = emptyList(),
+            zip = ByteArray(0),
+            boardZip = ByteArray(0),
+            warnings = emptyList(),
+            ok = false,
+        )
+        return withHandleOrNull { h ->
+            val date = OffsetDateTime.now()
+                .truncatedTo(ChronoUnit.SECONDS)
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            val fab = NativeCore.fabMake(h, baseName, date, useAuxOrigin, preset.raw)
+            if (fab == 0L) return@withHandleOrNull empty
+            try {
+                val rawFiles = NativeCore.fabFiles(fab)
+                val fileCount = rawFiles.size / 2
+                val files = ArrayList<FabFileEntry>(fileCount)
+                for (i in 0 until fileCount) {
+                    val fileName = rawFiles[i * 2]
+                    val kind = rawFiles[i * 2 + 1]
+                    val bytes = NativeCore.fabFileData(fab, i)
+                    val keep = (kind == "bom" || kind == "positions") && bytes.isNotEmpty()
+                    files.add(
+                        FabFileEntry(
+                            id = i,
+                            name = fileName,
+                            kind = kind,
+                            size = bytes.size,
+                            data = if (keep) bytes else null,
+                        ),
+                    )
+                }
+                val warnings = NativeCore.fabWarnings(fab).toList()
+                val zip = NativeCore.fabZip(fab, boardOnly = false)
+                val boardZip = if (preset != FabPreset.GENERIC) {
+                    NativeCore.fabZip(fab, boardOnly = true)
+                } else {
+                    ByteArray(0)
+                }
+                FabPackage(
+                    files = files,
+                    zip = zip,
+                    boardZip = boardZip,
+                    warnings = warnings,
+                    ok = NativeCore.fabOk(fab),
+                )
+            } finally {
+                NativeCore.fabFree(fab)
+            }
+        } ?: empty
     }
 
     companion object {
