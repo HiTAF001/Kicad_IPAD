@@ -63,6 +63,8 @@ shoot_set() {
     shoot "${prefix}27-new-board" --es panel newboard
     shoot "${prefix}28-new-board-placed" --es demo newboard
     shoot "${prefix}29-library" --es openSample pic_programmer --es panel library
+    shoot "${prefix}34-impedance" --es openSample pic_programmer --es panel impedance
+    shoot "${prefix}35-impedance-coated" --es openSample pic_programmer --es panel impedance --es impedanceLine coated_microstrip
 }
 
 adb logcat -c || true

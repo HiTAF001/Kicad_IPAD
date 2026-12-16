@@ -112,6 +112,7 @@ enum class ActivePanel {
     HELP,
     DRC,
     FAB,
+    IMPEDANCE,
 }
 
 /** Edit sheets presented in the side sheet (wide) or modal bottom sheet (narrow). */
@@ -560,6 +561,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingPlacement: PlacementSheet? = null
     private var schematicDemo: Boolean = false
 
+    /** Line the impedance panel starts with (launch extra of the CI screenshots). */
+    var impedanceLine: String? = null
+        private set
+
     init {
         viewModelScope.launch {
             while (isActive) {
@@ -610,6 +615,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val editSheet = parseEditSheet(rawPanel)
             val placement = parsePlacementSheet(rawPanel)
             val demo = intent.getStringExtra("demo")
+            impedanceLine = intent.getStringExtra("impedanceLine")
             val flip = intent.getBooleanExtra("flip", false)
 
             if (sampleId != null) {
@@ -650,6 +656,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "help" -> ActivePanel.HELP
         "drc" -> ActivePanel.DRC
         "fab" -> ActivePanel.FAB
+        "impedance" -> ActivePanel.IMPEDANCE
         else -> null
     }
 

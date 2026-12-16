@@ -785,6 +785,12 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.IMPEDANCE -> ImpedancePanel(
+            board = state.board,
+            onClose = viewModel::closePanel,
+            initialLine = viewModel.impedanceLine,
+            modifier = modifier,
+        )
         ActivePanel.FAB -> FabPanel(
             state = state,
             onSelectPreset = viewModel::setFabPreset,
@@ -884,6 +890,16 @@ private fun NetloomTopBar(
                             onClick = {
                                 showOpenMenu = false
                                 onNewBoard()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Impedance")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.Impedance, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onOpenPanel(ActivePanel.IMPEDANCE)
                             },
                         )
                     }
@@ -1255,6 +1271,17 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onNewBoard()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Impedance")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Impedance, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenPanel(ActivePanel.IMPEDANCE)
                                 },
                             )
 

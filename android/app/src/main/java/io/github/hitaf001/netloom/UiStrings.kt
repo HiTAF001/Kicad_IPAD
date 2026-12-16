@@ -218,6 +218,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Run again" -> R.string.t_run_again
     "Run the design check first" -> R.string.t_run_the_design_check_first
     "Save ZIP…" -> R.string.t_save_zip
+    "Done" -> R.string.t_done
     "Coordinates from the drill/place origin" -> R.string.t_coordinates_from_the_drill_place_origin
     "Rules: %@" -> R.string.t_rules
     "Rules: project file" -> R.string.t_rules_project_file
@@ -332,6 +333,60 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Keep my version" -> R.string.t_keep_my_version
     "Changed outside Netloom" -> R.string.t_changed_outside_netloom
     "The folder could not be read." -> R.string.t_the_folder_could_not_be_read
+    "Impedance" -> R.string.t_impedance
+    "Line" -> R.string.t_line
+    "Microstrip" -> R.string.t_microstrip
+    "Stripline" -> R.string.t_stripline
+    "Differential microstrip" -> R.string.t_differential_microstrip
+    "Differential stripline" -> R.string.t_differential_stripline
+    "Board layer" -> R.string.t_board_layer
+    "Own values" -> R.string.t_own_values
+    "Outer layer over the next copper layer as its plane." -> R.string.t_outer_layer_over_the_next_copper_layer_as_its_pl
+    "Inner layer between the copper layers above and below as planes; εr is the average of the dielectrics on both sides." -> R.string.t_inner_layer_between_the_copper_layers_above_and_
+    "This layer has no copper layer next to it to use as a plane." -> R.string.t_this_layer_has_no_copper_layer_next_to_it_to_use
+    "The board file has no stackup; KiCad's default stack is used." -> R.string.t_the_board_file_has_no_stackup_kicad_s_default_st
+    "Dielectric" -> R.string.t_dielectric
+    "Relative permittivity (εr)" -> R.string.t_relative_permittivity_r
+    "Plane spacing" -> R.string.t_plane_spacing
+    "Dielectric height" -> R.string.t_dielectric_height
+    "Copper thickness" -> R.string.t_copper_thickness
+    "Gap above the trace" -> R.string.t_gap_above_the_trace
+    "centred" -> R.string.t_centred
+    "Plane spacing is from plane to plane, the trace's copper included. Leave the gap empty for a trace centred between the planes." -> R.string.t_plane_spacing_is_from_plane_to_plane_the_trace_s
+    "Trace" -> R.string.t_trace
+    "Target differential impedance" -> R.string.t_target_differential_impedance
+    "Target impedance" -> R.string.t_target_impedance
+    "Gap between the traces" -> R.string.t_gap_between_the_traces
+    "Frequency" -> R.string.t_frequency
+    "Result" -> R.string.t_result
+    "Differential impedance" -> R.string.t_differential_impedance
+    "Odd-mode impedance" -> R.string.t_odd_mode_impedance
+    "Even-mode impedance" -> R.string.t_even_mode_impedance
+    "Common-mode impedance" -> R.string.t_common_mode_impedance
+    "Effective εr (odd / even)" -> R.string.t_effective_r_odd_even
+    "Delay (odd mode)" -> R.string.t_delay_odd_mode
+    "Effective εr" -> R.string.t_effective_r
+    "Delay" -> R.string.t_delay
+    "No width in range gives this impedance." -> R.string.t_no_width_in_range_gives_this_impedance
+    "Enter positive values." -> R.string.t_enter_positive_values
+    "Stackup" -> R.string.t_stackup
+    "Total thickness" -> R.string.t_total_thickness
+    "KiCad's default stack for this board (no stackup in the file)." -> R.string.t_kicad_s_default_stack_for_this_board_no_stackup_
+    "Coated microstrip" -> R.string.t_coated_microstrip
+    "Grounded coplanar waveguide" -> R.string.t_grounded_coplanar_waveguide
+    "Coplanar waveguide" -> R.string.t_coplanar_waveguide
+    "Substrate thickness" -> R.string.t_substrate_thickness
+    "Cover over the trace" -> R.string.t_cover_over_the_trace
+    "Cover εr" -> R.string.t_cover_r
+    "Gap to the ground copper" -> R.string.t_gap_to_the_ground_copper
+    "Solving the field…" -> R.string.t_solving_the_field
+    "A flat cover over the substrate that also fills the space beside the trace: solder mask, or the next dielectric with its εr for an embedded microstrip." -> R.string.t_a_flat_cover_over_the_substrate_that_also_fills_
+    "No plane under the substrate: air below it." -> R.string.t_no_plane_under_the_substrate_air_below_it
+    "The ground copper on both sides of the trace reaches far out (a pour or wide tracks)." -> R.string.t_the_ground_copper_on_both_sides_of_the_trace_rea
+    "2-D field solution: static values, without dispersion." -> R.string.t_2_d_field_solution_static_values_without_dispers
+    "Target impedance per net class, kept as width rules that KiCad's design rule check uses." -> R.string.t_target_impedance_per_net_class_kept_as_width_rul
+    "Net class impedance" -> R.string.t_net_class_impedance
+    "Edit stackup" -> R.string.t_edit_stackup
     "Custom rules: %@" -> R.string.t_custom_rules
     "Use custom rules (.kicad_dru)…" -> R.string.t_use_custom_rules_kicad_dru
     "Push other tracks aside" -> R.string.t_push_other_tracks_aside

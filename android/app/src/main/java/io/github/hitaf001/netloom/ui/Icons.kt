@@ -555,6 +555,17 @@ object NetloomIcons {
         }
     }
 
+    /** A sine wave between two lines: impedance. */
+    val Impedance: ImageVector by lazy {
+        strokeIcon("Impedance") {
+            moveTo(4f, 4.5f); lineTo(20f, 4.5f)
+            moveTo(4f, 19.5f); lineTo(20f, 19.5f)
+            moveTo(4f, 12f)
+            quadTo(8f, 4.5f, 12f, 12f)
+            quadTo(16f, 19.5f, 20f, 12f)
+        }
+    }
+
     /** A dashed rectangle: board outline. */
     val BoardOutline: ImageVector by lazy {
         strokeIcon("BoardOutline") {
