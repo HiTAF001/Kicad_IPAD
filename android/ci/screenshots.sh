@@ -32,6 +32,7 @@ shoot() {
 
 shoot_set() {
     local prefix="$1"
+    adb shell pm clear "$PKG" || true
     adb shell cmd locale set-app-locales "$PKG" --user current --locales en || true
     shoot "${prefix}01-welcome"
     shoot "${prefix}02-pic-front" --es openSample pic_programmer
