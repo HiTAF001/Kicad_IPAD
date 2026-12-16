@@ -93,7 +93,10 @@ jlong wrap( JNIEnv* aEnv, kp_board* aBoard, const char* aError, const char* aFal
 jstring toJString( JNIEnv* aEnv, const char* aText )
 {
     if( !aText )
-        return aEnv->NewString( nullptr, 0 );
+    {
+        static const jchar empty = 0;
+        return aEnv->NewString( &empty, 0 );
+    }
 
     return toJString( aEnv, aText, std::strlen( aText ) );
 }
@@ -102,7 +105,10 @@ jstring toJString( JNIEnv* aEnv, const char* aText )
 jstring toJString( JNIEnv* aEnv, const char* aData, size_t aLength )
 {
     if( !aData || aLength == 0 )
-        return aEnv->NewString( nullptr, 0 );
+    {
+        static const jchar empty = 0;
+        return aEnv->NewString( &empty, 0 );
+    }
 
     std::vector<jchar> out;
     out.reserve( aLength );

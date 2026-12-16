@@ -139,140 +139,140 @@ fun SearchPanel(
 
         HorizontalDivider()
 
-        if (board == null) return
-
-        when {
-            scope == SearchScope.FOOTPRINTS && isSchematic -> {
-                val matches = remember(board, query) { filterSymbols(board.schematicSymbols, query) }
-                LazyColumn(
-                    contentPadding = PaddingValues(vertical = 6.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (matches.isEmpty()) {
-                        item(key = "empty_sym") {
-                            EmptyResultRow(tr("No matching symbol"))
+        if (board != null) {
+            when {
+                scope == SearchScope.FOOTPRINTS && isSchematic -> {
+                    val matches = remember(board, query) { filterSymbols(board.schematicSymbols, query) }
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (matches.isEmpty()) {
+                            item(key = "empty_sym") {
+                                EmptyResultRow(tr("No matching symbol"))
+                            }
                         }
-                    }
-                    items(matches, key = { it.id }) { symbol ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable {
-                                    onSelectSymbol(symbol)
-                                    onClose()
-                                }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = symbol.reference.ifEmpty { unnamedLabel },
-                                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                                modifier = Modifier.widthIn(min = 72.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = symbol.value,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (board.sheets.size > 1 && symbol.sheet in board.sheets.indices) {
+                        items(matches, key = { it.id }) { symbol ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable {
+                                        onSelectSymbol(symbol)
+                                        onClose()
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = symbol.reference.ifEmpty { unnamedLabel },
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                                    modifier = Modifier.widthIn(min = 72.dp),
+                                )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = board.sheets[symbol.sheet].displayTitle(rootSheetLabel),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = symbol.value,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (board.sheets.size > 1 && symbol.sheet in board.sheets.indices) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = board.sheets[symbol.sheet].displayTitle(rootSheetLabel),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                scope == SearchScope.FOOTPRINTS -> {
+                    val matches = remember(board, query) { filterFootprints(board.footprints, query) }
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (matches.isEmpty()) {
+                            item(key = "empty_fp") {
+                                EmptyResultRow(tr("No matching footprint"))
+                            }
+                        }
+                        items(matches, key = { it.id }) { fp ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable {
+                                        onSelectFootprint(fp.id)
+                                        onClose()
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = fp.reference.ifEmpty { unnamedLabel },
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                                    modifier = Modifier.widthIn(min = 72.dp),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = fp.value,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (fp.back) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = backLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = NetloomWarningOrange,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    val matches = remember(board, query) { filterNets(board.nets, query) }
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (matches.isEmpty()) {
+                            item(key = "empty_net") {
+                                EmptyResultRow(tr("No matching net"))
+                            }
+                        }
+                        items(matches, key = { it.id }) { net ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable {
+                                        onSelectNet(net.id)
+                                        onClose()
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = net.name,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                        }
-                    }
-                }
-            }
-
-            scope == SearchScope.FOOTPRINTS -> {
-                val matches = remember(board, query) { filterFootprints(board.footprints, query) }
-                LazyColumn(
-                    contentPadding = PaddingValues(vertical = 6.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (matches.isEmpty()) {
-                        item(key = "empty_fp") {
-                            EmptyResultRow(tr("No matching footprint"))
-                        }
-                    }
-                    items(matches, key = { it.id }) { fp ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable {
-                                    onSelectFootprint(fp.id)
-                                    onClose()
-                                }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = fp.reference.ifEmpty { unnamedLabel },
-                                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                                modifier = Modifier.widthIn(min = 72.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = fp.value,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (fp.back) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = backLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = NetloomWarningOrange,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            else -> {
-                val matches = remember(board, query) { filterNets(board.nets, query) }
-                LazyColumn(
-                    contentPadding = PaddingValues(vertical = 6.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (matches.isEmpty()) {
-                        item(key = "empty_net") {
-                            EmptyResultRow(tr("No matching net"))
-                        }
-                    }
-                    items(matches, key = { it.id }) { net ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable {
-                                    onSelectNet(net.id)
-                                    onClose()
-                                }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = net.name,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
                 }

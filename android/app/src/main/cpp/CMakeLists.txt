@@ -9,7 +9,7 @@ set( CMAKE_POSITION_INDEPENDENT_CODE ON )
 
 get_filename_component( NETLOOM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE )
 # only the kpcore library is built; the test tool and the desktop tests stay out
-add_subdirectory( ${NETLOOM_ROOT} ${CMAKE_BINARY_DIR}/netloom_core EXCLUDE_FROM_ALL )
+add_subdirectory( "${NETLOOM_ROOT}" "${CMAKE_BINARY_DIR}/netloom_core" EXCLUDE_FROM_ALL )
 
 add_library( netloom SHARED
     board_renderer.cpp

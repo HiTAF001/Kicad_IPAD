@@ -72,81 +72,24 @@ fun LayerPanel(
         PanelHeader(title = tr("Layers"), onClose = onClose)
         HorizontalDivider()
 
-        if (board == null) return
-
-        if (state.isSchematicView) {
-            val schematicSlots = board.slots.filter { it.hasContent }
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = 8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                item(key = "sch_all") {
-                    QuickActionRow(
-                        icon = NetloomIcons.Layers,
-                        title = tr("All layers"),
-                        onClick = onShowAllLayers,
-                    )
-                }
-                item(key = "sch_header") {
-                    SectionTitle(tr("Schematic layers"))
-                }
-                items(schematicSlots, key = { it.id }) { slot ->
-                    LayerRow(
-                        slot = slot,
-                        checked = slot.id in state.visibleSlots,
-                        onCheckedChange = { onSetSlotVisible(slot, it) },
-                    )
-                }
-            }
-        } else {
-            val copper = slotsOf(board.slots, COPPER_KINDS, includeEmpty = true)
-            val technical = slotsOf(board.slots, TECHNICAL_KINDS, includeEmpty = false)
-            val other = slotsOf(board.slots, OTHER_KINDS, includeEmpty = false)
-
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = 8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                item(key = "quick_header") {
-                    SectionTitle(tr("Quick select"))
-                }
-                item(key = "quick_all") {
-                    QuickActionRow(NetloomIcons.Layers, tr("All layers"), onShowAllLayers)
-                }
-                item(key = "quick_copper") {
-                    QuickActionRow(NetloomIcons.Copper, tr("Copper only"), onShowCopperOnly)
-                }
-                item(key = "quick_front") {
-                    QuickActionRow(NetloomIcons.FlipTop, tr("Front side only")) { onShowSide(true) }
-                }
-                item(key = "quick_back") {
-                    QuickActionRow(NetloomIcons.FlipBottom, tr("Back side only")) { onShowSide(false) }
-                }
-                item(key = "quick_flip") {
-                    ToggleRow(
-                        icon = NetloomIcons.FlipMirror,
-                        title = tr("Bottom view"),
-                        checked = state.flipped,
-                        onCheckedChange = onSetFlipped,
-                    )
-                }
-
-                item(key = "objects_header") {
-                    SectionTitle(tr("Objects"))
-                }
-                items(ObjectCategory.entries, key = { "cat_${it.name}" }) { category ->
-                    val shown = category.kinds.none { it in state.hiddenKinds }
-                    ToggleRow(
-                        icon = categoryIcon(category),
-                        title = categoryTitle(category),
-                        checked = shown,
-                        onCheckedChange = { onSetCategoryShown(category, it) },
-                    )
-                }
-
-                if (copper.isNotEmpty()) {
-                    item(key = "copper_header") { SectionTitle(tr("Copper layers")) }
-                    items(copper, key = { "c_${it.id}" }) { slot ->
+        if (board != null) {
+            if (state.isSchematicView) {
+                val schematicSlots = board.slots.filter { it.hasContent }
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    item(key = "sch_all") {
+                        QuickActionRow(
+                            icon = NetloomIcons.Layers,
+                            title = tr("All layers"),
+                            onClick = onShowAllLayers,
+                        )
+                    }
+                    item(key = "sch_header") {
+                        SectionTitle(tr("Schematic layers"))
+                    }
+                    items(schematicSlots, key = { it.id }) { slot ->
                         LayerRow(
                             slot = slot,
                             checked = slot.id in state.visibleSlots,
@@ -154,26 +97,83 @@ fun LayerPanel(
                         )
                     }
                 }
+            } else {
+                val copper = slotsOf(board.slots, COPPER_KINDS, includeEmpty = true)
+                val technical = slotsOf(board.slots, TECHNICAL_KINDS, includeEmpty = false)
+                val other = slotsOf(board.slots, OTHER_KINDS, includeEmpty = false)
 
-                if (technical.isNotEmpty()) {
-                    item(key = "tech_header") { SectionTitle(tr("Technical layers")) }
-                    items(technical, key = { "t_${it.id}" }) { slot ->
-                        LayerRow(
-                            slot = slot,
-                            checked = slot.id in state.visibleSlots,
-                            onCheckedChange = { onSetSlotVisible(slot, it) },
+                LazyColumn(
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    item(key = "quick_header") {
+                        SectionTitle(tr("Quick select"))
+                    }
+                    item(key = "quick_all") {
+                        QuickActionRow(NetloomIcons.Layers, tr("All layers"), onShowAllLayers)
+                    }
+                    item(key = "quick_copper") {
+                        QuickActionRow(NetloomIcons.Copper, tr("Copper only"), onShowCopperOnly)
+                    }
+                    item(key = "quick_front") {
+                        QuickActionRow(NetloomIcons.FlipTop, tr("Front side only")) { onShowSide(true) }
+                    }
+                    item(key = "quick_back") {
+                        QuickActionRow(NetloomIcons.FlipBottom, tr("Back side only")) { onShowSide(false) }
+                    }
+                    item(key = "quick_flip") {
+                        ToggleRow(
+                            icon = NetloomIcons.FlipMirror,
+                            title = tr("Bottom view"),
+                            checked = state.flipped,
+                            onCheckedChange = onSetFlipped,
                         )
                     }
-                }
 
-                if (other.isNotEmpty()) {
-                    item(key = "other_header") { SectionTitle(tr("Edge and user layers")) }
-                    items(other, key = { "o_${it.id}" }) { slot ->
-                        LayerRow(
-                            slot = slot,
-                            checked = slot.id in state.visibleSlots,
-                            onCheckedChange = { onSetSlotVisible(slot, it) },
+                    item(key = "objects_header") {
+                        SectionTitle(tr("Objects"))
+                    }
+                    items(ObjectCategory.entries, key = { "cat_${it.name}" }) { category ->
+                        val shown = category.kinds.none { it in state.hiddenKinds }
+                        ToggleRow(
+                            icon = categoryIcon(category),
+                            title = categoryTitle(category),
+                            checked = shown,
+                            onCheckedChange = { onSetCategoryShown(category, it) },
                         )
+                    }
+
+                    if (copper.isNotEmpty()) {
+                        item(key = "copper_header") { SectionTitle(tr("Copper layers")) }
+                        items(copper, key = { "c_${it.id}" }) { slot ->
+                            LayerRow(
+                                slot = slot,
+                                checked = slot.id in state.visibleSlots,
+                                onCheckedChange = { onSetSlotVisible(slot, it) },
+                            )
+                        }
+                    }
+
+                    if (technical.isNotEmpty()) {
+                        item(key = "tech_header") { SectionTitle(tr("Technical layers")) }
+                        items(technical, key = { "t_${it.id}" }) { slot ->
+                            LayerRow(
+                                slot = slot,
+                                checked = slot.id in state.visibleSlots,
+                                onCheckedChange = { onSetSlotVisible(slot, it) },
+                            )
+                        }
+                    }
+
+                    if (other.isNotEmpty()) {
+                        item(key = "other_header") { SectionTitle(tr("Edge and user layers")) }
+                        items(other, key = { "o_${it.id}" }) { slot ->
+                            LayerRow(
+                                slot = slot,
+                                checked = slot.id in state.visibleSlots,
+                                onCheckedChange = { onSetSlotVisible(slot, it) },
+                            )
+                        }
                     }
                 }
             }
