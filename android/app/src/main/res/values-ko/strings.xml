@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">한 손가락으로 보드 회전, 두 손가락으로 이동 및 확대/축소</string>
     <string name="t_gestures_in_the_3d_view">3D 뷰의 제스처</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">풋프린트와 3D 모델은 KiCad 라이브러리에서 가져왔으며 CC-BY-SA 4.0 라이선스를 따릅니다. 3D 모델은 이 앱을 위해 삼각형으로 변환되었습니다.</string>
+    <string name="t_add_symbol">심볼 추가</string>
+    <string name="t_search_symbols">심볼 검색</string>
+    <string name="t_unit">유닛</string>
+    <string name="t_pick_a_symbol_from_the_list">목록에서 심볼을 선택하세요.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">이 빌드에는 KiCad 심볼 라이브러리가 없습니다.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">시트 가운데에 놓입니다. 원하는 위치로 끌어 옮기세요.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">처음 %1$d개의 심볼이 표시됩니다. 다른 심볼은 검색하세요.</string>
 </resources>

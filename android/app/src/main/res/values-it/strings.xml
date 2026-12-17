@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Un dito ruota la scheda, due dita la spostano e ingrandiscono</string>
     <string name="t_gestures_in_the_3d_view">Gesti nella vista 3D</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">I footprint e i modelli 3D provengono dalle librerie KiCad, con licenza CC-BY-SA 4.0. I modelli 3D sono stati convertiti in triangoli per questa app.</string>
+    <string name="t_add_symbol">Aggiungi simbolo</string>
+    <string name="t_search_symbols">Cerca simboli</string>
+    <string name="t_unit">Unità</string>
+    <string name="t_pick_a_symbol_from_the_list">Scegli un simbolo dall’elenco.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">La libreria di simboli di KiCad non è inclusa in questa build.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Viene posizionato al centro del foglio; trascinalo al suo posto.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">Sono elencati i primi %1$d simboli; cerca per trovarne altri.</string>
 </resources>

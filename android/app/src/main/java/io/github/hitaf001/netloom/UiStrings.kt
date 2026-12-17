@@ -540,5 +540,12 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "One finger turns the board, two fingers move and zoom it" -> R.string.t_one_finger_turns_the_board_two_fingers_move_and_
     "Gestures in the 3D view" -> R.string.t_gestures_in_the_3d_view
     "The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app." -> R.string.t_the_footprints_and_3d_models_are_from_the_kicad_
+    "Add symbol" -> R.string.t_add_symbol
+    "Search symbols" -> R.string.t_search_symbols
+    "Unit" -> R.string.t_unit
+    "Pick a symbol from the list." -> R.string.t_pick_a_symbol_from_the_list
+    "KiCad's symbol library is not in this build." -> R.string.t_kicad_s_symbol_library_is_not_in_this_build
+    "Placed in the middle of the sheet; drag it into place." -> R.string.t_placed_in_the_middle_of_the_sheet_drag_it_into_p
+    "The first %lld symbols are listed; search to find others." -> R.string.t_the_first_symbols_are_listed_search_to_find_othe
     else -> null
 }

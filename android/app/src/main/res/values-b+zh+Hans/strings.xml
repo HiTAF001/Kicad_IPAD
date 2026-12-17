@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">单指旋转电路板，双指移动和缩放</string>
     <string name="t_gestures_in_the_3d_view">3D 视图中的手势</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">封装和 3D 模型来自 KiCad 库，采用 CC-BY-SA 4.0 许可。3D 模型已为本应用转换为三角形。</string>
+    <string name="t_add_symbol">添加符号</string>
+    <string name="t_search_symbols">搜索符号</string>
+    <string name="t_unit">单元</string>
+    <string name="t_pick_a_symbol_from_the_list">从列表中选择一个符号。</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">此版本不包含 KiCad 符号库。</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">放置在图纸中央；请拖动到所需位置。</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">已列出前 %1$d 个符号；搜索以查找其他符号。</string>
 </resources>

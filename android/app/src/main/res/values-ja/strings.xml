@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">1 本指で基板を回転、2 本指で移動とズーム</string>
     <string name="t_gestures_in_the_3d_view">3D表示でのジェスチャー</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">フットプリントと 3D モデルは KiCad ライブラリのもので、ライセンスは CC-BY-SA 4.0 です。3D モデルはこのアプリ用に三角形に変換されています。</string>
+    <string name="t_add_symbol">シンボルを追加</string>
+    <string name="t_search_symbols">シンボルを検索</string>
+    <string name="t_unit">ユニット</string>
+    <string name="t_pick_a_symbol_from_the_list">リストからシンボルを選んでください。</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">このビルドには KiCad のシンボルライブラリが含まれていません。</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">シートの中央に置かれます。目的の場所までドラッグしてください。</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">最初の %1$d 個のシンボルを表示しています。他は検索してください。</string>
 </resources>

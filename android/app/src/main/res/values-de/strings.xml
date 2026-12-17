@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Ein Finger dreht die Platine, zwei Finger verschieben und zoomen</string>
     <string name="t_gestures_in_the_3d_view">Gesten in der 3D-Ansicht</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Die Footprints und 3D-Modelle stammen aus den KiCad-Bibliotheken, lizenziert unter CC-BY-SA 4.0. Die 3D-Modelle wurden für diese App in Dreiecke umgewandelt.</string>
+    <string name="t_add_symbol">Symbol hinzufügen</string>
+    <string name="t_search_symbols">Symbole suchen</string>
+    <string name="t_unit">Einheit</string>
+    <string name="t_pick_a_symbol_from_the_list">Wählen Sie ein Symbol aus der Liste.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">Die Symbolbibliothek von KiCad ist in diesem Build nicht enthalten.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Wird in der Blattmitte platziert; ziehen Sie es an seinen Platz.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">Die ersten %1$d Symbole werden angezeigt; suchen Sie nach weiteren.</string>
 </resources>

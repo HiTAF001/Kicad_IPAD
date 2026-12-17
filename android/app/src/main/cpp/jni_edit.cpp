@@ -923,6 +923,29 @@ JNI_FN( void, schEditAddLabel )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard,
 }
 
 
+/** Places a library symbol; returns the reference it got. */
+JNI_FN( jstring, schEditAddSymbol )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jstring aLibrary, jbyteArray aSymbol,
+                                     jint aUnit, jdouble aX, jdouble aY, jint aAngle, jstring aReference )
+{
+    kp_sch_doc*       doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board*   b = boardPtr( aBoard );
+    const std::string library = fromJString( aEnv, aLibrary );
+    const std::string reference = fromJString( aEnv, aReference );
+    ByteView          symbol( aEnv, aSymbol );
+    char              placed[128] = "";
+
+    edit( aEnv,
+          [&]( char* aErr, size_t aSize )
+          {
+              return doc && b ? kp_sch_edit_add_symbol( doc, b, library.c_str(), symbol.data(), symbol.size(), aUnit, aX,
+                                                        aY, aAngle, reference.c_str(), placed, sizeof( placed ), aErr,
+                                                        aSize )
+                              : 0;
+          } );
+    return toJString( aEnv, placed );
+}
+
+
 JNI_FN( void, schEditAddNoConnect )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jdouble aX, jdouble aY )
 {
     kp_sch_doc*     doc = ptr<kp_sch_doc>( aDoc );

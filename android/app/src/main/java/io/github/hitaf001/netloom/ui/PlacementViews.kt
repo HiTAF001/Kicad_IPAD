@@ -103,6 +103,11 @@ fun PlacementDialog(
             initialDemo = state.partMakerDemo,
             onDismiss = viewModel::closePlacement,
         )
+        PlacementSheet.SYMBOLS -> SymbolBrowserDialog(
+            state = state,
+            viewModel = viewModel,
+            isWide = isWide,
+        )
         PlacementSheet.LOCATIONS -> LocationsDialog(
             state = state,
             viewModel = viewModel,

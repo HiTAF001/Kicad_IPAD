@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Bir parmak kartı döndürür, iki parmak kaydırır ve yakınlaştırır</string>
     <string name="t_gestures_in_the_3d_view">3B görünümde hareketler</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Footprint\'ler ve 3B modeller KiCad kütüphanelerinden alınmıştır; lisansları CC-BY-SA 4.0. 3B modeller bu uygulama için üçgenlere dönüştürüldü.</string>
+    <string name="t_add_symbol">Sembol ekle</string>
+    <string name="t_search_symbols">Sembol ara</string>
+    <string name="t_unit">Birim</string>
+    <string name="t_pick_a_symbol_from_the_list">Listeden bir sembol seçin.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCad\'in sembol kütüphanesi bu derlemede yok.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sayfanın ortasına konur; yerine sürükleyin.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">İlk %1$d sembol listelendi; diğerleri için arayın.</string>
 </resources>

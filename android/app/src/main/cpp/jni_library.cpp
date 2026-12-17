@@ -117,6 +117,31 @@ JNI_FN( jobjectArray, libpackSearch )( JNIEnv* aEnv, jclass, jlong aPack, jstrin
 }
 
 
+/** A symbol of a symbol pack, with what it inherits, ready to place; null when the pack does not have it. */
+JNI_FN( jbyteArray, libpackSymbol )( JNIEnv* aEnv, jclass, jlong aPack, jstring aId )
+{
+    const kp_libpack* pack = libpackPtr( aPack );
+    const std::string id = fromJString( aEnv, aId );
+    size_t            length = 0;
+    char*             text = kp_libpack_symbol( pack, kp_libpack_find( pack, id.c_str() ), &length );
+
+    if( !text )
+        return nullptr;
+
+    jbyteArray out = toJByteArray( aEnv, text, length );
+    kp_libpack_text_free( text );
+    return out;
+}
+
+
+/** Units of such a symbol ("A", "B" ...); 0 when it cannot be read. */
+JNI_FN( jint, symbolUnitCount )( JNIEnv* aEnv, jclass, jbyteArray aSymbol )
+{
+    ByteView bytes( aEnv, aSymbol );
+    return bytes.empty() ? 0 : kp_symbol_unit_count( bytes.data(), bytes.size() );
+}
+
+
 /** The text of "Library:Name"; null when the pack does not have it. */
 JNI_FN( jbyteArray, libpackRead )( JNIEnv* aEnv, jclass, jlong aPack, jstring aId )
 {

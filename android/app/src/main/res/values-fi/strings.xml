@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Yksi sormi kääntää levyä, kaksi sormea siirtää ja zoomaa</string>
     <string name="t_gestures_in_the_3d_view">Eleet 3D-näkymässä</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Footprintit ja 3D-mallit ovat KiCadin kirjastoista, lisenssi CC-BY-SA 4.0. 3D-mallit on muunnettu kolmioiksi tätä sovellusta varten.</string>
+    <string name="t_add_symbol">Lisää symboli</string>
+    <string name="t_search_symbols">Hae symboleja</string>
+    <string name="t_unit">Yksikkö</string>
+    <string name="t_pick_a_symbol_from_the_list">Valitse symboli luettelosta.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCadin symbolikirjasto ei ole tässä koontiversiossa.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sijoitetaan sivun keskelle; vedä se paikalleen.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">Ensimmäiset %1$d symbolia näytetään; hae löytääksesi muita.</string>
 </resources>

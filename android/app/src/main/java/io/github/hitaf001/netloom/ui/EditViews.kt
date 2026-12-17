@@ -455,6 +455,7 @@ fun SchematicEditBar(
     onMirror: (Boolean) -> Unit,
     onDelete: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
+    onAddSymbol: () -> Unit,
     onSave: () -> Unit,
     onSaveAs: () -> Unit,
     onFinishEditing: () -> Unit,
@@ -506,6 +507,15 @@ fun SchematicEditBar(
 
                 BarDivider(horizontalPadding = dividerPadding)
 
+                EditBarButton(
+                    icon = NetloomIcons.Plus,
+                    description = tr("Add symbol"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onAddSymbol,
+                )
                 EditBarButton(
                     icon = NetloomIcons.RotateLeft,
                     description = tr("Rotate 90° left"),

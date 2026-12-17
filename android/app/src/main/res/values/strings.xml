@@ -535,4 +535,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">One finger turns the board, two fingers move and zoom it</string>
     <string name="t_gestures_in_the_3d_view">Gestures in the 3D view</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app.</string>
+    <string name="t_add_symbol">Add symbol</string>
+    <string name="t_search_symbols">Search symbols</string>
+    <string name="t_unit">Unit</string>
+    <string name="t_pick_a_symbol_from_the_list">Pick a symbol from the list.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCad\'s symbol library is not in this build.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Placed in the middle of the sheet; drag it into place.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">The first %1$d symbols are listed; search to find others.</string>
 </resources>

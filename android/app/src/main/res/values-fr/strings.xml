@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Un doigt fait pivoter la carte, deux doigts la déplacent et zooment</string>
     <string name="t_gestures_in_the_3d_view">Gestes dans la vue 3D</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Les empreintes et les modèles 3D proviennent des bibliothèques KiCad, sous licence CC-BY-SA 4.0. Les modèles 3D ont été convertis en triangles pour cette app.</string>
+    <string name="t_add_symbol">Ajouter un symbole</string>
+    <string name="t_search_symbols">Rechercher des symboles</string>
+    <string name="t_unit">Unité</string>
+    <string name="t_pick_a_symbol_from_the_list">Choisissez un symbole dans la liste.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">La bibliothèque de symboles de KiCad n’est pas incluse dans cette version.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Placé au milieu de la feuille ; faites-le glisser à sa place.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">Les %1$d premiers symboles sont affichés ; recherchez pour trouver les autres.</string>
 </resources>

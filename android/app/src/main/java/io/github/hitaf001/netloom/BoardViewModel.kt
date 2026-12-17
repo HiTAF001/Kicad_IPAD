@@ -37,9 +37,12 @@ import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LayerKind
 import io.github.hitaf001.netloom.core.LayerSlot
 import io.github.hitaf001.netloom.core.LibraryFootprint
+import io.github.hitaf001.netloom.core.SymbolLibrary
+import io.github.hitaf001.netloom.core.SymbolMatches
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.LocationScanner
 import io.github.hitaf001.netloom.core.NamedFile
+import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
 import io.github.hitaf001.netloom.core.PartModels
@@ -155,6 +158,7 @@ enum class PlacementSheet {
     LIBRARY,
     NEW_PART,
     LOCATIONS,
+    SYMBOLS,
 }
 
 /** Linked project folders, discovered projects and recent items, matching `LocationStore`. */
@@ -185,6 +189,31 @@ data class FootprintBrowserState(
     val selected: FootprintId? = null,
     val preview: FootprintPreview? = null,
     val error: String? = null,
+)
+
+/** A library symbol with the sheet that shows it. */
+class SymbolPreview(
+    val id: FootprintId,
+    /** The symbol as the schematic editor takes it. */
+    val text: ByteArray,
+    val board: LoadedBoard,
+    val bounds: BoardBounds,
+    val units: Int,
+)
+
+/** The symbol browser: KiCad's symbol library in the app, matching `SymbolBrowser` on the iPad. */
+data class SymbolBrowserState(
+    /** null = all libraries. */
+    val library: String? = null,
+    val libraries: List<String> = emptyList(),
+    val query: String = "",
+    val matches: SymbolMatches = SymbolMatches(),
+    val loading: Boolean = false,
+    val selected: FootprintId? = null,
+    val preview: SymbolPreview? = null,
+    val error: String? = null,
+    /** "KiCad 10.0.4, CC-BY-SA 4.0"; null when the app has no symbol library. */
+    val title: String? = null,
 )
 
 /** Floating toast message over the board, with an optional Undo action. */
@@ -322,6 +351,7 @@ data class BoardUiState(
     val partMakerDemo: Boolean = false,
     val libraries: FootprintLibraryState = FootprintLibraryState(),
     val browser: FootprintBrowserState = FootprintBrowserState(),
+    val symbolBrowser: SymbolBrowserState = SymbolBrowserState(),
     val locationsState: LocationsUiState = LocationsUiState(),
     // Impedance sub-screens (Phase 8)
     val impedancePage: ImpedancePage = ImpedancePage.CALCULATOR,
@@ -585,6 +615,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pcbPlanSchematic: LoadedBoard? = null
     private var pcbUpdateGeneration: Int = 0
     private val library = FootprintLibrary(application)
+    private val symbols = SymbolLibrary(application)
+    private var symbolGeneration: Int = 0
     private var browserGeneration: Int = 0
     private var focusAfterRebuild: Boolean = false
     private var fileUri: Uri? = null
@@ -768,6 +800,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "outline" -> PlacementSheet.OUTLINE
         "library" -> PlacementSheet.LIBRARY
         "newpart" -> PlacementSheet.NEW_PART
+        "symbols" -> PlacementSheet.SYMBOLS
         "locations", "location" -> PlacementSheet.LOCATIONS
         else -> null
     }
@@ -3010,6 +3043,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val needsBoard = sheet == PlacementSheet.OUTLINE || sheet == PlacementSheet.LIBRARY
         if (needsBoard && (document == null || state.isViewOnly)) return
+        if (sheet == PlacementSheet.SYMBOLS && (schDocument == null || !state.isSchematicView)) return
         closePcbUpdate()
         _uiState.update {
             it.copy(
@@ -3025,6 +3059,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (sheet == PlacementSheet.LIBRARY) {
             showLibrary(state.browser.library, state.browser.query, state.browser.selected)
         }
+        if (sheet == PlacementSheet.SYMBOLS) {
+            val browser = state.symbolBrowser
+            showSymbols(browser.library, browser.query, browser.selected)
+        }
     }
 
     fun closePlacement() {
@@ -3034,10 +3072,112 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 placementSheet = null,
                 partMakerDemo = false,
                 browser = it.browser.copy(loading = false),
+                symbolBrowser = it.symbolBrowser.copy(loading = false),
                 locationsState = it.locationsState.copy(initialLocationId = null),
             )
         }
         replacePreview(null)
+        symbolGeneration += 1
+        replaceSymbolPreview(null)
+    }
+
+    // ---- Symbols for the schematic ----------------------------------------------------------
+
+    /** Lists the symbols of [library] (null = all) that match [query] and shows [selected] or the first. */
+    private fun showSymbols(library: String?, query: String, selected: FootprintId?) {
+        symbolGeneration += 1
+        val generation = symbolGeneration
+        _uiState.update { it.copy(symbolBrowser = it.symbolBrowser.copy(library = library, query = query, loading = true)) }
+        viewModelScope.launch {
+            val (names, title, matches) = withContext(Dispatchers.IO) {
+                Triple(symbols.libraries, symbols.title, symbols.search(query, library, MAX_LISTED_FOOTPRINTS))
+            }
+            if (generation != symbolGeneration) return@launch
+            _uiState.update {
+                it.copy(
+                    symbolBrowser = it.symbolBrowser.copy(
+                        libraries = names,
+                        title = title,
+                        matches = matches,
+                        loading = false,
+                        error = null,
+                    ),
+                )
+            }
+            selectSymbol(selected?.takeIf { it in matches.items } ?: matches.items.firstOrNull())
+        }
+    }
+
+    fun selectSymbolLibrary(name: String?) = showSymbols(name, query = "", selected = null)
+
+    fun searchSymbols(query: String) {
+        val browser = _uiState.value.symbolBrowser
+        if (query != browser.query) showSymbols(browser.library, query, selected = null)
+    }
+
+    /** Reads a symbol and shows it on a sheet of its own. */
+    fun selectSymbol(id: FootprintId?) {
+        symbolGeneration += 1
+        val generation = symbolGeneration
+        _uiState.update {
+            it.copy(symbolBrowser = it.symbolBrowser.copy(selected = id, loading = id != null, error = null))
+        }
+        if (id == null) {
+            replaceSymbolPreview(null)
+            return
+        }
+        if (id == _uiState.value.symbolBrowser.preview?.id) {
+            _uiState.update { it.copy(symbolBrowser = it.symbolBrowser.copy(loading = false)) }
+            return
+        }
+
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = symbols.read(id) ?: throw NetloomException(app.tr("The file could not be opened."))
+                    val board = LoadedBoard.loadSymbolPreview(text, id.name)
+                    val units = NativeCore.symbolUnitCount(text).coerceAtLeast(1)
+                    SymbolPreview(id, text, board, board.previewFitBounds(PickedItem.symbol(0)), units)
+                }
+            }
+            if (generation != symbolGeneration) {
+                result.getOrNull()?.board?.close()
+                return@launch
+            }
+            _uiState.update {
+                it.copy(
+                    symbolBrowser = it.symbolBrowser.copy(
+                        loading = false,
+                        error = result.exceptionOrNull()?.let { e -> localizeError(e, app.tr("The file could not be opened.")) },
+                    ),
+                )
+            }
+            replaceSymbolPreview(result.getOrNull())
+        }
+    }
+
+    private fun replaceSymbolPreview(next: SymbolPreview?) {
+        val old = _uiState.value.symbolBrowser.preview
+        _uiState.update { it.copy(symbolBrowser = it.symbolBrowser.copy(preview = next)) }
+        if (old !== next) old?.board?.close()
+    }
+
+    /** Places the symbol on show in the middle of the sheet, selected for moving (KiCad's grid: 1.27 mm). */
+    fun placeSymbol(unit: Int, angle: Int) {
+        val preview = _uiState.value.symbolBrowser.preview ?: return
+        val board = _uiState.value.board ?: return
+        val grid = 1.27
+        val x = Math.round(board.bounds.midX / grid) * grid
+        val y = Math.round(board.bounds.midY / grid) * grid
+        val index = board.footprints.size
+        val text = preview.text
+        val library = preview.id.library
+        closePlacement()
+        focusAfterRebuild = true
+        val placed = performSchematic(Reselect.Item(PickedItem.symbol(index))) { b, doc ->
+            SchematicEdit.addSymbol(doc, b, library, text, unit, x, y, angle)
+        }
+        if (!placed) focusAfterRebuild = false
     }
 
     /** A new board with a rectangular outline in the middle of the page, opened for editing. */

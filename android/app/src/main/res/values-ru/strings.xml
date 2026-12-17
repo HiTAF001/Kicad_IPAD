@@ -534,4 +534,11 @@
     <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Один палец вращает плату, два пальца перемещают и масштабируют</string>
     <string name="t_gestures_in_the_3d_view">Жесты в 3D-виде</string>
     <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Посадочные места и 3D-модели взяты из библиотек KiCad, лицензия CC-BY-SA 4.0. 3D-модели преобразованы в треугольники для этого приложения.</string>
+    <string name="t_add_symbol">Добавить символ</string>
+    <string name="t_search_symbols">Поиск символов</string>
+    <string name="t_unit">Элемент</string>
+    <string name="t_pick_a_symbol_from_the_list">Выберите символ в списке.</string>
+    <string name="t_kicad_s_symbol_library_is_not_in_this_build">Библиотеки символов KiCad нет в этой сборке.</string>
+    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Ставится в центр листа; перетащите его на место.</string>
+    <string name="t_the_first_symbols_are_listed_search_to_find_othe">Показаны первые %1$d символов; воспользуйтесь поиском, чтобы найти другие.</string>
 </resources>

@@ -583,6 +583,23 @@ object NativeCore {
         angle: Int,
     )
 
+    /**
+     * Places a library symbol ([symbol] from [libpackSymbol]) of [library] ("Device") at (x, y) mm;
+     * [angle] 0, 90, 180 or 270; [reference] "" = the next free number. Returns the reference it got.
+     */
+    @JvmStatic
+    external fun schEditAddSymbol(
+        doc: Long,
+        board: Long,
+        library: String,
+        symbol: ByteArray,
+        unit: Int,
+        x: Double,
+        y: Double,
+        angle: Int,
+        reference: String,
+    ): String
+
     @JvmStatic
     external fun schEditAddNoConnect(doc: Long, board: Long, x: Double, y: Double)
 
@@ -915,6 +932,14 @@ object NativeCore {
     /** Returns the file text of "Library:Name", null when the pack does not have it. */
     @JvmStatic
     external fun libpackRead(pack: Long, id: String): ByteArray?
+
+    /** A symbol of a symbol pack with what it inherits, as a library of its own; null when missing. */
+    @JvmStatic
+    external fun libpackSymbol(pack: Long, id: String): ByteArray?
+
+    /** Units of such a symbol ("A", "B" ...); 0 when it cannot be read. */
+    @JvmStatic
+    external fun symbolUnitCount(symbol: ByteArray): Int
 
     // ---- The board in 3D (jni_scene.cpp) ----------------------------------------------------
     // A camera is a DoubleArray of 6, changed in place: target x, y, z (mm), yaw, pitch (degrees; 90 =

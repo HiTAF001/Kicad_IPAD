@@ -439,6 +439,24 @@ object SchematicEdit {
         }
     }
 
+    /** Places a library symbol and returns the reference it got (see [NativeCore.schEditAddSymbol]). */
+    fun addSymbol(
+        doc: SchematicDocument,
+        board: LoadedBoard,
+        library: String,
+        symbol: ByteArray,
+        unit: Int,
+        x: Double,
+        y: Double,
+        angle: Int,
+    ): String {
+        var placed = ""
+        runEdit(doc, board) { dh, bh ->
+            placed = NativeCore.schEditAddSymbol(dh, bh, library, symbol, unit, x, y, angle, "")
+        }
+        return placed
+    }
+
     /** Adds a no-connect flag at (x, y). */
     fun addNoConnect(doc: SchematicDocument, board: LoadedBoard, x: Double, y: Double) {
         runEdit(doc, board) { dh, bh ->

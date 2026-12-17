@@ -384,6 +384,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     onMirror = viewModel::mirrorSchematicSelection,
                                     onDelete = viewModel::deleteSchematicSelection,
                                     onOpenSheet = viewModel::openEditSheet,
+                                    onAddSymbol = { viewModel.openPlacement(PlacementSheet.SYMBOLS) },
                                     onSave = { viewModel.save() },
                                     onSaveAs = viewModel::saveAs,
                                     onFinishEditing = { viewModel.setEditMode(false) },
