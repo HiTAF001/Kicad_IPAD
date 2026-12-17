@@ -1646,6 +1646,41 @@ void BoardParser::parseTextBox( N aNode, int aFootprint, const FpXform& aXf )
 
 // ---------------------------------------------------------------------------- footprints
 
+/// (model "path" [hide] (offset (xyz X Y Z)) (scale (xyz ...)) (rotate (xyz ...)))
+static ModelRef parseModel( N aNode )
+{
+    ModelRef m;
+    m.path = std::string( aNode.str( 0 ) );
+
+    auto triple = []( N aList, double* aOut, double aFactor )
+    {
+        if( N xyz = aList.find( "xyz" ) )
+        {
+            for( uint32_t k = 0; k < 3; ++k )
+                aOut[k] = xyz.num( k, aOut[k] ) * aFactor;
+        }
+    };
+
+    for( N c = aNode.arg( 1 ); c; c = c.next() )
+    {
+        std::string_view k = c.isList() ? c.head() : c.text();
+
+        if( k == "hide" )
+            m.hidden = !c.isList() || c.str( 0 ) != "no";
+        else if( k == "offset" )
+            triple( c, m.offset, 1.0 );
+        else if( k == "at" )
+            triple( c, m.offset, 25.4 ); // KiCad 4/5: inches
+        else if( k == "scale" )
+            triple( c, m.scale, 1.0 );
+        else if( k == "rotate" )
+            triple( c, m.rotate, 1.0 );
+    }
+
+    return m;
+}
+
+
 void BoardParser::parseFootprint( N aNode )
 {
     Footprint fp;
@@ -1756,6 +1791,8 @@ void BoardParser::parseFootprint( N aNode )
                 parseZone( c, idx, xf );
             else if( k == "dimension" )
                 parseDimension( c, idx, xf );
+            else if( k == "model" )
+                m_board.footprints[(size_t) idx].models.push_back( parseModel( c ) );
         }
         catch( const std::exception& e )
         {

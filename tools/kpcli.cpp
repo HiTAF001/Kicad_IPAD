@@ -30,6 +30,8 @@
  */
 #include "kpcore.h"
 #include "libpack.h"
+#include "model_pack.h"
+#include "render3d.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -2508,6 +2510,9 @@ static int cmdStackupEdit( int aArgc, char** aArgv )
 
 
 /// Library packs: kpcli libpack footprints <dir of .pretty folders> <out> [--version V]
+///                              models <work folder of export_models.py> <out> [--version V]
+///                              modelsfor <pack> <out> <board>...   the models those boards use
+///                              checkmodels <pack>
 ///                              check <pack> <dir>    every item against its file
 ///                              info <pack> | search <pack> <words...> | extract <pack> <Lib:Name>
 static int cmdLibpack( int argc, char** argv )
@@ -2517,6 +2522,9 @@ static int cmdLibpack( int argc, char** argv )
     if( argc < 3 )
     {
         fprintf( stderr, "usage: kpcli libpack footprints <dir> <out.nlpack> [--version V]\n"
+                         "       kpcli libpack models <work dir of export_models.py> <out.nlpack> [--version V]\n"
+                         "       kpcli libpack modelsfor <pack> <out.nlpack> <board>...\n"
+                         "       kpcli libpack checkmodels <pack>\n"
                          "       kpcli libpack check <pack> <dir>\n       kpcli libpack info <pack>\n"
                          "       kpcli libpack search <pack> <words...>\n"
                          "       kpcli libpack extract <pack> <Lib:Name>\n" );
@@ -2524,6 +2532,15 @@ static int cmdLibpack( int argc, char** argv )
     }
 
     std::string mode = argv[1];
+
+    if( mode == "models" && argc >= 4 )
+        return PackModels( argc, argv );
+
+    if( mode == "modelsfor" )
+        return PackModelsFor( argc, argv );
+
+    if( mode == "checkmodels" )
+        return CheckModels( argv[2] );
 
     // KiCad's files as the repository has them: the Windows installer writes CRLF
     auto readUnix = []( const fs::path& aPath, std::string& aOut )
@@ -2812,6 +2829,12 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "render" ) )
         return cmdRender( argc - 2, argv + 2 );
 
+    if( argc >= 4 && !strcmp( argv[1], "render3d" ) )
+        return CmdRender3D( argc - 2, argv + 2, load );
+
+    if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
+        return CmdCheckCamera( argv[2], load );
+
     if( argc >= 5 && !strcmp( argv[1], "pick" ) )
         return cmdPick( argv[2], atof( argv[3] ), atof( argv[4] ), argc >= 6 ? atof( argv[5] ) : 0.2 );
 
@@ -2848,6 +2871,9 @@ int main( int argc, char** argv )
 
     fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
+                     "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--boxes] [--yaw D] [--pitch D]\n"
+                     "                 [--zoom F] [--move X Y] [--list]\n"
+                     "  kpcli check3d <file>\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"

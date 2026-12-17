@@ -12,12 +12,14 @@
 #include "board.h"
 #include "mesh.h"
 #include "pick.h"
+#include "camera3d.h"
 #include "connectivity.h"
 #include "drc.h"
 #include "custom_rules.h"
 #include "fab.h"
 #include "gerber.h"
 #include "schematic.h"
+#include "scene3d.h"
 #include "sch_pick.h"
 #include "document.h"
 #include "edit.h"
@@ -3736,4 +3738,275 @@ extern "C" const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const ch
 extern "C" void kp_zrules_free( kp_zrules* rules )
 {
     delete rules;
+}
+
+
+// --- the board in 3D ---------------------------------------------------------------------------
+
+static_assert( sizeof( kp_vertex3 ) == sizeof( kp::Vertex3 ), "kp_vertex3 mirrors kp::Vertex3" );
+
+struct kp_scene3d
+{
+    kp::Scene3D scene;
+
+    const kp::Model3D* Mesh( int32_t aIndex ) const
+    {
+        return aIndex >= 0 && size_t( aIndex ) < scene.meshes.size() ? &scene.meshes[size_t( aIndex )] : nullptr;
+    }
+
+    double Size() const
+    {
+        return std::hypot( double( scene.max[0] ) - scene.min[0], double( scene.max[1] ) - scene.min[1],
+                           double( scene.max[2] ) - scene.min[2] );
+    }
+};
+
+
+extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack* models )
+{
+    if( !board || board->sch )
+        return nullptr;
+
+    try
+    {
+        auto     out = std::make_unique<kp_scene3d>();
+        kp::Mesh own;
+        bool     released = board->mesh.vertices.empty();
+
+        if( released )
+            kp::BuildMesh( board->board, own );
+
+        kp::BuildScene3D( board->board, released ? own : board->mesh, models ? &models->pack : nullptr, out->scene );
+        return out.release();
+    }
+    catch( const std::exception& )
+    {
+        return nullptr; // out of memory
+    }
+}
+
+
+extern "C" void kp_scene3d_free( kp_scene3d* scene )
+{
+    delete scene;
+}
+
+
+extern "C" const float* kp_scene3d_flat_vertices( const kp_scene3d* scene, size_t* count )
+{
+    if( count )
+        *count = scene ? scene->scene.flatVertices.size() : 0;
+
+    return scene ? scene->scene.flatVertices.data() : nullptr;
+}
+
+
+extern "C" const uint32_t* kp_scene3d_flat_indices( const kp_scene3d* scene, size_t* count )
+{
+    if( count )
+        *count = scene ? scene->scene.flatIndices.size() : 0;
+
+    return scene ? scene->scene.flatIndices.data() : nullptr;
+}
+
+
+extern "C" int32_t kp_scene3d_pass_count( const kp_scene3d* scene, int back )
+{
+    return scene ? int32_t( ( back ? scene->scene.back : scene->scene.front ).size() ) : 0;
+}
+
+
+extern "C" kp_face_pass kp_scene3d_pass( const kp_scene3d* scene, int back, int32_t index )
+{
+    if( index < 0 || index >= kp_scene3d_pass_count( scene, back ) )
+        return kp_face_pass {};
+
+    const kp::FacePass& p = ( back ? scene->scene.back : scene->scene.front )[size_t( index )];
+    return { p.indexStart, p.indexCount, p.z, p.color[0], p.color[1], p.color[2], p.ref, p.test, p.write,
+             p.colorWrite ? 1 : 0, p.depthWrite ? 1 : 0 };
+}
+
+
+extern "C" int32_t kp_scene3d_mesh_count( const kp_scene3d* scene )
+{
+    return scene ? int32_t( scene->scene.meshes.size() ) : 0;
+}
+
+
+extern "C" const kp_vertex3* kp_scene3d_mesh_vertices( const kp_scene3d* scene, int32_t mesh, size_t* count )
+{
+    const kp::Model3D* m = scene ? scene->Mesh( mesh ) : nullptr;
+
+    if( count )
+        *count = m ? m->vertices.size() : 0;
+
+    return m ? reinterpret_cast<const kp_vertex3*>( m->vertices.data() ) : nullptr;
+}
+
+
+extern "C" const uint32_t* kp_scene3d_mesh_indices( const kp_scene3d* scene, int32_t mesh, size_t* count )
+{
+    const kp::Model3D* m = scene ? scene->Mesh( mesh ) : nullptr;
+
+    if( count )
+        *count = m ? m->indices.size() : 0;
+
+    return m ? m->indices.data() : nullptr;
+}
+
+
+extern "C" int32_t kp_scene3d_instance_count( const kp_scene3d* scene )
+{
+    return scene ? int32_t( scene->scene.instances.size() ) : 0;
+}
+
+
+extern "C" kp_instance3d kp_scene3d_instance( const kp_scene3d* scene, int32_t index )
+{
+    kp_instance3d out {};
+    out.mesh = out.footprint = -1;
+
+    if( index < 0 || index >= kp_scene3d_instance_count( scene ) )
+        return out;
+
+    const kp::Instance3D& i = scene->scene.instances[size_t( index )];
+    out.mesh = i.mesh;
+    out.footprint = i.footprint;
+    out.translucent = i.translucent ? 1 : 0;
+    std::copy( i.matrix.begin(), i.matrix.end(), out.matrix );
+    return out;
+}
+
+
+extern "C" void kp_scene3d_release_meshes( kp_scene3d* scene )
+{
+    if( !scene )
+        return;
+
+    std::vector<float>().swap( scene->scene.flatVertices );
+    std::vector<uint32_t>().swap( scene->scene.flatIndices );
+
+    for( kp::Model3D& m : scene->scene.meshes )
+    {
+        std::vector<kp::Vertex3>().swap( m.vertices );
+        std::vector<uint32_t>().swap( m.indices );
+    }
+}
+
+
+extern "C" int32_t kp_scene3d_part_count( const kp_scene3d* scene )
+{
+    return scene ? scene->scene.parts : 0;
+}
+
+
+extern "C" int32_t kp_scene3d_missing_count( const kp_scene3d* scene )
+{
+    return scene ? int32_t( scene->scene.missing.size() ) : 0;
+}
+
+
+extern "C" const char* kp_scene3d_missing_reference( const kp_scene3d* scene, int32_t index )
+{
+    return index >= 0 && index < kp_scene3d_missing_count( scene ) ? scene->scene.missing[size_t( index )].c_str() : "";
+}
+
+
+extern "C" int kp_scene3d_outline_closed( const kp_scene3d* scene )
+{
+    return scene && scene->scene.outlineClosed ? 1 : 0;
+}
+
+
+static kp::Camera3D toCamera( const kp_camera3d& aCamera )
+{
+    kp::Camera3D c;
+    std::copy( aCamera.target, aCamera.target + 3, c.target );
+    c.yaw = aCamera.yaw;
+    c.pitch = aCamera.pitch;
+    c.distance = aCamera.distance;
+    return c;
+}
+
+
+static void fromCamera( const kp::Camera3D& aCamera, kp_camera3d& aOut )
+{
+    std::copy( aCamera.target, aCamera.target + 3, aOut.target );
+    aOut.yaw = aCamera.yaw;
+    aOut.pitch = aCamera.pitch;
+    aOut.distance = aCamera.distance;
+}
+
+
+extern "C" void kp_camera3d_fit( kp_camera3d* camera, const kp_scene3d* scene, double aspect )
+{
+    if( !camera || !scene )
+        return;
+
+    kp::Camera3D c = toCamera( *camera );
+    c.Fit( scene->scene.min, scene->scene.max, aspect );
+    fromCamera( c, *camera );
+}
+
+
+extern "C" void kp_camera3d_orbit( kp_camera3d* camera, double dx, double dy )
+{
+    if( !camera )
+        return;
+
+    kp::Camera3D c = toCamera( *camera );
+    c.Orbit( dx, dy );
+    fromCamera( c, *camera );
+}
+
+
+extern "C" void kp_camera3d_pan( kp_camera3d* camera, double dx, double dy )
+{
+    if( !camera )
+        return;
+
+    kp::Camera3D c = toCamera( *camera );
+    c.Pan( dx, dy );
+    fromCamera( c, *camera );
+}
+
+
+extern "C" void kp_camera3d_zoom( kp_camera3d* camera, const kp_scene3d* scene, double factor, double x, double y )
+{
+    if( !camera || !scene )
+        return;
+
+    kp::Camera3D c = toCamera( *camera );
+    c.Zoom( factor, x, y, scene->Size() );
+    fromCamera( c, *camera );
+}
+
+
+extern "C" kp_frame3d kp_camera3d_frame( const kp_camera3d* camera, const kp_scene3d* scene, double aspect, int metal_depth )
+{
+    kp_frame3d f {};
+
+    if( !camera || !scene )
+        return f;
+
+    kp::Camera3D c = toCamera( *camera );
+    double       eye[3], light[3];
+
+    c.ViewProjection( scene->scene.min, scene->scene.max, aspect, metal_depth != 0, f.view_projection );
+    c.Eye( eye );
+    kp::Light3D::KeyDirection( c, light );
+
+    for( int k = 0; k < 3; ++k )
+    {
+        f.eye[k] = float( eye[k] );
+        f.key_light[k] = float( light[k] );
+    }
+
+    f.ambient = float( kp::Light3D::AMBIENT );
+    f.key = float( kp::Light3D::KEY );
+    f.head = float( kp::Light3D::HEAD );
+    f.gloss = float( kp::Light3D::GLOSS );
+    f.shininess = float( kp::Light3D::SHININESS );
+    f.face = c.FaceInSight( scene->scene.thickness );
+    return f;
 }

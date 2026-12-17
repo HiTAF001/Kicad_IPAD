@@ -36,6 +36,10 @@ add_library( kpcore STATIC
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
     core/src/libpack.cpp
+    core/src/model3d.cpp
+    core/src/outline.cpp
+    core/src/scene3d.cpp
+    core/src/camera3d.cpp
     core/src/xml.cpp
     core/src/eagle_util.cpp
     core/src/eagle_board.cpp
@@ -67,7 +71,7 @@ if( NETLOOM_SANITIZE )
     target_link_options( kpcore PUBLIC -fsanitize=address,undefined )
 endif()
 
-add_executable( kpcli tools/kpcli.cpp )
+add_executable( kpcli tools/kpcli.cpp tools/model_pack.cpp tools/render3d.cpp )
 target_include_directories( kpcli PRIVATE tools core/src ) # core/src: the pack writer (libpack.h)
 target_link_libraries( kpcli PRIVATE kpcore )
 
@@ -248,6 +252,16 @@ add_test( NAME libpack_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DLIB=${CMAKE_SOURCE_DIR}/samples/testlib
                   -DOUT=${CMAKE_BINARY_DIR}/testlib.nlpack
                   -P ${CMAKE_SOURCE_DIR}/tools/libpack_check.cmake )
+# 3D models: every model of a small pack decodes, survives a second encoding, damaged copies do no harm
+set( NETLOOM_MODELS ${CMAKE_SOURCE_DIR}/samples/calc/models.nlpack )
+add_test( NAME model3d_codec COMMAND kpcli libpack checkmodels ${NETLOOM_MODELS} )
+# the 3D view: camera, then the sample boards with their parts (placement: tools/oracle/scene3d_compare.py)
+add_test( NAME camera3d COMMAND kpcli check3d ${NETLOOM_PIC} )
+add_test( NAME scene3d_sample
+          COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d.png 160 --models ${NETLOOM_MODELS} )
+set_tests_properties( scene3d_sample PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=2 meshes=19 .*outline=closed" )
+add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d_boxes.png 160 )
+set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=56 meshes=2 .*outline=closed" )
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

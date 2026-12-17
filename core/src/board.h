@@ -278,6 +278,16 @@ struct Zone
     int         docItem = -1; ///< index of the top-level file item this came from
 };
 
+/// A 3D model of a footprint, as the file refers to it.
+struct ModelRef
+{
+    std::string path;                ///< "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step"
+    double      offset[3] = { 0, 0, 0 }; ///< mm, in the model frame (Y up, Z out of the board)
+    double      scale[3] = { 1, 1, 1 };
+    double      rotate[3] = { 0, 0, 0 }; ///< degrees
+    bool        hidden = false;
+};
+
 struct Footprint
 {
     std::string libId;
@@ -295,6 +305,7 @@ struct Footprint
     std::vector<std::string> netTieGroups;      ///< e.g. "1,2": pads allowed to short
     std::string path;                           ///< "(path ...)": the symbol it belongs to, "/sheet uuids.../symbol uuid"
     BBox        localBox; ///< outline in the footprint frame (rotate by -angle around pos)
+    std::vector<ModelRef> models;
     int         docItem = -1; ///< index of the top-level file item this came from
 };
 

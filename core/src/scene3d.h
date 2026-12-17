@@ -1,0 +1,81 @@
+/*
+ * Netloom - PCB design for iPad
+ * Copyright (C) 2026 Fatih Yenigün
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of
+ * the GNU General Public License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * The board in 3D, ready for a renderer.
+ *
+ * World frame: millimetres, X right, Y up (minus the board's Y), Z out of the front side. The
+ * back side of the board is at Z = 0, the front side at its thickness.
+ *
+ * The two faces of the board are flat, so they are painted in order from the triangles of the 2D
+ * view (solder mask, copper under it, bare copper in the mask openings, silkscreen) with a stencil
+ * buffer: no cutting of shapes is needed and the edges stay sharp at every zoom. Holes are left
+ * out of the face, so the hole walls and whatever is behind them show through. Everything else
+ * (board edge, hole walls, parts) is ordinary triangles with a depth buffer.
+ *
+ * To draw a frame: clear colour, depth and stencil; when the eye is above the front side paint
+ * the passes of `front`, when it is below the back side those of `back`, in order and without a
+ * depth test; then draw the instances with the depth test, the translucent ones last.
+ */
+#ifndef NETLOOM_SCENE3D_H
+#define NETLOOM_SCENE3D_H
+
+#include "board.h"
+#include "libpack.h"
+#include "mesh.h"
+#include "model3d.h"
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace kp
+{
+
+/// One step of painting a board face: a run of flat triangles at height z.
+struct FacePass
+{
+    uint32_t             indexStart = 0, indexCount = 0;
+    float                z = 0;
+    std::array<float, 3> color { 0, 0, 0 }; ///< sRGB
+    /// Paint where ( stencil & test ) == ( ref & test ), then set the stencil bits of `write` to ref.
+    uint8_t              ref = 0, test = 0, write = 0;
+    bool                 colorWrite = true, depthWrite = false;
+};
+
+struct Instance3D
+{
+    int                   mesh = 0;       ///< index into Scene3D::meshes
+    int                   footprint = -1; ///< board footprint, -1 = the board itself
+    bool                  translucent = false;
+    std::array<float, 12> matrix { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 }; ///< 3 rows of 4, mesh -> world
+};
+
+struct Scene3D
+{
+    std::vector<float>       flatVertices; ///< x, y in the board's own frame (Y down)
+    std::vector<uint32_t>    flatIndices;
+    std::vector<FacePass>    front, back;
+    std::vector<Model3D>     meshes;
+    std::vector<Instance3D>  instances;
+    float                    min[3] = { 0, 0, 0 }, max[3] = { 0, 0, 0 };
+    double                   thickness = 1.6;
+    bool                     outlineClosed = true; ///< false: the edge is not closed, its box is used
+    int                      parts = 0;            ///< footprints that ask for a 3D model
+    std::vector<std::string> missing;              ///< references of parts shown as a box
+};
+
+/// aModels may be null: every part is a box then. aMesh is the 2D mesh of aBoard.
+void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, Scene3D& aOut );
+
+/// The item of aModels a footprint's model path stands for, -1 = none.
+int32_t FindModel( const LibPack& aModels, const std::string& aPath );
+
+} // namespace kp
+
+#endif

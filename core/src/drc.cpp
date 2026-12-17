@@ -10,6 +10,7 @@
 #include "custom_rules.h"
 #include "drc_diff_pair.h"
 #include "i18n.h"
+#include "outline.h"
 #include "json.h"
 #include "pick.h"
 
@@ -28,10 +29,8 @@ namespace kp
 namespace
 {
 
-constexpr double PI_ = 3.14159265358979323846;
 constexpr double EPS = 0.0005;        // KiCad's DRC epsilon (mm)
 constexpr double DRC_ARC_ERR = 0.0001; // arcs are flattened finer than the epsilon
-constexpr double CHAIN_EPS = 0.02;     // outline chaining tolerance (mm)
 
 struct CodeInfo
 {
@@ -1780,61 +1779,6 @@ private:
 
     // ---- courtyards -----------------------------------------------------------------------
 
-    /// Chain loose outline pieces into closed polygons. Returns false (and the gap) if open.
-    static bool chainOutlines( std::vector<Path> pieces, std::vector<Path>& closed, Pt* aGap )
-    {
-        closed.clear();
-
-        while( !pieces.empty() )
-        {
-            Path cur = std::move( pieces.back() );
-            pieces.pop_back();
-
-            auto near = []( const Pt& a, const Pt& b )
-            { return std::hypot( a.x - b.x, a.y - b.y ) <= CHAIN_EPS; };
-
-            bool grew = true;
-
-            while( !near( cur.front(), cur.back() ) && grew )
-            {
-                grew = false;
-
-                for( size_t i = 0; i < pieces.size(); ++i )
-                {
-                    Path& p = pieces[i];
-
-                    if( near( cur.back(), p.front() ) )
-                        cur.insert( cur.end(), p.begin() + 1, p.end() );
-                    else if( near( cur.back(), p.back() ) )
-                        cur.insert( cur.end(), p.rbegin() + 1, p.rend() );
-                    else if( near( cur.front(), p.back() ) )
-                        cur.insert( cur.begin(), p.begin(), p.end() - 1 );
-                    else if( near( cur.front(), p.front() ) )
-                        cur.insert( cur.begin(), p.rbegin(), p.rend() - 1 );
-                    else
-                        continue;
-
-                    pieces.erase( pieces.begin() + (long) i );
-                    grew = true;
-                    break;
-                }
-            }
-
-            if( !near( cur.front(), cur.back() ) || cur.size() < 3 )
-            {
-                if( aGap )
-                    *aGap = cur.back();
-
-                return false;
-            }
-
-            cur.pop_back();
-            closed.push_back( std::move( cur ) );
-        }
-
-        return true;
-    }
-
     /// Outline pieces of shapes on a layer kind (closed shapes become one closed piece).
     void outlinePieces( int aFootprint, bool aAnyFootprint, LayerKind aKind, int aSide, std::vector<Path>& out,
                         int* aCount = nullptr )
@@ -1886,34 +1830,7 @@ private:
             if( aCount )
                 ++*aCount;
 
-            Path p;
-
-            switch( s.type )
-            {
-            case ShapeType::SEGMENT: p = { s.start, s.end }; break;
-            case ShapeType::ARC: ArcToPoints( p, s.start, s.mid, s.end, 0.005 ); break;
-            case ShapeType::CIRCLE:
-            {
-                double r = std::hypot( s.end.x - s.start.x, s.end.y - s.start.y );
-                int    n = std::max( 16, CircleSegments( r, 0.005 ) );
-
-                for( int k = 0; k <= n; ++k )
-                    p.push_back( Pt( s.start.x + r * std::cos( 2 * PI_ * k / n ), s.start.y + r * std::sin( 2 * PI_ * k / n ) ) );
-
-                break;
-            }
-            case ShapeType::RECT:
-                p = { s.start, Pt( s.end.x, s.start.y ), s.end, Pt( s.start.x, s.end.y ), s.start };
-                break;
-            case ShapeType::POLY:
-                p = s.poly;
-
-                if( !p.empty() )
-                    p.push_back( p.front() );
-
-                break;
-            case ShapeType::BEZIER: p = s.poly; break;
-            }
+            Path p = OutlinePiece( s );
 
             if( p.size() >= 2 )
                 out.push_back( std::move( p ) );
@@ -2042,7 +1959,7 @@ private:
 
                 Pt gap;
 
-                if( !chainOutlines( pieces, closed, &gap ) )
+                if( !ChainOutlines( pieces, closed, &gap ) )
                 {
                     if( malformed )
                     {
@@ -2407,7 +2324,7 @@ private:
 
         Pt gap;
 
-        if( !chainOutlines( pieces, closed, &gap ) )
+        if( !ChainOutlines( pieces, closed, &gap ) )
             add( DrcCode::INVALID_OUTLINE, gap );
     }
 

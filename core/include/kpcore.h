@@ -976,6 +976,92 @@ kp_zwidth   kp_zrules_width( kp_zrules* rules, int32_t cls, int32_t layer );
 const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const char** skipped );
 void        kp_zrules_free( kp_zrules* rules );
 
+/*
+ * The board in 3D. World frame: millimetres, X right, Y up (minus the board's Y), Z out of the
+ * front side; the back side of the board is at z = 0, the front side at its thickness.
+ *
+ * A frame: clear colour, depth and stencil (0). When kp_frame3d.face is 1 paint the passes of the
+ * front side in order, when it is -1 those of the back side, without a depth test, from the flat
+ * vertices (x, y in the board's frame: the world position is x, -y, pass.z). Then draw the
+ * instances with a depth test, the translucent ones last and blended.
+ */
+typedef struct kp_scene3d kp_scene3d;
+
+typedef struct
+{
+    uint32_t index_start, index_count; /**< into the flat indices */
+    float    z;
+    float    r, g, b;                  /**< sRGB, 0..1 */
+    /** Paint where (stencil & test) == (ref & test), then set the stencil bits in write to ref. */
+    int32_t  ref, test, write;
+    int32_t  color_write, depth_write;
+} kp_face_pass;
+
+/** 20 bytes; position in the mesh's frame, normal scaled to 127, sRGB colour. */
+typedef struct
+{
+    float   x, y, z;
+    int8_t  nx, ny, nz, nw;
+    uint8_t r, g, b, a;
+} kp_vertex3;
+
+typedef struct
+{
+    int32_t mesh;
+    int32_t footprint;   /**< board footprint, -1 = the board's edge and hole walls */
+    int32_t translucent; /**< a box in place of a missing model */
+    float   matrix[12];  /**< 3 rows of 4, mesh -> world */
+} kp_instance3d;
+
+/** May take a while (it unpacks the models): not on the main thread. models = a pack made with
+ *  `kpcli libpack models`, NULL = parts are boxes. NULL for a schematic. */
+kp_scene3d*          kp_scene3d_build( const kp_board* board, const kp_libpack* models );
+void                 kp_scene3d_free( kp_scene3d* scene );
+/** x, y pairs; count = number of floats. */
+const float*         kp_scene3d_flat_vertices( const kp_scene3d* scene, size_t* count );
+const uint32_t*      kp_scene3d_flat_indices( const kp_scene3d* scene, size_t* count );
+int32_t              kp_scene3d_pass_count( const kp_scene3d* scene, int back );
+kp_face_pass         kp_scene3d_pass( const kp_scene3d* scene, int back, int32_t index );
+int32_t              kp_scene3d_mesh_count( const kp_scene3d* scene );
+const kp_vertex3*    kp_scene3d_mesh_vertices( const kp_scene3d* scene, int32_t mesh, size_t* count );
+const uint32_t*      kp_scene3d_mesh_indices( const kp_scene3d* scene, int32_t mesh, size_t* count );
+int32_t              kp_scene3d_instance_count( const kp_scene3d* scene );
+kp_instance3d        kp_scene3d_instance( const kp_scene3d* scene, int32_t index );
+/** Free the vertex and index arrays once they are on the GPU; the rest stays. */
+void                 kp_scene3d_release_meshes( kp_scene3d* scene );
+/** Footprints that ask for a 3D model, and those shown as a box because the model is not there. */
+int32_t              kp_scene3d_part_count( const kp_scene3d* scene );
+int32_t              kp_scene3d_missing_count( const kp_scene3d* scene );
+const char*          kp_scene3d_missing_reference( const kp_scene3d* scene, int32_t index );
+/** 0 when the board edge is not closed: its bounding box is shown then. */
+int                  kp_scene3d_outline_closed( const kp_scene3d* scene );
+
+/** The camera circles target; finger movements are given in screen heights (Y down). */
+typedef struct
+{
+    double target[3];
+    double yaw, pitch; /**< degrees; pitch 90 = the front side from above, -90 = the back side */
+    double distance;
+} kp_camera3d;
+
+typedef struct
+{
+    float   view_projection[16]; /**< column-major, world -> clip */
+    float   eye[3];
+    float   key_light[3];        /**< unit vector to the light */
+    float   ambient, key, head, gloss, shininess; /**< see Light3D in core/src/camera3d.h */
+    int32_t face;                /**< which board face to paint: 1 = front, -1 = back, 0 = none */
+} kp_frame3d;
+
+/** aspect = width / height of the view. Looks at the whole board from the camera's direction. */
+void       kp_camera3d_fit( kp_camera3d* camera, const kp_scene3d* scene, double aspect );
+void       kp_camera3d_orbit( kp_camera3d* camera, double dx, double dy );
+void       kp_camera3d_pan( kp_camera3d* camera, double dx, double dy );
+/** factor > 1 comes closer; the screen point x, y (from the centre) stays where it is. */
+void       kp_camera3d_zoom( kp_camera3d* camera, const kp_scene3d* scene, double factor, double x, double y );
+/** metal_depth: clip-space depth 0..1 (Metal), else -1..1 (OpenGL). */
+kp_frame3d kp_camera3d_frame( const kp_camera3d* camera, const kp_scene3d* scene, double aspect, int metal_depth );
+
 #ifdef __cplusplus
 }
 #endif
