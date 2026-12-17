@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">保存されたファイルが書き込んだ内容と一致しませんでした。</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">以前のファイルも復元できませんでした。バックアップのコピーがアプリ内に保存されています。</string>
     <string name="t_the_previous_file_could_not_be_restored_either">以前のファイルも復元できませんでした。</string>
+    <string name="t_3d_view">3D表示</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">この基板は 3D で表示できません。</string>
+    <string name="t_preparing_the_3d_view">3D表示を準備中…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">基板外形が閉じていないため、基板は長方形として表示されます。</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">3D モデルがなくボックスで表示されている部品: %1$d / %2$d</string>
+    <string name="t_view_at_an_angle">斜めから表示</string>
+    <string name="t_close_the_3d_view">3D表示を閉じる</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">部品を含む基板を 3D で表示</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">1 本指で基板を回転、2 本指で移動とズーム</string>
+    <string name="t_gestures_in_the_3d_view">3D表示でのジェスチャー</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">フットプリントと 3D モデルは KiCad ライブラリのもので、ライセンスは CC-BY-SA 4.0 です。3D モデルはこのアプリ用に三角形に変換されています。</string>
 </resources>

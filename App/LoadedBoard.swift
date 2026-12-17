@@ -1407,6 +1407,12 @@ extension LoadedBoard {
         }
     }
 
+    /// The board in 3D (any thread; may take a while), to be freed with kp_scene3d_free; BoardScene
+    /// wraps it. models: an open pack of 3D models, nil = parts are boxes.
+    func makeScene3D(models: OpaquePointer?) -> OpaquePointer? {
+        kp_scene3d_build(handle, models)
+    }
+
     /// Runs the design rule check (any thread; the board must stay alive meanwhile). designRules:
     /// the project's .kicad_dru, whose track width, via and hole size rules are applied.
     func runDRC(project: Data?, designRules: Data? = nil) -> DRCReport {

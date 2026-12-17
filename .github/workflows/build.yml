@@ -292,6 +292,10 @@ jobs:
           shoot 42-stackup-editor -NetloomOpenSample pic_programmer -NetloomPanel impedance -NetloomStackupEditor YES
           # KiCad's footprint library in the app: a search over all libraries
           shoot 43-library-search -NetloomDemo newboard -NetloomPanel library -NetloomLibrarySearch "usb c receptacle"
+          # the board in 3D with the models of the pack
+          shoot 44-view-3d -NetloomOpenSample pic_programmer -NetloomDemo view3d
+          shoot 45-view-3d-back -NetloomOpenSample pic_programmer -NetloomDemo view3d -NetloomFlip YES
+          shoot 46-turkish-3d -NetloomOpenSample ecc83-pp -NetloomDemo view3d -AppleLanguages "(tr)" -AppleLocale tr_TR
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

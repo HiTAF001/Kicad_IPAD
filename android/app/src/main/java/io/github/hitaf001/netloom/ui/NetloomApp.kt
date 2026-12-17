@@ -358,6 +358,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             board = board,
                             flipped = state.flipped,
                             fitToken = state.fitToken,
+                            onFlip = viewModel::setFlipped,
                             onClose = { viewModel.setView3D(false) },
                             modifier = Modifier.fillMaxSize(),
                         )

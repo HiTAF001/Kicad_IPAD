@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">El archivo guardado no coincide con lo que se escribió.</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">Tampoco se pudo restaurar el archivo anterior. Se guarda una copia de seguridad en la app.</string>
     <string name="t_the_previous_file_could_not_be_restored_either">Tampoco se pudo restaurar el archivo anterior.</string>
+    <string name="t_3d_view">Vista 3D</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">Esta placa no se puede mostrar en 3D.</string>
+    <string name="t_preparing_the_3d_view">Preparando la vista 3D…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">El contorno de la placa no está cerrado, por lo que se muestra como un rectángulo.</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">Componentes sin modelo 3D, mostrados como cajas: %1$d / %2$d</string>
+    <string name="t_view_at_an_angle">Ver en ángulo</string>
+    <string name="t_close_the_3d_view">Cerrar la vista 3D</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">Muestra la placa con sus componentes en 3D</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Un dedo gira la placa, dos dedos la mueven y hacen zoom</string>
+    <string name="t_gestures_in_the_3d_view">Gestos en la vista 3D</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Las huellas y los modelos 3D proceden de las bibliotecas de KiCad, con licencia CC-BY-SA 4.0. Los modelos 3D se convirtieron en triángulos para esta app.</string>
 </resources>

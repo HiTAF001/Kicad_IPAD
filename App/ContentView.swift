@@ -60,21 +60,25 @@ struct ContentView: View {
                                 demoStroke: store.demoStroke)
                         .ignoresSafeArea(edges: [.bottom, .horizontal])
 
-                    statusBar
+                    if store.show3D, let board = store.board {
+                        Board3DScreen(board: board)
+                    } else {
+                        statusBar
+                    }
 
-                    if let selection = store.selection, !store.measureMode {
+                    if let selection = store.selection, !store.measureMode, !store.show3D {
                         SelectionCard(selection: selection)
                             .padding(12)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
 
-                    if store.measureMode {
+                    if store.measureMode && !store.show3D {
                         MeasureBar()
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     }
 
-                    if store.editMode {
+                    if store.editMode && !store.show3D {
                         VStack(spacing: 6) {
                             if store.isSchematicView {
                                 SchematicEditBar()
@@ -408,6 +412,14 @@ struct ContentView: View {
                     Label("Measure", systemImage: store.measureMode ? "ruler.fill" : "ruler")
                 }
 
+                if store.canShow3D {
+                    Button {
+                        store.setView3D(!store.show3D)
+                    } label: {
+                        Label("3D view", systemImage: store.show3D ? "cube.fill" : "cube")
+                    }
+                }
+
                 if !store.isSchematicView {
                     Button {
                         store.flipped.toggle()
@@ -682,6 +694,8 @@ struct HelpView: View {
                     helpRow("magnifyingglass", "Search", "Finds a footprint (R12, U3, 10k) or net (GND, SDA) and goes there")
                     helpRow("ruler", "Measure", "Tap two points: distance, ΔX, ΔY and angle. Snaps to pad/via centres")
                     helpRow("number.square", "Pad and net names", "Pad numbers and net names appear as you zoom in")
+                    helpRow("cube", "3D view", "Shows the board with its parts in 3D")
+                    helpRow("rotate.3d", "Gestures in the 3D view", "One finger turns the board, two fingers move and zoom it")
                 }
 
                 Section("Editing") {
@@ -743,6 +757,11 @@ struct HelpView: View {
                     }
                     .padding(.vertical, 4)
                     Text("Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0.")
+
+                    if ModelPack.shared != nil {
+                        Text("The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app.")
+                    }
+
                     Text("Core version \(String(cString: kp_core_version()))")
                         .foregroundStyle(.secondary)
                 }

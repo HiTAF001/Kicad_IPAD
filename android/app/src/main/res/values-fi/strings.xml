@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">Tallennettu tiedosto ei vastannut kirjoitettua sisältöä.</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">Edellistä tiedostoakaan ei voitu palauttaa. Varmuuskopio säilytetään apissa.</string>
     <string name="t_the_previous_file_could_not_be_restored_either">Edellistä tiedostoakaan ei voitu palauttaa.</string>
+    <string name="t_3d_view">3D-näkymä</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">Tätä piirilevyä ei voi näyttää 3D:nä.</string>
+    <string name="t_preparing_the_3d_view">Valmistellaan 3D-näkymää…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">Piirilevyn ääriviiva ei ole suljettu, joten levy näytetään suorakulmiona.</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">Komponentit ilman 3D-mallia, näytetään laatikoina: %1$d / %2$d</string>
+    <string name="t_view_at_an_angle">Näytä kulmasta</string>
+    <string name="t_close_the_3d_view">Sulje 3D-näkymä</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">Näyttää piirilevyn komponentteineen 3D:nä</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Yksi sormi kääntää levyä, kaksi sormea siirtää ja zoomaa</string>
+    <string name="t_gestures_in_the_3d_view">Eleet 3D-näkymässä</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Footprintit ja 3D-mallit ovat KiCadin kirjastoista, lisenssi CC-BY-SA 4.0. 3D-mallit on muunnettu kolmioiksi tätä sovellusta varten.</string>
 </resources>

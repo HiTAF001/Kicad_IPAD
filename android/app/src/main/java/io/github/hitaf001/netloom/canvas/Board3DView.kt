@@ -10,6 +10,7 @@ import android.opengl.GLSurfaceView
 import android.view.GestureDetector
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,6 +33,7 @@ import javax.microedition.khronos.egl.EGLDisplay
 import javax.microedition.khronos.opengles.GL10
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.pow
 
@@ -43,15 +45,21 @@ data class View3DRequest(val view: View3D, val id: Int)
 
 /**
  * OpenGL ES 3 view of a [BoardScene]. One finger turns the board, two fingers move and zoom it, a
- * double tap comes closer. The camera's arithmetic is in the C++ core (`camera3d.h`).
+ * double tap comes closer, a two-finger tap shows the whole board again. The first look is from below
+ * when `fromBack`. The camera's arithmetic is in the C++ core (`camera3d.h`).
  */
-class Board3DView(context: Context) : GLSurfaceView(context) {
+class Board3DView(context: Context, fromBack: Boolean) : GLSurfaceView(context) {
 
     private val rendererLock = ReentrantReadWriteLock()
     private var rendererHandle: Long = NativeCore.sceneRendererCreate()
 
     private val cameraLock = Any()
-    private val camera = doubleArrayOf(0.0, 0.0, 0.0, ANGLED_YAW, ANGLED_PITCH, 100.0)
+    private val camera = doubleArrayOf(
+        0.0, 0.0, 0.0,
+        if (fromBack) 180.0 - ANGLED_YAW else ANGLED_YAW,
+        if (fromBack) -ANGLED_PITCH else ANGLED_PITCH,
+        100.0,
+    )
     private var scene: BoardScene? = null
     private var animator: ValueAnimator? = null
 
@@ -62,6 +70,12 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
     private var lastX = 0.0
     private var lastY = 0.0
     private var lastSpan = 0.0
+
+    /** Two fingers were down in this gesture: the one that stays a little longer must not turn the board. */
+    private var movedWithTwo = false
+    private var tapPossible = false
+    private var tapPath = 0.0
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     var onProblem: (() -> Unit)? = null
 
@@ -113,8 +127,12 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
     fun request(request: View3DRequest?) {
         if (request == null || request.id == lastRequest) return
         lastRequest = request.id
+        show(request.view)
+    }
+
+    private fun show(view: View3D) {
         val target = synchronized(cameraLock) { camera.copyOf() }
-        when (request.view) {
+        when (view) {
             View3D.FRONT -> turn(target, yaw = 0.0, pitch = 90.0)
             // like the 2D view from below: the board's top edge stays up
             View3D.BACK -> turn(target, yaw = 180.0, pitch = -90.0)
@@ -198,9 +216,23 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 stopAnimation()
+                movedWithTwo = false
+                tapPossible = false
                 rebase(event, skip = -1)
             }
-            MotionEvent.ACTION_POINTER_DOWN -> rebase(event, skip = -1)
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                movedWithTwo = true
+                tapPossible = event.pointerCount == 2
+                tapPath = 0.0
+                rebase(event, skip = -1)
+            }
+            MotionEvent.ACTION_UP -> {
+                if (tapPossible && tapPath < touchSlop &&
+                    event.eventTime - event.downTime <= TWO_FINGER_TAP_TIMEOUT_MS
+                ) {
+                    show(View3D.FIT)
+                }
+            }
             MotionEvent.ACTION_POINTER_UP -> rebase(event, skip = event.actionIndex)
             MotionEvent.ACTION_MOVE -> {
                 val oldX = lastX
@@ -212,7 +244,11 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
                 val dy = (lastY - oldY) / h
                 val mouseMove = event.isFromSource(InputDevice.SOURCE_MOUSE) &&
                     event.buttonState and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_TERTIARY) != 0
-                if (event.pointerCount >= 2 || mouseMove) {
+                tapPath += hypot(lastX - oldX, lastY - oldY)
+                // two resting fingers tremble a little; that is still a tap
+                if (movedWithTwo && tapPossible && tapPath < touchSlop && abs(lastSpan - oldSpan) < 1.0) return true
+                if (movedWithTwo || mouseMove) {
+                    tapPossible = false
                     keepFitted = false
                     synchronized(cameraLock) { NativeCore.cameraPan(camera, dx, dy) }
                     if (oldSpan > 0.0 && lastSpan > 0.0) zoomAt(lastSpan / oldSpan, lastX, lastY)
@@ -310,6 +346,7 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
         const val PITCH = 4
         const val ANGLED_YAW = -25.0
         const val ANGLED_PITCH = 50.0
+        const val TWO_FINGER_TAP_TIMEOUT_MS = 300L
     }
 }
 
@@ -318,6 +355,7 @@ class Board3DView(context: Context) : GLSurfaceView(context) {
 fun Board3DCanvas(
     scene: BoardScene?,
     request: View3DRequest?,
+    fromBack: Boolean,
     onProblem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -341,7 +379,7 @@ fun Board3DCanvas(
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            Board3DView(context).also { view ->
+            Board3DView(context, fromBack).also { view ->
                 surfaceView = view
                 view.onProblem = { latestOnProblem() }
             }

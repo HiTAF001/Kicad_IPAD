@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">저장된 파일이 기록된 내용과 일치하지 않습니다.</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">이전 파일도 복원할 수 없었습니다. 백업 사본이 앱에 보관되어 있습니다.</string>
     <string name="t_the_previous_file_could_not_be_restored_either">이전 파일도 복원할 수 없었습니다.</string>
+    <string name="t_3d_view">3D 뷰</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">이 보드는 3D로 표시할 수 없습니다.</string>
+    <string name="t_preparing_the_3d_view">3D 뷰 준비 중…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">보드 외곽선이 닫혀 있지 않아 보드가 직사각형으로 표시됩니다.</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">3D 모델이 없어 상자로 표시된 부품: %1$d / %2$d</string>
+    <string name="t_view_at_an_angle">기울여서 보기</string>
+    <string name="t_close_the_3d_view">3D 뷰 닫기</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">부품이 포함된 보드를 3D로 표시</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">한 손가락으로 보드 회전, 두 손가락으로 이동 및 확대/축소</string>
+    <string name="t_gestures_in_the_3d_view">3D 뷰의 제스처</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">풋프린트와 3D 모델은 KiCad 라이브러리에서 가져왔으며 CC-BY-SA 4.0 라이선스를 따릅니다. 3D 모델은 이 앱을 위해 삼각형으로 변환되었습니다.</string>
 </resources>

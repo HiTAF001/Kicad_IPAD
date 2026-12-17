@@ -530,5 +530,16 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The saved file did not match what was written." -> R.string.t_the_saved_file_did_not_match_what_was_written
     "The previous file could not be restored either. A backup copy is kept in the app." -> R.string.t_the_previous_file_could_not_be_restored_either_a
     "The previous file could not be restored either." -> R.string.t_the_previous_file_could_not_be_restored_either
+    "3D view" -> R.string.t_3d_view
+    "This board cannot be shown in 3D." -> R.string.t_this_board_cannot_be_shown_in_3d
+    "Preparing the 3D view…" -> R.string.t_preparing_the_3d_view
+    "The board edge is not closed, so the board is shown as a rectangle." -> R.string.t_the_board_edge_is_not_closed_so_the_board_is_sho
+    "Parts without a 3D model, shown as boxes: %lld / %lld" -> R.string.t_parts_without_a_3d_model_shown_as_boxes
+    "View at an angle" -> R.string.t_view_at_an_angle
+    "Close the 3D view" -> R.string.t_close_the_3d_view
+    "Shows the board with its parts in 3D" -> R.string.t_shows_the_board_with_its_parts_in_3d
+    "One finger turns the board, two fingers move and zoom it" -> R.string.t_one_finger_turns_the_board_two_fingers_move_and_
+    "Gestures in the 3D view" -> R.string.t_gestures_in_the_3d_view
+    "The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app." -> R.string.t_the_footprints_and_3d_models_are_from_the_kicad_
     else -> null
 }

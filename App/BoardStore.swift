@@ -184,6 +184,8 @@ final class BoardStore: ObservableObject {
     @Published var hiddenKinds: Set<Int> = []
     @Published var flipped = false
     @Published private(set) var fitToken = 0
+    /// The board in 3D is wanted; see show3D.
+    @Published private(set) var view3D = false
     @Published var cursorText: String?
 
     // selection & highlight
@@ -428,6 +430,10 @@ final class BoardStore: ObservableObject {
     /// Read from another program's files (Autodesk Eagle): for viewing only.
     var isImportedView: Bool { board?.isImported == true }
 
+    /// Boards can be looked at in 3D; schematics and fabrication files cannot.
+    var canShow3D: Bool { board != nil && !isSchematicView && !isFabricationView }
+    var show3D: Bool { view3D && canShow3D }
+
     /// Unsaved edits, also of a board kept aside while its schematic is shown.
     var unsavedEdits: Bool { docState.modified || parkedView?.docState.modified == true }
 
@@ -439,7 +445,7 @@ final class BoardStore: ObservableObject {
     // MARK: - Launch arguments (CI screenshots)
 
     /// -NetloomOpenSample <id>  -NetloomFlip YES  -NetloomPanel info|layers|search
-    /// -NetloomDemo select|net|measure|labels|edit|route|drc|fab|gerber
+    /// -NetloomDemo select|net|measure|labels|edit|route|drc|fab|gerber|view3d
     func handleLaunchArguments() {
         guard !launchHandled else { return }
 
@@ -539,6 +545,9 @@ final class BoardStore: ObservableObject {
                                     maxX: (xs.max() ?? start.x) + 6, maxY: (ys.max() ?? start.y) + 6)
                 focus(on: b, minSize: 20)
             }
+
+        case "view3d":
+            setView3D(true)
 
         case "drc":
             runDRC()
@@ -852,6 +861,10 @@ final class BoardStore: ObservableObject {
             hiddenKinds = []
         }
 
+        if !keepLayers {
+            view3D = false
+        }
+
         flipped = false
         cursorText = nil
         selection = nil
@@ -1098,6 +1111,17 @@ final class BoardStore: ObservableObject {
         fitToken += 1
     }
 
+    /// The board in 3D over the 2D canvas, where nothing is selected, measured or drawn.
+    func setView3D(_ enabled: Bool) {
+        view3D = enabled
+
+        if enabled {
+            selection = nil
+            measureMode = false
+            drawTool = false
+        }
+    }
+
     func isVisible(_ slot: LayerSlot) -> Bool {
         visibleSlots.contains(slot.id)
     }
@@ -1289,6 +1313,7 @@ final class BoardStore: ObservableObject {
         b.maxY += growY
         focusCounter += 1
         focusRequest = FocusRequest(bounds: b, id: focusCounter, reserveRight: reserveRight)
+        view3D = false
     }
 
     // MARK: - Measuring

@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">Сохранённый файл не совпадает с записанными данными.</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">Предыдущий файл также не удалось восстановить. Резервная копия сохранена в приложении.</string>
     <string name="t_the_previous_file_could_not_be_restored_either">Предыдущий файл также не удалось восстановить.</string>
+    <string name="t_3d_view">3D-вид</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">Эту плату невозможно показать в 3D.</string>
+    <string name="t_preparing_the_3d_view">Подготовка 3D-вида…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">Контур платы не замкнут, поэтому плата отображается прямоугольником.</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">Компоненты без 3D-модели, показанные параллелепипедами: %1$d / %2$d</string>
+    <string name="t_view_at_an_angle">Вид под углом</string>
+    <string name="t_close_the_3d_view">Закрыть 3D-вид</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">Показывает плату с компонентами в 3D</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">Один палец вращает плату, два пальца перемещают и масштабируют</string>
+    <string name="t_gestures_in_the_3d_view">Жесты в 3D-виде</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">Посадочные места и 3D-модели взяты из библиотек KiCad, лицензия CC-BY-SA 4.0. 3D-модели преобразованы в треугольники для этого приложения.</string>
 </resources>

@@ -52,6 +52,7 @@ fun Board3DScreen(
     board: LoadedBoard,
     flipped: Boolean,
     fitToken: Int,
+    onFlip: (Boolean) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -65,6 +66,12 @@ fun Board3DScreen(
     fun show(view: View3D) {
         requestCount += 1
         request = View3DRequest(view, requestCount)
+    }
+
+    /** The 2D view is on the same side afterwards. */
+    fun turnTo(back: Boolean) {
+        show(if (back) View3D.BACK else View3D.FRONT)
+        onFlip(back)
     }
 
     LaunchedEffect(board) {
@@ -105,6 +112,7 @@ fun Board3DScreen(
         Board3DCanvas(
             scene = scene,
             request = request,
+            fromBack = flipped,
             onProblem = { failed = true },
             modifier = Modifier
                 .fillMaxSize()
@@ -133,7 +141,7 @@ fun Board3DScreen(
                     add(tr("The board edge is not closed, so the board is shown as a rectangle."))
                 }
                 if (shown != null && shown.missing.isNotEmpty()) {
-                    add(tr("Parts without a 3D model, shown as boxes: %lld of %lld", shown.missing.size, shown.partCount))
+                    add(tr("Parts without a 3D model, shown as boxes: %lld / %lld", shown.missing.size, shown.partCount))
                 }
             }
             if (notes.isNotEmpty() && !noteHidden) {
@@ -171,8 +179,8 @@ fun Board3DScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ViewButton(NetloomIcons.Cube, tr("View at an angle")) { show(View3D.ANGLED) }
-                    ViewButton(NetloomIcons.FlipTop, tr("View from top")) { show(View3D.FRONT) }
-                    ViewButton(NetloomIcons.FlipBottom, tr("View from bottom")) { show(View3D.BACK) }
+                    ViewButton(NetloomIcons.FlipTop, tr("View from top")) { turnTo(back = false) }
+                    ViewButton(NetloomIcons.FlipBottom, tr("View from bottom")) { turnTo(back = true) }
                     ViewButton(NetloomIcons.Fit, tr("Fit")) { show(View3D.FIT) }
                     ViewButton(NetloomIcons.Close, tr("Close the 3D view"), onClose)
                 }

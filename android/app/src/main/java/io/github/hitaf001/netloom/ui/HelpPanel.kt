@@ -21,10 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.R
+import io.github.hitaf001.netloom.core.ModelPack
 import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.tr
 
@@ -37,6 +39,8 @@ fun HelpPanel(
     modifier: Modifier = Modifier,
 ) {
     val coreVersion = remember { NativeCore.coreVersion() }
+    val context = LocalContext.current
+    val hasModels = remember { ModelPack.handle(context) != 0L }
 
     Column(modifier = modifier.fillMaxWidth()) {
         PanelHeader(title = tr("Help"), onClose = onClose)
@@ -106,6 +110,16 @@ fun HelpPanel(
                     icon = NetloomIcons.LabelTag,
                     title = tr("Pad and net names"),
                     detail = tr("Pad numbers and net names appear as you zoom in"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.Cube,
+                    title = tr("3D view"),
+                    detail = tr("Shows the board with its parts in 3D"),
+                )
+                HelpRow(
+                    icon = NetloomIcons.RotateLeft,
+                    title = tr("Gestures in the 3D view"),
+                    detail = tr("One finger turns the board, two fingers move and zoom it"),
                 )
                 HelpRow(
                     icon = NetloomIcons.Folder,
@@ -281,6 +295,15 @@ fun HelpPanel(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
+                if (hasModels) {
+                    Text(
+                        text = tr(
+                            "The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app.",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                }
                 Text(
                     text = tr("Core version %@", coreVersion),
                     style = MaterialTheme.typography.bodyMedium,

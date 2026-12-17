@@ -50,6 +50,17 @@ conditions do not extend to electronic designs that use the library, nor to the 
 Changes: the files were collected into one compressed file with a search index; the footprints
 themselves were not changed. The packed library stays under CC-BY-SA 4.0.
 
+## KiCad 3D models
+
+The apps may contain the 3D models of KiCad's libraries (`models.nlpack`, made as described in
+`tools/library/README.md`), and `samples/calc/models.nlpack` holds the 20 models of the example
+boards - Copyright the KiCad library contributors, <https://gitlab.com/kicad/libraries/kicad-packages3D>.
+
+Licence: CC-BY-SA 4.0 with KiCad's exception, as for the footprint library above.
+
+Changes: the STEP models were converted to triangles with a colour per vertex, their corners rounded
+to a fine grid, and collected into one compressed file. The converted models stay under CC-BY-SA 4.0.
+
 ## Example boards and schematics
 
 `samples/pic_programmer.kicad_pcb`, `samples/pic_programmer.kicad_sch`,

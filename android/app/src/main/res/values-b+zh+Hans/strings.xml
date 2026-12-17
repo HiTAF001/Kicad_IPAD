@@ -524,4 +524,15 @@
     <string name="t_the_saved_file_did_not_match_what_was_written">保存的文件与写入的内容不一致。</string>
     <string name="t_the_previous_file_could_not_be_restored_either_a">也无法恢复之前的文件。应用中保留了一份备份副本。</string>
     <string name="t_the_previous_file_could_not_be_restored_either">也无法恢复之前的文件。</string>
+    <string name="t_3d_view">3D 视图</string>
+    <string name="t_this_board_cannot_be_shown_in_3d">无法以 3D 形式显示此电路板。</string>
+    <string name="t_preparing_the_3d_view">正在准备 3D 视图…</string>
+    <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">电路板外形未闭合，因此电路板显示为矩形。</string>
+    <string name="t_parts_without_a_3d_model_shown_as_boxes">无 3D 模型且显示为盒子的元件：%1$d / %2$d</string>
+    <string name="t_view_at_an_angle">倾斜查看</string>
+    <string name="t_close_the_3d_view">关闭 3D 视图</string>
+    <string name="t_shows_the_board_with_its_parts_in_3d">以 3D 形式显示电路板及其元件</string>
+    <string name="t_one_finger_turns_the_board_two_fingers_move_and_">单指旋转电路板，双指移动和缩放</string>
+    <string name="t_gestures_in_the_3d_view">3D 视图中的手势</string>
+    <string name="t_the_footprints_and_3d_models_are_from_the_kicad_">封装和 3D 模型来自 KiCad 库，采用 CC-BY-SA 4.0 许可。3D 模型已为本应用转换为三角形。</string>
 </resources>
