@@ -2204,6 +2204,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (enabled) {
                 state.copy(
                     measureMode = true,
+                    view3D = false,
                     editMode = false,
                     drawTool = false,
                     activeEditSheet = null,
@@ -2282,6 +2283,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (enabled) {
                 s.copy(
                     editMode = true,
+                    view3D = false,
                     measureMode = false,
                     measureA = null,
                     measureB = null,
@@ -3437,6 +3439,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { s ->
                 s.copy(
                     editMode = true,
+                    view3D = false,
                     measureMode = false,
                     measureA = null,
                     measureB = null,

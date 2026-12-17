@@ -198,7 +198,12 @@ final class BoardStore: ObservableObject {
             if !measureMode {
                 measureA = nil
                 measureB = nil
-            } else if editMode {
+                return
+            }
+
+            view3D = false
+
+            if editMode {
                 editMode = false
             }
         }
@@ -226,6 +231,10 @@ final class BoardStore: ObservableObject {
                 }
 
                 beginSchematicEditing() // edits need the schematic's files as a document
+            }
+
+            if editMode && !oldValue {
+                view3D = false
             }
 
             if editMode && measureMode {

@@ -27,6 +27,9 @@ namespace
 
 constexpr double RAD = 3.14159265358979323846 / 180;
 
+/// How far the box of a part without a model is off the board (mm).
+constexpr double BOX_GAP = 0.05;
+
 using Rgb = std::array<float, 3>;
 using Mat = std::array<double, 12>; ///< 3 rows of 4
 using Run = std::pair<uint32_t, uint32_t>; ///< first index, count
@@ -720,7 +723,9 @@ private:
             double      tall = std::clamp( 0.4 * std::min( w, h ), 0.4, 6.0 );
 
             // localBox is in the footprint's 2D frame, which the file keeps as seen from the front
-            Mat flat = multiply( translation( fp.pos.x, -fp.pos.y, fp.back ? -tall : m_thickness ), rotation( 2, fp.angle ) );
+            // and it hovers a little: its lower face would flicker in the plane of the board's
+            double z = fp.back ? -tall - BOX_GAP : m_thickness + BOX_GAP;
+            Mat    flat = multiply( translation( fp.pos.x, -fp.pos.y, z ), rotation( 2, fp.angle ) );
             addInstance( box, int( f ), multiply( flat, { w, 0, 0, b.minX, 0, h, 0, -b.maxY, 0, 0, tall, 0 } ), true );
         }
     }

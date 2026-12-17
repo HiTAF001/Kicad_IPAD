@@ -412,15 +412,15 @@ struct ContentView: View {
                     Label("Measure", systemImage: store.measureMode ? "ruler.fill" : "ruler")
                 }
 
-                if store.canShow3D {
-                    Button {
-                        store.setView3D(!store.show3D)
-                    } label: {
-                        Label("3D view", systemImage: store.show3D ? "cube.fill" : "cube")
-                    }
-                }
-
                 if !store.isSchematicView {
+                    if store.canShow3D {
+                        Button {
+                            store.setView3D(!store.show3D)
+                        } label: {
+                            Label("3D view", systemImage: store.show3D ? "cube.fill" : "cube")
+                        }
+                    }
+
                     Button {
                         store.flipped.toggle()
                     } label: {
