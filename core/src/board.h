@@ -288,6 +288,13 @@ struct ModelRef
     bool        hidden = false;
 };
 
+/// A model file kept inside the board (KiCad 9 and later).
+struct EmbeddedModel
+{
+    std::string name; ///< "X.step", referred to as "kicad-embed://X.step"
+    std::string data; ///< as KiCad packs it (zstd)
+};
+
 struct Footprint
 {
     std::string libId;
@@ -365,6 +372,8 @@ public:
     std::vector<Zone>      zones;
     std::vector<Shape>     shapes;
     std::vector<Text>      texts;
+
+    std::vector<EmbeddedModel> embeddedModels;
 
     std::vector<std::string> warnings;
     LegacyRules              legacyRules;

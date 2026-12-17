@@ -333,6 +333,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     if (state.show3D) {
                         Board3DScreen(
                             board = board,
+                            buildScene = viewModel::buildScene,
                             flipped = state.flipped,
                             fitToken = state.fitToken,
                             onFlip = viewModel::setFlipped,

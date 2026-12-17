@@ -12,6 +12,7 @@
  */
 #include "board.h"
 #include "i18n.h"
+#include "base64.h"
 #include "sexpr.h"
 
 #include <algorithm>
@@ -419,6 +420,7 @@ private:
     void parseDimension( N aNode, int aFootprint, const FpXform& aXf );
     void parseTarget( N aNode );
     void parseGenerated( N aNode );
+    void parseEmbeddedFiles( N aNode ); ///< of the board or a footprint: 3D models are kept
 
     int  layerRef( std::string_view aName, bool aWarn = true );
     void layerList( N aNode, std::vector<int>& aOut ); ///< (layers ...) incl. wildcards
@@ -680,8 +682,10 @@ void BoardParser::Parse( const char* aData, size_t aLen )
                 parseTarget( item );
             else if( h == "generated" )
                 parseGenerated( item );
+            else if( h == "embedded_files" )
+                parseEmbeddedFiles( item );
             // ignored: page/paper, group, other generated items, image, table, barcode,
-            // embedded_fonts, embedded_files, net_chains, variants, point, grid_item ...
+            // embedded_fonts, net_chains, variants, point, grid_item ...
         }
         catch( const std::exception& e )
         {
@@ -1793,11 +1797,36 @@ void BoardParser::parseFootprint( N aNode )
                 parseDimension( c, idx, xf );
             else if( k == "model" )
                 m_board.footprints[(size_t) idx].models.push_back( parseModel( c ) );
+            else if( k == "embedded_files" )
+                parseEmbeddedFiles( c );
         }
         catch( const std::exception& e )
         {
             warn( TrF( "Footprint item skipped: {0}", { e.what() } ) );
         }
+    }
+}
+
+
+void BoardParser::parseEmbeddedFiles( N aNode )
+{
+    for( N file = aNode.first(); file; file = file.next() )
+    {
+        N name = file.find( "name" ), type = file.find( "type" ), data = file.find( "data" );
+
+        // a footprint of a board names the file only, its data is in the board's own list
+        if( file.head() != "file" || !name || !type || type.str( 0 ) != "model" || !data )
+            continue;
+
+        EmbeddedModel model;
+        model.name = std::string( name.str( 0 ) );
+        model.data.reserve( size_t( data.end() - data.begin() ) * 3 / 4 );
+        Base64Reader reader( model.data );
+
+        for( N part = data.arg( 0 ); part; part = part.next() )
+            reader.Add( part.text() );
+
+        m_board.embeddedModels.push_back( std::move( model ) );
     }
 }
 

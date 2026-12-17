@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -51,13 +50,13 @@ import kotlinx.coroutines.withContext
 @Composable
 fun Board3DScreen(
     board: LoadedBoard,
+    buildScene: (LoadedBoard) -> BoardScene?,
     flipped: Boolean,
     fitToken: Int,
     onFlip: (Boolean) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     var scene by remember { mutableStateOf<BoardScene?>(null) }
     var failed by remember { mutableStateOf(false) }
     var noteHidden by remember { mutableStateOf(false) }
@@ -78,7 +77,7 @@ fun Board3DScreen(
     LaunchedEffect(board) {
         // not cancelled halfway: the new scene must reach `scene`, which closes it
         withContext(NonCancellable) {
-            val made = withContext(Dispatchers.Default) { BoardScene.build(context, board) }
+            val made = withContext(Dispatchers.Default) { buildScene(board) }
             val old = scene
             scene = made
             failed = made == null

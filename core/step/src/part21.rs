@@ -90,6 +90,22 @@ impl StepFile {
     /// Damaged entities are left out; only a file without any data section is an error.
     pub fn parse(data: &[u8]) -> Result<StepFile, String> {
         let mut file = StepFile::default();
+
+        if file.read(data) {
+            return Ok(file);
+        }
+
+        // a string without an end in the header hides the rest: begin at the line "DATA;"
+        let line = data.windows(6).position(|w| w[0] <= b' ' && w[1..].eq_ignore_ascii_case(b"DATA;"));
+
+        match line {
+            Some(at) if file.read(&data[at..]) => Ok(file),
+            _ => Err("not a STEP file".to_string()),
+        }
+    }
+
+    /// Reads the data sections; false when there is none.
+    fn read(&mut self, data: &[u8]) -> bool {
         let mut s = Scanner { data, pos: 0 };
         let mut in_data = false;
         let mut found = false;
@@ -99,8 +115,8 @@ impl StepFile {
 
             if in_data {
                 if let Some((id, entity)) = s.entity() {
-                    if file.entities.insert(id, entity).is_none() {
-                        file.order.push(id);
+                    if self.entities.insert(id, entity).is_none() {
+                        self.order.push(id);
                     }
 
                     continue;
@@ -121,7 +137,7 @@ impl StepFile {
             s.skip_statement();
         }
 
-        if found { Ok(file) } else { Err("not a STEP file".to_string()) }
+        found
     }
 
     pub fn get(&self, id: u64) -> Option<&Entity> {
@@ -387,5 +403,11 @@ mod tests {
         assert!(StepFile::parse(b"solid cube").is_err());
         assert!(StepFile::parse(b"").is_err());
         assert!(StepFile::parse(b"DATA;#1=A('").unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_header_with_a_lost_quote() {
+        let f = StepFile::parse(b"HEADER;\nFILE_NAME(part.step','',(''));\nENDSEC;\nDATA;\n#1=P('a');\nENDSEC;").unwrap();
+        assert_eq!(f.get(1).unwrap().records[0].args[0].as_str(), Some("a"));
     }
 }

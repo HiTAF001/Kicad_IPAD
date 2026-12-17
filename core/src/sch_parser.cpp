@@ -9,6 +9,7 @@
  * Reader for KiCad 6 .. 10 schematic files (.kicad_sch) and the sheet hierarchy.
  */
 #include "schematic.h"
+#include "base64.h"
 #include "i18n.h"
 #include "sexpr.h"
 
@@ -1083,36 +1084,7 @@ private:
     static std::string decodeBase64( const std::string& in )
     {
         std::string out;
-        uint32_t    val = 0;
-        int         bits = -8;
-
-        for( char ch : in )
-        {
-            int d;
-
-            if( ch >= 'A' && ch <= 'Z' )
-                d = ch - 'A';
-            else if( ch >= 'a' && ch <= 'z' )
-                d = ch - 'a' + 26;
-            else if( ch >= '0' && ch <= '9' )
-                d = ch - '0' + 52;
-            else if( ch == '+' )
-                d = 62;
-            else if( ch == '/' )
-                d = 63;
-            else
-                continue;
-
-            val = ( ( val << 6 ) | (uint32_t) d ) & 0xFFFFFF; // only the last 24 bits matter
-            bits += 6;
-
-            if( bits >= 0 )
-            {
-                out.push_back( (char) ( ( val >> bits ) & 0xFF ) );
-                bits -= 8;
-            }
-        }
-
+        Base64Reader( out ).Add( in );
         return out;
     }
 

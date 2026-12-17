@@ -38,6 +38,7 @@ add_library( kpcore STATIC
     core/src/libpack.cpp
     core/src/model3d.cpp
     core/src/outline.cpp
+    core/src/part_models.cpp
     core/src/scene3d.cpp
     core/src/camera3d.cpp
     core/src/xml.cpp
@@ -59,6 +60,12 @@ target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
 # zip archives of fabrication files are inflated with zlib (part of the iOS SDK too)
 find_package( ZLIB REQUIRED )
 target_link_libraries( kpcore PUBLIC ZLIB::ZLIB )
+
+find_package( Threads REQUIRED )
+target_link_libraries( kpcore PUBLIC Threads::Threads )
+
+# STEP models (Rust)
+include( core/step/step.cmake )
 
 if( CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU" )
     target_compile_options( kpcore PRIVATE -Wall -Wextra -Wno-unused-parameter )
@@ -262,6 +269,18 @@ add_test( NAME scene3d_sample
 set_tests_properties( scene3d_sample PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=2 meshes=19 .*outline=closed" )
 add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d_boxes.png 160 )
 set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=56 meshes=2 .*outline=closed" )
+
+if( NETLOOM_STEP_FOUND )
+    # STEP models inside the board and in the project's folder; one is nowhere
+    add_test( NAME scene3d_own_models
+              COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/own_models.kicad_pcb
+                      ${CMAKE_BINARY_DIR}/scene3d_own.png 160 --list )
+    set_tests_properties( scene3d_own_models PROPERTIES PASS_REGULAR_EXPRESSION
+                          "parts=4 boxes=1 meshes=4 triangles=44 .*outline=closed.*box.NONE1" )
+    add_test( NAME step_converter
+              COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
+                      --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )
+endif()
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

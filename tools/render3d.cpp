@@ -19,6 +19,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -248,6 +249,35 @@ private:
     kp_frame3d frame;
 };
 
+/// Adds the STEP files of the project folder that the board asks for, as the apps do.
+int addProjectModels( kp_part_models* aModels, const std::string& aBoard, const std::string& aFolder )
+{
+    namespace fs = std::filesystem;
+
+    std::error_code ec;
+    fs::path        root = fs::u8path( aFolder.empty() ? aBoard : aFolder );
+    int             added = 0;
+
+    if( aFolder.empty() )
+        root = fs::absolute( root, ec ).parent_path();
+
+    for( fs::recursive_directory_iterator it( root, fs::directory_options::skip_permission_denied, ec ), end;
+         !ec && it != end; it.increment( ec ) )
+    {
+        std::string name = it->path().u8string();
+
+        if( !it->is_regular_file( ec ) || !kp_part_models_wants( aModels, name.c_str() ) )
+            continue;
+
+        std::ifstream in( it->path(), std::ios::binary );
+        std::string   data { std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() };
+        added += kp_part_models_add( aModels, name.c_str(), data.data(), data.size() );
+    }
+
+    kp_part_models_search_done( aModels );
+    return added;
+}
+
 } // namespace
 
 
@@ -257,7 +287,7 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
 
     const char* path = argv[0];
     const char* outPath = argv[1];
-    std::string packPath;
+    std::string packPath, project;
     int         width = 1200, height = 0;
     double      zoom = 1, moveX = 0, moveY = 0;
     bool        list = false, boxesOnly = false;
@@ -269,6 +299,8 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
 
         if( a == "--models" && i + 1 < argc )
             packPath = argv[++i];
+        else if( a == "--project" && i + 1 < argc )
+            project = argv[++i];
         else if( a == "--yaw" && i + 1 < argc )
             camera.yaw = atof( argv[++i] );
         else if( a == "--pitch" && i + 1 < argc )
@@ -317,8 +349,19 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
         return 1;
 
     auto        t0 = Clock::now();
-    kp_scene3d* scene = kp_scene3d_build( board, boxesOnly ? nullptr : pack );
+    kp_part_models* own = kp_part_models_create();
+    int             files = 0;
+
+    if( !boxesOnly && kp_part_models_update( own, board, pack ) > 0 )
+        files = addProjectModels( own, path, project );
+
+    double          modelMs = std::chrono::duration<double, std::milli>( Clock::now() - t0 ).count();
+
+    t0 = Clock::now();
+    kp_scene3d* scene = kp_scene3d_build( board, boxesOnly ? nullptr : pack, own );
     double      ms = std::chrono::duration<double, std::milli>( Clock::now() - t0 ).count();
+    kp_part_models_free( own );
+    printf( "own models: %d files of the project, %.0f ms\n", files, modelMs );
 
     if( !scene )
     {
@@ -473,7 +516,7 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
 int CmdCheckCamera( const char* aPath, kp_board* ( *aLoad )( const char* aPath ) )
 {
     kp_board*   board = aLoad( aPath );
-    kp_scene3d* scene = board ? kp_scene3d_build( board, nullptr ) : nullptr;
+    kp_scene3d* scene = board ? kp_scene3d_build( board, nullptr, nullptr ) : nullptr;
 
     if( !scene )
         return 1;

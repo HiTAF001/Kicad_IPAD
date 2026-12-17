@@ -1,0 +1,130 @@
+(kicad_pcb
+	(version 20260206)
+	(generator "netloom")
+	(generator_version "10.0")
+	(general (thickness 1.6) (legacy_teardrops no))
+	(paper "A4")
+	(layers
+		(0 "F.Cu" signal)
+		(2 "B.Cu" signal)
+		(5 "F.SilkS" user "F.Silkscreen")
+		(7 "B.SilkS" user "B.Silkscreen")
+		(1 "F.Mask" user)
+		(3 "B.Mask" user)
+		(13 "F.Paste" user)
+		(15 "B.Paste" user)
+		(25 "Edge.Cuts" user)
+		(31 "F.CrtYd" user "F.Courtyard")
+		(35 "F.Fab" user)
+	)
+	(net 0 "")
+	(footprint "test:IN1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000010")
+		(at 110 100)
+		(property "Reference" "IN1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000010") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "IN1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000010") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(fp_rect (start -3 -3) (end 3 3) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "00000000-0000-0000-0003-000000000010"))
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000010"))
+		(embedded_files
+			(file
+				(name "inside.step")
+				(type model)
+				(checksum "4D2C2F044B12E5DA0F16A5B9DAF807FC")
+			)
+		)
+		(model "kicad-embed://inside.step"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
+	(footprint "test:PRJ1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000020")
+		(at 120 100)
+		(property "Reference" "PRJ1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000020") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "PRJ1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000020") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(fp_rect (start -3 -3) (end 3 3) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "00000000-0000-0000-0003-000000000020"))
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000020"))
+		(model "D:/a folder of another computer/Block.STEP"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 30))
+		)
+	)
+	(footprint "test:PRJ2"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000030")
+		(at 130 100)
+		(property "Reference" "PRJ2" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000030") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "PRJ2" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000030") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(fp_rect (start -3 -3) (end 3 3) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "00000000-0000-0000-0003-000000000030"))
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000030"))
+		(model "${KIPRJMOD}/models/block.wrl"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
+	(footprint "test:NONE1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000040")
+		(at 140 100)
+		(property "Reference" "NONE1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000040") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "NONE1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000040") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(fp_rect (start -3 -3) (end 3 3) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd") (uuid "00000000-0000-0000-0003-000000000040"))
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000040"))
+		(model "${KIPRJMOD}/models/missing.step"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
+	(gr_rect (start 100 90) (end 150 110) (stroke (width 0.1) (type default)) (fill no) (layer "Edge.Cuts") (uuid "00000000-0000-0000-0005-000000000001"))
+	(embedded_files
+		(file
+			(name "inside.step")
+			(type model)
+			(data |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
+				amMMWdQHP1Q6HgapWbUC|
+			)
+			(checksum "4D2C2F044B12E5DA0F16A5B9DAF807FC")
+		)
+	)
+)

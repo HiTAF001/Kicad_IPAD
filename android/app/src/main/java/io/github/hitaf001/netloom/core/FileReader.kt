@@ -172,6 +172,38 @@ object FileReader {
     }
 
     /**
+     * Calls [action] for every file below [folderDocUri], the folder's own files first, in at most
+     * [maxFolders] folders. What cannot be listed is left out.
+     */
+    fun forEachFile(context: Context, treeUri: Uri, folderDocUri: Uri, maxFolders: Int, action: (SafEntry) -> Unit) {
+        val folders = ArrayDeque(listOf(folderDocUri))
+        var listed = 0
+
+        while (folders.isNotEmpty() && listed < maxFolders) {
+            listed += 1
+            val children = try {
+                SafTree.children(context, treeUri, folders.removeFirst())
+            } catch (_: Exception) {
+                continue
+            }
+            for (child in children) {
+                if (!child.isFolder) {
+                    action(child)
+                } else if (!child.name.endsWith("-backups")) {
+                    folders.addLast(child.uri)
+                }
+            }
+        }
+    }
+
+    /** The bytes of a file, or null when it cannot be read or has more than [maxBytes]. */
+    fun readOrNull(context: Context, uri: Uri, maxBytes: Long): ByteArray? = try {
+        readBytesCapped(context, uri, maxBytes)
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
      * Reads direct regular non-hidden files from a folder [folderDocUri] inside a SAF tree
      * [treeUri] (one level deep, for Gerber sets).
      */

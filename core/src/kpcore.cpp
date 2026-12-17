@@ -19,6 +19,7 @@
 #include "fab.h"
 #include "gerber.h"
 #include "schematic.h"
+#include "part_models.h"
 #include "scene3d.h"
 #include "sch_pick.h"
 #include "document.h"
@@ -3745,6 +3746,12 @@ extern "C" void kp_zrules_free( kp_zrules* rules )
 
 static_assert( sizeof( kp_vertex3 ) == sizeof( kp::Vertex3 ), "kp_vertex3 mirrors kp::Vertex3" );
 
+struct kp_part_models
+{
+    kp::PartModels models;
+};
+
+
 struct kp_scene3d
 {
     kp::Scene3D scene;
@@ -3762,7 +3769,64 @@ struct kp_scene3d
 };
 
 
-extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack* models )
+extern "C" kp_part_models* kp_part_models_create( void )
+{
+    return new( std::nothrow ) kp_part_models;
+}
+
+
+extern "C" void kp_part_models_free( kp_part_models* models )
+{
+    delete models;
+}
+
+
+extern "C" int32_t kp_part_models_update( kp_part_models* models, const kp_board* board, const kp_libpack* pack )
+{
+    if( !models || !board || board->sch )
+        return 0;
+
+    try
+    {
+        return models->models.Update( board->board, pack ? &pack->pack : nullptr );
+    }
+    catch( const std::exception& )
+    {
+        return 0; // out of memory
+    }
+}
+
+
+extern "C" void kp_part_models_search_done( kp_part_models* models )
+{
+    if( models )
+        models->models.SearchDone();
+}
+
+
+extern "C" int kp_part_models_wants( const kp_part_models* models, const char* path )
+{
+    return models && path && models->models.Wants( path );
+}
+
+
+extern "C" int kp_part_models_add( kp_part_models* models, const char* path, const void* data, size_t size )
+{
+    if( !models || !path || !data )
+        return 0;
+
+    try
+    {
+        return models->models.Add( path, std::string_view( static_cast<const char*>( data ), size ) );
+    }
+    catch( const std::exception& )
+    {
+        return 0; // out of memory
+    }
+}
+
+
+extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack* models, const kp_part_models* own )
 {
     if( !board || board->sch )
         return nullptr;
@@ -3770,13 +3834,14 @@ extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack
     try
     {
         auto     out = std::make_unique<kp_scene3d>();
-        kp::Mesh own;
+        kp::Mesh fresh;
         bool     released = board->mesh.vertices.empty();
 
         if( released )
-            kp::BuildMesh( board->board, own );
+            kp::BuildMesh( board->board, fresh );
 
-        kp::BuildScene3D( board->board, released ? own : board->mesh, models ? &models->pack : nullptr, out->scene );
+        kp::BuildScene3D( board->board, released ? fresh : board->mesh, models ? &models->pack : nullptr,
+                          own ? &own->models : nullptr, out->scene );
         return out.release();
     }
     catch( const std::exception& )

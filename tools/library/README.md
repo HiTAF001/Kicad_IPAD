@@ -38,7 +38,8 @@ a new SHA-256 in the action.
 
 A board names its models as `${KICAD10_3DMODEL_DIR}/Library.3dshapes/Name.step`; the pack is searched for
 `Library:Name`, then for the name alone, whatever the extension, so boards of older KiCad versions find
-their models too. A model that is not there (a third-party or embedded one) is shown as a glassy box.
+their models too. A model that is not there is taken from the board (embedded) or its project
+folder when it is a STEP file there (`core/src/part_models.*`); otherwise the part is a glassy box.
 
 ## In the apps
 

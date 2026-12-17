@@ -36,6 +36,12 @@ were composed or drawn for Netloom.
 `tools/stb_image_write.h` - Sean Barrett, public domain / MIT (dual). Used only by the `kpcli`
 desktop tool, not by the app.
 
+## Rust standard library
+
+The STEP converter (`core/step`) is linked with the Rust standard library - Copyright The Rust Project
+Contributors, <https://github.com/rust-lang/rust>, licensed under the MIT licence or the Apache License 2.0.
+No other Rust libraries are used.
+
 ## KiCad footprint library
 
 The apps may contain KiCad's official footprint library (`footprints.nlpack`, made as described in

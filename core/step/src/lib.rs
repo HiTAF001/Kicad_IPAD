@@ -10,7 +10,8 @@
 //! STEP (ISO 10303-21) models of parts as coloured triangles.
 //!
 //! part21 reads the file, shape makes curves and surfaces from its entities, style finds the colours,
-//! brep the solids and their places, mesh turns faces into triangles. No other libraries are used.
+//! brep the solids and their places, mesh turns faces into triangles; zstd unpacks the files that KiCad
+//! keeps inside a board. No other libraries are used.
 
 pub mod brep;
 pub mod cdt;
@@ -23,5 +24,6 @@ pub mod part21;
 pub mod shape;
 pub mod style;
 pub mod surface;
+pub mod zstd;
 
 mod ffi;

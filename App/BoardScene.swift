@@ -40,9 +40,9 @@ final class BoardScene: @unchecked Sendable {
     let handle: OpaquePointer
 
     /// Nil when the board cannot be shown (a schematic, or too little memory).
-    static func build(_ board: LoadedBoard) -> BoardScene? {
+    static func build(_ board: LoadedBoard, own: PartModels) -> BoardScene? {
         guard let device = MetalContext.shared.device,
-              let handle = board.makeScene3D(models: ModelPack.shared?.handle) else { return nil }
+              let handle = board.makeScene3D(models: ModelPack.shared?.handle, own: own) else { return nil }
 
         if let scene = BoardScene(handle: handle, device: device) {
             return scene

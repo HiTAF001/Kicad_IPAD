@@ -70,8 +70,12 @@ struct Scene3D
     std::vector<std::string> missing;              ///< references of parts shown as a box
 };
 
-/// aModels may be null: every part is a box then. aMesh is the 2D mesh of aBoard.
-void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, Scene3D& aOut );
+class PartModels;
+
+/// aModels may be null: every part is a box then, but for those aOwn (may be null) has a model for.
+/// aMesh is the 2D mesh of aBoard.
+void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, const PartModels* aOwn,
+                   Scene3D& aOut );
 
 /// The item of aModels a footprint's model path stands for, -1 = none.
 int32_t FindModel( const LibPack& aModels, const std::string& aPath );

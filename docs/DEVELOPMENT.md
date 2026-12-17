@@ -40,6 +40,8 @@ core/            Portable C++17 core (compiles on iOS, Linux, Windows, macOS)
   src/outline.*      Joins Edge.Cuts lines and arcs into closed outlines (DRC, 3D view)
   src/scene3d.*      Board in 3D: board faces from the 2D meshes, edge and hole walls, placed models
   src/camera3d.*     Camera of the 3D view (orbit, pan, zoom, fit) and its light
+  src/part_models.*  3D models that are not in the library: STEP files in the board or its project
+  step/              The STEP converter: a Rust library without dependencies (step.cmake links it)
   include/kpcore.h   Flat C API used by Swift
 App/             SwiftUI UI + Metal renderer
 tools/kpcli.cpp  Desktop test tool: stats, PNG output (mimics Metal renderer)
@@ -57,6 +59,16 @@ without its holes, then paints mask, openings, bare copper and silkscreen (`kp_f
 board edge are instanced triangles with a depth test. The recipe is in `kpcore.h` at
 `kp_scene3d`; OpenGL ES (`scene_renderer.cpp`), Metal (`Board3DView.swift`) and the software renderer
 (`tools/render3d.cpp`) follow it.
+
+STEP models: `core/step` (Rust, only its standard library) reads a STEP file and returns triangles by
+colour through the C interface `netloom_step.h`. `part21.rs` reads the file, `shape.rs` / `curve.rs` /
+`surface.rs` make the geometry, `brep.rs` the solids and their places, `mesh.rs` and `cdt.rs` the
+triangles, `zstd.rs` unpacks what KiCad keeps inside a board. Rust (rustup) is needed to build it; CMake
+without Rust builds the core without it, and these parts are boxes. Devices need their target once:
+`rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android` for Android,
+`aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios` for Xcode (`tools/build_step_ios.sh`). The
+app searches the open project's folder by file name, because the paths in a board are often those of
+another computer.
 
 ### Testing the core on a desktop
 
@@ -100,6 +112,7 @@ Validation (using KiCad 7's own Python API as reference):
 - **Eagle boards** (`tools/oracle/eagle_compare.py`): 5 open-license designs (Adafruit, SparkFun; Eagle 6.4 … 9.6) compared item-by-item against KiCad 10.0.4's `kicad-cli pcb import --format eagle` output: 177 footprints, 491 pads, 1489 tracks, 232 vias, 14 zones, 10 footprint zones identical (1 nm); 10,841 of 10,882 footprint drawings identical (remaining 41: corner count difference from KiCad expanding filled logo polygons via Clipper), 195/223 visible zones and 99/136 board texts identical. Text differences from KiCad 10.0.4's legacy text placement code; Netloom follows KiCad's current (master) rules. Dimensions KiCad placed on undefined layer not compared.
 - **Eagle schematics** (`tools/oracle/eagle_sch_compare.py`): since `kicad-cli` cannot read Eagle schematics, reference is the board KiCad imported from the same design: 5 designs, 128 board nets identical with same pads (457 pads). 98 net names identical; 30 are single-piece nets KiCad also didn't label (taking `Net-(...)` name like KiCad).
 - **3D placement** (`tools/oracle/scene3d_compare.py`): position of each part in the 3D view against `kicad-cli pcb export glb` of KiCad 10: 857 of 857 parts on 14 boards agree, worst difference 0.004 mm. KiCad lifts parts by the copper and mask thickness; that one height per side is left out of the comparison. Parts whose model is not in KiCad's library are boxes and not compared.
+- **STEP converter:** all 7,241 STEP files of KiCad 10's library, size, area, volume and area per colour against what `kicad-cli pcb export glb` makes of them: no file fails, 83 differ by more than 1 % (the largest differences are coil and LED models where our mesh is closed and KiCad's seems to lack a face; 62 of our meshes have open edges), 9 of 2.6 million faces are without triangles; 28 ms per file on a PC. The manufacturers' files in KiCad's demo projects (32 files, 33 embedded ones) convert too. ctest: `step_converter`, `scene3d_own_models`.
 - **Impedance** (YH0): microstrip, stripline, and coupled microstrip match KiCad 10's calculator in 926 cases (`samples/calc/impedance_kicad10.txt`; KiCad's transline code compiled standalone as oracle). KiCad's coupled stripline is buggy, so tested against 2D field solver (`tools/oracle/fd_stripline.py`): Zdiff ≤ 2.9% (`samples/calc/stripline_field.txt`). Stackup reading matches pcbnew + IPC-2581 on 19 boards (`tools/oracle/stackup_compare.py`). Coated microstrip (solder mask, embedded) and coplanar waveguide (CPW, CPWG) via core's 2D field solver (`core/src/field_solver.*`): ≤ 0.3% vs exact thin-track limits, ≤ 0.1% vs 4× finer gridded Python version of same method (`tools/oracle/fd_line.py`) for thick copper (`samples/calc/line_field.txt`).
   Details and KiCad bugs found: `docs/allegro-denklik.md`.
 
@@ -125,6 +138,7 @@ python tools\i18n\generate.py
 
 ```sh
 brew install xcodegen
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim   # https://rustup.rs
 xcodegen generate
 open Netloom.xcodeproj
 ```

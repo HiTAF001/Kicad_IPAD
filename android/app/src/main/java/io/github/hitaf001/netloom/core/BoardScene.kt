@@ -38,9 +38,9 @@ class BoardScene private constructor(private var handle: Long) : AutoCloseable {
 
     companion object {
         /** Null when the board cannot be shown (a schematic, or too little memory). */
-        fun build(context: Context, board: LoadedBoard): BoardScene? {
-            val models = ModelPack.handle(context)
-            val handle = board.withHandleOrNull { NativeCore.sceneBuild(it, models) } ?: 0L
+        fun build(context: Context, board: LoadedBoard, own: PartModels): BoardScene? {
+            val pack = ModelPack.handle(context)
+            val handle = board.withHandleOrNull { own.buildScene(context, it, pack) } ?: 0L
             return if (handle != 0L) BoardScene(handle) else null
         }
     }

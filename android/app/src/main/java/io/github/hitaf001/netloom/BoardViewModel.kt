@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
 import io.github.hitaf001.netloom.core.BoardKind
+import io.github.hitaf001.netloom.core.BoardScene
 import io.github.hitaf001.netloom.core.DRCEntry
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.DRCReport
@@ -41,6 +42,7 @@ import io.github.hitaf001.netloom.core.LocationScanner
 import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
+import io.github.hitaf001.netloom.core.PartModels
 import io.github.hitaf001.netloom.core.PcbUpdatePlan
 import io.github.hitaf001.netloom.core.PcbUpdateReport
 import io.github.hitaf001.netloom.core.PickedItem
@@ -588,6 +590,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var fileUri: Uri? = null
     private var fileWritable: Boolean = false
     private var projectFolderUri: Uri? = null
+
+    /** 3D models inside the open board and in its project folder. */
+    private var partModels = PartModels(null, null)
     private var projectTreeUri: Uri? = null
     private var projectFileUris: Map<String, Uri> = emptyMap()
     private var parkedView: ParkedView? = null
@@ -653,6 +658,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         super.onCleared()
         dropPcbPlan()
+        partModels.close()
         _uiState.value.browser.preview?.board?.close()
         _uiState.value.board?.close()
         document?.close()
@@ -1324,6 +1330,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             parkedView = null
             projectFolderUri = folderUri
             projectTreeUri = treeUri
+            partModels.close()
+            partModels = PartModels(treeUri, folderUri)
             projectFileUris = fileUris
             schematicSource = when {
                 sheetFile != null && fileUri != null ->
@@ -1664,6 +1672,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         fileWritable = false
         projectFolderUri = null
         projectTreeUri = null
+        partModels.close()
+        partModels = PartModels(null, null)
         projectFileUris = emptyMap()
         projectRules = null
         designRulesText = null
@@ -2005,6 +2015,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun requestFit() {
         _uiState.update { it.copy(fitToken = it.fitToken + 1) }
     }
+
+    /** [board] in 3D; slow, for a background thread. */
+    fun buildScene(board: LoadedBoard): BoardScene? = BoardScene.build(getApplication(), board, partModels)
 
     fun setView3D(enabled: Boolean) {
         _uiState.update {

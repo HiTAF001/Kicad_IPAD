@@ -361,7 +361,14 @@ final class BoardStore: ObservableObject {
     // schematic editing (only while a sheet of it is shown; parked with the view otherwise)
     private var schDocument: SchematicDocument?
     /// Where an edited schematic goes: the project folder, or the one schematic file opened.
-    private var projectFolderURL: URL?
+    private var projectFolderURL: URL? {
+        didSet {
+            partModels = PartModels(folder: projectFolderURL)
+        }
+    }
+
+    /// 3D models inside the open board and in its project folder.
+    private(set) var partModels = PartModels(folder: nil)
     private var pendingFolderURL: URL?
     private var schematicFileURL: URL?
     private var schematicDemo = false
@@ -2729,6 +2736,38 @@ enum FileReader {
         }
 
         return try result.get()
+    }
+
+    /// Calls action for the files below a folder, not for more than a few thousand entries. What
+    /// cannot be listed is left out; a file that is only in the cloud gets its own name.
+    static func forEachFile(below folder: URL, _ action: (URL) -> Void) {
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                folder.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        guard let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey],
+                                                          options: [.skipsPackageDescendants]) else { return }
+        var left = 20_000
+
+        for case let entry as URL in walker {
+            let name = entry.lastPathComponent
+            left -= 1
+
+            guard left > 0 else { return }
+
+            if (try? entry.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
+                if name.hasPrefix(".") || name.hasSuffix("-backups") {
+                    walker.skipDescendants()
+                }
+            } else if !name.hasPrefix(".") {
+                action(entry)
+            } else if name.hasSuffix(".icloud"), name.count > 8 {
+                action(entry.deletingLastPathComponent().appendingPathComponent(String(name.dropFirst().dropLast(7))))
+            }
+        }
     }
 
     /// KiCad project files (schematics, boards, project files) among the picked files and

@@ -920,9 +920,33 @@ object NativeCore {
     // A camera is a DoubleArray of 6, changed in place: target x, y, z (mm), yaw, pitch (degrees; 90 =
     // the front side from above), distance (mm). Finger movements are in view heights, Y down.
 
-    /** The scene of [board]; [models] = library pack of 3D models, 0 = parts are boxes. 0 = nothing to show. Slow. */
+    /**
+     * The scene of [board]; [pack] = library pack of 3D models, 0 = parts are boxes; [own] = models from
+     * elsewhere ([partModelsCreate]) or 0. 0 = nothing to show. Slow.
+     */
     @JvmStatic
-    external fun sceneBuild(board: Long, models: Long): Long
+    external fun sceneBuild(board: Long, pack: Long, own: Long): Long
+
+    /** Models that are not in the pack ([PartModels]); kp_part_models in kpcore.h. */
+    @JvmStatic
+    external fun partModelsCreate(): Long
+
+    @JvmStatic
+    external fun partModelsFree(models: Long)
+
+    /** Converts the models inside the board; the number of models that only a file of the project can give. Slow. */
+    @JvmStatic
+    external fun partModelsUpdate(models: Long, board: Long, pack: Long): Int
+
+    @JvmStatic
+    external fun partModelsWants(models: Long, fileName: String): Boolean
+
+    /** Converts a wanted file; false when it has nothing to show. */
+    @JvmStatic
+    external fun partModelsAdd(models: Long, fileName: String, data: ByteArray): Boolean
+
+    @JvmStatic
+    external fun partModelsSearchDone(models: Long)
 
     @JvmStatic
     external fun sceneFree(scene: Long)

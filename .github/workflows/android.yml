@@ -34,6 +34,10 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      # the STEP converter (core/step)
+      - name: Rust targets
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+
       - name: Accept Android SDK licences
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"

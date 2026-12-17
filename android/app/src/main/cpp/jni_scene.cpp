@@ -50,11 +50,51 @@ void writeCamera( JNIEnv* aEnv, jdoubleArray aArray, const kp_camera3d& aCamera 
 } // namespace
 
 
-/** The scene of a board; aPack = library pack of models, 0 = parts are boxes. 0 when there is nothing to show. */
-JNI_FN( jlong, sceneBuild )( JNIEnv*, jclass, jlong aBoard, jlong aPack )
+JNI_FN( jlong, partModelsCreate )( JNIEnv*, jclass )
+{
+    return handle( kp_part_models_create() );
+}
+
+
+JNI_FN( void, partModelsFree )( JNIEnv*, jclass, jlong aModels )
+{
+    kp_part_models_free( ptr<kp_part_models>( aModels ) );
+}
+
+
+JNI_FN( jint, partModelsUpdate )( JNIEnv*, jclass, jlong aModels, jlong aBoard, jlong aPack )
 {
     const BoardPtr board = boardShared( aBoard );
-    kp_scene3d*    scene = kp_scene3d_build( board.get(), libpackPtr( aPack ) );
+    return kp_part_models_update( ptr<kp_part_models>( aModels ), board.get(), libpackPtr( aPack ) );
+}
+
+
+JNI_FN( jboolean, partModelsWants )( JNIEnv* aEnv, jclass, jlong aModels, jstring aFileName )
+{
+    return kp_part_models_wants( ptr<kp_part_models>( aModels ), fromJString( aEnv, aFileName ).c_str() ) != 0;
+}
+
+
+JNI_FN( jboolean, partModelsAdd )( JNIEnv* aEnv, jclass, jlong aModels, jstring aFileName, jbyteArray aData )
+{
+    const ByteView data( aEnv, aData );
+    return kp_part_models_add( ptr<kp_part_models>( aModels ), fromJString( aEnv, aFileName ).c_str(), data.data(),
+                               data.size() ) != 0;
+}
+
+
+JNI_FN( void, partModelsSearchDone )( JNIEnv*, jclass, jlong aModels )
+{
+    kp_part_models_search_done( ptr<kp_part_models>( aModels ) );
+}
+
+
+/** The scene of a board; aPack = library pack of models, 0 = parts are boxes; aOwn = models from elsewhere or 0.
+ *  0 when there is nothing to show. */
+JNI_FN( jlong, sceneBuild )( JNIEnv*, jclass, jlong aBoard, jlong aPack, jlong aOwn )
+{
+    const BoardPtr board = boardShared( aBoard );
+    kp_scene3d*    scene = kp_scene3d_build( board.get(), libpackPtr( aPack ), ptr<kp_part_models>( aOwn ) );
     return scene ? handle( new ScenePtr( scene, kp_scene3d_free ) ) : 0;
 }
 

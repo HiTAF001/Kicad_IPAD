@@ -1013,9 +1013,30 @@ typedef struct
     float   matrix[12];  /**< 3 rows of 4, mesh -> world */
 } kp_instance3d;
 
+/*
+ * Models that are not in the pack: STEP files inside the board, or of its project. The caller
+ * looks through the files of the project and adds those that are asked for; folders do not count,
+ * because the board's paths are often those of another computer. Keep one of these while the board
+ * is open: what it converted stays, also when the board changes. Any thread.
+ */
+typedef struct kp_part_models kp_part_models;
+
+kp_part_models*      kp_part_models_create( void );
+void                 kp_part_models_free( kp_part_models* models );
+/** Converts the models inside the board (may take a while; pack may be NULL). Returns the number of
+ *  models that only a file of the project can give; 0 = no need to look. */
+int32_t              kp_part_models_update( kp_part_models* models, const kp_board* board, const kp_libpack* pack );
+/** 1 when a file with this name or path (UTF-8) is wanted. */
+int                  kp_part_models_wants( const kp_part_models* models, const char* path );
+/** Converts a wanted file. 0 when it is not wanted or has nothing to show. */
+int                  kp_part_models_add( kp_part_models* models, const char* path, const void* data, size_t size );
+/** All files were looked through; what is missing is not asked for again. */
+void                 kp_part_models_search_done( kp_part_models* models );
+
 /** May take a while (it unpacks the models): not on the main thread. models = a pack made with
- *  `kpcli libpack models`, NULL = parts are boxes. NULL for a schematic. */
-kp_scene3d*          kp_scene3d_build( const kp_board* board, const kp_libpack* models );
+ *  `kpcli libpack models`, NULL = parts are boxes; own = models from elsewhere or NULL. NULL for a
+ *  schematic. */
+kp_scene3d*          kp_scene3d_build( const kp_board* board, const kp_libpack* models, const kp_part_models* own );
 void                 kp_scene3d_free( kp_scene3d* scene );
 /** x, y pairs; count = number of floats. */
 const float*         kp_scene3d_flat_vertices( const kp_scene3d* scene, size_t* count );

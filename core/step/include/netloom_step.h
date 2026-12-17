@@ -20,7 +20,7 @@ extern "C" {
 
 typedef struct StepModel StepModel;
 
-/// aChord in mm, aAngle in radians. NULL when the file has nothing to show; aError then says why.
+/// aData: a STEP file, as it is or packed with zstd. aChord in mm, aAngle in radians. NULL when the file has nothing to show; aError then says why.
 StepModel* ns_step_convert( const uint8_t* aData, size_t aLength, double aChord, double aAngle, char* aError,
                             size_t aErrorSize );
 void ns_step_free( StepModel* aModel );

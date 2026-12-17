@@ -55,6 +55,10 @@ jobs:
           sudo xcode-select -s "$XCODE"
           echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') SDK $(xcrun --sdk iphoneos --show-sdk-version)"
 
+      # the STEP converter (core/step) is built by an Xcode build phase
+      - name: Rust targets
+        run: rustup target add aarch64-apple-ios
+
       - name: Install XcodeGen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"

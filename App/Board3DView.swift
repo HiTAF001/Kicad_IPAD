@@ -612,7 +612,8 @@ struct Board3DScreen: View {
         }
         .task(id: ObjectIdentifier(board)) {
             let board = board
-            let made = await Task.detached(priority: .userInitiated) { BoardScene.build(board) }.value
+            let models = store.partModels
+            let made = await Task.detached(priority: .userInitiated) { BoardScene.build(board, own: models) }.value
 
             // another edit came in the meantime
             guard !Task.isCancelled else { return }

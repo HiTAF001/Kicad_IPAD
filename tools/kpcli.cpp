@@ -2871,7 +2871,7 @@ int main( int argc, char** argv )
 
     fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
-                     "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--boxes] [--yaw D] [--pitch D]\n"
+                     "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"
                      "                 [--zoom F] [--move X Y] [--list]\n"
                      "  kpcli check3d <file>\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"

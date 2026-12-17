@@ -2,7 +2,11 @@
 
 use crate::brep;
 use crate::mesh::Tolerance;
+use crate::zstd;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+
+/// The most that a packed file may have inside.
+const UNPACKED_LIMIT: usize = 512 << 20;
 
 struct FlatPart {
     color: [u8; 4],
@@ -26,6 +30,14 @@ fn flat(parts: Vec<brep::Part>) -> Vec<FlatPart> {
         .collect()
 }
 
+fn convert(bytes: &[u8], tol: &Tolerance) -> Result<(Vec<brep::Part>, brep::Report), String> {
+    if zstd::is_packed(bytes) {
+        return brep::convert(&zstd::unpack(bytes, UNPACKED_LIMIT)?, tol);
+    }
+
+    brep::convert(bytes, tol)
+}
+
 /// Null when the file has nothing to show; aError then holds the reason.
 ///
 /// # Safety
@@ -42,7 +54,7 @@ pub unsafe extern "C" fn ns_step_convert(
     let bytes = if data.is_null() { &[] } else { std::slice::from_raw_parts(data, length) };
 
     // a damaged file must never take the app down
-    let result = catch_unwind(AssertUnwindSafe(|| brep::convert(bytes, &Tolerance { chord, angle })))
+    let result = catch_unwind(AssertUnwindSafe(|| convert(bytes, &Tolerance { chord, angle })))
         .unwrap_or_else(|_| Err("internal error".to_string()));
 
     match result {

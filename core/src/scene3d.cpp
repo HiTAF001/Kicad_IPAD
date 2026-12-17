@@ -9,6 +9,7 @@
  * The board in 3D, see scene3d.h.
  */
 #include "scene3d.h"
+#include "part_models.h"
 
 #include "geom.h"
 #include "mesh_acc.h"
@@ -243,10 +244,11 @@ struct Soup
 class Builder
 {
 public:
-    Builder( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, Scene3D& aOut ) :
+    Builder( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, const PartModels* aOwn, Scene3D& aOut ) :
             m_board( aBoard ),
             m_mesh( aMesh ),
             m_models( aModels ),
+            m_own( aOwn ),
             m_out( aOut )
     {
     }
@@ -736,7 +738,19 @@ private:
         int32_t item = m_models ? FindModel( *m_models, aPath ) : -1;
 
         if( item < 0 )
-            return -1;
+        {
+            const Model3D* model = m_own ? m_own->Find( aPath ) : nullptr;
+
+            if( !model )
+                return -1;
+
+            auto [own, first] = m_ownMeshes.try_emplace( model, int( m_out.meshes.size() ) );
+
+            if( first )
+                m_out.meshes.push_back( *model );
+
+            return own->second;
+        }
 
         auto [entry, added] = aLoaded.try_emplace( item, -1 );
 
@@ -822,7 +836,10 @@ private:
     const Board&   m_board;
     const Mesh&    m_mesh;
     const LibPack* m_models;
+    const PartModels* m_own;
     Scene3D&       m_out;
+
+    std::unordered_map<const Model3D*, int> m_ownMeshes; ///< model of m_own -> mesh
 
     double            m_thickness = 1.6;
     Rgb               m_bare {}, m_maskColor[2], m_silkColor[2];
@@ -871,10 +888,11 @@ int32_t FindModel( const LibPack& aModels, const std::string& aPath )
 }
 
 
-void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, Scene3D& aOut )
+void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, const PartModels* aOwn,
+                   Scene3D& aOut )
 {
     aOut = Scene3D();
-    Builder( aBoard, aMesh, aModels, aOut ).Build();
+    Builder( aBoard, aMesh, aModels, aOwn, aOut ).Build();
 }
 
 } // namespace kp

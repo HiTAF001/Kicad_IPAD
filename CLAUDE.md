@@ -53,7 +53,8 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # stackup_samples, dru_drc, dru_drc_rule,
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
                                                     # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused,
-                                                    # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes
+                                                    # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes,
+                                                    # scene3d_own_models, step_converter (Rust)
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -239,8 +240,14 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
   adımları = stencil, parçalar = örnekleme + derinlik). Kamera hesabı çekirdekte: iki uygulama aynı davranır.
 - Android: `scene_renderer.cpp`, `jni_scene.cpp`, `BoardScene.kt`, `Board3DView.kt`, `Board3DScreen.kt`.
   iPad: `BoardScene.swift`, `Board3DView.swift` (Metal), CI 44–46 (`-NetloomDemo view3d`).
-- Üçüncü taraf ve gömülü (`kicad-embed:`) modeller yarı saydam kutu olarak görünür; kart kenarı
-  kapalı değilse dikdörtgen. 3B'de seçim yok.
+- Pakette olmayan modeller (2026-12-18): **STEP çevirici** `core/step` (Rust, bağımlılık yok, `step.cmake`,
+  C arayüzü `netloom_step.h`) + `part_models.*` / `kp_part_models_*`. Karta gömülü (`kicad-embed:`, zstd)
+  ve proje klasöründeki STEP dosyaları (ada göre, uzantı ve klasör önemsiz; `.stp`, `.stpz`, `.step.gz`)
+  çevrilir; bulunamayan ya da yalnız `.wrl` olan parça yarı saydam kutu. Uygulamada `PartModels.kt` /
+  `PartModels.swift`. CMake'te Rust yoksa çevirici kapalı derlenir (CI'da hata); Android hedefleri
+  `rustup target add ...`, iPad'de Xcode adımı `tools/build_step_ios.sh`. Oracle: KiCad'in 7.241 modeli,
+  0 hata, 83'ünde > %1 fark. Test kartı `samples/calc/step`.
+- Kart kenarı kapalı değilse dikdörtgen. 3B'de seçim yok.
 - Oracle `tools/oracle/scene3d_compare.py` (KiCad'in python.exe'siyle; 14 kart, 857/857 parça, en çok
   0,004 mm).
 
