@@ -111,6 +111,7 @@ jobs:
           APP="$RUNNER_TEMP/Netloom.xcarchive/Products/Applications/Netloom.app"
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
           test -f "$APP/footprints.nlpack"
+          test -f "$APP/models.nlpack"
           P=/usr/libexec/PlistBuddy
           VERSION=$($P -c "Print CFBundleShortVersionString" "$APP/Info.plist")
           BUILD=$($P -c "Print CFBundleVersion" "$APP/Info.plist")

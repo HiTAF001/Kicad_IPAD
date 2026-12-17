@@ -1,7 +1,11 @@
 # Library packs
 
-The apps carry KiCad's official footprint library as one read-only file, `footprints.nlpack`. The
-pack is not kept in this repository; it is made from a copy of the library with the desktop tool:
+The apps carry KiCad's official libraries as read-only files: `footprints.nlpack` and `models.nlpack`
+(the 3D models). The packs are not kept in this repository.
+
+## Footprints
+
+Made from a copy of the library with the desktop tool:
 
 ```sh
 kpcli libpack footprints <folder with Library.pretty folders> library-packs/footprints.nlpack --version 10.0.4
@@ -13,14 +17,40 @@ The folder is KiCad's `share/kicad/footprints`, or a clone of
 <https://gitlab.com/kicad/libraries/kicad-footprints> at the tag of the KiCad version. Line ends are
 stored as LF; nothing else of a footprint changes.
 
+## 3D models
+
+KiCad's STEP files are turned into triangles once, on a PC with KiCad 10 installed. Both steps
+together take about ten minutes and 2 GB of disk space (7,241 models, KiCad 10.0.4):
+
+```sh
+"<KiCad>/bin/python.exe" -I -X utf8 tools/library/export_models.py "<KiCad>/share/kicad/3dmodels" <work folder>
+kpcli libpack models <work folder> library-packs/models.nlpack --version 10.0.4
+kpcli libpack checkmodels library-packs/models.nlpack      # every model, damaged copies too
+kpcli libpack modelsfor <pack> <out.nlpack> <board>...     # only the models of some boards
+```
+
+The first step lets `kicad-cli pcb export glb` do the conversion; the second keeps triangles, normals
+and colours (`core/src/model3d.h`): 22.5 million triangles in 14 MB. CI cannot do this, so it takes the
+pack from this repository's release `library-packs-<KiCad version>` and checks its SHA-256
+(`.github/actions/library-packs`). Until that release exists, CI builds carry
+`samples/calc/models.nlpack`, the 20 models of the example boards. A new pack = a new release file and
+a new SHA-256 in the action.
+
+A board names its models as `${KICAD10_3DMODEL_DIR}/Library.3dshapes/Name.step`; the pack is searched for
+`Library:Name`, then for the name alone, whatever the extension, so boards of older KiCad versions find
+their models too. A model that is not there (a third-party or embedded one) is shown as a glassy box.
+
+## In the apps
+
 - Android: Gradle packs every `*.nlpack` of `library-packs/` at the root of the repository (or of
   `-Pnetloom.libraryDir=<folder>`) into the APK, uncompressed.
 - iPad: `project.yml` adds `library-packs/` to the app when the folder exists.
-- Without a pack both apps still build and work, with the example footprints and the user's own folder.
+- Without the packs both apps still build and work, with the example footprints and the user's own
+  folder, and with boxes in the 3D view.
 
 ## Format
 
-`NLPACK\0\1`, then little-endian `u32` kind (0 footprints), index size, packed index size and the
+`NLPACK\0\1`, then little-endian `u32` kind (0 footprints, 2 3D models), index size, packed index size and the
 CRC-32 of the index; the zlib-compressed index; zlib blocks of about 256 KB that hold the file texts.
 The index has names, descriptions and keywords for the search (`core/src/libpack.h`).
 

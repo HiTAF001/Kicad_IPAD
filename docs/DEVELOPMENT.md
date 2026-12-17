@@ -35,7 +35,11 @@ core/            Portable C++17 core (compiles on iOS, Linux, Windows, macOS)
                      claims, page / global / hierarchical port scopes, bus members)
   src/sch_pick.*     Selection in schematic (with drawn triangles), readouts, highlight
   src/libpack.*      KiCad's footprint library as one searchable read-only file that the apps
-                     carry (tools/library/README.md)
+                     carry (tools/library/README.md); the 3D models use the same kind of file
+  src/model3d.*      3D model as packed triangles (positions, normals, colours)
+  src/outline.*      Joins Edge.Cuts lines and arcs into closed outlines (DRC, 3D view)
+  src/scene3d.*      Board in 3D: board faces from the 2D meshes, edge and hole walls, placed models
+  src/camera3d.*     Camera of the 3D view (orbit, pan, zoom, fit) and its light
   include/kpcore.h   Flat C API used by Swift
 App/             SwiftUI UI + Metal renderer
 tools/kpcli.cpp  Desktop test tool: stats, PNG output (mimics Metal renderer)
@@ -47,6 +51,12 @@ Rendering: each group is solid-color triangles. Layers draw back-to-front; withi
 stencil test ensures every pixel paints once, so translucent layers (mask, paste) look like
 KiCad. Gerber "clear" polarity draws with the same stencil: layer shapes are fed back-to-front,
 clearing shapes claim pixels with fully transparent color.
+
+3D view: the board faces reuse the 2D triangles. The stencil buffer cuts them to the board's outline
+without its holes, then paints mask, openings, bare copper and silkscreen (`kp_face_pass`); parts and
+board edge are instanced triangles with a depth test. The recipe is in `kpcore.h` at
+`kp_scene3d`; OpenGL ES (`scene_renderer.cpp`), Metal (`Board3DView.swift`) and the software renderer
+(`tools/render3d.cpp`) follow it.
 
 ### Testing the core on a desktop
 
@@ -67,6 +77,7 @@ cmake --build build
 ./build/kpcli sheets samples/pic_programmer.kicad_sch                        # page hierarchy
 ./build/kpcli netlist samples/pic_programmer.kicad_sch                       # nets and pins
 ./build/kpcli root path/to/project/                                          # root page guess
+./build/kpcli render3d samples/pic_programmer.kicad_pcb 3d.png 1600 --models samples/calc/models.nlpack  # the 3D view
 ./build/kpcli stackup samples/calc/stackup/rogers.kicad_pcb                  # stackup, track geometry per layer
 ./build/kpcli zcalc cases.txt                                                # impedance; lines 'ms er h t w f', 'csl ...'
 #   field solver: 'cpwg er h t w s f', 'cpw ...', 'fcvms er h t w d er_coating f'; '<type>_w' width from target Z
@@ -88,6 +99,7 @@ Validation (using KiCad 7's own Python API as reference):
 - **Gerber reader:** KiCad's own Gerbers (X2, non-X2, 4.5/4.6 precision, with/without macros, Protel extensions; mm/inch, LZ/TZ/decimal drill files) read, rewritten, and compared to originals: silkscreen, edge, and drills identical; copper/mask/paste single-pixel edge differences only. gerbv sample files (Altium, Eagle, Mentor, OrCAD, gEDA) tested same way.
 - **Eagle boards** (`tools/oracle/eagle_compare.py`): 5 open-license designs (Adafruit, SparkFun; Eagle 6.4 … 9.6) compared item-by-item against KiCad 10.0.4's `kicad-cli pcb import --format eagle` output: 177 footprints, 491 pads, 1489 tracks, 232 vias, 14 zones, 10 footprint zones identical (1 nm); 10,841 of 10,882 footprint drawings identical (remaining 41: corner count difference from KiCad expanding filled logo polygons via Clipper), 195/223 visible zones and 99/136 board texts identical. Text differences from KiCad 10.0.4's legacy text placement code; Netloom follows KiCad's current (master) rules. Dimensions KiCad placed on undefined layer not compared.
 - **Eagle schematics** (`tools/oracle/eagle_sch_compare.py`): since `kicad-cli` cannot read Eagle schematics, reference is the board KiCad imported from the same design: 5 designs, 128 board nets identical with same pads (457 pads). 98 net names identical; 30 are single-piece nets KiCad also didn't label (taking `Net-(...)` name like KiCad).
+- **3D placement** (`tools/oracle/scene3d_compare.py`): position of each part in the 3D view against `kicad-cli pcb export glb` of KiCad 10: 857 of 857 parts on 14 boards agree, worst difference 0.004 mm. KiCad lifts parts by the copper and mask thickness; that one height per side is left out of the comparison. Parts whose model is not in KiCad's library are boxes and not compared.
 - **Impedance** (YH0): microstrip, stripline, and coupled microstrip match KiCad 10's calculator in 926 cases (`samples/calc/impedance_kicad10.txt`; KiCad's transline code compiled standalone as oracle). KiCad's coupled stripline is buggy, so tested against 2D field solver (`tools/oracle/fd_stripline.py`): Zdiff ≤ 2.9% (`samples/calc/stripline_field.txt`). Stackup reading matches pcbnew + IPC-2581 on 19 boards (`tools/oracle/stackup_compare.py`). Coated microstrip (solder mask, embedded) and coplanar waveguide (CPW, CPWG) via core's 2D field solver (`core/src/field_solver.*`): ≤ 0.3% vs exact thin-track limits, ≤ 0.1% vs 4× finer gridded Python version of same method (`tools/oracle/fd_line.py`) for thick copper (`samples/calc/line_field.txt`).
   Details and KiCad bugs found: `docs/allegro-denklik.md`.
 

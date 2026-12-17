@@ -1,5 +1,5 @@
 name: Library packs
-description: Makes library-packs/footprints.nlpack from KiCad's footprint library (tools/library/README.md)
+description: Makes library-packs/footprints.nlpack and gets library-packs/models.nlpack (tools/library/README.md)
 
 inputs:
   kicad-version:
@@ -32,6 +32,29 @@ runs:
         ./build-packs/kpcli libpack check library-packs/footprints.nlpack "$LIB"
         rm -rf "$LIB" build-packs
 
-    - name: Show the pack
+    # The STEP files cannot be converted here, so the pack of 3D models is a release file of this
+    # repository. Without it: the models of the example boards, which is not good enough for a release.
+    - name: Get the 3D models
       shell: bash
-      run: ls -l library-packs/footprints.nlpack
+      env:
+        VERSION: ${{ inputs.kicad-version }}
+        SHA256: 98aced2ec0f51a1811a6799eddb5dc6409a3bacffa29c7d73b5936f2be99f29f
+      run: |
+        check() { echo "$SHA256  $1" | shasum -a 256 -c - > /dev/null 2>&1; }
+        PACK=library-packs/models.nlpack
+        URL="https://github.com/$GITHUB_REPOSITORY/releases/download/library-packs-$VERSION/models.nlpack"
+        if ! check "$PACK"; then
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/models.nlpack" "$URL" && check "$RUNNER_TEMP/models.nlpack"; then
+            mv "$RUNNER_TEMP/models.nlpack" "$PACK"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error title=3D models::$URL is missing or not the expected file"
+            exit 1
+          else
+            echo "::warning title=3D models::$URL is missing; only the models of the example boards are in this build"
+            cp samples/calc/models.nlpack "$PACK"
+          fi
+        fi
+
+    - name: Show the packs
+      shell: bash
+      run: ls -l library-packs/*.nlpack

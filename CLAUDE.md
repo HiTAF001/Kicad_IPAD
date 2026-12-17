@@ -52,7 +52,8 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # stackup_edit_sublayers, stackup_edit_default, stackup_edit_reject,
                                                     # stackup_samples, dru_drc, dru_drc_rule,
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
-                                                    # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused
+                                                    # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused,
+                                                    # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -150,7 +151,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 42 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 46 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -225,7 +226,23 @@ KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `f
 - Kullanıcının klasöründeki aynı adlı kütüphane önce gelir; orada olmayan footprint paketten okunur
   ("Update PCB" de). Paket yoksa uygulama eskisi gibi örneklerle çalışır.
 - Lisans CC-BY-SA 4.0: `THIRD_PARTY_NOTICES.md`; Pro'ya kilitlenemez.
-- Sırada: 3B modeller (üçgene çevrilmiş, ~45 MB), sonra semboller (önce şemaya yeni sembol ekleme gerekir).
+- Sırada: semboller (önce şemaya yeni sembol ekleme gerekir).
+
+### 3B görünüm (dal `phase-library`, 2026-12-17)
+
+Ücretsiz çekirdekte (modeller CC-BY-SA; Pro'ya kilitlenemez). KiCad'in 7.241 modeli üçgen olarak tek
+dosyada: `models.nlpack`, 14 MB. Paket yalnız KiCad 10 kurulu PC'de üretilir (`tools/library/README.md`);
+CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürüm yoksa örnek kartların
+20 modeliyle (`samples/calc/models.nlpack`) derler (uyarı verir; `v*` etiketinde hata).
+- Çekirdek: `model3d.*`, `outline.*`, `scene3d.*`, `camera3d.*`, `kp_scene3d_*` / `kp_camera3d_*`;
+  `kpcli render3d | check3d | libpack models|modelsfor|checkmodels`. Çizim tarifi `kpcore.h`'de (yüz
+  adımları = stencil, parçalar = örnekleme + derinlik). Kamera hesabı çekirdekte: iki uygulama aynı davranır.
+- Android: `scene_renderer.cpp`, `jni_scene.cpp`, `BoardScene.kt`, `Board3DView.kt`, `Board3DScreen.kt`.
+  iPad: `BoardScene.swift`, `Board3DView.swift` (Metal), CI 44–46 (`-NetloomDemo view3d`).
+- Üçüncü taraf ve gömülü (`kicad-embed:`) modeller yarı saydam kutu olarak görünür; kart kenarı
+  kapalı değilse dikdörtgen. 3B'de seçim yok.
+- Oracle `tools/oracle/scene3d_compare.py` (KiCad'in python.exe'siyle; 14 kart, 857/857 parça, en çok
+  0,004 mm).
 
 ### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
 
