@@ -214,7 +214,7 @@ private struct InfoRowView: View {
                 .foregroundStyle(Color(uiColor: .secondaryLabel))
                 .frame(width: 118, alignment: .leading)
 
-            Text(row.value)
+            Text(row.value.wrappingName)
                 .font(.subheadline)
                 .foregroundStyle(Color(uiColor: .label))
                 .frame(maxWidth: .infinity, alignment: .leading)

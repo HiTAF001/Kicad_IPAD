@@ -162,7 +162,10 @@ private struct FootprintBrowser: View {
         _library = ObservedObject(wrappedValue: library)
     }
 
-    private var entry: FootprintLibraryEntry? { library.libraries.first { $0.name == libraryName } }
+    /// The open library; the first one until the sheet has appeared.
+    private var openName: String { libraryName.isEmpty ? library.firstLibraryName : libraryName }
+
+    private var entry: FootprintLibraryEntry? { library.libraries.first { $0.name == openName } }
 
     private static let maxListed = 500
 
@@ -229,7 +232,7 @@ private struct FootprintBrowser: View {
     private var listColumn: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Picker("Library", selection: Binding(get: { libraryName }, set: { name in
+                Picker("Library", selection: Binding(get: { openName }, set: { name in
                     libraryName = name
                     search = ""
                     refresh()
@@ -239,6 +242,7 @@ private struct FootprintBrowser: View {
                     }
                 }
                 .pickerStyle(.menu)
+                .layoutPriority(1) // before the spacer, which would leave it half of the row
 
                 Spacer()
 
@@ -280,13 +284,13 @@ private struct FootprintBrowser: View {
                         selected = item
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: item.name)
+                            Text(verbatim: item.name.wrappingName)
                                 .font(.callout)
                                 .foregroundStyle(Color.primary)
                                 .lineLimit(2)
 
                             if entry?.origin == .all {
-                                Text(verbatim: item.library)
+                                Text(verbatim: item.library.wrappingName)
                                     .font(.caption)
                                     .foregroundStyle(Color.secondary)
                             }
@@ -332,7 +336,7 @@ private struct FootprintBrowser: View {
                 Form {
                     Section {
                         if let footprint {
-                            Text(verbatim: footprint.id)
+                            Text(verbatim: footprint.id.wrappingName)
                                 .font(.callout.monospaced())
                                 .foregroundStyle(.secondary)
                         }

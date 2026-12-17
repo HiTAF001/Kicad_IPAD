@@ -69,6 +69,14 @@ struct FootprintID: Identifiable, Hashable, Sendable {
     }
 }
 
+extension String {
+    /// For showing part and library names: the name may wrap after its underscores and colons. Without
+    /// such places iOS hyphenates a long name, and its hyphen looks like a part of the name.
+    var wrappingName: String {
+        replacingOccurrences(of: "_", with: "_\u{200B}").replacingOccurrences(of: ":", with: ":\u{200B}")
+    }
+}
+
 /// What a search found: the best matches, and whether there were more than asked for.
 struct FootprintMatches: Sendable {
     var items: [FootprintID] = []
