@@ -179,6 +179,10 @@ struct ContentView: View {
                 FootprintBrowserSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showSymbols) {
+                SymbolBrowserSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showPcbUpdate) {
                 PcbUpdateSheet()
                     .environmentObject(store)

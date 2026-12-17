@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Via diameter and hole";
 "Add footprint" = "Add footprint";
 "Board outline" = "Board outline";
+"Add symbol" = "Add symbol";
 "Mirror left to right" = "Mirror left to right";
 "Mirror top to bottom" = "Mirror top to bottom";
 "Stop drawing tracks" = "Stop drawing tracks";
@@ -569,6 +570,12 @@
 "Material" = "Material";
 "Material library" = "Material library";
 "Copper finish" = "Copper finish";
+"KiCad's symbol library is not in this build." = "KiCad's symbol library is not in this build.";
+"The first %lld symbols are listed; search to find others." = "The first %lld symbols are listed; search to find others.";
+"Placed in the middle of the sheet; drag it into place." = "Placed in the middle of the sheet; drag it into place.";
+"Pick a symbol from the list." = "Pick a symbol from the list.";
+"Search symbols" = "Search symbols";
+"Unit" = "Unit";
 "Checking…" = "Checking…";
 "Custom rules: %@" = "Custom rules: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Checks clearances, shorts, holes, the board edge, courtyards and missing connections.";

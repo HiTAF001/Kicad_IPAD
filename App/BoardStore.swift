@@ -348,6 +348,8 @@ final class BoardStore: ObservableObject {
     @Published var showNewBoard = false
     @Published var showOutline = false
     @Published var showLibrary = false
+    /// The symbol library over a schematic being edited.
+    @Published var showSymbols = false
     let library = FootprintLibrary()
     private var focusAfterRebuild = false
 
@@ -372,6 +374,8 @@ final class BoardStore: ObservableObject {
     private var pendingFolderURL: URL?
     private var schematicFileURL: URL?
     private var schematicDemo = false
+    /// CI screenshots: "symbols" or "placesymbol" once the schematic can be edited.
+    private var symbolDemo: String?
     private var pendingSchematicEdit: ((LoadedBoard, SchematicDocument) throws -> Void)?
     @Published var showSchematicExporter = false
     @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
@@ -580,6 +584,11 @@ final class BoardStore: ObservableObject {
 
         case "pcbupdate":
             planPcbUpdate()
+
+        case "symbols", "placesymbol":
+            // the symbol library over a schematic in edit mode, or an op-amp placed on it
+            symbolDemo = demo
+            editMode = true
 
         case "schedit":
             // edit mode on a schematic, a small symbol dragged down with its wires
@@ -2131,6 +2140,11 @@ final class BoardStore: ObservableObject {
                 runSchematicDemo()
             }
 
+            if let demo = symbolDemo {
+                symbolDemo = nil
+                runSymbolDemo(demo)
+            }
+
         case .failure(let error):
             editMode = false
             showToast(error.localizedDescription, isError: true)
@@ -2147,6 +2161,39 @@ final class BoardStore: ObservableObject {
         let item = PickedItem.symbol(Int32(symbol.id))
         select(item, candidates: [item], tapPoint: nil)
         performSchematic(.item(item)) { board, doc in try board.schMove([item], by: SIMD2(0, 5.08), in: doc) }
+    }
+
+    /// CI screenshots: the symbol library, or an op-amp from it placed in the middle of the sheet.
+    private func runSymbolDemo(_ demo: String) {
+        if demo == "symbols" {
+            showSymbols = true
+            return
+        }
+
+        let id = FootprintID(library: "Amplifier_Operational", name: "LM358")
+
+        if let text = LibraryPack.symbols?.symbol(id) {
+            placeSymbol(id, text: text, unit: 1, angle: 0)
+        }
+    }
+
+    /// Places a library symbol in the middle of the sheet on KiCad's 1.27 mm grid, selected for moving.
+    func placeSymbol(_ id: FootprintID, text: Data, unit: Int, angle: Int) {
+        guard let board, board.isSchematic else { return }
+
+        let grid = 1.27
+        let b = board.bounds
+        let position = SIMD2((b.midX / grid).rounded() * grid, (b.midY / grid).rounded() * grid)
+        let item = PickedItem.symbol(Int32(board.footprints.count)) // new symbols come after the others
+        focusAfterRebuild = true
+
+        let placed = performSchematic(.item(item)) { board, doc in
+            try board.schAddSymbol(text, library: id.library, unit: unit, at: position, angle: angle, in: doc)
+        }
+
+        if !placed {
+            focusAfterRebuild = false
+        }
     }
 
     private func schematicEditCandidates(_ hits: [PickedItem]) -> [PickedItem] {

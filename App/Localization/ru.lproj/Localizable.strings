@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Диаметр и отверстие переходного отверстия";
 "Add footprint" = "Добавить посадочное место";
 "Board outline" = "Контур платы";
+"Add symbol" = "Добавить символ";
 "Mirror left to right" = "Отразить слева направо";
 "Mirror top to bottom" = "Отразить сверху вниз";
 "Stop drawing tracks" = "Закончить рисование дорожек";
@@ -569,6 +570,12 @@
 "Material" = "Материал";
 "Material library" = "Библиотека материалов";
 "Copper finish" = "Покрытие меди";
+"KiCad's symbol library is not in this build." = "Библиотеки символов KiCad нет в этой сборке.";
+"The first %lld symbols are listed; search to find others." = "Показаны первые %lld символов; воспользуйтесь поиском, чтобы найти другие.";
+"Placed in the middle of the sheet; drag it into place." = "Ставится в центр листа; перетащите его на место.";
+"Pick a symbol from the list." = "Выберите символ в списке.";
+"Search symbols" = "Поиск символов";
+"Unit" = "Элемент";
 "Checking…" = "Проверка…";
 "Custom rules: %@" = "Пользовательские правила: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Проверяет зазоры, замыкания, отверстия, край платы, посадочные зоны и отсутствующие соединения.";

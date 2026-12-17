@@ -159,7 +159,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 46 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 48 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -230,11 +230,17 @@ KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `f
   `libpack_roundtrip`. Paket repoya girmez (`library-packs/`, gitignore); `tools/library/README.md`.
   CI iki uygulama için `.github/actions/library-packs` ile KiCad'in 10.0.4 etiketinden üretir.
 - Android: sıkıştırılmadan asset (`jni_library.cpp`, `FootprintPack`), `-Pnetloom.libraryDir`. iPad:
-  bellek eşlemeli `NSData` (`FootprintPack`, `project.yml` `optional: true`), CI 43 (`-NetloomLibrarySearch`).
+  bellek eşlemeli `NSData` (`LibraryPack.footprints`, `project.yml` `optional: true`), CI 43 (`-NetloomLibrarySearch`).
 - Kullanıcının klasöründeki aynı adlı kütüphane önce gelir; orada olmayan footprint paketten okunur
   ("Update PCB" de). Paket yoksa uygulama eskisi gibi örneklerle çalışır.
 - Lisans CC-BY-SA 4.0: `THIRD_PARTY_NOTICES.md`; Pro'ya kilitlenemez.
-- Sırada: semboller (önce şemaya yeni sembol ekleme gerekir).
+- Semboller (2026-12-18): KiCad'in 22.776 sembolü (222 kütüphane) `symbols.nlpack`, 9,2 MB (tür 1;
+  türetilen semboller `extends` ile, `kp_libpack_symbol` üst sembolle birleştirir). Çekirdek
+  `sym_library.*` (KiCad'in yazım düzeni bayt bayt, `FlattenSymbol`, sürüm dönüştürme) ve
+  `SchAddSymbol` (yukarıdaki oracle). Uygulamalar: şema düzenleme çubuğunda "+" → sembol tarayıcı
+  (kütüphane, arama, önizleme, birim, açı), sembol sayfanın ortasına 1,27 mm ızgarada konur ve seçilir;
+  iPad `App/SymbolViews.swift` + `LibraryPack.symbols`, Android `ui/SymbolViews.kt` + `core/SymbolLibrary.kt`.
+  CI 47–48 (iPad `-NetloomDemo symbols|placesymbol`, Android `--es demo symbols|placesymbol`).
 
 ### 3B görünüm (dal `phase-library`, 2026-12-17)
 
@@ -421,8 +427,8 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   uygulanıyor; clearance, uzunluk, kayma ve (çift kuralları dışında) B. koşulları uygulanmıyor
   (DRC notunda listelenir).
   Gerber'de eski (deprecated) görüntü komutları yok.
-- Şemaya yeni sembol çekirdekte var (`SchAddSymbol`, `kp_sch_edit_add_symbol`, `kpcli schedit ... symbol`,
-  KiCad 8–10 dosyaları), uygulamalarda sembol tarayıcı henüz yok; tel/etiket çizme de uygulamada yok.
+- Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
+  kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor; tel/etiket çizme uygulamada yok.
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
 - KiCad birçok listede (via, bölge, footprint, effects, 3B model ...) çocuğun `(`'ını isteğe bağlı
   okur; Netloom bunu yalnız `teardrops` içinde yapar (`sexpr.cpp` `OpensImplicitList`; KiCad 10'un

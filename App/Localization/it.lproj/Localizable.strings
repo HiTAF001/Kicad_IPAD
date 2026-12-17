@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Diametro e foro della via";
 "Add footprint" = "Aggiungi footprint";
 "Board outline" = "Contorno della scheda";
+"Add symbol" = "Aggiungi simbolo";
 "Mirror left to right" = "Specchia sinistra-destra";
 "Mirror top to bottom" = "Specchia sopra-sotto";
 "Stop drawing tracks" = "Smetti di disegnare piste";
@@ -569,6 +570,12 @@
 "Material" = "Materiale";
 "Material library" = "Libreria materiali";
 "Copper finish" = "Finitura del rame";
+"KiCad's symbol library is not in this build." = "La libreria di simboli di KiCad non è inclusa in questa build.";
+"The first %lld symbols are listed; search to find others." = "Sono elencati i primi %lld simboli; cerca per trovarne altri.";
+"Placed in the middle of the sheet; drag it into place." = "Viene posizionato al centro del foglio; trascinalo al suo posto.";
+"Pick a symbol from the list." = "Scegli un simbolo dall’elenco.";
+"Search symbols" = "Cerca simboli";
+"Unit" = "Unità";
 "Checking…" = "Verifica in corso…";
 "Custom rules: %@" = "Regole personalizzate: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Controlla isolamenti, cortocircuiti, fori, bordo scheda, aree di ingombro e collegamenti mancanti.";

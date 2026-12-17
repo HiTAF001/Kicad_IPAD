@@ -76,6 +76,8 @@ shoot_set() {
     shoot "${prefix}43-location-projects" --es panel location --ez demoLocation true
     shoot "${prefix}45-welcome-recent" --ez demoLocation true
     shoot "${prefix}46-impedance-cpwg" --es openSample pic_programmer --es panel impedance --es impedanceLine grounded_coplanar
+    shoot "${prefix}47-symbol-library" --es openSample pic_programmer_sch --es demo symbols
+    shoot "${prefix}48-symbol-placed" --es openSample pic_programmer_sch --es demo placesymbol
 }
 
 adb logcat -c || true

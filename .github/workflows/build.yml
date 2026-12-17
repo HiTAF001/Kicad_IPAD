@@ -306,6 +306,9 @@ jobs:
           shoot 44-view-3d -NetloomOpenSample pic_programmer -NetloomDemo view3d
           shoot 45-view-3d-back -NetloomOpenSample pic_programmer -NetloomDemo view3d -NetloomFlip YES
           shoot 46-turkish-3d -NetloomOpenSample ecc83-pp -NetloomDemo view3d -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # KiCad's symbol library in the app, and an op-amp from it placed in the middle of the sheet
+          shoot 47-symbol-library -NetloomOpenSample pic_programmer_sch -NetloomDemo symbols -NetloomLibrarySearch "op amp dual"
+          shoot 48-symbol-placed -NetloomOpenSample pic_programmer_sch -NetloomDemo placesymbol
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

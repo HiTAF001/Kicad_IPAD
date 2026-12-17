@@ -1088,6 +1088,28 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// Places a library symbol (text from LibraryPack.symbol) of a library ("Device"); angle 0, 90, 180 or 270.
+    /// Returns the reference it got.
+    @discardableResult
+    func schAddSymbol(_ symbol: Data, library: String, unit: Int, at position: SIMD2<Double>, angle: Int,
+                      in document: SchematicDocument) throws -> String {
+        var placed = [CChar](repeating: 0, count: 128)
+
+        try schEdit(document) { doc, board, err, size in
+            symbol.withUnsafeBytes { raw in
+                library.withCString { lib in
+                    placed.withUnsafeMutableBufferPointer { out in
+                        kp_sch_edit_add_symbol(doc, board, lib, raw.baseAddress?.assumingMemoryBound(to: CChar.self),
+                                               raw.count, Int32(unit), position.x, position.y, Int32(angle), nil,
+                                               out.baseAddress, out.count, err, size)
+                    }
+                }
+            }
+        }
+
+        return placed.withUnsafeBufferPointer { p in p.baseAddress.map { String(cString: $0) } ?? "" }
+    }
+
     func schSetField(_ symbol: Int, name: String, value: String, in document: SchematicDocument) throws {
         try schEdit(document) { doc, board, err, size in
             name.withCString { n in

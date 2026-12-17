@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Via çapı ve deliği";
 "Add footprint" = "Footprint ekle";
 "Board outline" = "Kart kenarı";
+"Add symbol" = "Sembol ekle";
 "Mirror left to right" = "Sağ-sol aynala";
 "Mirror top to bottom" = "Alt-üst aynala";
 "Stop drawing tracks" = "Pist çizmeyi bitir";
@@ -569,6 +570,12 @@
 "Material" = "Malzeme";
 "Material library" = "Malzeme kütüphanesi";
 "Copper finish" = "Bakır yüzey kaplaması";
+"KiCad's symbol library is not in this build." = "KiCad'in sembol kütüphanesi bu derlemede yok.";
+"The first %lld symbols are listed; search to find others." = "İlk %lld sembol listelendi; diğerleri için arayın.";
+"Placed in the middle of the sheet; drag it into place." = "Sayfanın ortasına konur; yerine sürükleyin.";
+"Pick a symbol from the list." = "Listeden bir sembol seçin.";
+"Search symbols" = "Sembol ara";
+"Unit" = "Birim";
 "Checking…" = "Kontrol ediliyor…";
 "Custom rules: %@" = "Özel kurallar: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Yalıtım aralıklarını, kısa devreleri, delikleri, kart kenarını, courtyard'ları ve eksik bağlantıları kontrol eder.";

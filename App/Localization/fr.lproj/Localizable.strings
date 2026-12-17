@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Diamètre et perçage du via";
 "Add footprint" = "Ajouter une empreinte";
 "Board outline" = "Contour de la carte";
+"Add symbol" = "Ajouter un symbole";
 "Mirror left to right" = "Miroir gauche-droite";
 "Mirror top to bottom" = "Miroir haut-bas";
 "Stop drawing tracks" = "Arrêter de tracer des pistes";
@@ -569,6 +570,12 @@
 "Material" = "Matériau";
 "Material library" = "Bibliothèque de matériaux";
 "Copper finish" = "Finition du cuivre";
+"KiCad's symbol library is not in this build." = "La bibliothèque de symboles de KiCad n’est pas incluse dans cette version.";
+"The first %lld symbols are listed; search to find others." = "Les %lld premiers symboles sont affichés ; recherchez pour trouver les autres.";
+"Placed in the middle of the sheet; drag it into place." = "Placé au milieu de la feuille ; faites-le glisser à sa place.";
+"Pick a symbol from the list." = "Choisissez un symbole dans la liste.";
+"Search symbols" = "Rechercher des symboles";
+"Unit" = "Unité";
 "Checking…" = "Vérification…";
 "Custom rules: %@" = "Règles personnalisées : %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Vérifie les isolements, courts-circuits, perçages, le bord de la carte, les zones d’encombrement et les connexions manquantes.";

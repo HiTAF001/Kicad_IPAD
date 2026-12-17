@@ -256,6 +256,7 @@
 "Via diameter and hole" = "Vian halkaisija ja reikä";
 "Add footprint" = "Lisää footprint";
 "Board outline" = "Piirilevyn ääriviiva";
+"Add symbol" = "Lisää symboli";
 "Mirror left to right" = "Peilaa vaakasuunnassa";
 "Mirror top to bottom" = "Peilaa pystysuunnassa";
 "Stop drawing tracks" = "Lopeta johtimien piirtäminen";
@@ -569,6 +570,12 @@
 "Material" = "Materiaali";
 "Material library" = "Materiaalikirjasto";
 "Copper finish" = "Kuparin pintakäsittely";
+"KiCad's symbol library is not in this build." = "KiCadin symbolikirjasto ei ole tässä koontiversiossa.";
+"The first %lld symbols are listed; search to find others." = "Ensimmäiset %lld symbolia näytetään; hae löytääksesi muita.";
+"Placed in the middle of the sheet; drag it into place." = "Sijoitetaan sivun keskelle; vedä se paikalleen.";
+"Pick a symbol from the list." = "Valitse symboli luettelosta.";
+"Search symbols" = "Hae symboleja";
+"Unit" = "Yksikkö";
 "Checking…" = "Tarkistetaan…";
 "Custom rules: %@" = "Mukautetut säännöt: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Tarkistaa eristysvälit, oikosulut, reiät, levyn reunan, varoalueet ja puuttuvat yhteydet.";

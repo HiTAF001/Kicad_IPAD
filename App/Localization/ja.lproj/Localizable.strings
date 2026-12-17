@@ -256,6 +256,7 @@
 "Via diameter and hole" = "ビアの直径と穴";
 "Add footprint" = "フットプリントを追加";
 "Board outline" = "基板外形";
+"Add symbol" = "シンボルを追加";
 "Mirror left to right" = "左右反転";
 "Mirror top to bottom" = "上下反転";
 "Stop drawing tracks" = "配線の描画を終了";
@@ -569,6 +570,12 @@
 "Material" = "材料";
 "Material library" = "材料ライブラリ";
 "Copper finish" = "銅箔の表面処理";
+"KiCad's symbol library is not in this build." = "このビルドには KiCad のシンボルライブラリが含まれていません。";
+"The first %lld symbols are listed; search to find others." = "最初の %lld 個のシンボルを表示しています。他は検索してください。";
+"Placed in the middle of the sheet; drag it into place." = "シートの中央に置かれます。目的の場所までドラッグしてください。";
+"Pick a symbol from the list." = "リストからシンボルを選んでください。";
+"Search symbols" = "シンボルを検索";
+"Unit" = "ユニット";
 "Checking…" = "チェック中…";
 "Custom rules: %@" = "カスタムルール: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "クリアランス、短絡、穴、基板端、コートヤード、未接続をチェックします。";

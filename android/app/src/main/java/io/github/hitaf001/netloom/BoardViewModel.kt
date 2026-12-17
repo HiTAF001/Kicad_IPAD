@@ -662,6 +662,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingPartDemo: Boolean = false
     private var schematicDemo: Boolean = false
 
+    /** CI screenshots: "symbols" or "placesymbol" once the schematic can be edited. */
+    private var symbolDemo: String? = null
+
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
     var impedanceLine: String? = null
         private set
@@ -933,6 +936,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             // Edit mode on a schematic, a small symbol dragged down with its wires.
             "schedit" -> {
                 schematicDemo = true
+                setEditMode(true)
+            }
+
+            // The symbol library over a schematic in edit mode, or an op-amp placed on it.
+            "symbols", "placesymbol" -> {
+                symbolDemo = demo
                 setEditMode(true)
             }
 
@@ -2833,14 +2842,34 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicDemo = false
                     runSchematicDemo()
                 }
+                symbolDemo?.let {
+                    symbolDemo = null
+                    runSymbolDemo(it)
+                }
             }.onFailure { error ->
                 schematicDemo = false
+                symbolDemo = null
                 _uiState.update { it.copy(isLoading = false) }
                 showToast(
                     localizeError(error, app.tr("The file could not be opened.")),
                     isError = true,
                 )
             }
+        }
+    }
+
+    /** CI screenshots: the symbol library searched for an op-amp, or one placed in the middle of the sheet. */
+    private fun runSymbolDemo(demo: String) {
+        if (demo == "symbols") {
+            _uiState.update { it.copy(symbolBrowser = it.symbolBrowser.copy(query = "op amp dual")) }
+            openPlacement(PlacementSheet.SYMBOLS)
+            return
+        }
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) { symbols.read(FootprintId("Amplifier_Operational", "LM358")) }
+                ?: return@launch
+            uiState.first { !it.isRebuilding && it.canEdit }
+            placeSymbol("Amplifier_Operational", text, unit = 1, angle = 0)
         }
     }
 
@@ -3162,17 +3191,20 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (old !== next) old?.board?.close()
     }
 
-    /** Places the symbol on show in the middle of the sheet, selected for moving (KiCad's grid: 1.27 mm). */
+    /** Places the symbol on show in the middle of the sheet, selected for moving. */
     fun placeSymbol(unit: Int, angle: Int) {
         val preview = _uiState.value.symbolBrowser.preview ?: return
+        closePlacement()
+        placeSymbol(preview.id.library, preview.text, unit.coerceIn(1, preview.units), angle)
+    }
+
+    /** A symbol in the middle of the sheet on KiCad's 1.27 mm grid, selected; new symbols come after the others. */
+    private fun placeSymbol(library: String, text: ByteArray, unit: Int, angle: Int) {
         val board = _uiState.value.board ?: return
         val grid = 1.27
         val x = Math.round(board.bounds.midX / grid) * grid
         val y = Math.round(board.bounds.midY / grid) * grid
         val index = board.footprints.size
-        val text = preview.text
-        val library = preview.id.library
-        closePlacement()
         focusAfterRebuild = true
         val placed = performSchematic(Reselect.Item(PickedItem.symbol(index))) { b, doc ->
             SchematicEdit.addSymbol(doc, b, library, text, unit, x, y, angle)

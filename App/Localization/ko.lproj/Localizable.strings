@@ -256,6 +256,7 @@
 "Via diameter and hole" = "비아 지름과 홀";
 "Add footprint" = "풋프린트 추가";
 "Board outline" = "보드 외곽선";
+"Add symbol" = "심볼 추가";
 "Mirror left to right" = "좌우 반전";
 "Mirror top to bottom" = "상하 반전";
 "Stop drawing tracks" = "트랙 그리기 종료";
@@ -569,6 +570,12 @@
 "Material" = "재료";
 "Material library" = "재료 라이브러리";
 "Copper finish" = "구리 표면 처리";
+"KiCad's symbol library is not in this build." = "이 빌드에는 KiCad 심볼 라이브러리가 없습니다.";
+"The first %lld symbols are listed; search to find others." = "처음 %lld개의 심볼이 표시됩니다. 다른 심볼은 검색하세요.";
+"Placed in the middle of the sheet; drag it into place." = "시트 가운데에 놓입니다. 원하는 위치로 끌어 옮기세요.";
+"Pick a symbol from the list." = "목록에서 심볼을 선택하세요.";
+"Search symbols" = "심볼 검색";
+"Unit" = "유닛";
 "Checking…" = "검사 중…";
 "Custom rules: %@" = "사용자 정의 규칙: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "클리어런스, 단락, 홀, 보드 가장자리, 코트야드, 연결 누락을 검사합니다.";

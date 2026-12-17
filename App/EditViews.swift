@@ -183,6 +183,10 @@ struct SchematicEditBar: View {
 
             separator
 
+            barButton(String(localized: "Add symbol"), "plus.square.on.square", enabled: true) {
+                store.showSymbols = true
+            }
+
             barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate) {
                 store.rotateSchematicSelection()
             }

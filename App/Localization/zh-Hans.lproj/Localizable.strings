@@ -256,6 +256,7 @@
 "Via diameter and hole" = "过孔直径和孔径";
 "Add footprint" = "添加封装";
 "Board outline" = "电路板外形";
+"Add symbol" = "添加符号";
 "Mirror left to right" = "左右镜像";
 "Mirror top to bottom" = "上下镜像";
 "Stop drawing tracks" = "停止绘制走线";
@@ -569,6 +570,12 @@
 "Material" = "材料";
 "Material library" = "材料库";
 "Copper finish" = "铜面处理";
+"KiCad's symbol library is not in this build." = "此版本不包含 KiCad 符号库。";
+"The first %lld symbols are listed; search to find others." = "已列出前 %lld 个符号；搜索以查找其他符号。";
+"Placed in the middle of the sheet; drag it into place." = "放置在图纸中央；请拖动到所需位置。";
+"Pick a symbol from the list." = "从列表中选择一个符号。";
+"Search symbols" = "搜索符号";
+"Unit" = "单元";
 "Checking…" = "正在检查…";
 "Custom rules: %@" = "自定义规则：%@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "检查间距、短路、孔、板边、元件占位区和缺失连接。";
