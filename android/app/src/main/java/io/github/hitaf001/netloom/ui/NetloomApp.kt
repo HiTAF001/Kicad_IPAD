@@ -251,6 +251,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 700.dp
+        // up to 15 buttons of 48 dp, the way back and some of the title
+        val barFitsAll = maxWidth >= 1000.dp
         val sheetMaxHeight = maxHeight * 0.85f
         val safeBottom = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
@@ -264,7 +266,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         title = barTitle,
                         state = state,
                         samples = viewModel.samples,
-                        isWide = isWide,
+                        isWide = barFitsAll,
+                        isMedium = isWide,
                         onOpenFiles = openFiles,
                         onOpenFolder = openFolder,
                         onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
@@ -845,6 +848,7 @@ private fun NetloomTopBar(
     state: BoardUiState,
     samples: List<SampleBoard>,
     isWide: Boolean,
+    isMedium: Boolean,
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
     onOpenLocations: () -> Unit,
@@ -1171,6 +1175,44 @@ private fun NetloomTopBar(
                                     MaterialTheme.colorScheme.onSurface
                                 },
                             )
+                        }
+                    }
+
+                    if (isMedium) {
+                        if (hasBothViews) {
+                            IconButton(onClick = onSwitchView, enabled = state.canSwitchView) {
+                                Icon(
+                                    imageVector = if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
+                                    contentDescription = if (state.isSchematicView) tr("Board") else tr("Schematic"),
+                                )
+                            }
+                        }
+                        if (state.canShow3D) {
+                            IconButton(onClick = onToggle3D) {
+                                Icon(
+                                    imageVector = NetloomIcons.Cube,
+                                    contentDescription = tr("3D view"),
+                                    tint = if (state.show3D) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                            }
+                        }
+                        IconButton(onClick = onToggleMeasure) {
+                            Icon(
+                                imageVector = NetloomIcons.Ruler,
+                                contentDescription = tr("Measure"),
+                                tint = if (state.measureMode) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                        IconButton(onClick = onFit) {
+                            Icon(imageVector = NetloomIcons.Fit, contentDescription = tr("Fit"))
                         }
                     }
 
