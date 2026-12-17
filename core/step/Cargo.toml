@@ -1,0 +1,18 @@
+[package]
+name = "netloom-step"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Reads STEP models of parts and turns them into coloured triangles"
+publish = false
+
+[lib]
+name = "netloom_step"
+crate-type = ["staticlib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug-assertions = false
+overflow-checks = false
