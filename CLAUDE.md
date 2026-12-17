@@ -246,7 +246,8 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
   çevrilir; bulunamayan ya da yalnız `.wrl` olan parça yarı saydam kutu. Uygulamada `PartModels.kt` /
   `PartModels.swift`. CMake'te Rust yoksa çevirici kapalı derlenir (CI'da hata); Android hedefleri
   `rustup target add ...`, iPad'de Xcode adımı `tools/build_step_ios.sh`. Oracle: KiCad'in 7.241 modeli,
-  0 hata, 83'ünde > %1 fark. Test kartı `samples/calc/step`.
+  0 hata, 83'ünde > %1 fark. Test kartı `samples/calc/step`. Telefonda (TECNO BG7n, 2026-12-18): StickHub
+  16 -> 0 kutu, ~2,4 sn; vme-wren 168 -> 4 kutu, ~6,5 sn, 10 fps (kutularla 13-15); CM5 ~4,6 sn, 75 fps.
 - Kart kenarı kapalı değilse dikdörtgen. 3B'de seçim yok.
 - Oracle `tools/oracle/scene3d_compare.py` (KiCad'in python.exe'siyle; 14 kart, 857/857 parça, en çok
   0,004 mm).
