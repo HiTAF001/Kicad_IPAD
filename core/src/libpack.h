@@ -110,6 +110,8 @@ public:
               const std::string& aKeywords, std::string_view aText );
 
     /// A footprint file: the description and keywords are taken from its text.
+    /// One symbol of a .kicad_sym file; a derived symbol keeps its "extends".
+    void AddSymbol( const std::string& aLibrary, const std::string& aName, std::string_view aText, int aVersion );
     void AddFootprint( const std::string& aLibrary, const std::string& aName, std::string_view aText );
 
     std::string Finish();

@@ -306,6 +306,9 @@ Add wire	Añadir cable
 Add global label	Añadir etiqueta global
 Add hierarchical label	Añadir etiqueta jerárquica
 Add label	Añadir etiqueta
+This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols.	Esta hoja se guardó con KiCad 7 o anterior. Guárdela una vez en KiCad 8 o posterior para añadir símbolos.
+The symbol {0} needs a sheet saved by KiCad 10	El símbolo {0} necesita una hoja guardada con KiCad 10
+The symbol has no such unit	El símbolo no tiene esa unidad
 Add no-connect flag	Añadir indicador de no conexión
 Add junction	Añadir unión
 Drawing sheet	Hoja de dibujo
@@ -411,6 +414,7 @@ Unclosed parenthesis	Paréntesis sin cerrar
 Unclosed quote	Comillas sin cerrar
 Too many tracks would have to be pushed aside	Habría que apartar demasiadas pistas
 The track of {0} in the way cannot be pushed aside	La pista de {0} estorba y no se puede apartar
+The library has no symbol "{0}"	La biblioteca no tiene el símbolo «{0}»
 Not a valid symbol description: {0}	No es una descripción de símbolo válida: {0}
 The part needs a name	El componente necesita un nombre
 The pin list is empty	La lista de pines está vacía

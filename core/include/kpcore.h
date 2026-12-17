@@ -590,6 +590,16 @@ int32_t kp_sch_edit_add_label( kp_sch_doc* doc, const kp_board* board, double x,
                                int32_t kind, int32_t angle, char* error, size_t error_size );
 int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* board, double x, double y, char* error,
                                     size_t error_size );
+/**
+ * Place a library symbol (KiCad 8 and later files). symbol: the text kp_symlib_symbol or
+ * kp_libpack_symbol gave; library: the library's name in KiCad ("Device"), may be ""; angle: 0,
+ * 90, 180 or 270; reference: NULL or "" for the next free number. placed (may be NULL) receives
+ * the reference.
+ */
+int32_t kp_sch_edit_add_symbol( kp_sch_doc* doc, const kp_board* board, const char* library, const char* symbol,
+                                size_t length, int32_t unit, double x, double y, int32_t angle,
+                                const char* reference, char* placed, size_t placed_size, char* error,
+                                size_t error_size );
 int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* board, double x, double y, char* error,
                                   size_t error_size );
 /**
@@ -772,6 +782,23 @@ int32_t     kp_libpack_search( const kp_libpack* pack, const char* query, int32_
 /** The item's file text (free with kp_libpack_text_free), NULL when it cannot be read. */
 char*       kp_libpack_read( const kp_libpack* pack, int32_t item, size_t* length );
 void        kp_libpack_text_free( char* text );
+/** A symbol of a symbol pack as a library of its own, with everything it inherits: what
+ *  kp_symbol_preview and kp_sch_edit_add_symbol take. Free with kp_libpack_text_free. */
+char*       kp_libpack_symbol( const kp_libpack* pack, int32_t item, size_t* length );
+
+/** The symbols of a .kicad_sym file. */
+typedef struct kp_symlib kp_symlib;
+
+kp_symlib*  kp_symlib_open( const char* text, size_t length, char* error, size_t error_size );
+void        kp_symlib_free( kp_symlib* library );
+int32_t     kp_symlib_count( const kp_symlib* library );
+const char* kp_symlib_name( const kp_symlib* library, int32_t index );
+const char* kp_symlib_descr( const kp_symlib* library, int32_t index );
+const char* kp_symlib_keywords( const kp_symlib* library, int32_t index );
+/** Like kp_libpack_symbol. Free with kp_libpack_text_free. */
+char*       kp_symlib_symbol( const kp_symlib* library, int32_t index, size_t* length, char* error, size_t error_size );
+/** Units of a symbol ("A", "B" ...) given as such a text; 1 for ordinary parts, 0 if it cannot be read. */
+int32_t     kp_symbol_unit_count( const char* symbol, size_t length );
 
 /*
  * Phase 9: library parts from datasheet data (docs/faz9-datasheet-kutuphane.md). A footprint

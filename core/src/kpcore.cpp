@@ -2279,6 +2279,12 @@ extern "C" const char* kp_core_version( void )
 
 // ---- Phase 7: schematic editing ---------------------------------------------------------------
 
+static std::string textOf( const char* aData, size_t aLength )
+{
+    return aData ? std::string( aData, aLength ) : std::string();
+}
+
+
 #include "sch_document.h"
 #include "sch_edit.h"
 
@@ -2590,6 +2596,32 @@ extern "C" int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* 
 }
 
 
+extern "C" int32_t kp_sch_edit_add_symbol( kp_sch_doc* doc, const kp_board* board, const char* library,
+                                           const char* symbol, size_t length, int32_t unit, double x, double y,
+                                           int32_t angle, const char* reference, char* placed, size_t placed_size,
+                                           char* error, size_t error_size )
+{
+    std::string got;
+    int32_t     ok = runSchEdit( doc, board, error, error_size,
+                                 [&]( kp::SchEditTarget& t, std::string& err )
+                                 {
+                                     kp::NewSymbol s;
+                                     s.library = library ? library : "";
+                                     s.text = textOf( symbol, length );
+                                     s.unit = unit;
+                                     s.pos = kp::Pt( x, y );
+                                     s.angle = angle;
+                                     s.reference = reference ? reference : "";
+                                     return kp::SchAddSymbol( t, s, err, &got );
+                                 } );
+
+    if( placed )
+        copyError( placed, placed_size, got );
+
+    return ok;
+}
+
+
 extern "C" int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* board, double x, double y,
                                              char* error, size_t error_size )
 {
@@ -2779,6 +2811,7 @@ extern "C" int32_t kp_edit_update_from_schematic( kp_doc* doc, const kp_board* b
 
 #include "place.h"
 #include "libpack.h"
+#include "sym_library.h"
 
 extern "C" kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, size_t error_size )
 {
@@ -3098,6 +3131,160 @@ extern "C" void kp_libpack_text_free( char* text )
     delete[] text;
 }
 
+
+// ---- symbol libraries ------------------------------------------------------------------------
+
+/// A copy for kp_libpack_text_free.
+static char* textCopy( const std::string& aText, size_t* aLength )
+{
+    char* out = new char[aText.size() + 1];
+    std::memcpy( out, aText.c_str(), aText.size() + 1 );
+
+    if( aLength )
+        *aLength = aText.size();
+
+    return out;
+}
+
+
+extern "C" char* kp_libpack_symbol( const kp_libpack* pack, int32_t item, size_t* length )
+{
+    if( length )
+        *length = 0;
+
+    const kp::LibPack::Item* it = pack ? pack->Item( item ) : nullptr;
+
+    if( !it )
+        return nullptr;
+
+    try
+    {
+        const std::string library = pack->pack.Libraries()[size_t( it->library )].name;
+        int               version = 0;
+
+        // parents are in the same library
+        const kp::Tokens symbol = kp::FlattenSymbol(
+                it->name,
+                [&]( const std::string& aName )
+                {
+                    std::string text;
+
+                    if( !pack->pack.Read( pack->pack.Find( library + ":" + aName ), text ) )
+                        return std::string();
+
+                    const kp::SymbolLibrary one( std::move( text ) );
+                    version = one.Version();
+                    return one.Text( aName );
+                } );
+        return textCopy( kp::SymbolLibraryText( symbol, version ), length );
+    }
+    catch( const std::exception& )
+    {
+        return nullptr;
+    }
+}
+
+
+struct kp_symlib
+{
+    kp::SymbolLibrary library;
+
+    const kp::SymbolInfo* Symbol( int32_t aIndex ) const
+    {
+        const auto& all = library.Symbols();
+        return aIndex >= 0 && size_t( aIndex ) < all.size() ? &all[size_t( aIndex )] : nullptr;
+    }
+};
+
+
+extern "C" kp_symlib* kp_symlib_open( const char* text, size_t length, char* error, size_t error_size )
+{
+    try
+    {
+        return new kp_symlib { kp::SymbolLibrary( textOf( text, length ) ) };
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+        return nullptr;
+    }
+}
+
+
+extern "C" void kp_symlib_free( kp_symlib* library )
+{
+    delete library;
+}
+
+
+extern "C" int32_t kp_symlib_count( const kp_symlib* library )
+{
+    return library ? (int32_t) library->library.Symbols().size() : 0;
+}
+
+
+extern "C" const char* kp_symlib_name( const kp_symlib* library, int32_t index )
+{
+    const kp::SymbolInfo* s = library ? library->Symbol( index ) : nullptr;
+    return s ? s->name.c_str() : "";
+}
+
+
+extern "C" const char* kp_symlib_descr( const kp_symlib* library, int32_t index )
+{
+    const kp::SymbolInfo* s = library ? library->Symbol( index ) : nullptr;
+    return s ? s->description.c_str() : "";
+}
+
+
+extern "C" const char* kp_symlib_keywords( const kp_symlib* library, int32_t index )
+{
+    const kp::SymbolInfo* s = library ? library->Symbol( index ) : nullptr;
+    return s ? s->keywords.c_str() : "";
+}
+
+
+extern "C" char* kp_symlib_symbol( const kp_symlib* library, int32_t index, size_t* length, char* error,
+                                   size_t error_size )
+{
+    if( length )
+        *length = 0;
+
+    const kp::SymbolInfo* s = library ? library->Symbol( index ) : nullptr;
+
+    if( !s )
+        return nullptr;
+
+    try
+    {
+        return textCopy( library->library.Single( s->name ), length );
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+        return nullptr;
+    }
+}
+
+
+extern "C" int32_t kp_symbol_unit_count( const char* symbol, size_t length )
+{
+    try
+    {
+        const kp::SymbolLibrary one( textOf( symbol, length ) );
+
+        if( one.Symbols().empty() )
+            return 0;
+
+        const kp::Tokens tokens = kp::Tokens::Parse( one.Text( one.Symbols()[0].name ) );
+        return std::max( 1, kp::ParseLibSymbol( tokens, one.Version() ).unitCount );
+    }
+    catch( const std::exception& )
+    {
+        return 0;
+    }
+}
+
 struct kp_libgen
 {
     bool                     ok = false;
@@ -3128,11 +3315,6 @@ static kp_libgen* libgenRun( const std::function<bool( kp_libgen& )>& aWork )
         r->text.clear();
 
     return r;
-}
-
-static std::string textOf( const char* aData, size_t aLength )
-{
-    return aData ? std::string( aData, aLength ) : std::string();
 }
 
 extern "C" kp_libgen* kp_libgen_footprint( const char* json, size_t length )

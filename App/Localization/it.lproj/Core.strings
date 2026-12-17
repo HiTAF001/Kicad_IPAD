@@ -307,6 +307,9 @@
 "Add global label" = "Aggiungi etichetta globale";
 "Add hierarchical label" = "Aggiungi etichetta gerarchica";
 "Add label" = "Aggiungi etichetta";
+"This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." = "Questo foglio è stato salvato con KiCad 7 o precedente. Salvarlo una volta in KiCad 8 o successivo per aggiungere simboli.";
+"The symbol {0} needs a sheet saved by KiCad 10" = "Il simbolo {0} richiede un foglio salvato con KiCad 10";
+"The symbol has no such unit" = "Il simbolo non ha questa unità";
 "Add no-connect flag" = "Aggiungi indicatore di non connessione";
 "Add junction" = "Aggiungi giunzione";
 "Drawing sheet" = "Foglio di disegno";
@@ -412,6 +415,7 @@
 "Unclosed quote" = "Virgolette non chiuse";
 "Too many tracks would have to be pushed aside" = "Dovrebbero essere scostate troppe piste";
 "The track of {0} in the way cannot be pushed aside" = "La pista di {0} intralcia e non può essere scostata";
+"The library has no symbol \"{0}\"" = "La libreria non ha il simbolo «{0}»";
 "Not a valid symbol description: {0}" = "Descrizione del simbolo non valida: {0}";
 "The part needs a name" = "Il componente deve avere un nome";
 "The pin list is empty" = "L'elenco dei pin è vuoto";

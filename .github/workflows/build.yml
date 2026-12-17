@@ -151,6 +151,7 @@ jobs:
           ls -lh Netloom.ipa
           test -f "$APP/PrivacyInfo.xcprivacy"
           test -f "$APP/footprints.nlpack"
+          test -f "$APP/symbols.nlpack"
           test -f "$APP/models.nlpack"
           /usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist"
           lipo -info "$APP/Netloom"

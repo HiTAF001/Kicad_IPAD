@@ -14,13 +14,16 @@
 #include "edit.h"
 #include "i18n.h"
 #include "sexpr.h"
+#include "sym_library.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <random>
+#include <memory>
 #include <set>
 
 namespace kp
@@ -1152,6 +1155,60 @@ void fixJunctions( Geo& g, std::vector<Pt> aPoints, bool aAdd, bool aRemove )
             j->dead = true;
         else if( j )
             splitAt( g, p );
+    }
+}
+
+
+/// A part dropped on a wire interrupts it: where exactly two of its pins are on one wire, the
+/// piece between them goes (as KiCad does).
+void cutBetweenPins( Geo& g, const std::vector<Pt>& aPins )
+{
+    const size_t n = g.segs.size();
+
+    for( size_t i = 0; i < n; ++i )
+    {
+        if( !alive( g.segs[i] ) || g.segs[i].multi || g.segs[i].bus )
+            continue;
+
+        const Pt        a = g.segs[i].a, b = g.segs[i].b;
+        std::vector<Pt> on;
+
+        for( const Pt& p : aPins )
+        {
+            const bool hit = same( p, a ) || same( p, b ) || inside( p, a, b );
+            const bool seen = std::any_of( on.begin(), on.end(), [&]( const Pt& q ) { return same( p, q ); } );
+
+            if( hit && !seen )
+                on.push_back( p );
+        }
+
+        if( on.size() != 2 )
+            continue;
+
+        if( dist( a, on[1] ) < dist( a, on[0] ) )
+            std::swap( on[0], on[1] );
+
+        // what is left: a .. first pin and second pin .. b
+        GSeg rest = g.segs[i];
+        rest.line = -1;
+        rest.item = -1;
+        rest.a = on[1];
+        rest.a0 = rest.b0 = Pt();
+
+        if( same( a, on[0] ) )
+        {
+            g.segs[i].a = on[1];
+
+            if( same( on[1], b ) )
+                g.segs[i].dead = true;
+        }
+        else
+        {
+            g.segs[i].b = on[0];
+
+            if( !same( on[1], b ) )
+                g.segs.push_back( rest );
+        }
     }
 }
 
@@ -2615,6 +2672,331 @@ bool SchAddLabel( SchEditTarget& t, const Pt& aPos, const std::string& aText, Sc
         fixJunctions( g, { p }, true, false );
         writeGeo( c, g );
         c.commit();
+        return true;
+    } );
+}
+
+
+namespace
+{
+
+/// Numbers taken by the references that start with aPrefix, on every sheet of the hierarchy.
+std::set<long> usedNumbers( const Schematic& aSch, const std::string& aPrefix )
+{
+    std::set<long> used;
+
+    for( const SheetNode& node : aSch.sheets )
+    {
+        if( node.screen < 0 || node.screen >= (int) aSch.screens.size() )
+            continue;
+
+        for( const SchSymbol& s : aSch.screens[(size_t) node.screen].symbols )
+        {
+            const std::string ref = aSch.Reference( node, s );
+
+            if( ref.size() <= aPrefix.size() || ref.compare( 0, aPrefix.size(), aPrefix ) != 0 )
+                continue;
+
+            const std::string digits = ref.substr( aPrefix.size() );
+
+            if( digits.size() < 10 && digits.find_first_not_of( "0123456789" ) == std::string::npos )
+                used.insert( std::stol( digits ) );
+        }
+    }
+
+    return used;
+}
+
+
+/// The lowest free reference; KiCad writes the numbers of power symbols with a leading zero.
+std::string nextReference( const std::string& aPrefix, std::set<long>& aUsed )
+{
+    long n = 1;
+
+    while( aUsed.count( n ) )
+        ++n;
+
+    aUsed.insert( n );
+    return aPrefix + ( !aPrefix.empty() && aPrefix[0] == '#' ? "0" : "" ) + std::to_string( n );
+}
+
+
+/// Project name in symbol instances: the one the files use, else the root sheet's file name.
+std::string projectName( const ItemTree* aSymbol, const std::string& aRootFile )
+{
+    if( aSymbol )
+    {
+        if( N inst = aSymbol->root.find( "instances" ) )
+        {
+            if( N project = inst.find( "project" ) )
+                return std::string( project.str( 0 ) );
+        }
+    }
+
+    size_t      slash = aRootFile.find_last_of( "/\\" );
+    std::string name = slash == std::string::npos ? aRootFile : aRootFile.substr( slash + 1 );
+    size_t      dot = name.rfind( '.' );
+    return dot == std::string::npos ? name : name.substr( 0, dot );
+}
+
+
+/// Where a point of the symbol ends up for a placing angle (symbol frame and sheet: Y down).
+Pt turned( const Pt& p, int aAngle )
+{
+    switch( aAngle )
+    {
+    case 90:  return Pt( p.y, -p.x );
+    case 180: return Pt( -p.x, -p.y );
+    case 270: return Pt( -p.y, p.x );
+    default:  return p;
+    }
+}
+
+
+/// Put the library symbol among the sheet's copies, sorted by name as KiCad keeps them.
+std::string withLibSymbol( const std::string& aLibSymbols, const Tokens& aSymbol, int aLevel )
+{
+    const ItemTree    tree( aLibSymbols );
+    const std::string name = aSymbol.str( 0 );
+    const std::string text = "\n" + std::string( (size_t) aLevel + 1, '\t' ) + FormatTokens( aSymbol, aLevel + 1 );
+    size_t            at = tree.root.first().end();
+    bool              any = false;
+
+    for( N k = tree.root.first().next(); k; k = k.next() )
+    {
+        any = true;
+
+        if( k.head() == "symbol" && std::string( k.str( 0 ) ) < name )
+            at = k.end();
+    }
+
+    return aLibSymbols.substr( 0, at ) + text + ( any ? "" : "\n" + std::string( (size_t) aLevel, '\t' ) )
+           + aLibSymbols.substr( at );
+}
+
+} // anonymous namespace
+
+
+bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aNew, std::string& err, std::string* aPlaced )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) )
+        return false;
+
+    const int version = c.sc->version;
+
+    if( version < SCH_KICAD_8 )
+    {
+        err = Tr( "This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." );
+        return false;
+    }
+
+    return runEdit( t, err, [&]()
+    {
+        // ---- the library symbol, as this file would keep it
+        const SymbolLibrary library( aNew.text );
+
+        if( library.Symbols().empty() )
+        {
+            err = Tr( "Not a symbol library" );
+            return false;
+        }
+
+        const std::string name = library.Symbols()[0].name;
+        Tokens            lib = FlattenSymbol( name, [&]( const std::string& n ) { return library.Text( n ); } );
+
+        if( !ConvertSymbol( lib, library.Version(), version ) )
+        {
+            err = TrF( "The symbol {0} needs a sheet saved by KiCad 10", { name } );
+            return false;
+        }
+
+        const std::string libId = aNew.library.empty() ? name : aNew.library + ":" + name;
+        std::string       key = libId; // name of the sheet's copy
+        bool              known = false;
+        RenameSymbol( lib, libId );
+        const LibSymbol shape = ParseLibSymbol( lib, version );
+
+        // another symbol of that name is on the sheet already: KiCad counts "R_1", "R_2" ...
+        for( int n = 1;; ++n )
+        {
+            auto it = c.sc->libSymbols.find( key );
+
+            if( it == c.sc->libSymbols.end() )
+                break;
+
+            if( SameSymbolShape( it->second, shape ) )
+            {
+                known = true;
+                break;
+            }
+
+            key = name + "_" + std::to_string( n );
+        }
+
+        RenameSymbol( lib, key );
+
+        if( aNew.unit < 1 || aNew.unit > std::max( 1, shape.unitCount ) )
+        {
+            err = Tr( "The symbol has no such unit" );
+            return false;
+        }
+
+        // ---- references, one for every place the sheet is used
+        const SymbolInfo info = ReadSymbolInfo( lib );
+        std::string      prefix = info.reference.empty() ? "U" : info.reference;
+
+        while( prefix.size() > 1 && ( std::isdigit( (unsigned char) prefix.back() ) || prefix.back() == '?' ) )
+            prefix.pop_back();
+
+        std::set<long> used = usedNumbers( c.sch, prefix );
+        std::string    reference = aNew.reference;
+
+        if( reference.empty() )
+            reference = nextReference( prefix, used );
+        else if( reference.compare( 0, prefix.size(), prefix ) == 0 )
+            used.insert( std::strtol( reference.c_str() + prefix.size(), nullptr, 10 ) );
+
+        // ---- the symbol on the sheet
+        const Pt  pos = roundIU( aNew.pos );
+        const int angle = ( ( aNew.angle % 360 + 360 ) % 360 + 45 ) / 90 * 90 % 360;
+        auto      yesNo = [&]( const char* aKey, bool aDefault )
+        {
+            const Tokens*     k = lib.find( aKey );
+            const std::string v = k ? k->str( 0 ) : std::string( aDefault ? "yes" : "no" );
+            return Tokens::List( aKey, { v } );
+        };
+
+        Tokens sym = Tokens::List( "symbol" );
+
+        if( key != libId )
+            sym.add( Tokens::List( "lib_name", { QuoteString( key ) } ) );
+
+        sym.add( Tokens::List( "lib_id", { QuoteString( libId ) } ) );
+        sym.add( Tokens::List( "at", { num( pos.x ), num( pos.y ), std::to_string( angle ) } ) );
+        sym.add( Tokens::List( "unit", { std::to_string( aNew.unit ) } ) );
+
+        if( version >= SCH_BODY_STYLES )
+            sym.add( Tokens::List( "body_style", { "1" } ) );
+
+        sym.add( yesNo( "exclude_from_sim", false ) );
+        sym.add( yesNo( "in_bom", true ) );
+        sym.add( yesNo( "on_board", true ) );
+
+        if( version >= SCH_FIELD_FLAGS )
+            sym.add( yesNo( "in_pos_files", true ) );
+
+        sym.add( Tokens::List( "dnp", { "no" } ) );
+        sym.add( Tokens::List( "uuid", { QuoteString( newUuid() ) } ) );
+
+        for( const Tokens& k : lib.kids )
+        {
+            if( k.head() != "property" || k.kids.size() < 3 || k.kids[1].text == "private" )
+                continue;
+
+            const std::string field = k.str( 0 );
+
+            if( field.compare( 0, 3, "ki_" ) == 0 )
+                continue;
+
+            Tokens f = k;
+
+            if( field == "Reference" )
+                f.kids[2] = Tokens::Quoted( reference );
+            else if( field == "Value" && !aNew.value.empty() )
+                f.kids[2] = Tokens::Quoted( aNew.value );
+            else if( field == "Footprint" && !aNew.footprint.empty() )
+                f.kids[2] = Tokens::Quoted( aNew.footprint );
+
+            if( Tokens* at = f.find( "at" ) )
+            {
+                const Pt    p = pos + turned( Pt( at->num( 0 ), -at->num( 1 ) ), angle );
+                std::string turn = at->kids.size() > 3 ? at->kids[3].text : "0";
+                *at = Tokens::List( "at", { num( p.x ), num( p.y ), turn } );
+            }
+
+            sym.add( std::move( f ) );
+        }
+
+        std::vector<Pt> tips;
+
+        for( const LibPin& pin : shape.pins )
+        {
+            if( shape.bodyStyleCount > 1 && pin.bodyStyle > 1 )
+                continue;
+
+            Tokens p = Tokens::List( "pin", { QuoteString( pin.number ) } );
+            p.add( Tokens::List( "uuid", { QuoteString( newUuid() ) } ) );
+            sym.add( std::move( p ) );
+
+            if( pin.unit == 0 || pin.unit == aNew.unit )
+                tips.push_back( roundIU( pos + turned( pin.pos, angle ) ) );
+        }
+
+        std::unique_ptr<ItemTree> sibling;
+
+        for( const SchSymbol& s : c.sc->symbols )
+        {
+            if( c.docItem( s.item ) >= 0 && !s.instances.empty() )
+            {
+                sibling = std::make_unique<ItemTree>( c.body( c.docItem( s.item ) ) );
+                break;
+            }
+        }
+
+        const int rootFile = c.sch.screens[0].file;
+        Tokens    project = Tokens::List(
+                "project", { QuoteString( projectName( sibling.get(), rootFile >= 0 ? t.doc.FileName( (size_t) rootFile )
+                                                                                    : std::string() ) ) } );
+
+        for( const SheetNode& node : c.sch.sheets )
+        {
+            if( node.screen != c.node->screen )
+                continue;
+
+            const std::string sheetPath = "/" + c.sch.screens[0].uuid + ( node.path == "/" ? std::string() : node.path );
+            const std::string ref = &node == c.node ? reference : nextReference( prefix, used );
+            Tokens            path = Tokens::List( "path", { QuoteString( sheetPath ) } );
+            path.add( Tokens::List( "reference", { QuoteString( ref ) } ) );
+            path.add( Tokens::List( "unit", { std::to_string( aNew.unit ) } ) );
+            project.add( std::move( path ) );
+        }
+
+        Tokens instances = Tokens::List( "instances" );
+        instances.add( std::move( project ) );
+        sym.add( std::move( instances ) );
+
+        // ---- one undo step
+        c.begin( TrF( "Add {0}", { reference } ) );
+
+        if( !known )
+        {
+            const int li = findItem( t.doc, c.file, "lib_symbols" );
+
+            if( li < 0 )
+            {
+                err = Tr( "Item not found in the file" );
+                return false;
+            }
+
+            t.doc.Edit( c.file ).Replace( li, withLibSymbol( t.doc.Doc( (size_t) c.file ).Item( (size_t) li ).body, lib, 1 ) );
+        }
+
+        Geo g = buildGeo( c );
+        c.insert( FormatTokens( sym, 1 ) );
+
+        for( const Pt& p : tips )
+            g.anchors.push_back( { p, GAnchor::PIN, (int) c.sc->symbols.size() } );
+
+        cutBetweenPins( g, tips );
+        fixJunctions( g, tips, true, false );
+        writeGeo( c, g );
+        c.commit();
+
+        if( aPlaced )
+            *aPlaced = reference;
+
         return true;
     } );
 }

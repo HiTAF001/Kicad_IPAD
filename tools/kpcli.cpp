@@ -30,6 +30,7 @@
  */
 #include "kpcore.h"
 #include "libpack.h"
+#include "sym_library.h"
 #include "model_pack.h"
 #include "render3d.h"
 
@@ -1425,6 +1426,7 @@ static int cmdSheets( const char* aPath )
  *   ops: move ITEM DX DY | drag ITEM DX DY | rotate ITEM | mirror ITEM x|y | delete ITEM |
  *        field REF NAME VALUE | labeltext ITEM TEXT | label X Y TEXT [global|hier] [ANGLE] |
  *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
+ *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] |
  *        route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) | sheet N | undo | redo |
  *        save DIR (all files as they are now, to outdir/DIR)
  *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
@@ -1703,6 +1705,44 @@ static int cmdSchEdit( int argc, char** argv )
             ok = op == "junction" ? kp_sch_edit_add_junction( doc, b, x, y, err, sizeof( err ) )
                                   : kp_sch_edit_add_no_connect( doc, b, x, y, err, sizeof( err ) );
             i += 2;
+        }
+        else if( op == "symbol" && need( 4 ) )
+        {
+            const fs::path    file = argv[i];
+            const std::string name = argv[i + 1];
+            const double      x = atof( argv[i + 2] ), y = atof( argv[i + 3] );
+            int               angle = 0, unit = 1;
+            std::string       ref, text;
+            char              placed[64] = { 0 };
+            i += 4;
+
+            if( i < argc && isNum( argv[i] ) )
+                angle = atoi( argv[i++] );
+
+            if( i < argc && isNum( argv[i] ) )
+            {
+                unit = atoi( argv[i++] );
+
+                // "U3" or "U?", not the next op
+                if( i < argc && std::string( argv[i] ).find_first_of( "0123456789?" ) != std::string::npos )
+                    ref = argv[i++];
+            }
+
+            desc += " " + name;
+            ok = readFile( file.string().c_str(), text );
+            kp_symlib* lib = ok ? kp_symlib_open( text.data(), text.size(), err, sizeof( err ) ) : nullptr;
+            int32_t    index = kp_symlib_count( lib ) - 1;
+
+            while( index >= 0 && name != kp_symlib_name( lib, index ) )
+                --index;
+
+            size_t length = 0;
+            char*  one = kp_symlib_symbol( lib, index, &length, err, sizeof( err ) );
+            ok = one && kp_sch_edit_add_symbol( doc, b, file.stem().string().c_str(), one, length, unit, x, y, angle,
+                                                ref.c_str(), placed, sizeof( placed ), err, sizeof( err ) );
+            desc += std::string( " = " ) + placed;
+            kp_libpack_text_free( one );
+            kp_symlib_free( lib );
         }
         else if( op == "sheet" && need( 1 ) )
         {
@@ -2509,12 +2549,72 @@ static int cmdStackupEdit( int aArgc, char** aArgv )
 }
 
 
+/// Symbol libraries: kpcli symbols <file.kicad_sym> [NAME]   the list, or one symbol as it is placed
+///                   kpcli symbols <file> --layout           written again: the same bytes?
+static int cmdSymbols( int argc, char** argv )
+{
+    std::string text;
+    char        err[512] = { 0 };
+
+    if( argc < 2 || !readFile( argv[1], text ) )
+    {
+        fprintf( stderr, "usage: kpcli symbols <file.kicad_sym> [NAME | --layout]\n" );
+        return 2;
+    }
+
+    text.erase( std::remove( text.begin(), text.end(), '\r' ), text.end() );
+
+    if( argc > 2 && !strcmp( argv[2], "--layout" ) )
+    {
+        const std::string again = kp::FormatTokens( kp::Tokens::Parse( text ), 0 ) + "\n";
+        const bool        same = again == text;
+        size_t            at = 0;
+
+        while( at < text.size() && at < again.size() && text[at] == again[at] )
+            ++at;
+
+        printf( "layout: %s\n", same ? "same" : ( "DIFFERENT at " + std::to_string( at ) ).c_str() );
+        return same ? 0 : 1;
+    }
+
+    kp_symlib* lib = kp_symlib_open( text.data(), text.size(), err, sizeof( err ) );
+    int        rc = lib ? 0 : 1;
+
+    for( int32_t i = 0; i < kp_symlib_count( lib ); ++i )
+    {
+        if( argc < 3 )
+        {
+            printf( "%s | %s | %s\n", kp_symlib_name( lib, i ), kp_symlib_descr( lib, i ), kp_symlib_keywords( lib, i ) );
+        }
+        else if( !strcmp( argv[2], kp_symlib_name( lib, i ) ) )
+        {
+            size_t length = 0;
+            char*  one = kp_symlib_symbol( lib, i, &length, err, sizeof( err ) );
+
+            if( one )
+                fwrite( one, 1, length, stdout );
+
+            rc = one ? 0 : 1;
+            kp_libpack_text_free( one );
+        }
+    }
+
+    if( rc )
+        fprintf( stderr, "%s\n", err );
+
+    kp_symlib_free( lib );
+    return rc;
+}
+
+
 /// Library packs: kpcli libpack footprints <dir of .pretty folders> <out> [--version V]
+///                              symbols <dir of .kicad_sym files> <out> [--version V]
 ///                              models <work folder of export_models.py> <out> [--version V]
 ///                              modelsfor <pack> <out> <board>...   the models those boards use
 ///                              checkmodels <pack>
 ///                              check <pack> <dir>    every item against its file
-///                              info <pack> | search <pack> <words...> | extract <pack> <Lib:Name>
+///                              checksymbols <pack> <dir>   every symbol as it is placed
+///                              info <pack> | search <pack> <words...> | extract <pack> <Lib:Name> [--symbol]
 static int cmdLibpack( int argc, char** argv )
 {
     namespace fs = std::filesystem;
@@ -2525,7 +2625,9 @@ static int cmdLibpack( int argc, char** argv )
                          "       kpcli libpack models <work dir of export_models.py> <out.nlpack> [--version V]\n"
                          "       kpcli libpack modelsfor <pack> <out.nlpack> <board>...\n"
                          "       kpcli libpack checkmodels <pack>\n"
-                         "       kpcli libpack check <pack> <dir>\n       kpcli libpack info <pack>\n"
+                         "       kpcli libpack symbols <dir of .kicad_sym files> <out.nlpack> [--version V]\n"
+                         "       kpcli libpack check <pack> <dir>\n       kpcli libpack checksymbols <pack> <dir>\n"
+                         "       kpcli libpack info <pack>\n"
                          "       kpcli libpack search <pack> <words...>\n"
                          "       kpcli libpack extract <pack> <Lib:Name>\n" );
         return 2;
@@ -2647,6 +2749,64 @@ static int cmdLibpack( int argc, char** argv )
         return ok ? 0 : 1;
     }
 
+    if( mode == "symbols" && argc >= 4 )
+    {
+        std::string version;
+
+        for( int i = 4; i + 1 < argc; ++i )
+        {
+            if( !strcmp( argv[i], "--version" ) )
+                version = argv[++i];
+        }
+
+        kp::LibPackWriter     writer( kp::LibPack::SYMBOLS, "KiCad symbol library", version, "CC-BY-SA 4.0" );
+        std::vector<fs::path> paths;
+        size_t                symbols = 0;
+
+        for( const auto& file : fs::directory_iterator( argv[2] ) )
+        {
+            if( file.path().extension() == ".kicad_sym" )
+                paths.push_back( file.path() );
+        }
+
+        std::sort( paths.begin(), paths.end() );
+
+        for( const fs::path& path : paths )
+        {
+            std::string text;
+
+            try
+            {
+                if( !readUnix( path, text ) )
+                    throw std::runtime_error( "cannot read" );
+
+                const kp::SymbolLibrary library( std::move( text ) );
+
+                for( const kp::SymbolInfo& s : library.Symbols() )
+                {
+                    writer.AddSymbol( path.stem().string(), s.name, library.Text( s.name ), library.Version() );
+                    ++symbols;
+                }
+            }
+            catch( const std::exception& e )
+            {
+                fprintf( stderr, "%s: %s\n", path.string().c_str(), e.what() );
+                return 1;
+            }
+        }
+
+        std::string out = writer.Finish();
+        FILE*       f = fopen( argv[3], "wb" );
+        bool        ok = symbols > 0 && f && fwrite( out.data(), 1, out.size(), f ) == out.size();
+
+        if( f )
+            ok = fclose( f ) == 0 && ok;
+
+        printf( "libraries=%zu symbols=%zu pack=%.2fMB %s\n", paths.size(), symbols, double( out.size() ) / 1048576,
+                ok ? "written" : "WRITE FAILED" );
+        return ok ? 0 : 1;
+    }
+
     std::string data;
 
     if( !readFile( argv[2], data ) )
@@ -2698,7 +2858,9 @@ static int cmdLibpack( int argc, char** argv )
     else if( mode == "extract" && argc >= 4 )
     {
         size_t length = 0;
-        char*  text = kp_libpack_read( pack, kp_libpack_find( pack, argv[3] ), &length );
+        bool   symbols = argc > 4 && !strcmp( argv[4], "--symbol" );
+        int    item = kp_libpack_find( pack, argv[3] );
+        char*  text = symbols ? kp_libpack_symbol( pack, item, &length ) : kp_libpack_read( pack, item, &length );
 
         if( text )
             fwrite( text, 1, length, stdout );
@@ -2706,6 +2868,42 @@ static int cmdLibpack( int argc, char** argv )
             rc = 1;
 
         kp_libpack_text_free( text );
+    }
+    else if( mode == "checksymbols" && argc >= 4 )
+    {
+        int files = 0, symbols = 0, same = 0;
+
+        for( const auto& file : fs::directory_iterator( argv[3] ) )
+        {
+            std::string text;
+
+            if( file.path().extension() != ".kicad_sym" || !readUnix( file.path(), text ) )
+                continue;
+
+            const kp::SymbolLibrary library( std::move( text ) );
+            ++files;
+
+            for( const kp::SymbolInfo& s : library.Symbols() )
+            {
+                const std::string id = file.path().stem().string() + ":" + s.name;
+                size_t            length = 0;
+                char*             got = kp_libpack_symbol( pack, kp_libpack_find( pack, id.c_str() ), &length );
+                const bool        ok = got && std::string( got, length ) == library.Single( s.name );
+
+                ++symbols;
+                same += ok;
+
+                if( !ok && symbols - same <= 10 )
+                    printf( "DIFFERENT %s\n", id.c_str() );
+
+                kp_libpack_text_free( got );
+            }
+        }
+
+        bool ok = same == symbols && symbols == kp_libpack_item_count( pack );
+        printf( "libraries=%d symbols=%d same=%d pack items=%d: %s\n", files, symbols, same, kp_libpack_item_count( pack ),
+                ok ? "OK" : "FAILED" );
+        rc = ok ? 0 : 1;
     }
     else if( mode == "check" && argc >= 4 )
     {
@@ -2759,6 +2957,9 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 3 && !strcmp( argv[1], "symbols" ) )
+        return cmdSymbols( argc - 1, argv + 1 );
 
     if( argc >= 2 && !strcmp( argv[1], "libpack" ) )
         return cmdLibpack( argc - 1, argv + 1 );

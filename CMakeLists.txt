@@ -33,6 +33,7 @@ add_library( kpcore STATIC
     core/src/kpcore.cpp
     core/src/sch_document.cpp
     core/src/sch_edit.cpp
+    core/src/sym_library.cpp
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
     core/src/libpack.cpp
@@ -105,6 +106,37 @@ add_test( NAME sch_edit_nets
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH} -DOUT=${CMAKE_BINARY_DIR}/sch_edit_nets
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_edit_nets.cmake )
+
+# Library symbols: KiCad's layout, derived symbols, and placing them on sheets of KiCad 8 to 10. The
+# expected files were checked against KiCad 10 (tools/oracle/sch_add_symbol.py).
+set( NETLOOM_SYM ${CMAKE_SOURCE_DIR}/samples/calc/sym )
+set( NETLOOM_PARTS ${NETLOOM_SYM}/Parts.kicad_sym )
+add_test( NAME sym_library_layout COMMAND kpcli symbols ${NETLOOM_PARTS} --layout )
+
+foreach( version 8 9 10 )
+    add_test( NAME sch_add_symbol_kicad${version}
+              COMMAND ${CMAKE_COMMAND}
+                      -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_SYM}/kicad${version}.kicad_sch
+                      -DOUT=${CMAKE_BINARY_DIR}/sch_add_symbol/${version}
+                      -DEXPECT=${NETLOOM_SYM}/placed/kicad${version}.kicad_sch
+                      "-DOPS=wire 50.8 50.8 101.6 50.8 symbol ${NETLOOM_PARTS} Part 63.5 50.8 90 symbol ${NETLOOM_PARTS} Part_100R 88.9 54.61 symbol ${NETLOOM_PARTS} Dual 127 50.8 0 2 symbol ${NETLOOM_PARTS} Dual 127 76.2 180 1 U1 symbol ${NETLOOM_PARTS} Supply 50.8 50.8 270"
+                      -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+endforeach()
+
+# a sheet that is used twice: a reference of its own for each place
+add_test( NAME sch_add_symbol_twice
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_SYM}/twice/twice.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_add_symbol/twice
+                  -DEXPECT=${NETLOOM_SYM}/placed/twice/twice_sub.kicad_sch
+                  "-DOPS=sheet 2 symbol ${NETLOOM_PARTS} Part 50.8 50.8 symbol ${NETLOOM_PARTS} Part 63.5 50.8 0 1 R3 symbol ${NETLOOM_PARTS} Part 76.2 50.8"
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+
+# an old file is refused, not damaged
+add_test( NAME sch_add_symbol_old
+          COMMAND kpcli schedit ${NETLOOM_SYM}/kicad7.kicad_sch ${CMAKE_BINARY_DIR}/sch_add_symbol/7
+                  symbol ${NETLOOM_PARTS} Part 50.8 50.8 )
+set_tests_properties( sch_add_symbol_old PROPERTIES PASS_REGULAR_EXPRESSION "FAILED This sheet was saved by KiCad 7" )
 
 # Fabrication files written for a board must read back as a Gerber board (folder and zip).
 add_test( NAME fab_gerber_roundtrip

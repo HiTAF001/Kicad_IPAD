@@ -307,6 +307,9 @@
 "Add global label" = "글로벌 레이블 추가";
 "Add hierarchical label" = "계층 레이블 추가";
 "Add label" = "레이블 추가";
+"This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." = "이 시트는 KiCad 7 이하에서 저장되었습니다. 심볼을 추가하려면 KiCad 8 이상에서 한 번 저장하세요.";
+"The symbol {0} needs a sheet saved by KiCad 10" = "{0} 심볼에는 KiCad 10으로 저장한 시트가 필요합니다";
+"The symbol has no such unit" = "심볼에 해당 유닛이 없습니다";
 "Add no-connect flag" = "미연결 플래그 추가";
 "Add junction" = "접합점 추가";
 "Drawing sheet" = "도면 시트";
@@ -412,6 +415,7 @@
 "Unclosed quote" = "닫히지 않은 따옴표";
 "Too many tracks would have to be pushed aside" = "밀어내야 할 트랙이 너무 많습니다";
 "The track of {0} in the way cannot be pushed aside" = "{0} 트랙이 방해되어 밀어낼 수 없습니다";
+"The library has no symbol \"{0}\"" = "라이브러리에 '{0}' 심볼이 없습니다";
 "Not a valid symbol description: {0}" = "올바른 심볼 설명이 아닙니다: {0}";
 "The part needs a name" = "부품 이름이 필요합니다";
 "The pin list is empty" = "핀 목록이 비어 있습니다";

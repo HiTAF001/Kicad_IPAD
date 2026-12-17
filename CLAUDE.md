@@ -95,6 +95,13 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   pad'den pad'e bir çizgi silinir ve yana kaydırılmış bir çizgiyle yeniden çizilir; yönlendiricinin
   kendi "çok yakın" uyarısı dışında yeni ihlal ya da kopukluk olmamalı. `--fixture samples/calc/shove`
   ctest fikstürlerini yazar. KiCad'in python.exe'siyle.
+- `sch_add_symbol.py` — şemaya sembol: KiCad 10 kütüphanesinden rastgele (ya da `--all` hepsi) sembolleri
+  boş sayfalara `kpcli schedit ... symbol` ile koyar; KiCad 10 ERC'sinde `lib_symbol_mismatch` yok mu (önce
+  bozulmuş bir kopyayla ERC'nin karşılaştırdığı doğrulanır), netlistte her sembol doğru kütüphane/adla
+  var mı, `sch upgrade --force` sonrası kütüphane kopyası ve sembol aynı mı. `--version 20231120|20250114`:
+  eski dosyada KiCad'in yükselttiği hâl, Netloom'un KiCad 10 dosyasına yazdığıyla aynı mı (2026-12-18:
+  her sürümde 100/100). Tel üzerine bırakma, iki kez kullanılan sayfa, KiCad 7 reddi: ctest
+  `sch_add_symbol_*` (fikstürler `samples/calc/sym`, KiCad 10 ERC + netlist ile denetlendi).
 - `place_check.py` — Faz 8: `kpcli newboard` + `edit outline/place` ile KiCad 10 kütüphanesinden rastgele
   footprint'ler (bölge/grup/metin kutulu olanlar dahil) 10 açıda yerleştirir; pcbnew'in kendi yerleştirmesiyle
   pad/alan/metin/çizim/bölge 1 nm'ye kadar karşılaştırır (2026-11-28: 417 footprint, 0 fark).
@@ -414,7 +421,8 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   uygulanıyor; clearance, uzunluk, kayma ve (çift kuralları dışında) B. koşulları uygulanmıyor
   (DRC notunda listelenir).
   Gerber'de eski (deprecated) görüntü komutları yok.
-- Şemada uygulamadan tel/etiket çizme ve yeni sembol yok (taşı/döndür/aynala/sil/alan var).
+- Şemaya yeni sembol çekirdekte var (`SchAddSymbol`, `kp_sch_edit_add_symbol`, `kpcli schedit ... symbol`,
+  KiCad 8–10 dosyaları), uygulamalarda sembol tarayıcı henüz yok; tel/etiket çizme de uygulamada yok.
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
 - KiCad birçok listede (via, bölge, footprint, effects, 3B model ...) çocuğun `(`'ını isteğe bağlı
   okur; Netloom bunu yalnız `teardrops` içinde yapar (`sexpr.cpp` `OpensImplicitList`; KiCad 10'un

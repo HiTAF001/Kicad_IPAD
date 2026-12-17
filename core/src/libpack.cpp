@@ -12,6 +12,7 @@
 
 #include "i18n.h"
 #include "sexpr.h"
+#include "sym_library.h"
 
 #include <zlib.h>
 
@@ -516,6 +517,17 @@ void LibPackWriter::AddFootprint( const std::string& aLibrary, const std::string
     }
 
     Add( aLibrary, aName, descr, keywords, aText );
+}
+
+
+void LibPackWriter::AddSymbol( const std::string& aLibrary, const std::string& aName, std::string_view aText, int aVersion )
+{
+    const Tokens     symbol = Tokens::Parse( aText );
+    const SymbolInfo info = ReadSymbolInfo( symbol );
+
+    // the layout is made again when the symbol is used
+    Add( aLibrary, aName, info.description, info.keywords,
+         "(kicad_symbol_lib(version " + std::to_string( aVersion ) + ")" + CompactTokens( symbol ) + ")" );
 }
 
 

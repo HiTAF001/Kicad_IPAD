@@ -307,6 +307,9 @@
 "Add global label" = "Add global label";
 "Add hierarchical label" = "Add hierarchical label";
 "Add label" = "Add label";
+"This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." = "This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols.";
+"The symbol {0} needs a sheet saved by KiCad 10" = "The symbol {0} needs a sheet saved by KiCad 10";
+"The symbol has no such unit" = "The symbol has no such unit";
 "Add no-connect flag" = "Add no-connect flag";
 "Add junction" = "Add junction";
 "Drawing sheet" = "Drawing sheet";
@@ -412,6 +415,7 @@
 "Unclosed quote" = "Unclosed quote";
 "Too many tracks would have to be pushed aside" = "Too many tracks would have to be pushed aside";
 "The track of {0} in the way cannot be pushed aside" = "The track of {0} in the way cannot be pushed aside";
+"The library has no symbol \"{0}\"" = "The library has no symbol \"{0}\"";
 "Not a valid symbol description: {0}" = "Not a valid symbol description: {0}";
 "The part needs a name" = "The part needs a name";
 "The pin list is empty" = "The pin list is empty";

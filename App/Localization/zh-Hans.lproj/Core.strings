@@ -307,6 +307,9 @@
 "Add global label" = "添加全局标签";
 "Add hierarchical label" = "添加层次标签";
 "Add label" = "添加标签";
+"This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." = "此图纸由 KiCad 7 或更早版本保存。要添加符号，请先在 KiCad 8 或更新版本中保存一次。";
+"The symbol {0} needs a sheet saved by KiCad 10" = "符号 {0} 需要由 KiCad 10 保存的图纸";
+"The symbol has no such unit" = "符号没有此单元";
 "Add no-connect flag" = "添加不连接标志";
 "Add junction" = "添加节点";
 "Drawing sheet" = "图框";
@@ -412,6 +415,7 @@
 "Unclosed quote" = "引号未闭合";
 "Too many tracks would have to be pushed aside" = "需要推开的走线太多";
 "The track of {0} in the way cannot be pushed aside" = "{0}的走线挡路，无法推开";
+"The library has no symbol \"{0}\"" = "库中没有符号“{0}”";
 "Not a valid symbol description: {0}" = "不是有效的符号描述：{0}";
 "The part needs a name" = "元件需要名称";
 "The pin list is empty" = "引脚列表为空";

@@ -306,6 +306,9 @@ Add wire	ワイヤーを追加
 Add global label	グローバルラベルを追加
 Add hierarchical label	階層ラベルを追加
 Add label	ラベルを追加
+This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols.	このシートは KiCad 7 以前で保存されています。シンボルを追加するには、KiCad 8 以降で一度保存してください。
+The symbol {0} needs a sheet saved by KiCad 10	シンボル {0} には KiCad 10 で保存されたシートが必要です
+The symbol has no such unit	シンボルにそのユニットはありません
 Add no-connect flag	未接続フラグを追加
 Add junction	ジャンクションを追加
 Drawing sheet	図面枠
@@ -411,6 +414,7 @@ Unclosed parenthesis	閉じていない括弧
 Unclosed quote	閉じていない引用符
 Too many tracks would have to be pushed aside	押しのける配線が多すぎます
 The track of {0} in the way cannot be pushed aside	{0}の配線が邪魔で押しのけられません
+The library has no symbol "{0}"	ライブラリにシンボル「{0}」がありません
 Not a valid symbol description: {0}	有効なシンボル記述ではありません: {0}
 The part needs a name	部品には名前が必要です
 The pin list is empty	ピンリストが空です

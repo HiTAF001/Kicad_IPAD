@@ -1,7 +1,7 @@
 # Library packs
 
-The apps carry KiCad's official libraries as read-only files: `footprints.nlpack` and `models.nlpack`
-(the 3D models). The packs are not kept in this repository.
+The apps carry KiCad's official libraries as read-only files: `footprints.nlpack`, `symbols.nlpack`
+and `models.nlpack` (the 3D models). The packs are not kept in this repository.
 
 ## Footprints
 
@@ -16,6 +16,21 @@ kpcli libpack info | search | extract                                   # look i
 The folder is KiCad's `share/kicad/footprints`, or a clone of
 <https://gitlab.com/kicad/libraries/kicad-footprints> at the tag of the KiCad version. Line ends are
 stored as LF; nothing else of a footprint changes.
+
+## Symbols
+
+```sh
+kpcli libpack symbols <folder with .kicad_sym files> library-packs/symbols.nlpack --version 10.0.4
+kpcli libpack checksymbols library-packs/symbols.nlpack <the same folder>   # every symbol as it is placed
+kpcli libpack extract library-packs/symbols.nlpack Device:R --symbol       # one symbol, ready to place
+```
+
+The folder is KiCad's `share/kicad/symbols` or a clone of <https://gitlab.com/kicad/libraries/kicad-symbols>
+(KiCad 10.0.4: 222 libraries, 22,776 symbols, 9.2 MB). Each symbol is kept without white space, a derived
+symbol with its `extends`; `kp_libpack_symbol` resolves the parents (KiCad's rule) and writes the symbol in
+KiCad's layout as a library of its own, which is what the preview and the schematic editor take
+(`core/src/sym_library.*`). Writing all 222 files again gives them back byte for byte
+(`kpcli symbols <file> --layout`).
 
 ## 3D models
 
@@ -51,7 +66,7 @@ folder when it is a STEP file there (`core/src/part_models.*`); otherwise the pa
 
 ## Format
 
-`NLPACK\0\1`, then little-endian `u32` kind (0 footprints, 2 3D models), index size, packed index size and the
+`NLPACK\0\1`, then little-endian `u32` kind (0 footprints, 1 symbols, 2 3D models), index size, packed index size and the
 CRC-32 of the index; the zlib-compressed index; zlib blocks of about 256 KB that hold the file texts.
 The index has names, descriptions and keywords for the search (`core/src/libpack.h`).
 

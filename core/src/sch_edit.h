@@ -73,6 +73,24 @@ bool SchAddWire( SchEditTarget& t, const std::vector<Pt>& aPoints, bool aBus, st
 bool SchAddLabel( SchEditTarget& t, const Pt& aPos, const std::string& aText, SchLabelKind aKind, int aAngle,
                   std::string& aError );
 bool SchAddNoConnect( SchEditTarget& t, const Pt& aPos, std::string& aError );
+
+/// A symbol to be placed from a library.
+struct NewSymbol
+{
+    std::string library;   ///< the library's name in KiCad ("Device"), may be empty
+    std::string text;      ///< the symbol as a library of its own (SymbolLibrary::Single)
+    int         unit = 1;
+    Pt          pos;
+    int         angle = 0; ///< 0, 90, 180 or 270 degrees, counterclockwise
+    std::string reference; ///< "U3"; empty = the next free number
+    std::string value;     ///< empty = the library's
+    std::string footprint; ///< empty = the library's
+};
+
+/// Place a symbol. The sheet keeps a copy of the library symbol like KiCad does (KiCad 8 and
+/// later files). A wire running through exactly two of its pins is cut between them, and
+/// junctions are added where the pins need them. aPlaced: the reference it got.
+bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aSymbol, std::string& aError, std::string* aPlaced = nullptr );
 bool SchAddJunction( SchEditTarget& t, const Pt& aPos, std::string& aError );
 
 /// What an end of a routed wire attaches to.

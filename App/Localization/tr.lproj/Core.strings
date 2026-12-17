@@ -307,6 +307,9 @@
 "Add global label" = "Genel etiket ekle";
 "Add hierarchical label" = "Hiyerarşik etiket ekle";
 "Add label" = "Etiket ekle";
+"This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." = "Bu sayfa KiCad 7 veya daha eskisiyle kaydedilmiş. Sembol eklemek için bir kez KiCad 8 veya daha yenisinde kaydedin.";
+"The symbol {0} needs a sheet saved by KiCad 10" = "{0} sembolü, KiCad 10 ile kaydedilmiş bir sayfa gerektirir";
+"The symbol has no such unit" = "Sembolün böyle bir birimi yok";
 "Add no-connect flag" = "Bağlantısız işareti ekle";
 "Add junction" = "Bağlantı noktası ekle";
 "Drawing sheet" = "Çizim sayfası";
@@ -412,6 +415,7 @@
 "Unclosed quote" = "Kapanmamış tırnak";
 "Too many tracks would have to be pushed aside" = "Çok fazla pistin kenara itilmesi gerekirdi";
 "The track of {0} in the way cannot be pushed aside" = "{0} ağının pisti yolu kapatıyor ve kenara itilemiyor";
+"The library has no symbol \"{0}\"" = "Kütüphanede \"{0}\" sembolü yok";
 "Not a valid symbol description: {0}" = "Geçerli bir sembol tanımı değil: {0}";
 "The part needs a name" = "Parçanın bir adı olmalı";
 "The pin list is empty" = "Pin listesi boş";
