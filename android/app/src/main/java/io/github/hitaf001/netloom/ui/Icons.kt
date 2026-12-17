@@ -785,6 +785,12 @@ object NetloomIcons {
         }
     }
 
+    val ChevronLeft: ImageVector by lazy {
+        strokeIcon("ChevronLeft") {
+            moveTo(14.5f, 5.5f); lineTo(8f, 12f); lineTo(14.5f, 18.5f)
+        }
+    }
+
     val ChevronRight: ImageVector by lazy {
         strokeIcon("ChevronRight") {
             moveTo(9.5f, 6.5f); lineTo(15f, 12f); lineTo(9.5f, 17.5f)

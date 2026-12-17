@@ -3,10 +3,7 @@
 
 package io.github.hitaf001.netloom.ui
 
-import android.app.Activity
 import android.content.ClipData
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -221,13 +218,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
         }
     }
 
-    LaunchedEffect(state.leaveRequested) {
-        if (state.leaveRequested) {
-            viewModel.consumeLeaveRequest()
-            context.findActivity()?.finish()
-        }
-    }
-
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -240,28 +230,11 @@ fun NetloomApp(viewModel: BoardViewModel) {
         }
     }
 
-    // Back closes edit sheets, then panels, then draw tool, then selection, and guards unsaved edits.
+    // Back undoes one step at a time and ends at the start screen; only from there it leaves the app.
     BackHandler(
-        enabled = state.pcbUpdateShown ||
-            state.activeEditSheet != null ||
-            state.activePanel != null ||
-            state.drawTool ||
-            state.show3D ||
-            state.selection != null ||
-            state.unsavedEdits,
-    ) {
-        when {
-            state.pcbUpdateShown -> viewModel.closePcbUpdate()
-            state.activeEditSheet != null -> viewModel.closeEditSheet()
-            state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
-                viewModel.openImpedancePage(ImpedancePage.CALCULATOR)
-            state.activePanel != null -> viewModel.closePanel()
-            state.show3D -> viewModel.setView3D(false)
-            state.drawTool -> viewModel.setDrawTool(false)
-            state.selection != null -> viewModel.clearSelection()
-            state.unsavedEdits -> viewModel.requestLeave()
-        }
-    }
+        enabled = state.board != null || state.pcbUpdateShown || state.activeEditSheet != null || state.activePanel != null,
+        onBack = viewModel::goBack,
+    )
 
     val rootSheetLabel = tr("Root sheet")
     val barTitle = remember(state.board, state.docState.modified, rootSheetLabel) {
@@ -306,6 +279,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onUpdatePcb = viewModel::planPcbUpdate,
                         onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
                         onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+                        onHome = viewModel::closeProject,
                     )
                     val board = state.board
                     if (board != null && board.isSchematic && board.sheets.size > 1) {
@@ -725,12 +699,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
     }
 }
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
-
 @Composable
 private fun EditSheetContent(
     sheet: EditSheet,
@@ -900,6 +868,7 @@ private fun NetloomTopBar(
     onUpdatePcb: () -> Unit,
     onNewBoard: () -> Unit,
     onNewPart: () -> Unit,
+    onHome: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
     var showSamplesMenu by remember { mutableStateOf(false) }
@@ -922,6 +891,16 @@ private fun NetloomTopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        },
+        navigationIcon = {
+            if (hasBoard) {
+                IconButton(onClick = onHome) {
+                    Icon(
+                        imageVector = NetloomIcons.ChevronLeft,
+                        contentDescription = tr("Start screen"),
+                    )
+                }
+            }
         },
         actions = {
             if (isWide || !hasBoard) {
@@ -1000,8 +979,8 @@ private fun NetloomTopBar(
                     }
                 }
 
-                // Samples menu
-                Box {
+                // Samples menu; with a board open they are one step away on the start screen
+                if (!hasBoard) Box {
                     IconButton(onClick = { showSamplesMenu = true }) {
                         Icon(
                             imageVector = NetloomIcons.Samples,

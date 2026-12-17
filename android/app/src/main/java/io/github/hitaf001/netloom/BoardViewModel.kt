@@ -235,7 +235,7 @@ sealed interface PendingAction {
     data class OpenSample(val sample: SampleBoard) : PendingAction
     class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
     data class NewBoard(val layers: Int, val width: Double, val height: Double) : PendingAction
-    data object Leave : PendingAction
+    data object CloseProject : PendingAction
 }
 
 /** Open files were modified outside Netloom (another app or cloud sync). */
@@ -283,7 +283,6 @@ data class BoardUiState(
     val pendingAction: PendingAction? = null,
     val externalChange: ExternalChange? = null,
     val saveAsRequest: SaveAsRequest? = null,
-    val leaveRequested: Boolean = false,
     // Track routing (Phase 3)
     val drawTool: Boolean = false,
     val routeSettings: RouteSettings = RouteSettings(),
@@ -1637,16 +1636,81 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Pending action dialogs (never lose edits) ------------------------------------------
 
-    fun requestLeave() {
-        if (_uiState.value.unsavedEdits) {
-            _uiState.update { it.copy(pendingAction = PendingAction.Leave) }
-        } else {
-            _uiState.update { it.copy(leaveRequested = true) }
+    /** Back to the start screen. What belongs to the app and not to the project stays as it is. */
+    fun closeProject() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (state.isLoading || state.isSaving) return
+        if (state.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.CloseProject) }
+            return
         }
+
+        rebuildGeneration += 1
+        drcRunGeneration += 1
+        fabRunGeneration += 1
+        pendingFabExportBytes = null
+        pendingSchematicEdit = null
+        focusAfterRebuild = false
+        dropPcbPlan()
+        val oldDocument = document
+        val oldSchDocument = schDocument
+        val oldParked = parkedView
+        document = null
+        schDocument = null
+        parkedView = null
+        schematicSource = null
+        fileUri = null
+        fileWritable = false
+        projectFolderUri = null
+        projectTreeUri = null
+        projectFileUris = emptyMap()
+        projectRules = null
+        designRulesText = null
+
+        _uiState.update {
+            BoardUiState(
+                boardGeneration = it.boardGeneration + 1,
+                fitToken = it.fitToken,
+                gridStep = it.gridStep,
+                fingerDrawing = it.fingerDrawing,
+                routeSettings = it.routeSettings.copy(slot = -1),
+                fabUseAuxOrigin = it.fabUseAuxOrigin,
+                fabPreset = it.fabPreset,
+                toast = it.toast,
+                libraries = it.libraries,
+                browser = it.browser,
+                locationsState = it.locationsState,
+            )
+        }
+        watch(emptyList())
+
+        // Free the native handles only after the new state is published.
+        board.close()
+        oldDocument?.close()
+        oldSchDocument?.close()
+        oldParked?.close()
     }
 
-    fun consumeLeaveRequest() {
-        _uiState.update { it.copy(leaveRequested = false) }
+    /** One step of the system's back key; only the start screen with nothing open leaves the app. */
+    fun goBack() {
+        val state = _uiState.value
+        val board = state.board
+        when {
+            state.pcbUpdateShown -> closePcbUpdate()
+            state.activeEditSheet != null -> closeEditSheet()
+            state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
+                openImpedancePage(ImpedancePage.CALCULATOR)
+            state.activePanel != null -> closePanel()
+            state.show3D -> setView3D(false)
+            state.drawTool -> setDrawTool(false)
+            state.selection != null -> clearSelection()
+            state.measureMode -> setMeasureMode(false)
+            state.editMode -> setEditMode(false)
+            board != null && board.isSchematic && (board.currentSheet?.parent ?: -1) >= 0 ->
+                openSheet(board.currentSheet?.parent ?: 0)
+            else -> closeProject()
+        }
     }
 
     fun cancelPendingAction() {
@@ -1722,7 +1786,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             is PendingAction.OpenSample -> openSample(action.sample)
             is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
             is PendingAction.NewBoard -> newBoard(action.layers, action.width, action.height)
-            PendingAction.Leave -> _uiState.update { it.copy(leaveRequested = true) }
+            PendingAction.CloseProject -> closeProject()
         }
     }
 

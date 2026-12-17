@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">레이어 패널에서 레이어와 개체 종류(트랙, 비아, 패드, 영역, 텍스트, 홀)를 켜고 끌 수 있습니다. \'아래에서 보기\'는 보드를 뒷면에서 보여 줍니다.</string>
     <string name="t_core_version">코어 버전 %1$s</string>
     <string name="t_open">열기</string>
+    <string name="t_start_screen">시작 화면</string>
     <string name="t_samples">예제</string>
     <string name="t_search">검색</string>
     <string name="t_measure">측정</string>

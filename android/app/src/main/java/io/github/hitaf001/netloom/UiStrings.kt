@@ -75,6 +75,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." -> R.string.t_in_the_layers_panel_you_can_turn_layers_and_obje
     "Core version %@" -> R.string.t_core_version
     "Open" -> R.string.t_open
+    "Start screen" -> R.string.t_start_screen
     "Samples" -> R.string.t_samples
     "Search" -> R.string.t_search
     "Measure" -> R.string.t_measure

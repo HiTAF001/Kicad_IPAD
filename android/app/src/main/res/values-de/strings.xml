@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">Im Ebenen-Panel lassen sich Lagen und Objekttypen (Leiterbahnen, Vias, Pads, Flächen, Texte, Bohrungen) ein- und ausblenden. „Von unten ansehen“ zeigt die Platine von der Rückseite.</string>
     <string name="t_core_version">Kernversion %1$s</string>
     <string name="t_open">Öffnen</string>
+    <string name="t_start_screen">Startbildschirm</string>
     <string name="t_samples">Beispiele</string>
     <string name="t_search">Suchen</string>
     <string name="t_measure">Messen</string>

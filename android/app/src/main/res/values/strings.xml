@@ -70,6 +70,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back.</string>
     <string name="t_core_version">Core version %1$s</string>
     <string name="t_open">Open</string>
+    <string name="t_start_screen">Start screen</string>
     <string name="t_samples">Samples</string>
     <string name="t_search">Search</string>
     <string name="t_measure">Measure</string>

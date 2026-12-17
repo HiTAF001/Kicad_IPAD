@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">Dans le panneau Couches, vous pouvez afficher ou masquer les couches et les types d’objets (pistes, vias, pastilles, zones, textes, trous). « Vue de dessous » montre la carte côté verso.</string>
     <string name="t_core_version">Version du noyau %1$s</string>
     <string name="t_open">Ouvrir</string>
+    <string name="t_start_screen">Écran d’accueil</string>
     <string name="t_samples">Exemples</string>
     <string name="t_search">Rechercher</string>
     <string name="t_measure">Mesurer</string>

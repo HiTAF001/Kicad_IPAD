@@ -1058,6 +1058,7 @@ final class BoardStore: ObservableObject {
         selectNet(net)
     }
 
+    /// Back to the start screen.
     func close() {
         if unsavedEdits {
             pendingAction = .close
@@ -1076,7 +1077,11 @@ final class BoardStore: ObservableObject {
         docState = DocumentState()
         cursorText = nil
         selection = nil
+        view3D = false
+        measureMode = false
+        drawTool = false
         editMode = false
+        isRebuilding = false
         drcReport = nil
         fabPackage = nil
         projectRules = nil
@@ -1107,10 +1112,16 @@ final class BoardStore: ObservableObject {
     func saveAndContinue() {
         save()
 
-        if !docState.modified {
-            discardAndContinue()
-        } else {
+        // the other view of the project can have edits of its own
+        if !docState.modified, parkedView?.docState.modified == true {
+            switchView()
+            save()
+        }
+
+        if unsavedEdits {
             pendingAction = nil
+        } else {
+            discardAndContinue()
         }
     }
 

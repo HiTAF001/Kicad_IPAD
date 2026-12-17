@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">Kerrokset-paneelissa voit näyttää ja piilottaa kerroksia ja kohdetyyppejä (johtimet, viat, padit, alueet, tekstit, reiät). ”Näytä alta” näyttää piirilevyn takapuolen.</string>
     <string name="t_core_version">Ytimen versio %1$s</string>
     <string name="t_open">Avaa</string>
+    <string name="t_start_screen">Aloitusnäyttö</string>
     <string name="t_samples">Esimerkit</string>
     <string name="t_search">Haku</string>
     <string name="t_measure">Mittaa</string>

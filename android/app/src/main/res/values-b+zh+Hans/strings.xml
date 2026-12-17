@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">在“图层”面板中可以开关各层和对象类型（走线、过孔、焊盘、覆铜、文字、孔）。“从底面查看”会从背面显示电路板。</string>
     <string name="t_core_version">内核版本 %1$s</string>
     <string name="t_open">打开</string>
+    <string name="t_start_screen">开始屏幕</string>
     <string name="t_samples">示例</string>
     <string name="t_search">搜索</string>
     <string name="t_measure">测量</string>

@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">En el panel Capas puedes activar y desactivar capas y tipos de objetos (pistas, vías, pads, zonas, textos, taladros). «Ver desde abajo» muestra la placa por detrás.</string>
     <string name="t_core_version">Versión del núcleo %1$s</string>
     <string name="t_open">Abrir</string>
+    <string name="t_start_screen">Pantalla de inicio</string>
     <string name="t_samples">Ejemplos</string>
     <string name="t_search">Buscar</string>
     <string name="t_measure">Medir</string>

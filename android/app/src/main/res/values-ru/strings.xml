@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">На панели «Слои» можно включать и выключать слои и типы объектов (дорожки, переходные отверстия, площадки, зоны, тексты, отверстия). «Вид снизу» показывает плату с обратной стороны.</string>
     <string name="t_core_version">Версия ядра %1$s</string>
     <string name="t_open">Открыть</string>
+    <string name="t_start_screen">Начальный экран</string>
     <string name="t_samples">Примеры</string>
     <string name="t_search">Поиск</string>
     <string name="t_measure">Измерить</string>

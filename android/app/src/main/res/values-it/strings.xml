@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">Nel pannello Livelli puoi attivare e disattivare livelli e tipi di oggetti (piste, via, piazzole, zone, testi, fori). «Vista dal basso» mostra la scheda dal retro.</string>
     <string name="t_core_version">Versione del core %1$s</string>
     <string name="t_open">Apri</string>
+    <string name="t_start_screen">Schermata iniziale</string>
     <string name="t_samples">Esempi</string>
     <string name="t_search">Cerca</string>
     <string name="t_measure">Misura</string>

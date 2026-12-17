@@ -69,6 +69,7 @@
     <string name="t_in_the_layers_panel_you_can_turn_layers_and_obje">Katmanlar panelinden katmanları ve nesne türlerini (pist, via, pad, bölge, yazı, delik) tek tek açıp kapatabilirsin. \"Alttan bak\" kartı arka yüzden gösterir.</string>
     <string name="t_core_version">Çekirdek sürümü %1$s</string>
     <string name="t_open">Aç</string>
+    <string name="t_start_screen">Başlangıç ekranı</string>
     <string name="t_samples">Örnekler</string>
     <string name="t_search">Ara</string>
     <string name="t_measure">Ölç</string>

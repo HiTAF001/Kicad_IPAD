@@ -307,39 +307,60 @@ struct ContentView: View {
 
     // MARK: - Toolbar
 
+    /// Single buttons on the start screen, a menu once a board is open.
+    @ViewBuilder
+    private var fileButtons: some View {
+        Button {
+            showImporter = true
+        } label: {
+            Label("Open", systemImage: "folder")
+        }
+
+        Button {
+            showLocations = true
+        } label: {
+            Label("Projects and locations", systemImage: "externaldrive.badge.icloud")
+        }
+
+        Menu {
+            ForEach(store.samples) { sample in
+                Button(sample.title) { store.openSample(sample) }
+            }
+        } label: {
+            Label("Samples", systemImage: "square.grid.2x2")
+        }
+
+        Button {
+            store.showNewBoard = true
+        } label: {
+            Label("New board", systemImage: "doc.badge.plus")
+        }
+
+        Button {
+            showPartMaker = true
+        } label: {
+            Label("New part", systemImage: "cpu")
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .navigationBarLeading) {
-            Button {
-                showImporter = true
-            } label: {
-                Label("Open", systemImage: "folder")
-            }
-
-            Button {
-                showLocations = true
-            } label: {
-                Label("Projects and locations", systemImage: "externaldrive.badge.icloud")
-            }
-
-            Menu {
-                ForEach(store.samples) { sample in
-                    Button(sample.title) { store.openSample(sample) }
+            if store.board != nil {
+                Button {
+                    store.close()
+                } label: {
+                    Label("Start screen", systemImage: "chevron.backward")
                 }
-            } label: {
-                Label("Samples", systemImage: "square.grid.2x2")
-            }
+                .disabled(store.isLoading)
 
-            Button {
-                store.showNewBoard = true
-            } label: {
-                Label("New board", systemImage: "doc.badge.plus")
-            }
-
-            Button {
-                showPartMaker = true
-            } label: {
-                Label("New part", systemImage: "cpu")
+                Menu {
+                    fileButtons
+                } label: {
+                    Label("Open", systemImage: "folder")
+                }
+            } else {
+                fileButtons
             }
 
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
