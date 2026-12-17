@@ -200,6 +200,14 @@ object NetloomIcons {
         }
     }
 
+    val Cube: ImageVector by lazy {
+        strokeIcon("Cube") {
+            moveTo(12f, 3f); lineTo(20f, 7.5f); lineTo(20f, 16.5f); lineTo(12f, 21f); lineTo(4f, 16.5f); lineTo(4f, 7.5f); close()
+            moveTo(4f, 7.5f); lineTo(12f, 12f); lineTo(20f, 7.5f)
+            moveTo(12f, 12f); lineTo(12f, 21f)
+        }
+    }
+
     val Fit: ImageVector by lazy {
         strokeIcon("Fit") {
             moveTo(4f, 9f); lineTo(4f, 4f); lineTo(9f, 4f)

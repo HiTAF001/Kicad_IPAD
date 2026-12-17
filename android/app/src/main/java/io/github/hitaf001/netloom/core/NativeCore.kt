@@ -916,6 +916,56 @@ object NativeCore {
     @JvmStatic
     external fun libpackRead(pack: Long, id: String): ByteArray?
 
+    // ---- The board in 3D (jni_scene.cpp) ----------------------------------------------------
+    // A camera is a DoubleArray of 6, changed in place: target x, y, z (mm), yaw, pitch (degrees; 90 =
+    // the front side from above), distance (mm). Finger movements are in view heights, Y down.
+
+    /** The scene of [board]; [models] = library pack of 3D models, 0 = parts are boxes. 0 = nothing to show. Slow. */
+    @JvmStatic
+    external fun sceneBuild(board: Long, models: Long): Long
+
+    @JvmStatic
+    external fun sceneFree(scene: Long)
+
+    /** Returns 2 numbers: parts that ask for a 3D model, 1 when the board edge is closed. */
+    @JvmStatic
+    external fun sceneInfo(scene: Long): IntArray
+
+    /** Returns the references of the parts shown as a box. */
+    @JvmStatic
+    external fun sceneMissing(scene: Long): Array<String>
+
+    /** The whole board in sight from the camera's direction; [aspect] = width / height. */
+    @JvmStatic
+    external fun cameraFit(camera: DoubleArray, scene: Long, aspect: Double)
+
+    @JvmStatic
+    external fun cameraOrbit(camera: DoubleArray, dx: Double, dy: Double)
+
+    @JvmStatic
+    external fun cameraPan(camera: DoubleArray, dx: Double, dy: Double)
+
+    /** [factor] > 1 comes closer; the point [x], [y] (from the centre of the view) stays where it is. */
+    @JvmStatic
+    external fun cameraZoom(camera: DoubleArray, scene: Long, factor: Double, x: Double, y: Double)
+
+    @JvmStatic
+    external fun sceneRendererCreate(): Long
+
+    @JvmStatic
+    external fun sceneRendererFree(renderer: Long)
+
+    /** The renderer keeps its own reference to [scene]; 0 = none. */
+    @JvmStatic
+    external fun sceneRendererSetScene(renderer: Long, scene: Long)
+
+    @JvmStatic
+    external fun sceneRendererSurfaceCreated(renderer: Long)
+
+    /** False once when the graphics memory was not enough for the scene. */
+    @JvmStatic
+    external fun sceneRendererDraw(renderer: Long, width: Int, height: Int, camera: DoubleArray): Boolean
+
     // ---- Autodesk Eagle conversion (jni_tools.cpp) ------------------------------------------
 
     /** Converts an Eagle `.brd` or `.sch` to KiCad 10 files: 2 strings per file `[name, text]`. Throws [NetloomException]. */

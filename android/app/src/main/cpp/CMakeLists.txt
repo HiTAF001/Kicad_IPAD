@@ -13,11 +13,13 @@ add_subdirectory( "${NETLOOM_ROOT}" "${CMAKE_BINARY_DIR}/netloom_core" EXCLUDE_F
 
 add_library( netloom SHARED
     board_renderer.cpp
+    scene_renderer.cpp
     jni_util.cpp
     jni_board.cpp
     jni_edit.cpp
     jni_tools.cpp
     jni_library.cpp
+    jni_scene.cpp
 )
 target_compile_options( netloom PRIVATE -Wall -Wextra -Wno-unused-parameter )
 target_link_libraries( netloom PRIVATE kpcore GLESv3 EGL log android )

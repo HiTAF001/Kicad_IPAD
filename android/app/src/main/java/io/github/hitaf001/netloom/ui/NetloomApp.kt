@@ -246,6 +246,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
             state.activeEditSheet != null ||
             state.activePanel != null ||
             state.drawTool ||
+            state.show3D ||
             state.selection != null ||
             state.unsavedEdits,
     ) {
@@ -255,6 +256,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
             state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
                 viewModel.openImpedancePage(ImpedancePage.CALCULATOR)
             state.activePanel != null -> viewModel.closePanel()
+            state.show3D -> viewModel.setView3D(false)
             state.drawTool -> viewModel.setDrawTool(false)
             state.selection != null -> viewModel.clearSelection()
             state.unsavedEdits -> viewModel.requestLeave()
@@ -298,6 +300,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onToggleEdit = viewModel::toggleEditMode,
                         onToggleMeasure = viewModel::toggleMeasureMode,
                         onToggleFlip = viewModel::toggleFlipped,
+                        onToggle3D = { viewModel.setView3D(!state.show3D) },
                         onFit = viewModel::requestFit,
                         onOpenPanel = viewModel::togglePanel,
                         onUpdatePcb = viewModel::planPcbUpdate,
@@ -350,11 +353,21 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent
+                    if (state.show3D) {
+                        Board3DScreen(
+                            board = board,
+                            flipped = state.flipped,
+                            fitToken = state.fitToken,
+                            onClose = { viewModel.setView3D(false) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent && !state.show3D
                     val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
 
                     // Status bar (hidden on narrow windows while the bottom selection card or a sheet is open)
-                    if (isWide || (!showSelectionCard && !hasSideContent)) {
+                    if (!state.show3D && (isWide || (!showSelectionCard && !hasSideContent))) {
                         StatusBar(
                             state = state,
                             modifier = Modifier
@@ -363,7 +376,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         )
                     }
 
-                    if (state.measureMode) {
+                    if (state.measureMode && !state.show3D) {
                         MeasureBar(
                             state = state,
                             onReset = viewModel::clearMeasurement,
@@ -374,7 +387,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         )
                     }
 
-                    if (state.editMode) {
+                    if (state.editMode && !state.show3D) {
                         Column(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
@@ -880,6 +893,7 @@ private fun NetloomTopBar(
     onToggleEdit: () -> Unit,
     onToggleMeasure: () -> Unit,
     onToggleFlip: () -> Unit,
+    onToggle3D: () -> Unit,
     onFit: () -> Unit,
     onOpenPanel: (ActivePanel) -> Unit,
     onUpdatePcb: () -> Unit,
@@ -1120,6 +1134,20 @@ private fun NetloomTopBar(
                         )
                     }
 
+                    if (state.canShow3D) {
+                        IconButton(onClick = onToggle3D) {
+                            Icon(
+                                imageVector = NetloomIcons.Cube,
+                                contentDescription = tr("3D view"),
+                                tint = if (state.show3D) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
                     if (!state.isSchematicView) {
                         IconButton(onClick = onToggleFlip) {
                             Icon(
@@ -1205,6 +1233,19 @@ private fun NetloomTopBar(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                         ) {
+                            if (state.canShow3D) {
+                                DropdownMenuItem(
+                                    text = { Text(if (state.show3D) tr("Close the 3D view") else tr("3D view")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.Cube, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onToggle3D()
+                                    },
+                                )
+                            }
+
                             if (state.canUpdateFromSchematic) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Update PCB from schematic")) },

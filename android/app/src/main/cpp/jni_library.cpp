@@ -26,13 +26,6 @@ struct PackAsset
 };
 
 
-kp_libpack* packPtr( jlong aHandle )
-{
-    PackAsset* box = ptr<PackAsset>( aHandle );
-    return box ? box->pack : nullptr;
-}
-
-
 std::string itemId( const kp_libpack* aPack, int32_t aItem )
 {
     return std::string( kp_libpack_library_name( aPack, kp_libpack_item_library( aPack, aItem ) ) ) + ":"
@@ -40,6 +33,13 @@ std::string itemId( const kp_libpack* aPack, int32_t aItem )
 }
 
 } // namespace
+
+
+kp_libpack* jni::libpackPtr( jlong aHandle )
+{
+    PackAsset* box = ptr<PackAsset>( aHandle );
+    return box ? box->pack : nullptr;
+}
 
 
 /** Opens the pack stored as asset aPath; 0 when the app was built without it. */
@@ -72,20 +72,20 @@ JNI_FN( jlong, libpackOpen )( JNIEnv* aEnv, jclass, jobject aAssets, jstring aPa
 /** 3 strings: source, version, licence. */
 JNI_FN( jobjectArray, libpackInfo )( JNIEnv* aEnv, jclass, jlong aPack )
 {
-    const kp_libpack* pack = packPtr( aPack );
+    const kp_libpack* pack = libpackPtr( aPack );
     return toJStringArray( aEnv, { kp_libpack_source( pack ), kp_libpack_version( pack ), kp_libpack_licence( pack ) } );
 }
 
 
 JNI_FN( jint, libpackItemCount )( JNIEnv*, jclass, jlong aPack )
 {
-    return kp_libpack_item_count( packPtr( aPack ) );
+    return kp_libpack_item_count( libpackPtr( aPack ) );
 }
 
 
 JNI_FN( jobjectArray, libpackLibraries )( JNIEnv* aEnv, jclass, jlong aPack )
 {
-    const kp_libpack*        pack = packPtr( aPack );
+    const kp_libpack*        pack = libpackPtr( aPack );
     const int32_t            count = kp_libpack_library_count( pack );
     std::vector<std::string> names;
     names.reserve( static_cast<size_t>( count ) );
@@ -100,7 +100,7 @@ JNI_FN( jobjectArray, libpackLibraries )( JNIEnv* aEnv, jclass, jlong aPack )
 /** "Library:Name" of the best matches; aLibrary = -1 searches all libraries. */
 JNI_FN( jobjectArray, libpackSearch )( JNIEnv* aEnv, jclass, jlong aPack, jstring aQuery, jint aLibrary, jint aMax )
 {
-    const kp_libpack*    pack = packPtr( aPack );
+    const kp_libpack*    pack = libpackPtr( aPack );
     const std::string    query = fromJString( aEnv, aQuery );
     const int32_t        max = std::min( std::max( aMax, 0 ), kp_libpack_item_count( pack ) );
     std::vector<int32_t> items( static_cast<size_t>( max ) );
@@ -120,7 +120,7 @@ JNI_FN( jobjectArray, libpackSearch )( JNIEnv* aEnv, jclass, jlong aPack, jstrin
 /** The text of "Library:Name"; null when the pack does not have it. */
 JNI_FN( jbyteArray, libpackRead )( JNIEnv* aEnv, jclass, jlong aPack, jstring aId )
 {
-    const kp_libpack* pack = packPtr( aPack );
+    const kp_libpack* pack = libpackPtr( aPack );
     const std::string id = fromJString( aEnv, aId );
     size_t            length = 0;
     char*             text = kp_libpack_read( pack, kp_libpack_find( pack, id.c_str() ), &length );

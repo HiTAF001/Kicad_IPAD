@@ -255,6 +255,8 @@ data class BoardUiState(
     val hiddenKinds: Set<Int> = emptySet(),
     val flipped: Boolean = false,
     val fitToken: Int = 0,
+    /** The board in 3D is wanted; see [show3D]. */
+    val view3D: Boolean = false,
     val cursorText: String? = null,
     val selection: Selection? = null,
     val highlightWholeNet: Boolean = false,
@@ -330,6 +332,10 @@ data class BoardUiState(
     val isImportedView: Boolean get() = board?.isImported == true
     val isViewOnly: Boolean get() = isFabricationView || isSchematicView || isImportedView
     val documentName: String get() = board?.name ?: "board"
+
+    /** Boards can be looked at in 3D; schematics and fabrication files cannot. */
+    val canShow3D: Boolean get() = board != null && !isSchematicView && !isFabricationView
+    val show3D: Boolean get() = view3D && canShow3D
 
     val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving
     val canEditStackup: Boolean get() = canEdit && !isViewOnly && board?.kind == BoardKind.PCB
@@ -877,6 +883,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     openSheet(child.id)
                 }
             }
+
+            "view3d" -> setView3D(true)
 
             "drc" -> openPanel(ActivePanel.DRC)
 
@@ -1486,6 +1494,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 hiddenKinds = hidden,
                 flipped = initialFlip,
                 fitToken = state.fitToken + 1,
+                view3D = state.view3D && keepLayers,
                 cursorText = null,
                 selection = null,
                 highlightWholeNet = false,
@@ -1933,6 +1942,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(fitToken = it.fitToken + 1) }
     }
 
+    fun setView3D(enabled: Boolean) {
+        _uiState.update {
+            if (enabled) {
+                it.copy(view3D = true, selection = null, measureMode = false, drawTool = false, activePanel = null)
+            } else {
+                it.copy(view3D = false)
+            }
+        }
+    }
+
     fun toggleFlipped() {
         _uiState.update {
             if (it.isSchematicView) it else it.copy(flipped = !it.flipped)
@@ -2170,7 +2189,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         )
         focusCounter += 1
         _uiState.update {
-            it.copy(focusRequest = FocusRequest(expanded, focusCounter, reserveRight))
+            it.copy(focusRequest = FocusRequest(expanded, focusCounter, reserveRight), view3D = false)
         }
     }
 

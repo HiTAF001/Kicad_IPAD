@@ -49,6 +49,9 @@ inline kp_board* boardPtr( jlong aHandle )
     return box ? box->get() : nullptr;
 }
 
+/** The pack behind a handle of libpackOpen (jni_library.cpp); null for 0. */
+kp_libpack* libpackPtr( jlong aHandle );
+
 void  throwNetloom( JNIEnv* aEnv, const char* aMessage );
 jlong wrap( JNIEnv* aEnv, kp_board* aBoard, const char* aError,
             const char* aFallback = "The file could not be opened." );
