@@ -41,6 +41,7 @@ import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -82,6 +83,14 @@ fun Board3DScreen(
             scene = made
             failed = made == null
             old?.close()
+        }
+    }
+
+    // the note covers a part of the board on a small screen, so it does not stay
+    LaunchedEffect(scene != null) {
+        if (scene != null) {
+            delay(8_000)
+            noteHidden = true
         }
     }
 

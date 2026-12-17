@@ -619,6 +619,13 @@ struct Board3DScreen: View {
 
             scene = made
             failed = made == nil
+
+            // the note covers a part of the board, so it does not stay
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+
+            if !Task.isCancelled {
+                noteHidden = true
+            }
         }
         .onChange(of: store.flipped) { flipped in
             show(flipped ? .back : .front)
