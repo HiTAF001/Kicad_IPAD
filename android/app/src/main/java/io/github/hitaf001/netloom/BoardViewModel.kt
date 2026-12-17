@@ -1331,7 +1331,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             projectFolderUri = folderUri
             projectTreeUri = treeUri
             partModels.close()
-            partModels = PartModels(treeUri, folderUri)
+            // a folder that was picked itself comes as its tree only
+            partModels = PartModels(treeUri ?: folderUri, if (treeUri != null) folderUri else folderUri?.let(SafTree::root))
             projectFileUris = fileUris
             schematicSource = when {
                 sheetFile != null && fileUri != null ->

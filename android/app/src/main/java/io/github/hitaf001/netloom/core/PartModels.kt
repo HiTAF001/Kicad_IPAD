@@ -10,7 +10,8 @@ import kotlin.concurrent.withLock
 
 /**
  * 3D models that are not in the app's library: STEP files inside the board or in the folder of its
- * project. One object per open design: what it converted is kept while the board is edited.
+ * project ([folderUri], a document below [treeUri]). One object per open design: what it converted is kept
+ * while the board is edited.
  */
 class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoCloseable {
     private val lock = ReentrantLock()
