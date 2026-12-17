@@ -96,6 +96,7 @@
 "The file could not be read." = "No se pudo leer el archivo.";
 "The selected files are too large." = "Los archivos seleccionados son demasiado grandes.";
 "The folder is empty." = "La carpeta está vacía.";
+"%@ has unsaved edits." = "%@ tiene cambios sin guardar.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ se cambió en otra app o en otro dispositivo después de abrirlo. Guardar aquí reemplazaría esa versión.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ se cambió en otra app o en otro dispositivo, por ejemplo a través de iCloud Drive u OneDrive.";
 "Drag the footprint to move it · %@" = "Arrastra la huella para moverla · %@";
@@ -130,7 +131,7 @@
 "Help" = "Ayuda";
 "Parent sheet" = "Hoja superior";
 "Open a KiCad file or project folder" = "Abrir un archivo o una carpeta de proyecto de KiCad";
-"Save and continue" = "Guardar y continuar";
+"Save" = "Guardar";
 "Continue without saving" = "Continuar sin guardar";
 "Cancel" = "Cancelar";
 "Replace the other version" = "Reemplazar la otra versión";
@@ -164,7 +165,6 @@
 "Delete" = "Eliminar";
 "Reference / value, track width, via" = "Referencia / valor, ancho de pista, vía";
 "Undo / Redo" = "Deshacer / Rehacer";
-"Save" = "Guardar";
 "Draw tracks" = "Dibujar pistas";
 "Layer, width and via" = "Capa, ancho y vía";
 "Shorts are refused" = "Los cortocircuitos se rechazan";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Encuentra símbolos y redes en todas las hojas";
 "Switches between the board and the schematic of a project; board edits are kept" = "Cambia entre la placa y el esquema de un proyecto; los cambios en la placa se conservan";
 "Zooms in" = "Acerca";
-"%@ has unsaved edits." = "%@ tiene cambios sin guardar.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ es una placa de ejemplo; usa primero «Guardar como» para conservar los cambios.";
 "Finish editing" = "Terminar edición";
 "Draw from a pad, via or track end · Two fingers move the board" = "Dibuje desde un pad, una vía o un extremo de pista · Dos dedos mueven la placa";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Dibuje con el Apple Pencil desde un pad, una vía o un extremo de pista · Los dedos mueven la placa";

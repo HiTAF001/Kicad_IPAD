@@ -77,7 +77,6 @@
     <string name="t_layers">图层</string>
     <string name="t_info">信息</string>
     <string name="t_help">帮助</string>
-    <string name="t_save_and_continue">保存并继续</string>
     <string name="t_continue_without_saving">不保存并继续</string>
     <string name="t_cancel">取消</string>
     <string name="t_ok">好</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">写回文件；只重写更改的项目，其余内容逐字节保持不变</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">未连接焊盘之间的细线；可在“图层”面板中隐藏</string>
     <string name="t_has_unsaved_edits">%1$s 有未保存的编辑。</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s 是示例电路板；要保留更改，请先使用“另存为”。</string>
     <string name="t_finish_editing">完成编辑</string>
     <string name="t_view_from_top">从顶面查看</string>
     <string name="t_view_from_bottom">从底面查看</string>

@@ -204,15 +204,11 @@ struct ContentView: View {
                                 isPresented: Binding(get: { store.pendingAction != nil },
                                                      set: { if !$0 { store.pendingAction = nil } }),
                                 titleVisibility: .visible) {
-                if store.canSaveInPlace {
-                    Button("Save and continue") { store.saveAndContinue() }
-                }
+                Button("Save") { store.saveAndContinue() } // without a file to write to, it asks for one first
                 Button("Continue without saving", role: .destructive) { store.discardAndContinue() }
                 Button("Cancel", role: .cancel) { store.pendingAction = nil }
             } message: {
-                Text(store.canSaveInPlace
-                     ? "\(store.documentName) has unsaved edits." as LocalizedStringKey
-                     : "\(store.documentName) is a sample board; use \"Save as\" first to keep your changes.")
+                Text("\(store.documentName) has unsaved edits.")
             }
             .confirmationDialog("Changed outside Netloom",
                                 isPresented: Binding(get: { store.externalChange != nil },

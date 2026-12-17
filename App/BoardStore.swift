@@ -259,6 +259,8 @@ final class BoardStore: ObservableObject {
     @Published var activeSheet: EditSheet?
     @Published private(set) var toast: Toast?
     @Published var pendingAction: PendingAction?
+    /// Waits until "Save as" has written the file; a cancelled "Save as" leaves it behind unused.
+    private var actionAfterSaveAs: PendingAction?
     @Published var showExporter = false
     @Published private(set) var exportFile = KiCadBoardFile(data: Data())
 
@@ -1108,8 +1110,9 @@ final class BoardStore: ObservableObject {
         }
     }
 
-    /// Save in place, then carry on with the waiting action.
+    /// Save, then carry on with the waiting action.
     func saveAndContinue() {
+        let action = pendingAction
         save()
 
         // the other view of the project can have edits of its own
@@ -1120,6 +1123,7 @@ final class BoardStore: ObservableObject {
 
         if unsavedEdits {
             pendingAction = nil
+            actionAfterSaveAs = showExporter || showSchematicExporter ? action : nil
         } else {
             discardAndContinue()
         }
@@ -2282,8 +2286,10 @@ final class BoardStore: ObservableObject {
             }
 
             showToast(String(localized: "Saved: \(urls.first?.lastPathComponent ?? "")"))
+            continueAfterSaveAs()
 
         case .failure(let error):
+            actionAfterSaveAs = nil
             showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
         }
     }
@@ -2486,7 +2492,18 @@ final class BoardStore: ObservableObject {
         }
     }
 
+    /// "Save as" has written the file; saves the other view too if it has edits.
+    private func continueAfterSaveAs() {
+        guard let action = actionAfterSaveAs else { return }
+
+        actionAfterSaveAs = nil
+        pendingAction = action
+        saveAndContinue()
+    }
+
     func saveAs() {
+        actionAfterSaveAs = nil
+
         if schDocument != nil {
             saveSchematicAs()
             return
@@ -2510,8 +2527,10 @@ final class BoardStore: ObservableObject {
             fileURL = url
             watch(watchList())
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+            continueAfterSaveAs()
 
         case .failure(let error):
+            actionAfterSaveAs = nil
             showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
         }
     }

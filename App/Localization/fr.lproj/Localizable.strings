@@ -96,6 +96,7 @@
 "The file could not be read." = "Impossible de lire le fichier.";
 "The selected files are too large." = "Les fichiers sélectionnés sont trop volumineux.";
 "The folder is empty." = "Le dossier est vide.";
+"%@ has unsaved edits." = "%@ contient des modifications non enregistrées.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ a été modifié dans une autre app ou sur un autre appareil après son ouverture. Enregistrer ici remplacerait cette version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";
 "Drag the footprint to move it · %@" = "Faites glisser l’empreinte pour la déplacer · %@";
@@ -130,7 +131,7 @@
 "Help" = "Aide";
 "Parent sheet" = "Feuille parente";
 "Open a KiCad file or project folder" = "Ouvrir un fichier ou un dossier de projet KiCad";
-"Save and continue" = "Enregistrer et continuer";
+"Save" = "Enregistrer";
 "Continue without saving" = "Continuer sans enregistrer";
 "Cancel" = "Annuler";
 "Replace the other version" = "Remplacer l’autre version";
@@ -164,7 +165,6 @@
 "Delete" = "Supprimer";
 "Reference / value, track width, via" = "Référence / valeur, largeur de piste, via";
 "Undo / Redo" = "Annuler / Rétablir";
-"Save" = "Enregistrer";
 "Draw tracks" = "Tracer des pistes";
 "Layer, width and via" = "Couche, largeur et via";
 "Shorts are refused" = "Les courts-circuits sont refusés";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Trouve les symboles et les nets sur toutes les feuilles";
 "Switches between the board and the schematic of a project; board edits are kept" = "Passe du circuit au schéma d'un projet ; les modifications du circuit sont conservées";
 "Zooms in" = "Zoome";
-"%@ has unsaved edits." = "%@ contient des modifications non enregistrées.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ est une carte d’exemple ; utilisez d’abord « Enregistrer sous » pour garder vos modifications.";
 "Finish editing" = "Terminer l’édition";
 "Draw from a pad, via or track end · Two fingers move the board" = "Dessinez depuis une pastille, un via ou une extrémité de piste · Deux doigts déplacent la carte";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Dessinez à l’Apple Pencil depuis une pastille, un via ou une extrémité de piste · Les doigts déplacent la carte";

@@ -77,7 +77,6 @@
     <string name="t_layers">Livelli</string>
     <string name="t_info">Info</string>
     <string name="t_help">Aiuto</string>
-    <string name="t_save_and_continue">Salva e continua</string>
     <string name="t_continue_without_saving">Continua senza salvare</string>
     <string name="t_cancel">Annulla</string>
     <string name="t_ok">OK</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">Riscrive il file; solo gli elementi modificati vengono riscritti, il resto resta identico byte per byte</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">Linee sottili tra piazzole non connesse; nascondibili nel pannello Livelli</string>
     <string name="t_has_unsaved_edits">%1$s ha modifiche non salvate.</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s è una scheda di esempio; usa prima «Salva con nome» per conservare le modifiche.</string>
     <string name="t_finish_editing">Termina modifica</string>
     <string name="t_view_from_top">Vista dall’alto</string>
     <string name="t_view_from_bottom">Vista dal basso</string>

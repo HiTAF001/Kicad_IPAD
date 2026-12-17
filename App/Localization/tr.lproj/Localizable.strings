@@ -96,6 +96,7 @@
 "The file could not be read." = "Dosya okunamadı.";
 "The selected files are too large." = "Seçilen dosyalar çok büyük.";
 "The folder is empty." = "Klasör boş.";
+"%@ has unsaved edits." = "%@ üzerinde kaydedilmemiş düzenlemeler var.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
 "Drag the footprint to move it · %@" = "Footprint'i sürükleyerek taşı · %@";
@@ -130,7 +131,7 @@
 "Help" = "Yardım";
 "Parent sheet" = "Üst sayfa";
 "Open a KiCad file or project folder" = "KiCad dosyası ya da proje klasörü aç";
-"Save and continue" = "Kaydet ve devam et";
+"Save" = "Kaydet";
 "Continue without saving" = "Kaydetmeden devam et";
 "Cancel" = "Vazgeç";
 "Replace the other version" = "Diğer sürümün yerine kaydet";
@@ -164,7 +165,6 @@
 "Delete" = "Sil";
 "Reference / value, track width, via" = "Referans / değer, pist genişliği, via";
 "Undo / Redo" = "Geri al / Yinele";
-"Save" = "Kaydet";
 "Draw tracks" = "Pist çiz";
 "Layer, width and via" = "Katman, genişlik ve via";
 "Shorts are refused" = "Kısa devreye izin verilmez";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Tüm sayfalardaki sembolleri ve netleri bulur";
 "Switches between the board and the schematic of a project; board edits are kept" = "Projenin kartı ile şeması arasında geçiş yapar; karttaki düzenlemeler korunur";
 "Zooms in" = "Yakınlaştırır";
-"%@ has unsaved edits." = "%@ üzerinde kaydedilmemiş düzenlemeler var.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ bir örnek kart; değişiklikleri saklamak için önce \"Farklı kaydet\" kullan.";
 "Finish editing" = "Düzenlemeyi bitir";
 "Draw from a pad, via or track end · Two fingers move the board" = "Bir pad, via veya pist ucundan başlayarak çizin · İki parmak kartı kaydırır";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Apple Pencil ile bir pad, via veya pist ucundan başlayarak çizin · Parmaklar kartı kaydırır";

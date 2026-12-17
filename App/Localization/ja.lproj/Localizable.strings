@@ -96,6 +96,7 @@
 "The file could not be read." = "ファイルを読み込めませんでした。";
 "The selected files are too large." = "選択したファイルが大きすぎます。";
 "The folder is empty." = "フォルダーが空です。";
+"%@ has unsaved edits." = "%@ に保存されていない編集があります。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";
 "Drag the footprint to move it · %@" = "フットプリントをドラッグして移動 · %@";
@@ -130,7 +131,7 @@
 "Help" = "ヘルプ";
 "Parent sheet" = "親シート";
 "Open a KiCad file or project folder" = "KiCad ファイルまたはプロジェクトフォルダを開く";
-"Save and continue" = "保存して続ける";
+"Save" = "保存";
 "Continue without saving" = "保存せずに続ける";
 "Cancel" = "キャンセル";
 "Replace the other version" = "もう一方のバージョンを置き換える";
@@ -164,7 +165,6 @@
 "Delete" = "削除";
 "Reference / value, track width, via" = "リファレンス / 定数、配線幅、ビア";
 "Undo / Redo" = "取り消す / やり直す";
-"Save" = "保存";
 "Draw tracks" = "配線を描く";
 "Layer, width and via" = "層、幅、ビア";
 "Shorts are refused" = "短絡は追加されません";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "すべてのシートのシンボルとネットを探します";
 "Switches between the board and the schematic of a project; board edits are kept" = "プロジェクトの基板と回路図を切り替えます。基板の編集は保持されます";
 "Zooms in" = "拡大";
-"%@ has unsaved edits." = "%@ に保存されていない編集があります。";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ はサンプル基板です。変更を残すには先に「別名で保存」を使ってください。";
 "Finish editing" = "編集を終了";
 "Draw from a pad, via or track end · Two fingers move the board" = "パッド、ビア、配線の端から描きます · 2 本指で基板を移動";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Apple Pencil でパッド、ビア、配線の端から描きます · 指で基板を移動";

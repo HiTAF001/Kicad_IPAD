@@ -77,7 +77,6 @@
     <string name="t_layers">레이어</string>
     <string name="t_info">정보</string>
     <string name="t_help">도움말</string>
-    <string name="t_save_and_continue">저장하고 계속</string>
     <string name="t_continue_without_saving">저장하지 않고 계속</string>
     <string name="t_cancel">취소</string>
     <string name="t_ok">확인</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">파일에 다시 씁니다. 변경된 항목만 다시 쓰고 나머지는 바이트 단위로 그대로 유지됩니다</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">연결되지 않은 패드 사이의 가는 선. 레이어 패널에서 숨길 수 있습니다</string>
     <string name="t_has_unsaved_edits">%1$s에 저장하지 않은 편집이 있습니다.</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s은(는) 예제 보드입니다. 변경 사항을 보관하려면 먼저 \'다른 이름으로 저장\'을 사용하세요.</string>
     <string name="t_finish_editing">편집 완료</string>
     <string name="t_view_from_top">위에서 보기</string>
     <string name="t_view_from_bottom">아래에서 보기</string>

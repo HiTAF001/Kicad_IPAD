@@ -78,7 +78,6 @@
     <string name="t_layers">Layers</string>
     <string name="t_info">Info</string>
     <string name="t_help">Help</string>
-    <string name="t_save_and_continue">Save and continue</string>
     <string name="t_continue_without_saving">Continue without saving</string>
     <string name="t_cancel">Cancel</string>
     <string name="t_ok">OK</string>
@@ -122,7 +121,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">Writes the file back; only changed items are rewritten, the rest stays byte for byte the same</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">Thin lines between unconnected pads; can be hidden in the Layers panel</string>
     <string name="t_has_unsaved_edits">%1$s has unsaved edits.</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s is a sample board; use \"Save as\" first to keep your changes.</string>
     <string name="t_finish_editing">Finish editing</string>
     <string name="t_view_from_top">View from top</string>
     <string name="t_view_from_bottom">View from bottom</string>

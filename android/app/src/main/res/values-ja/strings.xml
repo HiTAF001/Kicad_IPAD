@@ -77,7 +77,6 @@
     <string name="t_layers">レイヤー</string>
     <string name="t_info">情報</string>
     <string name="t_help">ヘルプ</string>
-    <string name="t_save_and_continue">保存して続ける</string>
     <string name="t_continue_without_saving">保存せずに続ける</string>
     <string name="t_cancel">キャンセル</string>
     <string name="t_ok">OK</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">ファイルに書き戻します。変更した項目だけを書き換え、他はバイト単位でそのまま</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">未接続のパッド間の細い線。レイヤーパネルで非表示にできます</string>
     <string name="t_has_unsaved_edits">%1$s に保存されていない編集があります。</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s はサンプル基板です。変更を残すには先に「別名で保存」を使ってください。</string>
     <string name="t_finish_editing">編集を終了</string>
     <string name="t_view_from_top">表面から表示</string>
     <string name="t_view_from_bottom">裏面から表示</string>

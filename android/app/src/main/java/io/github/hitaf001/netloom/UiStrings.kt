@@ -83,7 +83,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Layers" -> R.string.t_layers
     "Info" -> R.string.t_info
     "Help" -> R.string.t_help
-    "Save and continue" -> R.string.t_save_and_continue
     "Continue without saving" -> R.string.t_continue_without_saving
     "Cancel" -> R.string.t_cancel
     "OK" -> R.string.t_ok
@@ -127,7 +126,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Writes the file back; only changed items are rewritten, the rest stays byte for byte the same" -> R.string.t_writes_the_file_back_only_changed_items_are_rewr
     "Thin lines between unconnected pads; can be hidden in the Layers panel" -> R.string.t_thin_lines_between_unconnected_pads_can_be_hidde
     "%@ has unsaved edits." -> R.string.t_has_unsaved_edits
-    "%@ is a sample board; use \"Save as\" first to keep your changes." -> R.string.t_is_a_sample_board_use_save_as_first_to_keep_your
     "Finish editing" -> R.string.t_finish_editing
     "View from top" -> R.string.t_view_from_top
     "View from bottom" -> R.string.t_view_from_bottom

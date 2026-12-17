@@ -77,7 +77,6 @@
     <string name="t_layers">Kerrokset</string>
     <string name="t_info">Tiedot</string>
     <string name="t_help">Ohje</string>
-    <string name="t_save_and_continue">Tallenna ja jatka</string>
     <string name="t_continue_without_saving">Jatka tallentamatta</string>
     <string name="t_cancel">Peruuta</string>
     <string name="t_ok">OK</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">Kirjoittaa tiedoston; vain muutetut kohteet kirjoitetaan uudelleen, muu pysyy tavu tavulta samana</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">Ohuet viivat kytkemättömien padien välillä; voi piilottaa Kerrokset-paneelista</string>
     <string name="t_has_unsaved_edits">Tiedostossa %1$s on tallentamattomia muutoksia.</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s on esimerkkipiirilevy; säilytä muutokset valitsemalla ensin ”Tallenna nimellä”.</string>
     <string name="t_finish_editing">Lopeta muokkaus</string>
     <string name="t_view_from_top">Näytä ylhäältä</string>
     <string name="t_view_from_bottom">Näytä alta</string>

@@ -605,24 +605,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
         AlertDialog(
             onDismissRequest = viewModel::cancelPendingAction,
             title = { Text(tr("You have unsaved changes")) },
-            text = {
-                Text(
-                    if (state.canSaveAllInPlace) {
-                        tr("%@ has unsaved edits.", state.documentName)
-                    } else {
-                        tr("%@ is a sample board; use \"Save as\" first to keep your changes.", state.documentName)
-                    },
-                )
-            },
+            text = { Text(tr("%@ has unsaved edits.", state.documentName)) },
             confirmButton = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.End,
                 ) {
-                    if (state.canSaveAllInPlace) {
-                        TextButton(onClick = viewModel::saveAndContinue) {
-                            Text(tr("Save and continue"))
-                        }
+                    // without a file to write to, it asks for one first
+                    TextButton(onClick = viewModel::saveAndContinue) {
+                        Text(tr("Save"))
                     }
                     TextButton(
                         onClick = viewModel::discardAndContinue,

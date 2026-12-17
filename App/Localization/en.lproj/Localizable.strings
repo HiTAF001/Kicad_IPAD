@@ -96,6 +96,7 @@
 "The file could not be read." = "The file could not be read.";
 "The selected files are too large." = "The selected files are too large.";
 "The folder is empty." = "The folder is empty.";
+"%@ has unsaved edits." = "%@ has unsaved edits.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";
 "Drag the footprint to move it · %@" = "Drag the footprint to move it · %@";
@@ -130,7 +131,7 @@
 "Help" = "Help";
 "Parent sheet" = "Parent sheet";
 "Open a KiCad file or project folder" = "Open a KiCad file or project folder";
-"Save and continue" = "Save and continue";
+"Save" = "Save";
 "Continue without saving" = "Continue without saving";
 "Cancel" = "Cancel";
 "Replace the other version" = "Replace the other version";
@@ -164,7 +165,6 @@
 "Delete" = "Delete";
 "Reference / value, track width, via" = "Reference / value, track width, via";
 "Undo / Redo" = "Undo / Redo";
-"Save" = "Save";
 "Draw tracks" = "Draw tracks";
 "Layer, width and via" = "Layer, width and via";
 "Shorts are refused" = "Shorts are refused";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Finds symbols and nets on every sheet";
 "Switches between the board and the schematic of a project; board edits are kept" = "Switches between the board and the schematic of a project; board edits are kept";
 "Zooms in" = "Zooms in";
-"%@ has unsaved edits." = "%@ has unsaved edits.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ is a sample board; use \"Save as\" first to keep your changes.";
 "Finish editing" = "Finish editing";
 "Draw from a pad, via or track end · Two fingers move the board" = "Draw from a pad, via or track end · Two fingers move the board";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Draw with Apple Pencil from a pad, via or track end · Fingers move the board";

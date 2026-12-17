@@ -96,6 +96,7 @@
 "The file could not be read." = "无法读取文件。";
 "The selected files are too large." = "所选文件太大。";
 "The folder is empty." = "文件夹为空。";
+"%@ has unsaved edits." = "%@ 有未保存的编辑。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 在打开后已在其他应用或其他设备上被更改。在此保存将替换那个版本。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";
 "Drag the footprint to move it · %@" = "拖动封装以移动 · %@";
@@ -130,7 +131,7 @@
 "Help" = "帮助";
 "Parent sheet" = "上级图纸";
 "Open a KiCad file or project folder" = "打开 KiCad 文件或项目文件夹";
-"Save and continue" = "保存并继续";
+"Save" = "保存";
 "Continue without saving" = "不保存并继续";
 "Cancel" = "取消";
 "Replace the other version" = "替换另一个版本";
@@ -164,7 +165,6 @@
 "Delete" = "删除";
 "Reference / value, track width, via" = "位号 / 值、线宽、过孔";
 "Undo / Redo" = "撤销 / 重做";
-"Save" = "保存";
 "Draw tracks" = "绘制走线";
 "Layer, width and via" = "层、线宽与过孔";
 "Shorts are refused" = "不允许短路";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "在所有图纸中查找符号和网络";
 "Switches between the board and the schematic of a project; board edits are kept" = "在项目的电路板和原理图之间切换；电路板的修改会保留";
 "Zooms in" = "放大";
-"%@ has unsaved edits." = "%@ 有未保存的编辑。";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ 是示例电路板；要保留更改，请先使用“另存为”。";
 "Finish editing" = "完成编辑";
 "Draw from a pad, via or track end · Two fingers move the board" = "从焊盘、过孔或走线端点开始绘制 · 双指移动电路板";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "用 Apple Pencil 从焊盘、过孔或走线端点开始绘制 · 手指移动电路板";

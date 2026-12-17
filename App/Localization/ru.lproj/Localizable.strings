@@ -96,6 +96,7 @@
 "The file could not be read." = "Не удалось прочитать файл.";
 "The selected files are too large." = "Выбранные файлы слишком велики.";
 "The folder is empty." = "Папка пуста.";
+"%@ has unsaved edits." = "В %@ есть несохранённые изменения.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ изменён в другом приложении или на другом устройстве после открытия. Сохранение здесь заменит ту версию.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ изменён в другом приложении или на другом устройстве, например через iCloud Drive или OneDrive.";
 "Drag the footprint to move it · %@" = "Перетащите посадочное место, чтобы переместить · %@";
@@ -130,7 +131,7 @@
 "Help" = "Справка";
 "Parent sheet" = "Родительский лист";
 "Open a KiCad file or project folder" = "Открыть файл или папку проекта KiCad";
-"Save and continue" = "Сохранить и продолжить";
+"Save" = "Сохранить";
 "Continue without saving" = "Продолжить без сохранения";
 "Cancel" = "Отмена";
 "Replace the other version" = "Заменить другую версию";
@@ -164,7 +165,6 @@
 "Delete" = "Удалить";
 "Reference / value, track width, via" = "Обозначение / номинал, ширина дорожки, переходное отверстие";
 "Undo / Redo" = "Отменить / Повторить";
-"Save" = "Сохранить";
 "Draw tracks" = "Рисовать дорожки";
 "Layer, width and via" = "Слой, ширина и переходное отверстие";
 "Shorts are refused" = "Замыкания не допускаются";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Находит символы и цепи на всех листах";
 "Switches between the board and the schematic of a project; board edits are kept" = "Переключает между платой и схемой проекта; изменения платы сохраняются";
 "Zooms in" = "Увеличивает";
-"%@ has unsaved edits." = "В %@ есть несохранённые изменения.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ — пример платы; чтобы сохранить изменения, сначала выберите «Сохранить как».";
 "Finish editing" = "Завершить правку";
 "Draw from a pad, via or track end · Two fingers move the board" = "Рисуйте от площадки, переходного отверстия или конца дорожки · Двумя пальцами двигайте плату";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Рисуйте Apple Pencil от площадки, переходного отверстия или конца дорожки · Пальцы двигают плату";

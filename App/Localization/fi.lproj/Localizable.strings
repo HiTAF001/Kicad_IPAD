@@ -96,6 +96,7 @@
 "The file could not be read." = "Tiedostoa ei voitu lukea.";
 "The selected files are too large." = "Valitut tiedostot ovat liian suuria.";
 "The folder is empty." = "Kansio on tyhjä.";
+"%@ has unsaved edits." = "Tiedostossa %@ on tallentamattomia muutoksia.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ on muutettu toisessa apissa tai toisella laitteella sen avaamisen jälkeen. Tallentaminen tässä korvaisi sen version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ on muutettu toisessa apissa tai toisella laitteella, esimerkiksi iCloud Driven tai OneDriven kautta.";
 "Drag the footprint to move it · %@" = "Siirrä footprintiä vetämällä · %@";
@@ -130,7 +131,7 @@
 "Help" = "Ohje";
 "Parent sheet" = "Yläarkki";
 "Open a KiCad file or project folder" = "Avaa KiCad-tiedosto tai projektikansio";
-"Save and continue" = "Tallenna ja jatka";
+"Save" = "Tallenna";
 "Continue without saving" = "Jatka tallentamatta";
 "Cancel" = "Peruuta";
 "Replace the other version" = "Korvaa toinen versio";
@@ -164,7 +165,6 @@
 "Delete" = "Poista";
 "Reference / value, track width, via" = "Viite / arvo, johtimen leveys, via";
 "Undo / Redo" = "Kumoa / Tee uudelleen";
-"Save" = "Tallenna";
 "Draw tracks" = "Piirrä johtimia";
 "Layer, width and via" = "Kerros, leveys ja via";
 "Shorts are refused" = "Oikosulkuja ei sallita";
@@ -209,8 +209,6 @@
 "Finds symbols and nets on every sheet" = "Löytää symbolit ja netit kaikilta arkeilta";
 "Switches between the board and the schematic of a project; board edits are kept" = "Vaihtaa projektin piirilevyn ja piirikaavion välillä; piirilevyn muutokset säilyvät";
 "Zooms in" = "Lähentää";
-"%@ has unsaved edits." = "Tiedostossa %@ on tallentamattomia muutoksia.";
-"%@ is a sample board; use \"Save as\" first to keep your changes." = "%@ on esimerkkipiirilevy; säilytä muutokset valitsemalla ensin ”Tallenna nimellä”.";
 "Finish editing" = "Lopeta muokkaus";
 "Draw from a pad, via or track end · Two fingers move the board" = "Piirrä padista, viasta tai johtimen päästä · Kaksi sormea siirtää levyä";
 "Draw with Apple Pencil from a pad, via or track end · Fingers move the board" = "Piirrä Apple Pencilillä padista, viasta tai johtimen päästä · Sormet siirtävät levyä";

@@ -77,7 +77,6 @@
     <string name="t_layers">Слои</string>
     <string name="t_info">Сведения</string>
     <string name="t_help">Справка</string>
-    <string name="t_save_and_continue">Сохранить и продолжить</string>
     <string name="t_continue_without_saving">Продолжить без сохранения</string>
     <string name="t_cancel">Отмена</string>
     <string name="t_ok">OK</string>
@@ -121,7 +120,6 @@
     <string name="t_writes_the_file_back_only_changed_items_are_rewr">Перезаписывает файл; изменённые элементы переписываются, остальное остаётся побайтово тем же</string>
     <string name="t_thin_lines_between_unconnected_pads_can_be_hidde">Тонкие линии между несоединёнными площадками; скрываются на панели «Слои»</string>
     <string name="t_has_unsaved_edits">В %1$s есть несохранённые изменения.</string>
-    <string name="t_is_a_sample_board_use_save_as_first_to_keep_your">%1$s — пример платы; чтобы сохранить изменения, сначала выберите «Сохранить как».</string>
     <string name="t_finish_editing">Завершить правку</string>
     <string name="t_view_from_top">Вид сверху</string>
     <string name="t_view_from_bottom">Вид снизу</string>
