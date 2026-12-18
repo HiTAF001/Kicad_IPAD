@@ -351,6 +351,10 @@ data class BoardUiState(
     val partMakerDemo: Boolean = false,
     val libraries: FootprintLibraryState = FootprintLibraryState(),
     val browser: FootprintBrowserState = FootprintBrowserState(),
+    /** the footprint library is open to pick a symbol's Footprint field, not to place */
+    val footprintPicking: Boolean = false,
+    /** "Library:Name" picked for the field sheet, until the sheet has taken it */
+    val pickedFootprint: String? = null,
     val symbolBrowser: SymbolBrowserState = SymbolBrowserState(),
     val locationsState: LocationsUiState = LocationsUiState(),
     // Impedance sub-screens (Phase 8)
@@ -610,7 +614,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var document: BoardDocument? = null
     private var schDocument: SchematicDocument? = null
     private var schematicSource: SchematicSource? = null
-    private var pendingSchematicEdit: ((LoadedBoard, SchematicDocument) -> Unit)? = null
+    /** schematic edits that follow the current one, each after the rebuild of the one before */
+    private val pendingSchematicEdits = ArrayDeque<(LoadedBoard, SchematicDocument) -> Unit>()
     private var pcbPlan: PcbUpdatePlan? = null
     private var pcbPlanSchematic: LoadedBoard? = null
     private var pcbUpdateGeneration: Int = 0
@@ -940,7 +945,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             // The symbol library over a schematic in edit mode, or an op-amp placed on it.
-            "symbols", "placesymbol" -> {
+            "symbols", "placesymbol", "symbolfields" -> {
                 symbolDemo = demo
                 setEditMode(true)
             }
@@ -1484,7 +1489,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         drcRunGeneration += 1
         fabRunGeneration += 1
         pendingFabExportBytes = null
-        pendingSchematicEdit = null
+        pendingSchematicEdits.clear()
         focusAfterRebuild = false
         dropPcbPlan()
         document = view.document
@@ -1701,7 +1706,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         drcRunGeneration += 1
         fabRunGeneration += 1
         pendingFabExportBytes = null
-        pendingSchematicEdit = null
+        pendingSchematicEdits.clear()
         focusAfterRebuild = false
         dropPcbPlan()
         val oldDocument = document
@@ -2564,14 +2569,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 makeFabrication()
             }
 
-            val nextEdit = pendingSchematicEdit
+            val nextEdit = pendingSchematicEdits.removeFirstOrNull()
             if (nextEdit != null) {
-                pendingSchematicEdit = null
                 performSchematic(reselect, nextEdit)
             }
         }.onFailure { error ->
             pendingEditSheet = null
-            pendingSchematicEdit = null
+            pendingSchematicEdits.clear()
             focusAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
             val msg = localizeError(error, app.tr("The board could not be built."))
@@ -2629,7 +2633,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setFields(reference: String, value: String) {
+    fun setFields(reference: String, value: String, footprint: String? = null) {
         val state = _uiState.value
         val board = state.board ?: return
         val fp = state.editFootprint ?: return
@@ -2637,10 +2641,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         val newRef = if (reference != entry.reference) reference else null
         val newVal = if (value != entry.value) value else null
-        if (newRef == null && newVal == null) return
+        val newFootprint = footprint?.takeIf { board.isSchematic && it != board.symbolField(fp, "Footprint") }
+        if (newRef == null && newVal == null && newFootprint == null) return
 
         if (board.isSchematic) {
-            setSchematicFields(fp, newRef, newVal)
+            setSchematicFields(fp, newRef, newVal, newFootprint)
             return
         }
 
@@ -2865,6 +2870,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             openPlacement(PlacementSheet.SYMBOLS)
             return
         }
+        if (demo == "symbolfields") {
+            // the fields of the first symbol with a footprint, as the edit bar's text button opens them
+            val board = _uiState.value.board ?: return
+            val symbol = board.footprints.indices.firstOrNull { i ->
+                !board.footprints[i].reference.startsWith("#") && board.symbolField(i, "Footprint").isNotEmpty()
+            } ?: return
+            selectFootprint(symbol)
+            openEditSheet(EditSheet.FIELDS)
+            return
+        }
         viewModelScope.launch {
             val text = withContext(Dispatchers.IO) { symbols.read(FootprintId("Amplifier_Operational", "LM358")) }
                 ?: return@launch
@@ -2944,18 +2959,39 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Reference and value of a symbol: one edit each, the second follows the first one's rebuild. */
-    private fun setSchematicFields(symbol: Int, reference: String?, value: String?) {
-        val setReference = { board: LoadedBoard, doc: SchematicDocument ->
-            SchematicEdit.setField(doc, board, symbol, "Reference", reference.orEmpty())
-        }
-        val setValue = { board: LoadedBoard, doc: SchematicDocument ->
-            SchematicEdit.setField(doc, board, symbol, "Value", value.orEmpty())
-        }
-        val first = if (reference != null) setReference else setValue
+    /**
+     * Reference, value and footprint of a symbol: one edit each (null = unchanged), each after
+     * the rebuild of the one before.
+     */
+    private fun setSchematicFields(symbol: Int, reference: String?, value: String?, footprint: String?) {
+        val edits = listOf("Reference" to reference, "Value" to value, "Footprint" to footprint)
+            .mapNotNull { (name, text) ->
+                text?.let { { board: LoadedBoard, doc: SchematicDocument -> SchematicEdit.setField(doc, board, symbol, name, it) } }
+            }
+        val first = edits.firstOrNull() ?: return
         if (performSchematic(Reselect.Item(PickedItem.symbol(symbol)), first)) {
-            pendingSchematicEdit = if (reference != null && value != null) setValue else null
+            pendingSchematicEdits.clear()
+            pendingSchematicEdits.addAll(edits.drop(1))
         }
+    }
+
+    /** Opens the footprint library to pick the selected symbol's footprint; the field sheet stays. */
+    fun chooseSymbolFootprint() {
+        val state = _uiState.value
+        if (!state.isSchematicView) return
+        _uiState.update { it.copy(placementSheet = PlacementSheet.LIBRARY, footprintPicking = true) }
+        showLibrary(state.browser.library, state.browser.query, state.browser.selected)
+    }
+
+    /** The footprint shown in the library goes to the field sheet. */
+    fun pickLibraryFootprint() {
+        val id = _uiState.value.browser.selected ?: return
+        closePlacement()
+        _uiState.update { it.copy(pickedFootprint = id.toString()) }
+    }
+
+    fun pickedFootprintUsed() {
+        _uiState.update { it.copy(pickedFootprint = null) }
     }
 
     // ---- Update PCB from schematic (Phase 6) ------------------------------------------------
@@ -3100,6 +3136,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 placementSheet = null,
                 partMakerDemo = false,
+                footprintPicking = false,
                 browser = it.browser.copy(loading = false),
                 symbolBrowser = it.symbolBrowser.copy(loading = false),
                 locationsState = it.locationsState.copy(initialLocationId = null),

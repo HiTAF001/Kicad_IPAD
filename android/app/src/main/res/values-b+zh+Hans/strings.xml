@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">此版本不包含 KiCad 符号库。</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">放置在图纸中央；请拖动到所需位置。</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">已列出前 %1$d 个符号；搜索以查找其他符号。</string>
+    <string name="t_symbol_fields">符号字段</string>
+    <string name="t_library_footprint_empty_for_none">库:封装（无则留空）</string>
+    <string name="t_choose_from_library">从库中选择</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">元件的所有单元使用相同的封装；“从原理图更新电路板”会放置它。</string>
+    <string name="t_choose_footprint">选择封装</string>
+    <string name="t_choose">选择</string>
 </resources>

@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">이 빌드에는 KiCad 심볼 라이브러리가 없습니다.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">시트 가운데에 놓입니다. 원하는 위치로 끌어 옮기세요.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">처음 %1$d개의 심볼이 표시됩니다. 다른 심볼은 검색하세요.</string>
+    <string name="t_symbol_fields">심볼 필드</string>
+    <string name="t_library_footprint_empty_for_none">라이브러리:풋프린트 (없으면 비움)</string>
+    <string name="t_choose_from_library">라이브러리에서 선택</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">부품의 모든 유닛이 같은 풋프린트를 갖습니다. \'회로도에서 보드 업데이트\'가 배치합니다.</string>
+    <string name="t_choose_footprint">풋프린트 선택</string>
+    <string name="t_choose">선택</string>
 </resources>

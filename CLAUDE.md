@@ -247,7 +247,8 @@ KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `f
   iPad `App/SymbolViews.swift` + `LibraryPack.symbols`, Android `ui/SymbolViews.kt` + `core/SymbolLibrary.kt`.
   CI 47–48 (iPad `-NetloomDemo symbols|placesymbol`, Android `--es demo symbols|placesymbol`).
 - Sembolün footprint'i (2026-12-18): alan penceresinde (şemada "Sembol alanları") Footprint satırı ve
-  "Kütüphaneden seç" (footprint tarayıcısı seçme kipinde: iPad `FootprintBrowserSheet(onPick:)`).
+  "Kütüphaneden seç" (footprint tarayıcısı seçme kipinde: iPad `FootprintBrowserSheet(onPick:)`, Android
+  `chooseSymbolFootprint` + `footprintPicking`/`pickedFootprint`, alan paneli açık kalır).
   Çekirdek `kp_board_symbol_field` okur, `kp_sch_edit_set_field` yazar; değer ve footprint KiCad'deki
   gibi parçanın bu sayfadaki tüm birimlerine yazılır (ctest `sch_field_units`, KiCad netlist'iyle
   denetlendi). Alanlar sırayla ayrı düzenlemeler (`pendingSchematicEdits`). CI 49 `symbolfields`.

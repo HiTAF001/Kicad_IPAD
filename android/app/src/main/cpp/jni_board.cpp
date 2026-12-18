@@ -746,6 +746,15 @@ JNI_FN( jstring, itemInfo )( JNIEnv* aEnv, jclass, jlong aBoard, jintArray aItem
 }
 
 
+/** Schematic: a field of a symbol on the board's sheet as KiCad shows it ("" if it has none). */
+JNI_FN( jstring, symbolField )( JNIEnv* aEnv, jclass, jlong aBoard, jint aSymbol, jstring aName )
+{
+    kp_board*         b = boardPtr( aBoard );
+    const std::string name = fromJString( aEnv, aName );
+    return toJString( aEnv, b ? kp_board_symbol_field( b, aSymbol, name.c_str() ) : "" );
+}
+
+
 JNI_FN( jstring, netInfo )( JNIEnv* aEnv, jclass, jlong aBoard, jint aNet )
 {
     kp_board* b = boardPtr( aBoard );

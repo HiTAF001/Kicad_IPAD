@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La libreria di simboli di KiCad non è inclusa in questa build.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Viene posizionato al centro del foglio; trascinalo al suo posto.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Sono elencati i primi %1$d simboli; cerca per trovarne altri.</string>
+    <string name="t_symbol_fields">Campi del simbolo</string>
+    <string name="t_library_footprint_empty_for_none">Libreria:Footprint (vuoto se nessuno)</string>
+    <string name="t_choose_from_library">Scegli dalla libreria</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Tutte le unità del componente ricevono lo stesso footprint; «Aggiorna scheda dallo schema» lo posiziona.</string>
+    <string name="t_choose_footprint">Scegli footprint</string>
+    <string name="t_choose">Scegli</string>
 </resources>

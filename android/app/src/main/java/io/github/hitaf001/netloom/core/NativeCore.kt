@@ -198,6 +198,10 @@ object NativeCore {
     @JvmStatic
     external fun itemInfo(board: Long, item: IntArray): String
 
+    /** Schematic: a field of a symbol on the board's sheet as KiCad shows it ("" if it has none). */
+    @JvmStatic
+    external fun symbolField(board: Long, symbol: Int, name: String): String
+
     /** Returns `"Title\nKey\tValue\n..."` for a net. */
     @JvmStatic
     external fun netInfo(board: Long, net: Int): String

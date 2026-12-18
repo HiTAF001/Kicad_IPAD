@@ -547,5 +547,11 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "KiCad's symbol library is not in this build." -> R.string.t_kicad_s_symbol_library_is_not_in_this_build
     "Placed in the middle of the sheet; drag it into place." -> R.string.t_placed_in_the_middle_of_the_sheet_drag_it_into_p
     "The first %lld symbols are listed; search to find others." -> R.string.t_the_first_symbols_are_listed_search_to_find_othe
+    "Symbol fields" -> R.string.t_symbol_fields
+    "Library:Footprint (empty for none)" -> R.string.t_library_footprint_empty_for_none
+    "Choose from library" -> R.string.t_choose_from_library
+    "All units of the part get the same footprint; Update PCB from schematic places it." -> R.string.t_all_units_of_the_part_get_the_same_footprint_upd
+    "Choose footprint" -> R.string.t_choose_footprint
+    "Choose" -> R.string.t_choose
     else -> null
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -956,31 +958,49 @@ private fun BarDivider(horizontalPadding: Dp = 3.dp) {
 @Composable
 fun FieldEditPanel(
     state: BoardUiState,
-    onApply: (String, String) -> Unit,
+    onApply: (String, String, String?) -> Unit,
+    onChooseFootprint: () -> Unit,
+    onPickedFootprintUsed: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val fp = state.editFootprint
-    val entry = fp?.let { state.board?.footprints?.getOrNull(it) }
+    val board = state.board
+    val isSchematic = board?.isSchematic == true
+    val entry = fp?.let { board?.footprints?.getOrNull(it) }
     var reference by rememberSaveable(fp) { mutableStateOf(entry?.reference.orEmpty()) }
     var value by rememberSaveable(fp) { mutableStateOf(entry?.value.orEmpty()) }
+    var footprint by rememberSaveable(fp) {
+        mutableStateOf(if (isSchematic && fp != null) board?.symbolField(fp, "Footprint").orEmpty() else "")
+    }
     var loaded by rememberSaveable(fp) { mutableStateOf(entry != null) }
 
     LaunchedEffect(entry) {
-        if (!loaded && entry != null) {
+        if (!loaded && entry != null && fp != null) {
             loaded = true
             reference = entry.reference
             value = entry.value
+            if (isSchematic) {
+                footprint = board?.symbolField(fp, "Footprint").orEmpty()
+            }
+        }
+    }
+
+    // a footprint picked in the library browser
+    LaunchedEffect(state.pickedFootprint) {
+        state.pickedFootprint?.let {
+            footprint = it
+            onPickedFootprintUsed()
         }
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
         EditSheetHeader(
-            title = tr("Reference and value"),
+            title = if (isSchematic) tr("Symbol fields") else tr("Reference and value"),
             canApply = reference.trim().isNotEmpty(),
             onCancel = onDismiss,
             onApply = {
-                onApply(reference, value)
+                onApply(reference, value, if (isSchematic) footprint.trim() else null)
                 onDismiss()
             },
         )
@@ -1019,6 +1039,30 @@ fun FieldEditPanel(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (isSchematic) {
+                Text(tr("Footprint"), style = MaterialTheme.typography.labelLarge)
+                OutlinedTextField(
+                    value = footprint,
+                    onValueChange = { footprint = it },
+                    label = { Text(tr("Library:Footprint (empty for none)")) },
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedButton(onClick = onChooseFootprint) {
+                    Text(tr("Choose from library"))
+                }
+                Text(
+                    text = tr("All units of the part get the same footprint; Update PCB from schematic places it."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

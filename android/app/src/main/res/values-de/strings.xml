@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">Die Symbolbibliothek von KiCad ist in diesem Build nicht enthalten.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Wird in der Blattmitte platziert; ziehen Sie es an seinen Platz.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Die ersten %1$d Symbole werden angezeigt; suchen Sie nach weiteren.</string>
+    <string name="t_symbol_fields">Symbolfelder</string>
+    <string name="t_library_footprint_empty_for_none">Bibliothek:Footprint (leer für keinen)</string>
+    <string name="t_choose_from_library">Aus Bibliothek wählen</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Alle Einheiten des Bauteils erhalten denselben Footprint; „Platine aus Schaltplan aktualisieren“ platziert ihn.</string>
+    <string name="t_choose_footprint">Footprint wählen</string>
+    <string name="t_choose">Wählen</string>
 </resources>

@@ -291,7 +291,7 @@ private fun FootprintBrowserDialog(
                         Text(if (detailOnly) tr("Library") else tr("Cancel"))
                     }
                     Text(
-                        text = tr("Add footprint"),
+                        text = if (state.footprintPicking) tr("Choose footprint") else tr("Add footprint"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -300,11 +300,20 @@ private fun FootprintBrowserDialog(
                             .weight(1f)
                             .padding(horizontal = 8.dp),
                     )
-                    TextButton(
-                        onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle) },
-                        enabled = preview != null && !state.browser.loading && state.canEdit,
-                    ) {
-                        Text(tr("Place"))
+                    if (state.footprintPicking) {
+                        TextButton(
+                            onClick = viewModel::pickLibraryFootprint,
+                            enabled = preview != null && !state.browser.loading,
+                        ) {
+                            Text(tr("Choose"))
+                        }
+                    } else {
+                        TextButton(
+                            onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle) },
+                            enabled = preview != null && !state.browser.loading && state.canEdit,
+                        ) {
+                            Text(tr("Place"))
+                        }
                     }
                 }
                 HorizontalDivider()
@@ -340,6 +349,7 @@ private fun FootprintBrowserDialog(
                             onReference = { reference = it },
                             onValue = { value = it },
                             onAngle = { angle = it },
+                            picking = state.footprintPicking,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -366,6 +376,7 @@ private fun FootprintBrowserDialog(
                                 onReference = { reference = it },
                                 onValue = { value = it },
                                 onAngle = { angle = it },
+                                picking = state.footprintPicking,
                             )
                         }
                     } else {
@@ -604,6 +615,7 @@ private fun FootprintDetail(
     onReference: (String) -> Unit,
     onValue: (String) -> Unit,
     onAngle: (Double) -> Unit,
+    picking: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (preview == null) {
@@ -621,6 +633,7 @@ private fun FootprintDetail(
             onReference = onReference,
             onValue = onValue,
             onAngle = onAngle,
+            picking = picking,
         )
     }
 }
@@ -635,6 +648,7 @@ private fun FootprintPlacementFields(
     onReference: (String) -> Unit,
     onValue: (String) -> Unit,
     onAngle: (Double) -> Unit,
+    picking: Boolean = false,
 ) {
     Column(
         modifier = Modifier.padding(16.dp),
@@ -646,6 +660,10 @@ private fun FootprintPlacementFields(
             fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // picking a symbol's footprint: the id is all that matters
+        if (picking) {
+            return@Column
+        }
         OutlinedTextField(
             value = reference,
             onValueChange = onReference,

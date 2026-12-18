@@ -78,6 +78,7 @@ shoot_set() {
     shoot "${prefix}46-impedance-cpwg" --es openSample pic_programmer --es panel impedance --es impedanceLine grounded_coplanar
     shoot "${prefix}47-symbol-library" --es openSample pic_programmer_sch --es demo symbols
     shoot "${prefix}48-symbol-placed" --es openSample pic_programmer_sch --es demo placesymbol
+    shoot "${prefix}49-symbol-footprint" --es openSample pic_programmer_sch --es demo symbolfields
 }
 
 adb logcat -c || true

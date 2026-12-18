@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCad\'in sembol kütüphanesi bu derlemede yok.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sayfanın ortasına konur; yerine sürükleyin.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">İlk %1$d sembol listelendi; diğerleri için arayın.</string>
+    <string name="t_symbol_fields">Sembol alanları</string>
+    <string name="t_library_footprint_empty_for_none">Kütüphane:Footprint (yoksa boş)</string>
+    <string name="t_choose_from_library">Kütüphaneden seç</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Parçanın tüm birimleri aynı footprint\'i alır; Kartı şemadan güncelle onu karta yerleştirir.</string>
+    <string name="t_choose_footprint">Footprint seç</string>
+    <string name="t_choose">Seç</string>
 </resources>

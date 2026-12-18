@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">このビルドには KiCad のシンボルライブラリが含まれていません。</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">シートの中央に置かれます。目的の場所までドラッグしてください。</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">最初の %1$d 個のシンボルを表示しています。他は検索してください。</string>
+    <string name="t_symbol_fields">シンボルのフィールド</string>
+    <string name="t_library_footprint_empty_for_none">ライブラリ:フットプリント（なしは空欄）</string>
+    <string name="t_choose_from_library">ライブラリから選択</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">部品のすべてのユニットに同じフットプリントが付きます。「回路図から基板を更新」で配置されます。</string>
+    <string name="t_choose_footprint">フットプリントを選択</string>
+    <string name="t_choose">選択</string>
 </resources>

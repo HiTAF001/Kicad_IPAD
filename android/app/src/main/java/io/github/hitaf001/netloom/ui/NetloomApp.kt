@@ -706,6 +706,8 @@ private fun EditSheetContent(
         EditSheet.FIELDS -> FieldEditPanel(
             state = state,
             onApply = viewModel::setFields,
+            onChooseFootprint = viewModel::chooseSymbolFootprint,
+            onPickedFootprintUsed = viewModel::pickedFootprintUsed,
             onDismiss = viewModel::closeEditSheet,
             modifier = modifier,
         )

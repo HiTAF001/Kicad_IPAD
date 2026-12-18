@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCadin symbolikirjasto ei ole tässä koontiversiossa.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sijoitetaan sivun keskelle; vedä se paikalleen.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Ensimmäiset %1$d symbolia näytetään; hae löytääksesi muita.</string>
+    <string name="t_symbol_fields">Symbolin kentät</string>
+    <string name="t_library_footprint_empty_for_none">Kirjasto:Footprint (tyhjä, jos ei ole)</string>
+    <string name="t_choose_from_library">Valitse kirjastosta</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Osan kaikki yksiköt saavat saman footprintin; Päivitä piirilevy piirikaaviosta sijoittaa sen.</string>
+    <string name="t_choose_footprint">Valitse footprint</string>
+    <string name="t_choose">Valitse</string>
 </resources>

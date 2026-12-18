@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La biblioteca de símbolos de KiCad no está en esta compilación.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Se coloca en el centro de la hoja; arrástrelo a su sitio.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Se muestran los primeros %1$d símbolos; busque para encontrar otros.</string>
+    <string name="t_symbol_fields">Campos del símbolo</string>
+    <string name="t_library_footprint_empty_for_none">Biblioteca:Huella (vacío si no hay)</string>
+    <string name="t_choose_from_library">Elegir de la biblioteca</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Todas las unidades de la pieza reciben la misma huella; «Actualizar placa desde el esquema» la coloca.</string>
+    <string name="t_choose_footprint">Elegir huella</string>
+    <string name="t_choose">Elegir</string>
 </resources>

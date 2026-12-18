@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La bibliothèque de symboles de KiCad n’est pas incluse dans cette version.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Placé au milieu de la feuille ; faites-le glisser à sa place.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Les %1$d premiers symboles sont affichés ; recherchez pour trouver les autres.</string>
+    <string name="t_symbol_fields">Champs du symbole</string>
+    <string name="t_library_footprint_empty_for_none">Bibliothèque:Empreinte (vide si aucune)</string>
+    <string name="t_choose_from_library">Choisir dans la bibliothèque</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Toutes les unités du composant reçoivent la même empreinte ; « Mettre à jour la carte depuis le schéma » la place.</string>
+    <string name="t_choose_footprint">Choisir l’empreinte</string>
+    <string name="t_choose">Choisir</string>
 </resources>

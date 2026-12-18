@@ -320,6 +320,10 @@ class LoadedBoard private constructor(
         return ItemDescription.parse(text)
     }
 
+    /** Schematic: a field of a symbol on this sheet as KiCad shows it ("" if it has none). */
+    fun symbolField(symbol: Int, name: String): String =
+        withHandleOrNull { h -> NativeCore.symbolField(h, symbol, name) }.orEmpty()
+
     fun describeNet(net: Int): ItemDescription {
         if (net <= 0) return ItemDescription.EMPTY
         val text = withHandleOrNull { h -> NativeCore.netInfo(h, net) }.orEmpty()

@@ -541,4 +541,10 @@
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">Библиотеки символов KiCad нет в этой сборке.</string>
     <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Ставится в центр листа; перетащите его на место.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Показаны первые %1$d символов; воспользуйтесь поиском, чтобы найти другие.</string>
+    <string name="t_symbol_fields">Поля символа</string>
+    <string name="t_library_footprint_empty_for_none">Библиотека:Посадочное_место (пусто, если нет)</string>
+    <string name="t_choose_from_library">Выбрать из библиотеки</string>
+    <string name="t_all_units_of_the_part_get_the_same_footprint_upd">Все секции детали получают одно посадочное место; «Обновить плату по схеме» размещает его.</string>
+    <string name="t_choose_footprint">Выбрать посадочное место</string>
+    <string name="t_choose">Выбрать</string>
 </resources>
