@@ -51,7 +51,9 @@ project.yml      XcodeGen project definition (Xcode project generated in CI)
 
 Rendering: each group is solid-color triangles. Layers draw back-to-front; within a layer the
 stencil test ensures every pixel paints once, so translucent layers (mask, paste) look like
-KiCad. Gerber "clear" polarity draws with the same stencil: layer shapes are fed back-to-front,
+KiCad. Zones are drawn at 60 % of the layer colour (KiCad's default zone opacity) after the pads,
+vias and tracks of their layer, so the tracks of a poured layer stand out and the layers under
+an inner plane still show through (4-layer boards). Gerber "clear" polarity draws with the same stencil: layer shapes are fed back-to-front,
 clearing shapes claim pixels with fully transparent color.
 
 3D view: the board faces reuse the 2D triangles. The stencil buffer cuts them to the board's outline

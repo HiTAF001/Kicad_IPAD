@@ -23,6 +23,10 @@ namespace kp
 
 const std::array<float, 4> BACKGROUND_COLOR { 0.0f, 16.0f / 255.0f, 35.0f / 255.0f, 1.0f };
 
+/// KiCad draws zones at 60 % of the layer colour (a project's default "opacity.zones"), so the
+/// tracks of a poured layer stand out and the layers under a plane still show through.
+constexpr float ZONE_OPACITY = 0.6f;
+
 
 namespace
 {
@@ -965,6 +969,9 @@ void Builder::Build()
             g.slot = slot;
             g.kind = k;
             g.color = m_mesh.slots[slot].color;
+
+            if( k == ItemKind::ZONE )
+                g.color[3] *= ZONE_OPACITY;
 
             if( id >= m_baseAcc && m_runs[id - m_baseAcc].clear )
                 g.color = { 0.0f, 0.0f, 0.0f, 0.0f }; // paints nothing, but claims the pixels
