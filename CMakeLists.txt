@@ -336,6 +336,12 @@ if( NETLOOM_STEP_FOUND )
                       ${CMAKE_BINARY_DIR}/scene3d_own.png 160 --list )
     set_tests_properties( scene3d_own_models PROPERTIES PASS_REGULAR_EXPRESSION
                           "parts=4 boxes=1 meshes=4 triangles=44 .*outline=closed.*box.NONE1" )
+    # the project's CP_Radial (a block) is another part than KiCad's; KiCad's LED stands in for a lost file
+    add_test( NAME scene3d_same_name
+              COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/same_name/same_name.kicad_pcb
+                      ${CMAKE_BINARY_DIR}/scene3d_same.png 160 --models ${NETLOOM_MODELS} --list )
+    set_tests_properties( scene3d_same_name PROPERTIES PASS_REGULAR_EXPRESSION
+                          "107.0000.-102.0000.1.6000.113.0000.-98.0000.4.1000.OWN1.*parts=3 boxes=0 meshes=4 " )
     add_test( NAME step_converter
               COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
                       --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )

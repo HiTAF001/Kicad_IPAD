@@ -54,7 +54,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
                                                     # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused,
                                                     # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes,
-                                                    # scene3d_own_models, step_converter (Rust)
+                                                    # scene3d_own_models, scene3d_same_name, step_converter (Rust)
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
 
 # lisans sunucusu (Node 24; global kurulum yok)
@@ -267,7 +267,9 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
 - Pakette olmayan modeller (2026-12-18): **STEP çevirici** `core/step` (Rust, bağımlılık yok, `step.cmake`,
   C arayüzü `netloom_step.h`) + `part_models.*` / `kp_part_models_*`. Karta gömülü (`kicad-embed:`, zstd)
   ve proje klasöründeki STEP dosyaları (ada göre, uzantı ve klasör önemsiz; `.stp`, `.stpz`, `.step.gz`)
-  çevrilir; bulunamayan ya da yalnız `.wrl` olan parça yarı saydam kutu. Uygulamada `PartModels.kt` /
+  çevrilir; bulunamayan ya da yalnız `.wrl` olan parça yarı saydam kutu. Model sırası (2026-12-18): KiCad
+  kütüphane yolu (`FindLibraryModel`) -> projenin kendi modeli -> KiCad'in aynı adlı modeli (`FindModel`);
+  projenin `SOT-23.step`'i KiCad'inkiyle aynı parça olmayabilir (ctest `scene3d_same_name`). Uygulamada `PartModels.kt` /
   `PartModels.swift`. CMake'te Rust yoksa çevirici kapalı derlenir (CI'da hata); Android hedefleri
   `rustup target add ...`, iPad'de Xcode adımı `tools/build_step_ios.sh`. Oracle: KiCad'in 7.241 modeli,
   0 hata, 83'ünde > %1 fark. Test kartı `samples/calc/step`. Telefonda (TECNO BG7n, 2026-12-18): StickHub

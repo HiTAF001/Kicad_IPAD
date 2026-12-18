@@ -151,7 +151,8 @@ int PartModels::Update( const Board& aBoard, const LibPack* aPack )
     {
         for( const ModelRef& ref : fp.models )
         {
-            if( ref.hidden || ( aPack && FindModel( *aPack, ref.path ) >= 0 ) )
+            // a model of the project wins over KiCad's of the same name: it may be another part
+            if( ref.hidden || ( aPack && FindLibraryModel( *aPack, ref.path ) >= 0 ) )
                 continue;
 
             std::string k = key( ref.path, true );

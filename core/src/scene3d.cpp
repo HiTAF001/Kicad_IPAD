@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
+#include <utility>
 
 namespace kp
 {
@@ -735,22 +736,25 @@ private:
     /// The mesh of a model, unpacked on first use; -1 when there is none.
     int modelMesh( const std::string& aPath, std::unordered_map<int32_t, int>& aLoaded )
     {
-        int32_t item = m_models ? FindModel( *m_models, aPath ) : -1;
+        int32_t item = m_models ? FindLibraryModel( *m_models, aPath ) : -1;
 
         if( item < 0 )
         {
-            const Model3D* model = m_own ? m_own->Find( aPath ) : nullptr;
+            if( const Model3D* model = m_own ? m_own->Find( aPath ) : nullptr )
+            {
+                auto [own, first] = m_ownMeshes.try_emplace( model, int( m_out.meshes.size() ) );
 
-            if( !model )
-                return -1;
+                if( first )
+                    m_out.meshes.push_back( *model );
 
-            auto [own, first] = m_ownMeshes.try_emplace( model, int( m_out.meshes.size() ) );
+                return own->second;
+            }
 
-            if( first )
-                m_out.meshes.push_back( *model );
-
-            return own->second;
+            item = m_models ? FindModel( *m_models, aPath ) : -1;
         }
+
+        if( item < 0 )
+            return -1;
 
         auto [entry, added] = aLoaded.try_emplace( item, -1 );
 
@@ -851,26 +855,75 @@ private:
 } // namespace
 
 
-int32_t FindModel( const LibPack& aModels, const std::string& aPath )
+namespace
 {
-    std::string path = aPath;
-    std::replace( path.begin(), path.end(), '\\', '/' );
 
-    size_t      slash = path.rfind( '/' );
-    std::string file = slash == std::string::npos ? path : path.substr( slash + 1 );
-    std::string folder = slash == std::string::npos ? std::string() : path.substr( 0, slash );
+/// The folder ("Package_SO") and name of a model path, without ".3dshapes" and the format: KiCad has
+/// the same models as STEP and, before 10, as VRML. The name is empty when the path has none.
+std::pair<std::string, std::string> splitModelPath( std::string aPath )
+{
+    std::replace( aPath.begin(), aPath.end(), '\\', '/' );
+
+    size_t      slash = aPath.rfind( '/' );
+    std::string file = slash == std::string::npos ? aPath : aPath.substr( slash + 1 );
+    std::string folder = slash == std::string::npos ? std::string() : aPath.substr( 0, slash );
     size_t      dot = file.rfind( '.' );
 
     if( dot == std::string::npos || dot == 0 )
-        return -1;
-
-    // the name counts, not the format: KiCad has the same models as STEP and, before 10, as VRML
-    std::string name = file.substr( 0, dot );
+        return {};
 
     folder = folder.substr( folder.rfind( '/' ) + 1 );
 
     if( size_t end = folder.rfind( ".3dshapes" ); end != std::string::npos )
         folder.resize( end );
+
+    return { folder, file.substr( 0, dot ) };
+}
+
+
+/// True when a path starts in KiCad's model folder: with its variable (KISYS3DMOD up to KiCad 5,
+/// KICAD6_3DMODEL_DIR and so on later) or, in old boards, with nothing before the library.
+bool inKiCadLibrary( const std::string& aPath )
+{
+    if( aPath.rfind( "${", 0 ) != 0 )
+        return !aPath.empty() && aPath[0] != '/' && aPath[0] != '\\' && aPath.find( ':' ) == std::string::npos;
+
+    size_t end = aPath.find( '}' );
+
+    if( end == std::string::npos )
+        return false;
+
+    std::string var = aPath.substr( 2, end - 2 );
+
+    if( var == "KISYS3DMOD" )
+        return true;
+
+    if( var.rfind( "KICAD", 0 ) != 0 )
+        return false;
+
+    size_t digits = var.find_first_not_of( "0123456789", 5 );
+    return digits != std::string::npos && var.compare( digits, std::string::npos, "_3DMODEL_DIR" ) == 0;
+}
+
+} // namespace
+
+
+int32_t FindLibraryModel( const LibPack& aModels, const std::string& aPath )
+{
+    if( !inKiCadLibrary( aPath ) )
+        return -1;
+
+    auto [folder, name] = splitModelPath( aPath );
+    return name.empty() ? -1 : aModels.Find( folder + ":" + name );
+}
+
+
+int32_t FindModel( const LibPack& aModels, const std::string& aPath )
+{
+    auto [folder, name] = splitModelPath( aPath );
+
+    if( name.empty() )
+        return -1;
 
     if( int32_t item = aModels.Find( folder + ":" + name ); item >= 0 )
         return item;

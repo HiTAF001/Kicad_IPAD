@@ -77,7 +77,12 @@ class PartModels;
 void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, const PartModels* aOwn,
                    Scene3D& aOut );
 
-/// The item of aModels a footprint's model path stands for, -1 = none.
+/// The item of aModels for a path that leads into KiCad's own library ("${KICAD10_3DMODEL_DIR}/...",
+/// "Package_SO.3dshapes/..."), -1 = none or the path leads elsewhere.
+int32_t FindLibraryModel( const LibPack& aModels, const std::string& aPath );
+
+/// The item of aModels that may stand in for a path whose file is not at hand, -1 = none: the same
+/// name is enough. A model of the project goes first, its part may be another one of that name.
 int32_t FindModel( const LibPack& aModels, const std::string& aPath );
 
 } // namespace kp

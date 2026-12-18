@@ -33,8 +33,8 @@ bool ConvertStep( std::string_view aFile, Model3D& aOut );
 class PartModels
 {
 public:
-    /// Looks up what the board asks for and the pack (may be null) does not have, and converts the
-    /// models inside the board. Returns the number of models that only a file of the project could give.
+    /// Looks up what the board asks for and KiCad's library (the pack, may be null) does not have, and
+    /// converts the models inside the board. Returns the number of models that only a file of the project could give.
     int Update( const Board& aBoard, const LibPack* aPack );
 
     /// Whether a file with this path or name is such a model and not there yet.
