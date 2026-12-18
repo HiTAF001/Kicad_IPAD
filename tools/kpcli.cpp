@@ -2669,7 +2669,7 @@ static int cmdSymbols( int argc, char** argv )
 ///                              models <work folder of export_models.py> <out> [--version V]
 ///                              modelsfor <pack> <out> <board>...   the models those boards use
 ///                              checkmodels <pack>
-///                              checkvrml <model.wrl>
+///                              checkmesh <model.wrl, .stl or .obj>
 ///                              check <pack> <dir>    every item against its file
 ///                              checksymbols <pack> <dir>   every symbol as it is placed
 ///                              info <pack> | search <pack> <words...> | extract <pack> <Lib:Name> [--symbol]
@@ -2683,7 +2683,7 @@ static int cmdLibpack( int argc, char** argv )
                          "       kpcli libpack models <work dir of export_models.py> <out.nlpack> [--version V]\n"
                          "       kpcli libpack modelsfor <pack> <out.nlpack> <board>...\n"
                          "       kpcli libpack checkmodels <pack>\n"
-                         "       kpcli libpack checkvrml <model.wrl>\n"
+                         "       kpcli libpack checkmesh <model.wrl, .stl or .obj>\n"
                          "       kpcli libpack symbols <dir of .kicad_sym / .kicad_symdir> <out.nlpack> [--version V]\n"
                          "       kpcli libpack check <pack> <dir>\n       kpcli libpack checksymbols <pack> <dir>\n"
                          "       kpcli libpack info <pack>\n"
@@ -2703,8 +2703,8 @@ static int cmdLibpack( int argc, char** argv )
     if( mode == "checkmodels" )
         return CheckModels( argv[2] );
 
-    if( mode == "checkvrml" )
-        return CheckVrml( argv[2] );
+    if( mode == "checkmesh" )
+        return CheckMesh( argv[2] );
 
     // KiCad's files as the repository has them: the Windows installer writes CRLF
     auto readUnix = []( const fs::path& aPath, std::string& aOut )

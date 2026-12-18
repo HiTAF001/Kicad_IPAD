@@ -270,12 +270,14 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
   çevrilir; bulunamayan parça yarı saydam kutu. **VRML 2.0** (`vrml.*`, 2026-12-18): kart `.wrl` istiyorsa o dosya
   çizilir, aynı adlı STEP yalnız yedektir (EasyEDA'nın STEP'i başka yerde ve yönde durur). Birim 0,1 inç; en dıştaki
   ölçekli `Transform`'dan sonrası mm (KiCad'in kuralı; oracle `tools/oracle/vrml_compare.py`). Montaj STEP'inde çocuk,
-  ilişkinin ilk ya da ikinci ucu olabilir (SolidWorks); ürün yapısı belirler (`components()`). Model sırası (2026-12-18): KiCad
+  ilişkinin ilk ya da ikinci ucu olabilir (SolidWorks); ürün yapısı belirler (`components()`). **STL / OBJ**
+  (`mesh_files.*`, 2026-12-18): birim mm; aynı adlı dosyalarda yedek sırası STEP, WRL, OBJ, STL. KiCad STL/OBJ
+  okumaz: karta `.stl` yolu yazan parça KiCad'de modelsiz görünür. Biçim içerikten anlaşılır. Model sırası (2026-12-18): KiCad
   kütüphane yolu (`FindLibraryModel`) -> projenin kendi modeli -> KiCad'in aynı adlı modeli (`FindModel`);
   projenin `SOT-23.step`'i KiCad'inkiyle aynı parça olmayabilir (ctest `scene3d_same_name`). Uygulamada `PartModels.kt` /
   `PartModels.swift`. CMake'te Rust yoksa çevirici kapalı derlenir (CI'da hata); Android hedefleri
   `rustup target add ...`, iPad'de Xcode adımı `tools/build_step_ios.sh`. Oracle: KiCad'in 7.241 modeli,
-  0 hata, 83'ünde > %1 fark. Test kartı `samples/calc/step`. Telefonda (TECNO BG7n, 2026-12-18): StickHub
+  0 hata, 83'ünde > %1 fark. Test kartları `samples/calc/step`, `samples/calc/mesh`. Telefonda (TECNO BG7n, 2026-12-18): StickHub
   16 -> 0 kutu, ~2,4 sn; vme-wren 168 -> 4 kutu, ~6,5 sn, 10 fps (kutularla 13-15); CM5 ~4,6 sn, 75 fps.
 - Kart kenarı kapalı değilse dikdörtgen. 3B'de seçim yok.
 - Oracle `tools/oracle/scene3d_compare.py` (KiCad'in python.exe'siyle; 14 kart, 857/857 parça, en çok

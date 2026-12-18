@@ -84,5 +84,63 @@
 			(rotate (xyz 0 0 90))
 		)
 	)
+	(footprint "test:OBJ1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000060")
+		(at 96 115)
+		(property "Reference" "OBJ1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000060") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "OBJ1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000060") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000060"))
+		(model "${KIPRJMOD}/models/ell.obj"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
+	(footprint "test:STL1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000070")
+		(at 106 115)
+		(property "Reference" "STL1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000070") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "STL1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000070") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000070"))
+		(model "${KIPRJMOD}/models/text.step"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
+	(footprint "test:IN1"
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000080")
+		(at 116 115)
+		(property "Reference" "IN1" (at 0 -4 0) (layer "F.SilkS") (uuid "00000000-0000-0000-0001-000000000080") (effects (font (size 1 1) (thickness 0.15))))
+		(property "Value" "IN1" (at 0 4 0) (layer "F.Fab") (uuid "00000000-0000-0000-0002-000000000080") (effects (font (size 1 1) (thickness 0.15))))
+		(attr smd)
+		(pad "1" smd rect (at 0 0) (size 2 2) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "00000000-0000-0000-0004-000000000080"))
+		(model "kicad-embed://inside.wrl"
+			(offset (xyz 0 0 0))
+			(scale (xyz 1 1 1))
+			(rotate (xyz 0 0 0))
+		)
+	)
 	(gr_rect (start 90 70) (end 170 130) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts") (uuid "00000000-0000-0000-0000-000000000001"))
+	(embedded_fonts no)
+	(embedded_files
+		(file
+			(name "inside.wrl")
+			(type model)
+			(data |KLUv/WCdAOkMACNWUk1MIFYyLjAgdXRmOApQUk9UTyBVbnVzZWQgWyBmaWVsZCBTRkZsb2F0IHNp
+				emUgMSBdIHsgU2hhcGUgeyBnZW9tZXRyeSBCb3ggeyBzaXplIDkgOSA5IH0gfSB9CiMgT25lIGN1
+				YmljIHVuaXQgKDIuNTQgbW0pIGJlc2lkZSB0aGUgb3JpZ2luOyB0aGUgU1RFUCBmaWxlIG9mIHRo
+				ZSBzYW1lIG5hbWUgaXMgYW5vdGhlciBibG9jay4KU2hhcGUgewogICAgZ2VvbWV0cnkgSW5kZXhl
+				ZEZhY2VTZXQgewogICAgICAgIGNvb3JkIENvb3JkaW5hdGUgeyBwb2ludCBbIDEgMCAwIDIgMCAw
+				IDIgMSAwIDEgMSAwIDEgMCAxIDIgMCAxIDIgMSAxIDEgMSAxIF0gfQogICAgICAgIGNvb3JkSW5k
+				ZXggWyAzIDIgMSAwIC0xIDQgNSA2IDcgLTEgMCAxIDUgNCAtMSAxIDIgNiA1IC0xIDIgMyA3IDYg
+				LTEgMyAwIDQgNyAtMSBdCiAgICB9Cn0K|
+			)
+		)
+	)
 )

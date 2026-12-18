@@ -41,6 +41,8 @@ add_library( kpcore STATIC
     core/src/outline.cpp
     core/src/part_models.cpp
     core/src/vrml.cpp
+    core/src/mesh_files.cpp
+    core/src/triangle_sink.cpp
     core/src/scene3d.cpp
     core/src/camera3d.cpp
     core/src/xml.cpp
@@ -323,9 +325,19 @@ add_test( NAME libpack_roundtrip
 set( NETLOOM_MODELS ${CMAKE_SOURCE_DIR}/samples/calc/models.nlpack )
 add_test( NAME model3d_codec COMMAND kpcli libpack checkmodels ${NETLOOM_MODELS} )
 # VRML models: places, mirrored and concave faces, colours per face, KiCad's rule for the unit; damaged copies do no harm
-add_test( NAME vrml_shapes COMMAND kpcli libpack checkvrml ${CMAKE_SOURCE_DIR}/samples/calc/vrml/models/shapes.wrl )
+add_test( NAME vrml_shapes COMMAND kpcli libpack checkmesh ${CMAKE_SOURCE_DIR}/samples/calc/mesh/models/shapes.wrl )
 set_tests_properties( vrml_shapes PROPERTIES PASS_REGULAR_EXPRESSION
                       "colours=3 triangles=72 volume=270.193 box=-7.620 0.000 0.000 25.400 15.240 2.540.*damaged copies=" )
+# the same for an L of 4 mm3 as OBJ (with a loose face below it) and as binary and text STL
+add_test( NAME mesh_obj COMMAND kpcli libpack checkmesh ${CMAKE_SOURCE_DIR}/samples/calc/mesh/models/ell.obj )
+set_tests_properties( mesh_obj PROPERTIES PASS_REGULAR_EXPRESSION
+                      "colours=4 triangles=22 volume=3.833 box=0.000 0.000 -1.000 3.000 2.000 1.000.*damaged copies=" )
+foreach( NETLOOM_STL ell text )
+    add_test( NAME mesh_stl_${NETLOOM_STL}
+              COMMAND kpcli libpack checkmesh ${CMAKE_SOURCE_DIR}/samples/calc/mesh/models/${NETLOOM_STL}.stl )
+    set_tests_properties( mesh_stl_${NETLOOM_STL} PROPERTIES PASS_REGULAR_EXPRESSION
+                          "colours=1 triangles=20 volume=4.000 box=0.000 0.000 0.000 3.000 2.000 1.000.*damaged copies=" )
+endforeach()
 # the 3D view: camera, then the sample boards with their parts (placement: tools/oracle/scene3d_compare.py)
 add_test( NAME camera3d COMMAND kpcli check3d ${NETLOOM_PIC} )
 add_test( NAME scene3d_sample
@@ -348,12 +360,13 @@ if( NETLOOM_STEP_FOUND )
     set_tests_properties( scene3d_same_name PROPERTIES PASS_REGULAR_EXPRESSION
                           "107.0000.-102.0000.1.6000.113.0000.-98.0000.4.1000.OWN1.*parts=3 boxes=0 meshes=4 " )
     # V1 names the VRML file, S1 the STEP file of the same name (another block); D1's VRML file is cut off and
-    # the STEP file stands in; OLD1 is VRML 1.0, which is not read
-    add_test( NAME scene3d_vrml
-              COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/vrml/vrml.kicad_pcb
-                      ${CMAKE_BINARY_DIR}/scene3d_vrml.png 160 --list )
-    set_tests_properties( scene3d_vrml PROPERTIES PASS_REGULAR_EXPRESSION
-                          "98.5400.-100.0000.1.6000.101.0800.-97.4600.4.1400.V1.*103.0000.-102.0000.1.6000.109.0000.-98.0000.4.1000.S1.*113.0000.-102.0000.1.6000.119.0000.-98.0000.4.1000.D1.*parts=5 boxes=1 .*box.OLD1" )
+    # the STEP file stands in; OLD1 is VRML 1.0, which is not read; STL1 names a STEP file that is only there as
+    # STL; IN1 is a VRML file inside the board, packed with zstd
+    add_test( NAME scene3d_meshes
+              COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/mesh/mesh.kicad_pcb
+                      ${CMAKE_BINARY_DIR}/scene3d_meshes.png 160 --list )
+    set_tests_properties( scene3d_meshes PROPERTIES PASS_REGULAR_EXPRESSION
+                          "98.5400.-100.0000.1.6000.101.0800.-97.4600.4.1400.V1.*103.0000.-102.0000.1.6000.109.0000.-98.0000.4.1000.S1.*113.0000.-102.0000.1.6000.119.0000.-98.0000.4.1000.D1.*106.0000.-115.0000.1.6000.109.0000.-113.0000.2.6000.STL1.*118.5400.-115.0000.1.6000.121.0800.-112.4600.4.1400.IN1.*parts=8 boxes=1 .*box.OLD1" )
     add_test( NAME step_converter
               COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
                       --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )

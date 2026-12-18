@@ -10,10 +10,9 @@
  * type means is the business of the walk over the tree. Unknown nodes are thus never in the way.
  */
 #include "vrml.h"
-#include "../third_party/earcut.hpp"
+#include "triangle_sink.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <memory>
 #include <stdexcept>
@@ -25,11 +24,9 @@ namespace kp
 namespace
 {
 
-constexpr float  UNIT = 2.54f;           ///< mm, KiCad's convention
-constexpr int    MAX_DEPTH = 120;        ///< nodes inside nodes
-constexpr int    MAX_VISITS = 2000000;   ///< a node may be used many times, also by one that is
-constexpr size_t MAX_CORNERS = 12000000; ///< of all triangles
-constexpr float  MAX_SIZE = 1e6f;        ///< mm, no part is that large
+constexpr float UNIT = 2.54f;         ///< mm, KiCad's convention
+constexpr int   MAX_DEPTH = 120;      ///< nodes inside nodes
+constexpr int   MAX_VISITS = 2000000; ///< a node may be used many times, also by one that is
 
 struct Node;
 using NodePtr = std::shared_ptr<const Node>;
@@ -142,48 +139,6 @@ private:
 
     static bool isNumber( char c ) { return ( c >= '0' && c <= '9' ) || c == '-' || c == '+' || c == '.'; }
 
-    /// A number, whatever the computer's language is.
-    float number()
-    {
-        std::string_view t = name();
-        size_t           i = 0;
-        bool             minus = t[0] == '-';
-        double           v = 0;
-        int              exponent = 0;
-
-        auto digits = [&]( auto aEach )
-        {
-            for( ; i < t.size() && t[i] >= '0' && t[i] <= '9'; ++i )
-                aEach( t[i] - '0' );
-        };
-
-        i += t[0] == '-' || t[0] == '+';
-
-        if( i + 2 < t.size() && t[i] == '0' && ( t[i + 1] == 'x' || t[i + 1] == 'X' ) )
-            return 0.0f; // only images have hexadecimal numbers
-
-        digits( [&]( int d ) { v = v * 10 + d; } );
-
-        if( i < t.size() && t[i] == '.' )
-        {
-            ++i;
-            digits( [&]( int d ) { v = v * 10 + d; --exponent; } );
-        }
-
-        if( i < t.size() && ( t[i] == 'e' || t[i] == 'E' ) )
-        {
-            ++i;
-            bool down = i < t.size() && t[i] == '-';
-            int  e = 0;
-            i += i < t.size() && ( t[i] == '-' || t[i] == '+' );
-            digits( [&]( int d ) { e = std::min( e * 10 + d, 9999 ); } );
-            exponent += down ? -e : e;
-        }
-
-        v *= std::pow( 10.0, exponent );
-        return std::isfinite( v ) && std::fabs( v ) < 1e30 ? float( minus ? -v : v ) : 0.0f;
-    }
-
     void string()
     {
         for( ++m_at; m_at < m_text.size() && m_text[m_at] != '"'; ++m_at )
@@ -278,7 +233,7 @@ private:
         else if( isNumber( c ) )
         {
             for( ; isNumber( c ); c = peek() )
-                aField.numbers.push_back( number() );
+                aField.numbers.push_back( ReadNumber( name() ) );
         }
         else
         {
@@ -366,31 +321,20 @@ size_t toIndex( float aNumber )
 }
 
 
-struct Vec
-{
-    double x = 0, y = 0, z = 0;
-};
-
-Vec operator-( const Vec& a, const Vec& b )
-{
-    return { a.x - b.x, a.y - b.y, a.z - b.z };
-}
-
-
 /// A place in the world: three columns and an origin.
 struct Place
 {
-    Vec x { 1, 0, 0 }, y { 0, 1, 0 }, z { 0, 0, 1 }, o;
+    Point3 x { 1, 0, 0 }, y { 0, 1, 0 }, z { 0, 0, 1 }, o;
 
-    Vec Turn( const Vec& p ) const
+    Point3 Turn( const Point3& p ) const
     {
         return { x.x * p.x + y.x * p.y + z.x * p.z, x.y * p.x + y.y * p.y + z.y * p.z,
                  x.z * p.x + y.z * p.y + z.z * p.z };
     }
 
-    Vec To( const Vec& p ) const
+    Point3 To( const Point3& p ) const
     {
-        Vec t = Turn( p );
+        Point3 t = Turn( p );
         return { t.x + o.x, t.y + o.y, t.z + o.z };
     }
 
@@ -434,12 +378,12 @@ Place turned( const float* r, double aSign )
 class Walk
 {
 public:
-    explicit Walk( std::vector<ModelPart>& aOut ) : m_out( aOut ) {}
+    explicit Walk( std::vector<ModelPart>& aOut ) : m_sink( aOut ) {}
 
     void Visit( const Node& aNode, const Place& aPlace, int aDepth )
     {
         // a node that is used by nodes that are used ... costs nothing in the file
-        if( ++m_visits > MAX_VISITS || m_corners > MAX_CORNERS || aDepth > MAX_DEPTH )
+        if( ++m_visits > MAX_VISITS || aDepth > MAX_DEPTH )
             throw std::runtime_error( "too large" );
 
         if( aNode.type == "Shape" )
@@ -473,7 +417,7 @@ public:
     }
 
 private:
-    using Color = std::array<double, 4>;
+    using Color = TriangleSink::Color;
 
     void visitAll( const Node& aNode, std::string_view aField, const Place& aPlace, int aDepth )
     {
@@ -542,28 +486,6 @@ private:
         return out;
     }
 
-    std::vector<float>& cornersOf( const Color& aColor )
-    {
-        uint8_t  c[4];
-        uint32_t id = 0;
-
-        for( size_t k = 0; k < 4; ++k )
-        {
-            c[k] = uint8_t( std::lround( std::clamp( aColor[k], 0.0, 1.0 ) * 255 ) );
-            id = id << 8 | c[k];
-        }
-
-        auto [it, added] = m_parts.try_emplace( id, m_out.size() );
-
-        if( added )
-        {
-            m_out.emplace_back();
-            std::copy_n( c, 4, m_out.back().color );
-        }
-
-        return m_out[it->second].corners;
-    }
-
     void faces( const Node& aSet, const Color& aColor, const Place& aPlace )
     {
         const Node*  coord = aSet.Child( "coord" );
@@ -600,7 +522,7 @@ private:
             aSum[3] += 1;
         };
 
-        std::vector<Vec> polygon;
+        std::vector<Point3> polygon;
         Color            sum {};
 
         for( size_t i = 0; i <= index->numbers.size(); ++i )
@@ -630,7 +552,10 @@ private:
                 for( size_t k = 0; k < 3 && sum[3] > 0; ++k )
                     own[k] = sum[k] / sum[3];
 
-                fill( polygon, turn, cornersOf( own ) );
+                if( turn )
+                    std::reverse( polygon.begin(), polygon.end() );
+
+                m_sink.Polygon( polygon, m_sink.Corners( own ) );
             }
 
             // an empty entry is not a face of its own
@@ -640,75 +565,8 @@ private:
         }
     }
 
-    void triangle( const Vec& a, const Vec& b, const Vec& c, std::vector<float>& aOut )
-    {
-        for( const Vec* p : { &a, &b, &c } )
-        {
-            for( double v : { p->x, p->y, p->z } )
-            {
-                if( !( std::fabs( v ) < MAX_SIZE ) )
-                    throw std::runtime_error( "too large" );
-
-                aOut.push_back( float( v ) );
-            }
-        }
-
-        m_corners += 3;
-
-        if( m_corners > MAX_CORNERS )
-            throw std::runtime_error( "too large" );
-    }
-
-    /// Cuts a flat polygon, which may have dents, into triangles.
-    void fill( std::vector<Vec>& aPolygon, bool aTurn, std::vector<float>& aOut )
-    {
-        if( aTurn )
-            std::reverse( aPolygon.begin(), aPolygon.end() );
-
-        if( aPolygon.size() == 3 )
-        {
-            triangle( aPolygon[0], aPolygon[1], aPolygon[2], aOut );
-            return;
-        }
-
-        Vec n; // twice the area, seen along the axes
-
-        for( size_t i = 0; i < aPolygon.size(); ++i )
-        {
-            Vec a = aPolygon[i] - aPolygon[0], b = aPolygon[( i + 1 ) % aPolygon.size()] - aPolygon[0];
-            n.x += a.y * b.z - a.z * b.y;
-            n.y += a.z * b.x - a.x * b.z;
-            n.z += a.x * b.y - a.y * b.x;
-        }
-
-        double ax = std::fabs( n.x ), ay = std::fabs( n.y ), az = std::fabs( n.z );
-        std::vector<std::vector<std::array<double, 2>>> ring( 1 );
-
-        // onto the plane that shows most of it, counter-clockwise
-        for( const Vec& p : aPolygon )
-        {
-            if( az >= ax && az >= ay )
-                ring[0].push_back( { n.z < 0 ? -p.x : p.x, p.y } );
-            else if( ax >= ay )
-                ring[0].push_back( { n.x < 0 ? -p.y : p.y, p.z } );
-            else
-                ring[0].push_back( { n.y < 0 ? -p.z : p.z, p.x } );
-        }
-
-        std::vector<uint32_t> cut = mapbox::earcut<uint32_t>( ring );
-
-        for( size_t i = 0; i + 2 < cut.size(); i += 3 )
-        {
-            const auto &a = ring[0][cut[i]], &b = ring[0][cut[i + 1]], &c = ring[0][cut[i + 2]];
-            bool left = ( b[0] - a[0] ) * ( c[1] - a[1] ) - ( b[1] - a[1] ) * ( c[0] - a[0] ) >= 0;
-            triangle( aPolygon[cut[i]], aPolygon[cut[left ? i + 1 : i + 2]], aPolygon[cut[left ? i + 2 : i + 1]], aOut );
-        }
-    }
-
-    std::vector<ModelPart>&              m_out;
-    std::unordered_map<uint32_t, size_t> m_parts; ///< by colour
-    int                                  m_visits = 0;
-    size_t                               m_corners = 0;
+    TriangleSink m_sink;
+    int          m_visits = 0;
 };
 
 } // namespace

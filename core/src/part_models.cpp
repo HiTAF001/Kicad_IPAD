@@ -9,10 +9,12 @@
  * See part_models.h.
  */
 #include "part_models.h"
+#include "mesh_files.h"
 #include "scene3d.h"
 #include "vrml.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <thread>
 #include <zlib.h>
@@ -35,10 +37,11 @@ constexpr double CHORD = 0.02; // mm
 constexpr double ANGLE = 0.40; // radians
 
 
-constexpr std::string_view STEP = ".step", VRML = ".wrl";
+/// The formats, the best one to fall back on first: exact shapes and colours, colours, neither.
+constexpr std::array<std::string_view, 4> FORMATS { ".step", ".wrl", ".obj", ".stl" };
 
-/// What a file is looked up by: its name in lower case without folder, its ending one of the two
-/// above; empty when it is neither format. Embedded files have a name space of their own.
+/// What a file is looked up by: its name in lower case without folder, its ending one of those
+/// above; empty when it is none of these formats. Embedded files have a name space of their own.
 std::string key( const std::string& aPath, bool aAnyFormat )
 {
     bool        embedded = aPath.rfind( EMBEDDED, 0 ) == 0;
@@ -48,35 +51,49 @@ std::string key( const std::string& aPath, bool aAnyFormat )
     for( char& c : name )
         c = c >= 'A' && c <= 'Z' ? char( c - 'A' + 'a' ) : c;
 
-    for( const char* end : { ".step.gz", ".stp.gz", ".stpz", ".step", ".stp", ".wrl.gz", ".wrz", ".wrl" } )
-    {
-        std::string_view e( end );
+    static constexpr std::pair<std::string_view, size_t> ENDINGS[] = {
+        { ".step.gz", 0 }, { ".stp.gz", 0 }, { ".stpz", 0 }, { ".step", 0 }, { ".stp", 0 },
+        { ".wrl.gz", 1 },  { ".wrz", 1 },    { ".wrl", 1 },  { ".obj", 2 },  { ".stl", 3 } };
 
+    for( const auto& [e, format] : ENDINGS )
+    {
         if( name.size() > e.size() && name.compare( name.size() - e.size(), e.size(), e ) == 0 )
         {
             name.resize( name.size() - e.size() );
-            return ( embedded ? EMBEDDED : "" ) + name.append( e[1] == 'w' ? VRML : STEP );
+            return ( embedded ? EMBEDDED : "" ) + name.append( FORMATS[format] );
         }
     }
 
     // a footprint may ask for another format (IGES ...): a STEP file of the same name is as good
     if( size_t dot = name.rfind( '.' ); aAnyFormat && !embedded && dot != std::string::npos && dot > 0 )
-        return name.substr( 0, dot ).append( STEP );
+        return name.substr( 0, dot ).append( FORMATS[0] );
 
     return std::string();
 }
 
 
-/// The key of the same part in the other format.
-std::string otherFormat( const std::string& aKey )
+/// The place of a key's format in FORMATS.
+size_t rankOf( const std::string& aKey )
 {
-    for( auto [from, to] : { std::pair { STEP, VRML }, std::pair { VRML, STEP } } )
+    size_t dot = aKey.rfind( '.' );
+    return size_t( std::find( FORMATS.begin(), FORMATS.end(), std::string_view( aKey ).substr( std::min( dot, aKey.size() ) ) )
+                   - FORMATS.begin() );
+}
+
+
+/// The keys of the same part in the other formats, the best one first.
+std::vector<std::string> otherFormats( const std::string& aKey )
+{
+    std::vector<std::string> out;
+    size_t                   own = rankOf( aKey );
+
+    for( size_t f = 0; f < FORMATS.size() && own < FORMATS.size(); ++f )
     {
-        if( aKey.size() > from.size() && aKey.compare( aKey.size() - from.size(), from.size(), from ) == 0 )
-            return aKey.substr( 0, aKey.size() - from.size() ).append( to );
+        if( f != own )
+            out.push_back( aKey.substr( 0, aKey.size() - FORMATS[own].size() ).append( FORMATS[f] ) );
     }
 
-    return std::string();
+    return out;
 }
 
 
@@ -122,10 +139,24 @@ bool ConvertModel( std::string_view aFile, Model3D& aOut )
         aFile = unpacked;
     }
 
-    if( IsVrml( aFile ) )
+#ifdef NETLOOM_STEP
+    size_t size = 0;
+
+    // everything that KiCad keeps inside a board is packed
+    if( uint8_t* inside = ns_unpack( reinterpret_cast<const uint8_t*>( aFile.data() ), aFile.size(), &size ) )
     {
-        std::vector<ModelPart> parts;
-        return ReadVrml( aFile, parts ) && DecodeModel( EncodeModel( parts ), aOut ) && !aOut.indices.empty();
+        unpacked.assign( reinterpret_cast<const char*>( inside ), size );
+        ns_unpack_free( inside, size );
+        aFile = unpacked;
+    }
+#endif
+
+    for( auto [isOne, read] : { std::pair { IsVrml, ReadVrml }, std::pair { IsStl, ReadStl }, std::pair { IsObj, ReadObj } } )
+    {
+        std::vector<ModelPart> soup;
+
+        if( isOne( aFile ) )
+            return read( aFile, soup ) && DecodeModel( EncodeModel( soup ), aOut ) && !aOut.indices.empty();
     }
 
 #ifdef NETLOOM_STEP
@@ -247,8 +278,13 @@ bool PartModels::Wants( const std::string& aFilePath ) const
     if( auto it = m_entries.find( k ); it != m_entries.end() )
         return it->second.state == State::WANTED;
 
-    auto it = m_entries.find( otherFormat( k ) );
-    return it != m_entries.end() && it->second.state == State::WANTED && it->second.spare.empty();
+    for( const std::string& other : otherFormats( k ) )
+    {
+        if( auto it = m_entries.find( other ); it != m_entries.end() && it->second.state == State::WANTED )
+            return rankOf( k ) < it->second.spareRank;
+    }
+
+    return false;
 }
 
 
@@ -261,7 +297,18 @@ bool PartModels::Add( const std::string& aFilePath, std::string_view aData )
 
         if( !m_entries.count( k ) )
         {
-            m_entries[otherFormat( k )].spare = aData;
+            for( const std::string& other : otherFormats( k ) )
+            {
+                auto it = m_entries.find( other );
+
+                if( it == m_entries.end() || it->second.state != State::WANTED )
+                    continue;
+
+                it->second.spare = aData;
+                it->second.spareRank = rankOf( k );
+                break;
+            }
+
             return false;
         }
     }
@@ -333,10 +380,19 @@ const Model3D* PartModels::Find( const std::string& aModelPath ) const
     std::lock_guard<std::mutex> lock( m_mutex );
     std::string                 k = key( aModelPath, true );
 
-    for( const std::string& name : { k, otherFormat( k ) } )
+    auto                        ready = [&]( const std::string& aName ) -> const Model3D*
     {
-        if( auto it = m_entries.find( name ); it != m_entries.end() && it->second.state == State::READY )
-            return &it->second.model;
+        auto it = m_entries.find( aName );
+        return it != m_entries.end() && it->second.state == State::READY ? &it->second.model : nullptr;
+    };
+
+    if( const Model3D* model = ready( k ) )
+        return model;
+
+    for( const std::string& other : otherFormats( k ) )
+    {
+        if( const Model3D* model = ready( other ) )
+            return model;
     }
 
     return nullptr;

@@ -78,6 +78,33 @@ pub unsafe extern "C" fn ns_step_convert(
     }
 }
 
+/// What a file packed with zstd has inside; null when it is not packed or damaged. To be given back
+/// with ns_unpack_free.
+///
+/// # Safety
+/// `data` points to `length` bytes, `size` is not null.
+#[no_mangle]
+pub unsafe extern "C" fn ns_unpack(data: *const u8, length: usize, size: *mut usize) -> *mut u8 {
+    let bytes = if data.is_null() { &[] } else { std::slice::from_raw_parts(data, length) };
+
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        if zstd::is_packed(bytes) { zstd::unpack(bytes, UNPACKED_LIMIT).ok() } else { None }
+    }));
+
+    let Some(out) = result.ok().flatten() else { return std::ptr::null_mut() };
+    *size = out.len();
+    Box::into_raw(out.into_boxed_slice()) as *mut u8
+}
+
+/// # Safety
+/// `data` and `size` come from one call of ns_unpack; null is allowed.
+#[no_mangle]
+pub unsafe extern "C" fn ns_unpack_free(data: *mut u8, size: usize) {
+    if !data.is_null() {
+        drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(data, size)));
+    }
+}
+
 /// # Safety
 /// `model` comes from ns_step_convert and is not used afterwards; null is allowed.
 #[no_mangle]

@@ -71,7 +71,7 @@ def node(depth):
 
 def measure(kpcli, path):
     """Volume and the corner with the largest coordinates."""
-    out = subprocess.run([kpcli, "libpack", "checkvrml", str(path)], capture_output=True, text=True).stdout
+    out = subprocess.run([kpcli, "libpack", "checkmesh", str(path)], capture_output=True, text=True).stdout
     m = re.search(r"volume=(\S+) box=(.*)", out)
     return float(m[1]), [float(v) for v in m[2].split()[3:]]
 

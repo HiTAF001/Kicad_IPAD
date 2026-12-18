@@ -10,6 +10,7 @@
  */
 #include "model_pack.h"
 #include "part_models.h"
+#include "mesh_files.h"
 #include "vrml.h"
 
 #include "json.h"
@@ -592,7 +593,7 @@ int CheckModels( const char* aPack )
 }
 
 
-int CheckVrml( const char* aFile )
+int CheckMesh( const char* aFile )
 {
     std::string                text;
     std::vector<kp::ModelPart> parts;
@@ -603,7 +604,11 @@ int CheckVrml( const char* aFile )
         return 1;
     }
 
-    if( !kp::ReadVrml( text, parts ) )
+    bool ok = kp::IsVrml( text ) ? kp::ReadVrml( text, parts )
+              : kp::IsStl( text ) ? kp::ReadStl( text, parts )
+                                  : kp::IsObj( text ) && kp::ReadObj( text, parts );
+
+    if( !ok )
     {
         printf( "nothing to show\n" );
         return 1;
@@ -634,7 +639,7 @@ int CheckVrml( const char* aFile )
             lo[0], lo[1], lo[2], hi[0], hi[1], hi[2] );
 
     // cut off at every length and with wrong characters: it must come back, whatever it says
-    static const char odd[] = "{}[]\"#-.0 9eE,\n\\USEDF";
+    static const char odd[] = "{}[]\"#-.0 9eE,\n\\/fvUSEDF\x7f\xff";
     uint32_t          seed = 12345;
     size_t            copies = 0, refused = 0;
 

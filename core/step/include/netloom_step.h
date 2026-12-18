@@ -31,6 +31,10 @@ size_t ns_step_parts( const StepModel* aModel, size_t* aFaces, size_t* aFailed )
 /// Nine floats per triangle (mm); aCount is the number of floats. aColor: R, G, B, A.
 const float* ns_step_part( const StepModel* aModel, size_t aIndex, uint8_t* aColor, size_t* aCount );
 
+/// What a file packed with zstd has inside, NULL when it is not packed or damaged; ns_unpack_free takes it back.
+uint8_t* ns_unpack( const uint8_t* aData, size_t aLength, size_t* aSize );
+void ns_unpack_free( uint8_t* aUnpacked, size_t aSize );
+
 #ifdef __cplusplus
 }
 #endif
