@@ -151,12 +151,18 @@ bool ConvertModel( std::string_view aFile, Model3D& aOut )
     }
 #endif
 
-    for( auto [isOne, read] : { std::pair { IsVrml, ReadVrml }, std::pair { IsStl, ReadStl }, std::pair { IsObj, ReadObj } } )
+    struct Reader
+    {
+        bool ( *isOne )( std::string_view aData );
+        bool ( *read )( std::string_view aData, std::vector<ModelPart>& aParts );
+    };
+
+    for( const Reader& r : { Reader { IsVrml, ReadVrml }, Reader { IsStl, ReadStl }, Reader { IsObj, ReadObj } } )
     {
         std::vector<ModelPart> soup;
 
-        if( isOne( aFile ) )
-            return read( aFile, soup ) && DecodeModel( EncodeModel( soup ), aOut ) && !aOut.indices.empty();
+        if( r.isOne( aFile ) )
+            return r.read( aFile, soup ) && DecodeModel( EncodeModel( soup ), aOut ) && !aOut.indices.empty();
     }
 
 #ifdef NETLOOM_STEP
