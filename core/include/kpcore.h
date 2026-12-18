@@ -312,6 +312,9 @@ int32_t kp_board_item_ranges( kp_board* board, const kp_item* item, int32_t whol
 int32_t     kp_board_footprint_count( const kp_board* board );
 const char* kp_board_footprint_ref( const kp_board* board, int32_t index );
 const char* kp_board_footprint_value( const kp_board* board, int32_t index );
+/** Schematic: a field of a symbol on the board's sheet as KiCad shows it ("" if it has none).
+ *  The pointer stays valid until the next call on this board. */
+const char* kp_board_symbol_field( kp_board* board, int32_t symbol, const char* name );
 int32_t     kp_board_footprint_back( const kp_board* board, int32_t index );
 int32_t     kp_board_net_count( const kp_board* board );
 const char* kp_board_net_name( const kp_board* board, int32_t net );

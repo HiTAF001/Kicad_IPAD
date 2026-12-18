@@ -376,7 +376,8 @@ final class BoardStore: ObservableObject {
     private var schematicDemo = false
     /// CI screenshots: "symbols" or "placesymbol" once the schematic can be edited.
     private var symbolDemo: String?
-    private var pendingSchematicEdit: ((LoadedBoard, SchematicDocument) throws -> Void)?
+    /// schematic edits that follow the current one, each after the rebuild of the one before
+    private var pendingSchematicEdits: [(LoadedBoard, SchematicDocument) throws -> Void] = []
     @Published var showSchematicExporter = false
     @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
 
@@ -585,7 +586,7 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol":
+        case "symbols", "placesymbol", "symbolfields":
             // the symbol library over a schematic in edit mode, or an op-amp placed on it
             symbolDemo = demo
             editMode = true
@@ -1493,8 +1494,8 @@ final class BoardStore: ObservableObject {
                 focusOnSelection()
             }
 
-            if let next = pendingSchematicEdit {
-                pendingSchematicEdit = nil
+            if !pendingSchematicEdits.isEmpty {
+                let next = pendingSchematicEdits.removeFirst()
                 performSchematic(reselect, next)
             }
 
@@ -1502,7 +1503,7 @@ final class BoardStore: ObservableObject {
             // keep the old board on screen and take the edit back
             showToast(String(localized: "The board could not be updated: \(error.localizedDescription)"), isError: true)
 
-            pendingSchematicEdit = nil
+            pendingSchematicEdits = []
             let undone = retryAfterFailure
                 && (board?.isSchematic == true ? (schDocument?.undo() ?? false) : (document?.undo() ?? false))
 
@@ -1600,9 +1601,9 @@ final class BoardStore: ObservableObject {
         }
     }
 
-    func setFields(reference: String, value: String) {
+    func setFields(reference: String, value: String, footprint: String? = nil) {
         if isSchematicView {
-            setSchematicFields(reference: reference, value: value)
+            setSchematicFields(reference: reference, value: value, footprint: footprint)
             return
         }
 
@@ -2170,6 +2171,18 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        if demo == "symbolfields" {
+            // the fields of the first symbol with a footprint, as the edit bar's text button opens them
+            if let board, let symbol = (0..<board.footprints.count).first(where: {
+                !board.footprints[$0].reference.hasPrefix("#") && !board.symbolField($0, name: "Footprint").isEmpty
+            }) {
+                selectFootprint(symbol)
+                activeSheet = .fields
+            }
+
+            return
+        }
+
         let id = FootprintID(library: "Amplifier_Operational", name: "LM358")
 
         if let text = LibraryPack.symbols?.symbol(id) {
@@ -2249,8 +2262,9 @@ final class BoardStore: ObservableObject {
         }
     }
 
-    /// Reference and value of the selected symbol (one edit each; the second follows the rebuild).
-    private func setSchematicFields(reference: String, value: String) {
+    /// Reference, value and footprint of the selected symbol (one edit each, each after the
+    /// rebuild of the one before).
+    private func setSchematicFields(reference: String, value: String, footprint: String?) {
         guard let symbol = editFootprint, let board, symbol < board.footprints.count else { return }
 
         let entry = board.footprints[symbol]
@@ -2264,10 +2278,14 @@ final class BoardStore: ObservableObject {
             edits.append { board, doc in try board.schSetField(symbol, name: "Value", value: value, in: doc) }
         }
 
+        if let footprint, footprint != board.symbolField(symbol, name: "Footprint") {
+            edits.append { board, doc in try board.schSetField(symbol, name: "Footprint", value: footprint, in: doc) }
+        }
+
         guard let first = edits.first else { return }
 
-        if performSchematic(.item(.symbol(Int32(symbol))), first), edits.count > 1 {
-            pendingSchematicEdit = edits[1]
+        if performSchematic(.item(.symbol(Int32(symbol))), first) {
+            pendingSchematicEdits = Array(edits.dropFirst())
         }
     }
 

@@ -310,6 +310,8 @@ struct FieldEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var reference = ""
     @State private var value = ""
+    @State private var footprint = ""
+    @State private var choosingFootprint = false
     @State private var loaded = false
 
     var body: some View {
@@ -324,8 +326,22 @@ struct FieldEditSheet: View {
                 } footer: {
                     Text("Text position and size stay the same; only the text changes.")
                 }
+
+                if store.isSchematicView {
+                    Section {
+                        TextField("Library:Footprint (empty for none)", text: $footprint)
+                            .font(.callout.monospaced())
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button("Choose from library") { choosingFootprint = true }
+                    } header: {
+                        Text("Footprint")
+                    } footer: {
+                        Text("All units of the part get the same footprint; Update PCB from schematic places it.")
+                    }
+                }
             }
-            .navigationTitle("Reference and value")
+            .navigationTitle(store.isSchematicView ? Text("Symbol fields") : Text("Reference and value"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -333,7 +349,9 @@ struct FieldEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Apply") {
-                        store.setFields(reference: reference, value: value)
+                        store.setFields(reference: reference, value: value,
+                                        footprint: store.isSchematicView
+                                            ? footprint.trimmingCharacters(in: .whitespaces) : nil)
                         dismiss()
                     }
                     .disabled(reference.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -345,6 +363,14 @@ struct FieldEditSheet: View {
                 loaded = true
                 reference = board.footprints[fp].reference
                 value = board.footprints[fp].value
+
+                if store.isSchematicView {
+                    footprint = board.symbolField(fp, name: "Footprint")
+                }
+            }
+            .sheet(isPresented: $choosingFootprint) {
+                FootprintBrowserSheet { id in footprint = id.id }
+                    .environmentObject(store)
             }
         }
     }

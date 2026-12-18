@@ -2429,7 +2429,41 @@ bool SchSetField( SchEditTarget& t, int aSymbol, const std::string& aName, const
         }
     }
 
-    if( current == aValue && std::string( prop.str( 1 ) ) == aValue )
+    // KiCad keeps the value and the footprint of a part the same in all its units: the other
+    // units with this reference on this sheet change with it
+    std::vector<int> others;
+
+    if( isValue || isFootprint )
+    {
+        const std::string ref = c.sch.Reference( *c.node, sym );
+
+        for( size_t j = 0; j < c.sc->symbols.size(); ++j )
+        {
+            const SchSymbol& other = c.sc->symbols[j];
+
+            if( (int) j != aSymbol && !ref.empty() && ref.back() != '?' && other.libId == sym.libId
+                && c.sch.Reference( *c.node, other ) == ref )
+            {
+                others.push_back( (int) j );
+            }
+        }
+    }
+
+    auto sameAlready = [&]( const SchSymbol& aOther )
+    {
+        for( const SchField& f : aOther.fields )
+        {
+            if( f.name == aName )
+                return c.sch.FieldValue( *c.node, aOther, f ) == aValue;
+        }
+
+        return true; // no such field: nothing to change
+    };
+
+    const bool othersSame = std::all_of( others.begin(), others.end(),
+                                         [&]( int j ) { return sameAlready( c.sc->symbols[(size_t) j] ); } );
+
+    if( current == aValue && std::string( prop.str( 1 ) ) == aValue && othersSame )
     {
         err = Tr( "No change" );
         return false;
@@ -2476,6 +2510,27 @@ bool SchSetField( SchEditTarget& t, int aSymbol, const std::string& aName, const
 
         c.replace( di, tree.body, p );
 
+        for( int j : others )
+        {
+            const int oi = c.docItem( c.sc->symbols[(size_t) j].item );
+
+            if( oi < 0 )
+                continue;
+
+            ItemTree           other( c.body( oi ) );
+            std::vector<Patch> op;
+
+            other.root.each( "property",
+                             [&]( N p2 )
+                             {
+                                 if( op.empty() && p2.str( 0 ) == aName )
+                                     setString( op, p2.arg( 1 ), aValue );
+                             } );
+
+            if( !op.empty() )
+                c.replace( oi, other.body, op );
+        }
+
         // KiCad 6: per-instance reference, value and footprint in the root file
         const int rootFile = c.sch.screens[0].file;
 
@@ -2487,13 +2542,16 @@ bool SchSetField( SchEditTarget& t, int aSymbol, const std::string& aName, const
             {
                 ItemTree           rt( t.doc.Doc( (size_t) rootFile ).Item( (size_t) si ).body );
                 std::vector<Patch> rp;
-                const std::string  want = p6 + "/" + sym.uuid;
-                const char*        tok = isRef ? "reference" : isValue ? "value" : "footprint";
+                std::set<std::string> wants = { p6 + "/" + sym.uuid };
+                const char*           tok = isRef ? "reference" : isValue ? "value" : "footprint";
+
+                for( int j : others )
+                    wants.insert( p6 + "/" + c.sc->symbols[(size_t) j].uuid );
 
                 rt.root.each( "path",
                               [&]( N path )
                               {
-                                  if( path.str( 0 ) != want )
+                                  if( !wants.count( std::string( path.str( 0 ) ) ) )
                                       return;
 
                                   if( N v = path.find( tok ) )

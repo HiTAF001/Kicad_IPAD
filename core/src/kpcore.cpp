@@ -65,6 +65,7 @@ struct kp_board
     };
     std::vector<SchSymbolEntry>          schSymbols; // whole hierarchy, filled on demand
     std::vector<std::string>             schSheetSymbolRefs, schSheetSymbolValues; // current sheet
+    std::string                          schFieldText; // kp_board_symbol_field
     std::vector<int>   docMap;     // parse index -> document item (boards built from a kp_doc)
     const void*        docOwner = nullptr;
     uint64_t           docState = 0;
@@ -1217,6 +1218,27 @@ extern "C" const char* kp_board_footprint_ref( const kp_board* board, int32_t in
         return "";
 
     return board->board.footprints[(size_t) index].reference.c_str();
+}
+
+
+extern "C" const char* kp_board_symbol_field( kp_board* board, int32_t index, const char* name )
+{
+    const kp::SchScreen* sc = schScreen( board );
+
+    if( !sc || !name || index < 0 || index >= (int32_t) sc->symbols.size() )
+        return "";
+
+    const kp::SheetNode& node = board->sch->sheets[(size_t) board->sheet];
+    const kp::SchSymbol& sym = sc->symbols[(size_t) index];
+    board->schFieldText.clear();
+
+    for( const kp::SchField& f : sym.fields )
+    {
+        if( f.name == name )
+            board->schFieldText = board->sch->FieldValue( node, sym, f );
+    }
+
+    return board->schFieldText.c_str();
 }
 
 

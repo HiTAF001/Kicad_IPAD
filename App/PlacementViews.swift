@@ -134,9 +134,11 @@ struct OutlineSheet: View {
 /// Pick a footprint from a library, preview it and place it on the board.
 struct FootprintBrowserSheet: View {
     @EnvironmentObject private var store: BoardStore
+    /// set: the sheet only picks a footprint (a symbol's Footprint field) instead of placing it
+    var onPick: ((FootprintID) -> Void)?
 
     var body: some View {
-        FootprintBrowser(library: store.library)
+        FootprintBrowser(library: store.library, onPick: onPick)
     }
 }
 
@@ -157,9 +159,11 @@ private struct FootprintBrowser: View {
     @State private var value = ""
     @State private var angle = 0.0
     @State private var showFolderPicker = false
+    let onPick: ((FootprintID) -> Void)?
 
-    init(library: FootprintLibrary) {
+    init(library: FootprintLibrary, onPick: ((FootprintID) -> Void)? = nil) {
         _library = ObservedObject(wrappedValue: library)
+        self.onPick = onPick
     }
 
     /// The open library; the first one until the sheet has appeared.
@@ -184,21 +188,31 @@ private struct FootprintBrowser: View {
                 detailColumn
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationTitle("Add footprint")
+            .navigationTitle(onPick == nil ? Text("Add footprint") : Text("Choose footprint"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Place") {
-                        if let footprint {
-                            store.placeFootprint(footprint, reference: trimmed(reference), value: trimmed(value),
-                                                 angle: angle)
+                    if let onPick {
+                        Button("Choose") {
+                            if let selected {
+                                onPick(selected)
+                            }
+                            dismiss()
                         }
-                        dismiss()
+                        .disabled(selected == nil)
+                    } else {
+                        Button("Place") {
+                            if let footprint {
+                                store.placeFootprint(footprint, reference: trimmed(reference), value: trimmed(value),
+                                                     angle: angle)
+                            }
+                            dismiss()
+                        }
+                        .disabled(footprint == nil || !store.canEdit)
                     }
-                    .disabled(footprint == nil || !store.canEdit)
                 }
             }
             .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in
@@ -341,19 +355,23 @@ private struct FootprintBrowser: View {
                                 .foregroundStyle(.secondary)
                         }
 
-                        TextField("Reference (e.g. R12)", text: $reference)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                        TextField("Value (e.g. 10k)", text: $value)
-                            .autocorrectionDisabled()
-                        Picker("Rotation", selection: $angle) {
-                            ForEach([0.0, 90.0, 180.0, 270.0], id: \.self) { a in
-                                Text(verbatim: "\(Int(a))°").tag(a)
+                        if onPick == nil {
+                            TextField("Reference (e.g. R12)", text: $reference)
+                                .textInputAutocapitalization(.characters)
+                                .autocorrectionDisabled()
+                            TextField("Value (e.g. 10k)", text: $value)
+                                .autocorrectionDisabled()
+                            Picker("Rotation", selection: $angle) {
+                                ForEach([0.0, 90.0, 180.0, 270.0], id: \.self) { a in
+                                    Text(verbatim: "\(Int(a))°").tag(a)
+                                }
                             }
+                            .pickerStyle(.segmented)
                         }
-                        .pickerStyle(.segmented)
                     } footer: {
-                        Text("Placed on the front side below the board outline; drag it into place.")
+                        if onPick == nil {
+                            Text("Placed on the front side below the board outline; drag it into place.")
+                        }
                     }
                 }
                 .frame(maxHeight: 300)

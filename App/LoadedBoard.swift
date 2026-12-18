@@ -1110,6 +1110,13 @@ final class LoadedBoard: @unchecked Sendable {
         return placed.withUnsafeBufferPointer { p in p.baseAddress.map { String(cString: $0) } ?? "" }
     }
 
+    /// A field of a symbol on this sheet as KiCad shows it ("" if the symbol has none).
+    func symbolField(_ symbol: Int, name: String) -> String {
+        name.withCString { n in
+            kp_board_symbol_field(handle, Int32(symbol), n).map { String(cString: $0) } ?? ""
+        }
+    }
+
     func schSetField(_ symbol: Int, name: String, value: String, in document: SchematicDocument) throws {
         try schEdit(document) { doc, board, err, size in
             name.withCString { n in

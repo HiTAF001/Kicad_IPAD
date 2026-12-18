@@ -163,7 +163,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 48 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 49 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -246,6 +246,11 @@ KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `f
   (kütüphane, arama, önizleme, birim, açı), sembol sayfanın ortasına 1,27 mm ızgarada konur ve seçilir;
   iPad `App/SymbolViews.swift` + `LibraryPack.symbols`, Android `ui/SymbolViews.kt` + `core/SymbolLibrary.kt`.
   CI 47–48 (iPad `-NetloomDemo symbols|placesymbol`, Android `--es demo symbols|placesymbol`).
+- Sembolün footprint'i (2026-12-18): alan penceresinde (şemada "Sembol alanları") Footprint satırı ve
+  "Kütüphaneden seç" (footprint tarayıcısı seçme kipinde: iPad `FootprintBrowserSheet(onPick:)`).
+  Çekirdek `kp_board_symbol_field` okur, `kp_sch_edit_set_field` yazar; değer ve footprint KiCad'deki
+  gibi parçanın bu sayfadaki tüm birimlerine yazılır (ctest `sch_field_units`, KiCad netlist'iyle
+  denetlendi). Alanlar sırayla ayrı düzenlemeler (`pendingSchematicEdits`). CI 49 `symbolfields`.
 
 ### 3B görünüm (dal `phase-library`, 2026-12-17)
 

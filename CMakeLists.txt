@@ -149,6 +149,16 @@ add_test( NAME sch_add_symbol_twice
                   "-DOPS=sheet 2 symbol ${NETLOOM_PARTS} Part 50.8 50.8 symbol ${NETLOOM_PARTS} Part 63.5 50.8 0 1 R3 symbol ${NETLOOM_PARTS} Part 76.2 50.8"
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
 
+# KiCad keeps value and footprint the same in all units of a part: setting them on one unit
+# changes the others (checked with KiCad's netlist: U1 gets the value and the footprint)
+add_test( NAME sch_field_units
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_SYM}/kicad10.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_field_units
+                  -DEXPECT=${NETLOOM_SYM}/placed/units/kicad10.kicad_sch
+                  "-DOPS=symbol ${NETLOOM_PARTS} Dual 50.8 50.8 0 1 U1 symbol ${NETLOOM_PARTS} Dual 76.2 50.8 0 2 U1 field U1A Footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm field U1B Value LM358"
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+
 # an old file is refused, not damaged
 add_test( NAME sch_add_symbol_old
           COMMAND kpcli schedit ${NETLOOM_SYM}/kicad7.kicad_sch ${CMAKE_BINARY_DIR}/sch_add_symbol/7
