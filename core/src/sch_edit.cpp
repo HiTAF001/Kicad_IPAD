@@ -2880,7 +2880,20 @@ bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aNew, std::string& err, st
         if( version >= SCH_BODY_STYLES )
             sym.add( Tokens::List( "body_style", { "1" } ) );
 
-        sym.add( yesNo( "exclude_from_sim", false ) );
+        // KiCad 7's "Sim.Enable" field: KiCad drops it from a placed symbol, and "0" excludes the
+        // symbol from simulation
+        bool simDisabled = false;
+
+        for( const Tokens& k : lib.kids )
+        {
+            if( k.head() == "property" && k.kids.size() >= 3 && k.kids[1].text != "private"
+                && k.str( 0 ) == "Sim.Enable" && k.str( 1 ) == "0" )
+            {
+                simDisabled = true;
+            }
+        }
+
+        sym.add( simDisabled ? Tokens::List( "exclude_from_sim", { "yes" } ) : yesNo( "exclude_from_sim", false ) );
         sym.add( yesNo( "in_bom", true ) );
         sym.add( yesNo( "on_board", true ) );
 
@@ -2897,7 +2910,7 @@ bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aNew, std::string& err, st
 
             const std::string field = k.str( 0 );
 
-            if( field.compare( 0, 3, "ki_" ) == 0 )
+            if( field.compare( 0, 3, "ki_" ) == 0 || field == "Sim.Enable" )
                 continue;
 
             Tokens f = k;
@@ -2914,6 +2927,22 @@ bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aNew, std::string& err, st
                 const Pt    p = pos + turned( Pt( at->num( 0 ), -at->num( 1 ) ), angle );
                 std::string turn = at->kids.size() > 3 ? at->kids[3].text : "0";
                 *at = Tokens::List( "at", { num( p.x ), num( p.y ), turn } );
+            }
+
+            // KiCad writes "hide" of a placed symbol's field right after its position, of a
+            // library field after the flags
+            auto isHead = []( const char* aHead )
+            {
+                return [aHead]( const Tokens& aMember ) { return aMember.head() == aHead; };
+            };
+            auto at = std::find_if( f.kids.begin(), f.kids.end(), isHead( "at" ) );
+            auto hide = std::find_if( f.kids.begin(), f.kids.end(), isHead( "hide" ) );
+
+            if( at != f.kids.end() && hide != f.kids.end() && hide > at + 1 )
+            {
+                Tokens h = std::move( *hide );
+                f.kids.erase( hide );
+                f.kids.insert( at + 1, std::move( h ) );
             }
 
             sym.add( std::move( f ) );

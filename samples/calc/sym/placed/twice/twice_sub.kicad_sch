@@ -192,9 +192,9 @@
 		)
 		(property "Footprint" "Base:FP"
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -203,9 +203,9 @@
 		)
 		(property "Datasheet" ""
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -214,9 +214,9 @@
 		)
 		(property "Description" "Base part"
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -280,9 +280,9 @@
 		)
 		(property "Footprint" "Base:FP"
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -291,9 +291,9 @@
 		)
 		(property "Datasheet" ""
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -302,9 +302,9 @@
 		)
 		(property "Description" "Base part"
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -368,9 +368,9 @@
 		)
 		(property "Footprint" "Base:FP"
 			(at 76.2 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -379,9 +379,9 @@
 		)
 		(property "Datasheet" ""
 			(at 76.2 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -390,9 +390,9 @@
 		)
 		(property "Description" "Base part"
 			(at 76.2 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)

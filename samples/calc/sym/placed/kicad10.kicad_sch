@@ -758,9 +758,9 @@
 		)
 		(property "Footprint" "Base:FP"
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -769,9 +769,9 @@
 		)
 		(property "Datasheet" ""
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -780,9 +780,9 @@
 		)
 		(property "Description" "Base part"
 			(at 63.5 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -842,9 +842,9 @@
 		)
 		(property "Footprint" "Base:FP"
 			(at 88.9 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -853,9 +853,9 @@
 		)
 		(property "Datasheet" "https://example.org/100r.pdf"
 			(at 88.9 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -864,9 +864,9 @@
 		)
 		(property "Description" "Base part, 100 Ohm"
 			(at 88.9 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -875,9 +875,9 @@
 		)
 		(property "MPN" "X100"
 			(at 88.9 54.61 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -937,9 +937,9 @@
 		)
 		(property "Footprint" ""
 			(at 127 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -948,9 +948,9 @@
 		)
 		(property "Datasheet" "https://example.org/dual.pdf"
 			(at 127 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -959,9 +959,9 @@
 		)
 		(property "Description" "Two amplifiers and a supply unit"
 			(at 127 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1036,9 +1036,9 @@
 		)
 		(property "Footprint" ""
 			(at 127 76.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1047,9 +1047,9 @@
 		)
 		(property "Datasheet" "https://example.org/dual.pdf"
 			(at 127 76.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1058,9 +1058,9 @@
 		)
 		(property "Description" "Two amplifiers and a supply unit"
 			(at 127 76.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1113,9 +1113,9 @@
 		(uuid "167f004a-1eaa-45ed-a2da-b12862a3fe85")
 		(property "Reference" "#PWR01"
 			(at 52.07 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1136,9 +1136,9 @@
 		)
 		(property "Footprint" ""
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1147,9 +1147,9 @@
 		)
 		(property "Datasheet" ""
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1158,9 +1158,9 @@
 		)
 		(property "Description" "Power symbol"
 			(at 50.8 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)

@@ -100,8 +100,12 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   bozulmuş bir kopyayla ERC'nin karşılaştırdığı doğrulanır), netlistte her sembol doğru kütüphane/adla
   var mı, `sch upgrade --force` sonrası kütüphane kopyası ve sembol aynı mı. `--version 20231120|20250114`:
   eski dosyada KiCad'in yükselttiği hâl, Netloom'un KiCad 10 dosyasına yazdığıyla aynı mı (2026-12-18:
-  her sürümde 100/100). Tel üzerine bırakma, iki kez kullanılan sayfa, KiCad 7 reddi: ctest
-  `sch_add_symbol_*` (fikstürler `samples/calc/sym`, KiCad 10 ERC + netlist ile denetlendi).
+  her sürümde 100/100; `--all`: 22.776 sembolün 22.774'ü aynı, ilk turda KiCad 7'nin `Sim.Enable "0"`
+  alanlı 30 Graphic sembolü farklıydı → KiCad'in kuralı eklendi, Device+Graphic 568/568). Kalan 2 sembolün
+  adında "π" var: Windows komut satırı kpcli'ye "?" verir (uygulamalar UTF-8 geçirir). Yerleşen sayfanın
+  her bloğu KiCad'in kendi kaydıyla bayt bayt aynı, yalnız KiCad sembolleri UUID'ye göre sıralar. Tel üzerine
+  bırakma, iki kez kullanılan sayfa, `Sim.Enable`, KiCad 7 reddi: ctest `sch_add_symbol_*` (fikstürler
+  `samples/calc/sym`, KiCad 10 ERC + netlist ile denetlendi).
 - `place_check.py` — Faz 8: `kpcli newboard` + `edit outline/place` ile KiCad 10 kütüphanesinden rastgele
   footprint'ler (bölge/grup/metin kutulu olanlar dahil) 10 açıda yerleştirir; pcbnew'in kendi yerleştirmesiyle
   pad/alan/metin/çizim/bölge 1 nm'ye kadar karşılaştırır (2026-11-28: 417 footprint, 0 fark).

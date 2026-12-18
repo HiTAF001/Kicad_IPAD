@@ -123,6 +123,15 @@ foreach( version 8 9 10 )
                       -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
 endforeach()
 
+# KiCad 7's "Sim.Enable" field: "0" excludes the placed symbol from simulation, the field is dropped
+add_test( NAME sch_add_symbol_sim
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_SYM}/kicad10.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_add_symbol/sim
+                  -DEXPECT=${NETLOOM_SYM}/placed/sim/kicad10.kicad_sch
+                  "-DOPS=symbol ${NETLOOM_SYM}/Sim.kicad_sym Off 63.5 50.8 symbol ${NETLOOM_SYM}/Sim.kicad_sym On 101.6 50.8 90"
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+
 # a sheet that is used twice: a reference of its own for each place
 add_test( NAME sch_add_symbol_twice
           COMMAND ${CMAKE_COMMAND}
