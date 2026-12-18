@@ -755,4 +755,65 @@ bool SameSymbolShape( const LibSymbol& a, const LibSymbol& b )
     return pins( a ) == pins( b ) && shapes( a ) == shapes( b );
 }
 
+
+std::string JoinSymbolFiles( const std::vector<std::string>& aFiles )
+{
+    std::string                                      header;
+    std::vector<std::pair<std::string, std::string>> symbols; // name, text
+
+    for( const std::string& text : aFiles )
+    {
+        std::string fileHeader;
+        bool        inSymbol = false;
+        size_t      at = 0;
+
+        // KiCad's layout puts each symbol of a library on lines of its own that start with
+        // "\t(symbol ", and the library's closing parenthesis alone on the last line
+        while( at < text.size() )
+        {
+            size_t end = text.find( '\n', at );
+            end = end == std::string::npos ? text.size() : end + 1;
+            const std::string_view line( text.data() + at, end - at );
+            at = end;
+
+            if( line.substr( 0, 9 ) == "\t(symbol " )
+            {
+                const size_t open = line.find( '"' );
+                const size_t close = open == std::string_view::npos ? open : line.find( '"', open + 1 );
+
+                if( close == std::string_view::npos )
+                    throw std::runtime_error( "a symbol without a name" );
+
+                symbols.emplace_back( std::string( line.substr( open + 1, close - open - 1 ) ), std::string() );
+                inSymbol = true;
+            }
+            else if( !inSymbol )
+            {
+                fileHeader += line;
+                continue;
+            }
+            else if( line == ")\n" || line == ")" )
+            {
+                break;
+            }
+
+            symbols.back().second += line;
+        }
+
+        if( header.empty() && inSymbol )
+            header = std::move( fileHeader );
+    }
+
+    if( header.compare( 0, 17, "(kicad_symbol_lib" ) != 0 )
+        throw std::runtime_error( "no symbol library" );
+
+    std::stable_sort( symbols.begin(), symbols.end(),
+                      []( const auto& a, const auto& b ) { return a.first < b.first; } );
+
+    for( const auto& [name, text] : symbols )
+        header += text;
+
+    return header + ")\n";
+}
+
 } // namespace kp

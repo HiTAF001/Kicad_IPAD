@@ -148,6 +148,15 @@ LibSymbol ParseLibSymbol( const Tokens& aSymbol, int aVersion );
 /// Same pins and same drawing? (Fields and texts may differ, they are copied when placing.)
 bool SameSymbolShape( const LibSymbol& a, const LibSymbol& b );
 
+/**
+ * A library folder of KiCad 9 and later (.kicad_symdir, one .kicad_sym file per symbol, as KiCad's
+ * own symbol repository keeps them) as one library text, the way KiCad joins it when it is
+ * installed: the first file's header, the symbols of all files sorted by name, then ")".
+ * aFiles: the texts of the folder's .kicad_sym files in file name order, LF line ends only.
+ * Throws std::runtime_error if there is no symbol library in them.
+ */
+std::string JoinSymbolFiles( const std::vector<std::string>& aFiles );
+
 } // namespace kp
 
 #endif

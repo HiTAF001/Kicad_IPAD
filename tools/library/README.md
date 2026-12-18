@@ -20,13 +20,17 @@ stored as LF; nothing else of a footprint changes.
 ## Symbols
 
 ```sh
-kpcli libpack symbols <folder with .kicad_sym files> library-packs/symbols.nlpack --version 10.0.4
+kpcli libpack symbols <folder with .kicad_sym files or .kicad_symdir folders> library-packs/symbols.nlpack --version 10.0.4
 kpcli libpack checksymbols library-packs/symbols.nlpack <the same folder>   # every symbol as it is placed
 kpcli libpack extract library-packs/symbols.nlpack Device:R --symbol       # one symbol, ready to place
 ```
 
 The folder is KiCad's `share/kicad/symbols` or a clone of <https://gitlab.com/kicad/libraries/kicad-symbols>
-(KiCad 10.0.4: 222 libraries, 22,776 symbols, 9.2 MB). Each symbol is kept without white space, a derived
+(KiCad 10.0.4: 222 libraries, 22,776 symbols, 9.2 MB). The repository keeps each library as a
+`.kicad_symdir` folder, one file per symbol; KiCad joins them into one file when it is installed, and
+`JoinSymbolFiles` does the same (the first file's header, the symbols sorted by name). The 222 installed
+files split into such folders give a pack byte for byte the same as the one made from the files
+(ctest `sym_symdir_*`). Each symbol is kept without white space, a derived
 symbol with its `extends`; `kp_libpack_symbol` resolves the parents (KiCad's rule) and writes the symbol in
 KiCad's layout as a library of its own, which is what the preview and the schematic editor take
 (`core/src/sym_library.*`). Writing all 222 files again gives them back byte for byte

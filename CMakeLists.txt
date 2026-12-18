@@ -113,6 +113,14 @@ set( NETLOOM_SYM ${CMAKE_SOURCE_DIR}/samples/calc/sym )
 set( NETLOOM_PARTS ${NETLOOM_SYM}/Parts.kicad_sym )
 add_test( NAME sym_library_layout COMMAND kpcli symbols ${NETLOOM_PARTS} --layout )
 
+# KiCad's symbol repository keeps each library as a .kicad_symdir folder, one file per symbol:
+# joined as KiCad joins them they must give the same symbols as the one-file libraries
+add_test( NAME sym_symdir_layout COMMAND kpcli symbols ${NETLOOM_SYM}/symdir/Parts.kicad_symdir --layout )
+add_test( NAME sym_symdir_pack COMMAND kpcli libpack symbols ${NETLOOM_SYM}/symdir ${CMAKE_BINARY_DIR}/symdir.nlpack )
+add_test( NAME sym_symdir_check COMMAND kpcli libpack checksymbols ${CMAKE_BINARY_DIR}/symdir.nlpack ${NETLOOM_SYM} )
+set_tests_properties( sym_symdir_pack PROPERTIES FIXTURES_SETUP symdir_pack )
+set_tests_properties( sym_symdir_check PROPERTIES FIXTURES_REQUIRED symdir_pack )
+
 foreach( version 8 9 10 )
     add_test( NAME sch_add_symbol_kicad${version}
               COMMAND ${CMAKE_COMMAND}

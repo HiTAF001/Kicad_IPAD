@@ -2549,6 +2549,63 @@ static int cmdStackupEdit( int aArgc, char** aArgv )
 }
 
 
+/// A .kicad_sym file, or a .kicad_symdir folder (one file per symbol) joined as KiCad joins it,
+/// with LF line ends only.
+static bool readSymbolLibrary( const std::filesystem::path& aPath, std::string& aOut )
+{
+    namespace fs = std::filesystem;
+    std::error_code ec;
+
+    auto readUnix = []( const fs::path& aFile, std::string& aText )
+    {
+        if( !readFile( aFile.string().c_str(), aText ) )
+            return false;
+
+        aText.erase( std::remove( aText.begin(), aText.end(), '\r' ), aText.end() );
+        return true;
+    };
+
+    if( !fs::is_directory( aPath, ec ) )
+        return readUnix( aPath, aOut );
+
+    std::vector<fs::path> files;
+
+    for( const auto& entry : fs::directory_iterator( aPath, ec ) )
+    {
+        if( entry.is_regular_file() && entry.path().extension() == ".kicad_sym" )
+            files.push_back( entry.path() );
+    }
+
+    std::sort( files.begin(), files.end() );
+    std::vector<std::string> texts( files.size() );
+
+    for( size_t i = 0; i < files.size(); ++i )
+    {
+        if( !readUnix( files[i], texts[i] ) )
+            return false;
+    }
+
+    try
+    {
+        aOut = kp::JoinSymbolFiles( texts );
+    }
+    catch( const std::exception& )
+    {
+        return false;
+    }
+
+    return true;
+}
+
+
+/// A symbol library in a folder of them: a .kicad_sym file or a .kicad_symdir folder.
+static bool isSymbolLibrary( const std::filesystem::directory_entry& aEntry )
+{
+    const std::filesystem::path ext = aEntry.path().extension();
+    return ( ext == ".kicad_sym" && aEntry.is_regular_file() ) || ( ext == ".kicad_symdir" && aEntry.is_directory() );
+}
+
+
 /// Symbol libraries: kpcli symbols <file.kicad_sym> [NAME]   the list, or one symbol as it is placed
 ///                   kpcli symbols <file> --layout           written again: the same bytes?
 static int cmdSymbols( int argc, char** argv )
@@ -2556,9 +2613,9 @@ static int cmdSymbols( int argc, char** argv )
     std::string text;
     char        err[512] = { 0 };
 
-    if( argc < 2 || !readFile( argv[1], text ) )
+    if( argc < 2 || !readSymbolLibrary( argv[1], text ) )
     {
-        fprintf( stderr, "usage: kpcli symbols <file.kicad_sym> [NAME | --layout]\n" );
+        fprintf( stderr, "usage: kpcli symbols <file.kicad_sym | folder.kicad_symdir> [NAME | --layout]\n" );
         return 2;
     }
 
@@ -2608,7 +2665,7 @@ static int cmdSymbols( int argc, char** argv )
 
 
 /// Library packs: kpcli libpack footprints <dir of .pretty folders> <out> [--version V]
-///                              symbols <dir of .kicad_sym files> <out> [--version V]
+///                              symbols <dir of .kicad_sym files or .kicad_symdir folders> <out> [--version V]
 ///                              models <work folder of export_models.py> <out> [--version V]
 ///                              modelsfor <pack> <out> <board>...   the models those boards use
 ///                              checkmodels <pack>
@@ -2625,7 +2682,7 @@ static int cmdLibpack( int argc, char** argv )
                          "       kpcli libpack models <work dir of export_models.py> <out.nlpack> [--version V]\n"
                          "       kpcli libpack modelsfor <pack> <out.nlpack> <board>...\n"
                          "       kpcli libpack checkmodels <pack>\n"
-                         "       kpcli libpack symbols <dir of .kicad_sym files> <out.nlpack> [--version V]\n"
+                         "       kpcli libpack symbols <dir of .kicad_sym / .kicad_symdir> <out.nlpack> [--version V]\n"
                          "       kpcli libpack check <pack> <dir>\n       kpcli libpack checksymbols <pack> <dir>\n"
                          "       kpcli libpack info <pack>\n"
                          "       kpcli libpack search <pack> <words...>\n"
@@ -2765,7 +2822,7 @@ static int cmdLibpack( int argc, char** argv )
 
         for( const auto& file : fs::directory_iterator( argv[2] ) )
         {
-            if( file.path().extension() == ".kicad_sym" )
+            if( isSymbolLibrary( file ) )
                 paths.push_back( file.path() );
         }
 
@@ -2777,7 +2834,7 @@ static int cmdLibpack( int argc, char** argv )
 
             try
             {
-                if( !readUnix( path, text ) )
+                if( !readSymbolLibrary( path, text ) )
                     throw std::runtime_error( "cannot read" );
 
                 const kp::SymbolLibrary library( std::move( text ) );
@@ -2877,7 +2934,7 @@ static int cmdLibpack( int argc, char** argv )
         {
             std::string text;
 
-            if( file.path().extension() != ".kicad_sym" || !readUnix( file.path(), text ) )
+            if( !isSymbolLibrary( file ) || !readSymbolLibrary( file.path(), text ) )
                 continue;
 
             const kp::SymbolLibrary library( std::move( text ) );
