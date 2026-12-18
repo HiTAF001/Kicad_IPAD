@@ -10,6 +10,7 @@
  */
 #include "part_models.h"
 #include "scene3d.h"
+#include "vrml.h"
 
 #include <algorithm>
 #include <atomic>
@@ -34,8 +35,10 @@ constexpr double CHORD = 0.02; // mm
 constexpr double ANGLE = 0.40; // radians
 
 
-/// What a file is looked up by: its name in lower case without folder and ".step", ".stp.gz" ...;
-/// empty when it is not a STEP file. Embedded files have a name space of their own.
+constexpr std::string_view STEP = ".step", VRML = ".wrl";
+
+/// What a file is looked up by: its name in lower case without folder, its ending one of the two
+/// above; empty when it is neither format. Embedded files have a name space of their own.
 std::string key( const std::string& aPath, bool aAnyFormat )
 {
     bool        embedded = aPath.rfind( EMBEDDED, 0 ) == 0;
@@ -45,17 +48,33 @@ std::string key( const std::string& aPath, bool aAnyFormat )
     for( char& c : name )
         c = c >= 'A' && c <= 'Z' ? char( c - 'A' + 'a' ) : c;
 
-    for( const char* end : { ".step.gz", ".stp.gz", ".stpz", ".step", ".stp" } )
+    for( const char* end : { ".step.gz", ".stp.gz", ".stpz", ".step", ".stp", ".wrl.gz", ".wrz", ".wrl" } )
     {
         std::string_view e( end );
 
         if( name.size() > e.size() && name.compare( name.size() - e.size(), e.size(), e ) == 0 )
-            return ( embedded ? EMBEDDED : "" ) + name.substr( 0, name.size() - e.size() );
+        {
+            name.resize( name.size() - e.size() );
+            return ( embedded ? EMBEDDED : "" ) + name.append( e[1] == 'w' ? VRML : STEP );
+        }
     }
 
-    // a footprint may ask for the VRML file: a STEP file of the same name is as good
+    // a footprint may ask for another format (IGES ...): a STEP file of the same name is as good
     if( size_t dot = name.rfind( '.' ); aAnyFormat && !embedded && dot != std::string::npos && dot > 0 )
-        return name.substr( 0, dot );
+        return name.substr( 0, dot ).append( STEP );
+
+    return std::string();
+}
+
+
+/// The key of the same part in the other format.
+std::string otherFormat( const std::string& aKey )
+{
+    for( auto [from, to] : { std::pair { STEP, VRML }, std::pair { VRML, STEP } } )
+    {
+        if( aKey.size() > from.size() && aKey.compare( aKey.size() - from.size(), from.size(), from ) == 0 )
+            return aKey.substr( 0, aKey.size() - from.size() ).append( to );
+    }
 
     return std::string();
 }
@@ -91,7 +110,7 @@ bool gunzip( std::string_view aData, std::string& aOut )
 } // namespace
 
 
-bool ConvertStep( std::string_view aFile, Model3D& aOut )
+bool ConvertModel( std::string_view aFile, Model3D& aOut )
 {
     std::string unpacked;
 
@@ -101,6 +120,12 @@ bool ConvertStep( std::string_view aFile, Model3D& aOut )
             return false;
 
         aFile = unpacked;
+    }
+
+    if( IsVrml( aFile ) )
+    {
+        std::vector<ModelPart> parts;
+        return ReadVrml( aFile, parts ) && DecodeModel( EncodeModel( parts ), aOut ) && !aOut.indices.empty();
     }
 
 #ifdef NETLOOM_STEP
@@ -184,7 +209,7 @@ int PartModels::Update( const Board& aBoard, const LibPack* aPack )
         {
             try
             {
-                jobs[i].ok = ConvertStep( jobs[i].from->data, jobs[i].to->model );
+                jobs[i].ok = ConvertModel( jobs[i].from->data, jobs[i].to->model );
             }
             catch( const std::exception& )
             {
@@ -217,41 +242,88 @@ int PartModels::Update( const Board& aBoard, const LibPack* aPack )
 bool PartModels::Wants( const std::string& aFilePath ) const
 {
     std::lock_guard<std::mutex> lock( m_mutex );
-    auto                        it = m_entries.find( key( aFilePath, false ) );
-    return it != m_entries.end() && it->second.state == State::WANTED;
+    std::string                 k = key( aFilePath, false );
+
+    if( auto it = m_entries.find( k ); it != m_entries.end() )
+        return it->second.state == State::WANTED;
+
+    auto it = m_entries.find( otherFormat( k ) );
+    return it != m_entries.end() && it->second.state == State::WANTED && it->second.spare.empty();
 }
 
 
 bool PartModels::Add( const std::string& aFilePath, std::string_view aData )
 {
-    if( !Wants( aFilePath ) )
-        return false;
+    std::string k = key( aFilePath, false );
+
+    {
+        std::lock_guard<std::mutex> lock( m_mutex );
+
+        if( !m_entries.count( k ) )
+        {
+            m_entries[otherFormat( k )].spare = aData;
+            return false;
+        }
+    }
 
     Model3D model;
-    bool    ok = ConvertStep( aData, model );
+
+    if( !ConvertModel( aData, model ) )
+        return false; // the other format may be better
 
     std::lock_guard<std::mutex> lock( m_mutex );
-    Entry&                      e = m_entries[key( aFilePath, false )];
+    Entry&                      e = m_entries[k];
 
     // not there twice: a scene may be reading the first one
     if( e.state == State::WANTED )
     {
         e.model = std::move( model );
-        e.state = ok ? State::READY : State::ABSENT;
+        e.state = State::READY;
+        e.spare = std::string();
     }
 
-    return ok;
+    return true;
 }
 
 
 void PartModels::SearchDone()
 {
-    std::lock_guard<std::mutex> lock( m_mutex );
+    std::vector<std::pair<Entry*, std::string>> spares;
 
-    for( auto& [name, e] : m_entries )
     {
-        if( e.state == State::WANTED )
-            e.state = State::ABSENT;
+        std::lock_guard<std::mutex> lock( m_mutex );
+
+        for( auto& [name, e] : m_entries )
+        {
+            if( e.state == State::WANTED && !e.spare.empty() )
+                spares.emplace_back( &e, std::move( e.spare ) );
+            else if( e.state == State::WANTED )
+                e.state = State::ABSENT;
+        }
+    }
+
+    for( auto& [e, data] : spares )
+    {
+        Model3D model;
+        bool    ok = false;
+
+        try
+        {
+            ok = ConvertModel( data, model );
+        }
+        catch( const std::exception& )
+        {
+            // out of memory: the part stays a box
+        }
+
+        data = std::string();
+        std::lock_guard<std::mutex> lock( m_mutex );
+
+        if( e->state == State::WANTED )
+        {
+            e->model = std::move( model );
+            e->state = ok ? State::READY : State::ABSENT;
+        }
     }
 }
 
@@ -259,8 +331,15 @@ void PartModels::SearchDone()
 const Model3D* PartModels::Find( const std::string& aModelPath ) const
 {
     std::lock_guard<std::mutex> lock( m_mutex );
-    auto                        it = m_entries.find( key( aModelPath, true ) );
-    return it != m_entries.end() && it->second.state == State::READY ? &it->second.model : nullptr;
+    std::string                 k = key( aModelPath, true );
+
+    for( const std::string& name : { k, otherFormat( k ) } )
+    {
+        if( auto it = m_entries.find( name ); it != m_entries.end() && it->second.state == State::READY )
+            return &it->second.model;
+    }
+
+    return nullptr;
 }
 
 } // namespace kp

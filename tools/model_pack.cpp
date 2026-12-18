@@ -9,6 +9,8 @@
  * The pack of 3D models, see model_pack.h.
  */
 #include "model_pack.h"
+#include "part_models.h"
+#include "vrml.h"
 
 #include "json.h"
 #include "libpack.h"
@@ -587,4 +589,76 @@ int CheckModels( const char* aPack )
 
     printf( "models=%zu bad=%zu damaged copies=%zu refused=%zu\n", pack.Items().size(), bad, damaged, refused );
     return bad ? 1 : 0;
+}
+
+
+int CheckVrml( const char* aFile )
+{
+    std::string                text;
+    std::vector<kp::ModelPart> parts;
+
+    if( !readFile( std::filesystem::u8path( aFile ), text ) )
+    {
+        fprintf( stderr, "cannot read %s\n", aFile );
+        return 1;
+    }
+
+    if( !kp::ReadVrml( text, parts ) )
+    {
+        printf( "nothing to show\n" );
+        return 1;
+    }
+
+    double lo[3] = { 1e30, 1e30, 1e30 }, hi[3] = { -1e30, -1e30, -1e30 }, volume = 0;
+    size_t triangles = 0;
+
+    for( const kp::ModelPart& part : parts )
+    {
+        for( size_t i = 0; i + 8 < part.corners.size(); i += 9 )
+        {
+            const float* p = &part.corners[i];
+            ++triangles;
+            volume += ( double( p[0] ) * ( double( p[4] ) * p[8] - double( p[5] ) * p[7] )
+                        + double( p[1] ) * ( double( p[5] ) * p[6] - double( p[3] ) * p[8] )
+                        + double( p[2] ) * ( double( p[3] ) * p[7] - double( p[4] ) * p[6] ) ) / 6;
+
+            for( int k = 0; k < 9; ++k )
+            {
+                lo[k % 3] = std::min( lo[k % 3], double( p[k] ) );
+                hi[k % 3] = std::max( hi[k % 3], double( p[k] ) );
+            }
+        }
+    }
+
+    printf( "colours=%zu triangles=%zu volume=%.3f box=%.3f %.3f %.3f %.3f %.3f %.3f\n", parts.size(), triangles, volume,
+            lo[0], lo[1], lo[2], hi[0], hi[1], hi[2] );
+
+    // cut off at every length and with wrong characters: it must come back, whatever it says
+    static const char odd[] = "{}[]\"#-.0 9eE,\n\\USEDF";
+    uint32_t          seed = 12345;
+    size_t            copies = 0, refused = 0;
+
+    auto random = [&]() { return seed = seed * 1664525u + 1013904223u, seed >> 8; };
+    auto check = [&]( const std::string& aText )
+    {
+        kp::Model3D model;
+        ++copies;
+        refused += !kp::ConvertModel( aText, model );
+    };
+
+    for( size_t n = 0; n < text.size(); n += 1 + text.size() / 4000 )
+        check( text.substr( 0, n ) );
+
+    for( int round = 0; round < 4000; ++round )
+    {
+        std::string broken = text;
+
+        for( int n = 0; n <= round % 4; ++n )
+            broken[random() % broken.size()] = odd[random() % ( sizeof( odd ) - 1 )];
+
+        check( broken );
+    }
+
+    printf( "damaged copies=%zu refused=%zu\n", copies, refused );
+    return 0;
 }

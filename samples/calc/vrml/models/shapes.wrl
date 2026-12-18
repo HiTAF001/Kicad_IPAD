@@ -1,0 +1,42 @@
+#VRML V2.0 utf8
+# Netloom test file: an L of 4 cubic units in three places and a cube of 8, written inside out. The scale of
+# the mirrored L stands outermost, so KiCad takes everything behind it for millimetres.
+WorldInfo { title "brackets } in ] a \" text" info [ "a" "b" ] }
+DEF Tools Group {
+    children [
+        DEF Ell Shape {
+            appearance Appearance {
+                material DEF Red Material { diffuseColor 1 0 0 shininess .5 transparency 0 }
+            }
+            geometry IndexedFaceSet {
+                convex FALSE creaseAngle 0.5 solid FALSE
+                coord DEF Points Coordinate {
+                    point [ 0 0 0, 3 0 0, 3 1 0, 1 1 0, 1 2 0, 0 2 0,
+                            0 0 1, 3 0 1, 3 1 1, 1 1 1, 1 2 1, 0 2 1 ]
+                }
+                coordIndex [ 5 4 3 2 1 0 -1, 6,7,8,9,10,11,-1, 0 1 7 6 -1 1 2 8 7 -1
+                             2 3 9 8 -1 3 4 10 9 -1 4 5 11 10 -1 5 0 6 11 ]
+            }
+        }
+    ]
+}
+Transform {
+    translation 1.0e1 0 0 rotation 0 0 1 1.5707963 scale 2 1 1 center 0 0 0
+    children USE Ell
+}
+Transform { translation 0 5 0 scale -1 1 1 children [ USE Tools ] }
+Switch { whichChoice -1 choice [ Shape { geometry USE Nothing } USE Ell ] }
+Transform {
+    translation 5 5 0
+    children Shape {
+        appearance Appearance { material USE Red }
+        geometry IndexedFaceSet {
+            ccw FALSE
+            colorPerVertex FALSE
+            color Color { color [ 0 1 0, 0 0 1 ] }
+            colorIndex [ 0 1 0 1 0 1 ]
+            coord Coordinate { point [ 0 0 0 2 0 0 2 2 0 0 2 0 0 0 2 2 0 2 2 2 2 0 2 2 ] }
+            coordIndex [ 0 1 2 3 -1 7 6 5 4 -1 4 5 1 0 -1 5 6 2 1 -1 6 7 3 2 -1 7 4 0 3 -1 ]
+        }
+    }
+}

@@ -6,9 +6,9 @@
  * the GNU General Public License as published by the Free Software Foundation, either
  * version 3 of the License, or (at your option) any later version.
  *
- * 3D models that are not in the embedded library: kept inside the board file, or STEP files of its
- * project. The STEP converter is written in Rust (core/step); without it (NETLOOM_STEP not
- * defined) these parts stay boxes.
+ * 3D models that are not in the embedded library: kept inside the board file, or STEP and VRML
+ * files of its project. The STEP converter is written in Rust (core/step); without it (NETLOOM_STEP
+ * not defined) parts that only have a STEP file stay boxes.
  */
 #ifndef NETLOOM_PART_MODELS_H
 #define NETLOOM_PART_MODELS_H
@@ -25,8 +25,9 @@
 namespace kp
 {
 
-/// Converts a STEP file (also packed with zstd or gzip) to triangles. False when there is nothing to show.
-bool ConvertStep( std::string_view aFile, Model3D& aOut );
+/// Converts a STEP or VRML file (also packed with gzip, STEP also with zstd) to triangles. False when
+/// there is nothing to show.
+bool ConvertModel( std::string_view aFile, Model3D& aOut );
 
 /// Keeps what it converted, so that a board that changed a little is shown again quickly. The
 /// methods may be called from any thread.
@@ -40,10 +41,12 @@ public:
     /// Whether a file with this path or name is such a model and not there yet.
     bool Wants( const std::string& aFilePath ) const;
 
-    /// Converts a file of the project. False when nobody asks for it or it has nothing to show.
+    /// Converts a file of the project. False when nobody asks for it or it has nothing to show. A
+    /// file of the right name but of the other format is only kept, see Entry::spare.
     bool Add( const std::string& aFilePath, std::string_view aData );
 
-    /// All files were looked through: what is still missing is not there.
+    /// All files were looked through: converts the spares that are needed; what is still missing is
+    /// not there.
     void SearchDone();
 
     /// The model of a footprint's model path, null when there is none. It stays where it is.
@@ -59,8 +62,13 @@ private:
 
     struct Entry
     {
-        State   state = State::WANTED;
-        Model3D model;
+        State       state = State::WANTED;
+        Model3D     model;
+
+        /// The STEP file when the footprints only name the VRML one, or the other way round. The two
+        /// may stand in different places (those of EasyEDA do), so it is only used when the right
+        /// one does not turn up.
+        std::string spare;
     };
 
     mutable std::mutex           m_mutex;

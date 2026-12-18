@@ -1044,7 +1044,7 @@ typedef struct
 } kp_instance3d;
 
 /*
- * Models that are not in the pack: STEP files inside the board, or of its project. The caller
+ * Models that are not in the pack: STEP or VRML files inside the board, or of its project. The caller
  * looks through the files of the project and adds those that are asked for; folders do not count,
  * because the board's paths are often those of another computer. Keep one of these while the board
  * is open: what it converted stays, also when the board changes. Any thread.
@@ -1058,9 +1058,11 @@ void                 kp_part_models_free( kp_part_models* models );
 int32_t              kp_part_models_update( kp_part_models* models, const kp_board* board, const kp_libpack* pack );
 /** 1 when a file with this name or path (UTF-8) is wanted. */
 int                  kp_part_models_wants( const kp_part_models* models, const char* path );
-/** Converts a wanted file. 0 when it is not wanted or has nothing to show. */
+/** Converts a wanted file. 0 when it is not wanted, has nothing to show or is only a spare: the STEP
+ *  file of a part whose footprint names the VRML file, or the other way round. */
 int                  kp_part_models_add( kp_part_models* models, const char* path, const void* data, size_t size );
-/** All files were looked through; what is missing is not asked for again. */
+/** All files were looked through: converts the spares that are needed (may take a while); what is
+ *  missing is not asked for again. */
 void                 kp_part_models_search_done( kp_part_models* models );
 
 /** May take a while (it unpacks the models): not on the main thread. models = a pack made with

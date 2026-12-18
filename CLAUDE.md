@@ -267,7 +267,10 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
 - Pakette olmayan modeller (2026-12-18): **STEP çevirici** `core/step` (Rust, bağımlılık yok, `step.cmake`,
   C arayüzü `netloom_step.h`) + `part_models.*` / `kp_part_models_*`. Karta gömülü (`kicad-embed:`, zstd)
   ve proje klasöründeki STEP dosyaları (ada göre, uzantı ve klasör önemsiz; `.stp`, `.stpz`, `.step.gz`)
-  çevrilir; bulunamayan ya da yalnız `.wrl` olan parça yarı saydam kutu. Model sırası (2026-12-18): KiCad
+  çevrilir; bulunamayan parça yarı saydam kutu. **VRML 2.0** (`vrml.*`, 2026-12-18): kart `.wrl` istiyorsa o dosya
+  çizilir, aynı adlı STEP yalnız yedektir (EasyEDA'nın STEP'i başka yerde ve yönde durur). Birim 0,1 inç; en dıştaki
+  ölçekli `Transform`'dan sonrası mm (KiCad'in kuralı; oracle `tools/oracle/vrml_compare.py`). Montaj STEP'inde çocuk,
+  ilişkinin ilk ya da ikinci ucu olabilir (SolidWorks); ürün yapısı belirler (`components()`). Model sırası (2026-12-18): KiCad
   kütüphane yolu (`FindLibraryModel`) -> projenin kendi modeli -> KiCad'in aynı adlı modeli (`FindModel`);
   projenin `SOT-23.step`'i KiCad'inkiyle aynı parça olmayabilir (ctest `scene3d_same_name`). Uygulamada `PartModels.kt` /
   `PartModels.swift`. CMake'te Rust yoksa çevirici kapalı derlenir (CI'da hata); Android hedefleri

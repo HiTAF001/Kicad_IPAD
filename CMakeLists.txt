@@ -40,6 +40,7 @@ add_library( kpcore STATIC
     core/src/model3d.cpp
     core/src/outline.cpp
     core/src/part_models.cpp
+    core/src/vrml.cpp
     core/src/scene3d.cpp
     core/src/camera3d.cpp
     core/src/xml.cpp
@@ -321,6 +322,10 @@ add_test( NAME libpack_roundtrip
 # 3D models: every model of a small pack decodes, survives a second encoding, damaged copies do no harm
 set( NETLOOM_MODELS ${CMAKE_SOURCE_DIR}/samples/calc/models.nlpack )
 add_test( NAME model3d_codec COMMAND kpcli libpack checkmodels ${NETLOOM_MODELS} )
+# VRML models: places, mirrored and concave faces, colours per face, KiCad's rule for the unit; damaged copies do no harm
+add_test( NAME vrml_shapes COMMAND kpcli libpack checkvrml ${CMAKE_SOURCE_DIR}/samples/calc/vrml/models/shapes.wrl )
+set_tests_properties( vrml_shapes PROPERTIES PASS_REGULAR_EXPRESSION
+                      "colours=3 triangles=72 volume=270.193 box=-7.620 0.000 0.000 25.400 15.240 2.540.*damaged copies=" )
 # the 3D view: camera, then the sample boards with their parts (placement: tools/oracle/scene3d_compare.py)
 add_test( NAME camera3d COMMAND kpcli check3d ${NETLOOM_PIC} )
 add_test( NAME scene3d_sample
@@ -342,6 +347,13 @@ if( NETLOOM_STEP_FOUND )
                       ${CMAKE_BINARY_DIR}/scene3d_same.png 160 --models ${NETLOOM_MODELS} --list )
     set_tests_properties( scene3d_same_name PROPERTIES PASS_REGULAR_EXPRESSION
                           "107.0000.-102.0000.1.6000.113.0000.-98.0000.4.1000.OWN1.*parts=3 boxes=0 meshes=4 " )
+    # V1 names the VRML file, S1 the STEP file of the same name (another block); D1's VRML file is cut off and
+    # the STEP file stands in; OLD1 is VRML 1.0, which is not read
+    add_test( NAME scene3d_vrml
+              COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/vrml/vrml.kicad_pcb
+                      ${CMAKE_BINARY_DIR}/scene3d_vrml.png 160 --list )
+    set_tests_properties( scene3d_vrml PROPERTIES PASS_REGULAR_EXPRESSION
+                          "98.5400.-100.0000.1.6000.101.0800.-97.4600.4.1400.V1.*103.0000.-102.0000.1.6000.109.0000.-98.0000.4.1000.S1.*113.0000.-102.0000.1.6000.119.0000.-98.0000.4.1000.D1.*parts=5 boxes=1 .*box.OLD1" )
     add_test( NAME step_converter
               COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
                       --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )

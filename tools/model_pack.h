@@ -21,4 +21,7 @@ int PackModelsFor( int argc, char** argv );
 /// encoding, and damaged copies are refused or harmless.
 int CheckModels( const char* aPack );
 
+/// Reads a VRML file, prints what is in it, then reads thousands of damaged copies.
+int CheckVrml( const char* aFile );
+
 #endif

@@ -128,7 +128,7 @@ impl Builder<'_> {
             }
 
             if let Some(r) = entity.record("REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION") {
-                placed.extend(r.args.last().and_then(Value::as_ref).map(|t| (a, b, t)));
+                placed.extend(r.args.last().and_then(Value::as_ref).map(|t| (*id, a, b, t)));
             } else {
                 // the same thing described twice
                 let (x, y) = (find(&groups, a), find(&groups, b));
@@ -141,9 +141,14 @@ impl Builder<'_> {
 
         let mut children: HashMap<u64, Vec<(u64, Frame)>> = HashMap::new();
         let mut inner: HashSet<u64> = HashSet::new();
+        let components = self.components();
 
-        for (child, parent, transformation) in placed {
-            let Some(local) = self.transformation(child, parent, transformation) else { continue };
+        for (relation, first, second, transformation) in placed {
+            // most programs write the child first, SolidWorks also the other way round
+            let is_child = |r: u64| components.get(&relation).is_some_and(|c| c.iter().any(|c| find(&groups, *c) == find(&groups, r)));
+            let turned = is_child(second) && !is_child(first);
+            let (child, parent) = if turned { (second, first) } else { (first, second) };
+            let Some(local) = self.transformation(child, parent, transformation, turned) else { continue };
             let (c, p) = (find(&groups, child), find(&groups, parent));
 
             if c != p {
@@ -194,10 +199,42 @@ impl Builder<'_> {
         }
     }
 
-    /// The place of a child in its parent (ITEM_DEFINED_TRANSFORMATION).
-    fn transformation(&self, child: u64, parent: u64, id: u64) -> Option<Frame> {
+    /// The representations of the child that each placed relation is about, as the product structure
+    /// has it: CONTEXT_DEPENDENT_SHAPE_REPRESENTATION -> NEXT_ASSEMBLY_USAGE_OCCURRENCE -> product.
+    fn components(&self) -> HashMap<u64, Vec<u64>> {
+        let file = self.file;
+        let at = |id: u64, k: usize| file.get(id)?.records[0].args.get(k)?.as_ref();
+        let mut shapes: HashMap<u64, Vec<u64>> = HashMap::new();
+
+        for (id, _) in file.all("SHAPE_DEFINITION_REPRESENTATION") {
+            if let (Some(product), Some(r)) = (at(id, 0).and_then(|d| at(d, 2)), at(id, 1)) {
+                shapes.entry(product).or_default().push(r);
+            }
+        }
+
+        let mut out = HashMap::new();
+
+        for (id, _) in file.all("CONTEXT_DEPENDENT_SHAPE_REPRESENTATION") {
+            let Some(usage) = at(id, 1).and_then(|d| at(d, 2)) else { continue };
+
+            if !file.get(usage).is_some_and(|u| u.is("NEXT_ASSEMBLY_USAGE_OCCURRENCE")) {
+                continue;
+            }
+
+            if let (Some(relation), Some(list)) = (at(id, 0), at(usage, 4).and_then(|p| shapes.get(&p))) {
+                out.insert(relation, list.clone());
+            }
+        }
+
+        out
+    }
+
+    /// The place of a child in its parent (ITEM_DEFINED_TRANSFORMATION); its second item is the
+    /// child's when the relation names the parent first (turned).
+    fn transformation(&self, child: u64, parent: u64, id: u64, turned: bool) -> Option<Frame> {
         let args = &self.file.get(id)?.record("ITEM_DEFINED_TRANSFORMATION")?.args;
-        let (a, b) = (args.get(2)?.as_ref()?, args.get(3)?.as_ref()?);
+        let (first, second) = (args.get(2)?.as_ref()?, args.get(3)?.as_ref()?);
+        let (a, b) = if turned { (second, first) } else { (first, second) };
         let has = |r: u64, item: u64| self.representations.get(&r).is_some_and(|r| r.items.contains(&item));
         let (from, to) = if has(child, b) && has(parent, a) && !has(child, a) { (b, a) } else { (a, b) };
         Some(Frame::IDENTITY.moved(&self.frame(child, from)?, &self.frame(parent, to)?))
@@ -525,6 +562,25 @@ mod tests {
         let (volume, lo, hi) = measure(&parts);
         assert!((volume - 48.0).abs() < 1e-9, "{volume}");
         assert_eq!((lo, hi), ([0.0, 0.0, 100.0], [10.0, 3.0, 104.0]));
+    }
+
+    #[test]
+    fn assembly_with_the_parent_first() {
+        // the box stands at x = 10 in the group; only the product structure tells which one is the child
+        let assembly = |relation: &str, items: &str| format!("{}{PLACES}#5=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#51,#1000),#1);\
+            #8=SHAPE_REPRESENTATION('',(#51,#55),#1);#60=(REPRESENTATION_RELATIONSHIP('','',{relation}) \
+            REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#61) SHAPE_REPRESENTATION_RELATIONSHIP());\
+            #61=ITEM_DEFINED_TRANSFORMATION('','',{items});#80=PRODUCT_DEFINITION('','',$,$);#81=PRODUCT_DEFINITION('','',$,$);\
+            #82=PRODUCT_DEFINITION_SHAPE('','',#80);#83=PRODUCT_DEFINITION_SHAPE('','',#81);\
+            #84=SHAPE_DEFINITION_REPRESENTATION(#82,#8);#85=SHAPE_DEFINITION_REPRESENTATION(#83,#5);\
+            #86=NEXT_ASSEMBLY_USAGE_OCCURRENCE('','','',#80,#81,$);#87=PRODUCT_DEFINITION_SHAPE('','',#86);\
+            #88=CONTEXT_DEPENDENT_SHAPE_REPRESENTATION(#60,#87);", cube(1000, ""));
+
+        for (relation, items) in [("#5,#8", "#51,#55"), ("#8,#5", "#55,#51"), ("#8,#5", "#51,#55")] {
+            let (volume, lo, hi) = measure(&run(&assembly(relation, items)).0);
+            assert!((volume - 24.0).abs() < 1e-9, "{volume}");
+            assert_eq!((lo, hi), ([7.0, 0.0, 0.0], [10.0, 2.0, 4.0]), "{relation} {items}");
+        }
     }
 
     #[test]
