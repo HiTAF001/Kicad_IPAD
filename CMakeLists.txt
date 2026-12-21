@@ -167,6 +167,15 @@ add_test( NAME sch_field_units
                   "-DOPS=symbol ${NETLOOM_PARTS} Dual 50.8 50.8 0 1 U1 symbol ${NETLOOM_PARTS} Dual 76.2 50.8 0 2 U1 field U1A Footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm field U1B Value LM358"
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
 
+# a tap snaps like a wire end (kp_sch_snap): onto a wire at a grid point, else the grid, onto a
+# pin (KiCad 10's ERC: a flag put there this way clears the pin's "not connected"); a second
+# flag on the same pin is refused
+add_test( NAME sch_snap
+          COMMAND kpcli schedit ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch ${CMAKE_BINARY_DIR}/sch_snap
+                  snapjunction 80.1 106.4 snapjunction 20.1 20.3 snapnoconnect 171.85 130.5 )
+set_tests_properties( sch_snap PROPERTIES PASS_REGULAR_EXPRESSION
+                      "-> 80.01,106.68 \\[kind 3\\].*-> 20.32,20.32 \\[kind 0\\].*-> 171.45,130.81 \\[kind 1\\]: FAILED No change" )
+
 # an old file is refused, not damaged
 add_test( NAME sch_add_symbol_old
           COMMAND kpcli schedit ${NETLOOM_SYM}/kicad7.kicad_sch ${CMAKE_BINARY_DIR}/sch_add_symbol/7

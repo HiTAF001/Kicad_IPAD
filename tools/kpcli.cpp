@@ -1903,12 +1903,23 @@ static int cmdSchEdit( int argc, char** argv )
 
             ok = xy.size() >= 4 && kp_sch_edit_add_wire( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
         }
-        else if( ( op == "junction" || op == "noconnect" ) && need( 2 ) )
+        else if( ( op == "junction" || op == "noconnect" || op == "snapjunction" || op == "snapnoconnect" )
+                 && need( 2 ) )
         {
             double x = atof( argv[i] ), y = atof( argv[i + 1] );
             desc += std::string( " " ) + argv[i] + "," + argv[i + 1];
-            ok = op == "junction" ? kp_sch_edit_add_junction( doc, b, x, y, err, sizeof( err ) )
-                                  : kp_sch_edit_add_no_connect( doc, b, x, y, err, sizeof( err ) );
+
+            // the app's tap: snap to the nearest connection point first (1 mm, as kp_sch_edit_route here)
+            if( op == "snapjunction" || op == "snapnoconnect" )
+            {
+                char buf[64];
+                int  kind = kp_sch_snap( b, x, y, 1.27, 1.0, &x, &y );
+                snprintf( buf, sizeof( buf ), " -> %g,%g [kind %d]", x, y, kind );
+                desc += buf;
+            }
+
+            ok = ( op == "junction" || op == "snapjunction" ) ? kp_sch_edit_add_junction( doc, b, x, y, err, sizeof( err ) )
+                                                               : kp_sch_edit_add_no_connect( doc, b, x, y, err, sizeof( err ) );
             i += 2;
         }
         else if( op == "symbol" && need( 4 ) )

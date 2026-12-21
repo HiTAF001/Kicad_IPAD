@@ -614,6 +614,14 @@ int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* board, double
 int32_t kp_sch_edit_route( const kp_board* board, const double* xy, int32_t point_count, double grid,
                            double snap_radius, double* out_xy, int32_t max_points, int32_t* start_kind,
                            int32_t* end_kind );
+/**
+ * Where a tap lands for a label, no-connect flag or junction: the nearest connection point (pin,
+ * wire end, junction ...) within snap_radius, else a grid point on a nearby wire, else the grid
+ * (mm, 0 = 1.27). Writes the point; returns its KP_SCH_ANCHOR_* kind, -1 if the board is not a
+ * schematic sheet.
+ */
+int32_t kp_sch_snap( const kp_board* board, double x, double y, double grid, double snap_radius, double* out_x,
+                     double* out_y );
 
 /* ------------------------------------------------------------------------------------------
  * Phase 7: update PCB from schematic (KiCad's "Update PCB from Schematic" with its default

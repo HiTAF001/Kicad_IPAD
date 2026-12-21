@@ -2705,6 +2705,36 @@ extern "C" int32_t kp_sch_edit_route( const kp_board* board, const double* xy, i
 }
 
 
+extern "C" int32_t kp_sch_snap( const kp_board* board, double x, double y, double grid, double snap_radius,
+                                double* out_x, double* out_y )
+{
+    if( !board || !board->sch )
+        return -1;
+
+    kp::SchRoute r;
+
+    try
+    {
+        r = kp::SchSnapPoint( *board->sch, board->sheet, kp::Pt( x, y ), grid, snap_radius );
+    }
+    catch( const std::exception& )
+    {
+        return -1;
+    }
+
+    if( r.points.empty() )
+        return -1;
+
+    if( out_x )
+        *out_x = r.points.front().x;
+
+    if( out_y )
+        *out_y = r.points.front().y;
+
+    return (int32_t) r.start;
+}
+
+
 // ---- Phase 7: update PCB from schematic
 
 #include "sch_to_pcb.h"

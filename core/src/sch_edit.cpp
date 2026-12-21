@@ -3297,6 +3297,33 @@ double median( std::vector<double> v )
 } // anonymous namespace
 
 
+SchRoute SchSnapPoint( const Schematic& aSch, int aSheet, const Pt& aPoint, double aGrid, double aSnapRadius )
+{
+    SchRoute snap;
+
+    if( aSheet < 0 || aSheet >= (int) aSch.sheets.size() )
+        return snap;
+
+    if( aGrid <= 0 )
+        aGrid = SCH_GRID;
+
+    SchDocument   dummy;
+    SchEditTarget t { dummy, aSch, aSheet };
+    Ctx           c( t );
+    c.node = &aSch.sheets[(size_t) aSheet];
+
+    if( c.node->screen < 0 || c.node->screen >= (int) aSch.screens.size() )
+        return snap;
+
+    c.sc = &aSch.screens[(size_t) c.node->screen];
+    const Snap s = snapEnd( c, buildGeo( c ), aPoint, aGrid, aSnapRadius );
+    snap.points.push_back( s.p );
+    snap.start = s.kind;
+    snap.end = s.kind;
+    return snap;
+}
+
+
 SchRoute SchRouteStroke( const Schematic& aSch, int aSheet, const std::vector<Pt>& aStroke, double aGrid,
                          double aSnapRadius )
 {

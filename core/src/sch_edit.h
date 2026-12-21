@@ -110,6 +110,11 @@ struct SchRoute
 SchRoute SchRouteStroke( const Schematic& aSch, int aSheet, const std::vector<Pt>& aStroke, double aGrid,
                          double aSnapRadius );
 
+/// One point snapped as a wire end would be: the nearest connection point within aSnapRadius,
+/// else a grid point on a nearby wire, else the grid. The result has one point (none if the
+/// sheet is not valid) and its kind in start.
+SchRoute SchSnapPoint( const Schematic& aSch, int aSheet, const Pt& aPoint, double aGrid, double aSnapRadius );
+
 } // namespace kp
 
 #endif
