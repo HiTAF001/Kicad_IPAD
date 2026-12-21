@@ -1190,6 +1190,60 @@ int32_t kp_edit_set_zone( kp_doc* doc, const kp_board* board, int32_t zone, cons
 int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board, int32_t zone, const double* xy,
                                   int32_t point_count, char* error, size_t error_size );
 
+/* ------------------------------------------------------------------------------------------
+ * Schematic electrical rule check (ERC).
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_erc kp_erc;
+
+enum
+{
+    KP_ERC_SEVERITY_ERROR = 0,
+    KP_ERC_SEVERITY_WARNING = 1,
+    KP_ERC_SEVERITY_EXCLUSION = 2
+};
+
+typedef struct
+{
+    int32_t code;       /**< check code, see kp_erc_key() */
+    int32_t severity;   /**< KP_ERC_SEVERITY_* */
+    int32_t sheet;      /**< index into the schematic's sheets (0 = root) */
+    int32_t item_count; /**< number of items involved, see kp_erc_item() */
+    double  x, y;       /**< position of the first item, mm (0 if none) */
+} kp_erc_violation;
+
+typedef struct
+{
+    double      x, y;        /**< item position on the sheet, mm */
+    const char* description; /**< translated description of the item */
+    const char* uuid;        /**< item UUID, "" if none */
+} kp_erc_item_info;
+
+/** Run schematic ERC on a schematic board (kp_board_load_sch). project_json: the .kicad_pro
+ *  text next to the schematic, or NULL for KiCad 10 defaults. Returns NULL if not a schematic. */
+kp_erc*     kp_sch_erc( const kp_board* board, const char* project_json, size_t project_length );
+/** Free an ERC result returned by kp_sch_erc(). */
+void        kp_erc_free( kp_erc* erc );
+/** Total number of reported violations (including exclusions). */
+int32_t     kp_erc_count( const kp_erc* erc );
+/** Details of violation at index: code, severity, sheet index, item count, first position. */
+void        kp_erc_get( const kp_erc* erc, int32_t index, kp_erc_violation* out );
+/** Details of item_index within violation index: position, description and UUID. */
+void        kp_erc_item( const kp_erc* erc, int32_t index, int32_t item_index, kp_erc_item_info* out );
+/** Translated one-line description of the violation at index. */
+const char* kp_erc_message( const kp_erc* erc, int32_t index );
+/** Number of ERC check codes implemented. */
+int32_t     kp_erc_code_count( void );
+/** KiCad violation type key for code (e.g. "pin_not_connected"). */
+const char* kp_erc_key( int32_t code );
+/** Number of violations with error severity (excluding exclusions). */
+int32_t     kp_erc_error_count( const kp_erc* erc );
+/** Number of violations with warning severity (excluding exclusions). */
+int32_t     kp_erc_warning_count( const kp_erc* erc );
+/** Number of excluded violations. */
+int32_t     kp_erc_exclusion_count( const kp_erc* erc );
+/** Run time of the ERC check in milliseconds. */
+double      kp_erc_ms( const kp_erc* erc );
+
 #ifdef __cplusplus
 }
 #endif

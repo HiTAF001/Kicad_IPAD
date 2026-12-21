@@ -5,7 +5,7 @@ KiCad's demo projects pass ERC, so each project is also broken on purpose: copie
 change each (a wire, junction, no-connect flag or label removed, a label renamed by case or
 moved off its wire, a reference doubled or made "R?"). For every copy both ERCs run and their
 violations are compared one by one: same sheet path, same type, same item positions (0.01 mm).
-Only the types Netloom checks are compared (--types; default: those in kpcli's "checks" list),
+Positions within 0.02 mm count as equal (KiCad rounds to 0.01 mm). Only the types Netloom checks are compared (--types; default: those in kpcli's "checks" list),
 less duplicate_reference and unannotated: kicad-cli 10 does not report those two (its ERC skips
 the annotation check the ERC dialog runs first), so they are tested by ctest fixtures instead.
 
@@ -214,7 +214,30 @@ def compare( kpcli, root, tag, work, types ):
     use = types if types is not None else set( n.get( 'checks', [] ) ) - NOT_IN_KICAD_CLI
     kv = violations( k, 100.0, use )
     nv = violations( n, 1.0, use )
-    return kv - nv, nv - kv, kv
+    missing, extra = kv - nv, nv - kv
+    pair_rounding( missing, extra )
+    return missing, extra, kv
+
+
+def pair_rounding( missing, extra, tol=0.02 ):
+    """Drop missing / extra pairs that differ only by rounding: KiCad writes 0.01 mm steps, so
+    109.855 can be 109.85 on one side and 109.86 on the other."""
+    for m in list( missing ):
+        for e in list( extra ):
+            if missing[m] <= 0:
+                break
+
+            if extra[e] <= 0 or m[:2] != e[:2] or len( m[2] ) != len( e[2] ):
+                continue
+
+            if all( abs( a[0] - b[0] ) <= tol and abs( a[1] - b[1] ) <= tol for a, b in zip( m[2], e[2] ) ):
+                n = min( missing[m], extra[e] )
+                missing[m] -= n
+                extra[e] -= n
+
+    for c in ( missing, extra ):
+        for key in [ k for k, v in c.items() if v <= 0 ]:
+            del c[key]
 
 
 def main():

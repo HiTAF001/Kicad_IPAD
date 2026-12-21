@@ -1508,6 +1508,248 @@ static int cmdDrc( int argc, char** argv )
 }
 
 
+static std::string jsonEscape( const char* aText )
+{
+    std::string out = "\"";
+
+    if( aText )
+    {
+        for( const unsigned char* p = (const unsigned char*) aText; *p; ++p )
+        {
+            unsigned char c = *p;
+
+            if( c == '"' )
+                out += "\\\"";
+            else if( c == '\\' )
+                out += "\\\\";
+            else if( c == '\b' )
+                out += "\\b";
+            else if( c == '\f' )
+                out += "\\f";
+            else if( c == '\n' )
+                out += "\\n";
+            else if( c == '\r' )
+                out += "\\r";
+            else if( c == '\t' )
+                out += "\\t";
+            else if( c < 0x20 )
+            {
+                char buf[8];
+                snprintf( buf, sizeof( buf ), "\\u%04x", (unsigned) c );
+                out += buf;
+            }
+            else
+                out += (char) c;
+        }
+    }
+
+    out += "\"";
+    return out;
+}
+
+
+static std::string sheetPathOf( const kp_board* aBoard, int32_t aSheet )
+{
+    std::vector<std::string> names;
+
+    for( int32_t s = aSheet; s > 0; )
+    {
+        kp_sheet_info info;
+        kp_sch_sheet_info( aBoard, s, &info );
+        names.push_back( kp_sch_sheet_name( aBoard, s ) );
+        s = info.parent;
+    }
+
+    std::string path = "/";
+
+    for( auto it = names.rbegin(); it != names.rend(); ++it )
+        path += *it + "/";
+
+    return path;
+}
+
+
+static int cmdErc( int argc, char** argv )
+{
+    // erc <root.kicad_sch> [--json OUT] [--pro file.kicad_pro | --no-pro] [--quiet]
+    const char* path = argv[0];
+    std::string jsonPath, proPath, pro;
+    bool        noPro = false, quiet = false;
+
+    for( int i = 1; i < argc; ++i )
+    {
+        std::string a = argv[i];
+
+        if( a == "--json" && i + 1 < argc )
+            jsonPath = argv[++i];
+        else if( a == "--pro" && i + 1 < argc )
+            proPath = argv[++i];
+        else if( a == "--no-pro" )
+            noPro = true;
+        else if( a == "--quiet" )
+            quiet = true;
+    }
+
+    if( proPath.empty() && !noPro )
+    {
+        std::string p = path;
+
+        if( p.size() > 10 && p.compare( p.size() - 10, 10, ".kicad_sch" ) == 0 )
+            proPath = p.substr( 0, p.size() - 10 ) + ".kicad_pro";
+    }
+
+    if( !proPath.empty() && !readFile( proPath.c_str(), pro ) )
+        pro.clear();
+
+    kp_board* b = loadSchematic( path );
+
+    if( !b )
+        return 1;
+
+    kp_erc* e = kp_sch_erc( b, pro.empty() ? nullptr : pro.data(), pro.size() );
+
+    if( !e )
+    {
+        kp_board_free( b );
+        return 1;
+    }
+
+    const int32_t nSheets = kp_sch_sheet_count( b );
+    const int32_t n = kp_erc_count( e );
+    std::map<std::string, int> counts;
+    std::vector<std::vector<int32_t>> bySheet( (size_t) std::max( 1, nSheets ) );
+
+    for( int32_t i = 0; i < n; ++i )
+    {
+        kp_erc_violation v;
+        kp_erc_get( e, i, &v );
+        const char* key = kp_erc_key( v.code );
+
+        if( v.severity != KP_ERC_SEVERITY_EXCLUSION )
+            counts[key]++;
+
+        if( v.sheet >= 0 && v.sheet < (int32_t) bySheet.size() )
+            bySheet[(size_t) v.sheet].push_back( i );
+
+        if( !quiet )
+        {
+            const char* sev = v.severity == KP_ERC_SEVERITY_ERROR     ? "E"
+                              : v.severity == KP_ERC_SEVERITY_WARNING ? "W"
+                                                                      : "X";
+            std::string sp = sheetPathOf( b, v.sheet );
+            printf( "[%s] %-26s %s (%.4f, %.4f) | %s", sp.c_str(), key, sev, v.x, v.y, kp_erc_message( e, i ) );
+
+            for( int32_t k = 0; k < v.item_count; ++k )
+            {
+                kp_erc_item_info it;
+                kp_erc_item( e, i, k, &it );
+                printf( "%s%s", k == 0 ? ": " : " ; ", it.description );
+            }
+
+            printf( "\n" );
+        }
+    }
+
+    printf( "erc: %d errors, %d warnings", kp_erc_error_count( e ), kp_erc_warning_count( e ) );
+
+    if( kp_erc_exclusion_count( e ) > 0 )
+        printf( ", %d exclusions", kp_erc_exclusion_count( e ) );
+
+    printf( "\n" );
+
+    for( const auto& [k, c] : counts )
+        printf( "count %s %d\n", k.c_str(), c );
+
+    if( !jsonPath.empty() )
+    {
+        std::ofstream o( jsonPath, std::ios::binary );
+
+        if( !o )
+        {
+            fprintf( stderr, "cannot write %s\n", jsonPath.c_str() );
+            kp_erc_free( e );
+            kp_board_free( b );
+            return 1;
+        }
+
+        std::filesystem::path src( path );
+        o << "{\n";
+        o << "  \"source\": " << jsonEscape( src.filename().string().c_str() ) << ",\n";
+        o << "  \"coordinate_units\": \"mm\",\n";
+        o << "  \"checks\": [";
+
+        const int32_t nc = kp_erc_code_count();
+
+        for( int32_t c = 0; c < nc; ++c )
+            o << ( c ? ", " : "" ) << jsonEscape( kp_erc_key( c ) );
+
+        o << "],\n";
+        o << "  \"sheets\": [\n";
+
+        bool firstSheet = true;
+
+        for( int32_t s = 0; s < nSheets; ++s )
+        {
+            if( !firstSheet )
+                o << ",\n";
+
+            firstSheet = false;
+            o << "    {\n";
+            o << "      \"path\": " << jsonEscape( sheetPathOf( b, s ).c_str() ) << ",\n";
+            o << "      \"violations\": [";
+
+            const auto& vs = bySheet[(size_t) s];
+
+            for( size_t vi = 0; vi < vs.size(); ++vi )
+            {
+                const int32_t idx = vs[vi];
+                kp_erc_violation v;
+                kp_erc_get( e, idx, &v );
+                const char* sevStr = v.severity == KP_ERC_SEVERITY_ERROR     ? "error"
+                                     : v.severity == KP_ERC_SEVERITY_WARNING ? "warning"
+                                                                             : "exclusion";
+
+                if( vi > 0 )
+                    o << ",";
+
+                o << "\n        {\n";
+                o << "          \"type\": " << jsonEscape( kp_erc_key( v.code ) ) << ",\n";
+                o << "          \"severity\": " << jsonEscape( sevStr ) << ",\n";
+                o << "          \"description\": " << jsonEscape( kp_erc_message( e, idx ) ) << ",\n";
+                o << "          \"items\": [";
+
+                for( int32_t k = 0; k < v.item_count; ++k )
+                {
+                    kp_erc_item_info it;
+                    kp_erc_item( e, idx, k, &it );
+                    char posBuf[96];
+                    snprintf( posBuf, sizeof( posBuf ), "{\"x\": %.4f, \"y\": %.4f}", it.x, it.y );
+
+                    if( k > 0 )
+                        o << ",";
+
+                    o << "\n            {\"description\": " << jsonEscape( it.description )
+                      << ", \"pos\": " << posBuf
+                      << ", \"uuid\": " << jsonEscape( it.uuid ) << "}";
+                }
+
+                o << ( v.item_count > 0 ? "\n          ]" : "]" ) << "\n";
+                o << "        }";
+            }
+
+            o << ( !vs.empty() ? "\n      ]\n" : "]\n" );
+            o << "    }";
+        }
+
+        o << "\n  ]\n}\n";
+    }
+
+    kp_erc_free( e );
+    kp_board_free( b );
+    return 0;
+}
+
+
 static int cmdFab( int argc, char** argv )
 {
     // fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]
@@ -3450,6 +3692,9 @@ int main( int argc, char** argv )
 
     if( argc >= 3 && !strcmp( argv[1], "drc" ) )
         return cmdDrc( argc - 2, argv + 2 );
+
+    if( argc >= 3 && !strcmp( argv[1], "erc" ) )
+        return cmdErc( argc - 2, argv + 2 );
 
     if( argc >= 3 && !strcmp( argv[1], "sheets" ) )
         return cmdSheets( argv[2] );

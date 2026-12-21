@@ -355,10 +355,21 @@ private:
             if( N c = n.find( "color" ) )
                 j.color = parseColor( c );
 
+            if( N u = n.find( "uuid" ) )
+                j.uuid = S( u.str( 0 ) );
+
             m_s.junctions.push_back( j );
         }
         else if( k == "no_connect" )
-            m_s.noConnects.push_back( { xy( n.find( "at" ) ) } );
+        {
+            SchNoConnect nc;
+            nc.pos = xy( n.find( "at" ) );
+
+            if( N u = n.find( "uuid" ) )
+                nc.uuid = S( u.str( 0 ) );
+
+            m_s.noConnects.push_back( nc );
+        }
         else if( k == "bus_entry" )
         {
             SchBusEntry b;
@@ -368,6 +379,10 @@ private:
                 b.size = xy( sz );
 
             b.stroke = parseStroke( n.find( "stroke" ) );
+
+            if( N u = n.find( "uuid" ) )
+                b.uuid = S( u.str( 0 ) );
+
             m_s.busEntries.push_back( b );
         }
         else if( k == "label" || k == "global_label" || k == "hierarchical_label" || k == "netclass_flag"
@@ -866,6 +881,9 @@ private:
             {
                 if( N alt = c.find( "alternate" ) )
                     s.pinAlternates[S( c.str( 0 ) )] = S( alt.str( 0 ) );
+
+                if( N u = c.find( "uuid" ) )
+                    s.pinUuids[S( c.str( 0 ) )] = S( u.str( 0 ) );
             }
             else if( k == "instances" )
             {
@@ -901,12 +919,15 @@ private:
         if( N p = n.find( "pts" ) )
             p.each( "xy", [&]( const N& q ) { pts.push_back( xy( q ) ); } );
 
-        SchStroke st = parseStroke( n.find( "stroke" ) );
+        SchStroke   st = parseStroke( n.find( "stroke" ) );
+        std::string uuid;
+
+        if( N u = n.find( "uuid" ) )
+            uuid = S( u.str( 0 ) );
 
         for( size_t i = 0; i + 1 < pts.size(); ++i )
         {
-            m_s.lines.push_back( { kind, pts[i], pts[i + 1], st } );
-            m_s.lines.back().point = (int) i;
+            m_s.lines.push_back( { kind, pts[i], pts[i + 1], st, -1, (int) i, uuid } );
         }
     }
 
@@ -920,7 +941,7 @@ private:
         // two points without a fill: a graphic line (notes layer)
         if( g.pts.size() == 2 && g.fill == SchFill::NONE )
         {
-            m_s.lines.push_back( { SchLine::NOTES, g.pts[0], g.pts[1], g.stroke } );
+            m_s.lines.push_back( { SchLine::NOTES, g.pts[0], g.pts[1], g.stroke, -1, 0, {} } );
             return;
         }
 

@@ -169,6 +169,7 @@ struct SchSymbol
     std::vector<SchField>       fields; ///< positions in the unrotated symbol frame + pos
     std::vector<SymbolInstance> instances;
     std::map<std::string, std::string> pinAlternates; ///< pin number -> alternate name
+    std::map<std::string, std::string> pinUuids;      ///< pin number -> uuid
     int          item = -1; ///< top-level item of the file it came from (n-th child list of the root)
 };
 
@@ -176,33 +177,37 @@ struct SchLine
 {
     enum Kind : uint8_t { WIRE, BUS, NOTES };
 
-    Kind      kind = WIRE;
-    Pt        a, b;
-    SchStroke stroke;
-    int       item = -1;  ///< top-level item of the file (see SchSymbol::item)
-    int       point = 0;  ///< index of a in the item's points (wires may have more than two)
+    Kind        kind = WIRE;
+    Pt          a, b;
+    SchStroke   stroke;
+    int         item = -1;  ///< top-level item of the file (see SchSymbol::item)
+    int         point = 0;  ///< index of a in the item's points (wires may have more than two)
+    std::string uuid;
 };
 
 struct SchJunction
 {
-    Pt     pos;
-    double diameter = 0.0; ///< 0 = default
-    Color  color { 0, 0, 0, 0 };
-    int    item = -1;
+    Pt          pos;
+    double      diameter = 0.0; ///< 0 = default
+    Color       color { 0, 0, 0, 0 };
+    int         item = -1;
+    std::string uuid;
 };
 
 struct SchNoConnect
 {
-    Pt  pos;
-    int item = -1;
+    Pt          pos;
+    int         item = -1;
+    std::string uuid;
 };
 
 struct SchBusEntry
 {
-    Pt        pos;
-    Pt        size { 2.54, 2.54 };
-    SchStroke stroke;
-    int       item = -1;
+    Pt          pos;
+    Pt          size { 2.54, 2.54 };
+    SchStroke   stroke;
+    int         item = -1;
+    std::string uuid;
 };
 
 enum class LabelShape : uint8_t { INPUT, OUTPUT, BIDI, TRISTATE, PASSIVE, DOT, ROUND, DIAMOND, RECTANGLE };

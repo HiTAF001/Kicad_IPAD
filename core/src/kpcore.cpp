@@ -19,6 +19,7 @@
 #include "fab.h"
 #include "gerber.h"
 #include "schematic.h"
+#include "sch_erc.h"
 #include "part_models.h"
 #include "scene3d.h"
 #include "sch_pick.h"
@@ -4590,4 +4591,157 @@ extern "C" int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board,
 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::SetZoneOutline( t, zone, outline, err ); } );
+}
+
+
+/* ------------------------------------------------------------------------------------------
+ * Schematic ERC
+ * ------------------------------------------------------------------------------------------ */
+
+struct kp_erc
+{
+    std::vector<kp::ErcViolation> violations;
+    int32_t                       errors = 0;
+    int32_t                       warnings = 0;
+    int32_t                       exclusions = 0;
+    double                        ms = 0.0;
+};
+
+
+extern "C" kp_erc* kp_sch_erc( const kp_board* board, const char* project_json, size_t project_length )
+{
+    if( !board || !board->sch )
+        return nullptr;
+
+    kp_erc* e = new( std::nothrow ) kp_erc();
+
+    if( !e )
+        return nullptr;
+
+    try
+    {
+        auto            t0 = std::chrono::steady_clock::now();
+        kp::ErcSettings settings = kp::ResolveErcSettings( project_json, project_length );
+        e->violations = kp::RunSchematicErc( *board->sch, settings );
+
+        for( const kp::ErcViolation& v : e->violations )
+        {
+            if( v.severity == kp::ErcSeverity::ERROR )
+                e->errors++;
+            else if( v.severity == kp::ErcSeverity::WARNING )
+                e->warnings++;
+            else if( v.severity == kp::ErcSeverity::EXCLUSION )
+                e->exclusions++;
+        }
+
+        e->ms = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - t0 ).count();
+    }
+    catch( const std::exception& )
+    {
+        e->violations.clear();
+    }
+
+    return e;
+}
+
+
+extern "C" void kp_erc_free( kp_erc* erc )
+{
+    delete erc;
+}
+
+
+extern "C" int32_t kp_erc_count( const kp_erc* erc )
+{
+    return erc ? (int32_t) erc->violations.size() : 0;
+}
+
+
+extern "C" void kp_erc_get( const kp_erc* erc, int32_t index, kp_erc_violation* out )
+{
+    if( !erc || !out || index < 0 || index >= (int32_t) erc->violations.size() )
+        return;
+
+    const kp::ErcViolation& v = erc->violations[(size_t) index];
+    *out = kp_erc_violation {};
+    out->code = (int32_t) v.code;
+    out->severity = v.severity == kp::ErcSeverity::ERROR     ? KP_ERC_SEVERITY_ERROR
+                    : v.severity == kp::ErcSeverity::WARNING ? KP_ERC_SEVERITY_WARNING
+                                                             : KP_ERC_SEVERITY_EXCLUSION;
+    out->sheet = v.sheet;
+    out->item_count = (int32_t) v.items.size();
+
+    if( !v.items.empty() )
+    {
+        out->x = v.items[0].pos.x;
+        out->y = v.items[0].pos.y;
+    }
+}
+
+
+extern "C" void kp_erc_item( const kp_erc* erc, int32_t index, int32_t item_index, kp_erc_item_info* out )
+{
+    if( !out )
+        return;
+
+    *out = kp_erc_item_info { 0.0, 0.0, "", "" };
+
+    if( !erc || index < 0 || index >= (int32_t) erc->violations.size() )
+        return;
+
+    const kp::ErcViolation& v = erc->violations[(size_t) index];
+
+    if( item_index < 0 || item_index >= (int32_t) v.items.size() )
+        return;
+
+    const kp::ErcItem& it = v.items[(size_t) item_index];
+    out->x = it.pos.x;
+    out->y = it.pos.y;
+    out->description = it.description.c_str();
+    out->uuid = it.uuid.c_str();
+}
+
+
+extern "C" const char* kp_erc_message( const kp_erc* erc, int32_t index )
+{
+    if( !erc || index < 0 || index >= (int32_t) erc->violations.size() )
+        return "";
+
+    return erc->violations[(size_t) index].description.c_str();
+}
+
+
+extern "C" int32_t kp_erc_code_count( void )
+{
+    return (int32_t) kp::ErcCode::COUNT;
+}
+
+
+extern "C" const char* kp_erc_key( int32_t code )
+{
+    return code >= 0 && code < (int32_t) kp::ErcCode::COUNT ? kp::ErcKey( (kp::ErcCode) code ) : "";
+}
+
+
+extern "C" int32_t kp_erc_error_count( const kp_erc* erc )
+{
+    return erc ? erc->errors : 0;
+}
+
+
+extern "C" int32_t kp_erc_warning_count( const kp_erc* erc )
+{
+    return erc ? erc->warnings : 0;
+}
+
+
+extern "C" int32_t kp_erc_exclusion_count( const kp_erc* erc )
+{
+    return erc ? erc->exclusions : 0;
+}
+
+
+extern "C" double kp_erc_ms( const kp_erc* erc )
+{
+    return erc ? erc->ms : 0.0;
 }
