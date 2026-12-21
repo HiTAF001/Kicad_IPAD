@@ -57,6 +57,7 @@ fun WelcomeScreen(
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
     onNewBoard: () -> Unit,
+    onBoardFromText: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
     onOpenRecent: (RecentItem) -> Unit,
@@ -108,6 +109,7 @@ fun WelcomeScreen(
                         onOpenFiles = onOpenFiles,
                         onOpenFolder = onOpenFolder,
                         onNewBoard = onNewBoard,
+                        onBoardFromText = onBoardFromText,
                         onNewPart = onNewPart,
                         onOpenLocations = onOpenLocations,
                         modifier = Modifier.weight(1f),
@@ -135,6 +137,7 @@ fun WelcomeScreen(
                     onOpenFiles = onOpenFiles,
                     onOpenFolder = onOpenFolder,
                     onNewBoard = onNewBoard,
+                    onBoardFromText = onBoardFromText,
                     onNewPart = onNewPart,
                     onOpenLocations = onOpenLocations,
                     modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
@@ -212,6 +215,7 @@ private fun WelcomeActionsColumn(
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
     onNewBoard: () -> Unit,
+    onBoardFromText: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
     modifier: Modifier = Modifier,
@@ -257,6 +261,19 @@ private fun WelcomeActionsColumn(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(tr("New board"))
+        }
+
+        OutlinedButton(
+            onClick = onBoardFromText,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.BoardText,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("Board from text"))
         }
 
         OutlinedButton(

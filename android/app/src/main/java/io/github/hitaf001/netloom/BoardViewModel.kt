@@ -10,12 +10,15 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
 import io.github.hitaf001.netloom.core.BoardKind
 import io.github.hitaf001.netloom.core.BoardScene
+import io.github.hitaf001.netloom.core.BoardText
+import io.github.hitaf001.netloom.core.BoardTextResult
 import io.github.hitaf001.netloom.core.DRCEntry
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.DRCReport
@@ -247,12 +250,13 @@ data class SymbolBrowserState(
     val title: String? = null,
 )
 
-/** Floating toast message over the board, with an optional Undo action. */
+/** Floating toast message over the board, with an optional Undo or Details action. */
 data class Toast(
     val id: Int,
     val text: String,
     val isError: Boolean = false,
     val offersUndo: Boolean = false,
+    val offersDetails: Boolean = false,
 )
 
 /** Item that "Delete" in the edit bar would remove, with its localized label. */
@@ -296,6 +300,7 @@ sealed interface PendingAction {
     ) : PendingAction
     data class OpenSample(val sample: SampleBoard) : PendingAction
     class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
+    class OpenBoardText(val data: ByteArray, val name: String) : PendingAction
     data class NewBoard(val layers: Int, val width: Double, val height: Double) : PendingAction
     data object CloseProject : PendingAction
 }
@@ -344,6 +349,7 @@ data class BoardUiState(
     val gridStep: Double = 1.27,
     val activeEditSheet: EditSheet? = null,
     val toast: Toast? = null,
+    val boardTextDialog: BoardTextResult? = null,
     val pendingAction: PendingAction? = null,
     val externalChange: ExternalChange? = null,
     val saveAsRequest: SaveAsRequest? = null,
@@ -688,6 +694,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private class BoardTextFailedException(val result: BoardTextResult) : Exception()
+
     /** The open schematic's files and where each one came from (no uri: a sample). */
     private class SchematicSource(
         val files: List<NamedFile>,
@@ -727,6 +735,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var focusCounter: Int = 0
     private var toastCounter: Int = 0
     private var toastJob: Job? = null
+    private var lastBoardTextResult: BoardTextResult? = null
     private var saveAsCounter: Int = 0
     private var saveAsIsParked: Boolean = false
     private var rebuildGeneration: Int = 0
@@ -892,6 +901,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val uri = intent.data
             if (uri != null) {
                 openUri(uri)
+            }
+        } else if (intent.action == Intent.ACTION_SEND) {
+            val streamUri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            if (streamUri != null) {
+                openUri(streamUri)
+            } else {
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+                if (sharedText != null) {
+                    openBoardFromClipboard(sharedText)
+                }
             }
         }
     }
@@ -1124,10 +1143,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             var writable = false
             var sheetFile: NamedFile? = null
+            var boardTextResult: BoardTextResult? = null
             val result = loadOnBackground {
                 val named = FileReader.read(app, uri)
                 val name = ProjectFiles.fileStem(named.name)
                 when {
+                    BoardText.looksLikeBoardText(named.data) || BoardText.isBoardTextExtension(named.name) ->
+                        convertBoardTextPayload(named.data, BoardText.boardNameForFile(named.name)) {
+                            boardTextResult = it
+                        }
                     LoadedBoard.looksLikeSchematic(named.data) -> {
                         sheetFile = named
                         writable = FileWriter.canWrite(app, uri)
@@ -1137,6 +1161,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         LoadedPayload(LoadedBoard.loadBoard(named.data, name = name), null)
                     LoadedBoard.looksLikeFabrication(named.data) ->
                         LoadedPayload(LoadedBoard.loadFabrication(listOf(named), name = name), null)
+                    BoardText.isTextExtension(named.name) && !BoardText.looksLikeKicadPcb(named.data) ->
+                        convertBoardTextPayload(named.data, BoardText.boardNameForFile(named.name)) {
+                            boardTextResult = it
+                        }
                     else -> {
                         writable = FileWriter.canWrite(app, uri)
                         val doc = BoardDocument.create(named.data)
@@ -1150,16 +1178,120 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
-            finishLoad(
-                result = result,
-                fileUri = uri,
-                fileWritable = writable,
-                project = null,
-                folderUri = null,
-                fileUris = emptyMap(),
-                sheetFile = sheetFile,
-            )
+            if (boardTextResult != null) {
+                finishBoardTextLoad(result, boardTextResult)
+            } else {
+                finishLoad(
+                    result = result,
+                    fileUri = uri,
+                    fileWritable = writable,
+                    project = null,
+                    folderUri = null,
+                    fileUris = emptyMap(),
+                    sheetFile = sheetFile,
+                )
+            }
         }
+    }
+
+    /** Opens Netloom board text pasted from the clipboard; shows a message if it is not board text. */
+    fun openBoardFromClipboard(text: String?) {
+        if (text.isNullOrBlank() || !BoardText.looksLikeBoardText(text)) {
+            showToast(app.tr("The clipboard does not contain board text."), isError = true)
+            return
+        }
+        openBoardText(text.toByteArray(Charsets.UTF_8), app.tr("New board"))
+    }
+
+    /** Converts Netloom board text on a background thread and opens the result as a new unsaved board. */
+    fun openBoardText(data: ByteArray, boardName: String) {
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.OpenBoardText(data, boardName)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        startLoad(boardName)
+        viewModelScope.launch {
+            var converted: BoardTextResult? = null
+            val result = loadOnBackground {
+                convertBoardTextPayload(data, boardName) { converted = it }
+            }
+            finishBoardTextLoad(result, converted)
+        }
+    }
+
+    private fun convertBoardTextPayload(
+        data: ByteArray,
+        boardName: String,
+        onResult: (BoardTextResult) -> Unit,
+    ): LoadedPayload {
+        val converted = BoardText.convert(library.packHandle(), data)
+        onResult(converted)
+        val output = converted.boardBytes
+        if (!converted.ok || output == null) {
+            throw BoardTextFailedException(converted)
+        }
+        val doc = BoardDocument.create(output)
+        val board = try {
+            LoadedBoard.load(doc, name = boardName, fileSize = output.size)
+        } catch (t: Throwable) {
+            doc.close()
+            throw t
+        }
+        return LoadedPayload(board, doc)
+    }
+
+    private fun finishBoardTextLoad(result: Result<LoadedPayload>, converted: BoardTextResult?) {
+        val failure = result.exceptionOrNull()
+        if (failure is BoardTextFailedException) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    boardTextDialog = failure.result,
+                )
+            }
+            return
+        }
+
+        finishLoad(
+            result = result,
+            fileUri = null,
+            fileWritable = false,
+            project = null,
+            folderUri = null,
+            fileUris = emptyMap(),
+        )
+        if (result.isSuccess && _uiState.value.errorMessage == null) {
+            setEditMode(true)
+            if (converted != null) {
+                lastBoardTextResult = if (converted.issues.isNotEmpty()) converted else null
+                val c = converted.counts
+                val countsMsg = app.tr(
+                    "%lld footprints, %lld nets, %lld tracks, %lld vias, %lld zones",
+                    c.footprints,
+                    c.nets,
+                    c.tracks,
+                    c.vias,
+                    c.zones,
+                )
+                val warningsMsg = app.tr("Warnings: %@", converted.warningCount.toString())
+                showToast(
+                    text = "$countsMsg · $warningsMsg",
+                    isError = false,
+                    offersDetails = converted.issues.isNotEmpty(),
+                )
+            }
+        }
+    }
+
+    fun openBoardTextDetails() {
+        val report = lastBoardTextResult ?: return
+        _uiState.update { it.copy(boardTextDialog = report) }
+    }
+
+    fun closeBoardTextDialog() {
+        _uiState.update { it.copy(boardTextDialog = null) }
     }
 
     fun openUris(uris: List<Uri>) {
@@ -1617,6 +1749,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pendingFabExportBytes = null
         pendingSchematicEdits.clear()
         focusAfterRebuild = false
+        lastBoardTextResult = null
         dropPcbPlan()
         document = view.document
         schDocument = view.schDocument
@@ -1643,7 +1776,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             project?.designRules != null -> ProjectFiles.lastPathComponent(project.designRules.name)
             project?.board != null -> "${ProjectFiles.fileStem(project.board.name)}.kicad_dru"
             view.fileUri != null -> "${ProjectFiles.fileStem(FileReader.displayName(app, view.fileUri))}.kicad_dru"
-            else -> "${view.board.name}.kicad_dru"
+            else -> "${ProjectFiles.fileStem(view.board.name)}.kicad_dru"
         }
         val nextCanSaveDesignRules = projectFolderUri != null &&
             project != null &&
@@ -1851,6 +1984,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         pendingFabExportBytes = null
         pendingSchematicEdits.clear()
         focusAfterRebuild = false
+        lastBoardTextResult = null
         dropPcbPlan()
         val oldDocument = document
         val oldSchDocument = schDocument
@@ -1900,6 +2034,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val board = state.board
         when {
+            state.boardTextDialog != null -> closeBoardTextDialog()
             state.isFullScreen -> exitFullScreen()
             state.zoneFillRunning -> cancelZoneFill()
             state.pendingSchematicLabel != null -> dismissSchematicLabel()
@@ -1994,6 +2129,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
             is PendingAction.OpenSample -> openSample(action.sample)
             is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
+            is PendingAction.OpenBoardText -> openBoardText(action.data, action.name)
             is PendingAction.NewBoard -> newBoard(action.layers, action.width, action.height)
             PendingAction.CloseProject -> closeProject()
         }
@@ -2200,13 +2336,28 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(errorMessage = null) }
     }
 
-    fun showToast(text: String, isError: Boolean = false, offersUndo: Boolean = false) {
+    fun showToast(
+        text: String,
+        isError: Boolean = false,
+        offersUndo: Boolean = false,
+        offersDetails: Boolean = false,
+    ) {
         toastCounter += 1
         val id = toastCounter
-        _uiState.update { it.copy(toast = Toast(id = id, text = text, isError = isError, offersUndo = offersUndo)) }
+        _uiState.update {
+            it.copy(
+                toast = Toast(
+                    id = id,
+                    text = text,
+                    isError = isError,
+                    offersUndo = offersUndo,
+                    offersDetails = offersDetails,
+                ),
+            )
+        }
         toastJob?.cancel()
         toastJob = viewModelScope.launch {
-            delay(if (isError) 5_000L else 3_000L)
+            delay(if (offersDetails) 7_000L else if (isError) 5_000L else 3_000L)
             _uiState.update { state ->
                 if (state.toast?.id == id) state.copy(toast = null) else state
             }
@@ -5470,7 +5621,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(saveFolderRequest = saveAsCounter) }
         } else {
             val name = if (isParked) parked?.board?.name ?: state.documentName else state.documentName
-            _uiState.update { it.copy(saveAsRequest = SaveAsRequest(saveAsCounter, "$name.kicad_pcb")) }
+            val suggested = if (name.endsWith(".kicad_pcb", ignoreCase = true)) name else "$name.kicad_pcb"
+            _uiState.update { it.copy(saveAsRequest = SaveAsRequest(saveAsCounter, suggested)) }
         }
     }
 

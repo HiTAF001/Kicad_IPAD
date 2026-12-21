@@ -1737,7 +1737,7 @@ private fun EditSheetHeader(
     }
 }
 
-// ---- Floating toast with optional Undo action -----------------------------------------------
+// ---- Floating toast with optional Undo / Details action -------------------------------------
 
 @Composable
 fun ToastView(
@@ -1745,6 +1745,7 @@ fun ToastView(
     canUndo: Boolean,
     canEdit: Boolean,
     onUndo: () -> Unit,
+    onDetails: () -> Unit = {},
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1796,6 +1797,21 @@ fun ToastView(
                 ) {
                     Text(
                         text = tr("Undo"),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+
+            if (toast.offersDetails) {
+                TextButton(
+                    onClick = {
+                        onDismiss()
+                        onDetails()
+                    },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = tr("Details"),
                         fontWeight = FontWeight.SemiBold,
                     )
                 }

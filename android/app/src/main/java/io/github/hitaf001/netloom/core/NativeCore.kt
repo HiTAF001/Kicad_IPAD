@@ -1032,6 +1032,18 @@ object NativeCore {
     @JvmStatic
     external fun eagleConvert(data: ByteArray, baseName: String): Array<String>
 
+    // ---- Netloom board text conversion (jni_tools.cpp) --------------------------------------
+
+    /**
+     * Converts Netloom board text using the embedded footprint library [pack] (0 = none).
+     * Returns an `Array<Any?>` of length 3:
+     * - `[0]`: `ByteArray?` — `.kicad_pcb` bytes when ok, `null` otherwise;
+     * - `[1]`: `IntArray` — `[ok (0/1), footprints, nets, tracks, vias, zones, severity0, line0, column0, ...]`;
+     * - `[2]`: `Array<String>` — one message per issue.
+     */
+    @JvmStatic
+    external fun boardTextConvert(pack: Long, text: ByteArray): Array<Any?>
+
     // ---- Copper zone filling and editing (jni_zones.cpp) ------------------------------------
 
     @JvmStatic

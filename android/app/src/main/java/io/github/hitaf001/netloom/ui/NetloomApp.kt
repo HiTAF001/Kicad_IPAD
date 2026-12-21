@@ -5,6 +5,7 @@ package io.github.hitaf001.netloom.ui
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -92,6 +93,7 @@ import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardKind
+import io.github.hitaf001.netloom.core.BoardText
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.gridTitle
@@ -171,6 +173,11 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
     val openFiles = { openFilesLauncher.launch(arrayOf("*/*")) }
     val openFolder = { openFolderLauncher.launch(null) }
+    val openBoardFromText = {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+        viewModel.openBoardFromClipboard(text)
+    }
     val pickRulesFile: (Boolean) -> Unit = { custom ->
         pickCustomRules = custom
         importRulesLauncher.launch(arrayOf("*/*"))
@@ -323,6 +330,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenPanel = viewModel::togglePanel,
                             onUpdatePcb = viewModel::planPcbUpdate,
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onBoardFromText = openBoardFromText,
                             onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
                             onHome = viewModel::closeProject,
                         )
@@ -565,20 +573,6 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     ),
                             )
                         }
-
-                        val toast = state.toast
-                        if (toast != null) {
-                            ToastView(
-                                toast = toast,
-                                canUndo = state.docState.canUndo,
-                                canEdit = state.canEdit,
-                                onUndo = viewModel::undo,
-                                onDismiss = viewModel::dismissToast,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 56.dp, start = 16.dp, end = 16.dp + sideEndPadding),
-                            )
-                        }
                     }
 
                     if (state.isFullScreen) {
@@ -621,6 +615,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenFiles = openFiles,
                             onOpenFolder = openFolder,
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onBoardFromText = openBoardFromText,
                             onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
                             onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
                             onOpenRecent = { viewModel.openRecent(it) },
@@ -671,6 +666,22 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             }
                         }
                     }
+                }
+
+                val toast = state.toast
+                if (toast != null) {
+                    ToastView(
+                        toast = toast,
+                        canUndo = state.docState.canUndo,
+                        canEdit = state.canEdit,
+                        onUndo = viewModel::undo,
+                        onDetails = viewModel::openBoardTextDetails,
+                        onDismiss = viewModel::dismissToast,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(innerPadding)
+                            .padding(bottom = 56.dp, start = 16.dp, end = 16.dp + sideEndPadding),
+                    )
                 }
 
                 if (state.isLoading) {
@@ -742,6 +753,20 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 }
             }
         }
+    }
+
+    val boardTextDialog = state.boardTextDialog
+    if (boardTextDialog != null) {
+        BoardTextIssuesDialog(
+            result = boardTextDialog,
+            onCopy = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                val text = BoardText.formatIssuesForClipboard(context, boardTextDialog)
+                clipboard?.setPrimaryClip(ClipData.newPlainText(context.tr("Board text details"), text))
+                viewModel.showToast(context.tr("Copied"))
+            },
+            onDismiss = viewModel::closeBoardTextDialog,
+        )
     }
 
     val error = state.errorMessage
@@ -1053,6 +1078,7 @@ private fun NetloomTopBar(
     onOpenPanel: (ActivePanel) -> Unit,
     onUpdatePcb: () -> Unit,
     onNewBoard: () -> Unit,
+    onBoardFromText: () -> Unit,
     onNewPart: () -> Unit,
     onHome: () -> Unit,
 ) {
@@ -1144,6 +1170,16 @@ private fun NetloomTopBar(
                             onClick = {
                                 showOpenMenu = false
                                 onNewBoard()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Board from text")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.BoardText, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onBoardFromText()
                             },
                         )
                         DropdownMenuItem(
@@ -1678,6 +1714,17 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onNewBoard()
+                                },
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(tr("Board from text")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.BoardText, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onBoardFromText()
                                 },
                             )
 

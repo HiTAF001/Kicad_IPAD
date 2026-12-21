@@ -605,4 +605,14 @@
     <string name="t_wire_end">导线端点</string>
     <string name="t_grid_point">网格点</string>
     <string name="t_bus_entry">总线入口</string>
+    <string name="t_board_from_text">从文本创建电路板</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">剪贴板中没有电路板文本。</string>
+    <string name="t_details">详情</string>
+    <string name="t_copy">复制</string>
+    <string name="t_copied">已复制</string>
+    <string name="t_board_text_could_not_be_opened">无法打开电路板文本</string>
+    <string name="t_board_text_details">电路板文本详情</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d 个封装、%2$d 个网络、%3$d 条走线、%4$d 个过孔、%5$d 个覆铜</string>
+    <string name="t_line_column">第 %1$d 行，第 %2$d 列：%3$s</string>
+    <string name="t_line_2">第 %1$d 行：%2$s</string>
 </resources>

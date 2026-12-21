@@ -611,5 +611,15 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Wire end" -> R.string.t_wire_end
     "Grid point" -> R.string.t_grid_point
     "Bus entry" -> R.string.t_bus_entry
+    "Board from text" -> R.string.t_board_from_text
+    "The clipboard does not contain board text." -> R.string.t_the_clipboard_does_not_contain_board_text
+    "Details" -> R.string.t_details
+    "Copy" -> R.string.t_copy
+    "Copied" -> R.string.t_copied
+    "Board text could not be opened" -> R.string.t_board_text_could_not_be_opened
+    "Board text details" -> R.string.t_board_text_details
+    "%lld footprints, %lld nets, %lld tracks, %lld vias, %lld zones" -> R.string.t_footprints_nets_tracks_vias_zones
+    "line %lld, column %lld: %@" -> R.string.t_line_column
+    "line %lld: %@" -> R.string.t_line_2
     else -> null
 }

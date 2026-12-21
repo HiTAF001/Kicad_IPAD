@@ -443,13 +443,19 @@ bool FootprintItemText( const Board& aBoard, const NewFootprint& aFp, const std:
 
     if( layer )
     {
+        if( aFp.locked )
+        {
+            N anchor = name ? name : head;
+            patches.push_back( { anchor.end(), anchor.end(), ind + "(locked yes)" } );
+        }
+
         std::string ins = ( ownId ? std::string() : ind + idTok ) + ( at ? std::string() : ind + atText );
         patches.push_back( { layer.end(), layer.end(), ins } );
     }
     else
     {
-        std::string ins = ind + "(layer \"F.Cu\")" + ( ownId ? std::string() : ind + idTok )
-                          + ( at ? std::string() : ind + atText );
+        std::string ins = ( aFp.locked ? ind + "(locked yes)" : std::string() ) + ind + "(layer \"F.Cu\")"
+                          + ( ownId ? std::string() : ind + idTok ) + ( at ? std::string() : ind + atText );
         N anchor = name ? name : head;
         patches.push_back( { anchor.end(), anchor.end(), ins } );
     }
@@ -794,8 +800,19 @@ bool AddFootprints( EditTarget& t, const std::vector<NewFootprint>& aFps, const 
     for( const NewFootprint& f : aFps )
     {
         std::string text;
+        bool        ok = false;
 
-        if( !FootprintItemText( t.board, f, nl, text, aError ) )
+        if( !f.uuidSeed.empty() )
+        {
+            ScopedUuidSeed seed( f.uuidSeed );
+            ok = FootprintItemText( t.board, f, nl, text, aError );
+        }
+        else
+        {
+            ok = FootprintItemText( t.board, f, nl, text, aError );
+        }
+
+        if( !ok )
             return false;
 
         texts.push_back( std::move( text ) );

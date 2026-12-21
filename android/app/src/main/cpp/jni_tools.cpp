@@ -666,3 +666,110 @@ JNI_FN( jobjectArray, eagleConvert )( JNIEnv* aEnv, jclass, jbyteArray aData, js
     kp_fab_input_free( converted );
     return toJStringArray( aEnv, out );
 }
+
+
+// ---- Netloom board text (kp_board_text_*) ------------------------------------------------
+
+/**
+ * Converts Netloom board text using the embedded footprint library pack aPack (0 = none).
+ * Returns Object[3]:
+ *   [0] jbyteArray (.kicad_pcb bytes when ok, else null)
+ *   [1] jintArray  ([ok (0/1), footprints, nets, tracks, vias, zones, severity0, line0, column0, ...])
+ *   [2] jobjectArray of String (one message per issue)
+ */
+JNI_FN( jobjectArray, boardTextConvert )( JNIEnv* aEnv, jclass, jlong aPack, jbyteArray aText )
+{
+    const ByteView    bytes( aEnv, aText );
+    const kp_libpack* pack = libpackPtr( aPack );
+    kp_board_text*    res = kp_board_text_convert( bytes.data() ? bytes.data() : "", bytes.size(), pack );
+
+    jclass objectClass = aEnv->FindClass( "java/lang/Object" );
+
+    if( !objectClass )
+    {
+        if( res )
+            kp_board_text_free( res );
+
+        return nullptr;
+    }
+
+    jobjectArray out = aEnv->NewObjectArray( 3, objectClass, nullptr );
+    aEnv->DeleteLocalRef( objectClass );
+
+    if( !out )
+    {
+        if( res )
+            kp_board_text_free( res );
+
+        return nullptr;
+    }
+
+    const bool ok = res && kp_board_text_ok( res ) != 0;
+
+    if( ok )
+    {
+        size_t      outLen = 0;
+        const char* outText = kp_board_text_output( res, &outLen );
+
+        if( outText )
+        {
+            jbyteArray boardBytes = toJByteArray( aEnv, outText, outLen );
+
+            if( boardBytes )
+            {
+                aEnv->SetObjectArrayElement( out, 0, boardBytes );
+                aEnv->DeleteLocalRef( boardBytes );
+            }
+        }
+    }
+
+    int32_t counts[5] = {};
+
+    if( res )
+        kp_board_text_counts( res, counts );
+
+    const int32_t issueCount = res ? std::max<int32_t>( kp_board_text_issue_count( res ), 0 ) : 0;
+
+    std::vector<int32_t> ints;
+    ints.reserve( 6 + static_cast<size_t>( issueCount ) * 3 );
+    ints.push_back( ok ? 1 : 0 );
+
+    for( int i = 0; i < 5; i++ )
+        ints.push_back( counts[i] );
+
+    std::vector<std::string> messages;
+    messages.reserve( static_cast<size_t>( issueCount ) );
+
+    for( int32_t i = 0; i < issueCount; i++ )
+    {
+        int32_t     severity = KP_TEXT_ERROR;
+        int32_t     line = 0;
+        int32_t     column = 0;
+        const char* msg = kp_board_text_issue( res, i, &severity, &line, &column );
+        ints.push_back( severity );
+        ints.push_back( line );
+        ints.push_back( column );
+        messages.emplace_back( msg ? msg : "" );
+    }
+
+    if( res )
+        kp_board_text_free( res );
+
+    jintArray jInts = toJIntArray( aEnv, ints );
+
+    if( jInts )
+    {
+        aEnv->SetObjectArrayElement( out, 1, jInts );
+        aEnv->DeleteLocalRef( jInts );
+    }
+
+    jobjectArray jMessages = toJStringArray( aEnv, messages );
+
+    if( jMessages )
+    {
+        aEnv->SetObjectArrayElement( out, 2, jMessages );
+        aEnv->DeleteLocalRef( jMessages );
+    }
+
+    return out;
+}

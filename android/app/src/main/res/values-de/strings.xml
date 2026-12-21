@@ -605,4 +605,14 @@
     <string name="t_wire_end">Leitungsende</string>
     <string name="t_grid_point">Rasterpunkt</string>
     <string name="t_bus_entry">Buseinführung</string>
+    <string name="t_board_from_text">Platine aus Text</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">Die Zwischenablage enthält keinen Platinentext.</string>
+    <string name="t_details">Details</string>
+    <string name="t_copy">Kopieren</string>
+    <string name="t_copied">Kopiert</string>
+    <string name="t_board_text_could_not_be_opened">Platinentext konnte nicht geöffnet werden</string>
+    <string name="t_board_text_details">Platinentext-Details</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d Footprints, %2$d Netze, %3$d Leiterbahnen, %4$d Vias, %5$d Flächen</string>
+    <string name="t_line_column">Zeile %1$d, Spalte %2$d: %3$s</string>
+    <string name="t_line_2">Zeile %1$d: %2$s</string>
 </resources>

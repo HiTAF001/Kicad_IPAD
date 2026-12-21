@@ -117,6 +117,9 @@ class FootprintLibrary(private val context: Context) {
     /** KiCad's library packed into the app; null when this build has none. */
     private val pack: FootprintPack? by lazy { FootprintPack.open(context) }
 
+    /** Native handle to the embedded KiCad footprint pack (`kp_libpack`), or 0 when this build has none. */
+    fun packHandle(): Long = pack?.handle ?: 0L
+
     /** The libraries; the picked folder is searched the first time. */
     fun state(): FootprintLibraryState = current ?: scan()
 
@@ -277,7 +280,7 @@ class FootprintLibrary(private val context: Context) {
 }
 
 /** KiCad's footprint library as one read-only asset, searched and read by the C++ core. */
-private class FootprintPack(private val handle: Long) {
+private class FootprintPack(val handle: Long) {
 
     val libraries: List<String> = NativeCore.libpackLibraries(handle).toList()
 

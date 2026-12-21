@@ -44,20 +44,22 @@ bool SetViaSize( EditTarget& t, int aVia, double aSize, double aDrill, std::stri
 
 struct NewTrack
 {
-    Pt     start, end;
-    double width = 0.25;
-    int    layer = -1;
-    int    net = 0;
+    Pt          start, end;
+    double      width = 0.25;
+    int         layer = -1;
+    int         net = 0;
+    std::string uuidSeed; ///< optional ScopedUuidSeed key for deterministic UUIDs
 };
 
 struct NewVia
 {
-    Pt     pos;
-    double size = 0.6;
-    double drill = 0.3;
-    int    layerA = -1; ///< -1 = outermost copper layers (through via)
-    int    layerB = -1;
-    int    net = 0;
+    Pt          pos;
+    double      size = 0.6;
+    double      drill = 0.3;
+    int         layerA = -1; ///< -1 = outermost copper layers (through via)
+    int         layerB = -1;
+    int         net = 0;
+    std::string uuidSeed; ///< optional ScopedUuidSeed key for deterministic UUIDs
 };
 
 /// Add tracks and vias in one undo step, written the way the file's KiCad version writes them.
@@ -74,6 +76,22 @@ std::string FormatNumber( double aValue );
 
 /// A new random (version 4) UUID, lower case with hyphens.
 std::string NewUuid();
+
+/// Scoped deterministic override for NewUuid() and all edits (thread-local, nestable).
+/// While alive, NewUuid() returns a version-4-shaped UUID sequence derived from aKey.
+class ScopedUuidSeed
+{
+public:
+    explicit ScopedUuidSeed( const std::string& aKey );
+    ~ScopedUuidSeed();
+
+    ScopedUuidSeed( const ScopedUuidSeed& ) = delete;
+    ScopedUuidSeed& operator=( const ScopedUuidSeed& ) = delete;
+
+private:
+    bool     m_prevActive = false;
+    uint64_t m_prevState = 0;
+};
 
 /// KiCad style quoted string.
 std::string QuoteString( const std::string& aText );

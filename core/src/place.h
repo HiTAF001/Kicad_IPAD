@@ -64,6 +64,8 @@ struct NewFootprint
     bool        setAttributes = false;                         ///< set the three flags below
     bool        dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
     std::vector<PadNet> pads;
+    bool        locked = false;                                ///< write "(locked yes)" on the footprint
+    std::string uuidSeed;                                      ///< optional ScopedUuidSeed key
 };
 
 /// The footprint as a top-level board item for aBoard's file format, aNewline being the

@@ -605,4 +605,14 @@
     <string name="t_wire_end">Johtimen pää</string>
     <string name="t_grid_point">Ruudukon piste</string>
     <string name="t_bus_entry">Väylän liitäntä</string>
+    <string name="t_board_from_text">Piirilevy tekstistä</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">Leikepöydällä ei ole piirilevytekstiä.</string>
+    <string name="t_details">Tiedot</string>
+    <string name="t_copy">Kopioi</string>
+    <string name="t_copied">Kopioitu</string>
+    <string name="t_board_text_could_not_be_opened">Piirilevytekstiä ei voitu avata</string>
+    <string name="t_board_text_details">Piirilevytekstin tiedot</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d footprintiä, %2$d nettiä, %3$d johdinta, %4$d viaa, %5$d aluetta</string>
+    <string name="t_line_column">rivi %1$d, sarake %2$d: %3$s</string>
+    <string name="t_line_2">rivi %1$d: %2$s</string>
 </resources>

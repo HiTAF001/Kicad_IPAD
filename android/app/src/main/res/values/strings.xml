@@ -606,4 +606,14 @@
     <string name="t_wire_end">Wire end</string>
     <string name="t_grid_point">Grid point</string>
     <string name="t_bus_entry">Bus entry</string>
+    <string name="t_board_from_text">Board from text</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">The clipboard does not contain board text.</string>
+    <string name="t_details">Details</string>
+    <string name="t_copy">Copy</string>
+    <string name="t_copied">Copied</string>
+    <string name="t_board_text_could_not_be_opened">Board text could not be opened</string>
+    <string name="t_board_text_details">Board text details</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d footprints, %2$d nets, %3$d tracks, %4$d vias, %5$d zones</string>
+    <string name="t_line_column">line %1$d, column %2$d: %3$s</string>
+    <string name="t_line_2">line %1$d: %2$s</string>
 </resources>

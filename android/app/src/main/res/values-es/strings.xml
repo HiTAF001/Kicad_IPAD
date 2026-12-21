@@ -605,4 +605,14 @@
     <string name="t_wire_end">Extremo de cable</string>
     <string name="t_grid_point">Punto de rejilla</string>
     <string name="t_bus_entry">Entrada de bus</string>
+    <string name="t_board_from_text">Placa desde texto</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">El portapapeles no contiene texto de placa.</string>
+    <string name="t_details">Detalles</string>
+    <string name="t_copy">Copiar</string>
+    <string name="t_copied">Copiado</string>
+    <string name="t_board_text_could_not_be_opened">No se pudo abrir el texto de la placa</string>
+    <string name="t_board_text_details">Detalles del texto de la placa</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d huellas, %2$d redes, %3$d pistas, %4$d vías, %5$d zonas</string>
+    <string name="t_line_column">línea %1$d, columna %2$d: %3$s</string>
+    <string name="t_line_2">línea %1$d: %2$s</string>
 </resources>

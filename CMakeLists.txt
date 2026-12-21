@@ -64,6 +64,7 @@ add_library( kpcore STATIC
     core/src/mcp_server.cpp
     core/src/mcp_http.cpp
     core/src/mcp_capi.cpp
+    core/src/board_text.cpp
     core/third_party/clipper2/src/clipper.engine.cpp
     core/third_party/clipper2/src/clipper.offset.cpp
 )

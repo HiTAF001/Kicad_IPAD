@@ -554,6 +554,17 @@ object NetloomIcons {
         }
     }
 
+    /** A sheet of paper with text lines: board from text. */
+    val BoardText: ImageVector by lazy {
+        strokeIcon("BoardText") {
+            moveTo(13.5f, 3.5f); lineTo(6f, 3.5f); lineTo(6f, 20.5f); lineTo(18f, 20.5f); lineTo(18f, 8f); close()
+            moveTo(13.5f, 3.5f); lineTo(13.5f, 8f); lineTo(18f, 8f)
+            moveTo(9f, 11.5f); lineTo(15f, 11.5f)
+            moveTo(9f, 14.5f); lineTo(15f, 14.5f)
+            moveTo(9f, 17.5f); lineTo(13f, 17.5f)
+        }
+    }
+
     /** A folder with a plus: choose the library folder. */
     val FolderAdd: ImageVector by lazy {
         strokeIcon("FolderAdd") {

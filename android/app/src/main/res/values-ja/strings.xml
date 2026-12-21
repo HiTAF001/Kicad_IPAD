@@ -605,4 +605,14 @@
     <string name="t_wire_end">ワイヤーの端</string>
     <string name="t_grid_point">グリッド点</string>
     <string name="t_bus_entry">バスエントリー</string>
+    <string name="t_board_from_text">テキストから基板</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">クリップボードに基板テキストがありません。</string>
+    <string name="t_details">詳細</string>
+    <string name="t_copy">コピー</string>
+    <string name="t_copied">コピーしました</string>
+    <string name="t_board_text_could_not_be_opened">基板テキストを開けませんでした</string>
+    <string name="t_board_text_details">基板テキストの詳細</string>
+    <string name="t_footprints_nets_tracks_vias_zones">フットプリント %1$d、ネット %2$d、配線 %3$d、ビア %4$d、ゾーン %5$d</string>
+    <string name="t_line_column">%1$d 行 %2$d 列: %3$s</string>
+    <string name="t_line_2">%1$d 行: %2$s</string>
 </resources>

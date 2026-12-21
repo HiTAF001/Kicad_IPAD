@@ -605,4 +605,14 @@
     <string name="t_wire_end">와이어 끝</string>
     <string name="t_grid_point">그리드 점</string>
     <string name="t_bus_entry">버스 엔트리</string>
+    <string name="t_board_from_text">텍스트에서 보드</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">클립보드에 보드 텍스트가 없습니다.</string>
+    <string name="t_details">세부 정보</string>
+    <string name="t_copy">복사</string>
+    <string name="t_copied">복사됨</string>
+    <string name="t_board_text_could_not_be_opened">보드 텍스트를 열 수 없음</string>
+    <string name="t_board_text_details">보드 텍스트 세부 정보</string>
+    <string name="t_footprints_nets_tracks_vias_zones">풋프린트 %1$d, 넷 %2$d, 트랙 %3$d, 비아 %4$d, 영역 %5$d</string>
+    <string name="t_line_column">%1$d행 %2$d열: %3$s</string>
+    <string name="t_line_2">%1$d행: %2$s</string>
 </resources>

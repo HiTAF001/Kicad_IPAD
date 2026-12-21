@@ -605,4 +605,14 @@
     <string name="t_wire_end">Estremità del filo</string>
     <string name="t_grid_point">Punto della griglia</string>
     <string name="t_bus_entry">Ingresso bus</string>
+    <string name="t_board_from_text">Scheda da testo</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">Gli appunti non contengono testo di scheda.</string>
+    <string name="t_details">Dettagli</string>
+    <string name="t_copy">Copia</string>
+    <string name="t_copied">Copiato</string>
+    <string name="t_board_text_could_not_be_opened">Impossibile aprire il testo della scheda</string>
+    <string name="t_board_text_details">Dettagli del testo della scheda</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d footprint, %2$d net, %3$d piste, %4$d via, %5$d zone</string>
+    <string name="t_line_column">riga %1$d, colonna %2$d: %3$s</string>
+    <string name="t_line_2">riga %1$d: %2$s</string>
 </resources>

@@ -30,6 +30,7 @@
  */
 #include "kpcore.h"
 #include "board.h"
+#include "board_text.h"
 #include "copper_poly.h"
 #include "libpack.h"
 #include "mcp_server.h"
@@ -56,9 +57,11 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <random>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 #ifdef _WIN32
@@ -4414,9 +4417,496 @@ static int cmdMcpTest( const char* aPath )
 }
 
 
+/// Load a footprint .kicad_mod by "Lib:Name" from --fp-dir directories and/or a kp_libpack.
+static bool loadFootprintFromSources( const std::string& aFpid, const std::vector<std::string>& aDirs,
+                                      const kp_libpack* aPack, std::string& aOut )
+{
+    const size_t colon = aFpid.find( ':' );
+
+    if( colon != std::string::npos && colon > 0 && colon + 1 < aFpid.size() )
+    {
+        const std::string lib = aFpid.substr( 0, colon );
+        const std::string name = aFpid.substr( colon + 1 );
+        auto              badPart = []( const std::string& s )
+        {
+            return s.find( '/' ) != std::string::npos || s.find( '\\' ) != std::string::npos
+                   || s.find( ".." ) != std::string::npos || s.find( '\0' ) != std::string::npos;
+        };
+
+        if( !badPart( lib ) && !badPart( name ) )
+        {
+            for( const std::string& dir : aDirs )
+            {
+                const std::filesystem::path p = std::filesystem::path( dir ) / ( lib + ".pretty" )
+                                                / ( name + ".kicad_mod" );
+
+                if( readFile( p.string().c_str(), aOut ) )
+                    return true;
+            }
+        }
+    }
+
+    if( aPack )
+    {
+        const int32_t item = kp_libpack_find( aPack, aFpid.c_str() );
+
+        if( item >= 0 )
+        {
+            size_t len = 0;
+            char*  raw = kp_libpack_read( aPack, item, &len );
+
+            if( raw )
+            {
+                aOut.assign( raw, len );
+                kp_libpack_text_free( raw );
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+
+/// Split board text into rough token spans for fuzz mutations.
+static std::vector<std::pair<size_t, size_t>> fuzzTokens( const std::string& aText )
+{
+    std::vector<std::pair<size_t, size_t>> spans;
+    size_t                                 i = 0;
+
+    while( i < aText.size() )
+    {
+        const char c = aText[i];
+
+        if( c == ' ' || c == '\t' || c == '\r' || c == '\n' )
+        {
+            ++i;
+            continue;
+        }
+
+        if( c == '(' || c == ')' )
+        {
+            spans.emplace_back( i, i + 1 );
+            ++i;
+            continue;
+        }
+
+        if( c == '"' )
+        {
+            const size_t start = i++;
+
+            while( i < aText.size() && aText[i] != '"' && aText[i] != '\n' )
+            {
+                if( aText[i] == '\\' && i + 1 < aText.size() )
+                    i += 2;
+                else
+                    ++i;
+            }
+
+            if( i < aText.size() && aText[i] == '"' )
+                ++i;
+
+            spans.emplace_back( start, i );
+            continue;
+        }
+
+        const size_t start = i;
+
+        while( i < aText.size() && aText[i] != ' ' && aText[i] != '\t' && aText[i] != '\r' && aText[i] != '\n'
+               && aText[i] != '(' && aText[i] != ')' )
+        {
+            ++i;
+        }
+
+        spans.emplace_back( start, i );
+    }
+
+    return spans;
+}
+
+
+/// Mutate a board text sample randomly (characters and tokens) for fuzz testing.
+static std::string fuzzMutate( const std::string& aBase, const std::vector<std::string>& aPool, std::mt19937_64& aRng )
+{
+    static const char kInterestingChars[] = "()\"\\;\r\n\t .-+,0123456789eEaAzZ_/\0";
+    std::string       s = aBase;
+    const int         ops = 1 + (int) ( aRng() % 5 );
+
+    for( int k = 0; k < ops; ++k )
+    {
+        const int op = (int) ( aRng() % 8 );
+
+        if( op == 0 && !s.empty() )
+        {
+            // delete a random byte range
+            const size_t pos = aRng() % s.size();
+            const size_t len = 1 + ( aRng() % std::min<size_t>( 16, s.size() - pos ) );
+            s.erase( pos, len );
+        }
+        else if( op == 1 && !s.empty() && s.size() < 32768 )
+        {
+            // duplicate a random byte range
+            const size_t pos = aRng() % s.size();
+            const size_t len = 1 + ( aRng() % std::min<size_t>( 32, s.size() - pos ) );
+            const size_t dst = aRng() % ( s.size() + 1 );
+            s.insert( dst, s.substr( pos, len ) );
+        }
+        else if( op == 2 && s.size() < 32768 )
+        {
+            // insert a random character
+            const size_t pos = s.empty() ? 0 : ( aRng() % ( s.size() + 1 ) );
+            const char   ch = ( aRng() % 4 == 0 )
+                                      ? (char) ( aRng() & 0xFF )
+                                      : kInterestingChars[aRng() % ( sizeof( kInterestingChars ) - 1 )];
+            s.insert( pos, 1, ch );
+        }
+        else if( op == 3 && !s.empty() )
+        {
+            // replace a random byte
+            const size_t pos = aRng() % s.size();
+            s[pos] = ( aRng() % 4 == 0 ) ? (char) ( aRng() & 0xFF )
+                                         : kInterestingChars[aRng() % ( sizeof( kInterestingChars ) - 1 )];
+        }
+        else
+        {
+            const auto spans = fuzzTokens( s );
+
+            if( op == 4 && !spans.empty() )
+            {
+                const auto [a, b] = spans[aRng() % spans.size()];
+                s.erase( a, b - a );
+            }
+            else if( op == 5 && !spans.empty() && s.size() < 32768 )
+            {
+                const auto [a, b] = spans[aRng() % spans.size()];
+                const std::string tok = s.substr( a, b - a );
+                const size_t      dst = spans[aRng() % spans.size()].first;
+                s.insert( dst, tok + " " );
+            }
+            else if( op == 6 && !aPool.empty() && s.size() < 32768 )
+            {
+                const std::string& tok = aPool[aRng() % aPool.size()];
+                const size_t       dst = spans.empty() ? ( s.empty() ? 0 : aRng() % ( s.size() + 1 ) )
+                                                       : spans[aRng() % spans.size()].first;
+                s.insert( dst, tok + " " );
+            }
+            else if( op == 7 && spans.size() >= 2 )
+            {
+                size_t i1 = aRng() % spans.size();
+                size_t i2 = aRng() % spans.size();
+
+                if( i1 != i2 )
+                {
+                    if( i1 > i2 )
+                        std::swap( i1, i2 );
+
+                    const auto [a1, b1] = spans[i1];
+                    const auto [a2, b2] = spans[i2];
+                    const std::string t1 = s.substr( a1, b1 - a1 );
+                    const std::string t2 = s.substr( a2, b2 - a2 );
+                    s.replace( a2, b2 - a2, t1 );
+                    s.replace( a1, b1 - a1, t2 );
+                }
+            }
+        }
+    }
+
+    return s;
+}
+
+
+/// Convert Netloom board text to .kicad_pcb, or run --fuzz mutations against the converter.
+static int cmdBoardText( int argc, char** argv )
+{
+    bool                     fuzz = false;
+    std::vector<std::string> posArgs;
+    std::vector<std::string> fpDirs;
+    std::string              packPath;
+
+    for( int i = 0; i < argc; ++i )
+    {
+        if( !strcmp( argv[i], "--fuzz" ) )
+        {
+            fuzz = true;
+        }
+        else if( !strcmp( argv[i], "--fp-dir" ) && i + 1 < argc )
+        {
+            fpDirs.push_back( argv[++i] );
+        }
+        else if( !strcmp( argv[i], "--pack" ) && i + 1 < argc )
+        {
+            packPath = argv[++i];
+        }
+        else if( argv[i][0] == '-' && argv[i][1] == '-' )
+        {
+            fprintf( stderr, "boardtext: unknown option %s\n", argv[i] );
+            return 2;
+        }
+        else
+        {
+            posArgs.push_back( argv[i] );
+        }
+    }
+
+    std::string packData;
+    kp_libpack* pack = nullptr;
+
+    if( !packPath.empty() )
+    {
+        if( !readFile( packPath.c_str(), packData ) )
+        {
+            fprintf( stderr, "boardtext: cannot read pack %s\n", packPath.c_str() );
+            return 1;
+        }
+
+        char err[512] = { 0 };
+        pack = kp_libpack_open( packData.data(), packData.size(), err, sizeof( err ) );
+
+        if( !pack )
+        {
+            fprintf( stderr, "boardtext: cannot open pack %s: %s\n", packPath.c_str(), err );
+            return 1;
+        }
+    }
+
+    auto cleanup = [&]()
+    {
+        if( pack )
+            kp_libpack_free( pack );
+    };
+
+    if( fuzz )
+    {
+        if( posArgs.size() != 3 )
+        {
+            fprintf( stderr, "usage: kpcli boardtext --fuzz <in.nlboard> <iterations> <seed> [--fp-dir DIR]...\n" );
+            cleanup();
+            return 2;
+        }
+
+        std::string base;
+
+        if( !readFile( posArgs[0].c_str(), base ) )
+        {
+            fprintf( stderr, "boardtext: cannot read %s\n", posArgs[0].c_str() );
+            cleanup();
+            return 1;
+        }
+
+        const int      iterations = atoi( posArgs[1].c_str() );
+        const uint64_t seed = strtoull( posArgs[2].c_str(), nullptr, 10 );
+
+        if( iterations <= 0 )
+        {
+            fprintf( stderr, "boardtext: iterations must be > 0\n" );
+            cleanup();
+            return 2;
+        }
+
+        std::unordered_map<std::string, std::pair<bool, std::string>> cache;
+        kp::FootprintSource lib = [&]( const std::string& aFpid, std::string& aOut ) -> bool
+        {
+            auto it = cache.find( aFpid );
+
+            if( it == cache.end() )
+            {
+                std::string text;
+                const bool  found = loadFootprintFromSources( aFpid, fpDirs, pack, text );
+                it = cache.emplace( aFpid, std::make_pair( found, std::move( text ) ) ).first;
+            }
+
+            if( !it->second.first )
+                return false;
+
+            aOut = it->second.second;
+            return true;
+        };
+
+        std::vector<std::string> pool = { "(",       ")",      "\"",    ";",       "version", "board",
+                                          "outline", "rect",   "polygon", "nets",  "footprint", "track",
+                                          "via",     "zone",   "xy",    "at",      "side",    "front",
+                                          "back",    "yes",    "no",    "0",       "-1",      "1.1234567",
+                                          "1e5",     "1,5",    "\"\"",  "\"F.Cu\"", "999999999999" };
+
+        for( const auto& [a, b] : fuzzTokens( base ) )
+            pool.push_back( base.substr( a, b - a ) );
+
+        std::mt19937_64 rng( seed );
+        std::string     prev = base;
+        int             validCount = 0;
+        int             rejectedCount = 0;
+
+        for( int iter = 0; iter < iterations; ++iter )
+        {
+            const std::string& src = ( iter > 0 && ( rng() % 4 == 0 ) && prev.size() < 16384 ) ? prev : base;
+            std::string        mut = fuzzMutate( src, pool, rng );
+            kp::BoardTextResult res = kp::ConvertBoardText( mut, lib );
+
+            int errCount = 0;
+
+            for( const kp::BoardTextIssue& iss : res.issues )
+            {
+                if( (int) iss.severity == KP_TEXT_ERROR )
+                    ++errCount;
+            }
+
+            if( res.ok )
+            {
+                if( errCount != 0 || res.boardText.empty() )
+                {
+                    fprintf( stderr, "boardtext fuzz VIOLATION at iter=%d seed=%llu: ok=true with errors=%d len=%zu\n",
+                             iter, (unsigned long long) seed, errCount, res.boardText.size() );
+                    cleanup();
+                    return 1;
+                }
+
+                char      err[512] = { 0 };
+                kp_board* b = kp_board_load( res.boardText.data(), res.boardText.size(), err, sizeof( err ) );
+
+                if( !b )
+                {
+                    fprintf( stderr, "boardtext fuzz VIOLATION at iter=%d seed=%llu: kp_board_load failed: %s\n", iter,
+                             (unsigned long long) seed, err );
+                    cleanup();
+                    return 1;
+                }
+
+                kp_board_free( b );
+                ++validCount;
+            }
+            else
+            {
+                if( errCount == 0 || !res.boardText.empty() )
+                {
+                    fprintf( stderr, "boardtext fuzz VIOLATION at iter=%d seed=%llu: ok=false with errors=%d len=%zu\n",
+                             iter, (unsigned long long) seed, errCount, res.boardText.size() );
+                    cleanup();
+                    return 1;
+                }
+
+                ++rejectedCount;
+            }
+
+            prev = std::move( mut );
+        }
+
+        printf( "boardtext fuzz: ok iterations=%d seed=%llu valid=%d rejected=%d\n", iterations,
+                (unsigned long long) seed, validCount, rejectedCount );
+        cleanup();
+        return 0;
+    }
+
+    if( posArgs.size() != 2 )
+    {
+        fprintf( stderr, "usage: kpcli boardtext <in.nlboard> <out.kicad_pcb> [--fp-dir DIR]... [--pack FILE]\n" );
+        cleanup();
+        return 2;
+    }
+
+    std::string input;
+
+    if( !readFile( posArgs[0].c_str(), input ) )
+    {
+        fprintf( stderr, "boardtext: cannot read %s\n", posArgs[0].c_str() );
+        cleanup();
+        return 1;
+    }
+
+    kp::BoardTextResult res;
+
+    if( fpDirs.empty() && pack )
+    {
+        // Exercise the public C API directly when converting from a library pack.
+        kp_board_text* cr = kp_board_text_convert( input.data(), input.size(), pack );
+        res.ok = kp_board_text_ok( cr ) != 0;
+
+        if( res.ok )
+        {
+            size_t      len = 0;
+            const char* out = kp_board_text_output( cr, &len );
+
+            if( out )
+                res.boardText.assign( out, len );
+        }
+
+        const int32_t ic = kp_board_text_issue_count( cr );
+
+        for( int32_t i = 0; i < ic; ++i )
+        {
+            int32_t     sev = 0, line = 0, col = 0;
+            const char* msg = kp_board_text_issue( cr, i, &sev, &line, &col );
+            res.issues.push_back( { (kp::BoardTextIssue::Severity) sev, line, col, msg ? msg : "" } );
+        }
+
+        int32_t counts[5] = { 0 };
+        kp_board_text_counts( cr, counts );
+        res.footprints = counts[0];
+        res.nets = counts[1];
+        res.tracks = counts[2];
+        res.vias = counts[3];
+        res.zones = counts[4];
+        kp_board_text_free( cr );
+    }
+    else
+    {
+        kp::FootprintSource lib = [&]( const std::string& aFpid, std::string& aOut ) -> bool
+        { return loadFootprintFromSources( aFpid, fpDirs, pack, aOut ); };
+        res = kp::ConvertBoardText( input, lib );
+    }
+
+    int errCount = 0;
+
+    for( const kp::BoardTextIssue& iss : res.issues )
+    {
+        const char* sev = (int) iss.severity == KP_TEXT_ERROR     ? "error"
+                          : (int) iss.severity == KP_TEXT_WARNING ? "warning"
+                                                                  : "note";
+
+        if( (int) iss.severity == KP_TEXT_ERROR )
+            ++errCount;
+
+        printf( "%d:%d: %s: %s\n", iss.line, iss.column, sev, iss.message.c_str() );
+    }
+
+    if( !res.ok )
+    {
+        printf( "boardtext: FAILED errors=%d\n", errCount );
+        cleanup();
+        return 1;
+    }
+
+    FILE* f = fopen( posArgs[1].c_str(), "wb" );
+
+    if( !f )
+    {
+        fprintf( stderr, "boardtext: cannot write %s\n", posArgs[1].c_str() );
+        cleanup();
+        return 1;
+    }
+
+    const size_t written = fwrite( res.boardText.data(), 1, res.boardText.size(), f );
+    fclose( f );
+
+    if( written != res.boardText.size() )
+    {
+        fprintf( stderr, "boardtext: short write to %s\n", posArgs[1].c_str() );
+        cleanup();
+        return 1;
+    }
+
+    printf( "boardtext: ok footprints=%d nets=%d tracks=%d vias=%d zones=%d\n", res.footprints, res.nets, res.tracks,
+            res.vias, res.zones );
+    cleanup();
+    return 0;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
+
+    if( argc >= 2 && !strcmp( argv[1], "boardtext" ) )
+        return cmdBoardText( argc - 2, argv + 2 );
 
     if( argc >= 3 && !strcmp( argv[1], "mcp" ) )
         return cmdMcp( argc - 2, argv + 2 );
@@ -4585,6 +5075,8 @@ int main( int argc, char** argv )
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"
                      "  kpcli mcp <board.kicad_pcb> [--http [HOST:]PORT] [--code CODE] [--allow-save]  (MCP server: stdio or HTTP)\n"
                      "  kpcli mcptest <board.kicad_pcb>                                   (end-to-end HTTP AI door test)\n"
+                     "  kpcli boardtext <in.nlboard> <out.kicad_pcb> [--fp-dir DIR]... [--pack FILE]\n"
+                     "  kpcli boardtext --fuzz <in.nlboard> <iterations> <seed> [--fp-dir DIR]...\n"
                      "  (stats / render also take .kicad_mod and .kicad_sym files: the app's previews)\n" );
     return 2;
 }

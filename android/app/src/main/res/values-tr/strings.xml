@@ -605,4 +605,14 @@
     <string name="t_wire_end">Tel ucu</string>
     <string name="t_grid_point">Izgara noktası</string>
     <string name="t_bus_entry">Veriyolu girişi</string>
+    <string name="t_board_from_text">Metinden kart</string>
+    <string name="t_the_clipboard_does_not_contain_board_text">Panoda kart metni yok.</string>
+    <string name="t_details">Ayrıntılar</string>
+    <string name="t_copy">Kopyala</string>
+    <string name="t_copied">Kopyalandı</string>
+    <string name="t_board_text_could_not_be_opened">Kart metni açılamadı</string>
+    <string name="t_board_text_details">Kart metni ayrıntıları</string>
+    <string name="t_footprints_nets_tracks_vias_zones">%1$d footprint, %2$d net, %3$d pist, %4$d via, %5$d bölge</string>
+    <string name="t_line_column">satır %1$d, sütun %2$d: %3$s</string>
+    <string name="t_line_2">satır %1$d: %2$s</string>
 </resources>

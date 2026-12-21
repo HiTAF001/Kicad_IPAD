@@ -787,10 +787,34 @@ ItemStyle styleOf( const Board& b )
     return s;
 }
 
+thread_local bool     tl_uuidSeeded = false;
+thread_local uint64_t tl_uuidState = 0;
+
+uint64_t splitmix64( uint64_t& aState )
+{
+    uint64_t z = ( aState += 0x9e3779b97f4a7c15ULL );
+    z = ( z ^ ( z >> 30 ) ) * 0xbf58476d1ce4e5b9ULL;
+    z = ( z ^ ( z >> 27 ) ) * 0x94d049bb133111ebULL;
+    return z ^ ( z >> 31 );
+}
+
 std::string newUuid()
 {
-    static std::mt19937_64 rng( std::random_device {}() ^ 0x5eed5eedULL );
-    uint64_t hi = rng(), lo = rng();
+    uint64_t hi = 0;
+    uint64_t lo = 0;
+
+    if( tl_uuidSeeded )
+    {
+        hi = splitmix64( tl_uuidState );
+        lo = splitmix64( tl_uuidState );
+    }
+    else
+    {
+        thread_local std::mt19937_64 rng( std::random_device {}() ^ 0x5eed5eedULL );
+        hi = rng();
+        lo = rng();
+    }
+
     hi = ( hi & 0xFFFFFFFFFFFF0FFFULL ) | 0x0000000000004000ULL; // version 4
     lo = ( lo & 0x3FFFFFFFFFFFFFFFULL ) | 0x8000000000000000ULL; // variant 1
     char buf[40];
@@ -983,13 +1007,37 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
         if( std::hypot( tr.end.x - tr.start.x, tr.end.y - tr.start.y ) < 1e-6 )
             continue;
 
-        t.doc.Append( TrackText( t.board, tr ), ws );
+        std::string text;
+
+        if( !tr.uuidSeed.empty() )
+        {
+            ScopedUuidSeed seed( tr.uuidSeed );
+            text = TrackText( t.board, tr );
+        }
+        else
+        {
+            text = TrackText( t.board, tr );
+        }
+
+        t.doc.Append( text, ws );
         ++added;
     }
 
     for( const NewVia& v : aVias )
     {
-        t.doc.Append( ViaText( t.board, v ), ws );
+        std::string text;
+
+        if( !v.uuidSeed.empty() )
+        {
+            ScopedUuidSeed seed( v.uuidSeed );
+            text = ViaText( t.board, v );
+        }
+        else
+        {
+            text = ViaText( t.board, v );
+        }
+
+        t.doc.Append( text, ws );
         ++added;
     }
 
@@ -1007,6 +1055,30 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
 std::string NewUuid()
 {
     return newUuid();
+}
+
+
+ScopedUuidSeed::ScopedUuidSeed( const std::string& aKey ) :
+        m_prevActive( tl_uuidSeeded ),
+        m_prevState( tl_uuidState )
+{
+    uint64_t h = 14695981039346656037ULL; // FNV-1a 64-bit offset basis
+
+    for( unsigned char c : aKey )
+    {
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+
+    tl_uuidState = h;
+    tl_uuidSeeded = true;
+}
+
+
+ScopedUuidSeed::~ScopedUuidSeed()
+{
+    tl_uuidSeeded = m_prevActive;
+    tl_uuidState = m_prevState;
 }
 
 
