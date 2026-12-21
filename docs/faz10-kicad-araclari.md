@@ -74,10 +74,11 @@ oracle'lı), footprint ekle / taşı / döndür / sil, ref / değer düzenleme, 
 Update PCB.
 
 Eksik (öneri sırasıyla):
-1. **Bölge (zone) ekleme ve doldurma.** Çekirdekte doldurma yok; Gerber, dosyadaki eski dolguları
-   basar. Bölgeli bir kartta iz düzenlenirse dolgular **bayatlar** ve Gerber'de kısa devre olabilir.
-   Kısa vadede fabrika çıktısında uyarı (aşağıda 9.4), uzun vadede KiCad uyumlu doldurma
-   (termal, boşluk, ada silme). **L**
+1. **Bölge (zone) ekleme ve doldurma.** **Yapıldı** (2026-12-21, `phase-library`): kendi dolgu
+   motorumuz (`zone_fill.*`, Clipper2), KiCad 10'un 17 demo kartında alan farkı %0,5 altında;
+   bölge ekleme / ayarlar / kenar (`AddZone`, `SetZoneSettings`, `SetZoneOutline`); Android ve iPad'de
+   "Bölgeleri doldur", bölge çizme aracı, bölge özellikleri. Ayrıntı `docs/DEVELOPMENT.md`. Açık:
+   var olan bölgenin kenarını uygulamada sürükleyerek düzenleme, kesik (cutout) ekleme.
 2. Arka yüze yerleştirme (flip). **S–M**
 3. Grafik ve metin çizme (serigrafi, Fab, User katmanları). **M**
 4. Footprint değiştirme (kütüphane kimliği değişince), KiCad 11 (affine) kartlara yerleştirme. **M**

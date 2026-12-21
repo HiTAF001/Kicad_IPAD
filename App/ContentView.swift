@@ -57,7 +57,9 @@ struct ContentView: View {
                                 },
                                 drcMarkers: store.drcMarkers,
                                 drcFocus: store.drcFocusPosition,
-                                demoStroke: store.demoStroke)
+                                demoStroke: store.demoStroke,
+                                zonePolygon: store.zonePreviewPoints,
+                                zoneColor: store.zonePreviewColor)
                         .ignoresSafeArea(edges: [.bottom, .horizontal])
 
                     if store.show3D, let board = store.board {
@@ -90,9 +92,24 @@ struct ContentView: View {
                                 RouteToolBar()
                                     .transition(.move(edge: .top).combined(with: .opacity))
                             }
+
+                            if store.zoneDrawTool {
+                                ZoneDrawBar()
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+
+                            if store.zoneFillRunning {
+                                ZoneFillProgressBar()
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .transition(.move(edge: .top).combined(with: .opacity))
+                    } else if store.zoneFillRunning && !store.show3D {
+                        ZoneFillProgressBar()
+                            .padding(.top, 10)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
 
                     if let toast = store.toast {
@@ -114,6 +131,8 @@ struct ContentView: View {
             .animation(.easeOut(duration: 0.2), value: store.selection?.item)
             .animation(.easeOut(duration: 0.2), value: store.editMode)
             .animation(.easeOut(duration: 0.2), value: store.drawTool)
+            .animation(.easeOut(duration: 0.2), value: store.zoneDrawTool)
+            .animation(.easeOut(duration: 0.2), value: store.zoneFillRunning)
             .animation(.easeOut(duration: 0.2), value: store.toast)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -187,16 +206,23 @@ struct ContentView: View {
                 PcbUpdateSheet()
                     .environmentObject(store)
             }
-            .sheet(item: $store.activeSheet) { sheet in
+            .sheet(item: $store.activeSheet, onDismiss: { store.zoneSheetMode = nil }) { sheet in
                 Group {
                     switch sheet {
-                    case .fields: FieldEditSheet()
-                    case .trackWidth: TrackWidthSheet()
-                    case .via: ViaSheet()
+                    case .fields:
+                        FieldEditSheet()
+                            .presentationDetents([.medium, .large])
+                    case .trackWidth:
+                        TrackWidthSheet()
+                            .presentationDetents([.medium, .large])
+                    case .via:
+                        ViaSheet()
+                            .presentationDetents([.medium, .large])
+                    case .zoneProperties:
+                        ZonePropertiesSheet()
                     }
                 }
                 .environmentObject(store)
-                .presentationDetents([.medium, .large])
             }
             .fileExporter(isPresented: $store.showExporter,
                           document: store.exportFile,
@@ -282,6 +308,8 @@ struct ContentView: View {
                         showPartMaker = true
                     } else if panel == "impedance" {
                         showImpedance = true
+                    } else if panel == "zoneproperties" {
+                        store.openFirstEditableZoneProperties()
                     }
                 }
             }
@@ -525,7 +553,10 @@ struct ContentView: View {
 
     private var statusBar: some View {
         HStack(spacing: 12) {
-            if store.drawTool {
+            if store.zoneDrawTool {
+                Image(systemName: "pentagon")
+                Text("Tap corners of the zone")
+            } else if store.drawTool {
                 Image(systemName: "pencil.tip")
                 Text(store.fingerDrawing
                      ? "Draw from a pad, via or track end · Two fingers move the board" as LocalizedStringKey
@@ -728,7 +759,7 @@ struct HelpView: View {
                     helpRow("arrow.uturn.left", "Undo / Redo", "Every edit can be undone")
                     helpRow("square.and.arrow.down", "Save", "Writes the file back; only changed items are rewritten, the rest stays byte for byte the same")
                     helpRow("line.diagonal", "Ratsnest", "Thin lines between unconnected pads; can be hidden in the Layers panel")
-                    Text("Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B).")
+                    Text("Copper zone fills are not recalculated automatically. After edits, use Fill zones in the edit bar.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

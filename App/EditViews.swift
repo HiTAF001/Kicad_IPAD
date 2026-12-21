@@ -33,6 +33,22 @@ struct EditBar: View {
             .disabled(!store.canEdit && !store.drawTool)
             .accessibilityLabel(store.drawTool ? "Stop drawing tracks" as LocalizedStringKey : "Draw tracks")
 
+            Button {
+                store.zoneDrawTool.toggle()
+            } label: {
+                Image(systemName: store.zoneDrawTool ? "pentagon.fill" : "pentagon")
+                    .foregroundStyle(store.zoneDrawTool ? Color.accentColor : Color.primary)
+                    .frame(minWidth: 40, minHeight: 36)
+            }
+            .disabled(!store.canEdit && !store.zoneDrawTool)
+            .help(store.zoneDrawTool ? String(localized: "Stop drawing zone") : String(localized: "Draw zone"))
+            .accessibilityLabel(store.zoneDrawTool ? "Stop drawing zone" as LocalizedStringKey : "Draw zone")
+
+            barButton(String(localized: "Fill zones"), "square.grid.3x3.fill",
+                      enabled: (store.board?.stats.zones ?? 0) > 0) {
+                store.fillZones()
+            }
+
             separator
 
             barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.editFootprint != nil) {
@@ -59,6 +75,10 @@ struct EditBar: View {
             } else if selectedType == .via {
                 barButton(String(localized: "Via diameter and hole"), "circle.circle", enabled: true) {
                     store.activeSheet = .via
+                }
+            } else if store.selectedEditableZone != nil {
+                barButton(String(localized: "Zone properties"), "slider.horizontal.3", enabled: true) {
+                    store.openZoneProperties()
                 }
             }
 
@@ -394,7 +414,7 @@ struct TrackWidthSheet: View {
                         Text(verbatim: "mm").foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text("Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B).")
+                    Text("Only the selected track segment changes. Copper zone fills are not recalculated automatically; use Fill zones to update them.")
                 }
 
                 Section("Presets") {

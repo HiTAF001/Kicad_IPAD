@@ -132,6 +132,8 @@ struct LayerSlot: Identifiable {
     let parentSlot: Int
     /// +1 = only in the top view, -1 = only in the bottom view, 0 = always.
     let viewSide: Int
+    /// Board layer index (kp_board_slot_layer), or -1 for virtual / non-PCB slots.
+    let boardLayer: Int
 
     var hasContent: Bool { indexCount > 0 }
 
@@ -376,7 +378,8 @@ final class LoadedBoard: @unchecked Sendable {
                                       defaultVisible: info.default_visible != 0,
                                       indexCount: info.index_count,
                                       parentSlot: Int(info.parent_slot),
-                                      viewSide: Int(info.view_side)))
+                                      viewSide: Int(info.view_side),
+                                      boardLayer: Int(kp_board_slot_layer(handle, Int32(i)))))
         }
 
         slots = slotList
@@ -1336,7 +1339,7 @@ struct FabPackage {
 extension LoadedBoard {
     /// Copper layer slots, front first.
     var copperSlots: [LayerSlot] {
-        slots.filter { $0.kind == .copper && $0.parentSlot < 0 && kp_board_slot_layer(handle, Int32($0.id)) >= 0 }
+        slots.filter { $0.kind == .copper && $0.parentSlot < 0 && $0.boardLayer >= 0 }
     }
 
     private static func floats(_ pointer: UnsafePointer<Float>?, _ count: Int) -> [Float] {
@@ -1697,5 +1700,270 @@ extension LoadedBoard {
         }
 
         return rules.map { NetClassImpedance($0) }
+    }
+}
+
+// MARK: - Copper zones
+
+/// How a copper zone connects to same-net pads (kp_zone_settings.pad_connection).
+enum ZonePadConnection: Int, CaseIterable, Identifiable, Equatable {
+    case none = 0
+    case thermal = 1
+    case solid = 2
+    case thtThermal = 3
+
+    var id: Int { rawValue }
+}
+
+/// When isolated copper islands inside a zone are removed (kp_zone_settings.islands).
+enum ZoneIslandRemoval: Int, CaseIterable, Identifiable, Equatable {
+    case always = 0
+    case never = 1
+    case belowArea = 2
+
+    var id: Int { rawValue }
+}
+
+/// Corner smoothing applied to a zone's outline (kp_zone_settings.smoothing).
+enum ZoneSmoothing: Int, CaseIterable, Identifiable, Equatable {
+    case none = 0
+    case chamfer = 1
+    case fillet = 2
+
+    var id: Int { rawValue }
+}
+
+/// Editable settings of a copper zone, matching kp_zone_settings in kpcore.h.
+struct ZoneSettings: Equatable {
+    var net: Int = 0
+    var layers: [Int] = []
+    var name: String = ""
+    var priority: Int = 0
+    var clearance: Double = 0.5
+    var minThickness: Double = 0.25
+    var padConnection: ZonePadConnection = .thermal
+    var thermalGap: Double = 0.5
+    var thermalWidth: Double = 0.5
+    var islands: ZoneIslandRemoval = .always
+    var islandAreaMin: Double = 10.0
+    var hatch: Bool = false
+    var hatchThickness: Double = 1.0
+    var hatchGap: Double = 1.5
+    var hatchAngle: Double = 45.0
+    var smoothing: ZoneSmoothing = .none
+    var smoothingRadius: Double = 1.0
+
+    init(net: Int = 0, layers: [Int] = [], name: String = "", priority: Int = 0,
+         clearance: Double = 0.5, minThickness: Double = 0.25,
+         padConnection: ZonePadConnection = .thermal, thermalGap: Double = 0.5,
+         thermalWidth: Double = 0.5, islands: ZoneIslandRemoval = .always,
+         islandAreaMin: Double = 10.0, hatch: Bool = false, hatchThickness: Double = 1.0,
+         hatchGap: Double = 1.5, hatchAngle: Double = 45.0,
+         smoothing: ZoneSmoothing = .none, smoothingRadius: Double = 1.0) {
+        self.net = net
+        self.layers = layers
+        self.name = name
+        self.priority = priority
+        self.clearance = clearance
+        self.minThickness = minThickness
+        self.padConnection = padConnection
+        self.thermalGap = thermalGap
+        self.thermalWidth = thermalWidth
+        self.islands = islands
+        self.islandAreaMin = islandAreaMin
+        self.hatch = hatch
+        self.hatchThickness = hatchThickness
+        self.hatchGap = hatchGap
+        self.hatchAngle = hatchAngle
+        self.smoothing = smoothing
+        self.smoothingRadius = smoothingRadius
+    }
+
+    init(c: kp_zone_settings) {
+        var copy = c
+        let count = min(max(Int(copy.layer_count), 0), 32)
+        let parsedLayers: [Int] = withUnsafeBytes(of: &copy.layers) { raw in
+            let buf = raw.bindMemory(to: Int32.self)
+            return (0..<count).map { Int(buf[$0]) }
+        }
+        let parsedName: String = withUnsafeBytes(of: &copy.name) { raw in
+            let bytes = raw.prefix(while: { $0 != 0 })
+            return String(decoding: bytes, as: UTF8.self)
+        }
+
+        net = Int(copy.net)
+        layers = parsedLayers
+        name = parsedName
+        priority = Int(copy.priority)
+        clearance = copy.clearance
+        minThickness = copy.min_thickness
+        padConnection = ZonePadConnection(rawValue: Int(copy.pad_connection)) ?? .thermal
+        thermalGap = copy.thermal_gap
+        thermalWidth = copy.thermal_width
+        islands = ZoneIslandRemoval(rawValue: Int(copy.islands)) ?? .always
+        islandAreaMin = copy.island_area_min
+        hatch = copy.hatch != 0
+        hatchThickness = copy.hatch_thickness
+        hatchGap = copy.hatch_gap
+        hatchAngle = copy.hatch_angle
+        smoothing = ZoneSmoothing(rawValue: Int(copy.smoothing)) ?? .none
+        smoothingRadius = copy.smoothing_radius
+    }
+
+    func toC() -> kp_zone_settings {
+        var c = kp_zone_settings()
+        c.net = Int32(net)
+        let count = min(layers.count, 32)
+        c.layer_count = Int32(count)
+        withUnsafeMutableBytes(of: &c.layers) { raw in
+            let buf = raw.bindMemory(to: Int32.self)
+            for i in 0..<count {
+                buf[i] = Int32(layers[i])
+            }
+        }
+        let utf8 = Array(name.utf8)
+        withUnsafeMutableBytes(of: &c.name) { raw in
+            let limit = min(utf8.count, raw.count - 1)
+            for i in 0..<limit {
+                raw[i] = utf8[i]
+            }
+            if limit < raw.count {
+                raw[limit] = 0
+            }
+        }
+        c.priority = Int32(priority)
+        c.clearance = clearance
+        c.min_thickness = minThickness
+        c.pad_connection = Int32(padConnection.rawValue)
+        c.thermal_gap = thermalGap
+        c.thermal_width = thermalWidth
+        c.islands = Int32(islands.rawValue)
+        c.island_area_min = islandAreaMin
+        c.hatch = hatch ? 1 : 0
+        c.hatch_thickness = hatchThickness
+        c.hatch_gap = hatchGap
+        c.hatch_angle = hatchAngle
+        c.smoothing = Int32(smoothing.rawValue)
+        c.smoothing_radius = smoothingRadius
+        return c
+    }
+
+    /// Matches SetZoneSettings in the core so unchanged sheets close without triggering
+    /// "Nothing to change" or an unnecessary refill.
+    func sameAs(_ other: ZoneSettings) -> Bool {
+        func sameD(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= 1e-9 }
+
+        if net != other.net { return false }
+        if layers != other.layers { return false }
+        if name != other.name { return false }
+        if priority != other.priority { return false }
+        if !sameD(clearance, other.clearance) { return false }
+        if !sameD(minThickness, other.minThickness) { return false }
+        if padConnection != other.padConnection { return false }
+        if !sameD(thermalGap, other.thermalGap) { return false }
+        if !sameD(thermalWidth, other.thermalWidth) { return false }
+        if islands != other.islands { return false }
+        if islands == .belowArea && !sameD(islandAreaMin, other.islandAreaMin) { return false }
+        if hatch != other.hatch { return false }
+        if hatch && (!sameD(hatchThickness, other.hatchThickness)
+                     || !sameD(hatchGap, other.hatchGap)
+                     || !sameD(hatchAngle, other.hatchAngle)) {
+            return false
+        }
+        if smoothing != other.smoothing { return false }
+        if smoothing != .none && !sameD(smoothingRadius, other.smoothingRadius) { return false }
+        return true
+    }
+}
+
+/// Owns a kp_zone_fill handle; cancel() and progress are safe from any thread while run() works.
+final class ZoneFillHandle: @unchecked Sendable {
+    fileprivate let handle: OpaquePointer
+
+    init?() {
+        guard let h = kp_zone_fill_create() else { return nil }
+        handle = h
+    }
+
+    deinit {
+        kp_zone_fill_free(handle)
+    }
+
+    func cancel() {
+        kp_zone_fill_cancel(handle)
+    }
+
+    var progress: Double { kp_zone_fill_progress(handle) }
+    var zones: Int { Int(kp_zone_fill_zones(handle)) }
+    var removedIslands: Int { Int(kp_zone_fill_removed_islands(handle)) }
+    var milliseconds: Double { kp_zone_fill_ms(handle) }
+    var note: String { kp_zone_fill_note(handle).map { String(cString: $0) } ?? "" }
+}
+
+extension LoadedBoard {
+    /// Editable settings of a copper zone, or nil when it cannot be edited (footprint zone,
+    /// rule area, teardrop, or invalid index).
+    func zoneSettings(_ zone: Int) -> ZoneSettings? {
+        guard !isSchematic, zone >= 0 else { return nil }
+
+        var out = kp_zone_settings()
+
+        guard kp_board_zone_settings(handle, Int32(zone), &out) != 0 else { return nil }
+
+        return ZoneSettings(c: out)
+    }
+
+    /// Computes all copper zone fills off the main thread; returns true on completion.
+    func runZoneFill(_ fill: ZoneFillHandle, project: Data?, designRules: Data? = nil,
+                     threads: Int32 = 0) -> Bool {
+        let projectBytes = project ?? Data()
+        let ruleBytes = designRules ?? Data()
+        return projectBytes.withUnsafeBytes { pro -> Bool in
+            ruleBytes.withUnsafeBytes { dru -> Bool in
+                kp_zone_fill_run(fill.handle,
+                                 handle,
+                                 pro.count > 0 ? pro.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                                 pro.count,
+                                 dru.count > 0 ? dru.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                                 dru.count,
+                                 threads) != 0
+            }
+        }
+    }
+
+    /// Applies computed zone fills to the document in one undo step.
+    func applyZoneFills(_ fill: ZoneFillHandle, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            kp_edit_zone_fills(doc, board, fill.handle, err, size)
+        }
+    }
+
+    /// Appends a new copper zone with polygon points (mm) and settings in one undo step.
+    func addZone(points: [SIMD2<Double>], settings: ZoneSettings, in document: BoardDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+        var c = settings.toC()
+        try edit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_edit_add_zone(doc, board, p.baseAddress, Int32(points.count), &c, err, size)
+            }
+        }
+    }
+
+    /// Patches an existing copper zone's settings in place in one undo step.
+    func setZoneSettings(_ zone: Int, settings: ZoneSettings, in document: BoardDocument) throws {
+        var c = settings.toC()
+        try edit(document) { doc, board, err, size in
+            kp_edit_set_zone(doc, board, Int32(zone), &c, err, size)
+        }
+    }
+
+    /// Replaces the outer outline of an existing copper zone in one undo step.
+    func setZoneOutline(_ zone: Int, points: [SIMD2<Double>], in document: BoardDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+        try edit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_edit_set_zone_outline(doc, board, Int32(zone), p.baseAddress, Int32(points.count), err, size)
+            }
+        }
     }
 }

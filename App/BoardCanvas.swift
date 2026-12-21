@@ -36,6 +36,9 @@ struct BoardCanvas: UIViewRepresentable {
     var keepFitted = false
     /// What a fit shows instead of the board bounds (a footprint with its texts).
     var fitBounds: BoardBounds? = nil
+    /// Polygon corners shown while drawing a copper zone (empty = off).
+    var zonePolygon: [SIMD2<Double>] = []
+    var zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -71,6 +74,8 @@ struct BoardCanvas: UIViewRepresentable {
                         route: route,
                         drcMarkers: drcMarkers,
                         drcFocus: drcFocus,
-                        demoStroke: demoStroke)
+                        demoStroke: demoStroke,
+                        zonePolygon: zonePolygon,
+                        zoneColor: zoneColor)
     }
 }

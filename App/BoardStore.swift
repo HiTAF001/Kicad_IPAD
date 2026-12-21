@@ -87,6 +87,8 @@ struct ParkedView {
     let fileURL: URL?
     let docState: DocumentState
     var schDocument: SchematicDocument? = nil
+    var boardEditDepth: Int = 0
+    var zonesCleanDepths: Set<Int> = [0]
 }
 
 /// What to do once another sheet is open.
@@ -131,9 +133,15 @@ struct Toast: Identifiable, Equatable {
 
 /// Sheets of the edit mode.
 enum EditSheet: String, Identifiable {
-    case fields, trackWidth, via
+    case fields, trackWidth, via, zoneProperties
 
     var id: String { rawValue }
+}
+
+/// Whether the Zone properties sheet is adding a newly drawn zone or editing an existing one.
+enum ZoneSheetMode: Equatable {
+    case add(outline: [SIMD2<Double>], initial: ZoneSettings)
+    case edit(zoneIndex: Int, original: ZoneSettings)
 }
 
 /// Something that would throw away unsaved edits, waiting for the user's answer.
@@ -248,6 +256,10 @@ final class BoardStore: ObservableObject {
             if !editMode && drawTool {
                 drawTool = false
             }
+
+            if !editMode && zoneDrawTool {
+                zoneDrawTool = false
+            }
         }
     }
     @Published private(set) var docState = DocumentState()
@@ -279,6 +291,10 @@ final class BoardStore: ObservableObject {
                     editMode = true
                 }
 
+                if zoneDrawTool {
+                    zoneDrawTool = false
+                }
+
                 selection = nil
                 chooseRouteLayer()
             }
@@ -294,6 +310,57 @@ final class BoardStore: ObservableObject {
     @Published private(set) var routeHint: String?
     @Published private(set) var routeHintIsProblem = false
     @Published private(set) var demoStroke: [SIMD2<Double>]?
+
+    // copper zones (fill, draw, properties)
+    @Published private(set) var zoneFillRunning = false
+    @Published private(set) var zoneFillProgress: Double = 0
+    @Published private(set) var zonesStale = false
+    @Published var zoneDrawTool = false {
+        didSet {
+            guard zoneDrawTool != oldValue else { return }
+
+            if zoneDrawTool && (isViewOnly || document == nil || !canEdit) {
+                zoneDrawTool = false
+                return
+            }
+
+            if zoneDrawTool {
+                if !editMode {
+                    editMode = true
+                }
+
+                if drawTool {
+                    drawTool = false
+                }
+
+                if measureMode {
+                    measureMode = false
+                }
+
+                view3D = false
+                selection = nil
+                highlightWholeNet = false
+                activeSheet = nil
+                zoneSheetMode = nil
+                chooseRouteLayer()
+                zoneOutlinePoints = []
+            } else {
+                zoneOutlinePoints = []
+            }
+        }
+    }
+    @Published private(set) var zoneOutlinePoints: [SIMD2<Double>] = []
+    @Published var zoneSheetMode: ZoneSheetMode?
+
+    private var boardEditDepth = 0
+    private var zonesCleanDepths: Set<Int> = [0]
+    private var lastEditDepthBeforeRebuild = 0
+    private var lastZonesCleanDepthsBeforeRebuild: Set<Int> = [0]
+    private var zoneFillGeneration = 0
+    private var activeZoneFill: ZoneFillHandle?
+    private var zoneFillCancelled = false
+    private var zoneFillProgressTask: Task<Void, Never>?
+    private var fillZonesAfterRebuild = false
 
     // design rule check
     @Published private(set) var drcReport: DRCReport?
@@ -441,7 +508,9 @@ final class BoardStore: ObservableObject {
     /// Plain-file boards (samples) can only be saved under a new name.
     var canSaveInPlace: Bool { schDocument != nil ? schematicSaveTarget != nil : fileURL != nil }
 
-    var canEdit: Bool { (document != nil || schDocument != nil) && board != nil && !isRebuilding && !isLoading }
+    var canEdit: Bool {
+        (document != nil || schDocument != nil) && board != nil && !isRebuilding && !isLoading && !zoneFillRunning
+    }
 
     var documentName: String { board?.name ?? "board" }
     /// The open board came from Gerber / drill files (no editing, checks or exports).
@@ -479,6 +548,10 @@ final class BoardStore: ObservableObject {
            let sample = samples.first(where: { $0.id == id }) {
             pendingFlip = defaults.bool(forKey: "NetloomFlip")
             pendingPanel = defaults.string(forKey: "NetloomPanel")
+
+            if pendingPanel == nil, defaults.bool(forKey: "NetloomZoneProperties") {
+                pendingPanel = "zoneproperties"
+            }
 
             if let demo = defaults.string(forKey: "NetloomDemo") {
                 pendingActions.append(demo)
@@ -872,14 +945,20 @@ final class BoardStore: ObservableObject {
 
     /// Shows a board, schematic sheet or Gerber set with fresh view state.
     private func present(_ view: ParkedView, keepLayers: Bool = false) {
+        abortZoneFill()
+        fillZonesAfterRebuild = false
         rebuildGeneration += 1 // a rebuild of the previous document must not land here
         document = view.document
         schDocument = view.schDocument
         fileURL = view.fileURL
         docState = view.docState
+        boardEditDepth = view.boardEditDepth
+        zonesCleanDepths = view.zonesCleanDepths
+        zonesStale = !zonesCleanDepths.contains(boardEditDepth)
         dragPreview = nil
         isRebuilding = false
         activeSheet = nil
+        zoneSheetMode = nil
 
         let sameLayers = keepLayers && board?.slots.count == view.board.slots.count
         board = view.board
@@ -906,6 +985,8 @@ final class BoardStore: ObservableObject {
         fabPackage = nil
         showFab = false
         drawTool = false
+        zoneDrawTool = false
+        zoneOutlinePoints = []
         fitToken += 1
         watch(watchList())
     }
@@ -918,7 +999,8 @@ final class BoardStore: ObservableObject {
         guard canSwitchView, let current = board, let project else { return }
 
         let parked = ParkedView(board: current, document: document, fileURL: fileURL, docState: docState,
-                                schDocument: schDocument)
+                                schDocument: schDocument, boardEditDepth: boardEditDepth,
+                                zonesCleanDepths: zonesCleanDepths)
 
         if let other = parkedView {
             parkedView = parked
@@ -1084,6 +1166,11 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        abortZoneFill()
+        fillZonesAfterRebuild = false
+        boardEditDepth = 0
+        zonesCleanDepths = [0]
+        zonesStale = false
         rebuildGeneration += 1
         project = nil
         parkedView = nil
@@ -1099,6 +1186,9 @@ final class BoardStore: ObservableObject {
         view3D = false
         measureMode = false
         drawTool = false
+        zoneDrawTool = false
+        zoneOutlinePoints = []
+        zoneSheetMode = nil
         editMode = false
         isRebuilding = false
         drcReport = nil
@@ -1160,6 +1250,7 @@ final class BoardStore: ObservableObject {
             selection = nil
             measureMode = false
             drawTool = false
+            zoneDrawTool = false
         }
     }
 
@@ -1238,6 +1329,11 @@ final class BoardStore: ObservableObject {
 
         if measureMode {
             measureTap(at: point, tolerance: tolerance)
+            return
+        }
+
+        if zoneDrawTool && !isSchematicView {
+            addZoneCorner(point)
             return
         }
 
@@ -1427,14 +1523,24 @@ final class BoardStore: ObservableObject {
 
     /// Runs one edit against the current board, then rebuilds it in the background.
     @discardableResult
-    private func perform(_ reselect: Reselect, _ op: (LoadedBoard, BoardDocument) throws -> Void) -> Bool {
-        guard let board, let document, !isRebuilding else { return false }
+    private func perform(_ reselect: Reselect, isZoneFill: Bool = false,
+                         _ op: (LoadedBoard, BoardDocument) throws -> Void) -> Bool {
+        guard let board, let document, !isRebuilding, !zoneFillRunning else { return false }
 
         do {
             try op(board, document)
         } catch {
             showToast(error.localizedDescription, isError: true)
             return false
+        }
+
+        lastEditDepthBeforeRebuild = boardEditDepth
+        lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths
+        boardEditDepth += 1
+        zonesCleanDepths = zonesCleanDepths.filter { $0 < boardEditDepth }
+
+        if isZoneFill {
+            zonesCleanDepths.insert(boardEditDepth)
         }
 
         rebuild(reselect)
@@ -1447,6 +1553,11 @@ final class BoardStore: ObservableObject {
         let document = self.document
         let schDocument = board.isSchematic ? self.schDocument : nil
         docState = schDocument.map { DocumentState($0) } ?? document.map { DocumentState($0) } ?? DocumentState()
+
+        if schDocument == nil {
+            zonesStale = !zonesCleanDepths.contains(boardEditDepth)
+        }
+
         isRebuilding = true
         rebuildGeneration += 1
 
@@ -1494,6 +1605,15 @@ final class BoardStore: ObservableObject {
                 focusOnSelection()
             }
 
+            let shouldFillZones = fillZonesAfterRebuild && !loaded.isSchematic
+            fillZonesAfterRebuild = false
+
+            if shouldFillZones {
+                fillZones()
+            } else if showFab && !loaded.isSchematic {
+                makeFabrication()
+            }
+
             if !pendingSchematicEdits.isEmpty {
                 let next = pendingSchematicEdits.removeFirst()
                 performSchematic(reselect, next)
@@ -1504,10 +1624,15 @@ final class BoardStore: ObservableObject {
             showToast(String(localized: "The board could not be updated: \(error.localizedDescription)"), isError: true)
 
             pendingSchematicEdits = []
+            fillZonesAfterRebuild = false
             let undone = retryAfterFailure
                 && (board?.isSchematic == true ? (schDocument?.undo() ?? false) : (document?.undo() ?? false))
 
             if undone {
+                if board?.isSchematic != true {
+                    boardEditDepth = lastEditDepthBeforeRebuild
+                    zonesCleanDepths = lastZonesCleanDepthsBeforeRebuild
+                }
                 rebuild(.none, retryAfterFailure: false)
             }
         }
@@ -1649,6 +1774,12 @@ final class BoardStore: ObservableObject {
 
         guard schDocument?.undo() ?? document?.undo() ?? false else { return }
 
+        if schDocument == nil {
+            lastEditDepthBeforeRebuild = boardEditDepth
+            lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths
+            boardEditDepth = max(0, boardEditDepth - 1)
+        }
+
         rebuild(reselect)
 
         if !label.isEmpty {
@@ -1664,6 +1795,12 @@ final class BoardStore: ObservableObject {
 
         guard schDocument?.redo() ?? document?.redo() ?? false else { return }
 
+        if schDocument == nil {
+            lastEditDepthBeforeRebuild = boardEditDepth
+            lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths
+            boardEditDepth += 1
+        }
+
         rebuild(reselect)
 
         if !label.isEmpty {
@@ -1678,7 +1815,7 @@ final class BoardStore: ObservableObject {
             return schematicDragCanBegin(at: point, tolerance: tolerance)
         }
 
-        guard editMode, !drawTool, canEdit, let board, let fp = editFootprint else { return false }
+        guard editMode, !drawTool, !zoneDrawTool, canEdit, let board, let fp = editFootprint else { return false }
 
         let hits = board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
                               hiddenKinds: hiddenKindMask(), flipped: flipped)
@@ -2003,11 +2140,251 @@ final class BoardStore: ObservableObject {
         }
     }
 
-    /// The board has copper zones and was edited here: Netloom does not refill zones, so the copper
-    /// in the Gerbers may no longer match the tracks and parts.
+    /// The board has copper zones and was edited since the last fill, so the copper in the
+    /// Gerbers may no longer match the tracks and parts.
     var fabZonesMayBeStale: Bool {
         guard let board, board.stats.zones > 0 else { return false }
-        return docState.modified || docState.canUndo
+        return zonesStale
+    }
+
+    // MARK: - Copper zones (fill, draw polygon, properties)
+
+    /// Board zone index when the selected item is an editable board-level copper zone.
+    var selectedEditableZone: Int? {
+        guard let board, !isViewOnly, document != nil, let item = selection?.item else { return nil }
+        guard item.itemType == .zone, item.footprint < 0 else { return nil }
+        let index = Int(item.index)
+        return board.zoneSettings(index) != nil ? index : nil
+    }
+
+    /// Polygon corners shown on the canvas while drawing a zone or configuring its settings.
+    var zonePreviewPoints: [SIMD2<Double>] {
+        if zoneDrawTool {
+            return zoneOutlinePoints
+        }
+        if activeSheet == .zoneProperties, case .add(let outline, _) = zoneSheetMode {
+            return outline
+        }
+        return []
+    }
+
+    /// Colour of the active copper layer for zone polygon previews.
+    var zonePreviewColor: SIMD4<Float> {
+        let copper = copperSlots
+        if let active = copper.first(where: { $0.id == routeSettings.slot }) ?? (flipped ? copper.last : copper.first) {
+            return active.color
+        }
+        return SIMD4<Float>(0.78, 0.2, 0.2, 1)
+    }
+
+    /// Fills all copper zones on a background task with live progress and cancellation.
+    func fillZones() {
+        guard let board, let document, !isViewOnly, !isRebuilding, !isLoading, !zoneFillRunning else { return }
+
+        guard let fill = ZoneFillHandle() else {
+            showToast(String(localized: "The zones could not be filled."), isError: true)
+            return
+        }
+
+        zoneFillGeneration += 1
+        let runGen = zoneFillGeneration
+        zoneFillCancelled = false
+        activeZoneFill = fill
+        zoneFillRunning = true
+        zoneFillProgress = 0
+        zoneDrawTool = false
+
+        let rules = projectRules
+        let designRules = designRulesText
+
+        zoneFillProgressTask?.cancel()
+        zoneFillProgressTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard !Task.isCancelled, let self, self.zoneFillGeneration == runGen else { break }
+                self.zoneFillProgress = min(max(fill.progress, 0), 1)
+            }
+        }
+
+        Task.detached(priority: .userInitiated) {
+            let ok = board.runZoneFill(fill, project: rules, designRules: designRules)
+            await self.finishZoneFill(fill, ok: ok, board: board, document: document, generation: runGen)
+        }
+    }
+
+    private func finishZoneFill(_ fill: ZoneFillHandle, ok: Bool, board filledBoard: LoadedBoard,
+                                document filledDoc: BoardDocument, generation: Int) {
+        guard generation == zoneFillGeneration else { return }
+
+        zoneFillProgressTask?.cancel()
+        zoneFillProgressTask = nil
+        let wasCancelled = zoneFillCancelled
+
+        if activeZoneFill === fill {
+            activeZoneFill = nil
+        }
+
+        zoneFillRunning = false
+        zoneFillProgress = 0
+
+        guard !wasCancelled else { return }
+        guard board === filledBoard, document === filledDoc else { return }
+
+        guard ok else {
+            let note = fill.note
+            showToast(note.isEmpty ? String(localized: "The zones could not be filled.") : note, isError: true)
+            return
+        }
+
+        let filledCount = fill.zones
+        let reselect: Reselect = selection.map { .item($0.item) } ?? .none
+
+        if perform(reselect, isZoneFill: true, { b, d in try b.applyZoneFills(fill, in: d) }) {
+            showToast(String(localized: "Filled \(Int(filledCount)) zones"), offersUndo: true)
+        }
+    }
+
+    /// Cancels an in-flight zone fill requested by the user.
+    func cancelZoneFill() {
+        guard let fill = activeZoneFill else { return }
+        zoneFillCancelled = true
+        fill.cancel()
+    }
+
+    private func abortZoneFill() {
+        zoneFillGeneration += 1
+        zoneFillCancelled = true
+        zoneFillProgressTask?.cancel()
+        zoneFillProgressTask = nil
+        activeZoneFill?.cancel()
+        activeZoneFill = nil
+        zoneFillRunning = false
+        zoneFillProgress = 0
+    }
+
+    private func addZoneCorner(_ rawPoint: SIMD2<Double>) {
+        let snapped: SIMD2<Double>
+
+        if gridStep > 0 {
+            snapped = (rawPoint / gridStep).rounded(.toNearestOrAwayFromZero) * gridStep
+        } else {
+            snapped = rawPoint
+        }
+
+        if let last = zoneOutlinePoints.last, simd_distance(last, snapped) <= 1e-6 {
+            return
+        }
+
+        zoneOutlinePoints.append(snapped)
+    }
+
+    func undoZoneCorner() {
+        guard !zoneOutlinePoints.isEmpty else { return }
+        zoneOutlinePoints.removeLast()
+    }
+
+    func cancelZoneDraw() {
+        zoneDrawTool = false
+    }
+
+    /// Finishes drawing the zone outline (>= 3 points) and opens the Zone properties sheet with defaults.
+    func finishZoneDraw() {
+        guard let board, zoneOutlinePoints.count >= 3, !isViewOnly, canEdit else { return }
+
+        let outline = zoneOutlinePoints
+        let defaults = defaultZoneSettings(for: board)
+        zoneDrawTool = false
+        zoneSheetMode = .add(outline: outline, initial: defaults)
+        activeSheet = .zoneProperties
+    }
+
+    private func defaultZoneSettings(for board: LoadedBoard) -> ZoneSettings {
+        let defaultNet = board.nets.first(where: { $0.name == "GND" })?.id
+            ?? board.nets.first?.id
+            ?? 0
+        let copper = board.copperSlots
+        let activeSlot = copper.first(where: { $0.id == routeSettings.slot })
+            ?? (flipped ? copper.last : copper.first)
+        let defaultLayers: [Int]
+
+        if let layer = activeSlot?.boardLayer, layer >= 0 {
+            defaultLayers = [layer]
+        } else {
+            defaultLayers = [0]
+        }
+
+        return ZoneSettings(net: defaultNet,
+                            layers: defaultLayers,
+                            name: "",
+                            priority: 0,
+                            clearance: 0.5,
+                            minThickness: 0.25,
+                            padConnection: .thermal,
+                            thermalGap: 0.5,
+                            thermalWidth: 0.5)
+    }
+
+    /// Opens the Zone properties sheet for the currently selected editable copper zone.
+    func openZoneProperties() {
+        guard let board, let zoneIndex = selectedEditableZone,
+              let current = board.zoneSettings(zoneIndex) else { return }
+
+        zoneDrawTool = false
+        zoneSheetMode = .edit(zoneIndex: zoneIndex, original: current)
+        activeSheet = .zoneProperties
+    }
+
+    /// Opens edit mode and the Zone properties sheet for the first editable copper zone (CI screenshot).
+    func openFirstEditableZoneProperties() {
+        guard let board, !isViewOnly, document != nil else { return }
+
+        let total = Int(board.stats.zones) + Int(board.stats.keepouts)
+
+        for i in 0..<total {
+            if let settings = board.zoneSettings(i) {
+                editMode = true
+                let item = PickedItem(type: ItemType.zone.rawValue, index: Int32(i), net: Int32(settings.net))
+                select(item, candidates: [item], tapPoint: nil)
+                zoneSheetMode = .edit(zoneIndex: i, original: settings)
+                activeSheet = .zoneProperties
+                return
+            }
+        }
+    }
+
+    /// Adds a drawn zone to the document, reloads the board, and then fills zones automatically.
+    func addZone(outline: [SIMD2<Double>], settings: ZoneSettings) {
+        activeSheet = nil
+        zoneSheetMode = nil
+
+        guard outline.count >= 3 else { return }
+
+        fillZonesAfterRebuild = true
+        let started = perform(.none) { board, doc in
+            try board.addZone(points: outline, settings: settings, in: doc)
+        }
+
+        if !started {
+            fillZonesAfterRebuild = false
+        }
+    }
+
+    /// Saves changes to an existing zone, reloads the board, and fills zones automatically.
+    func setZoneProperties(zoneIndex: Int, original: ZoneSettings, settings: ZoneSettings) {
+        activeSheet = nil
+        zoneSheetMode = nil
+
+        if settings.sameAs(original) { return }
+
+        fillZonesAfterRebuild = true
+        let item = PickedItem(type: ItemType.zone.rawValue, index: Int32(zoneIndex), net: Int32(settings.net))
+        let started = perform(.item(item)) { board, doc in
+            try board.setZoneSettings(zoneIndex, settings: settings, in: doc)
+        }
+
+        if !started {
+            fillZonesAfterRebuild = false
+        }
     }
 
     private func finishFabrication(_ package: FabPackage, board made: LoadedBoard) {

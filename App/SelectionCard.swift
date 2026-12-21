@@ -97,65 +97,77 @@ struct SelectionCard: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 8) {
-            if hasNet && !isNetOnly {
-                Button {
-                    store.highlightWholeNet.toggle()
-                } label: {
-                    Label(store.highlightWholeNet ? "Highlight item" : "Highlight net",
-                          systemImage: store.highlightWholeNet ? "scope" : "point.3.connected.trianglepath.dotted")
-                        .font(.callout)
-                }
-                .buttonStyle(.bordered)
-            }
-
-            Button {
-                store.focusOnSelection()
-            } label: {
-                Label("Focus", systemImage: "viewfinder")
-                    .font(.callout)
-            }
-            .buttonStyle(.bordered)
-
-            if let sheet = store.selectedSheetTarget {
-                Button {
-                    store.openSheet(sheet)
-                } label: {
-                    Label("Open sheet", systemImage: "arrow.down.right.square")
-                        .font(.callout)
-                }
-                .buttonStyle(.borderedProminent)
-            }
-
-            let others = store.selectedNetOtherSheets
-
-            if !others.isEmpty {
-                Menu {
-                    ForEach(others) { sheet in
-                        Button(sheet.page.isEmpty ? sheet.title : "\(sheet.title) (\(sheet.page))") {
-                            store.showNetOnSheet(sheet.id)
-                        }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if hasNet && !isNetOnly {
+                    Button {
+                        store.highlightWholeNet.toggle()
+                    } label: {
+                        Label(store.highlightWholeNet ? "Highlight item" : "Highlight net",
+                              systemImage: store.highlightWholeNet ? "scope" : "point.3.connected.trianglepath.dotted")
+                            .font(.callout)
                     }
-                } label: {
-                    Label("Other sheets", systemImage: "rectangle.stack")
-                        .font(.callout)
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.bordered)
-            }
 
-            if selection.candidates.count > 1 {
                 Button {
-                    store.nextCandidate()
+                    store.focusOnSelection()
                 } label: {
-                    Label("\(selection.candidateIndex + 1)/\(selection.candidates.count)",
-                          systemImage: "square.3.layers.3d.down.right")
+                    Label("Focus", systemImage: "viewfinder")
                         .font(.callout)
                 }
                 .buttonStyle(.bordered)
-                .accessibilityLabel("Item underneath")
+
+                if let sheet = store.selectedSheetTarget {
+                    Button {
+                        store.openSheet(sheet)
+                    } label: {
+                        Label("Open sheet", systemImage: "arrow.down.right.square")
+                            .font(.callout)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                let others = store.selectedNetOtherSheets
+
+                if !others.isEmpty {
+                    Menu {
+                        ForEach(others) { sheet in
+                            Button(sheet.page.isEmpty ? sheet.title : "\(sheet.title) (\(sheet.page))") {
+                                store.showNetOnSheet(sheet.id)
+                            }
+                        }
+                    } label: {
+                        Label("Other sheets", systemImage: "rectangle.stack")
+                            .font(.callout)
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                if selection.candidates.count > 1 {
+                    Button {
+                        store.nextCandidate()
+                    } label: {
+                        Label("\(selection.candidateIndex + 1)/\(selection.candidates.count)",
+                              systemImage: "square.3.layers.3d.down.right")
+                            .font(.callout)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Item underneath")
+                }
+
+                Spacer(minLength: 0)
             }
 
-            Spacer(minLength: 0)
+            if store.selectedEditableZone != nil && store.canEdit {
+                Button {
+                    store.openZoneProperties()
+                } label: {
+                    Label("Zone properties", systemImage: "slider.horizontal.3")
+                        .font(.callout)
+                }
+                .buttonStyle(.bordered)
+            }
         }
         .padding(12)
     }

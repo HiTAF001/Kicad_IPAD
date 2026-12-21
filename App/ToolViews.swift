@@ -367,11 +367,21 @@ struct FabView: View {
                     Toggle("Coordinates from the drill/place origin", isOn: $store.fabUseAuxOrigin)
                 }
 
-                if store.fabZonesMayBeStale {
+                if store.fabZonesMayBeStale || store.zoneFillRunning {
                     Section {
-                        Label("This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong.",
+                        Label("This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong.",
                               systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
+
+                        if store.zoneFillRunning {
+                            ZoneFillInlineProgress()
+                        } else if store.canEdit {
+                            Button {
+                                store.fillZones()
+                            } label: {
+                                Label("Fill zones", systemImage: "square.grid.3x3.fill")
+                            }
+                        }
                     }
                 }
 
@@ -459,7 +469,7 @@ struct FabView: View {
                         Label(store.fabPreset == .generic ? "Save ZIP…" as LocalizedStringKey : "Save Gerber ZIP…",
                               systemImage: "square.and.arrow.up")
                     }
-                    .disabled(store.fabPackage?.zip.isEmpty ?? true || store.fabRunning)
+                    .disabled(store.fabPackage?.zip.isEmpty ?? true || store.fabRunning || store.zoneFillRunning)
                 }
             }
             .fileExporter(isPresented: $store.showFabExporter, document: store.fabExportFile,

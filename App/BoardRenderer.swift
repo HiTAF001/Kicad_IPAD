@@ -220,6 +220,10 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var drcMarkers: [DRCMarker] = []
     private var drcFocus: SIMD2<Double>?
 
+    // copper zone polygon preview
+    private var zonePolygon: [SIMD2<Double>] = []
+    private var zoneColor = SIMD4<Float>(0.78, 0.2, 0.2, 1)
+
     // ratsnest geometry, rebuilt when the board or the zoom changes noticeably
     private var ratsnestBuffer: MTLBuffer?
     private var ratsnestVertexCount = 0
@@ -374,7 +378,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 fitToken: Int, highlight: HighlightSpec?, measureA: SIMD2<Double>?,
                 measureB: SIMD2<Double>?, focus: FocusRequest?, dragPreview: SIMD2<Double>?,
                 route: RouteToolConfig?, drcMarkers: [DRCMarker], drcFocus: SIMD2<Double>?,
-                demoStroke: [SIMD2<Double>]?) {
+                demoStroke: [SIMD2<Double>]?, zonePolygon: [SIMD2<Double>] = [],
+                zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)) {
         var dirty = false
         var highlightDirty = false
 
@@ -393,6 +398,12 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         if drcMarkers != self.drcMarkers || drcFocus != self.drcFocus {
             self.drcMarkers = drcMarkers
             self.drcFocus = drcFocus
+            requestDraw()
+        }
+
+        if zonePolygon != self.zonePolygon || zoneColor != self.zoneColor {
+            self.zonePolygon = zonePolygon
+            self.zoneColor = zoneColor
             requestDraw()
         }
 
@@ -1005,6 +1016,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             if let overlayState {
                 encoder.setDepthStencilState(overlayState)
                 drawRouteOverlay(encoder: encoder, uniforms: u)
+                drawZoneOverlay(encoder: encoder, uniforms: u)
                 drawDRCMarkers(encoder: encoder, uniforms: u)
             }
 
@@ -1169,6 +1181,57 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             let alpha = Float(0.6 * (1 - settle))
             drawTriangles(line, color: SIMD4<Float>(1, 1, 1, alpha), encoder: encoder, uniforms: uniforms)
         }
+    }
+
+    private func drawZoneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {
+        guard !zonePolygon.isEmpty else { return }
+
+        let px = Double(view?.contentScaleFactor ?? 2) / zoom
+        let mix: Float = 0.45
+        let bright = SIMD4<Float>(zoneColor.x + (1 - zoneColor.x) * mix,
+                                  zoneColor.y + (1 - zoneColor.y) * mix,
+                                  zoneColor.z + (1 - zoneColor.z) * mix,
+                                  0.95)
+        let closingColor = SIMD4<Float>(bright.x, bright.y, bright.z, 0.65)
+        let cornerColor = SIMD4<Float>(bright.x, bright.y, bright.z, 1.0)
+
+        var darkEdges: [SIMD2<Float>] = []
+        var darkClosing: [SIMD2<Float>] = []
+        var brightEdges: [SIMD2<Float>] = []
+        var brightClosing: [SIMD2<Float>] = []
+        var darkCorners: [SIMD2<Float>] = []
+        var brightCorners: [SIMD2<Float>] = []
+
+        if zonePolygon.count >= 2 {
+            for i in 0..<(zonePolygon.count - 1) {
+                appendSegment(&darkEdges, zonePolygon[i], zonePolygon[i + 1], width: 3.5 * px)
+                appendSegment(&brightEdges, zonePolygon[i], zonePolygon[i + 1], width: 2.0 * px)
+            }
+        }
+
+        if zonePolygon.count >= 3, let first = zonePolygon.first, let last = zonePolygon.last {
+            appendSegment(&darkClosing, last, first, width: 2.5 * px)
+            appendSegment(&brightClosing, last, first, width: 1.5 * px)
+        }
+
+        for p in zonePolygon {
+            appendDisc(&darkCorners, p, radius: 4.5 * px)
+            appendDisc(&brightCorners, p, radius: 3.0 * px)
+        }
+
+        var firstRing: [SIMD2<Float>] = []
+
+        if let first = zonePolygon.first {
+            appendRing(&firstRing, first, radius: 7.0 * px, width: 2.0 * px)
+        }
+
+        drawTriangles(darkEdges, color: SIMD4<Float>(0, 0, 0, 0.85), encoder: encoder, uniforms: uniforms)
+        drawTriangles(darkClosing, color: SIMD4<Float>(0, 0, 0, 0.55), encoder: encoder, uniforms: uniforms)
+        drawTriangles(darkCorners, color: SIMD4<Float>(0, 0, 0, 0.85), encoder: encoder, uniforms: uniforms)
+        drawTriangles(brightEdges, color: bright, encoder: encoder, uniforms: uniforms)
+        drawTriangles(brightClosing, color: closingColor, encoder: encoder, uniforms: uniforms)
+        drawTriangles(brightCorners, color: cornerColor, encoder: encoder, uniforms: uniforms)
+        drawTriangles(firstRing, color: bright, encoder: encoder, uniforms: uniforms)
     }
 
     private func drawDRCMarkers(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {

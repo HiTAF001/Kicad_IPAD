@@ -53,6 +53,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # stackup_samples, dru_drc, dru_drc_rule,
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
                                                     # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused,
+                                                    # zone_fill_pour, zone_fill_planes, zone_fill_again, zone_add, zone_add_fill,
                                                     # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes,
                                                     # scene3d_own_models, scene3d_same_name, step_converter (Rust)
 python3 tools/i18n/generate.py --check && python3 tools/i18n/generate.py && git diff --exit-code App/Localization
@@ -140,6 +141,14 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   kartında KiCad DRC'si ~10 dk), `--fixture samples/calc/dp` ctest fikstürünü yazar. KiCad'in
   python.exe'siyle; betik wx günlüğünü stderr'e yönlendirir (yoksa pcbnew eksik yazı tipi uyarısını
   görünmez bir pencerede bekler ve `LoadBoard` takılır).
+- `zone_fill_compare.py` — bakır dolgu: her kart (ve `--variants all` ile bölge ayarları değiştirilmiş
+  kopyaları) hem KiCad 10'un `ZONE_FILLER`'ı hem `kpcli zonefill` ile doldurulur; katman / net başına
+  alan, yalnız KiCad / yalnız bizde olan bakır, ada, birleşen katmanlar (`zone_layer_connections`).
+  Her kart ayrı süreçte (pcbnew ilk açtığı projenin kurallarını hatırlar). 2026-12-21: 17/17 kart
+  %0,5 içinde. `zone_fill_fixture.py` ctest kartlarını (`samples/calc/zones`) yazar.
+- `zone_edit_check.py` — `kpcli edit ... zone / zoneset / zoneoutline` sonrası KiCad 10 her ayarı aynı
+  okuyor mu, dosyanın kalanı bayt bayt mı, doldurulan yeni bölge KiCad 5 bölgesi sayılıyor mu
+  (KiCad 10 ve 9 dosyası + sürümü 8/7/6'ya çekilmiş kopyalar; 2026-12-21: 65/65).
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
@@ -430,6 +439,17 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   (varsayılan açık), önizlemede itilen pistler turuncu, ipucunda sayısı. Oracle `shove_check.py`.
 - Kalan: kayma (skew) YH2'nin uzunluk motoruyla; kalemle çift çizme; itmede via'ları ve pist
   uçlarını taşımak, net sınıfına göre açıklık (uygulama şimdilik 0,2 mm verir).
+
+### Bakır dolgu ve bölgeler (`phase-library`, 2026-12-21)
+
+Kendi dolgu motorumuz (`zone_fill.*`, `zone_fill_hatch.*`, `copper_poly.*`; çokgen işleri
+`core/third_party/clipper2`, Clipper2 2.0.1, Boost lisansı, Fatih'in onayıyla). `kp_zone_fill_*`,
+`kp_edit_zone_fills` (dolgular + `zone_layer_connections` tek geri al adımı), `kpcli zonefill
+[--check P]`. Bölge ekleme / ayar / kenar: `AddZone`, `SetZoneSettings`, `SetZoneOutline`,
+`kp_edit_add_zone|set_zone|set_zone_outline`, `kpcli edit zone|zoneset|zoneoutline`. 20250210'dan eski
+dosyalarda her bölgeye `(filled_areas_thickness no)` yazılır (yoksa KiCad dolguyu KiCad 5 gibi okur ve
+bakırı min_thickness/2 şişirir). Uygulamalar: "Bölgeleri doldur", bölge çizme, bölge özellikleri.
+Bilerek farklı: hatch deliğinde yalnız kalan via'nın bakırı bizde kalır.
 
 ## Bilinen eksikler
 
