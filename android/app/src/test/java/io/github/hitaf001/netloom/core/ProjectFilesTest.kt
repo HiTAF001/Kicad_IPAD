@@ -164,13 +164,13 @@ class ProjectFilesTest {
     }
 
     @Test
-    fun leavesRulesNullWhenOnlySchematicOrEagle() {
+    fun schematicOnlyKeepsProjectFileForErcButNoDesignRules() {
         val schOnly = ProjectFiles.from(
             listOf(file("main.kicad_sch"), file("main.kicad_pro"), file("main.kicad_dru")),
             name = "sch",
         ) { EagleKind.NONE }
         assertNotNull(schOnly)
-        assertNull(schOnly!!.projectRules)
+        assertEquals("main.kicad_pro", schOnly!!.projectRules?.name)
         assertNull(schOnly.designRules)
     }
 }
