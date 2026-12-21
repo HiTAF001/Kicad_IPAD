@@ -47,7 +47,9 @@ targets:
       - path: samples
         buildPhase: resources
         excludes:
-          - "calc/**"   # impedance / stackup test data, not app content
+          - "calc/**"       # impedance / stackup test data, not app content
+          - "annotate/**"   # ctest fixtures (annotation, ERC), not app content
+          - "erc/**"
       # KiCad's footprint library (tools/library/README.md); not in the repository, the app works without it
       - path: library-packs
         buildPhase: resources

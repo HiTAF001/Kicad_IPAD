@@ -152,6 +152,18 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - Empedans referansı `samples/calc/impedance_kicad10.txt`: KiCad 10 transline kodunun uygulama
   dışında derlenmiş hali (`~/.netloom-build/oracle/transline`, Fatih'in onayıyla; Netloom'a kod
   girmez). `kpcli zcheck <dosya> [tol] [--kinds ...]` karşılaştırır.
+- `sch_annotate_check.py` — toplu numaralandırma: KiCad demolarında `kpcli schedit ... annotate x|y
+  [reset]` sonrası kicad-cli netlisti öncekiyle aynı mı, yeni ERC türü çıkıyor mu ve her canlı sayfa
+  örneğinde (`instances` / KiCad 6 `symbol_instances`) referans `?` kalmış, aynı birim iki kez ya da
+  farklı parçaya verilmiş mi (kicad-cli 10'un ERC'si duplicate_reference / unannotated raporlamaz;
+  2026-12-21: 15/15 demo, iki kipte).
+- `sch_erc_score.py` — ERC'nin KiCad'e yakınlığı proje başına yüzde olarak (aynı / (KiCad +
+  fazladan)); KiCad sonucu önbellekte kalır, tekrar çalıştırmak ~45 sn.
+- `sch_erc_check.py` — şema ERC'si: KiCad demolarını (ve `--per-kind N` ile tel / bağlantı noktası /
+  bağlantısız işareti / etiket silinmiş, etiket harfleri değişmiş, referansı ikilenmiş kopyalarını)
+  `kicad-cli sch erc` ve `kpcli erc --json` ile denetler; (sayfa, tür, öğe konumları) karşılaştırılır,
+  0,02 mm'ye kadar konum farkı yuvarlama sayılır. `--relative` değiştirilmiş kopyada yalnız özgün
+  projede olmayan farkları, `--dump` bütün farkları JSON satırları olarak yazar.
 - `apply_review.py` — tarayıcıda toplanan çeviri düzeltmelerini TSV'ye uygular.
 Bulut oturumunda KiCad 7 (`kicad-cli`, `pcbnew` Python) ve KiCad deposu kurulmuştu; yerelde
 gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi çıktısı) dayanmalı.
@@ -217,8 +229,7 @@ tarih; silinebilir (sor).
   açıldıysa) ya da tek dosyanın üzerine, yoksa "Farklı kaydet" bütün sayfaları klasöre çıkarır.
 - CI ekran görüntüleri 28–32 (yeni kart, kütüphane, Update PCB, Türkçe kütüphane, şema düzenleme).
 
-Kalan (öneri sırası): uygulamada şemaya tel/etiket çizme (çekirdekte
-`kp_sch_edit_route/add_wire/add_label` hazır), arka yüze yerleştirme (flip), kütüphane kimliği
+Kalan (öneri sırası): arka yüze yerleştirme (flip), kütüphane kimliği
 değişince footprint değiştirme, KiCad 11 (affine) kartlarına yerleştirme, çizerek kart kenarı,
 ASan korpus taraması (Linux/macOS).
 
@@ -463,6 +474,32 @@ yüzen üst çubuk + "Diğer" menüsü: Dosya / Görünüm / Araçlar; iOS 26'da
 geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'de `-NetloomFullScreen YES`
 (CI 51). CI'nın iPad işleri artık en yeni Xcode'u seçer (macos-15'te Xcode 26.x).
 
+### Şemada tel, etiket, numaralandırma, ERC (`phase-library`, 2026-12-21)
+
+- Tel / etiket / bağlantısız işareti / bağlantı noktası iki uygulamada (Tel çiz, Ekle menüsü). Dokunuş
+  pin ya da tel ucuna çekilir: `SchSnapPoint` / `kp_sch_snap`, kpcli `snapjunction|snapnoconnect`,
+  ctest `sch_snap`. CI 52–53.
+- Toplu numaralandırma: `SchAnnotate` (`sch_edit.cpp`), `kp_sch_edit_annotate`, `kpcli schedit ...
+  annotate x|y [reset]`. Bütün sayfa örnekleri; sıralama önek, sayfa, X/Y, öbür eksen, uuid; boştaki
+  en küçük numara; çok birimli parçalar (önek, kütüphane kimliği, değer) ile birlikte; iki kez verilmiş
+  referans yalnız ilkinde kalır; hiçbir şey değişmezse başarı + 0 (geri al adımı yok). Fikstür
+  `samples/annotate`, ctest `sch_annotate_*`. Uygulamada "Numaralandır" sayfası. CI 54.
+- ERC: `sch_erc.*`, `kp_sch_erc` / `kp_erc_*` (`kp_erc_title` çevrilmiş kural adı), `kpcli erc ROOT
+  [--json OUT]`; KiCad 10'un 20 denetimi, `.kicad_pro`'daki önem dereceleri, pin haritası, bağlantı
+  ızgarası ve istisnalar. Fikstür `samples/erc` (her denetim ailesine bir şema; kicad-cli 10 ile
+  aynı), ctest `erc_*`. Uygulamalarda "Elektrik Kuralları Denetimi" paneli (DRC paneli gibi; satıra
+  dokununca sayfa değişir ve konuma gider, işaretler, "şema değişti" uyarısı), CI 55.
+  Oracle `sch_erc_check.py`, yüzde `sch_erc_score.py` (KiCad sonucu önbellekte). 2026-12-22,
+  KiCad 10.0.4: değişmemiş 15 demoda %99,6 (1595 ihlalin 1592'si; 12 proje birebir; kalan: vme-wren
+  2 no_connect_connected, jetson 1 multiple_net_names, cm5_minima 1 fazla); 10 demonun 197 bozulmuş
+  kopyasında (`--per-kind 1 --relative`) 194 aynı (farklar: küçük harfe çevrilmiş etikette
+  multiple_net_names seçimi, referansı değişen parçada missing_unit, `~{...}` etikette label_dangling).
+  İstisnalar: kicad-cli 10 `erc_exclusions`'ı **uygulamaz**, her kaydı ayrı bir "excluded" ihlal
+  olarak ekler (uydurma uuid'li kayıt bile); KiCad'in arayüzü SCH_MARKER metnini (8 alan: kural,
+  x, y (IU), ana / yan öğe uuid'si, üç sayfa yolu) birebir karşılaştırır. Netloom tür + öğe
+  uuid'leri tutunca uygular (konumu bakmaz); bu yüzden oracle'da `project_rules` fikstürü 1 fark
+  verir.
+
 ## Bilinen eksikler
 
 - Eagle (2026-11-30'dan beri main'de, ücretsiz, yalnız görüntüleme): bakır dökümleri doldurulmuyor (hava
@@ -478,7 +515,7 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   (DRC notunda listelenir).
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
-  kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor; tel/etiket çizme uygulamada yok.
+  kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor.
 - Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
 - KiCad birçok listede (via, bölge, footprint, effects, 3B model ...) çocuğun `(`'ını isteğe bağlı
   okur; Netloom bunu yalnız `teardrops` içinde yapar (`sexpr.cpp` `OpensImplicitList`; KiCad 10'un
