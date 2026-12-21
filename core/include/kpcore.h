@@ -1244,6 +1244,33 @@ const char* kp_mcp_log_line( kp_mcp* mcp, int32_t index );
 /** This device's local network IPv4 addresses, one per line. */
 const char* kp_mcp_addresses( kp_mcp* mcp );
 
+/* ------------------------------------------------------------------------------------------
+ * Netloom board text (docs/board-text.md): a strict text description of a finished board
+ * (outline, nets, library footprints with pad nets, tracks, vias, zones) turned into a new
+ * KiCad 10 board. Footprints come from the embedded library pack. Same text, same board.
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_board_text kp_board_text;
+
+enum
+{
+    KP_TEXT_ERROR = 0,   /**< nothing was created */
+    KP_TEXT_WARNING = 1, /**< the board was created; something looks wrong */
+    KP_TEXT_NOTE = 2     /**< e.g. a default that was used */
+};
+
+/** Convert the text; footprints are looked up in pack. Never NULL (free it). */
+kp_board_text* kp_board_text_convert( const char* text, size_t length, const kp_libpack* pack );
+void           kp_board_text_free( kp_board_text* result );
+int32_t        kp_board_text_ok( const kp_board_text* result );
+/** The .kicad_pcb text when ok (open it with kp_doc_create), else NULL; valid until freed. */
+const char* kp_board_text_output( const kp_board_text* result, size_t* length );
+int32_t     kp_board_text_issue_count( const kp_board_text* result );
+/** Message of an issue (English); severity (KP_TEXT_*), line and column (1-based, 0 = none). */
+const char* kp_board_text_issue( const kp_board_text* result, int32_t index, int32_t* severity, int32_t* line,
+                                 int32_t* column );
+/** out[5]: footprints, nets, tracks, vias, zones. */
+void kp_board_text_counts( const kp_board_text* result, int32_t* out );
+
 #ifdef __cplusplus
 }
 #endif
