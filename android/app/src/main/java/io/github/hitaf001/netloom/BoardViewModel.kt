@@ -985,6 +985,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (intent.action == Intent.ACTION_VIEW) {
             val uri = intent.data
             if (uri != null) {
+                // debug builds: a demo (e.g. "view3d") also runs on a file opened this way
+                if (BuildConfig.DEBUG) pendingDemo = intent.getStringExtra("demo")
                 openUri(uri)
             }
         }
