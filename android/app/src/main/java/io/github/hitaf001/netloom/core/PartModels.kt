@@ -20,10 +20,19 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
     @Volatile
     private var closed = false
 
+    /** Models that only a file of the project can give while no project folder is open: those parts stay
+     *  boxes until the folder is opened instead of the file. */
+    @Volatile
+    var needsFolder: Int = 0
+        private set
+
     /** A scene of [board] with these models, 0 when it cannot be shown. Slow. */
     fun buildScene(context: Context, board: Long, pack: Long): Long {
         val scene = lock.withLock {
-            if (handle != 0L && NativeCore.partModelsUpdate(handle, board, pack) > 0) {
+            val wanted = if (handle != 0L) NativeCore.partModelsUpdate(handle, board, pack) else 0
+            if (wanted > 0) {
+                // the core asks only once for what it did not get, so a later build keeps this count
+                needsFolder = if (treeUri == null || folderUri == null) wanted else 0
                 searchProject(context)
             }
             NativeCore.sceneBuild(board, pack, handle)

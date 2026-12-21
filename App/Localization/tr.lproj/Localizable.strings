@@ -4,6 +4,7 @@
 "Preparing the 3D view…" = "3B görünüm hazırlanıyor…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Kart kenarı kapalı değil, bu nedenle kart dikdörtgen olarak gösteriliyor.";
 "Parts without a 3D model, shown as boxes: %lld / %lld" = "3B modeli olmayan, kutu olarak gösterilen parçalar: %lld / %lld";
+"%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "Bu kartın %lld 3B modeli proje klasöründe. Görmek için yalnız dosyayı değil, klasörü aç.";
 "3D view" = "3B görünüm";
 "Close" = "Kapat";
 "View at an angle" = "Açılı bak";

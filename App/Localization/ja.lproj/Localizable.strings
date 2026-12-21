@@ -4,6 +4,7 @@
 "Preparing the 3D view…" = "3D表示を準備中…";
 "The board edge is not closed, so the board is shown as a rectangle." = "基板外形が閉じていないため、基板は長方形として表示されます。";
 "Parts without a 3D model, shown as boxes: %lld / %lld" = "3D モデルがなくボックスで表示されている部品: %lld / %lld";
+"%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "このボードの 3D モデル %lld 個はプロジェクトフォルダにあります。表示するにはファイルだけでなくフォルダを開いてください。";
 "3D view" = "3D表示";
 "Close" = "閉じる";
 "View at an angle" = "斜めから表示";

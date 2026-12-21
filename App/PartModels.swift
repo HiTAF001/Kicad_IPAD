@@ -9,6 +9,9 @@ final class PartModels: @unchecked Sendable {
     /// kp_part_models; its functions may be called from any thread.
     let handle = kp_part_models_create()
     private let folder: URL?
+    /// Models that only a file of the project can give while no project folder is open: those parts
+    /// stay boxes until the folder is opened instead of the file. Written while a scene is made.
+    private(set) var needsFolder = 0
 
     /// folder: the project's folder, nil when only a file was opened.
     init(folder: URL?) {
@@ -19,8 +22,11 @@ final class PartModels: @unchecked Sendable {
         kp_part_models_free(handle)
     }
 
-    /// Gives the core the files of the project that it asks for. May take a while.
-    func searchProject() {
+    /// Gives the core the files of the project that it asks for (wanted: how many). May take a while.
+    func searchProject(wanted: Int) {
+        // the core asks only once for what it did not get, so a later scene keeps this count
+        needsFolder = folder == nil ? wanted : 0
+
         if let folder {
             FileReader.forEachFile(below: folder) { url in
                 let name = url.lastPathComponent

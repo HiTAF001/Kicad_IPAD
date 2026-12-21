@@ -4,6 +4,7 @@
 "Preparing the 3D view…" = "Preparando la vista 3D…";
 "The board edge is not closed, so the board is shown as a rectangle." = "El contorno de la placa no está cerrado, por lo que se muestra como un rectángulo.";
 "Parts without a 3D model, shown as boxes: %lld / %lld" = "Componentes sin modelo 3D, mostrados como cajas: %lld / %lld";
+"%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld modelos 3D de esta placa están en la carpeta del proyecto. Abre la carpeta, no solo el archivo, para verlos.";
 "3D view" = "Vista 3D";
 "Close" = "Cerrar";
 "View at an angle" = "Ver en ángulo";

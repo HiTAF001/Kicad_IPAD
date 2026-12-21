@@ -4,6 +4,7 @@
 "Preparing the 3D view…" = "Valmistellaan 3D-näkymää…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Piirilevyn ääriviiva ei ole suljettu, joten levy näytetään suorakulmiona.";
 "Parts without a 3D model, shown as boxes: %lld / %lld" = "Komponentit ilman 3D-mallia, näytetään laatikoina: %lld / %lld";
+"%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "Tämän piirilevyn %lld 3D-mallia on sen projektikansiossa. Avaa kansio, ei pelkkää tiedostoa, nähdäksesi ne.";
 "3D view" = "3D-näkymä";
 "Close" = "Sulje";
 "View at an angle" = "Näytä kulmasta";

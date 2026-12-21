@@ -37,6 +37,8 @@ final class BoardScene: @unchecked Sendable {
     let missing: [String]
     /// False when the board edge has a gap: the board is shown as a rectangle then.
     let outlineClosed: Bool
+    /// 3D models only the project folder has, while only the board file is open (PartModels.needsFolder).
+    private(set) var needsFolder = 0
 
     /// For the camera's arithmetic (kp_camera3d_*).
     let handle: OpaquePointer
@@ -47,6 +49,7 @@ final class BoardScene: @unchecked Sendable {
               let handle = board.makeScene3D(models: ModelPack.shared?.handle, own: own) else { return nil }
 
         if let scene = BoardScene(handle: handle, device: device) {
+            scene.needsFolder = own.needsFolder
             return scene
         }
 

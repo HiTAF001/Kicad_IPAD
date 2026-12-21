@@ -525,6 +525,7 @@
     <string name="t_preparing_the_3d_view">正在准备 3D 视图…</string>
     <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">电路板外形未闭合，因此电路板显示为矩形。</string>
     <string name="t_parts_without_a_3d_model_shown_as_boxes">无 3D 模型且显示为盒子的元件：%1$d / %2$d</string>
+    <string name="t_3d_models_of_this_board_are_in_its_project_folde">此电路板的 %1$d 个 3D 模型位于项目文件夹中。要查看它们，请打开文件夹，而不只是文件。</string>
     <string name="t_view_at_an_angle">倾斜查看</string>
     <string name="t_close_the_3d_view">关闭 3D 视图</string>
     <string name="t_shows_the_board_with_its_parts_in_3d">以 3D 形式显示电路板及其元件</string>

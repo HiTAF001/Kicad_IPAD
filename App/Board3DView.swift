@@ -761,6 +761,10 @@ struct Board3DScreen: View {
                 if !scene.missing.isEmpty {
                     Text("Parts without a 3D model, shown as boxes: \(scene.missing.count) / \(scene.partCount)")
                 }
+
+                if scene.needsFolder > 0 {
+                    Text("\(Int(scene.needsFolder)) 3D models of this board are in its project folder. Open the folder, not only the file, to see them.")
+                }
             }
 
             Button { noteHidden = true } label: {

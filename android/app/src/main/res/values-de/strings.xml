@@ -525,6 +525,7 @@
     <string name="t_preparing_the_3d_view">3D-Ansicht wird vorbereitet…</string>
     <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">Der Platinenumriss ist nicht geschlossen, daher wird die Platine als Rechteck angezeigt.</string>
     <string name="t_parts_without_a_3d_model_shown_as_boxes">Bauteile ohne 3D-Modell, als Quader dargestellt: %1$d / %2$d</string>
+    <string name="t_3d_models_of_this_board_are_in_its_project_folde">%1$d 3D-Modelle dieser Platine liegen in ihrem Projektordner. Öffne den Ordner, nicht nur die Datei, um sie zu sehen.</string>
     <string name="t_view_at_an_angle">Aus einem Winkel ansehen</string>
     <string name="t_close_the_3d_view">3D-Ansicht schließen</string>
     <string name="t_shows_the_board_with_its_parts_in_3d">Zeigt die Platine mit ihren Bauteilen in 3D</string>

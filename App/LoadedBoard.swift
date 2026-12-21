@@ -1790,8 +1790,10 @@ extension LoadedBoard {
     /// The board in 3D (any thread; may take a while), to be freed with kp_scene3d_free; BoardScene
     /// wraps it. models: an open pack of 3D models, nil = parts are boxes; own: those from elsewhere.
     func makeScene3D(models: OpaquePointer?, own: PartModels) -> OpaquePointer? {
-        if kp_part_models_update(own.handle, handle, models) > 0 {
-            own.searchProject()
+        let wanted = Int(kp_part_models_update(own.handle, handle, models))
+
+        if wanted > 0 {
+            own.searchProject(wanted: wanted)
         }
 
         return kp_scene3d_build(handle, models, own.handle)

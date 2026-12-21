@@ -4,6 +4,7 @@
 "Preparing the 3D view…" = "Preparing the 3D view…";
 "The board edge is not closed, so the board is shown as a rectangle." = "The board edge is not closed, so the board is shown as a rectangle.";
 "Parts without a 3D model, shown as boxes: %lld / %lld" = "Parts without a 3D model, shown as boxes: %lld / %lld";
+"%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them.";
 "3D view" = "3D view";
 "Close" = "Close";
 "View at an angle" = "View at an angle";

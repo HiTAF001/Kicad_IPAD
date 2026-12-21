@@ -9,7 +9,7 @@ import android.content.Context
  * A board in 3D (`kp_scene3d`): its faces, edge, holes and parts, ready for the renderer. [build] may
  * take a while and belongs on a background thread; everything else happens on the main thread.
  */
-class BoardScene private constructor(private var handle: Long) : AutoCloseable {
+class BoardScene private constructor(private var handle: Long, val needsFolder: Int) : AutoCloseable {
 
     /** Footprints that ask for a 3D model. */
     val partCount: Int
@@ -41,7 +41,7 @@ class BoardScene private constructor(private var handle: Long) : AutoCloseable {
         fun build(context: Context, board: LoadedBoard, own: PartModels): BoardScene? {
             val pack = ModelPack.handle(context)
             val handle = board.withHandleOrNull { own.buildScene(context, it, pack) } ?: 0L
-            return if (handle != 0L) BoardScene(handle) else null
+            return if (handle != 0L) BoardScene(handle, own.needsFolder) else null
         }
     }
 }
