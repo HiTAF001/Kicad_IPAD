@@ -583,4 +583,7 @@
     <string name="t_chamfer">Smusso</string>
     <string name="t_fillet">Raccordo</string>
     <string name="t_corner_radius">Raggio angolo</string>
+    <string name="t_full_screen">Schermo intero</string>
+    <string name="t_exit_full_screen">Esci da schermo intero</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Tieni premuto un pulsante per vederne il nome</string>
 </resources>

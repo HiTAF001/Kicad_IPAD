@@ -25,6 +25,27 @@ class CameraTest {
     }
 
     @Test
+    fun fitRespectsTopAndBottomInsets() {
+        val camera = Camera()
+        val bounds = BoardBounds(minX = 0.0, minY = 0.0, maxX = 100.0, maxY = 100.0)
+
+        // Viewport 1080x1380 with 200 px top inset and 100 px bottom inset -> 1080 px visible height
+        camera.fit(
+            bounds = bounds,
+            viewportWidth = 1080.0,
+            viewportHeight = 1380.0,
+            topInsetPx = 200.0,
+            bottomInsetPx = 100.0,
+        )
+
+        assertEquals(10.0, camera.zoom, 1e-9)
+        // Visible vertical centre is at py = 200 + 1080 / 2 = 740 px
+        val visibleCentre = camera.screenToWorld(540.0, 740.0, 1080.0, 1380.0, flipped = false)
+        assertEquals(50.0, visibleCentre.x, 1e-9)
+        assertEquals(50.0, visibleCentre.y, 1e-9)
+    }
+
+    @Test
     fun fitHeightLimitedAndTinyBoundsClamped() {
         val camera = Camera()
         val tiny = BoardBounds(minX = 5.0, minY = 5.0, maxX = 5.2, maxY = 5.2)

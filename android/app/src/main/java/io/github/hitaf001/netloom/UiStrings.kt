@@ -589,5 +589,8 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Chamfer" -> R.string.t_chamfer
     "Fillet" -> R.string.t_fillet
     "Corner radius" -> R.string.t_corner_radius
+    "Full screen" -> R.string.t_full_screen
+    "Exit full screen" -> R.string.t_exit_full_screen
+    "Touch and hold a button to see its name" -> R.string.t_touch_and_hold_a_button_to_see_its_name
     else -> null
 }

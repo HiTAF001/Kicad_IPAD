@@ -583,4 +583,7 @@
     <string name="t_chamfer">Chanfrein</string>
     <string name="t_fillet">Congé</string>
     <string name="t_corner_radius">Rayon de coin</string>
+    <string name="t_full_screen">Plein écran</string>
+    <string name="t_exit_full_screen">Quitter le plein écran</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Maintenez un bouton appuyé pour voir son nom</string>
 </resources>

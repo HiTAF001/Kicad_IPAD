@@ -583,4 +583,7 @@
     <string name="t_chamfer">面取り</string>
     <string name="t_fillet">フィレット</string>
     <string name="t_corner_radius">角の半径</string>
+    <string name="t_full_screen">フルスクリーン</string>
+    <string name="t_exit_full_screen">フルスクリーンを終了</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">ボタンを長押しすると名前が表示されます</string>
 </resources>

@@ -583,4 +583,7 @@
     <string name="t_chamfer">Pah</string>
     <string name="t_fillet">Yuvarlatma</string>
     <string name="t_corner_radius">Köşe yarıçapı</string>
+    <string name="t_full_screen">Tam ekran</string>
+    <string name="t_exit_full_screen">Tam ekrandan çık</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Bir düğmenin adını görmek için ona basılı tut</string>
 </resources>

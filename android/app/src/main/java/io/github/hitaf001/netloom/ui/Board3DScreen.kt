@@ -8,12 +8,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -140,6 +146,10 @@ fun Board3DScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                )
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -155,7 +165,7 @@ fun Board3DScreen(
             if (notes.isNotEmpty() && !noteHidden) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                 ) {
                     Row(
@@ -169,8 +179,9 @@ fun Board3DScreen(
                                 .weight(1f, fill = false)
                                 .padding(vertical = 6.dp),
                         )
-                        IconButton(onClick = { noteHidden = true }) {
-                            Icon(NetloomIcons.Close, contentDescription = tr("Close"))
+                        val closeLabel = tr("Close")
+                        NamedIconButton(name = closeLabel, onClick = { noteHidden = true }) {
+                            Icon(NetloomIcons.Close, contentDescription = closeLabel)
                         }
                     }
                 }
@@ -178,7 +189,7 @@ fun Board3DScreen(
 
             Surface(
                 shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shadowElevation = 6.dp,
             ) {
@@ -199,7 +210,7 @@ fun Board3DScreen(
 
 @Composable
 private fun ViewButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    NamedIconButton(name = label, onClick = onClick) {
         Icon(icon, contentDescription = label)
     }
 }

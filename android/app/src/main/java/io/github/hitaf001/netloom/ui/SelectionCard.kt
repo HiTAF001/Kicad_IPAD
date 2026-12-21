@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -119,10 +118,11 @@ fun SelectionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onClose) {
+                val closeLabel = tr("Close")
+                NamedIconButton(name = closeLabel, onClick = onClose) {
                     Icon(
                         imageVector = NetloomIcons.Close,
-                        contentDescription = tr("Close"),
+                        contentDescription = closeLabel,
                     )
                 }
             }
@@ -330,7 +330,7 @@ fun MeasureBar(
     Surface(
         modifier = modifier.padding(horizontal = 12.dp, vertical = 10.dp),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, NetloomMeasureYellow.copy(alpha = 0.7f)),
         shadowElevation = 6.dp,
     ) {
@@ -375,20 +375,23 @@ fun MeasureBar(
                 }
             }
 
-            IconButton(
+            val resetLabel = tr("Reset measurement")
+            NamedIconButton(
+                name = resetLabel,
                 onClick = onReset,
                 enabled = state.measureA != null,
             ) {
                 Icon(
                     imageVector = NetloomIcons.Reset,
-                    contentDescription = tr("Reset measurement"),
+                    contentDescription = resetLabel,
                 )
             }
 
-            IconButton(onClick = onClose) {
+            val closeLabel = tr("Close measurement")
+            NamedIconButton(name = closeLabel, onClick = onClose) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Close measurement"),
+                    contentDescription = closeLabel,
                 )
             }
         }

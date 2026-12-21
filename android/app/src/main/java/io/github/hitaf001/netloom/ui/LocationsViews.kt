@@ -26,7 +26,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -307,10 +306,11 @@ private fun LocationProjectsContent(
                     .weight(1f)
                     .padding(horizontal = 8.dp),
             )
-            IconButton(onClick = onRefresh, enabled = !isScanning) {
+            val refreshLabel = tr("Refresh")
+            NamedIconButton(name = refreshLabel, onClick = onRefresh, enabled = !isScanning) {
                 Icon(
                     imageVector = NetloomIcons.Reset,
-                    contentDescription = tr("Refresh"),
+                    contentDescription = refreshLabel,
                 )
             }
         }
@@ -440,10 +440,11 @@ private fun RecentItemRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
-            IconButton(onClick = onDelete) {
+            val removeLabel = tr("Remove from list")
+            NamedIconButton(name = removeLabel, onClick = onDelete) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Remove from list"),
+                    contentDescription = removeLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
@@ -494,10 +495,11 @@ private fun LocationItemRow(
                     )
                 }
             }
-            IconButton(onClick = onRemove) {
+            val removeLabel = tr("Remove from list")
+            NamedIconButton(name = removeLabel, onClick = onRemove) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Remove from list"),
+                    contentDescription = removeLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )

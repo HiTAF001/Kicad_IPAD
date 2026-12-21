@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -126,19 +125,22 @@ fun DrcPanel(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
+            val runAgainLabel = tr("Run again")
+            NamedIconButton(
+                name = runAgainLabel,
                 onClick = onRunAgain,
                 enabled = !state.drcRunning && state.board != null,
             ) {
                 Icon(
                     imageVector = NetloomIcons.Reset,
-                    contentDescription = tr("Run again"),
+                    contentDescription = runAgainLabel,
                 )
             }
-            IconButton(onClick = onClose) {
+            val closeLabel = tr("Close")
+            NamedIconButton(name = closeLabel, onClick = onClose) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Close"),
+                    contentDescription = closeLabel,
                 )
             }
         }
@@ -824,24 +826,28 @@ private fun FabFileRow(
         )
         if (showIndividualExport) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
+                val saveFileLabel = tr("Save %@", file.name)
+                NamedIconButton(
+                    name = saveFileLabel,
                     onClick = onExport,
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
                         imageVector = NetloomIcons.Save,
-                        contentDescription = tr("Save %@", file.name),
+                        contentDescription = saveFileLabel,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                IconButton(
+                val shareFileLabel = tr("Share %@", file.name)
+                NamedIconButton(
+                    name = shareFileLabel,
                     onClick = onShare,
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
                         imageVector = NetloomIcons.Share,
-                        contentDescription = tr("Share %@", file.name),
+                        contentDescription = shareFileLabel,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
                     )

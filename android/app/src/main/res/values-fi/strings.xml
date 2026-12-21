@@ -583,4 +583,7 @@
     <string name="t_chamfer">Viiste</string>
     <string name="t_fillet">Pyöristys</string>
     <string name="t_corner_radius">Kulmasäde</string>
+    <string name="t_full_screen">Koko näyttö</string>
+    <string name="t_exit_full_screen">Poistu koko näytöstä</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Pidä painiketta painettuna nähdäksesi sen nimen</string>
 </resources>

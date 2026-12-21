@@ -37,16 +37,33 @@ class Camera {
         return value.coerceIn(minZoom, MAX_ZOOM)
     }
 
-    /** Fits [bounds] into the surface with an 8 % margin. */
-    fun fit(bounds: BoardBounds, viewportWidth: Double, viewportHeight: Double) {
+    /**
+     * Fits [bounds] into the visible vertical area of the surface (between [topInsetPx] and
+     * `viewportHeight - bottomInsetPx`) with an 8 % margin.
+     */
+    fun fit(
+        bounds: BoardBounds,
+        viewportWidth: Double,
+        viewportHeight: Double,
+        topInsetPx: Double = 0.0,
+        bottomInsetPx: Double = 0.0,
+    ) {
         if (viewportWidth <= 0.0 || viewportHeight <= 0.0) return
+        var top = topInsetPx.coerceAtLeast(0.0)
+        var bottom = bottomInsetPx.coerceAtLeast(0.0)
+        var availH = viewportHeight - top - bottom
+        if (availH < 1.0) {
+            top = 0.0
+            bottom = 0.0
+            availH = viewportHeight
+        }
         val bw = max(bounds.width, 1.0)
         val bh = max(bounds.height, 1.0)
-        val z = min(viewportWidth / (bw * FIT_MARGIN), viewportHeight / (bh * FIT_MARGIN))
+        val z = min(viewportWidth / (bw * FIT_MARGIN), availH / (bh * FIT_MARGIN))
         zoom = z
         fitZoom = z
         centerX = bounds.midX
-        centerY = bounds.midY
+        centerY = bounds.midY + ((bottom - top) / 2.0) / z
     }
 
     /**

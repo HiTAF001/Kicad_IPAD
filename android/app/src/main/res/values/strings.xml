@@ -584,4 +584,7 @@
     <string name="t_chamfer">Chamfer</string>
     <string name="t_fillet">Fillet</string>
     <string name="t_corner_radius">Corner radius</string>
+    <string name="t_full_screen">Full screen</string>
+    <string name="t_exit_full_screen">Exit full screen</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Touch and hold a button to see its name</string>
 </resources>

@@ -53,6 +53,8 @@ fun BoardCanvas(
     onStylus: () -> Unit,
     modifier: Modifier = Modifier,
     fitBounds: BoardBounds? = null,
+    fitTopInsetPx: Float = 0f,
+    fitBottomInsetPx: Float = 0f,
     onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null,
     zonePolygon: List<PointD> = emptyList(),
     zoneColorArgb: Int = 0xFFC73333.toInt(),
@@ -123,6 +125,8 @@ fun BoardCanvas(
                 drcFocus = drcFocus,
                 demoStroke = demoStroke,
                 fitBounds = fitBounds,
+                fitTopInsetPx = fitTopInsetPx,
+                fitBottomInsetPx = fitBottomInsetPx,
                 zonePolygon = zonePolygon,
                 zoneColorArgb = zoneColorArgb,
             )

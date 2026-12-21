@@ -3,7 +3,10 @@
 
 package io.github.hitaf001.netloom.ui
 
+import android.app.Activity
 import android.content.ClipData
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,10 +32,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -42,7 +47,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -57,17 +61,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -230,10 +241,38 @@ fun NetloomApp(viewModel: BoardViewModel) {
         }
     }
 
+    val view = LocalView.current
+    DisposableEffect(state.isFullScreen, view) {
+        val window = context.findActivity()?.window
+        if (window != null) {
+            val controller = WindowCompat.getInsetsController(window, view)
+            if (state.isFullScreen) {
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+        onDispose {
+            val w = context.findActivity()?.window
+            if (w != null && state.isFullScreen) {
+                WindowCompat.getInsetsController(w, view)
+                    .show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+
     // Back undoes one step at a time and ends at the start screen; only from there it leaves the app.
     BackHandler(
         enabled = state.board != null || state.pcbUpdateShown || state.activeEditSheet != null || state.activePanel != null,
         onBack = viewModel::goBack,
+    )
+
+    // System back exits full-screen mode first.
+    BackHandler(
+        enabled = state.isFullScreen,
+        onBack = viewModel::exitFullScreen,
     )
 
     val rootSheetLabel = tr("Root sheet")
@@ -261,49 +300,63 @@ fun NetloomApp(viewModel: BoardViewModel) {
         Scaffold(
             contentWindowInsets = safeBottom,
             topBar = {
-                Column {
-                    NetloomTopBar(
-                        title = barTitle,
-                        state = state,
-                        samples = viewModel.samples,
-                        isWide = barFitsAll,
-                        isMedium = isWide,
-                        onOpenFiles = openFiles,
-                        onOpenFolder = openFolder,
-                        onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
-                        onOpenSample = viewModel::openSample,
-                        onSwitchView = viewModel::switchView,
-                        onToggleEdit = viewModel::toggleEditMode,
-                        onToggleMeasure = viewModel::toggleMeasureMode,
-                        onToggleFlip = viewModel::toggleFlipped,
-                        onToggle3D = { viewModel.setView3D(!state.show3D) },
-                        onFit = viewModel::requestFit,
-                        onOpenPanel = viewModel::togglePanel,
-                        onUpdatePcb = viewModel::planPcbUpdate,
-                        onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
-                        onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
-                        onHome = viewModel::closeProject,
-                    )
-                    val board = state.board
-                    if (board != null && board.isSchematic && board.sheets.size > 1) {
-                        SchematicSheetBar(
-                            board = board,
-                            onOpenSheet = { viewModel.openSheet(it) },
+                if (!state.isFullScreen) {
+                    Column {
+                        NetloomTopBar(
+                            title = barTitle,
+                            state = state,
+                            samples = viewModel.samples,
+                            isWide = barFitsAll,
+                            isMedium = isWide,
+                            onOpenFiles = openFiles,
+                            onOpenFolder = openFolder,
+                            onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
+                            onOpenSample = viewModel::openSample,
+                            onSwitchView = viewModel::switchView,
+                            onToggleEdit = viewModel::toggleEditMode,
+                            onToggleFullScreen = viewModel::toggleFullScreen,
+                            onToggleMeasure = viewModel::toggleMeasureMode,
+                            onToggleFlip = viewModel::toggleFlipped,
+                            onToggle3D = { viewModel.setView3D(!state.show3D) },
+                            onFit = viewModel::requestFit,
+                            onOpenPanel = viewModel::togglePanel,
+                            onUpdatePcb = viewModel::planPcbUpdate,
+                            onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+                            onHome = viewModel::closeProject,
                         )
+                        val board = state.board
+                        if (board != null && board.isSchematic && board.sheets.size > 1) {
+                            SchematicSheetBar(
+                                board = board,
+                                onOpenSheet = { viewModel.openSheet(it) },
+                            )
+                        }
                     }
                 }
             },
         ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding),
-            ) {
+            val density = LocalDensity.current
+            var statusBarHeightPx by remember { mutableIntStateOf(0) }
+            val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent && !state.show3D
+            val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
+            val showStatusBar = !state.isFullScreen && !state.show3D && (isWide || (!showSelectionCard && !hasSideContent))
+            val fitTopInsetPx = if (state.isFullScreen) {
+                0f
+            } else {
+                with(density) { innerPadding.calculateTopPadding().toPx() }
+            }
+            val fitBottomInsetPx = if (state.isFullScreen) {
+                0f
+            } else {
+                with(density) { innerPadding.calculateBottomPadding().toPx() } + statusBarHeightPx.toFloat()
+            }
+
+            Box(modifier = Modifier.fillMaxSize()) {
                 val board = state.board
                 if (board != null) {
                     val drcMarkers = remember(state.drcReport, state.drcStale) { state.drcMarkers }
-                    // GL canvas sits at the bottom of the Box so Compose overlays stay on top.
+                    // GL canvas fills the entire window edge to edge, also under the translucent top bar.
                     BoardCanvas(
                         board = board,
                         visibleSlots = state.visibleSlots,
@@ -326,6 +379,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         routeBuilder = viewModel::buildRoute,
                         onRouteFinished = viewModel::finishRoute,
                         onStylus = viewModel::stylusSeen,
+                        fitTopInsetPx = fitTopInsetPx,
+                        fitBottomInsetPx = fitBottomInsetPx,
                         onRenderError = viewModel::handleRenderError,
                         zonePolygon = state.zonePreviewPoints,
                         zoneColorArgb = state.activeCopperColorArgb,
@@ -344,160 +399,213 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         )
                     }
 
-                    val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent && !state.show3D
-                    val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
+                    // Overlays keep Scaffold insets so bars, status pill and cards stay clear of the top bar and cutouts.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding),
+                    ) {
+                        // Status bar (hidden in full screen, in 3D, or on narrow windows with a card/sheet open)
+                        if (showStatusBar) {
+                            StatusBar(
+                                state = state,
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .onGloballyPositioned { coords ->
+                                        statusBarHeightPx = coords.size.height
+                                    }
+                                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp + sideEndPadding),
+                            )
+                        }
 
-                    // Status bar (hidden on narrow windows while the bottom selection card or a sheet is open)
-                    if (!state.show3D && (isWide || (!showSelectionCard && !hasSideContent))) {
-                        StatusBar(
-                            state = state,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp + sideEndPadding),
-                        )
-                    }
+                        if (!state.isFullScreen && state.measureMode && !state.show3D) {
+                            MeasureBar(
+                                state = state,
+                                onReset = viewModel::clearMeasurement,
+                                onClose = { viewModel.setMeasureMode(false) },
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(end = sideEndPadding),
+                            )
+                        }
 
-                    if (state.measureMode && !state.show3D) {
-                        MeasureBar(
-                            state = state,
-                            onReset = viewModel::clearMeasurement,
-                            onClose = { viewModel.setMeasureMode(false) },
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(end = sideEndPadding),
-                        )
-                    }
-
-                    if (state.editMode && !state.show3D) {
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 10.dp, end = sideEndPadding),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            if (state.isSchematicView) {
-                                SchematicEditBar(
+                        if (!state.isFullScreen && state.editMode && !state.show3D) {
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 10.dp, end = sideEndPadding),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (state.isSchematicView) {
+                                    SchematicEditBar(
+                                        state = state,
+                                        isWide = isWide,
+                                        onUndo = viewModel::undo,
+                                        onRedo = viewModel::redo,
+                                        onRotate = viewModel::rotateSchematicSelection,
+                                        onMirror = viewModel::mirrorSchematicSelection,
+                                        onDelete = viewModel::deleteSchematicSelection,
+                                        onOpenSheet = viewModel::openEditSheet,
+                                        onAddSymbol = { viewModel.openPlacement(PlacementSheet.SYMBOLS) },
+                                        onSave = { viewModel.save() },
+                                        onSaveAs = viewModel::saveAs,
+                                        onFinishEditing = { viewModel.setEditMode(false) },
+                                    )
+                                } else EditBar(
                                     state = state,
+                                    deleteTarget = viewModel.deleteTarget(state),
                                     isWide = isWide,
                                     onUndo = viewModel::undo,
                                     onRedo = viewModel::redo,
-                                    onRotate = viewModel::rotateSchematicSelection,
-                                    onMirror = viewModel::mirrorSchematicSelection,
-                                    onDelete = viewModel::deleteSchematicSelection,
+                                    onToggleDrawTool = viewModel::toggleDrawTool,
+                                    onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
+                                    onFillZones = viewModel::fillZones,
+                                    onRotate = viewModel::rotateSelection,
+                                    onDelete = viewModel::deleteSelection,
                                     onOpenSheet = viewModel::openEditSheet,
-                                    onAddSymbol = { viewModel.openPlacement(PlacementSheet.SYMBOLS) },
+                                    onOpenPlacement = { viewModel.openPlacement(it) },
+                                    onSelectGrid = viewModel::setGridStep,
                                     onSave = { viewModel.save() },
                                     onSaveAs = viewModel::saveAs,
                                     onFinishEditing = { viewModel.setEditMode(false) },
                                 )
-                            } else EditBar(
-                                state = state,
-                                deleteTarget = viewModel.deleteTarget(state),
-                                isWide = isWide,
-                                onUndo = viewModel::undo,
-                                onRedo = viewModel::redo,
-                                onToggleDrawTool = viewModel::toggleDrawTool,
-                                onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
-                                onFillZones = viewModel::fillZones,
-                                onRotate = viewModel::rotateSelection,
-                                onDelete = viewModel::deleteSelection,
-                                onOpenSheet = viewModel::openEditSheet,
-                                onOpenPlacement = { viewModel.openPlacement(it) },
-                                onSelectGrid = viewModel::setGridStep,
-                                onSave = { viewModel.save() },
-                                onSaveAs = viewModel::saveAs,
-                                onFinishEditing = { viewModel.setEditMode(false) },
+                                if (state.drawTool) {
+                                    RouteToolBar(
+                                        state = state,
+                                        isWide = isWide,
+                                        onSelectLayer = viewModel::setRouteLayer,
+                                        onSelectWidth = viewModel::setRouteWidth,
+                                        onSelectVia = viewModel::setRouteVia,
+                                        onToggleShove = viewModel::toggleRouteShove,
+                                        onToggleFinger = viewModel::toggleFingerDrawing,
+                                    )
+                                }
+                                if (state.zoneDrawTool) {
+                                    ZoneDrawBar(
+                                        cornerCount = state.zoneOutlinePoints.size,
+                                        onUndoCorner = viewModel::undoZoneCorner,
+                                        onCancel = viewModel::cancelZoneDraw,
+                                        onDone = viewModel::finishZoneDraw,
+                                    )
+                                }
+                                if (state.zoneFillRunning) {
+                                    ZoneFillProgressBar(
+                                        progress = state.zoneFillProgress,
+                                        onCancel = viewModel::cancelZoneFill,
+                                    )
+                                }
+                            }
+                        } else if (!state.isFullScreen && state.zoneFillRunning && !state.show3D) {
+                            ZoneFillProgressBar(
+                                progress = state.zoneFillProgress,
+                                onCancel = viewModel::cancelZoneFill,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 10.dp, end = sideEndPadding),
                             )
-                            if (state.drawTool) {
-                                RouteToolBar(
-                                    state = state,
-                                    isWide = isWide,
-                                    onSelectLayer = viewModel::setRouteLayer,
-                                    onSelectWidth = viewModel::setRouteWidth,
-                                    onSelectVia = viewModel::setRouteVia,
-                                    onToggleShove = viewModel::toggleRouteShove,
-                                    onToggleFinger = viewModel::toggleFingerDrawing,
+                        }
+
+                        val selection = state.selection
+                        if (showSelectionCard && selection != null) {
+                            SelectionCard(
+                                state = state,
+                                selection = selection,
+                                isWide = isWide,
+                                onClose = viewModel::clearSelection,
+                                onToggleHighlightNet = viewModel::toggleHighlightWholeNet,
+                                onFocus = viewModel::focusOnSelection,
+                                onOpenSheet = { viewModel.openSheet(it) },
+                                onShowNetOnSheet = viewModel::showNetOnSheet,
+                                onNextCandidate = viewModel::nextCandidate,
+                                onEditZoneProperties = viewModel::openZoneProperties,
+                                modifier = Modifier
+                                    .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
+                                    .then(
+                                        if (isWide && state.isFullScreen) {
+                                            Modifier.windowInsetsPadding(
+                                                WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                                    .padding(
+                                        top = when {
+                                            isWide && state.isFullScreen -> 64.dp
+                                            isWide && state.editMode && (state.drawTool || state.zoneDrawTool || state.zoneFillRunning) -> 118.dp
+                                            isWide && state.editMode -> 68.dp
+                                            else -> 12.dp
+                                        },
+                                        start = 12.dp,
+                                        end = 12.dp,
+                                        bottom = 12.dp,
+                                    ),
+                            )
+                        }
+
+                        val toast = state.toast
+                        if (toast != null) {
+                            ToastView(
+                                toast = toast,
+                                canUndo = state.docState.canUndo,
+                                canEdit = state.canEdit,
+                                onUndo = viewModel::undo,
+                                onDismiss = viewModel::dismissToast,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 56.dp, start = 16.dp, end = 16.dp + sideEndPadding),
+                            )
+                        }
+                    }
+
+                    if (state.isFullScreen) {
+                        val exitLabel = tr("Exit full screen")
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .windowInsetsPadding(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End),
                                 )
-                            }
-                            if (state.zoneDrawTool) {
-                                ZoneDrawBar(
-                                    cornerCount = state.zoneOutlinePoints.size,
-                                    onUndoCorner = viewModel::undoZoneCorner,
-                                    onCancel = viewModel::cancelZoneDraw,
-                                    onDone = viewModel::finishZoneDraw,
-                                )
-                            }
-                            if (state.zoneFillRunning) {
-                                ZoneFillProgressBar(
-                                    progress = state.zoneFillProgress,
-                                    onCancel = viewModel::cancelZoneFill,
+                                .padding(12.dp),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                            shadowElevation = 4.dp,
+                        ) {
+                            NamedIconButton(
+                                name = exitLabel,
+                                onClick = viewModel::exitFullScreen,
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = NetloomIcons.ExitFullScreen,
+                                    contentDescription = exitLabel,
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
-                    } else if (state.zoneFillRunning && !state.show3D) {
-                        ZoneFillProgressBar(
-                            progress = state.zoneFillProgress,
-                            onCancel = viewModel::cancelZoneFill,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 10.dp, end = sideEndPadding),
-                        )
-                    }
-
-                    val selection = state.selection
-                    if (showSelectionCard && selection != null) {
-                        SelectionCard(
-                            state = state,
-                            selection = selection,
-                            isWide = isWide,
-                            onClose = viewModel::clearSelection,
-                            onToggleHighlightNet = viewModel::toggleHighlightWholeNet,
-                            onFocus = viewModel::focusOnSelection,
-                            onOpenSheet = { viewModel.openSheet(it) },
-                            onShowNetOnSheet = viewModel::showNetOnSheet,
-                            onNextCandidate = viewModel::nextCandidate,
-                            onEditZoneProperties = viewModel::openZoneProperties,
-                            modifier = Modifier
-                                .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
-                                .padding(
-                                    top = when {
-                                        isWide && state.editMode && (state.drawTool || state.zoneDrawTool || state.zoneFillRunning) -> 118.dp
-                                        isWide && state.editMode -> 68.dp
-                                        else -> 12.dp
-                                    },
-                                    start = 12.dp,
-                                    end = 12.dp,
-                                    bottom = 12.dp,
-                                ),
-                        )
-                    }
-
-                    val toast = state.toast
-                    if (toast != null) {
-                        ToastView(
-                            toast = toast,
-                            canUndo = state.docState.canUndo,
-                            canEdit = state.canEdit,
-                            onUndo = viewModel::undo,
-                            onDismiss = viewModel::dismissToast,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 56.dp, start = 16.dp, end = 16.dp + sideEndPadding),
-                        )
                     }
                 } else {
-                    WelcomeScreen(
-                        samples = viewModel.samples,
-                        recents = state.locationsState.recents,
-                        onOpenFiles = openFiles,
-                        onOpenFolder = openFolder,
-                        onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
-                        onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
-                        onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
-                        onOpenRecent = { viewModel.openRecent(it) },
-                        onOpenSample = viewModel::openSample,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding),
+                    ) {
+                        WelcomeScreen(
+                            samples = viewModel.samples,
+                            recents = state.locationsState.recents,
+                            onOpenFiles = openFiles,
+                            onOpenFolder = openFolder,
+                            onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+                            onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
+                            onOpenRecent = { viewModel.openRecent(it) },
+                            onOpenSample = viewModel::openSample,
+                        )
+                    }
                 }
 
                 // Wide screens: 380 dp side sheet on the right over the board.
@@ -505,6 +613,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     Row(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
                             .fillMaxHeight()
                             .width(380.dp),
                     ) {
@@ -545,7 +655,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 if (state.isLoading) {
                     LoadingOverlay(
                         name = state.loadingName,
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(innerPadding),
                     )
                 }
             }
@@ -901,6 +1013,7 @@ private fun NetloomTopBar(
     onOpenSample: (SampleBoard) -> Unit,
     onSwitchView: () -> Unit,
     onToggleEdit: () -> Unit,
+    onToggleFullScreen: () -> Unit,
     onToggleMeasure: () -> Unit,
     onToggleFlip: () -> Unit,
     onToggle3D: () -> Unit,
@@ -918,13 +1031,15 @@ private fun NetloomTopBar(
     val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
     val canShowEdit = hasBoard && (state.canEditSchematic || (!state.isViewOnly && state.hasDocument))
     val canShowPcbTools = hasBoard && !state.isViewOnly
+    val barContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.82f)
 
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.union(
             WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         ),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = barContainerColor,
+            scrolledContainerColor = barContainerColor,
         ),
         title = {
             Text(
@@ -935,10 +1050,11 @@ private fun NetloomTopBar(
         },
         navigationIcon = {
             if (hasBoard) {
-                IconButton(onClick = onHome) {
+                val homeLabel = tr("Start screen")
+                NamedIconButton(name = homeLabel, onClick = onHome) {
                     Icon(
                         imageVector = NetloomIcons.ChevronLeft,
-                        contentDescription = tr("Start screen"),
+                        contentDescription = homeLabel,
                     )
                 }
             }
@@ -947,10 +1063,11 @@ private fun NetloomTopBar(
             if (isWide || !hasBoard) {
                 // Open menu (files or project folder)
                 Box {
-                    IconButton(onClick = { showOpenMenu = true }) {
+                    val openLabel = tr("Open")
+                    NamedIconButton(name = openLabel, onClick = { showOpenMenu = true }) {
                         Icon(
                             imageVector = NetloomIcons.Folder,
-                            contentDescription = tr("Open"),
+                            contentDescription = openLabel,
                         )
                     }
                     DropdownMenu(
@@ -1022,10 +1139,11 @@ private fun NetloomTopBar(
 
                 // Samples menu; with a board open they are one step away on the start screen
                 if (!hasBoard) Box {
-                    IconButton(onClick = { showSamplesMenu = true }) {
+                    val samplesLabel = tr("Samples")
+                    NamedIconButton(name = samplesLabel, onClick = { showSamplesMenu = true }) {
                         Icon(
                             imageVector = NetloomIcons.Samples,
-                            contentDescription = tr("Samples"),
+                            contentDescription = samplesLabel,
                         )
                     }
                     DropdownMenu(
@@ -1048,22 +1166,25 @@ private fun NetloomTopBar(
             if (hasBoard) {
                 if (isWide) {
                     if (hasBothViews) {
-                        IconButton(
+                        val switchViewLabel = if (state.isSchematicView) tr("Board") else tr("Schematic")
+                        NamedIconButton(
+                            name = switchViewLabel,
                             onClick = onSwitchView,
                             enabled = state.canSwitchView,
                         ) {
                             Icon(
                                 imageVector = if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
-                                contentDescription = if (state.isSchematicView) tr("Board") else tr("Schematic"),
+                                contentDescription = switchViewLabel,
                             )
                         }
                     }
 
                     if (canShowEdit) {
-                        IconButton(onClick = onToggleEdit) {
+                        val editLabel = if (state.editMode) tr("Finish editing") else tr("Edit")
+                        NamedIconButton(name = editLabel, onClick = onToggleEdit) {
                             Icon(
                                 imageVector = NetloomIcons.Edit,
-                                contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
+                                contentDescription = editLabel,
                                 tint = if (state.editMode) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1074,10 +1195,11 @@ private fun NetloomTopBar(
                     }
 
                     if (state.canUpdateFromSchematic) {
-                        IconButton(onClick = onUpdatePcb, enabled = state.canEdit) {
+                        val updatePcbLabel = tr("Update PCB from schematic")
+                        NamedIconButton(name = updatePcbLabel, onClick = onUpdatePcb, enabled = state.canEdit) {
                             Icon(
                                 imageVector = NetloomIcons.UpdatePcb,
-                                contentDescription = tr("Update PCB from schematic"),
+                                contentDescription = updatePcbLabel,
                                 tint = if (state.pcbUpdateShown) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1088,14 +1210,15 @@ private fun NetloomTopBar(
                     }
 
                     if (canShowPcbTools) {
-                        IconButton(onClick = { onOpenPanel(ActivePanel.DRC) }) {
+                        val drcLabel = tr("Design check")
+                        NamedIconButton(name = drcLabel, onClick = { onOpenPanel(ActivePanel.DRC) }) {
                             Icon(
                                 imageVector = if (!state.hasDrcMarkers) {
                                     NetloomIcons.ShieldCheck
                                 } else {
                                     NetloomIcons.ShieldAlert
                                 },
-                                contentDescription = tr("Design check"),
+                                contentDescription = drcLabel,
                                 tint = if (state.activePanel == ActivePanel.DRC) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1104,10 +1227,11 @@ private fun NetloomTopBar(
                             )
                         }
 
-                        IconButton(onClick = { onOpenPanel(ActivePanel.FAB) }) {
+                        val fabLabel = tr("Fabrication files")
+                        NamedIconButton(name = fabLabel, onClick = { onOpenPanel(ActivePanel.FAB) }) {
                             Icon(
                                 imageVector = NetloomIcons.ShippingBox,
-                                contentDescription = tr("Fabrication files"),
+                                contentDescription = fabLabel,
                                 tint = if (state.activePanel == ActivePanel.FAB) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1118,10 +1242,11 @@ private fun NetloomTopBar(
                     }
 
                     if (!state.isSchematicView) {
-                        IconButton(onClick = { onOpenPanel(ActivePanel.IMPEDANCE) }) {
+                        val impedanceLabel = tr("Impedance")
+                        NamedIconButton(name = impedanceLabel, onClick = { onOpenPanel(ActivePanel.IMPEDANCE) }) {
                             Icon(
                                 imageVector = NetloomIcons.Impedance,
-                                contentDescription = tr("Impedance"),
+                                contentDescription = impedanceLabel,
                                 tint = if (state.activePanel == ActivePanel.IMPEDANCE) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1131,10 +1256,19 @@ private fun NetloomTopBar(
                         }
                     }
 
-                    IconButton(onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
+                    val fullScreenLabel = tr("Full screen")
+                    NamedIconButton(name = fullScreenLabel, onClick = onToggleFullScreen) {
+                        Icon(
+                            imageVector = NetloomIcons.FullScreen,
+                            contentDescription = fullScreenLabel,
+                        )
+                    }
+
+                    val searchLabel = tr("Search")
+                    NamedIconButton(name = searchLabel, onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
                         Icon(
                             imageVector = NetloomIcons.Search,
-                            contentDescription = tr("Search"),
+                            contentDescription = searchLabel,
                             tint = if (state.activePanel == ActivePanel.SEARCH) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -1143,10 +1277,11 @@ private fun NetloomTopBar(
                         )
                     }
 
-                    IconButton(onClick = onToggleMeasure) {
+                    val measureLabel = tr("Measure")
+                    NamedIconButton(name = measureLabel, onClick = onToggleMeasure) {
                         Icon(
                             imageVector = NetloomIcons.Ruler,
-                            contentDescription = tr("Measure"),
+                            contentDescription = measureLabel,
                             tint = if (state.measureMode) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -1156,10 +1291,11 @@ private fun NetloomTopBar(
                     }
 
                     if (state.canShow3D) {
-                        IconButton(onClick = onToggle3D) {
+                        val view3DLabel = tr("3D view")
+                        NamedIconButton(name = view3DLabel, onClick = onToggle3D) {
                             Icon(
                                 imageVector = NetloomIcons.Cube,
-                                contentDescription = tr("3D view"),
+                                contentDescription = view3DLabel,
                                 tint = if (state.show3D) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1170,25 +1306,28 @@ private fun NetloomTopBar(
                     }
 
                     if (!state.isSchematicView) {
-                        IconButton(onClick = onToggleFlip) {
+                        val flipLabel = if (state.flipped) tr("View from top") else tr("View from bottom")
+                        NamedIconButton(name = flipLabel, onClick = onToggleFlip) {
                             Icon(
                                 imageVector = if (state.flipped) NetloomIcons.FlipTop else NetloomIcons.FlipBottom,
-                                contentDescription = if (state.flipped) tr("View from top") else tr("View from bottom"),
+                                contentDescription = flipLabel,
                             )
                         }
                     }
 
-                    IconButton(onClick = onFit) {
+                    val fitLabel = tr("Fit")
+                    NamedIconButton(name = fitLabel, onClick = onFit) {
                         Icon(
                             imageVector = NetloomIcons.Fit,
-                            contentDescription = tr("Fit"),
+                            contentDescription = fitLabel,
                         )
                     }
 
-                    IconButton(onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
+                    val layersLabel = tr("Layers")
+                    NamedIconButton(name = layersLabel, onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
                         Icon(
                             imageVector = NetloomIcons.Layers,
-                            contentDescription = tr("Layers"),
+                            contentDescription = layersLabel,
                             tint = if (state.activePanel == ActivePanel.LAYERS) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -1197,10 +1336,11 @@ private fun NetloomTopBar(
                         )
                     }
 
-                    IconButton(onClick = { onOpenPanel(ActivePanel.INFO) }) {
+                    val infoLabel = tr("Info")
+                    NamedIconButton(name = infoLabel, onClick = { onOpenPanel(ActivePanel.INFO) }) {
                         Icon(
                             imageVector = NetloomIcons.Info,
-                            contentDescription = tr("Info"),
+                            contentDescription = infoLabel,
                             tint = if (state.activePanel == ActivePanel.INFO) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -1211,10 +1351,11 @@ private fun NetloomTopBar(
                 } else {
                     // Narrow screens: most-used actions inline, the rest in an overflow menu.
                     if (canShowEdit) {
-                        IconButton(onClick = onToggleEdit) {
+                        val editLabel = if (state.editMode) tr("Finish editing") else tr("Edit")
+                        NamedIconButton(name = editLabel, onClick = onToggleEdit) {
                             Icon(
                                 imageVector = NetloomIcons.Edit,
-                                contentDescription = if (state.editMode) tr("Finish editing") else tr("Edit"),
+                                contentDescription = editLabel,
                                 tint = if (state.editMode) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1226,18 +1367,24 @@ private fun NetloomTopBar(
 
                     if (isMedium) {
                         if (hasBothViews) {
-                            IconButton(onClick = onSwitchView, enabled = state.canSwitchView) {
+                            val switchViewLabel = if (state.isSchematicView) tr("Board") else tr("Schematic")
+                            NamedIconButton(
+                                name = switchViewLabel,
+                                onClick = onSwitchView,
+                                enabled = state.canSwitchView,
+                            ) {
                                 Icon(
                                     imageVector = if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
-                                    contentDescription = if (state.isSchematicView) tr("Board") else tr("Schematic"),
+                                    contentDescription = switchViewLabel,
                                 )
                             }
                         }
                         if (state.canShow3D) {
-                            IconButton(onClick = onToggle3D) {
+                            val view3DLabel = tr("3D view")
+                            NamedIconButton(name = view3DLabel, onClick = onToggle3D) {
                                 Icon(
                                     imageVector = NetloomIcons.Cube,
-                                    contentDescription = tr("3D view"),
+                                    contentDescription = view3DLabel,
                                     tint = if (state.show3D) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
@@ -1246,10 +1393,11 @@ private fun NetloomTopBar(
                                 )
                             }
                         }
-                        IconButton(onClick = onToggleMeasure) {
+                        val measureLabel = tr("Measure")
+                        NamedIconButton(name = measureLabel, onClick = onToggleMeasure) {
                             Icon(
                                 imageVector = NetloomIcons.Ruler,
-                                contentDescription = tr("Measure"),
+                                contentDescription = measureLabel,
                                 tint = if (state.measureMode) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -1257,15 +1405,17 @@ private fun NetloomTopBar(
                                 },
                             )
                         }
-                        IconButton(onClick = onFit) {
-                            Icon(imageVector = NetloomIcons.Fit, contentDescription = tr("Fit"))
+                        val fitLabel = tr("Fit")
+                        NamedIconButton(name = fitLabel, onClick = onFit) {
+                            Icon(imageVector = NetloomIcons.Fit, contentDescription = fitLabel)
                         }
                     }
 
-                    IconButton(onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
+                    val layersLabel = tr("Layers")
+                    NamedIconButton(name = layersLabel, onClick = { onOpenPanel(ActivePanel.LAYERS) }) {
                         Icon(
                             imageVector = NetloomIcons.Layers,
-                            contentDescription = tr("Layers"),
+                            contentDescription = layersLabel,
                             tint = if (state.activePanel == ActivePanel.LAYERS) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -1274,24 +1424,40 @@ private fun NetloomTopBar(
                         )
                     }
 
-                    IconButton(onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
+                    val searchLabel = tr("Search")
+                    NamedIconButton(name = searchLabel, onClick = { onOpenPanel(ActivePanel.SEARCH) }) {
                         Icon(
                             imageVector = NetloomIcons.Search,
-                            contentDescription = tr("Search"),
+                            contentDescription = searchLabel,
                         )
                     }
 
                     Box {
-                        IconButton(onClick = { showOverflowMenu = true }) {
+                        val moreLabel = tr("More")
+                        NamedIconButton(name = moreLabel, onClick = { showOverflowMenu = true }) {
                             Icon(
                                 imageVector = NetloomIcons.More,
-                                contentDescription = tr("More"),
+                                contentDescription = moreLabel,
                             )
                         }
                         DropdownMenu(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                         ) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Full screen")) },
+                                leadingIcon = {
+                                    Icon(
+                                        NetloomIcons.FullScreen,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onToggleFullScreen()
+                                },
+                            )
                             if (state.canShow3D) {
                                 DropdownMenuItem(
                                     text = { Text(if (state.show3D) tr("Close the 3D view") else tr("3D view")) },
@@ -1542,10 +1708,11 @@ private fun NetloomTopBar(
             }
 
             if (isWide || !hasBoard) {
-                IconButton(onClick = { onOpenPanel(ActivePanel.HELP) }) {
+                val helpLabel = tr("Help")
+                NamedIconButton(name = helpLabel, onClick = { onOpenPanel(ActivePanel.HELP) }) {
                     Icon(
                         imageVector = NetloomIcons.Help,
-                        contentDescription = tr("Help"),
+                        contentDescription = helpLabel,
                         tint = if (state.activePanel == ActivePanel.HELP) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -1572,8 +1739,7 @@ private fun SchematicSheetBar(
     var showSheetMenu by remember { mutableStateOf(false) }
 
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {
@@ -1669,7 +1835,7 @@ private fun StatusBar(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
         shadowElevation = 2.dp,
     ) {
@@ -1827,4 +1993,11 @@ private fun LoadingOverlay(
             )
         }
     }
+}
+
+/** Walks [ContextWrapper] layers to locate the hosting [Activity]. */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

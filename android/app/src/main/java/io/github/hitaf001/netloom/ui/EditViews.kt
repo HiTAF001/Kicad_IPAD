@@ -30,7 +30,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -128,7 +127,7 @@ fun EditBar(
     Surface(
         modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
         shadowElevation = 6.dp,
     ) {
@@ -167,7 +166,9 @@ fun EditBar(
                 BarDivider(horizontalPadding = dividerPadding)
 
                 // Draw tracks toggle
-                IconButton(
+                val drawTracksLabel = if (state.drawTool) tr("Stop drawing tracks") else tr("Draw tracks")
+                NamedIconButton(
+                    name = drawTracksLabel,
                     onClick = onToggleDrawTool,
                     enabled = state.canEdit || state.drawTool,
                     modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
@@ -187,7 +188,7 @@ fun EditBar(
                     ) {
                         Icon(
                             imageVector = NetloomIcons.DrawTrack,
-                            contentDescription = if (state.drawTool) tr("Stop drawing tracks") else tr("Draw tracks"),
+                            contentDescription = drawTracksLabel,
                             tint = if (state.drawTool) {
                                 MaterialTheme.colorScheme.primary
                             } else if (state.canEdit) {
@@ -201,7 +202,9 @@ fun EditBar(
                 }
 
                 // Draw copper zone toggle
-                IconButton(
+                val drawZoneLabel = if (state.zoneDrawTool) tr("Stop drawing zone") else tr("Draw zone")
+                NamedIconButton(
+                    name = drawZoneLabel,
                     onClick = onToggleZoneDrawTool,
                     enabled = state.canEdit || state.zoneDrawTool,
                     modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
@@ -221,7 +224,7 @@ fun EditBar(
                     ) {
                         Icon(
                             imageVector = NetloomIcons.Zone,
-                            contentDescription = if (state.zoneDrawTool) tr("Stop drawing zone") else tr("Draw zone"),
+                            contentDescription = drawZoneLabel,
                             tint = if (state.zoneDrawTool) {
                                 MaterialTheme.colorScheme.primary
                             } else if (state.canEdit) {
@@ -421,13 +424,15 @@ fun EditBar(
                 )
             }
 
-            IconButton(
+            val finishEditLabel = tr("Finish editing")
+            NamedIconButton(
+                name = finishEditLabel,
                 onClick = onFinishEditing,
                 modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
             ) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Finish editing"),
+                    contentDescription = finishEditLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(iconSize),
                 )
@@ -450,7 +455,8 @@ private fun SaveMenuButton(
     val saveDesc = if (state.docState.modified) tr("Save (unsaved changes)") else tr("Save")
 
     Box {
-        IconButton(
+        NamedIconButton(
+            name = saveDesc,
             onClick = { showSaveMenu = true },
             enabled = state.canEdit,
             modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
@@ -529,7 +535,7 @@ fun SchematicEditBar(
     Surface(
         modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
         shadowElevation = 6.dp,
     ) {
@@ -647,13 +653,15 @@ fun SchematicEditBar(
                 )
             }
 
-            IconButton(
+            val finishEditLabel = tr("Finish editing")
+            NamedIconButton(
+                name = finishEditLabel,
                 onClick = onFinishEditing,
                 modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
             ) {
                 Icon(
                     imageVector = NetloomIcons.Close,
-                    contentDescription = tr("Finish editing"),
+                    contentDescription = finishEditLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(iconSize),
                 )
@@ -695,7 +703,7 @@ fun RouteToolBar(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
             shadowElevation = 4.dp,
         ) {
@@ -910,7 +918,7 @@ fun RouteToolBar(
         if (!isWide && hint != null) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
                 border = BorderStroke(
                     1.dp,
                     if (state.routeHintIsProblem) {
@@ -945,7 +953,8 @@ private fun RouteToggleIconButton(
     checked: Boolean,
     onClick: () -> Unit,
 ) {
-    IconButton(
+    NamedIconButton(
+        name = description,
         onClick = onClick,
         modifier = Modifier.size(36.dp),
     ) {
@@ -983,7 +992,8 @@ private fun EditBarButton(
     destructive: Boolean = false,
     onClick: () -> Unit,
 ) {
-    IconButton(
+    NamedIconButton(
+        name = description,
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(width = buttonWidth, height = buttonHeight),

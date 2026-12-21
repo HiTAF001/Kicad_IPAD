@@ -31,7 +31,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -109,7 +108,7 @@ fun ZoneDrawBar(
     Surface(
         modifier = modifier.padding(horizontal = 8.dp),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
         shadowElevation = 4.dp,
     ) {
@@ -133,14 +132,16 @@ fun ZoneDrawBar(
                     .weight(1f, fill = false)
                     .padding(horizontal = 4.dp),
             )
-            IconButton(
+            val undoLabel = tr("Undo")
+            NamedIconButton(
+                name = undoLabel,
                 onClick = onUndoCorner,
                 enabled = cornerCount > 0,
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(
                     imageVector = NetloomIcons.Undo,
-                    contentDescription = tr("Undo"),
+                    contentDescription = undoLabel,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -176,7 +177,7 @@ fun ZoneFillProgressBar(
             .padding(horizontal = 12.dp)
             .widthIn(min = 240.dp, max = 380.dp),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
         shadowElevation = 6.dp,
     ) {
@@ -818,10 +819,11 @@ private fun ZoneNetPickerDialog(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = onDismiss) {
+                    val closeLabel = tr("Close")
+                    NamedIconButton(name = closeLabel, onClick = onDismiss) {
                         Icon(
                             imageVector = NetloomIcons.Close,
-                            contentDescription = tr("Close"),
+                            contentDescription = closeLabel,
                         )
                     }
                 }
@@ -840,10 +842,11 @@ private fun ZoneNetPickerDialog(
                     },
                     trailingIcon = if (query.isNotEmpty()) {
                         {
-                            IconButton(onClick = { query = "" }) {
+                            val clearLabel = tr("Close")
+                            NamedIconButton(name = clearLabel, onClick = { query = "" }) {
                                 Icon(
                                     imageVector = NetloomIcons.Close,
-                                    contentDescription = tr("Close"),
+                                    contentDescription = clearLabel,
                                 )
                             }
                         }

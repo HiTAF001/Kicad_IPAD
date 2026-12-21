@@ -32,7 +32,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -514,8 +513,9 @@ private fun FootprintList(
             if (state.browser.loading) {
                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             }
-            IconButton(onClick = onChooseLibraryFolder) {
-                Icon(NetloomIcons.FolderAdd, contentDescription = tr("Choose library folder"))
+            val chooseFolderLabel = tr("Choose library folder")
+            NamedIconButton(name = chooseFolderLabel, onClick = onChooseLibraryFolder) {
+                Icon(NetloomIcons.FolderAdd, contentDescription = chooseFolderLabel)
             }
         }
 

@@ -303,6 +303,8 @@ data class BoardUiState(
     val fitToken: Int = 0,
     /** The board in 3D is wanted; see [show3D]. */
     val view3D: Boolean = false,
+    /** Full-screen viewing mode (not persisted across sessions). */
+    val isFullScreen: Boolean = false,
     val cursorText: String? = null,
     val selection: Selection? = null,
     val highlightWholeNet: Boolean = false,
@@ -1621,6 +1623,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 flipped = initialFlip,
                 fitToken = state.fitToken + 1,
                 view3D = state.view3D && keepLayers,
+                isFullScreen = state.isFullScreen && keepLayers,
                 cursorText = null,
                 selection = null,
                 highlightWholeNet = false,
@@ -1838,6 +1841,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val board = state.board
         when {
+            state.isFullScreen -> exitFullScreen()
             state.zoneFillRunning -> cancelZoneFill()
             state.pcbUpdateShown -> closePcbUpdate()
             state.activeEditSheet != null -> closeEditSheet()
@@ -2157,6 +2161,25 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun requestFit() {
         _uiState.update { it.copy(fitToken = it.fitToken + 1) }
+    }
+
+    /** Toggles full-screen viewing; entering full screen cancels active draw and measure tools. */
+    fun toggleFullScreen() {
+        val state = _uiState.value
+        if (state.isFullScreen) {
+            exitFullScreen()
+            return
+        }
+        if (state.board == null) return
+        if (state.zoneDrawTool) cancelZoneDraw()
+        if (state.drawTool) setDrawTool(false)
+        if (state.measureMode || state.measureA != null) setMeasureMode(false)
+        _uiState.update { it.copy(isFullScreen = true) }
+    }
+
+    /** Leaves full-screen viewing mode if active. */
+    fun exitFullScreen() {
+        _uiState.update { if (it.isFullScreen) it.copy(isFullScreen = false) else it }
     }
 
     /** [board] in 3D; slow, for a background thread. */

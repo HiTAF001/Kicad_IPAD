@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -228,10 +227,11 @@ internal fun PanelHeader(title: String, onClose: () -> Unit) {
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onClose) {
+        val closeLabel = tr("Close")
+        NamedIconButton(name = closeLabel, onClick = onClose) {
             Icon(
                 imageVector = NetloomIcons.Close,
-                contentDescription = tr("Close"),
+                contentDescription = closeLabel,
             )
         }
     }

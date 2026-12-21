@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -98,10 +97,11 @@ fun SearchPanel(
                 },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
-                        IconButton(onClick = { query = "" }) {
+                        val clearLabel = tr("Close")
+                        NamedIconButton(name = clearLabel, onClick = { query = "" }) {
                             Icon(
                                 imageVector = NetloomIcons.Close,
-                                contentDescription = tr("Close"),
+                                contentDescription = clearLabel,
                             )
                         }
                     }

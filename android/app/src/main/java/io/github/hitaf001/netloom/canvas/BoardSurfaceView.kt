@@ -54,6 +54,9 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var viewportHeight: Int = 0
     private var boardBounds: BoardBounds? = null
     private var needsFit: Boolean = true
+    private var cameraAtFit: Boolean = false
+    private var fitTopInsetPx: Float = 0f
+    private var fitBottomInsetPx: Float = 0f
     private var pendingFocus: FocusRequest? = null
 
     private var currentBoard: LoadedBoard? = null
@@ -182,6 +185,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                         viewportHeight = viewportHeight.toDouble(),
                         flipped = flipped,
                     )
+                    cameraAtFit = false
                 }
                 requestRender()
                 return true
@@ -233,6 +237,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         drcFocus: PointD?,
         demoStroke: List<PointD>?,
         fitBounds: BoardBounds? = null,
+        fitTopInsetPx: Float = 0f,
+        fitBottomInsetPx: Float = 0f,
         zonePolygon: List<PointD> = emptyList(),
         zoneColorArgb: Int = DEFAULT_ROUTE_COLOR,
     ) {
@@ -322,6 +328,21 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 needsFit = true
             }
             renderDirty = true
+        }
+
+        if (fitTopInsetPx != this.fitTopInsetPx || fitBottomInsetPx != this.fitBottomInsetPx) {
+            var refit = false
+            synchronized(cameraLock) {
+                this.fitTopInsetPx = fitTopInsetPx
+                this.fitBottomInsetPx = fitBottomInsetPx
+                if (cameraAtFit) {
+                    needsFit = true
+                    refit = true
+                }
+            }
+            if (refit) {
+                renderDirty = true
+            }
         }
 
         if (highlight != this.highlight) {
@@ -682,6 +703,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                             if (viewportWidth > 0 && viewportHeight > 0) {
                                 if (dx != 0.0 || dy != 0.0) {
                                     camera.panByPixels(dx, dy, flipped)
+                                    cameraAtFit = false
                                     changed = true
                                 }
                                 if (active >= 2 && prevSpan > MIN_SPAN_PX && span > MIN_SPAN_PX) {
@@ -695,6 +717,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                                             viewportHeight = viewportHeight.toDouble(),
                                             flipped = flipped,
                                         )
+                                        cameraAtFit = false
                                         changed = true
                                     }
                                 }
@@ -862,6 +885,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                             viewportHeight = viewportHeight.toDouble(),
                             flipped = flipped,
                         )
+                        cameraAtFit = false
                     }
                 }
                 requestRender()
@@ -1022,8 +1046,15 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         if (width <= 0 || height <= 0) return
         val bounds = boardBounds
         if (needsFit && bounds != null) {
-            camera.fit(bounds, width.toDouble(), height.toDouble())
+            camera.fit(
+                bounds = bounds,
+                viewportWidth = width.toDouble(),
+                viewportHeight = height.toDouble(),
+                topInsetPx = fitTopInsetPx.toDouble(),
+                bottomInsetPx = fitBottomInsetPx.toDouble(),
+            )
             needsFit = false
+            cameraAtFit = true
         }
         val focus = pendingFocus
         if (focus != null) {
@@ -1037,6 +1068,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 reserveRight = focus.reserveRight,
                 flipped = flipped,
             )
+            cameraAtFit = false
         }
     }
 

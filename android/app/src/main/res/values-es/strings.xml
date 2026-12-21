@@ -583,4 +583,7 @@
     <string name="t_chamfer">Chaflán</string>
     <string name="t_fillet">Redondeo</string>
     <string name="t_corner_radius">Radio de esquina</string>
+    <string name="t_full_screen">Pantalla completa</string>
+    <string name="t_exit_full_screen">Salir de pantalla completa</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">Mantén pulsado un botón para ver su nombre</string>
 </resources>

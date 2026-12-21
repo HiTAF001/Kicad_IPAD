@@ -209,7 +209,9 @@ object NetloomIcons {
     }
 
     val Fit: ImageVector by lazy {
+        // Corner brackets around a small board; the empty brackets are FullScreen
         strokeIcon("Fit") {
+            moveTo(9f, 9f); lineTo(15f, 9f); lineTo(15f, 15f); lineTo(9f, 15f); close()
             moveTo(4f, 9f); lineTo(4f, 4f); lineTo(9f, 4f)
             moveTo(15f, 4f); lineTo(20f, 4f); lineTo(20f, 9f)
             moveTo(20f, 15f); lineTo(20f, 20f); lineTo(15f, 20f)
@@ -853,6 +855,26 @@ object NetloomIcons {
             moveTo(6f, 20f); lineTo(20f, 6f)
             moveTo(12f, 20f); lineTo(20f, 12f)
             moveTo(18f, 20f); lineTo(20f, 18f)
+        }
+    }
+
+    /** Four outward corner brackets: enter full-screen mode. */
+    val FullScreen: ImageVector by lazy {
+        strokeIcon("FullScreen") {
+            moveTo(4f, 9f); lineTo(4f, 4f); lineTo(9f, 4f)
+            moveTo(15f, 4f); lineTo(20f, 4f); lineTo(20f, 9f)
+            moveTo(20f, 15f); lineTo(20f, 20f); lineTo(15f, 20f)
+            moveTo(9f, 20f); lineTo(4f, 20f); lineTo(4f, 15f)
+        }
+    }
+
+    /** Four inward corner brackets: leave full-screen mode. */
+    val ExitFullScreen: ImageVector by lazy {
+        strokeIcon("ExitFullScreen") {
+            moveTo(4f, 9f); lineTo(9f, 9f); lineTo(9f, 4f)
+            moveTo(15f, 4f); lineTo(15f, 9f); lineTo(20f, 9f)
+            moveTo(20f, 15f); lineTo(15f, 15f); lineTo(15f, 20f)
+            moveTo(9f, 20f); lineTo(9f, 15f); lineTo(4f, 15f)
         }
     }
 }

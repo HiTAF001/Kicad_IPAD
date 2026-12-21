@@ -583,4 +583,7 @@
     <string name="t_chamfer">倒角</string>
     <string name="t_fillet">圆角</string>
     <string name="t_corner_radius">拐角半径</string>
+    <string name="t_full_screen">全屏</string>
+    <string name="t_exit_full_screen">退出全屏</string>
+    <string name="t_touch_and_hold_a_button_to_see_its_name">长按按钮可查看其名称</string>
 </resources>

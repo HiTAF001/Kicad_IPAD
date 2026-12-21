@@ -19,7 +19,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -414,10 +413,11 @@ private fun StackupMaterialRow(
             modifier = Modifier.weight(1f),
         )
         Box {
-            IconButton(onClick = { expanded = true }) {
+            val libraryLabel = tr("Material library")
+            NamedIconButton(name = libraryLabel, onClick = { expanded = true }) {
                 Icon(
                     imageVector = NetloomIcons.RuleList,
-                    contentDescription = tr("Material library"),
+                    contentDescription = libraryLabel,
                     modifier = Modifier.size(20.dp),
                 )
             }
