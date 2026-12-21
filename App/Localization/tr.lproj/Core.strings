@@ -124,7 +124,7 @@
 "A zone outline needs at least three points" = "Bölge kenarı için en az üç nokta gerekir";
 "The zone outline is too small" = "Bölge kenarı çok küçük";
 "Invalid net" = "Geçersiz net";
-"Choose at least one copper layer" = "En az bir bakır katman seçin";
+"Choose at least one copper layer" = "En az bir bakır katman seç";
 "Zones can only be placed on copper layers" = "Bölgeler yalnızca bakır katmanlara yerleştirilebilir";
 "Invalid clearance" = "Geçersiz yalıtım aralığı";
 "Invalid minimum thickness" = "Geçersiz minimum kalınlık";
@@ -133,7 +133,7 @@
 "Invalid zone" = "Geçersiz bölge";
 "Zones inside footprints cannot be edited here" = "Footprint içindeki bölgeler buradan düzenlenemez";
 "Rule areas cannot be edited here" = "Kural alanları buradan düzenlenemez";
-"Teardrop zones cannot be edited here" = "Gözyaşı bölgeleri buradan düzenlenemez";
+"Teardrop zones cannot be edited here" = "Teardrop bölgeleri buradan düzenlenemez";
 "Zone not found in the file" = "Bölge dosyada bulunamadı";
 "Add zone" = "Bölge ekle";
 "Zone properties" = "Bölge özellikleri";
