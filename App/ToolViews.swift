@@ -51,7 +51,7 @@ struct RouteToolBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             Menu {
                 Picker("Layer", selection: $store.routeSettings.slot) {
                     ForEach(store.copperSlots) { slot in
@@ -66,8 +66,12 @@ struct RouteToolBar: View {
                     Text(currentSlot?.title ?? "—")
                         .font(.subheadline.weight(.semibold))
                 }
-                .frame(minHeight: 34)
+                .foregroundStyle(Color.primary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
+            .hoverEffect()
+            .help(String(localized: "Copper layer"))
             .accessibilityLabel("Copper layer")
 
             Menu {
@@ -79,8 +83,12 @@ struct RouteToolBar: View {
             } label: {
                 Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
                     .font(.subheadline.monospacedDigit())
-                    .frame(minHeight: 34)
+                    .foregroundStyle(Color.primary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .hoverEffect()
+            .help(String(localized: "Track width"))
             .accessibilityLabel("Track width")
 
             Menu {
@@ -94,21 +102,25 @@ struct RouteToolBar: View {
                 Label(String(format: "%g/%g", store.routeSettings.viaSize, store.routeSettings.viaDrill),
                       systemImage: "circle.circle")
                     .font(.subheadline.monospacedDigit())
-                    .frame(minHeight: 34)
+                    .foregroundStyle(Color.primary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .hoverEffect()
+            .help(String(localized: "Via diameter and hole"))
             .accessibilityLabel("Via diameter and hole")
 
-            Toggle(isOn: $store.routeSettings.shove) {
-                Image(systemName: "arrow.left.and.right")
+            NamedIconButton(String(localized: "Push other tracks aside"),
+                            systemImage: "arrow.left.and.right",
+                            isActive: store.routeSettings.shove) {
+                store.routeSettings.shove.toggle()
             }
-            .toggleStyle(.button)
-            .accessibilityLabel("Push other tracks aside")
 
-            Toggle(isOn: $store.fingerDrawing) {
-                Image(systemName: "hand.point.up.left")
+            NamedIconButton(String(localized: "Draw with a finger too"),
+                            systemImage: "hand.point.up.left",
+                            isActive: store.fingerDrawing) {
+                store.fingerDrawing.toggle()
             }
-            .toggleStyle(.button)
-            .accessibilityLabel("Draw with a finger too")
 
             if let hint = store.routeHint {
                 Text(hint)
@@ -118,11 +130,9 @@ struct RouteToolBar: View {
                     .frame(maxWidth: 320, alignment: .leading)
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .padding(.vertical, 2)
-        .background(Color(uiColor: .systemBackground).opacity(0.94), in: Capsule())
-        .overlay(Capsule().stroke(Color.accentColor.opacity(0.35)))
-        .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+        .floatingBarSurface()
     }
 }
 

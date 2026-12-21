@@ -4,6 +4,33 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private struct CanvasFrameKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+        if next != .zero {
+            value = next
+        }
+    }
+}
+
+private struct TopBarMaxYKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+private struct HintPillMinYKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let next = nextValue()
+        if next > 0 {
+            value = value > 0 ? min(value, next) : next
+        }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject private var store: BoardStore
     @EnvironmentObject private var licence: LicenseStore
@@ -18,6 +45,19 @@ struct ContentView: View {
     @State private var showImpedance = false
     @State private var showPro = false
     @State private var showPartMaker = false
+    @State private var canvasFrame: CGRect = .zero
+    @State private var topBarMaxY: CGFloat = 0
+    @State private var hintPillMinY: CGFloat = 0
+
+    private var fitTopInset: CGFloat {
+        guard !store.isFullScreen, topBarMaxY > 0, canvasFrame.height > 0 else { return 0 }
+        return max(0, topBarMaxY - canvasFrame.minY)
+    }
+
+    private var fitBottomInset: CGFloat {
+        guard !store.isFullScreen, !store.show3D, hintPillMinY > 0, canvasFrame.height > 0 else { return 0 }
+        return max(0, canvasFrame.maxY - hintPillMinY)
+    }
 
     var body: some View {
         NavigationStack {
@@ -59,12 +99,22 @@ struct ContentView: View {
                                 drcFocus: store.drcFocusPosition,
                                 demoStroke: store.demoStroke,
                                 zonePolygon: store.zonePreviewPoints,
-                                zoneColor: store.zonePreviewColor)
-                        .ignoresSafeArea(edges: [.bottom, .horizontal])
+                                zoneColor: store.zonePreviewColor,
+                                fitTopInset: fitTopInset,
+                                fitBottomInset: fitBottomInset)
+                        .ignoresSafeArea()
+                        .overlay(
+                            GeometryReader { proxy in
+                                Color.clear.preference(key: CanvasFrameKey.self,
+                                                       value: proxy.frame(in: .global))
+                            }
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                        )
 
                     if store.show3D, let board = store.board {
                         Board3DScreen(board: board)
-                    } else {
+                    } else if !store.isFullScreen {
                         statusBar
                     }
 
@@ -75,49 +125,80 @@ struct ContentView: View {
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
 
-                    if store.measureMode && !store.show3D {
-                        MeasureBar()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    }
-
-                    if store.editMode && !store.show3D {
-                        VStack(spacing: 6) {
-                            if store.isSchematicView {
-                                SchematicEditBar()
-                            } else {
-                                EditBar()
-                            }
-
-                            if store.drawTool {
-                                RouteToolBar()
-                                    .transition(.move(edge: .top).combined(with: .opacity))
-                            }
-
-                            if store.zoneDrawTool {
-                                ZoneDrawBar()
-                                    .transition(.move(edge: .top).combined(with: .opacity))
-                            }
-
-                            if store.zoneFillRunning {
-                                ZoneFillProgressBar()
-                                    .transition(.move(edge: .top).combined(with: .opacity))
-                            }
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                    } else if store.zoneFillRunning && !store.show3D {
-                        ZoneFillProgressBar()
-                            .padding(.top, 10)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                    }
-
                     if let toast = store.toast {
                         ToastView(toast: toast)
                             .padding(.bottom, 56)
                             .padding(.horizontal, 16)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+
+                    if !store.isFullScreen {
+                        VStack(spacing: 8) {
+                            floatingTopBar
+                                .background(
+                                    GeometryReader { proxy in
+                                        Color.clear.preference(key: TopBarMaxYKey.self,
+                                                               value: proxy.frame(in: .global).maxY)
+                                    }
+                                )
+                                .zIndex(4)
+
+                            if store.measureMode && !store.show3D {
+                                MeasureBar()
+                                    .zIndex(3)
+                            }
+
+                            if store.editMode && !store.show3D {
+                                VStack(spacing: 6) {
+                                    if store.isSchematicView {
+                                        SchematicEditBar()
+                                            .zIndex(3)
+                                    } else {
+                                        EditBar()
+                                            .zIndex(3)
+                                    }
+
+                                    if store.drawTool {
+                                        RouteToolBar()
+                                            .zIndex(2)
+                                            .transition(.move(edge: .top).combined(with: .opacity))
+                                    }
+
+                                    if store.zoneDrawTool {
+                                        ZoneDrawBar()
+                                            .zIndex(1)
+                                            .transition(.move(edge: .top).combined(with: .opacity))
+                                    }
+
+                                    if store.zoneFillRunning {
+                                        ZoneFillProgressBar()
+                                            .transition(.move(edge: .top).combined(with: .opacity))
+                                    }
+                                }
+                                .zIndex(3)
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                            } else if store.zoneFillRunning && !store.show3D {
+                                ZoneFillProgressBar()
+                                    .zIndex(2)
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+                        }
+                        .padding(.top, 12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .zIndex(5)
+                    } else {
+                        NamedIconButton(String(localized: "Exit full screen"),
+                                        systemImage: "arrow.down.right.and.arrow.up.left",
+                                        bubbleAlignment: .trailing) {
+                            store.exitFullScreen()
+                        }
+                        .font(.body)
+                        .imageScale(.large)
+                        .floatingBarSurface(in: Circle())
+                        .padding(12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .zIndex(5)
                     }
                 } else {
                     WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true },
@@ -128,15 +209,34 @@ struct ContentView: View {
                     loadingOverlay
                 }
             }
+            .onPreferenceChange(CanvasFrameKey.self) { frame in
+                if abs(frame.minY - canvasFrame.minY) > 0.5 || abs(frame.maxY - canvasFrame.maxY) > 0.5 {
+                    canvasFrame = frame
+                }
+            }
+            .onPreferenceChange(TopBarMaxYKey.self) { value in
+                if abs(value - topBarMaxY) > 0.5 {
+                    topBarMaxY = value
+                }
+            }
+            .onPreferenceChange(HintPillMinYKey.self) { value in
+                if abs(value - hintPillMinY) > 0.5 {
+                    hintPillMinY = value
+                }
+            }
             .animation(.easeOut(duration: 0.2), value: store.selection?.item)
             .animation(.easeOut(duration: 0.2), value: store.editMode)
             .animation(.easeOut(duration: 0.2), value: store.drawTool)
             .animation(.easeOut(duration: 0.2), value: store.zoneDrawTool)
             .animation(.easeOut(duration: 0.2), value: store.zoneFillRunning)
             .animation(.easeOut(duration: 0.2), value: store.toast)
+            .animation(.easeOut(duration: 0.2), value: store.isFullScreen)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(store.board != nil ? .hidden : .visible, for: .navigationBar)
             .toolbar { toolbarContent }
+            .statusBarHidden(store.isFullScreen)
+            .persistentSystemOverlays(store.isFullScreen ? .hidden : .automatic)
             .fileImporter(isPresented: $showImporter,
                           allowedContentTypes: [.kicadPCB, .kicadSchematic, .eagleBoard, .eagleSchematic, .zip, .folder, .data],
                           allowsMultipleSelection: true) { result in
@@ -371,32 +471,54 @@ struct ContentView: View {
         }
     }
 
+    /// System navigation toolbar shown on the start screen (hidden once a board is open).
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .navigationBarLeading) {
-            if store.board != nil {
-                Button {
-                    store.close()
-                } label: {
-                    Label("Start screen", systemImage: "chevron.backward")
-                }
-                .disabled(store.isLoading)
-
-                Menu {
-                    fileButtons
-                } label: {
-                    Label("Open", systemImage: "folder")
-                }
-            } else {
+            if store.board == nil {
                 fileButtons
             }
+        }
+
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
+            if store.board == nil {
+                if licence.featureEnabled {
+                    Button {
+                        showPro = true
+                    } label: {
+                        Label("Netloom Pro", systemImage: "star.circle")
+                    }
+                }
+
+                Button {
+                    showHelp = true
+                } label: {
+                    Label("Help", systemImage: "questionmark.circle")
+                }
+            }
+        }
+    }
+
+    /// Floating capsule bar shown over the board or schematic when not in full screen.
+    private var floatingTopBar: some View {
+        HStack(spacing: 2) {
+            NamedIconButton(String(localized: "Start screen"),
+                            systemImage: "chevron.backward",
+                            bubbleAlignment: .leading) {
+                store.close()
+            }
+            .disabled(store.isLoading)
+
+            Text(title)
+                .font(.headline)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .padding(.horizontal, 4)
 
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
-                Button {
+                NamedIconButton(store.isSchematicView ? String(localized: "Board") : String(localized: "Schematic"),
+                                systemImage: store.isSchematicView ? "cpu" : "flowchart") {
                     store.switchView()
-                } label: {
-                    Label(store.isSchematicView ? "Board" as LocalizedStringKey : "Schematic",
-                          systemImage: store.isSchematicView ? "cpu" : "flowchart")
                 }
                 .disabled(!store.canSwitchView)
             }
@@ -404,30 +526,101 @@ struct ContentView: View {
             if let board = store.board, board.isSchematic, board.sheets.count > 1 {
                 sheetMenu(board)
             }
+
+            Spacer(minLength: 8)
+
+            if store.canUpdateFromSchematic {
+                NamedIconButton(String(localized: "Update PCB from schematic"),
+                                systemImage: "arrow.triangle.2.circlepath") {
+                    store.planPcbUpdate()
+                }
+                .disabled(!store.canEdit)
+            }
+
+            if !store.isViewOnly || store.canEditSchematic {
+                NamedIconButton(store.editMode ? String(localized: "Finish editing") : String(localized: "Edit"),
+                                systemImage: store.editMode ? "pencil.circle.fill" : "pencil.circle",
+                                isActive: store.editMode) {
+                    store.editMode.toggle()
+                }
+            }
+
+            NamedIconButton(String(localized: "Layers"),
+                            systemImage: "square.3.layers.3d") {
+                showLayers = true
+            }
+            .popover(isPresented: $showLayers) {
+                LayerPanel()
+                    .environmentObject(store)
+                    .frame(minWidth: 340, idealWidth: 360, minHeight: 520, idealHeight: 700)
+            }
+
+            NamedIconButton(String(localized: "Search"),
+                            systemImage: "magnifyingglass") {
+                showSearch = true
+            }
+
+            NamedIconButton(String(localized: "Full screen"),
+                            systemImage: "arrow.up.left.and.arrow.down.right") {
+                store.toggleFullScreen()
+            }
+
+            moreMenu
         }
+        .font(.body)
+        .imageScale(.large)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .floatingBarSurface()
+        .padding(.horizontal, 12)
+    }
 
-        ToolbarItemGroup(placement: .navigationBarTrailing) {
-            if store.board != nil {
-                if store.canUpdateFromSchematic {
-                    Button {
-                        store.planPcbUpdate()
-                    } label: {
-                        Label("Update PCB from schematic", systemImage: "arrow.triangle.2.circlepath")
+    /// Overflow menu grouping file, view, tools, Pro and help actions.
+    private var moreMenu: some View {
+        Menu {
+            Section("File") {
+                fileButtons
+            }
+
+            Section("View") {
+                if !store.isSchematicView {
+                    if store.canShow3D {
+                        Button {
+                            store.setView3D(!store.show3D)
+                        } label: {
+                            Label("3D view", systemImage: store.show3D ? "cube.fill" : "cube")
+                        }
                     }
-                    .disabled(!store.canEdit)
+
+                    Button {
+                        store.flipped.toggle()
+                    } label: {
+                        Label(store.flipped ? "View from top" as LocalizedStringKey : "View from bottom",
+                              systemImage: store.flipped ? "arrow.up.square" : "arrow.down.square")
+                    }
                 }
 
-                if !store.isViewOnly || store.canEditSchematic {
-                    Button {
-                        store.editMode.toggle()
-                    } label: {
-                        Label(store.editMode ? "Finish editing" as LocalizedStringKey : "Edit",
-                              systemImage: store.editMode ? "pencil.circle.fill" : "pencil.circle")
-                    }
+                Button {
+                    store.requestFit()
+                } label: {
+                    Label("Fit", systemImage: "viewfinder")
                 }
 
+                Button {
+                    showInfo = true
+                } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
+
+                Button {
+                    store.toggleFullScreen()
+                } label: {
+                    Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
+            }
+
+            Section("Tools") {
                 if !store.isViewOnly {
-
                     Button {
                         store.showDRC = true
                     } label: {
@@ -450,82 +643,45 @@ struct ContentView: View {
                 }
 
                 Button {
-                    showSearch = true
-                } label: {
-                    Label("Search", systemImage: "magnifyingglass")
-                }
-
-                Button {
                     store.measureMode.toggle()
                 } label: {
                     Label("Measure", systemImage: store.measureMode ? "ruler.fill" : "ruler")
                 }
+            }
 
-                if !store.isSchematicView {
-                    if store.canShow3D {
-                        Button {
-                            store.setView3D(!store.show3D)
-                        } label: {
-                            Label("3D view", systemImage: store.show3D ? "cube.fill" : "cube")
-                        }
-                    }
-
+            Section {
+                if licence.featureEnabled {
                     Button {
-                        store.flipped.toggle()
+                        showPro = true
                     } label: {
-                        Label(store.flipped ? "View from top" as LocalizedStringKey : "View from bottom",
-                              systemImage: store.flipped ? "arrow.up.square" : "arrow.down.square")
+                        Label("Netloom Pro", systemImage: "star.circle")
                     }
                 }
 
                 Button {
-                    store.requestFit()
+                    showHelp = true
                 } label: {
-                    Label("Fit", systemImage: "arrow.up.left.and.arrow.down.right")
-                }
-
-                Button {
-                    showLayers = true
-                } label: {
-                    Label("Layers", systemImage: "square.3.layers.3d")
-                }
-                .popover(isPresented: $showLayers) {
-                    LayerPanel()
-                        .environmentObject(store)
-                        .frame(minWidth: 340, idealWidth: 360, minHeight: 520, idealHeight: 700)
-                }
-
-                Button {
-                    showInfo = true
-                } label: {
-                    Label("Info", systemImage: "info.circle")
+                    Label("Help", systemImage: "questionmark.circle")
                 }
             }
-
-            if licence.featureEnabled {
-                Button {
-                    showPro = true
-                } label: {
-                    Label("Netloom Pro", systemImage: "star.circle")
-                }
-            }
-
-            Button {
-                showHelp = true
-            } label: {
-                Label("Help", systemImage: "questionmark.circle")
-            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .foregroundStyle(Color.primary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .hoverEffect()
+        .help(String(localized: "More"))
+        .accessibilityLabel(String(localized: "More"))
     }
 
     /// Sheets of the schematic, indented by depth, and a way up to the parent sheet.
     @ViewBuilder
     private func sheetMenu(_ board: LoadedBoard) -> some View {
         if let current = board.currentSheet, current.parent >= 0 {
-            Button {
+            NamedIconButton(String(localized: "Parent sheet"),
+                            systemImage: "arrow.turn.left.up") {
                 store.openSheet(current.parent)
-            } label: {
-                Label("Parent sheet", systemImage: "arrow.turn.left.up")
             }
         }
 
@@ -545,8 +701,14 @@ struct ContentView: View {
                 }
             }
         } label: {
-            Label("Sheets", systemImage: "rectangle.stack")
+            Image(systemName: "rectangle.stack")
+                .foregroundStyle(Color.primary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .hoverEffect()
+        .help(String(localized: "Sheets"))
+        .accessibilityLabel(String(localized: "Sheets"))
     }
 
     // MARK: - Overlays
@@ -593,7 +755,13 @@ struct ContentView: View {
         .font(.footnote)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(.ultraThinMaterial, in: Capsule())
+        .floatingBarSurface()
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: HintPillMinYKey.self,
+                                       value: proxy.frame(in: .global).minY)
+            }
+        )
         .padding(12)
     }
 
@@ -739,6 +907,9 @@ struct HelpView: View {
                     helpRow("hand.tap.fill", "Two-finger tap", "Fits the board to the screen")
                     helpRow("hand.point.up.left", "Tap", "Selects an item (pad, via, track, footprint, zone…) and shows its details")
                     helpRow("square.3.layers.3d.down.right", "Tap the same spot again", "Steps through overlapping items")
+                    Text("Touch and hold a button to see its name")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 Section("Tools") {

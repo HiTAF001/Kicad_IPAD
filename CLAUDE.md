@@ -172,7 +172,7 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 
 `.github/workflows/build.yml`: Linux çekirdek testleri + çeviri kontrolü + önizlemeler; lisans sunucusu
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
-imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 49 ekran görüntüsü
+imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 51 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
@@ -450,6 +450,18 @@ Kendi dolgu motorumuz (`zone_fill.*`, `zone_fill_hatch.*`, `copper_poly.*`; çok
 dosyalarda her bölgeye `(filled_areas_thickness no)` yazılır (yoksa KiCad dolguyu KiCad 5 gibi okur ve
 bakırı min_thickness/2 şişirir). Uygulamalar: "Bölgeleri doldur", bölge çizme, bölge özellikleri.
 Bilerek farklı: hatch deliğinde yalnız kalan via'nın bakırı bizde kalır.
+
+### Arayüz yenileme (`phase-library`, 2026-12-21)
+
+Bir kullanıcı arayüzü eski buldu, yazısız düğmelerin ne yaptığını sordu, tam ekranı aradı. Fatih'in
+seçimi: düğme adı **basılı tutunca** çıkar (Android `ui/NamedIconButton.kt`, Material3 `TooltipBox`;
+iPad `App/NamedIconButton.swift`, 0,5 sn basılı tutma adı gösterir, eylemi çalıştırmaz); kart bütün
+ekranı kaplar, çubuklar yarı saydam üstünde yüzer (iPad'de kart açıkken sistem gezinme çubuğu yerine
+yüzen üst çubuk + "Diğer" menüsü: Dosya / Görünüm / Araçlar; iOS 26'da `glassEffect`, öncesinde
+`ultraThinMaterial`); Sığdır kartı çubukların arasındaki görünür alana ortalar. Tam ekran:
+`isFullScreen` (kaydedilmez), çubuklar + sistem çubukları gizlenir, köşedeki düğme ya da Android'de
+geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'de `-NetloomFullScreen YES`
+(CI 51). CI'nın iPad işleri artık en yeni Xcode'u seçer (macos-15'te Xcode 26.x).
 
 ## Bilinen eksikler
 

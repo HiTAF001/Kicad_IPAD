@@ -235,6 +235,11 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var zoom: Double = 1
     private var fitZoom: Double = 1
     private var needsFit = true
+    /// True while the camera is still at its fitted position (no pan, zoom or focus since fit).
+    private var cameraAtFit = true
+    /// Top and bottom insets (in points) reserved for floating bars when fitting.
+    private var fitTopInset: Double = 0
+    private var fitBottomInset: Double = 0
     /// Refit on every size change (set by BoardCanvas).
     var keepFitted = false
     /// Shown by a fit instead of the board bounds (set by BoardCanvas).
@@ -379,7 +384,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 measureB: SIMD2<Double>?, focus: FocusRequest?, dragPreview: SIMD2<Double>?,
                 route: RouteToolConfig?, drcMarkers: [DRCMarker], drcFocus: SIMD2<Double>?,
                 demoStroke: [SIMD2<Double>]?, zonePolygon: [SIMD2<Double>] = [],
-                zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)) {
+                zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1),
+                fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0) {
         var dirty = false
         var highlightDirty = false
 
@@ -445,6 +451,16 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             lastFitToken = fitToken
             needsFit = true
             dirty = true
+        }
+
+        if abs(Double(fitTopInset) - self.fitTopInset) > 0.5 || abs(Double(fitBottomInset) - self.fitBottomInset) > 0.5 {
+            self.fitTopInset = Double(fitTopInset)
+            self.fitBottomInset = Double(fitBottomInset)
+
+            if cameraAtFit || needsFit {
+                needsFit = true
+                requestDraw()
+            }
         }
 
         if highlight != self.highlight {
@@ -691,13 +707,25 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private func fit(drawableSize size: CGSize) {
         guard let board, size.width > 0, size.height > 0 else { return }
 
+        let scale = Double(view?.contentScaleFactor ?? 2)
+        var topPx = max(0.0, fitTopInset * scale)
+        var bottomPx = max(0.0, fitBottomInset * scale)
+        var availH = Double(size.height) - topPx - bottomPx
+
+        if availH < 1.0 {
+            topPx = 0
+            bottomPx = 0
+            availH = Double(size.height)
+        }
+
         let b = fitBounds ?? board.bounds
         let bw = max(b.width, 1.0)
         let bh = max(b.height, 1.0)
-        zoom = min(Double(size.width) / (bw * 1.08), Double(size.height) / (bh * 1.08))
+        zoom = min(Double(size.width) / (bw * 1.08), availH / (bh * 1.08))
         fitZoom = zoom
-        center = SIMD2(b.midX, b.midY)
+        center = SIMD2(b.midX, b.midY + ((bottomPx - topPx) / 2.0) / zoom)
         needsFit = false
+        cameraAtFit = true
     }
 
     private func applyFocus(_ request: FocusRequest, drawableSize size: CGSize) {
@@ -728,6 +756,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         zoom = clampZoom(min(availW / (bw * factor), Double(size.height) / (bh * factor)))
         // put the item in the middle of the free area
         center = SIMD2(b.midX + (reserve / 2) / zoom * flipSign, b.midY)
+        cameraAtFit = false
     }
 
     private func clampZoom(_ z: Double) -> Double {
@@ -788,6 +817,9 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
         let t = g.translation(in: view)
         g.setTranslation(.zero, in: view)
+        if t != .zero {
+            cameraAtFit = false
+        }
         center.x -= Double(t.x) * s / zoom * flipSign
         center.y -= Double(t.y) * s / zoom
         requestDraw()
@@ -802,6 +834,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         g.scale = 1
         let after = screenToWorld(loc, in: view)
         center += before - after
+        cameraAtFit = false
         requestDraw()
     }
 
@@ -814,6 +847,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         zoom = clampZoom(zoom * 2)
         let after = screenToWorld(loc, in: view)
         center += before - after
+        cameraAtFit = false
         requestDraw()
     }
 
@@ -910,7 +944,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     // MARK: - MTKViewDelegate
 
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
-        if needsFit || keepFitted {
+        if needsFit || keepFitted || cameraAtFit {
             fit(drawableSize: size)
         }
 

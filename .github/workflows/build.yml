@@ -90,10 +90,12 @@ jobs:
 
       - uses: ./.github/actions/library-packs
 
-      - name: Show Xcode
+      # The iOS 26 SDK (Xcode 26) gives the bars the system glass look; macos-15 defaults to Xcode 16
+      - name: Select Xcode
         run: |
-          xcodebuild -version
-          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') SDK $(xcrun --sdk iphoneos --show-sdk-version)"
 
       # the STEP converter (core/step) is built by an Xcode build phase
       - name: Rust targets
@@ -205,6 +207,13 @@ jobs:
 
       - uses: ./.github/actions/library-packs
 
+      # The iOS 26 SDK (Xcode 26) gives the bars the system glass look; macos-15 defaults to Xcode 16
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') SDK $(xcrun --sdk iphoneos --show-sdk-version)"
+
       # the STEP converter (core/step) is built by an Xcode build phase
       - name: Rust targets
         run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
@@ -312,6 +321,7 @@ jobs:
           shoot 49-symbol-footprint -NetloomOpenSample pic_programmer_sch -NetloomDemo symbolfields
           # Copper zones: zone properties sheet for the first editable copper zone
           shoot 50-zone-properties -NetloomOpenSample pic_programmer -NetloomZoneProperties YES
+          shoot 51-full-screen -NetloomOpenSample pic_programmer -NetloomFullScreen YES
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

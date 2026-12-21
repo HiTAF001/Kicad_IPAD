@@ -194,6 +194,8 @@ final class BoardStore: ObservableObject {
     @Published private(set) var fitToken = 0
     /// The board in 3D is wanted; see show3D.
     @Published private(set) var view3D = false
+    /// Hides the floating top bar, tool bars, hint pill and system bars (not persisted).
+    @Published var isFullScreen = false
     @Published var cursorText: String?
 
     // selection & highlight
@@ -467,6 +469,7 @@ final class BoardStore: ObservableObject {
 
     private var launchHandled = false
     private var pendingFlip = false
+    private var pendingFullScreen = false
     private var pendingPanel: String?
     private var pendingActions: [String] = []
 
@@ -547,6 +550,7 @@ final class BoardStore: ObservableObject {
         if let id = defaults.string(forKey: "NetloomOpenSample"),
            let sample = samples.first(where: { $0.id == id }) {
             pendingFlip = defaults.bool(forKey: "NetloomFlip")
+            pendingFullScreen = defaults.bool(forKey: "NetloomFullScreen")
             pendingPanel = defaults.string(forKey: "NetloomPanel")
 
             if pendingPanel == nil, defaults.bool(forKey: "NetloomZoneProperties") {
@@ -922,6 +926,13 @@ final class BoardStore: ObservableObject {
             flipped = pendingFlip && !loaded.isSchematic
             pendingFlip = false
 
+            let enterFullScreen = pendingFullScreen
+            pendingFullScreen = false
+
+            if enterFullScreen {
+                toggleFullScreen()
+            }
+
             if doc != nil {
                 loadSiblingRules(for: url)
             }
@@ -970,6 +981,7 @@ final class BoardStore: ObservableObject {
 
         if !keepLayers {
             view3D = false
+            exitFullScreen()
         }
 
         flipped = false
@@ -1184,6 +1196,7 @@ final class BoardStore: ObservableObject {
         cursorText = nil
         selection = nil
         view3D = false
+        exitFullScreen()
         measureMode = false
         drawTool = false
         zoneDrawTool = false
@@ -1240,6 +1253,38 @@ final class BoardStore: ObservableObject {
 
     func requestFit() {
         fitToken += 1
+    }
+
+    /// Toggles full-screen viewing; entering full screen cancels active zone draw, track draw and measurement.
+    func toggleFullScreen() {
+        if isFullScreen {
+            exitFullScreen()
+            return
+        }
+
+        guard board != nil else { return }
+
+        if zoneDrawTool {
+            cancelZoneDraw()
+        }
+
+        if drawTool {
+            drawTool = false
+        }
+
+        if measureMode || measureA != nil {
+            clearMeasurement()
+            measureMode = false
+        }
+
+        isFullScreen = true
+    }
+
+    /// Leaves full-screen viewing mode if active.
+    func exitFullScreen() {
+        if isFullScreen {
+            isFullScreen = false
+        }
     }
 
     /// The board in 3D over the 2D canvas, where nothing is selected, measured or drawn.

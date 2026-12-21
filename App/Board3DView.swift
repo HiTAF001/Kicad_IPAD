@@ -588,7 +588,7 @@ struct Board3DScreen: View {
     var body: some View {
         ZStack {
             Board3DCanvas(scene: scene, request: request, fromBack: store.flipped)
-                .ignoresSafeArea(edges: [.bottom, .horizontal])
+                .ignoresSafeArea()
                 .accessibilityLabel("3D view")
 
             if failed {
@@ -600,15 +600,17 @@ struct Board3DScreen: View {
                 }
             }
 
-            VStack(spacing: 8) {
-                if let scene, !noteHidden, !scene.outlineClosed || !scene.missing.isEmpty {
-                    note(scene)
-                }
+            if !store.isFullScreen {
+                VStack(spacing: 8) {
+                    if let scene, !noteHidden, !scene.outlineClosed || !scene.missing.isEmpty {
+                        note(scene)
+                    }
 
-                controls
+                    controls
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
         .task(id: ObjectIdentifier(board)) {
             let board = board
@@ -647,26 +649,28 @@ struct Board3DScreen: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 18) {
-            Button { show(.angled) } label: { Image(systemName: "cube") }
-                .accessibilityLabel("View at an angle")
-            Button { show(side: .front) } label: { Image(systemName: "arrow.up.square") }
-                .accessibilityLabel("View from top")
-            Button { show(side: .back) } label: { Image(systemName: "arrow.down.square") }
-                .accessibilityLabel("View from bottom")
-            Button { show(.fit) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                .accessibilityLabel("Fit")
-            Button { store.setView3D(false) } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Color.secondary)
-            }
-            .accessibilityLabel("Close the 3D view")
+        HStack(spacing: 6) {
+            NamedIconButton(String(localized: "View at an angle"),
+                            systemImage: "cube",
+                            bubbleEdge: .top) { show(.angled) }
+            NamedIconButton(String(localized: "View from top"),
+                            systemImage: "arrow.up.square",
+                            bubbleEdge: .top) { show(side: .front) }
+            NamedIconButton(String(localized: "View from bottom"),
+                            systemImage: "arrow.down.square",
+                            bubbleEdge: .top) { show(side: .back) }
+            NamedIconButton(String(localized: "Fit"),
+                            systemImage: "viewfinder",
+                            bubbleEdge: .top) { show(.fit) }
+            NamedIconButton(String(localized: "Close the 3D view"),
+                            systemImage: "xmark.circle.fill",
+                            tint: Color(uiColor: .tertiaryLabel),
+                            bubbleEdge: .top) { store.setView3D(false) }
         }
         .font(.title3)
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 11)
-        .background(Color(uiColor: .systemBackground).opacity(0.95), in: Capsule())
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .floatingBarSurface()
     }
 
     private func note(_ scene: BoardScene) -> some View {

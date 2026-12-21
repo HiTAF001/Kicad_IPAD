@@ -259,29 +259,21 @@ struct MeasureBar: View {
                 Text("Tap the first point to measure (snaps to pad and via centres)")
             }
 
-            Button {
+            NamedIconButton(String(localized: "Reset measurement"),
+                            systemImage: "arrow.counterclockwise") {
                 store.clearMeasurement()
-            } label: {
-                Image(systemName: "arrow.counterclockwise")
             }
-            .buttonStyle(.borderless)
             .disabled(store.measureA == nil)
-            .accessibilityLabel("Reset measurement")
 
-            Button {
+            NamedIconButton(String(localized: "Close measurement"),
+                            systemImage: "xmark.circle.fill",
+                            tint: Color(uiColor: .tertiaryLabel)) {
                 store.measureMode = false
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Color.secondary)
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("Close measurement")
         }
         .font(.callout)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(Color(uiColor: .systemBackground).opacity(0.95), in: Capsule())
-        .overlay(Capsule().stroke(Color.yellow.opacity(0.6)))
-        .padding(.top, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .floatingBarSurface()
     }
 }

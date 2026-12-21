@@ -39,6 +39,9 @@ struct BoardCanvas: UIViewRepresentable {
     /// Polygon corners shown while drawing a copper zone (empty = off).
     var zonePolygon: [SIMD2<Double>] = []
     var zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)
+    /// Top and bottom insets (in points) reserved for floating bars when fitting the board.
+    var fitTopInset: CGFloat = 0
+    var fitBottomInset: CGFloat = 0
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -76,6 +79,8 @@ struct BoardCanvas: UIViewRepresentable {
                         drcFocus: drcFocus,
                         demoStroke: demoStroke,
                         zonePolygon: zonePolygon,
-                        zoneColor: zoneColor)
+                        zoneColor: zoneColor,
+                        fitTopInset: fitTopInset,
+                        fitBottomInset: fitBottomInset)
     }
 }

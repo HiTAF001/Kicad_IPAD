@@ -76,9 +76,7 @@ struct ZoneDrawBar: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Color(uiColor: .systemBackground).opacity(0.94), in: Capsule())
-        .overlay(Capsule().stroke(Color.accentColor.opacity(0.45)))
-        .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+        .floatingBarSurface()
     }
 }
 
@@ -123,10 +121,7 @@ struct ZoneFillProgressBar: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .frame(maxWidth: 380)
-            .background(Color(uiColor: .systemBackground).opacity(0.96),
-                        in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.accentColor.opacity(0.45)))
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
+            .floatingBarSurface(in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

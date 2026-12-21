@@ -12,7 +12,7 @@ struct EditBar: View {
     private var selectedType: ItemType { store.selection?.item.itemType ?? .nothing }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             barButton(store.docState.undoLabel.isEmpty ? String(localized: "Undo")
                                                        : String(localized: "Undo: \(store.docState.undoLabel)"),
                       "arrow.uturn.left", enabled: store.docState.canUndo) { store.undo() }
@@ -23,26 +23,19 @@ struct EditBar: View {
 
             separator
 
-            Button {
+            NamedIconButton(store.drawTool ? String(localized: "Stop drawing tracks") : String(localized: "Draw tracks"),
+                            systemImage: store.drawTool ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle",
+                            isActive: store.drawTool) {
                 store.drawTool.toggle()
-            } label: {
-                Image(systemName: store.drawTool ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle")
-                    .foregroundStyle(store.drawTool ? Color.accentColor : Color.primary)
-                    .frame(minWidth: 40, minHeight: 36)
             }
             .disabled(!store.canEdit && !store.drawTool)
-            .accessibilityLabel(store.drawTool ? "Stop drawing tracks" as LocalizedStringKey : "Draw tracks")
 
-            Button {
+            NamedIconButton(store.zoneDrawTool ? String(localized: "Stop drawing zone") : String(localized: "Draw zone"),
+                            systemImage: store.zoneDrawTool ? "pentagon.fill" : "pentagon",
+                            isActive: store.zoneDrawTool) {
                 store.zoneDrawTool.toggle()
-            } label: {
-                Image(systemName: store.zoneDrawTool ? "pentagon.fill" : "pentagon")
-                    .foregroundStyle(store.zoneDrawTool ? Color.accentColor : Color.primary)
-                    .frame(minWidth: 40, minHeight: 36)
             }
             .disabled(!store.canEdit && !store.zoneDrawTool)
-            .help(store.zoneDrawTool ? String(localized: "Stop drawing zone") : String(localized: "Draw zone"))
-            .accessibilityLabel(store.zoneDrawTool ? "Stop drawing zone" as LocalizedStringKey : "Draw zone")
 
             barButton(String(localized: "Fill zones"), "square.grid.3x3.fill",
                       enabled: (store.board?.stats.zones ?? 0) > 0) {
@@ -106,8 +99,12 @@ struct EditBar: View {
                     Text(store.gridStep > 0 ? String(format: "%g", store.gridStep) : "—")
                         .font(.caption.monospacedDigit())
                 }
-                .frame(minWidth: 44, minHeight: 36)
+                .foregroundStyle(Color.primary)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
             }
+            .hoverEffect()
+            .help(String(localized: "Grid: \(gridTitle(store.gridStep))"))
             .accessibilityLabel("Grid: \(gridTitle(store.gridStep))")
 
             separator
@@ -127,19 +124,23 @@ struct EditBar: View {
             } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "square.and.arrow.down")
-                        .frame(minWidth: 40, minHeight: 36)
+                        .foregroundStyle(store.canEdit ? Color.primary : Color(uiColor: .tertiaryLabel))
+                        .frame(width: 44, height: 44)
 
                     if store.docState.modified {
                         Circle()
                             .fill(Color.orange)
                             .frame(width: 8, height: 8)
-                            .offset(x: -4, y: 4)
+                            .offset(x: -6, y: 6)
                     }
                 }
+                .contentShape(Rectangle())
             } primaryAction: {
                 store.save()
             }
             .disabled(!store.canEdit)
+            .hoverEffect()
+            .help(store.docState.modified ? String(localized: "Save (unsaved changes)") : String(localized: "Save"))
             .accessibilityLabel(store.docState.modified ? "Save (unsaved changes)" as LocalizedStringKey : "Save")
 
             if store.isRebuilding {
@@ -149,23 +150,16 @@ struct EditBar: View {
                     .accessibilityLabel("Updating the board")
             }
 
-            Button {
+            NamedIconButton(String(localized: "Finish editing"),
+                            systemImage: "xmark.circle.fill",
+                            tint: Color(uiColor: .tertiaryLabel)) {
                 store.editMode = false
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
-                    .frame(minWidth: 36, minHeight: 36)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Finish editing")
         }
         .font(.title3)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Color(uiColor: .systemBackground).opacity(0.96), in: Capsule())
-        .overlay(Capsule().stroke(Color.accentColor.opacity(0.5)))
-        .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
-        .padding(.top, 10)
+        .floatingBarSurface()
     }
 
     private var separator: some View {
@@ -177,13 +171,8 @@ struct EditBar: View {
 
     private func barButton(_ title: String, _ icon: String, enabled: Bool, role: ButtonRole? = nil,
                            action: @escaping () -> Void) -> some View {
-        Button(role: role, action: action) {
-            Image(systemName: icon)
-                .frame(minWidth: 40, minHeight: 36)
-        }
-        .disabled(!enabled || !store.canEdit)
-        .help(title)
-        .accessibilityLabel(title)
+        NamedIconButton(title, systemImage: icon, role: role, action: action)
+            .disabled(!enabled || !store.canEdit)
     }
 }
 
@@ -192,7 +181,7 @@ struct SchematicEditBar: View {
     @EnvironmentObject private var store: BoardStore
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             barButton(store.docState.undoLabel.isEmpty ? String(localized: "Undo")
                                                        : String(localized: "Undo: \(store.docState.undoLabel)"),
                       "arrow.uturn.left", enabled: store.docState.canUndo) { store.undo() }
@@ -248,19 +237,23 @@ struct SchematicEditBar: View {
             } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "square.and.arrow.down")
-                        .frame(minWidth: 40, minHeight: 36)
+                        .foregroundStyle(store.canEdit ? Color.primary : Color(uiColor: .tertiaryLabel))
+                        .frame(width: 44, height: 44)
 
                     if store.docState.modified {
                         Circle()
                             .fill(Color.orange)
                             .frame(width: 8, height: 8)
-                            .offset(x: -4, y: 4)
+                            .offset(x: -6, y: 6)
                     }
                 }
+                .contentShape(Rectangle())
             } primaryAction: {
                 store.save()
             }
             .disabled(!store.canEdit)
+            .hoverEffect()
+            .help(store.docState.modified ? String(localized: "Save (unsaved changes)") : String(localized: "Save"))
             .accessibilityLabel(store.docState.modified ? "Save (unsaved changes)" as LocalizedStringKey : "Save")
 
             if store.isRebuilding || !store.canEdit {
@@ -270,23 +263,16 @@ struct SchematicEditBar: View {
                     .accessibilityLabel("Updating the board")
             }
 
-            Button {
+            NamedIconButton(String(localized: "Finish editing"),
+                            systemImage: "xmark.circle.fill",
+                            tint: Color(uiColor: .tertiaryLabel)) {
                 store.editMode = false
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Color(uiColor: .tertiaryLabel))
-                    .frame(minWidth: 36, minHeight: 36)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Finish editing")
         }
         .font(.title3)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Color(uiColor: .systemBackground).opacity(0.96), in: Capsule())
-        .overlay(Capsule().stroke(Color.accentColor.opacity(0.5)))
-        .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
-        .padding(.top, 10)
+        .floatingBarSurface()
         .fileExporter(isPresented: $store.showSchematicExporter, documents: store.schematicExportFiles,
                       contentType: .kicadSchematic) { result in
             store.schematicExportFinished(result)
@@ -302,13 +288,8 @@ struct SchematicEditBar: View {
 
     private func barButton(_ title: String, _ icon: String, enabled: Bool, role: ButtonRole? = nil,
                            action: @escaping () -> Void) -> some View {
-        Button(role: role, action: action) {
-            Image(systemName: icon)
-                .frame(minWidth: 40, minHeight: 36)
-        }
-        .disabled(!enabled || !store.canEdit)
-        .help(title)
-        .accessibilityLabel(title)
+        NamedIconButton(title, systemImage: icon, role: role, action: action)
+            .disabled(!enabled || !store.canEdit)
     }
 }
 
