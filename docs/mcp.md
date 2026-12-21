@@ -21,6 +21,13 @@ Netloom serves the **Model Context Protocol** itself (JSON-RPC 2.0, protocol ver
   socket API and a large surface; not needed for the first step.
 - A separate process talking a protocol keeps licences apart: an agent's code never links with
   Netloom (GPL), and Netloom never contains agent code.
+- Public KiCad MCP servers work the same way towards the AI. Konnect (AGPL-3.0, Rust, archived
+  in 2026) for example serves MCP over stdio or Streamable HTTP, edits boards through a running
+  KiCad 10's IPC API, writes schematics as files and runs kicad-cli for DRC, ERC and exports.
+  Netloom's door speaks the same MCP transports but needs no KiCad: the tools work on the open
+  document, also on the tablet. Nothing of such servers is copied; only the protocol is shared.
+- Any MCP client can connect (no client-specific code): agent layers, Claude Code, IDEs,
+  desktop assistants.
 
 **Tablet first** (Fatih's choice): the door lives in the core, so iPad and Android serve the same
 tools; kpcli serves them on the desktop for tests and for desktop use.

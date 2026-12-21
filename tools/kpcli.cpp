@@ -41,8 +41,12 @@
 #include "stb_image_write.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -51,13 +55,30 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <fcntl.h>
 #include <io.h>
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#else
+#include <arpa/inet.h>
+#include <cerrno>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
 #endif
 
 static bool readFile( const char* aPath, std::string& aOut )
@@ -3532,10 +3553,198 @@ private:
 };
 
 
-/// Run the MCP server over stdin/stdout (one JSON-RPC message per line).
+namespace kp
+{
+void McpCapiSetAskTimeout( kp_mcp* aMcp, int aSeconds );
+}
+
+
+static volatile sig_atomic_t g_mcpStopSignal = 0;
+
+/// Signal handler requesting a clean shutdown of `kpcli mcp --http`.
+static void onMcpStopSignal( int )
+{
+    g_mcpStopSignal = 1;
+}
+
+
+/// Parse `[HOST:]PORT` for `kpcli mcp --http`; host defaults to 127.0.0.1.
+static bool parseHttpBind( const std::string& aSpec, std::string& aHost, int& aPort )
+{
+    size_t      colon = aSpec.rfind( ':' );
+    std::string portStr;
+
+    if( colon == std::string::npos )
+    {
+        aHost = "127.0.0.1";
+        portStr = aSpec;
+    }
+    else
+    {
+        aHost = colon == 0 ? std::string( "127.0.0.1" ) : aSpec.substr( 0, colon );
+        portStr = aSpec.substr( colon + 1 );
+    }
+
+    if( portStr.empty() )
+        return false;
+
+    long val = 0;
+
+    for( char c : portStr )
+    {
+        if( c < '0' || c > '9' )
+            return false;
+
+        val = val * 10 + ( c - '0' );
+
+        if( val > 65535 )
+            return false;
+    }
+
+    aPort = (int) val;
+    return true;
+}
+
+
+/// Bridge context connecting CliMcpHost to the C API kp_mcp_host callbacks.
+struct CliMcpCapiContext
+{
+    CliMcpHost*             host = nullptr;
+    std::string             nameScratch;
+    std::string             proScratch;
+    std::string             druScratch;
+    std::mutex              mu;
+    std::condition_variable cv;
+    bool                    woken = false;
+};
+
+
+/// Run the MCP server over HTTP using the public C API (kp_mcp_*).
+static int runMcpHttp( CliMcpHost& aHost, const std::string& aBindHost, int aBindPort, const std::string& aCode )
+{
+    CliMcpCapiContext ctx;
+    ctx.host = &aHost;
+    ctx.nameScratch = aHost.DocumentName();
+    ctx.proScratch = aHost.ProjectJson();
+    ctx.druScratch = aHost.DesignRules();
+
+    kp_mcp_host ch {};
+    ch.context = &ctx;
+    ch.document = []( void* aCtx ) -> kp_doc* { return static_cast<CliMcpCapiContext*>( aCtx )->host->Document(); };
+    ch.board = []( void* aCtx ) -> kp_board* { return static_cast<CliMcpCapiContext*>( aCtx )->host->Board(); };
+    ch.changed = []( void* aCtx, const char* aLabel )
+    {
+        static_cast<CliMcpCapiContext*>( aCtx )->host->Changed( aLabel ? std::string( aLabel ) : std::string() );
+    };
+    ch.ask = []( void* aCtx, int32_t aTicket, int32_t aKind, const char* aText ) -> int32_t
+    {
+        kp::McpAsk kind = ( aKind == KP_MCP_ASK_CONNECT ) ? kp::McpAsk::CONNECT : kp::McpAsk::SAVE;
+        return (int32_t) static_cast<CliMcpCapiContext*>( aCtx )->host->Ask(
+                (int) aTicket, kind, aText ? std::string( aText ) : std::string() );
+    };
+    ch.save = []( void* aCtx, char* aErr, size_t aErrSize ) -> int32_t
+    {
+        std::string err;
+
+        if( static_cast<CliMcpCapiContext*>( aCtx )->host->Save( err ) )
+            return 1;
+
+        if( aErr && aErrSize > 0 )
+        {
+            size_t n = std::min( err.size(), aErrSize - 1 );
+            std::memcpy( aErr, err.data(), n );
+            aErr[n] = '\0';
+        }
+
+        return 0;
+    };
+    ch.name = []( void* aCtx ) -> const char*
+    {
+        return static_cast<CliMcpCapiContext*>( aCtx )->nameScratch.c_str();
+    };
+    ch.project_json = []( void* aCtx, size_t* aLen ) -> const char*
+    {
+        const std::string& s = static_cast<CliMcpCapiContext*>( aCtx )->proScratch;
+
+        if( aLen )
+            *aLen = s.size();
+
+        return s.empty() ? nullptr : s.data();
+    };
+    ch.design_rules = []( void* aCtx, size_t* aLen ) -> const char*
+    {
+        const std::string& s = static_cast<CliMcpCapiContext*>( aCtx )->druScratch;
+
+        if( aLen )
+            *aLen = s.size();
+
+        return s.empty() ? nullptr : s.data();
+    };
+    ch.wake = []( void* aCtx )
+    {
+        auto* c = static_cast<CliMcpCapiContext*>( aCtx );
+
+        {
+            std::lock_guard<std::mutex> lk( c->mu );
+            c->woken = true;
+        }
+
+        c->cv.notify_one();
+    };
+
+    kp_mcp* mcp = kp_mcp_create( &ch );
+    char    err[512] = { 0 };
+
+    if( !kp_mcp_start( mcp, aBindHost.c_str(), (int32_t) aBindPort, aCode.empty() ? nullptr : aCode.c_str(), err,
+                       sizeof( err ) ) )
+    {
+        fprintf( stderr, "mcp: %s\n", err[0] ? err : "cannot start HTTP door" );
+        kp_mcp_free( mcp );
+        return 1;
+    }
+
+    g_mcpStopSignal = 0;
+    std::signal( SIGINT, onMcpStopSignal );
+#ifdef SIGTERM
+    std::signal( SIGTERM, onMcpStopSignal );
+#endif
+
+    printf( "netloom ai door: http://%s:%d/mcp code %s\n", aBindHost.c_str(), (int) kp_mcp_port( mcp ),
+            kp_mcp_code( mcp ) );
+    fflush( stdout );
+
+    while( !g_mcpStopSignal && kp_mcp_running( mcp ) )
+    {
+        {
+            std::unique_lock<std::mutex> lk( ctx.mu );
+            ctx.cv.wait_for( lk, std::chrono::milliseconds( 100 ), [&]()
+            {
+                return ctx.woken || g_mcpStopSignal != 0;
+            } );
+            ctx.woken = false;
+        }
+
+        kp_mcp_pump( mcp );
+    }
+
+    kp_mcp_pump( mcp );
+
+    if( kp_mcp_locked( mcp ) )
+        fprintf( stderr, "netloom ai door: locked after too many failed attempts\n" );
+
+    kp_mcp_stop( mcp );
+    kp_mcp_free( mcp );
+    return 0;
+}
+
+
+/// Run the MCP server over stdin/stdout (default) or HTTP (`--http [HOST:]PORT`).
 static int cmdMcp( int argc, char** argv )
 {
     std::string path;
+    std::string httpSpec;
+    std::string code;
+    bool        useHttp = false;
     bool        allowSave = false;
 
     for( int i = 0; i < argc; ++i )
@@ -3544,20 +3753,38 @@ static int cmdMcp( int argc, char** argv )
         {
             allowSave = true;
         }
+        else if( !strcmp( argv[i], "--http" ) && i + 1 < argc )
+        {
+            useHttp = true;
+            httpSpec = argv[++i];
+        }
+        else if( !strcmp( argv[i], "--code" ) && i + 1 < argc )
+        {
+            code = argv[++i];
+        }
         else if( argv[i][0] != '-' && path.empty() )
         {
             path = argv[i];
         }
         else
         {
-            fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--allow-save]\n" );
+            fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--http [HOST:]PORT] [--code CODE] [--allow-save]\n" );
             return 2;
         }
     }
 
-    if( path.empty() )
+    if( path.empty() || ( !useHttp && !code.empty() ) )
     {
-        fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--allow-save]\n" );
+        fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--http [HOST:]PORT] [--code CODE] [--allow-save]\n" );
+        return 2;
+    }
+
+    std::string bindHost;
+    int         bindPort = 0;
+
+    if( useHttp && !parseHttpBind( httpSpec, bindHost, bindPort ) )
+    {
+        fprintf( stderr, "mcp: invalid --http address '%s'\n", httpSpec.c_str() );
         return 2;
     }
 
@@ -3569,6 +3796,9 @@ static int cmdMcp( int argc, char** argv )
         fprintf( stderr, "mcp: %s\n", err.c_str() );
         return 1;
     }
+
+    if( useHttp )
+        return runMcpHttp( host, bindHost, bindPort, code );
 
 #ifdef _WIN32
     _setmode( _fileno( stdin ), _O_BINARY );
@@ -3613,12 +3843,586 @@ static int cmdMcp( int argc, char** argv )
 }
 
 
+/// Parsed HTTP response from the raw socket client used by `kpcli mcptest`.
+struct RawHttpResponse
+{
+    bool                               connected = false;
+    int                                status = 0;
+    std::map<std::string, std::string> headers;
+    std::string                        body;
+};
+
+
+/// Lower-case copy of an ASCII string for HTTP header lookup in `mcptest`.
+static std::string httpLowerAscii( const std::string& aText )
+{
+    std::string out = aText;
+
+    for( char& c : out )
+        c = (char) std::tolower( (unsigned char) c );
+
+    return out;
+}
+
+
+/// Send a raw HTTP/1.1 request to 127.0.0.1:aPort and read the full response until EOF.
+static RawHttpResponse sendRawHttp( int aPort, const std::string& aRequest )
+{
+    RawHttpResponse res;
+
+#ifdef _WIN32
+    SOCKET sock = ::socket( AF_INET, SOCK_STREAM, 0 );
+
+    if( sock == INVALID_SOCKET )
+        return res;
+
+    DWORD ms = 5000;
+    setsockopt( sock, SOL_SOCKET, SO_RCVTIMEO, (const char*) &ms, sizeof( ms ) );
+    setsockopt( sock, SOL_SOCKET, SO_SNDTIMEO, (const char*) &ms, sizeof( ms ) );
+#else
+    int sock = ::socket( AF_INET, SOCK_STREAM, 0 );
+
+    if( sock < 0 )
+        return res;
+
+    struct timeval tv {};
+    tv.tv_sec = 5;
+    tv.tv_usec = 0;
+    setsockopt( sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof( tv ) );
+    setsockopt( sock, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof( tv ) );
+#ifdef SO_NOSIGPIPE
+    int one = 1;
+    setsockopt( sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof( one ) );
+#endif
+#endif
+
+    sockaddr_in addr {};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons( (uint16_t) aPort );
+    inet_pton( AF_INET, "127.0.0.1", &addr.sin_addr );
+
+    if( ::connect( sock, reinterpret_cast<const sockaddr*>( &addr ), sizeof( addr ) ) != 0 )
+    {
+#ifdef _WIN32
+        closesocket( sock );
+#else
+        ::close( sock );
+#endif
+        return res;
+    }
+
+    res.connected = true;
+
+    size_t sent = 0;
+    int    sflags = 0;
+#ifdef MSG_NOSIGNAL
+    sflags = MSG_NOSIGNAL;
+#endif
+
+    while( sent < aRequest.size() )
+    {
+#ifdef _WIN32
+        int n = ::send( sock, aRequest.data() + sent, (int) ( aRequest.size() - sent ), sflags );
+
+        if( n <= 0 )
+            break;
+#else
+        ssize_t n = ::send( sock, aRequest.data() + sent, aRequest.size() - sent, sflags );
+
+        if( n < 0 && errno == EINTR )
+            continue;
+
+        if( n <= 0 )
+            break;
+#endif
+        sent += (size_t) n;
+    }
+
+    std::string raw;
+    char        buf[4096];
+
+    for( ;; )
+    {
+#ifdef _WIN32
+        int n = ::recv( sock, buf, sizeof( buf ), 0 );
+
+        if( n <= 0 )
+            break;
+#else
+        ssize_t n = ::recv( sock, buf, sizeof( buf ), 0 );
+
+        if( n < 0 && errno == EINTR )
+            continue;
+
+        if( n <= 0 )
+            break;
+#endif
+        raw.append( buf, (size_t) n );
+    }
+
+#ifdef _WIN32
+    closesocket( sock );
+#else
+    ::close( sock );
+#endif
+
+    size_t hdrEnd = raw.find( "\r\n\r\n" );
+
+    if( hdrEnd == std::string::npos )
+        return res;
+
+    res.body = raw.substr( hdrEnd + 4 );
+    std::string hdrs = raw.substr( 0, hdrEnd );
+    size_t      lineEnd = hdrs.find( "\r\n" );
+    std::string statusLine = ( lineEnd == std::string::npos ) ? hdrs : hdrs.substr( 0, lineEnd );
+    size_t      sp = statusLine.find( ' ' );
+
+    if( sp != std::string::npos )
+        res.status = std::atoi( statusLine.c_str() + sp + 1 );
+
+    if( lineEnd != std::string::npos )
+    {
+        size_t pos = lineEnd + 2;
+
+        while( pos < hdrs.size() )
+        {
+            size_t next = hdrs.find( "\r\n", pos );
+            size_t len = ( next == std::string::npos ) ? ( hdrs.size() - pos ) : ( next - pos );
+            std::string line = hdrs.substr( pos, len );
+            size_t      colon = line.find( ':' );
+
+            if( colon != std::string::npos )
+            {
+                std::string k = httpLowerAscii( line.substr( 0, colon ) );
+                size_t      vb = colon + 1;
+
+                while( vb < line.size() && ( line[vb] == ' ' || line[vb] == '\t' ) )
+                    ++vb;
+
+                res.headers[k] = line.substr( vb );
+            }
+
+            if( next == std::string::npos )
+                break;
+
+            pos = next + 2;
+        }
+    }
+
+    return res;
+}
+
+
+/// End-to-end test of the HTTP AI door through the public C API (`kpcli mcptest`).
+static int cmdMcpTest( const char* aPath )
+{
+    std::string origBytes;
+
+    if( !readFile( aPath, origBytes ) )
+    {
+        fprintf( stderr, "mcptest: cannot read %s\n", aPath );
+        return 1;
+    }
+
+    CliMcpHost  host( aPath, false );
+    std::string err;
+
+    if( !host.Open( err ) )
+    {
+        fprintf( stderr, "mcptest: %s\n", err.c_str() );
+        return 1;
+    }
+
+    struct PendingAsk
+    {
+        int32_t ticket = 0;
+        int32_t kind = 0;
+    };
+
+    struct TestContext
+    {
+        CliMcpHost*             host = nullptr;
+        std::string             nameScratch;
+        std::string             proScratch;
+        std::string             druScratch;
+        std::mutex              mu;
+        std::condition_variable cv;
+        bool                    woken = false;
+        bool                    clientDone = false;
+        std::vector<PendingAsk> pendingAsks;
+        int                     saveAskCount = 0;
+        std::atomic<bool>       connectAnsweredLater { false };
+        std::atomic<int>        saveCalled { 0 };
+        std::atomic<int>        dismissCount { 0 };
+        std::atomic<int>        dismissedTicket { 0 };
+        std::atomic<int>        unansweredSaveTicket { 0 };
+    };
+
+    TestContext ctx;
+    ctx.host = &host;
+    ctx.nameScratch = host.DocumentName();
+    ctx.proScratch = host.ProjectJson();
+    ctx.druScratch = host.DesignRules();
+
+    kp_mcp_host ch {};
+    ch.context = &ctx;
+    ch.document = []( void* aCtx ) -> kp_doc* { return static_cast<TestContext*>( aCtx )->host->Document(); };
+    ch.board = []( void* aCtx ) -> kp_board* { return static_cast<TestContext*>( aCtx )->host->Board(); };
+    ch.changed = []( void* aCtx, const char* aLabel )
+    {
+        static_cast<TestContext*>( aCtx )->host->Changed( aLabel ? std::string( aLabel ) : std::string() );
+    };
+    ch.ask = []( void* aCtx, int32_t aTicket, int32_t aKind, const char* /*aText*/ ) -> int32_t
+    {
+        auto* c = static_cast<TestContext*>( aCtx );
+        c->pendingAsks.push_back( { aTicket, aKind } );
+        return -1; // answer asynchronously on the pump thread
+    };
+    ch.dismiss = []( void* aCtx, int32_t aTicket )
+    {
+        auto* c = static_cast<TestContext*>( aCtx );
+        c->dismissedTicket.store( (int) aTicket );
+        c->dismissCount.fetch_add( 1 );
+    };
+    ch.save = []( void* aCtx, char* aErr, size_t aErrSize ) -> int32_t
+    {
+        auto* c = static_cast<TestContext*>( aCtx );
+        c->saveCalled.fetch_add( 1 );
+
+        if( aErr && aErrSize > 0 )
+            std::snprintf( aErr, aErrSize, "mcptest must not write to disk" );
+
+        return 0;
+    };
+    ch.name = []( void* aCtx ) -> const char* { return static_cast<TestContext*>( aCtx )->nameScratch.c_str(); };
+    ch.project_json = []( void* aCtx, size_t* aLen ) -> const char*
+    {
+        const std::string& s = static_cast<TestContext*>( aCtx )->proScratch;
+
+        if( aLen )
+            *aLen = s.size();
+
+        return s.empty() ? nullptr : s.data();
+    };
+    ch.design_rules = []( void* aCtx, size_t* aLen ) -> const char*
+    {
+        const std::string& s = static_cast<TestContext*>( aCtx )->druScratch;
+
+        if( aLen )
+            *aLen = s.size();
+
+        return s.empty() ? nullptr : s.data();
+    };
+    ch.wake = []( void* aCtx )
+    {
+        auto* c = static_cast<TestContext*>( aCtx );
+
+        {
+            std::lock_guard<std::mutex> lk( c->mu );
+            c->woken = true;
+        }
+
+        c->cv.notify_one();
+    };
+
+    kp_mcp* mcp = kp_mcp_create( &ch );
+    kp::McpCapiSetAskTimeout( mcp, 1 );
+
+    char startErr[512] = { 0 };
+
+    if( !kp_mcp_start( mcp, "127.0.0.1", 0, nullptr, startErr, sizeof( startErr ) ) )
+    {
+        printf( "FAIL start: %s\n", startErr );
+        kp_mcp_free( mcp );
+        return 1;
+    }
+
+    int         port = (int) kp_mcp_port( mcp );
+    std::string code = kp_mcp_code( mcp );
+
+    std::atomic<int> failures { 0 };
+
+    auto check = [&]( const char* aName, bool aOk, const std::string& aDetail )
+    {
+        if( aOk )
+        {
+            printf( "PASS %s\n", aName );
+        }
+        else
+        {
+            printf( "FAIL %s: %s\n", aName, aDetail.c_str() );
+            failures.fetch_add( 1 );
+        }
+    };
+
+    int  lockout401s = 0;
+    bool refusedAfterLock = false;
+
+    std::thread clientThread( [&]()
+    {
+        auto makePost = [&]( const std::string& aAuth, const std::string& aSession, const std::string& aExtraHeaders,
+                             const std::string& aBody, long long aOverrideLen = -1 ) -> std::string
+        {
+            std::string req = "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\n";
+
+            if( !aAuth.empty() )
+                req += "Authorization: " + aAuth + "\r\n";
+
+            if( !aSession.empty() )
+                req += "Mcp-Session-Id: " + aSession + "\r\n";
+
+            if( !aExtraHeaders.empty() )
+                req += aExtraHeaders;
+
+            req += "Content-Type: application/json\r\n";
+            long long cl = aOverrideLen >= 0 ? aOverrideLen : (long long) aBody.size();
+            req += "Content-Length: " + std::to_string( cl ) + "\r\nConnection: close\r\n\r\n";
+            req += aBody;
+            return req;
+        };
+
+        std::string auth = "Bearer " + code;
+
+        // 1. no Authorization -> 401
+        {
+            RawHttpResponse r = sendRawHttp( port, makePost( "", "", "", "{}" ) );
+            bool            hasWww = r.headers.count( "www-authenticate" )
+                                     && httpLowerAscii( r.headers["www-authenticate"] ).find( "bearer" )
+                                                != std::string::npos;
+            check( "no_auth", r.connected && r.status == 401 && hasWww,
+                   "status=" + std::to_string( r.status ) );
+        }
+
+        // 2. wrong code -> 401
+        {
+            RawHttpResponse r = sendRawHttp( port, makePost( "Bearer 0000-0000-0000", "", "", "{}" ) );
+            check( "wrong_code", r.connected && r.status == 401, "status=" + std::to_string( r.status ) );
+        }
+
+        // 3. Origin -> 403
+        {
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, "", "Origin: http://evil.example\r\n", "{}" ) );
+            check( "origin", r.connected && r.status == 403, "status=" + std::to_string( r.status ) );
+        }
+
+        // 4. GET -> 405
+        {
+            std::string req = "GET /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: " + auth
+                              + "\r\nConnection: close\r\n\r\n";
+            RawHttpResponse r = sendRawHttp( port, req );
+            bool            hasAllow = r.headers.count( "allow" )
+                                       && r.headers["allow"].find( "POST" ) != std::string::npos
+                                       && r.headers["allow"].find( "DELETE" ) != std::string::npos;
+            check( "get_405", r.connected && r.status == 405 && hasAllow,
+                   "status=" + std::to_string( r.status ) );
+        }
+
+        // 5. tools/list without a session -> 400
+        {
+            RawHttpResponse r = sendRawHttp(
+                    port, makePost( auth, "", "", R"({"jsonrpc":"2.0","id":1,"method":"tools/list"})" ) );
+            check( "no_session", r.connected && r.status == 400, "status=" + std::to_string( r.status ) );
+        }
+
+        // 6. initialize -> 200 with Mcp-Session-Id and result (consent answered later)
+        std::string sessionId;
+        {
+            std::string body = R"({"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"mcptest"}}})";
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, "", "", body ) );
+
+            if( r.headers.count( "mcp-session-id" ) )
+                sessionId = r.headers["mcp-session-id"];
+
+            bool ok = r.connected && r.status == 200 && sessionId.size() == 32
+                      && r.body.find( "\"result\"" ) != std::string::npos && ctx.connectAnsweredLater.load();
+            check( "initialize", ok,
+                   "status=" + std::to_string( r.status ) + " sid=" + sessionId + " body=" + r.body );
+        }
+
+        // 7. notifications/initialized -> 202
+        {
+            RawHttpResponse r = sendRawHttp(
+                    port, makePost( auth, sessionId, "", R"({"jsonrpc":"2.0","method":"notifications/initialized"})" ) );
+            check( "notifications_initialized", r.connected && r.status == 202 && r.body.empty(),
+                   "status=" + std::to_string( r.status ) + " bodyLen=" + std::to_string( r.body.size() ) );
+        }
+
+        // 8. board_info -> 200 with "footprints"
+        {
+            std::string body = R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"board_info"}})";
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, sessionId, "", body ) );
+            check( "board_info",
+                   r.connected && r.status == 200 && r.body.find( "footprints" ) != std::string::npos,
+                   "status=" + std::to_string( r.status ) + " body=" + r.body );
+        }
+
+        // 9. add_track -> result with "drc"
+        {
+            std::string body = R"({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"add_track","arguments":{"points":[[85,46],[95,46]],"layer":"F.Cu","width":0.25}}})";
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, sessionId, "", body ) );
+            bool            ok = r.connected && r.status == 200
+                                 && r.body.find( "\"result\"" ) != std::string::npos
+                                 && r.body.find( "drc" ) != std::string::npos;
+            check( "add_track", ok, "status=" + std::to_string( r.status ) + " body=" + r.body );
+        }
+
+        // 10. wrong session id -> 404
+        {
+            RawHttpResponse r = sendRawHttp(
+                    port, makePost( auth, "00000000000000000000000000000000", "",
+                                    R"({"jsonrpc":"2.0","id":5,"method":"tools/list"})" ) );
+            check( "wrong_session", r.connected && r.status == 404, "status=" + std::to_string( r.status ) );
+        }
+
+        // 11. bad MCP-Protocol-Version -> 400
+        {
+            RawHttpResponse r = sendRawHttp(
+                    port, makePost( auth, sessionId, "MCP-Protocol-Version: 1999-01-01\r\n",
+                                    R"({"jsonrpc":"2.0","id":6,"method":"tools/list"})" ) );
+            check( "bad_protocol_version", r.connected && r.status == 400, "status=" + std::to_string( r.status ) );
+        }
+
+        // 12. too large body -> 413
+        {
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, sessionId, "", "{}", 2000000 ) );
+            check( "body_too_large", r.connected && r.status == 413, "status=" + std::to_string( r.status ) );
+        }
+
+        // 13. save refused -> "did not allow" and the file unchanged
+        {
+            std::string body = R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"save"}})";
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, sessionId, "", body ) );
+            std::string     diskBytes;
+            bool            sameFile = readFile( aPath, diskBytes ) && diskBytes == origBytes;
+            bool            ok = r.connected && r.status == 200
+                                 && r.body.find( "did not allow" ) != std::string::npos
+                                 && ctx.saveCalled.load() == 0 && sameFile;
+            check( "save_refused", ok,
+                   "status=" + std::to_string( r.status ) + " sameFile=" + std::to_string( sameFile )
+                           + " body=" + r.body );
+        }
+
+        // 14. save unanswered -> timeout reply and host's dismiss called
+        {
+            std::string body = R"({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"save"}})";
+            RawHttpResponse r = sendRawHttp( port, makePost( auth, sessionId, "", body ) );
+            bool            ok = r.connected && r.status == 200
+                                 && r.body.find( "No answer from the user in time" ) != std::string::npos
+                                 && ctx.dismissCount.load() >= 1
+                                 && ctx.dismissedTicket.load() == ctx.unansweredSaveTicket.load();
+            check( "save_timeout", ok,
+                   "status=" + std::to_string( r.status ) + " dismiss=" + std::to_string( ctx.dismissCount.load() )
+                           + " body=" + r.body );
+        }
+
+        // 15. DELETE -> 200 then old session -> 404
+        {
+            std::string delReq = "DELETE /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: " + auth
+                                 + "\r\nMcp-Session-Id: " + sessionId + "\r\nConnection: close\r\n\r\n";
+            RawHttpResponse rDel = sendRawHttp( port, delReq );
+            RawHttpResponse rAfter = sendRawHttp(
+                    port, makePost( auth, sessionId, "", R"({"jsonrpc":"2.0","id":9,"method":"tools/list"})" ) );
+            check( "delete_session",
+                   rDel.connected && rDel.status == 200 && rAfter.connected && rAfter.status == 404,
+                   "del=" + std::to_string( rDel.status ) + " after=" + std::to_string( rAfter.status ) );
+        }
+
+        // 16. enough wrong codes -> door locks itself and refuses a new connection
+        for( int i = 0; i < 12; ++i )
+        {
+            RawHttpResponse r = sendRawHttp( port, makePost( "Bearer ZZZZ-ZZZZ-ZZZZ", "", "", "{}" ) );
+
+            if( !r.connected )
+            {
+                refusedAfterLock = true;
+                break;
+            }
+
+            if( r.status == 401 )
+                ++lockout401s;
+        }
+
+        {
+            std::lock_guard<std::mutex> lk( ctx.mu );
+            ctx.clientDone = true;
+            ctx.woken = true;
+        }
+
+        ctx.cv.notify_one();
+    } );
+
+    auto overallDeadline = std::chrono::steady_clock::now() + std::chrono::seconds( 20 );
+
+    for( ;; )
+    {
+        bool done = false;
+
+        {
+            std::unique_lock<std::mutex> lk( ctx.mu );
+            ctx.cv.wait_for( lk, std::chrono::milliseconds( 50 ), [&]() { return ctx.woken || ctx.clientDone; } );
+            ctx.woken = false;
+            done = ctx.clientDone;
+        }
+
+        kp_mcp_pump( mcp );
+
+        if( !ctx.pendingAsks.empty() )
+        {
+            std::vector<PendingAsk> asks = std::move( ctx.pendingAsks );
+            ctx.pendingAsks.clear();
+
+            for( const PendingAsk& ask : asks )
+            {
+                if( ask.kind == KP_MCP_ASK_CONNECT )
+                {
+                    ctx.connectAnsweredLater.store( true );
+                    kp_mcp_answer( mcp, ask.ticket, 1 );
+                }
+                else if( ask.kind == KP_MCP_ASK_SAVE )
+                {
+                    ++ctx.saveAskCount;
+
+                    if( ctx.saveAskCount == 1 )
+                        kp_mcp_answer( mcp, ask.ticket, 0 );
+                    else
+                        ctx.unansweredSaveTicket.store( (int) ask.ticket );
+                }
+            }
+        }
+
+        if( done || std::chrono::steady_clock::now() >= overallDeadline )
+            break;
+    }
+
+    if( clientThread.joinable() )
+        clientThread.join();
+
+    kp_mcp_pump( mcp );
+
+    int32_t logCount = kp_mcp_log_count( mcp );
+    check( "log_count", logCount > 0, "count=" + std::to_string( logCount ) );
+
+    int32_t lockedNow = kp_mcp_locked( mcp );
+    int32_t runningNow = kp_mcp_running( mcp );
+    check( "lockout", lockedNow == 1 && runningNow == 0 && refusedAfterLock && lockout401s == 8,
+           "locked=" + std::to_string( lockedNow ) + " running=" + std::to_string( runningNow )
+                   + " refused=" + std::to_string( refusedAfterLock ) + " 401s=" + std::to_string( lockout401s ) );
+
+    kp_mcp_stop( mcp );
+    kp_mcp_free( mcp );
+    return failures.load() == 0 ? 0 : 1;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
 
     if( argc >= 3 && !strcmp( argv[1], "mcp" ) )
         return cmdMcp( argc - 2, argv + 2 );
+
+    if( argc >= 3 && !strcmp( argv[1], "mcptest" ) )
+        return cmdMcpTest( argv[2] );
 
     if( argc >= 3
         && ( !strcmp( argv[1], "fpgen" ) || !strcmp( argv[1], "symgen" ) || !strcmp( argv[1], "symlib" )
@@ -3779,7 +4583,8 @@ int main( int argc, char** argv )
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"
-                     "  kpcli mcp <board.kicad_pcb> [--allow-save]                        (MCP server over stdin/stdout)\n"
+                     "  kpcli mcp <board.kicad_pcb> [--http [HOST:]PORT] [--code CODE] [--allow-save]  (MCP server: stdio or HTTP)\n"
+                     "  kpcli mcptest <board.kicad_pcb>                                   (end-to-end HTTP AI door test)\n"
                      "  (stats / render also take .kicad_mod and .kicad_sym files: the app's previews)\n" );
     return 2;
 }

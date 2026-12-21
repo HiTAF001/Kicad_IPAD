@@ -449,3 +449,5 @@ add_test( NAME mcp_stdio_nosave
                   -DSESSION=${CMAKE_SOURCE_DIR}/samples/calc/mcp/session.jsonl
                   -DOUT=${CMAKE_BINARY_DIR}/mcp_stdio_nosave.kicad_pcb -DALLOW_SAVE=OFF
                   -P ${CMAKE_SOURCE_DIR}/tools/mcp_session.cmake )
+# The AI door over HTTP (docs/mcp.md): C API, auth, session, deferred consent/save, timeout, lockout.
+add_test( NAME mcp_http COMMAND kpcli mcptest ${NETLOOM_PIC} )
