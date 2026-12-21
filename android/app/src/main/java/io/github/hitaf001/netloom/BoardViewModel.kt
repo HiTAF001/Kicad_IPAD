@@ -67,9 +67,17 @@ import io.github.hitaf001.netloom.core.Selection
 import io.github.hitaf001.netloom.core.SheetEntry
 import io.github.hitaf001.netloom.core.StackupChange
 import io.github.hitaf001.netloom.core.WriteAccessDeniedException
+import io.github.hitaf001.netloom.core.ZoneFillHandle
+import io.github.hitaf001.netloom.core.ZonePadConnection
+import io.github.hitaf001.netloom.core.ZoneSettings
 import io.github.hitaf001.netloom.core.ZRulesHandle
+import io.github.hitaf001.netloom.core.addZone
+import io.github.hitaf001.netloom.core.applyZoneFills
 import io.github.hitaf001.netloom.core.openZRules
+import io.github.hitaf001.netloom.core.runZoneFill
 import io.github.hitaf001.netloom.core.setStackup
+import io.github.hitaf001.netloom.core.setZoneSettings
+import io.github.hitaf001.netloom.core.zoneSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -149,6 +157,13 @@ enum class EditSheet {
     FIELDS,
     TRACK_WIDTH,
     VIA,
+    ZONE_PROPERTIES,
+}
+
+/** Whether the Zone properties sheet is adding a newly drawn zone or editing an existing one. */
+sealed interface ZoneSheetMode {
+    data class Add(val outline: List<PointD>, val initial: ZoneSettings) : ZoneSheetMode
+    data class Edit(val zoneIndex: Int, val original: ZoneSettings) : ZoneSheetMode
 }
 
 /** Dialogs for boards from scratch, new parts and locations. */
@@ -321,6 +336,13 @@ data class BoardUiState(
     val routeHint: String? = null,
     val routeHintIsProblem: Boolean = false,
     val demoStroke: List<PointD>? = null,
+    // Copper zones (fill, draw, properties)
+    val zoneFillRunning: Boolean = false,
+    val zoneFillProgress: Float = 0f,
+    val zonesStale: Boolean = false,
+    val zoneDrawTool: Boolean = false,
+    val zoneOutlinePoints: List<PointD> = emptyList(),
+    val zoneSheetMode: ZoneSheetMode? = null,
     // Design rule check (Phase 4)
     val boardGeneration: Int = 0,
     val drcReport: DRCReport? = null,
@@ -372,7 +394,7 @@ data class BoardUiState(
     val canShow3D: Boolean get() = board != null && !isSchematicView && !isFabricationView
     val show3D: Boolean get() = view3D && canShow3D
 
-    val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving
+    val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving && !zoneFillRunning
     val canEditStackup: Boolean get() = canEdit && !isViewOnly && board?.kind == BoardKind.PCB
     val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
 
@@ -438,14 +460,46 @@ data class BoardUiState(
         get() = fabPackage != null && board != null && fabBoardGeneration != boardGeneration
 
     /**
-     * The board has copper zones and was edited here: Netloom does not refill zones, so the copper
-     * in the Gerbers may no longer match the tracks and parts.
+     * The board has copper zones and was edited since the last fill, so the copper in the Gerbers
+     * may no longer match the tracks and parts.
      */
     val fabZonesMayBeStale: Boolean
         get() {
             val b = board ?: return false
             if (b.stats.zones <= 0) return false
-            return docState.modified || docState.canUndo
+            return zonesStale
+        }
+
+    /** Board zone index when the selected item is an editable board-level copper zone. */
+    val selectedEditableZone: Int?
+        get() {
+            val b = board ?: return null
+            if (isViewOnly || !hasDocument) return null
+            val item = selection?.item ?: return null
+            if (item.itemType != ItemType.ZONE) return null
+            if (item.footprint >= 0) return null
+            if (b.zoneSettings(item.index) == null) return null
+            return item.index
+        }
+
+    /** Polygon corners shown on the canvas while drawing a zone or configuring its settings. */
+    val zonePreviewPoints: List<PointD>
+        get() = when {
+            zoneDrawTool -> zoneOutlinePoints
+            activeEditSheet == EditSheet.ZONE_PROPERTIES && zoneSheetMode is ZoneSheetMode.Add ->
+                zoneSheetMode.outline
+            else -> emptyList()
+        }
+
+    /** Colour of the active copper layer for zone polygon previews. */
+    val activeCopperColorArgb: Int
+        get() {
+            val b = board ?: return 0xFFC73333.toInt()
+            val copper = b.copperSlots
+            if (copper.isEmpty()) return 0xFFC73333.toInt()
+            val active = copper.firstOrNull { it.id == routeSettings.slot }
+                ?: if (flipped) copper.last() else copper.first()
+            return active.colorArgb
         }
 
     val routeToolConfig: RouteToolConfig?
@@ -575,9 +629,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val fileWritable: Boolean,
         val docState: DocumentState,
         val schDocument: SchematicDocument? = null,
+        val boardEditDepth: Int = 0,
+        val zonesCleanDepths: Set<Int> = setOf(0),
     ) {
         fun withState(next: DocumentState, uri: Uri? = fileUri, writable: Boolean = fileWritable): ParkedView =
-            ParkedView(board, document, uri, writable, next, schDocument)
+            ParkedView(board, document, uri, writable, next, schDocument, boardEditDepth, zonesCleanDepths)
 
         fun close() {
             board.close()
@@ -642,6 +698,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var rebuildGeneration: Int = 0
     private var pendingActionAfterSave: PendingAction? = null
 
+    // Copper zones: stale-fill tracking across edits/undo/redo and background fill task
+    private var boardEditDepth: Int = 0
+    private var zonesCleanDepths: MutableSet<Int> = mutableSetOf(0)
+    private var lastEditDepthBeforeRebuild: Int = 0
+    private var lastZonesCleanDepthsBeforeRebuild: Set<Int> = setOf(0)
+    private var zoneFillGeneration: Int = 0
+    private var activeZoneFill: ZoneFillHandle? = null
+    private var zoneFillCancelled: Boolean = false
+    private var fillZonesAfterRebuild: Boolean = false
+
     // DRC and fabrication rules / export state
     private var projectRules: ByteArray? = null
     private var designRulesText: ByteArray? = null
@@ -697,6 +763,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        abortZoneFill()
         dropPcbPlan()
         partModels.close()
         _uiState.value.browser.preview?.board?.close()
@@ -1488,6 +1555,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         rebuildGeneration += 1
         drcRunGeneration += 1
         fabRunGeneration += 1
+        abortZoneFill()
+        fillZonesAfterRebuild = false
+        boardEditDepth = view.boardEditDepth
+        zonesCleanDepths = view.zonesCleanDepths.toMutableSet()
         pendingFabExportBytes = null
         pendingSchematicEdits.clear()
         focusAfterRebuild = false
@@ -1579,6 +1650,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 routeHint = null,
                 routeHintIsProblem = false,
                 demoStroke = null,
+                zoneFillRunning = false,
+                zoneFillProgress = 0f,
+                zonesStale = boardEditDepth !in zonesCleanDepths,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                zoneSheetMode = null,
                 drcReport = null,
                 drcRunning = false,
                 drcFocusId = null,
@@ -1624,6 +1701,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             fileWritable = fileWritable,
             docState = state.docState,
             schDocument = schDocument,
+            boardEditDepth = boardEditDepth,
+            zonesCleanDepths = zonesCleanDepths.toSet(),
         )
 
         val other = parkedView
@@ -1705,6 +1784,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         rebuildGeneration += 1
         drcRunGeneration += 1
         fabRunGeneration += 1
+        abortZoneFill()
+        fillZonesAfterRebuild = false
+        boardEditDepth = 0
+        zonesCleanDepths = mutableSetOf(0)
         pendingFabExportBytes = null
         pendingSchematicEdits.clear()
         focusAfterRebuild = false
@@ -1755,12 +1838,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val board = state.board
         when {
+            state.zoneFillRunning -> cancelZoneFill()
             state.pcbUpdateShown -> closePcbUpdate()
             state.activeEditSheet != null -> closeEditSheet()
             state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
                 openImpedancePage(ImpedancePage.CALCULATOR)
             state.activePanel != null -> closePanel()
             state.show3D -> setView3D(false)
+            state.zoneDrawTool -> cancelZoneDraw()
             state.drawTool -> setDrawTool(false)
             state.selection != null -> clearSelection()
             state.measureMode -> setMeasureMode(false)
@@ -1942,7 +2027,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
         closePcbUpdate()
         val page = if (panel == ActivePanel.IMPEDANCE) initialImpedancePage(state) else ImpedancePage.CALCULATOR
-        _uiState.update { it.copy(activePanel = panel, activeEditSheet = null, impedancePage = page) }
+        _uiState.update { it.copy(activePanel = panel, activeEditSheet = null, zoneSheetMode = null, impedancePage = page) }
         triggerPanelWork(panel)
     }
 
@@ -1968,6 +2053,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 activePanel = if (opening) panel else null,
                 activeEditSheet = null,
+                zoneSheetMode = null,
                 impedancePage = page,
             )
         }
@@ -2025,14 +2111,23 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openEditSheet(sheet: EditSheet) {
+        if (sheet == EditSheet.ZONE_PROPERTIES) {
+            openZoneProperties()
+            return
+        }
         closePcbUpdate()
         _uiState.update {
-            it.copy(activeEditSheet = sheet, activePanel = null, impedancePage = ImpedancePage.CALCULATOR)
+            it.copy(
+                activeEditSheet = sheet,
+                zoneSheetMode = null,
+                activePanel = null,
+                impedancePage = ImpedancePage.CALCULATOR,
+            )
         }
     }
 
     fun closeEditSheet() {
-        _uiState.update { it.copy(activeEditSheet = null) }
+        _uiState.update { it.copy(activeEditSheet = null, zoneSheetMode = null) }
     }
 
     fun clearError() {
@@ -2070,7 +2165,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun setView3D(enabled: Boolean) {
         _uiState.update {
             if (enabled) {
-                it.copy(view3D = true, selection = null, measureMode = false, drawTool = false, activePanel = null)
+                it.copy(
+                    view3D = true,
+                    selection = null,
+                    measureMode = false,
+                    drawTool = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
+                    activePanel = null,
+                )
             } else {
                 it.copy(view3D = false)
             }
@@ -2149,6 +2252,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         if (state.measureMode) {
             measureTap(board, point, tolerance)
+            return
+        }
+
+        if (state.zoneDrawTool && !state.isSchematicView) {
+            addZoneCorner(point)
             return
         }
 
@@ -2332,7 +2440,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     view3D = false,
                     editMode = false,
                     drawTool = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
                     activeEditSheet = null,
+                    zoneSheetMode = null,
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
@@ -2419,7 +2530,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 s.copy(
                     editMode = false,
                     drawTool = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
                     activeEditSheet = null,
+                    zoneSheetMode = null,
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
@@ -2461,17 +2575,29 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun perform(reselect: Reselect, op: (LoadedBoard, BoardDocument) -> Unit): Boolean {
+    private fun perform(
+        reselect: Reselect,
+        isZoneFill: Boolean = false,
+        op: (LoadedBoard, BoardDocument) -> Unit,
+    ): Boolean {
         val state = _uiState.value
         val board = state.board ?: return false
         val doc = document ?: return false
-        if (state.isRebuilding || state.isSaving || state.isLoading) return false
+        if (state.isRebuilding || state.isSaving || state.isLoading || state.zoneFillRunning) return false
 
         try {
             op(board, doc)
         } catch (t: Throwable) {
             showToast(localizeError(t, app.tr("The edit could not be made.")), isError = true)
             return false
+        }
+
+        lastEditDepthBeforeRebuild = boardEditDepth
+        lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths.toSet()
+        boardEditDepth += 1
+        zonesCleanDepths.removeAll { it >= boardEditDepth }
+        if (isZoneFill) {
+            zonesCleanDepths.add(boardEditDepth)
         }
 
         rebuild(reselect)
@@ -2494,6 +2620,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 docState = updatedDocState,
+                zonesStale = if (schDoc == null) boardEditDepth !in zonesCleanDepths else it.zonesStale,
                 isRebuilding = true,
             )
         }
@@ -2562,11 +2689,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 focusOnSelection()
             }
 
-            if (wasDrcRunning && _uiState.value.activePanel == ActivePanel.DRC) {
+            val shouldFillZones = fillZonesAfterRebuild && !loaded.isSchematic
+            fillZonesAfterRebuild = false
+
+            if (wasDrcRunning && _uiState.value.activePanel == ActivePanel.DRC && !shouldFillZones) {
                 runDRC()
             }
-            if (_uiState.value.activePanel == ActivePanel.FAB) {
+            if (_uiState.value.activePanel == ActivePanel.FAB && !shouldFillZones) {
                 makeFabrication()
+            }
+            if (shouldFillZones) {
+                fillZones()
             }
 
             val nextEdit = pendingSchematicEdits.removeFirstOrNull()
@@ -2577,11 +2710,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             pendingEditSheet = null
             pendingSchematicEdits.clear()
             focusAfterRebuild = false
+            fillZonesAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
             val msg = localizeError(error, app.tr("The board could not be built."))
             showToast(app.tr("The board could not be updated: %@", msg), isError = true)
 
             if (retryAfterFailure && (schDocument?.undo() ?: document?.undo()) == true) {
+                if (schDocument == null) {
+                    boardEditDepth = lastEditDepthBeforeRebuild
+                    zonesCleanDepths = lastZonesCleanDepthsBeforeRebuild.toMutableSet()
+                }
                 rebuild(Reselect.None, retryAfterFailure = false)
             }
         }
@@ -2695,6 +2833,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val reselect = undoReselect()
         if ((schDocument?.undo() ?: document?.undo()) != true) return
 
+        if (schDocument == null) {
+            lastEditDepthBeforeRebuild = boardEditDepth
+            lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths.toSet()
+            boardEditDepth = (boardEditDepth - 1).coerceAtLeast(0)
+        }
         rebuild(reselect)
         if (label.isNotEmpty()) {
             showToast(app.tr("Undone: %@", label))
@@ -2709,9 +2852,277 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val reselect = undoReselect()
         if ((schDocument?.redo() ?: document?.redo()) != true) return
 
+        if (schDocument == null) {
+            lastEditDepthBeforeRebuild = boardEditDepth
+            lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths.toSet()
+            boardEditDepth += 1
+        }
         rebuild(reselect)
         if (label.isNotEmpty()) {
             showToast(app.tr("Redone: %@", label))
+        }
+    }
+
+    // ---- Copper zones: fill, draw polygon, properties ---------------------------------------
+
+    /** Fills all copper zones on a background thread with live progress and cancellation. */
+    fun fillZones() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val doc = document ?: return
+        if (state.isViewOnly || state.isRebuilding || state.isSaving || state.isLoading || state.zoneFillRunning) {
+            return
+        }
+
+        val fill = ZoneFillHandle.create()
+        if (fill == null) {
+            showToast(app.tr("The zones could not be filled."), isError = true)
+            return
+        }
+
+        zoneFillGeneration += 1
+        val runGen = zoneFillGeneration
+        zoneFillCancelled = false
+        activeZoneFill = fill
+        val proBytes = projectRules
+        val druBytes = designRulesText
+
+        _uiState.update {
+            it.copy(
+                zoneFillRunning = true,
+                zoneFillProgress = 0f,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+            )
+        }
+
+        viewModelScope.launch {
+            val progressJob = launch {
+                while (isActive) {
+                    delay(80L)
+                    val p = fill.progress().toFloat().coerceIn(0f, 1f)
+                    if (runGen == zoneFillGeneration) {
+                        _uiState.update { it.copy(zoneFillProgress = p) }
+                    }
+                }
+            }
+
+            try {
+                val outcome = withContext(Dispatchers.Default) {
+                    try {
+                        Result.success(board.runZoneFill(fill = fill, project = proBytes, designRules = druBytes))
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: OutOfMemoryError) {
+                        Result.failure(NetloomException(app.tr("Out of memory.")))
+                    } catch (e: Exception) {
+                        Result.failure(e)
+                    }
+                }
+                progressJob.cancel()
+
+                if (runGen != zoneFillGeneration) return@launch
+                val wasCancelled = zoneFillCancelled
+                activeZoneFill = null
+                _uiState.update { it.copy(zoneFillRunning = false, zoneFillProgress = 0f) }
+
+                if (wasCancelled) return@launch
+                if (_uiState.value.board !== board || document !== doc) return@launch
+
+                val error = outcome.exceptionOrNull()
+                if (error != null) {
+                    showToast(localizeError(error, app.tr("The zones could not be filled.")), isError = true)
+                    return@launch
+                }
+
+                if (outcome.getOrNull() != true) {
+                    val note = fill.note()
+                    showToast(note.ifEmpty { app.tr("The zones could not be filled.") }, isError = true)
+                    return@launch
+                }
+
+                val filledCount = fill.zones()
+                val reselect = _uiState.value.selection?.item?.let { Reselect.Item(it) } ?: Reselect.None
+                if (perform(reselect = reselect, isZoneFill = true) { b, d -> b.applyZoneFills(fill, d) }) {
+                    showToast(app.tr("Filled %lld zones", filledCount), offersUndo = true)
+                }
+            } finally {
+                progressJob.cancel()
+                if (activeZoneFill === fill) {
+                    activeZoneFill = null
+                }
+                fill.close()
+            }
+        }
+    }
+
+    /** Cancels an in-flight zone fill requested by the user. */
+    fun cancelZoneFill() {
+        val fill = activeZoneFill ?: return
+        zoneFillCancelled = true
+        fill.cancel()
+    }
+
+    private fun abortZoneFill() {
+        zoneFillGeneration += 1
+        zoneFillCancelled = true
+        activeZoneFill?.cancel()
+        activeZoneFill = null
+    }
+
+    fun toggleZoneDrawTool() {
+        setZoneDrawTool(!_uiState.value.zoneDrawTool)
+    }
+
+    fun setZoneDrawTool(enabled: Boolean) {
+        val state = _uiState.value
+        if (enabled == state.zoneDrawTool) return
+        if (enabled && (state.isViewOnly || document == null || !state.canEdit)) return
+
+        _uiState.update { s ->
+            if (enabled) {
+                s.copy(
+                    editMode = true,
+                    view3D = false,
+                    measureMode = false,
+                    measureA = null,
+                    measureB = null,
+                    measureSnapA = false,
+                    measureSnapB = false,
+                    drawTool = false,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    demoStroke = null,
+                    selection = null,
+                    highlightWholeNet = false,
+                    activeEditSheet = null,
+                    zoneSheetMode = null,
+                    zoneDrawTool = true,
+                    zoneOutlinePoints = emptyList(),
+                )
+            } else {
+                s.copy(
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
+                )
+            }
+        }
+    }
+
+    private fun addZoneCorner(rawPoint: PointD) {
+        val state = _uiState.value
+        val step = state.gridStep
+        val snapped = if (step > 0.0) {
+            PointD(
+                roundHalfAwayFromZero(rawPoint.x / step) * step,
+                roundHalfAwayFromZero(rawPoint.y / step) * step,
+            )
+        } else {
+            rawPoint
+        }
+        val current = state.zoneOutlinePoints
+        val last = current.lastOrNull()
+        if (last != null && hypot(last.x - snapped.x, last.y - snapped.y) <= 1e-6) {
+            return
+        }
+        _uiState.update { it.copy(zoneOutlinePoints = it.zoneOutlinePoints + snapped) }
+    }
+
+    fun undoZoneCorner() {
+        _uiState.update { s ->
+            if (s.zoneOutlinePoints.isEmpty()) s else s.copy(zoneOutlinePoints = s.zoneOutlinePoints.dropLast(1))
+        }
+    }
+
+    fun cancelZoneDraw() {
+        _uiState.update { it.copy(zoneDrawTool = false, zoneOutlinePoints = emptyList()) }
+    }
+
+    /** Finishes drawing the zone outline (>= 3 points) and opens the Zone properties sheet with defaults. */
+    fun finishZoneDraw() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val outline = state.zoneOutlinePoints
+        if (outline.size < 3 || state.isViewOnly || !state.canEdit) return
+
+        val defaults = defaultZoneSettings(board, state)
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                activePanel = null,
+                activeEditSheet = EditSheet.ZONE_PROPERTIES,
+                zoneSheetMode = ZoneSheetMode.Add(outline = outline, initial = defaults),
+            )
+        }
+    }
+
+    private fun defaultZoneSettings(board: LoadedBoard, state: BoardUiState): ZoneSettings {
+        val defaultNet = board.nets.firstOrNull { it.name == "GND" }?.id
+            ?: board.nets.firstOrNull()?.id
+            ?: 0
+        val copper = board.copperSlots
+        val activeSlot = copper.firstOrNull { it.id == state.routeSettings.slot }
+            ?: if (state.flipped) copper.lastOrNull() else copper.firstOrNull()
+        val defaultLayers = listOfNotNull(activeSlot?.boardLayer?.takeIf { it >= 0 })
+            .ifEmpty { listOf(0) }
+        return ZoneSettings(
+            net = defaultNet,
+            layers = defaultLayers,
+            name = "",
+            priority = 0,
+            clearance = 0.5,
+            minThickness = 0.25,
+            padConnection = ZonePadConnection.THERMAL,
+            thermalGap = 0.5,
+            thermalWidth = 0.5,
+        )
+    }
+
+    /** Opens the Zone properties sheet for the currently selected editable copper zone. */
+    fun openZoneProperties() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val zoneIndex = state.selectedEditableZone ?: return
+        val current = board.zoneSettings(zoneIndex) ?: return
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                activePanel = null,
+                activeEditSheet = EditSheet.ZONE_PROPERTIES,
+                zoneSheetMode = ZoneSheetMode.Edit(zoneIndex = zoneIndex, original = current),
+            )
+        }
+    }
+
+    /** Adds a drawn zone to the document, reloads the board, and then fills zones automatically. */
+    fun addZone(outline: List<PointD>, settings: ZoneSettings) {
+        closeEditSheet()
+        if (outline.size < 3) return
+        fillZonesAfterRebuild = true
+        val started = perform(Reselect.None) { board, doc ->
+            board.addZone(outline, settings, doc)
+        }
+        if (!started) {
+            fillZonesAfterRebuild = false
+        }
+    }
+
+    /** Saves changes to an existing zone, reloads the board, and fills zones automatically. */
+    fun setZoneProperties(zoneIndex: Int, original: ZoneSettings, settings: ZoneSettings) {
+        closeEditSheet()
+        if (settings.sameAs(original)) return
+        fillZonesAfterRebuild = true
+        val started = perform(
+            Reselect.Item(PickedItem(type = ItemType.ZONE.raw, index = zoneIndex, net = settings.net)),
+        ) { board, doc ->
+            board.setZoneSettings(zoneIndex, settings, doc)
+        }
+        if (!started) {
+            fillZonesAfterRebuild = false
         }
     }
 
@@ -2719,7 +3130,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dragCanBegin(point: PointD, tolerance: Double): Boolean {
         val state = _uiState.value
-        if (!state.editMode || state.drawTool || !state.canEdit) return false
+        if (!state.editMode || state.drawTool || state.zoneDrawTool || !state.canEdit) return false
         val board = state.board ?: return false
 
         if (state.isSchematicView) {
@@ -3116,6 +3527,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 partMakerDemo = sheet == PlacementSheet.NEW_PART && demo,
                 activePanel = null,
                 activeEditSheet = null,
+                zoneSheetMode = null,
                 locationsState = it.locationsState.copy(
                     initialLocationId = if (sheet == PlacementSheet.LOCATIONS) initialLocationId else null,
                 ),
@@ -3733,9 +4145,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     measureSnapA = false,
                     measureSnapB = false,
                     drawTool = true,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,
+                    zoneSheetMode = null,
                     routeSettings = s.routeSettings.copy(slot = chosenSlot),
                     routeHint = null,
                     routeHintIsProblem = false,

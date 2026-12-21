@@ -843,4 +843,16 @@ object NetloomIcons {
             moveTo(9f, 16f); lineTo(12f, 19f); lineTo(15f, 16f)
         }
     }
+
+    /** Hatched copper zone rectangle: fill zones. */
+    val FillZones: ImageVector by lazy {
+        strokeIcon("FillZones") {
+            rect(4f, 4f, 20f, 20f)
+            moveTo(4f, 10f); lineTo(10f, 4f)
+            moveTo(4f, 16f); lineTo(16f, 4f)
+            moveTo(6f, 20f); lineTo(20f, 6f)
+            moveTo(12f, 20f); lineTo(20f, 12f)
+            moveTo(18f, 20f); lineTo(20f, 18f)
+        }
+    }
 }

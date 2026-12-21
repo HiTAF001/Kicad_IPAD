@@ -100,6 +100,10 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private var drcMarkers: List<DRCMarker> = emptyList()
     private var drcFocus: PointD? = null
 
+    // Zone drawing polygon preview
+    private var zonePolygon: List<PointD> = emptyList()
+    private var zoneColorArgb: Int = DEFAULT_ROUTE_COLOR
+
     var onTap: ((PointD, Double) -> Unit)? = null
     var onDragBegin: ((PointD, Double) -> Boolean)? = null
     var onDragSnap: ((PointD) -> PointD)? = null
@@ -229,6 +233,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         drcFocus: PointD?,
         demoStroke: List<PointD>?,
         fitBounds: BoardBounds? = null,
+        zonePolygon: List<PointD> = emptyList(),
+        zoneColorArgb: Int = DEFAULT_ROUTE_COLOR,
     ) {
         keepFitted = fitBounds != null
         val boardChanged = board !== currentBoard
@@ -253,6 +259,13 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         if (drcMarkers != this.drcMarkers || drcFocus != this.drcFocus) {
             this.drcMarkers = drcMarkers
             this.drcFocus = drcFocus
+            overlayDirty = true
+            renderDirty = true
+        }
+
+        if (zonePolygon != this.zonePolygon || zoneColorArgb != this.zoneColorArgb) {
+            this.zonePolygon = zonePolygon
+            this.zoneColorArgb = zoneColorArgb
             overlayDirty = true
             renderDirty = true
         }
@@ -415,6 +428,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             settle = settle,
             drcMarkers = drcMarkers,
             drcFocus = drcFocus,
+            zonePolygon = zonePolygon,
+            zoneColorArgb = zoneColorArgb,
         )
         withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }

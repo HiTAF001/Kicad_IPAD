@@ -327,6 +327,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onRouteFinished = viewModel::finishRoute,
                         onStylus = viewModel::stylusSeen,
                         onRenderError = viewModel::handleRenderError,
+                        zonePolygon = state.zonePreviewPoints,
+                        zoneColorArgb = state.activeCopperColorArgb,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -396,6 +398,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 onUndo = viewModel::undo,
                                 onRedo = viewModel::redo,
                                 onToggleDrawTool = viewModel::toggleDrawTool,
+                                onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
+                                onFillZones = viewModel::fillZones,
                                 onRotate = viewModel::rotateSelection,
                                 onDelete = viewModel::deleteSelection,
                                 onOpenSheet = viewModel::openEditSheet,
@@ -416,7 +420,29 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     onToggleFinger = viewModel::toggleFingerDrawing,
                                 )
                             }
+                            if (state.zoneDrawTool) {
+                                ZoneDrawBar(
+                                    cornerCount = state.zoneOutlinePoints.size,
+                                    onUndoCorner = viewModel::undoZoneCorner,
+                                    onCancel = viewModel::cancelZoneDraw,
+                                    onDone = viewModel::finishZoneDraw,
+                                )
+                            }
+                            if (state.zoneFillRunning) {
+                                ZoneFillProgressBar(
+                                    progress = state.zoneFillProgress,
+                                    onCancel = viewModel::cancelZoneFill,
+                                )
+                            }
                         }
+                    } else if (state.zoneFillRunning && !state.show3D) {
+                        ZoneFillProgressBar(
+                            progress = state.zoneFillProgress,
+                            onCancel = viewModel::cancelZoneFill,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 10.dp, end = sideEndPadding),
+                        )
                     }
 
                     val selection = state.selection
@@ -431,11 +457,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenSheet = { viewModel.openSheet(it) },
                             onShowNetOnSheet = viewModel::showNetOnSheet,
                             onNextCandidate = viewModel::nextCandidate,
+                            onEditZoneProperties = viewModel::openZoneProperties,
                             modifier = Modifier
                                 .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
                                 .padding(
                                     top = when {
-                                        isWide && state.editMode && state.drawTool -> 118.dp
+                                        isWide && state.editMode && (state.drawTool || state.zoneDrawTool || state.zoneFillRunning) -> 118.dp
                                         isWide && state.editMode -> 68.dp
                                         else -> 12.dp
                                     },
@@ -723,6 +750,19 @@ private fun EditSheetContent(
             onDismiss = viewModel::closeEditSheet,
             modifier = modifier,
         )
+        EditSheet.ZONE_PROPERTIES -> {
+            val mode = state.zoneSheetMode
+            if (mode != null) {
+                ZonePropertiesPanel(
+                    state = state,
+                    mode = mode,
+                    onAdd = viewModel::addZone,
+                    onSave = viewModel::setZoneProperties,
+                    onDismiss = viewModel::closeEditSheet,
+                    modifier = modifier,
+                )
+            }
+        }
     }
 }
 
@@ -834,6 +874,8 @@ private fun PanelContent(
             onSelectPreset = viewModel::setFabPreset,
             onSetUseAuxOrigin = viewModel::setFabUseAuxOrigin,
             onRunDRC = viewModel::runDRC,
+            onFillZones = viewModel::fillZones,
+            onCancelZoneFill = viewModel::cancelZoneFill,
             onExportZip = viewModel::exportFabrication,
             onShareZip = viewModel::shareFabrication,
             onViewGerber = viewModel::viewGeneratedGerber,

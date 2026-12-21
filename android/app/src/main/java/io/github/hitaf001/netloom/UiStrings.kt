@@ -71,7 +71,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "BOTTOM VIEW" -> R.string.t_bottom_view
     "Loading %@…" -> R.string.t_loading
     "PCB viewer and editor for KiCad files" -> R.string.t_pcb_viewer_and_editor_for_kicad_files
-    "Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)." -> R.string.t_copper_zone_fills_are_not_recalculated_after_mov
     "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." -> R.string.t_in_the_layers_panel_you_can_turn_layers_and_obje
     "Core version %@" -> R.string.t_core_version
     "Open" -> R.string.t_open
@@ -130,7 +129,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "View from top" -> R.string.t_view_from_top
     "View from bottom" -> R.string.t_view_from_bottom
     "Text position and size stay the same; only the text changes." -> R.string.t_text_position_and_size_stay_the_same_only_the_te
-    "Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)." -> R.string.t_only_the_selected_track_segment_changes_copper_z
     "Diameter" -> R.string.t_diameter
     "Hole" -> R.string.t_hole
     "Grid: %@" -> R.string.t_grid
@@ -330,7 +328,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Board house" -> R.string.t_board_house
     "Any board house" -> R.string.t_any_board_house
     "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." -> R.string.t_upload_the_gerber_zip_as_the_board_files_for_ass
-    "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong." -> R.string.t_this_board_has_copper_zones_and_was_edited_here_
     "Save %@" -> R.string.t_save_3
     "Save Gerber ZIP…" -> R.string.t_save_gerber_zip
     "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." -> R.string.t_was_changed_in_another_app_or_on_another_device_
@@ -553,5 +550,44 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "All units of the part get the same footprint; Update PCB from schematic places it." -> R.string.t_all_units_of_the_part_get_the_same_footprint_upd
     "Choose footprint" -> R.string.t_choose_footprint
     "Choose" -> R.string.t_choose
+    "Fill zones" -> R.string.t_fill_zones
+    "Filling zones…" -> R.string.t_filling_zones
+    "Filled %lld zones" -> R.string.t_filled_zones
+    "The zones could not be filled." -> R.string.t_the_zones_could_not_be_filled
+    "Draw zone" -> R.string.t_draw_zone
+    "Stop drawing zone" -> R.string.t_stop_drawing_zone
+    "Tap corners of the zone" -> R.string.t_tap_corners_of_the_zone
+    "%lld corners (at least 3)" -> R.string.t_corners_at_least_3
+    "%lld corners" -> R.string.t_corners
+    "Zone properties" -> R.string.t_zone_properties
+    "Only the selected track segment changes. Copper zone fills are not recalculated automatically; use Fill zones to update them." -> R.string.t_only_the_selected_track_segment_changes_copper_z
+    "Copper zone fills are not recalculated automatically. After edits, use Fill zones in the edit bar." -> R.string.t_copper_zone_fills_are_not_recalculated_automatic
+    "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." -> R.string.t_this_board_has_copper_zones_and_was_edited_here_
+    "No net" -> R.string.t_no_net
+    "Add" -> R.string.t_add
+    "Select at least one copper layer." -> R.string.t_select_at_least_one_copper_layer
+    "Priority" -> R.string.t_priority
+    "Clearance" -> R.string.t_clearance
+    "Minimum width" -> R.string.t_minimum_width
+    "Pad connection" -> R.string.t_pad_connection
+    "Thermal relief" -> R.string.t_thermal_relief
+    "Solid" -> R.string.t_solid
+    "None" -> R.string.t_none
+    "Thermal for through-hole only" -> R.string.t_thermal_for_through_hole_only
+    "Thermal gap" -> R.string.t_thermal_gap
+    "Spoke width" -> R.string.t_spoke_width
+    "Island removal" -> R.string.t_island_removal
+    "Always" -> R.string.t_always
+    "Never" -> R.string.t_never
+    "Below area" -> R.string.t_below_area
+    "Minimum island area" -> R.string.t_minimum_island_area
+    "Hatched" -> R.string.t_hatched
+    "Hatch line width" -> R.string.t_hatch_line_width
+    "Hatch gap" -> R.string.t_hatch_gap
+    "Hatch angle" -> R.string.t_hatch_angle
+    "Corner smoothing" -> R.string.t_corner_smoothing
+    "Chamfer" -> R.string.t_chamfer
+    "Fillet" -> R.string.t_fillet
+    "Corner radius" -> R.string.t_corner_radius
     else -> null
 }

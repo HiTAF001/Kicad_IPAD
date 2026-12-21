@@ -1024,4 +1024,92 @@ object NativeCore {
     /** Converts an Eagle `.brd` or `.sch` to KiCad 10 files: 2 strings per file `[name, text]`. Throws [NetloomException]. */
     @JvmStatic
     external fun eagleConvert(data: ByteArray, baseName: String): Array<String>
+
+    // ---- Copper zone filling and editing (jni_zones.cpp) ------------------------------------
+
+    @JvmStatic
+    external fun zoneFillCreate(): Long
+
+    @JvmStatic
+    external fun zoneFillFree(fill: Long)
+
+    /** Computes all copper zone fills off the main thread; returns true on completion. */
+    @JvmStatic
+    external fun zoneFillRun(
+        fill: Long,
+        board: Long,
+        projectJson: ByteArray?,
+        rules: ByteArray?,
+        threads: Int,
+    ): Boolean
+
+    /** Safe to call from any thread while [zoneFillRun] is active. */
+    @JvmStatic
+    external fun zoneFillCancel(fill: Long)
+
+    /** Progress in `0.0..1.0`; safe to call from any thread while [zoneFillRun] is active. */
+    @JvmStatic
+    external fun zoneFillProgress(fill: Long): Double
+
+    @JvmStatic
+    external fun zoneFillZones(fill: Long): Int
+
+    @JvmStatic
+    external fun zoneFillRemovedIslands(fill: Long): Int
+
+    @JvmStatic
+    external fun zoneFillMs(fill: Long): Double
+
+    @JvmStatic
+    external fun zoneFillNote(fill: Long): String
+
+    /** Applies computed fills to [doc] in one undo step ("Fill zones"). Throws [NetloomException]. */
+    @JvmStatic
+    external fun editZoneFills(doc: Long, board: Long, fill: Long)
+
+    /**
+     * Numeric fields of `kp_zone_settings`, or `null` if invalid:
+     * 0 net, 1 priority, 2 clearance, 3 min_thickness, 4 pad_connection, 5 thermal_gap,
+     * 6 thermal_width, 7 islands, 8 island_area_min, 9 hatch (0/1), 10 hatch_thickness,
+     * 11 hatch_gap, 12 hatch_angle, 13 smoothing, 14 smoothing_radius, 15 layer_count,
+     * 16..16+layer_count-1 layers[].
+     */
+    @JvmStatic
+    external fun zoneSettingsNumbers(board: Long, zone: Int): DoubleArray?
+
+    @JvmStatic
+    external fun zoneSettingsName(board: Long, zone: Int): String
+
+    /**
+     * Adds a copper zone in one undo step. [xy] = interleaved `x, y` pairs (mm);
+     * [ints] = `[net, priority, pad_connection, islands, hatch (0/1), smoothing]`;
+     * [doubles] = `[clearance, min_thickness, thermal_gap, thermal_width, island_area_min,
+     * hatch_thickness, hatch_gap, hatch_angle, smoothing_radius]`; [layers] = board copper layers.
+     */
+    @JvmStatic
+    external fun editAddZone(
+        doc: Long,
+        board: Long,
+        xy: DoubleArray,
+        ints: IntArray,
+        doubles: DoubleArray,
+        layers: IntArray,
+        name: String,
+    )
+
+    /** Patches an existing copper zone's settings in one undo step. Throws [NetloomException]. */
+    @JvmStatic
+    external fun editSetZone(
+        doc: Long,
+        board: Long,
+        zone: Int,
+        ints: IntArray,
+        doubles: DoubleArray,
+        layers: IntArray,
+        name: String,
+    )
+
+    /** Replaces a copper zone's outer outline in one undo step. Throws [NetloomException]. */
+    @JvmStatic
+    external fun editSetZoneOutline(doc: Long, board: Long, zone: Int, xy: DoubleArray)
 }

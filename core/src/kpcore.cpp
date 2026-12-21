@@ -4453,7 +4453,13 @@ extern "C" int32_t kp_board_zone_settings( const kp_board* board, int32_t zone, 
     if( !board || !out || zone < 0 || zone >= (int32_t) board->board.zones.size() )
         return 0;
 
-    const kp::ZoneSettings s = kp::ZoneSettingsOf( board->board.zones[(size_t) zone] );
+    const kp::Zone& z = board->board.zones[(size_t) zone];
+
+    // only the zones kp_edit_set_zone accepts: no footprint zones, rule areas or teardrops
+    if( z.footprint >= 0 || z.keepout || z.teardrop )
+        return 0;
+
+    const kp::ZoneSettings s = kp::ZoneSettingsOf( z );
     *out = kp_zone_settings {};
     out->net = s.net;
     out->layer_count = (int32_t) std::min( s.layers.size(), (size_t) 32 );

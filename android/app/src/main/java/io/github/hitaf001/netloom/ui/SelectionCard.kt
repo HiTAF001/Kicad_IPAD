@@ -66,6 +66,7 @@ fun SelectionCard(
     onOpenSheet: (Int) -> Unit,
     onShowNetOnSheet: (Int) -> Unit,
     onNextCandidate: () -> Unit,
+    onEditZoneProperties: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hasNet = selection.item.net > 0
@@ -203,6 +204,21 @@ fun SelectionCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(tr("Focus"))
+                }
+
+                if (state.selectedEditableZone != null && state.canEdit) {
+                    OutlinedButton(
+                        onClick = onEditZoneProperties,
+                        contentPadding = buttonPadding,
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Zone,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Zone properties"))
+                    }
                 }
 
                 if (sheetTarget != null) {

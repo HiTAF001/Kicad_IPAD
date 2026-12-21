@@ -420,6 +420,8 @@ fun FabPanel(
     onSelectPreset: (FabPreset) -> Unit,
     onSetUseAuxOrigin: (Boolean) -> Unit,
     onRunDRC: () -> Unit,
+    onFillZones: () -> Unit,
+    onCancelZoneFill: () -> Unit,
     onExportZip: () -> Unit,
     onShareZip: () -> Unit,
     onViewGerber: () -> Unit,
@@ -548,14 +550,34 @@ fun FabPanel(
                 }
             }
 
-            if (state.fabZonesMayBeStale) {
+            if (state.fabZonesMayBeStale || state.zoneFillRunning) {
                 item(key = "fab_stale_zones") {
                     HorizontalDivider()
                     WarningBanner(
                         text = tr(
-                            "This board has copper zones and was edited here. Netloom does not refill zones yet: refill them in KiCad before ordering, or the copper may be wrong.",
+                            "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong.",
                         ),
-                    )
+                    ) {
+                        if (state.zoneFillRunning) {
+                            ZoneFillInlineProgress(
+                                progress = state.zoneFillProgress,
+                                onCancel = onCancelZoneFill,
+                            )
+                        } else if (state.canEdit) {
+                            OutlinedButton(
+                                onClick = onFillZones,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = NetloomIcons.FillZones,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(tr("Fill zones"))
+                            }
+                        }
+                    }
                 }
             }
 
@@ -859,7 +881,10 @@ private fun ToolActionRow(
 }
 
 @Composable
-private fun WarningBanner(text: String) {
+private fun WarningBanner(
+    text: String,
+    action: (@Composable () -> Unit)? = null,
+) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -868,24 +893,31 @@ private fun WarningBanner(text: String) {
         color = NetloomWarningOrange.copy(alpha = 0.1f),
         border = BorderStroke(1.dp, NetloomWarningOrange.copy(alpha = 0.35f)),
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = NetloomIcons.Warning,
-                contentDescription = null,
-                tint = NetloomWarningOrange,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(18.dp),
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Warning,
+                    contentDescription = null,
+                    tint = NetloomWarningOrange,
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .size(18.dp),
+                )
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            if (action != null) {
+                action()
+            }
         }
     }
 }

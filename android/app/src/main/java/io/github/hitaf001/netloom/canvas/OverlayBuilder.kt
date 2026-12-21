@@ -25,7 +25,7 @@ object OverlayBuilder {
     /**
      * Builds the combined overlay: route preview (shoved tracks in orange, clean tracks, vias,
      * anchor rings, conflict rings), fading hand-drawn stroke, DRC markers and focus ring,
-     * and measuring overlay.
+     * zone drawing polygon preview, and measuring overlay.
      */
     fun buildOverlay(
         measureA: PointD?,
@@ -35,10 +35,14 @@ object OverlayBuilder {
         settle: Double,
         drcMarkers: List<DRCMarker> = emptyList(),
         drcFocus: PointD? = null,
+        zonePolygon: List<PointD> = emptyList(),
+        zoneColorArgb: Int = 0xFFC73333.toInt(),
     ): DoubleArray? {
         val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
         val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
-        if (measureA == null && route == null && !hasStroke && drcMarkers.isEmpty() && drcFocus == null) {
+        if (measureA == null && route == null && !hasStroke && drcMarkers.isEmpty() && drcFocus == null &&
+            zonePolygon.isEmpty()
+        ) {
             return null
         }
 
@@ -61,6 +65,12 @@ object OverlayBuilder {
         }
         if (drcFocus != null) {
             shapeCount += 1
+        }
+        if (zonePolygon.isNotEmpty()) {
+            val n = zonePolygon.size
+            val edges = if (n >= 2) n - 1 else 0
+            val closing = if (n >= 3) 1 else 0
+            shapeCount += edges * 2 + closing * 2 + n * 2 + 1
         }
         if (measureA != null) {
             val pointCount = if (measureB != null) 2 else 1
@@ -248,6 +258,51 @@ object OverlayBuilder {
         }
         if (drcFocus != null) {
             put(SHAPE_RING, true, 1.0, 1.0, 1.0, 0.95, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
+        }
+
+        // ---- Zone polygon preview (open polyline + closing edge back to first corner)
+        if (zonePolygon.isNotEmpty()) {
+            val baseR = ((zoneColorArgb ushr 16) and 0xFF) / 255.0
+            val baseG = ((zoneColorArgb ushr 8) and 0xFF) / 255.0
+            val baseB = (zoneColorArgb and 0xFF) / 255.0
+            val mix = 0.45
+            val zr = baseR + (1.0 - baseR) * mix
+            val zg = baseG + (1.0 - baseG) * mix
+            val zb = baseB + (1.0 - baseB) * mix
+
+            // Dark outlines under edges and corners
+            for (i in 0 until zonePolygon.size - 1) {
+                val p0 = zonePolygon[i]
+                val p1 = zonePolygon[i + 1]
+                put(SHAPE_SEGMENT, true, 0.0, 0.0, 0.0, 0.85, p0.x, p0.y, p1.x, p1.y, 3.5)
+            }
+            if (zonePolygon.size >= 3) {
+                val first = zonePolygon.first()
+                val last = zonePolygon.last()
+                put(SHAPE_SEGMENT, true, 0.0, 0.0, 0.0, 0.55, last.x, last.y, first.x, first.y, 2.5)
+            }
+            for (p in zonePolygon) {
+                put(SHAPE_DISC, true, 0.0, 0.0, 0.0, 0.85, p.x, p.y, 0.0, 0.0, 4.5)
+            }
+
+            // Bright copper-tinted edges and corners
+            for (i in 0 until zonePolygon.size - 1) {
+                val p0 = zonePolygon[i]
+                val p1 = zonePolygon[i + 1]
+                put(SHAPE_SEGMENT, true, zr, zg, zb, 0.95, p0.x, p0.y, p1.x, p1.y, 2.0)
+            }
+            if (zonePolygon.size >= 3) {
+                val first = zonePolygon.first()
+                val last = zonePolygon.last()
+                put(SHAPE_SEGMENT, true, zr, zg, zb, 0.65, last.x, last.y, first.x, first.y, 1.5)
+            }
+            for (p in zonePolygon) {
+                put(SHAPE_DISC, true, zr, zg, zb, 1.0, p.x, p.y, 0.0, 0.0, 3.0)
+            }
+
+            // Ring around the first corner so closing back to it is clear
+            val first = zonePolygon.first()
+            put(SHAPE_RING, true, zr, zg, zb, 0.95, first.x, first.y, 0.0, 0.0, 7.0, 2.0)
         }
 
         // ---- Measuring overlay

@@ -54,6 +54,8 @@ fun BoardCanvas(
     modifier: Modifier = Modifier,
     fitBounds: BoardBounds? = null,
     onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null,
+    zonePolygon: List<PointD> = emptyList(),
+    zoneColorArgb: Int = 0xFFC73333.toInt(),
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -121,6 +123,8 @@ fun BoardCanvas(
                 drcFocus = drcFocus,
                 demoStroke = demoStroke,
                 fitBounds = fitBounds,
+                zonePolygon = zonePolygon,
+                zoneColorArgb = zoneColorArgb,
             )
         },
         onRelease = { view ->

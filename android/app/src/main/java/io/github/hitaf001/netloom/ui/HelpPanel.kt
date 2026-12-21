@@ -180,7 +180,7 @@ fun HelpPanel(
                     detail = tr("Thin lines between unconnected pads; can be hidden in the Layers panel"),
                 )
                 Text(
-                    text = tr("Copper zone fills are not recalculated. After moving parts, refill zones in KiCad (B)."),
+                    text = tr("Copper zone fills are not recalculated automatically. After edits, use Fill zones in the edit bar."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),

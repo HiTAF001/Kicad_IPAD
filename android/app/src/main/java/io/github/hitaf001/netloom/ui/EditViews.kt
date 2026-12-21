@@ -87,6 +87,8 @@ fun EditBar(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onToggleDrawTool: () -> Unit,
+    onToggleZoneDrawTool: () -> Unit,
+    onFillZones: () -> Unit,
     onRotate: (Double) -> Unit,
     onDelete: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
@@ -198,6 +200,50 @@ fun EditBar(
                     }
                 }
 
+                // Draw copper zone toggle
+                IconButton(
+                    onClick = onToggleZoneDrawTool,
+                    enabled = state.canEdit || state.zoneDrawTool,
+                    modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (isWide) 34.dp else 28.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (state.zoneDrawTool) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    Color.Transparent
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Zone,
+                            contentDescription = if (state.zoneDrawTool) tr("Stop drawing zone") else tr("Draw zone"),
+                            tint = if (state.zoneDrawTool) {
+                                MaterialTheme.colorScheme.primary
+                            } else if (state.canEdit) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            },
+                            modifier = Modifier.size(iconSize),
+                        )
+                    }
+                }
+
+                EditBarButton(
+                    icon = NetloomIcons.FillZones,
+                    description = tr("Fill zones"),
+                    enabled = state.canEdit && (state.board?.stats?.zones ?: 0) > 0,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onFillZones,
+                )
+
                 BarDivider(horizontalPadding = dividerPadding)
 
                 EditBarButton(
@@ -263,6 +309,17 @@ fun EditBar(
                             buttonHeight = buttonHeight,
                             iconSize = iconSize,
                             onClick = { onOpenSheet(EditSheet.VIA) },
+                        )
+                    }
+                    state.selectedEditableZone != null -> {
+                        EditBarButton(
+                            icon = NetloomIcons.Zone,
+                            description = tr("Zone properties"),
+                            enabled = state.canEdit,
+                            buttonWidth = buttonWidth,
+                            buttonHeight = buttonHeight,
+                            iconSize = iconSize,
+                            onClick = { onOpenSheet(EditSheet.ZONE_PROPERTIES) },
                         )
                     }
                 }
@@ -1119,7 +1176,7 @@ fun TrackWidthPanel(
             )
 
             Text(
-                text = tr("Only the selected track segment changes. Copper zone fills are not recalculated; refill zones in KiCad (B)."),
+                text = tr("Only the selected track segment changes. Copper zone fills are not recalculated automatically; use Fill zones to update them."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

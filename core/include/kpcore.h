@@ -1162,7 +1162,8 @@ typedef struct
     double  smoothing_radius; /**< mm */
 } kp_zone_settings;
 
-/** Read a copper zone's editable settings. Returns 1 on success, 0 on bad index. */
+/** Read a copper zone's editable settings. Returns 1 on success, 0 on a bad index and for zones that
+    cannot be edited (inside a footprint, rule areas, teardrops). */
 int32_t kp_board_zone_settings( const kp_board* board, int32_t zone, kp_zone_settings* out );
 /** Append a new copper zone with outline xy (x0,y0,... in mm) in one undo step. */
 int32_t kp_edit_add_zone( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
