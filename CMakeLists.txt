@@ -111,6 +111,12 @@ add_test( NAME sch_edit_undo_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH} -DOUT=${CMAKE_BINARY_DIR}/sch_undo_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_edit_roundtrip.cmake )
 
+# Several schematic items turned / mirrored together: back to the input, one undo step each.
+add_test( NAME sch_group_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH} -DOUT=${CMAKE_BINARY_DIR}/sch_group_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_group_roundtrip.cmake )
+
 # Schematic edits keep the netlist (drag) or change it (move, rotate, delete, ...), as in KiCad.
 add_test( NAME sch_edit_nets
           COMMAND ${CMAKE_COMMAND}

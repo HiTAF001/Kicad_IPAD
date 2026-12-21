@@ -383,6 +383,58 @@ static int cmdPick( const char* aPath, double x, double y, double tol )
 }
 
 
+extern "C" int32_t kp_sch_pick_rect_impl( const kp_board* board, double x0, double y0, double x1, double y1,
+                                          int32_t inside, const uint8_t* slot_visible, int32_t slot_count,
+                                          uint32_t hidden_kinds, int32_t flipped, kp_item* out, int32_t max_out );
+
+
+/// Pick schematic items inside or touched by a rectangle on one sheet.
+static int cmdSchPickRect( const char* aPath, int aSheet, double aX0, double aY0, double aX1, double aY1,
+                           bool aInside )
+{
+    kp_board* root = load( aPath );
+
+    if( !root )
+        return 1;
+
+    if( kp_sch_sheet_count( root ) <= 0 )
+    {
+        fprintf( stderr, "%s: not a schematic\n", aPath );
+        kp_board_free( root );
+        return 1;
+    }
+
+    char      err[256] = { 0 };
+    kp_board* b = aSheet == 0 ? root : kp_board_sch_open_sheet( root, aSheet, err, sizeof( err ) );
+
+    if( !b )
+    {
+        fprintf( stderr, "%s: sheet %d: %s\n", aPath, aSheet, err );
+        kp_board_free( root );
+        return 1;
+    }
+
+    const int32_t total = kp_sch_pick_rect_impl( b, aX0, aY0, aX1, aY1, aInside ? 1 : 0, nullptr, 0, 0, 0, nullptr,
+                                                 0 );
+    std::vector<kp_item> items( (size_t) std::max<int32_t>( 0, total ) );
+
+    if( total > 0 )
+        kp_sch_pick_rect_impl( b, aX0, aY0, aX1, aY1, aInside ? 1 : 0, nullptr, 0, 0, 0, items.data(), total );
+
+    printf( "%d item(s) in (%.3f, %.3f)-(%.3f, %.3f) [%s]\n", total, aX0, aY0, aX1, aY1,
+            aInside ? "inside" : "touch" );
+
+    for( int32_t i = 0; i < total; ++i )
+        printItem( b, items[(size_t) i] );
+
+    if( b != root )
+        kp_board_free( b );
+
+    kp_board_free( root );
+    return 0;
+}
+
+
 struct Raster
 {
     int                  w, h;
@@ -2071,6 +2123,21 @@ static int cmdSchEdit( int argc, char** argv )
             ok = items( argv[i], sel ) && kp_sch_edit_mirror( doc, b, sel.data(), argv[i + 1][0] == 'x', err, sizeof( err ) );
             i += 2;
         }
+        else if( op == "rotateitems" && need( 1 ) )
+        {
+            // several items turned together, about their middle (KiCad's rotate of a selection)
+            desc += std::string( " " ) + argv[i];
+            ok = items( argv[i], sel ) && kp_sch_edit_rotate_items( doc, b, sel.data(), (int32_t) sel.size(), err,
+                                                                   sizeof( err ) );
+            i += 1;
+        }
+        else if( op == "mirroritems" && need( 2 ) )
+        {
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 1];
+            ok = items( argv[i], sel ) && kp_sch_edit_mirror_items( doc, b, sel.data(), (int32_t) sel.size(),
+                                                                   argv[i + 1][0] == 'x', err, sizeof( err ) );
+            i += 2;
+        }
         else if( op == "delete" && need( 1 ) )
         {
             desc += std::string( " " ) + argv[i];
@@ -3735,6 +3802,13 @@ int main( int argc, char** argv )
     if( argc >= 5 && !strcmp( argv[1], "pick" ) )
         return cmdPick( argv[2], atof( argv[3] ), atof( argv[4] ), argc >= 6 ? atof( argv[5] ) : 0.2 );
 
+    if( argc >= 9 && !strcmp( argv[1], "schpickrect" )
+        && ( !strcmp( argv[8], "inside" ) || !strcmp( argv[8], "touch" ) ) )
+    {
+        return cmdSchPickRect( argv[2], atoi( argv[3] ), atof( argv[4] ), atof( argv[5] ), atof( argv[6] ),
+                               atof( argv[7] ), !strcmp( argv[8], "inside" ) );
+    }
+
     if( argc >= 3 && !strcmp( argv[1], "check" ) )
         return cmdCheck( argc - 2, argv + 2 );
 
@@ -3770,6 +3844,7 @@ int main( int argc, char** argv )
     }
 
     fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
+                     "  kpcli schpickrect <file.kicad_sch> <sheet> <x0> <y0> <x1> <y1> inside|touch\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"
                      "                 [--zoom F] [--move X Y] [--list]\n"
@@ -3784,7 +3859,8 @@ int main( int argc, char** argv )
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
-                     "             rotate ITEM | mirror ITEM x|y | delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
+                     "             rotate ITEM | mirror ITEM x|y | rotateitems N TYPE IDX ... | mirroritems x|y N TYPE IDX ... |\n"
+                     "             delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"
                      "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n"
                      "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb] [--fp-dir DIR]  (plan of Update PCB from Schematic;\n"

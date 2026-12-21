@@ -1041,6 +1041,37 @@ extern "C" int32_t kp_board_pick( const kp_board* board, double x, double y, dou
 }
 
 
+/// Rectangle pick for a schematic board (same arguments as kp_board_pick_rect).
+extern "C" int32_t kp_sch_pick_rect_impl( const kp_board* board, double x0, double y0, double x1, double y1,
+                                          int32_t inside, const uint8_t* slot_visible, int32_t slot_count,
+                                          uint32_t hidden_kinds, int32_t flipped, kp_item* out, int32_t max_out )
+{
+    if( !board || !board->sch )
+        return 0;
+
+    std::vector<kp::PickHit> hits = kp::SchPickRect( *board->sch, board->sheet, board->mesh, x0, y0, x1, y1,
+                                                     inside != 0,
+                                                     makeFilter( slot_visible, slot_count, hidden_kinds, flipped ) );
+    const int32_t            total = (int32_t) hits.size();
+
+    if( out && max_out > 0 )
+    {
+        const int32_t n = std::min( total, max_out );
+
+        for( int32_t i = 0; i < n; ++i )
+        {
+            out[i].type = (int32_t) hits[(size_t) i].type;
+            out[i].index = hits[(size_t) i].index;
+            out[i].footprint = hits[(size_t) i].footprint;
+            out[i].net = hits[(size_t) i].net + 1; // 0 = none, as for boards
+            out[i].layer = hits[(size_t) i].layer;
+        }
+    }
+
+    return total;
+}
+
+
 extern "C" int32_t kp_board_snap( const kp_board* board, double x, double y, double tolerance,
                                   const uint8_t* slot_visible, int32_t slot_count, double* out_x,
                                   double* out_y )
@@ -2556,6 +2587,26 @@ extern "C" int32_t kp_sch_edit_mirror( kp_sch_doc* doc, const kp_board* board, c
                            std::vector<kp::SchItemRef> r = schItems( item, 1 );
                            return kp::SchMirrorItem( t, r.empty() ? kp::SchItemRef() : r[0], mirror_x != 0, err );
                        } );
+}
+
+
+/// Rotate schematic items 90 degrees counter-clockwise together.
+extern "C" int32_t kp_sch_edit_rotate_items( kp_sch_doc* doc, const kp_board* board, const kp_item* items,
+                                             int32_t count, char* error, size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       { return kp::SchRotateItems( t, schItems( items, count ), err ); } );
+}
+
+
+/// Mirror schematic items together.
+extern "C" int32_t kp_sch_edit_mirror_items( kp_sch_doc* doc, const kp_board* board, const kp_item* items,
+                                             int32_t count, int32_t mirror_x, char* error, size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       { return kp::SchMirrorItems( t, schItems( items, count ), mirror_x != 0, err ); } );
 }
 
 
