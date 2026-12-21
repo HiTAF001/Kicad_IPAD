@@ -332,11 +332,39 @@ data class Selection(
     val tapPoint: PointD?,
 )
 
-/** What the renderer should highlight. */
+/** What the renderer should highlight: [item], plus [others] of a multi-selection. */
 data class HighlightSpec(
     val item: PickedItem,
     val wholeNet: Boolean,
-)
+    val others: List<PickedItem> = emptyList(),
+) {
+    /** Every highlighted item, 5 ints each. */
+    fun toIntArray(): IntArray =
+        if (others.isEmpty()) item.toIntArray() else (listOf(item) + others).toIntArray()
+}
+
+/** Packs items as `kp_item`s, 5 ints each. */
+fun List<PickedItem>.toIntArray(): IntArray {
+    val out = IntArray(size * 5)
+    forEachIndexed { i, it -> it.toIntArray().copyInto(out, i * 5) }
+    return out
+}
+
+/** Unpacks `kp_item`s, 5 ints each. */
+fun IntArray.toPickedItems(): List<PickedItem> = List(size / 5) { PickedItem.fromArray(this, it * 5) }
+
+/** What clipboard text holds (`KP_CLIP_*`). */
+object ClipboardKind {
+    const val NONE = 0
+    const val BOARD = 1
+    const val FOOTPRINT = 2
+    const val SCHEMATIC = 3
+}
+
+/** A selection rectangle in board millimetres: drawn left to right it takes only what lies inside. */
+data class SelectRect(val start: PointD, val end: PointD) {
+    val inside: Boolean get() = end.x >= start.x
+}
 
 /** Asks the canvas to frame a region. */
 data class FocusRequest(

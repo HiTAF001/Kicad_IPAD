@@ -386,6 +386,27 @@ object SchematicEdit {
         }
     }
 
+    /** Rotates items together by 90° counter-clockwise (one item as [rotate]). */
+    fun rotateItems(doc: SchematicDocument, board: LoadedBoard, items: IntArray) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditRotateItems(dh, bh, items) }
+    }
+
+    /** Mirrors items together about the half-grid point nearest their centre. */
+    fun mirrorItems(doc: SchematicDocument, board: LoadedBoard, items: IntArray, mirrorX: Boolean) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditMirrorItems(dh, bh, items, mirrorX) }
+    }
+
+    /** KiCad clipboard text of items of the open sheet relative to ([x], [y]), or null. */
+    fun copy(doc: SchematicDocument, board: LoadedBoard, items: IntArray, x: Double, y: Double): String? =
+        doc.withHandleOrNull { dh -> board.withHandleOrNull { bh -> NativeCore.schDocCopy(dh, bh, items, x, y) } }
+
+    /** Pastes into the open sheet; returns the document position of the first pasted item. */
+    fun paste(doc: SchematicDocument, board: LoadedBoard, text: String, x: Double, y: Double): Int {
+        var first = -1
+        runEdit(doc, board) { dh, bh -> first = NativeCore.schEditPaste(dh, bh, text, x, y)?.getOrNull(1) ?: -1 }
+        return first
+    }
+
     /** Rotates a symbol or label by 90° counter-clockwise. */
     fun rotate(doc: SchematicDocument, board: LoadedBoard, item: IntArray) {
         runEdit(doc, board) { dh, bh ->

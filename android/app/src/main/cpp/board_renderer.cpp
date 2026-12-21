@@ -142,21 +142,26 @@ void BoardRenderer::updateRanges()
     if( !m_next.hasHighlight || !m_next.board )
         return;
 
-    const int total = kp_board_item_ranges( m_next.board.get(), &m_next.item, m_next.wholeNet ? 1 : 0, nullptr, 0 );
+    for( const kp_item& item : m_next.items )
+    {
+        const int total = kp_board_item_ranges( m_next.board.get(), &item, m_next.wholeNet ? 1 : 0, nullptr, 0 );
 
-    if( total <= 0 )
-        return;
+        if( total <= 0 )
+            continue;
 
-    m_next.ranges.resize( total );
-    kp_board_item_ranges( m_next.board.get(), &m_next.item, m_next.wholeNet ? 1 : 0, m_next.ranges.data(), total );
+        const size_t first = m_next.ranges.size();
+        m_next.ranges.resize( first + static_cast<size_t>( total ) );
+        kp_board_item_ranges( m_next.board.get(), &item, m_next.wholeNet ? 1 : 0, m_next.ranges.data() + first,
+                              total );
+    }
 }
 
 
-void BoardRenderer::setHighlight( const kp_item* aItem, bool aWholeNet )
+void BoardRenderer::setHighlight( const kp_item* aItems, int aCount, bool aWholeNet )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
-    m_next.hasHighlight = aItem != nullptr;
-    m_next.item = aItem ? *aItem : kp_item{};
+    m_next.hasHighlight = aItems != nullptr && aCount > 0;
+    m_next.items.assign( aItems, aItems + ( m_next.hasHighlight ? aCount : 0 ) );
     m_next.wholeNet = aWholeNet;
     m_next.highlightSerial++;
     updateRanges();

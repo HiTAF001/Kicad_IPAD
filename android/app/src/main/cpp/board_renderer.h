@@ -62,8 +62,8 @@ public:
 
     void setBoard( std::shared_ptr<kp_board> aBoard );
     void setView( std::vector<uint8_t> aVisibleSlots, uint32_t aHiddenKinds, bool aRatsnest, bool aFlipped );
-    /** Highlight an item (or its whole net); pass a null item for none. */
-    void setHighlight( const kp_item* aItem, bool aWholeNet );
+    /** Highlight items (or their whole nets); none when aCount is 0. */
+    void setHighlight( const kp_item* aItems, int aCount, bool aWholeNet );
     /** The highlight is drawn shifted by this while a footprint is dragged. */
     void setHighlightOffset( double aX, double aY );
     void setOverlay( std::vector<OverlayShape> aShapes );
@@ -92,8 +92,8 @@ private:
         bool                      flipped = false;
         bool                      hasHighlight = false;
         bool                      wholeNet = false;
-        kp_item                   item = {};
-        std::vector<kp_range>     ranges; ///< of the highlighted item, read on the caller's thread
+        std::vector<kp_item>      items;
+        std::vector<kp_range>     ranges; ///< of the highlighted items, read on the caller's thread
         double                    offsetX = 0, offsetY = 0;
         std::vector<OverlayShape> overlay;
         int                       boardSerial = 0;

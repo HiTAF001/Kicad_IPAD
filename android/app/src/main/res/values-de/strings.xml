@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Prüft Pins, Drähte, Beschriftungen, Blätter, Versorgungs-Pins und Referenzen auf allen Blättern.</string>
     <string name="t_the_schematic_changed_since_this_check">Der Schaltplan wurde seit dieser Prüfung geändert</string>
     <string name="t_excluded">Ausgeschlossen: %1$s</string>
+    <string name="t_items_deleted">%1$d Objekte gelöscht</string>
+    <string name="t_these_items_cannot_be_copied">Diese Objekte können nicht kopiert werden.</string>
+    <string name="t_items_copied">%1$d Objekte kopiert</string>
+    <string name="t_no_matching_part_in_the_other_view">Kein passendes Bauteil in der anderen Ansicht.</string>
+    <string name="t_delete_items">%1$d Objekte löschen</string>
+    <string name="t_flip_to_the_other_side">Auf die andere Seite umdrehen</string>
+    <string name="t_stop_selecting_several_items">Mehrfachauswahl beenden</string>
+    <string name="t_select_several_items">Mehrere Objekte auswählen</string>
+    <string name="t_copy">Kopieren</string>
+    <string name="t_paste">Einfügen</string>
+    <string name="t_cut">Ausschneiden</string>
+    <string name="t_back_side">Unterseite</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Wird auf der Unterseite unterhalb des Platinenumrisses platziert; ziehen Sie es an seinen Platz.</string>
+    <string name="t_show_on_board">Auf der Platine zeigen</string>
+    <string name="t_show_in_schematic">Im Schaltplan zeigen</string>
+    <string name="t_items_selected">%1$d Objekte ausgewählt</string>
+    <string name="t_select_none">Auswahl aufheben</string>
 </resources>

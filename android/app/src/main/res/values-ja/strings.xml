@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">すべてのシートのピン、配線、ラベル、シート、電源ピンおよびリファレンスをチェックします。</string>
     <string name="t_the_schematic_changed_since_this_check">このチェックの後で回路図が変更されました</string>
     <string name="t_excluded">除外: %1$s</string>
+    <string name="t_items_deleted">%1$d 個の項目を削除しました</string>
+    <string name="t_these_items_cannot_be_copied">これらの項目はコピーできません。</string>
+    <string name="t_items_copied">%1$d 個の項目をコピーしました</string>
+    <string name="t_no_matching_part_in_the_other_view">もう一方のビューに対応する部品がありません。</string>
+    <string name="t_delete_items">%1$d 個の項目を削除</string>
+    <string name="t_flip_to_the_other_side">反対の面へ反転</string>
+    <string name="t_stop_selecting_several_items">複数選択を終了</string>
+    <string name="t_select_several_items">複数の項目を選択</string>
+    <string name="t_copy">コピー</string>
+    <string name="t_paste">貼り付け</string>
+    <string name="t_cut">切り取り</string>
+    <string name="t_back_side">裏面</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">裏面の基板外形の下に配置されます。ドラッグして位置を決めてください。</string>
+    <string name="t_show_on_board">基板で表示</string>
+    <string name="t_show_in_schematic">回路図で表示</string>
+    <string name="t_items_selected">%1$d 個の項目を選択中</string>
+    <string name="t_select_none">選択を解除</string>
 </resources>

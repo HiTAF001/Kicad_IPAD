@@ -92,6 +92,7 @@ import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardKind
+import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.gridTitle
@@ -339,7 +340,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
         ) { innerPadding ->
             val density = LocalDensity.current
             var statusBarHeightPx by remember { mutableIntStateOf(0) }
-            val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent && !state.show3D
+            val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent &&
+                (!state.show3D || state.selection?.item?.itemType == ItemType.FOOTPRINT)
+            val showGroupCard = state.multiSelection.size >= 2 && !state.measureMode && !hasSideContent && !state.show3D
             val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
             val showStatusBar = !state.isFullScreen && !state.show3D && (isWide || (!showSelectionCard && !hasSideContent))
             val fitTopInsetPx = if (state.isFullScreen) {
@@ -396,6 +399,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onRenderError = viewModel::handleRenderError,
                         zonePolygon = state.zonePreviewPoints,
                         zoneColorArgb = state.activeCopperColorArgb,
+                        selectRect = state.selectRect,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -407,6 +411,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             fitToken = state.fitToken,
                             onFlip = viewModel::setFlipped,
                             onClose = { viewModel.setView3D(false) },
+                            selected = state.selectedFootprints,
+                            onPick = viewModel::pick3D,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -462,6 +468,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onRotate = viewModel::rotateSchematicSelection,
                                         onMirror = viewModel::mirrorSchematicSelection,
                                         onDelete = viewModel::deleteSchematicSelection,
+                                        onToggleSelectTool = viewModel::toggleSelectTool,
+                                        onCopy = { viewModel.copyGroup() },
+                                        onPaste = viewModel::pasteClipboard,
                                         onOpenSheet = viewModel::openEditSheet,
                                         onAddSymbol = { viewModel.openPlacement(PlacementSheet.SYMBOLS) },
                                         onSave = { viewModel.save() },
@@ -491,7 +500,11 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
                                     onFillZones = viewModel::fillZones,
                                     onRotate = viewModel::rotateSelection,
+                                    onFlip = viewModel::flipGroup,
                                     onDelete = viewModel::deleteSelection,
+                                    onToggleSelectTool = viewModel::toggleSelectTool,
+                                    onCopy = { viewModel.copyGroup() },
+                                    onPaste = viewModel::pasteClipboard,
                                     onOpenSheet = viewModel::openEditSheet,
                                     onOpenPlacement = { viewModel.openPlacement(it) },
                                     onSelectGrid = viewModel::setGridStep,
@@ -548,8 +561,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 onShowNetOnSheet = viewModel::showNetOnSheet,
                                 onNextCandidate = viewModel::nextCandidate,
                                 onEditZoneProperties = viewModel::openZoneProperties,
+                                onShowInOtherView = viewModel::showInOtherView,
                                 modifier = Modifier
-                                    .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
+                                    .align(
+                                        when {
+                                            isWide -> Alignment.TopEnd
+                                            state.show3D -> Alignment.TopCenter
+                                            else -> Alignment.BottomCenter
+                                        },
+                                    )
                                     .then(
                                         if (isWide && state.isFullScreen) {
                                             Modifier.windowInsetsPadding(
@@ -569,6 +589,26 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                             isWide && state.editMode -> 68.dp
                                             else -> 12.dp
                                         },
+                                        start = 12.dp,
+                                        end = 12.dp,
+                                        bottom = 12.dp,
+                                    ),
+                            )
+                        }
+
+                        if (showGroupCard) {
+                            GroupCard(
+                                state = state,
+                                isWide = isWide,
+                                onClear = viewModel::clearGroup,
+                                onFocus = viewModel::focusOnGroupNow,
+                                onCopy = { viewModel.copyGroup() },
+                                onCut = viewModel::cutGroup,
+                                onShowInOtherView = viewModel::showInOtherView,
+                                modifier = Modifier
+                                    .align(if (isWide) Alignment.TopEnd else Alignment.BottomCenter)
+                                    .padding(
+                                        top = if (isWide && state.editMode) 68.dp else 12.dp,
                                         start = 12.dp,
                                         end = 12.dp,
                                         bottom = 12.dp,

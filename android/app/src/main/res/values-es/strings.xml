@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Comprueba los pines, los cables, las etiquetas, las hojas, los pines de alimentación y las referencias en todas las hojas.</string>
     <string name="t_the_schematic_changed_since_this_check">El esquemático cambió desde esta comprobación</string>
     <string name="t_excluded">Excluidos: %1$s</string>
+    <string name="t_items_deleted">%1$d elementos eliminados</string>
+    <string name="t_these_items_cannot_be_copied">Estos elementos no se pueden copiar.</string>
+    <string name="t_items_copied">%1$d elementos copiados</string>
+    <string name="t_no_matching_part_in_the_other_view">No hay ningún componente correspondiente en la otra vista.</string>
+    <string name="t_delete_items">Eliminar %1$d elementos</string>
+    <string name="t_flip_to_the_other_side">Voltear a la otra cara</string>
+    <string name="t_stop_selecting_several_items">Detener la selección múltiple</string>
+    <string name="t_select_several_items">Seleccionar varios elementos</string>
+    <string name="t_copy">Copiar</string>
+    <string name="t_paste">Pegar</string>
+    <string name="t_cut">Cortar</string>
+    <string name="t_back_side">Cara inferior</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Se coloca en la cara inferior debajo del contorno de la placa; arrástrela a su sitio.</string>
+    <string name="t_show_on_board">Mostrar en la placa</string>
+    <string name="t_show_in_schematic">Mostrar en el esquema</string>
+    <string name="t_items_selected">%1$d elementos seleccionados</string>
+    <string name="t_select_none">Quitar la selección</string>
 </resources>

@@ -304,6 +304,47 @@ class LoadedBoard private constructor(
         return out
     }
 
+    /** Items in a rectangle; [inside] = only those entirely inside (KiCad's left-to-right drag). */
+    fun pickRect(
+        a: PointD,
+        b: PointD,
+        inside: Boolean,
+        visible: ByteArray,
+        hiddenKinds: Int,
+        flipped: Boolean,
+    ): List<PickedItem> {
+        val raw = withHandleOrNull { h ->
+            NativeCore.boardPickRect(h, a.x, a.y, b.x, b.y, inside, visible, hiddenKinds, flipped)
+        } ?: return emptyList()
+        return raw.toPickedItems()
+    }
+
+    /** Where KiCad rotates and flips these board items. */
+    fun selectionCentre(items: List<PickedItem>): PointD? {
+        val raw = withHandleOrNull { h -> NativeCore.boardSelectionCentre(h, items.toIntArray()) } ?: return null
+        return if (raw.size >= 2) PointD(raw[0], raw[1]) else null
+    }
+
+    /** Board items made from document items at or after [first] (pasted ones). */
+    fun itemsSince(first: Int): List<PickedItem> =
+        withHandleOrNull { h -> NativeCore.boardItemsSince(h, first) }?.toPickedItems().orEmpty()
+
+    /** The footprint of a symbol of [schematic] (any sheet of it), or null. */
+    fun crossFootprint(schematic: LoadedBoard, sheet: Int, symbol: Int): Int? {
+        val fp = withHandleOrNull { pcb ->
+            schematic.withHandleOrNull { sch -> NativeCore.crossFootprint(pcb, sch, sheet, symbol) }
+        } ?: return null
+        return fp.takeIf { it >= 0 }
+    }
+
+    /** The symbols (sheet, index) of a footprint in [schematic]. */
+    fun crossSymbols(schematic: LoadedBoard, footprint: Int): List<Pair<Int, Int>> {
+        val raw = withHandleOrNull { pcb ->
+            schematic.withHandleOrNull { sch -> NativeCore.crossSymbols(pcb, sch, footprint) }
+        } ?: return emptyList()
+        return List(raw.size / 2) { raw[it * 2] to raw[it * 2 + 1] }
+    }
+
     fun snap(point: PointD, tolerance: Double, visible: ByteArray): PointD? {
         val raw = withHandleOrNull { h ->
             NativeCore.snap(h, point.x, point.y, tolerance, visible)
@@ -443,6 +484,59 @@ class LoadedBoard private constructor(
                 doc, board, footprint.text, footprint.id, position.x, position.y, angle, reference, value,
             )
         }
+    }
+
+    /** Places a library footprint on the front or, with [back], the back side. */
+    fun placeFootprint(
+        footprint: LibraryFootprint,
+        position: PointD,
+        angle: Double,
+        back: Boolean,
+        reference: String,
+        value: String,
+        document: BoardDocument,
+    ) {
+        runEdit(document) { doc, board ->
+            NativeCore.editPlaceFootprint(
+                doc, board, footprint.text, footprint.id, position.x, position.y, angle, back, reference, value,
+            )
+        }
+    }
+
+    fun moveItems(items: List<PickedItem>, dx: Double, dy: Double, document: BoardDocument) {
+        runEdit(document) { doc, board -> NativeCore.editMoveItems(doc, board, items.toIntArray(), dx, dy) }
+    }
+
+    fun rotateItems(items: List<PickedItem>, centre: PointD, degrees: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editRotateItems(doc, board, items.toIntArray(), centre.x, centre.y, degrees)
+        }
+    }
+
+    /** Flips to the other side about [centre], left / right as KiCad 10 does by default. */
+    fun flipItems(items: List<PickedItem>, centre: PointD, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editFlipItems(doc, board, items.toIntArray(), centre.x, centre.y, 0)
+        }
+    }
+
+    fun deleteItems(items: List<PickedItem>, document: BoardDocument) {
+        runEdit(document) { doc, board -> NativeCore.editDeleteItems(doc, board, items.toIntArray()) }
+    }
+
+    /** KiCad clipboard text of [items] relative to [reference], or null. */
+    fun copy(items: List<PickedItem>, reference: PointD, document: BoardDocument): String? =
+        document.withHandleOrNull { dh ->
+            withHandleOrNull { bh -> NativeCore.docCopy(dh, bh, items.toIntArray(), reference.x, reference.y) }
+        }
+
+    /** Pastes clipboard text at [at]; returns the document position of the first pasted item. */
+    fun paste(text: String, at: PointD, document: BoardDocument): Int {
+        var first = -1
+        runEdit(document) { doc, board ->
+            first = NativeCore.editPaste(doc, board, text, at.x, at.y)?.getOrNull(1) ?: -1
+        }
+        return first
     }
 
     /** Adds an Edge.Cuts outline: two points are the corners of a rectangle, more are a polygon. */

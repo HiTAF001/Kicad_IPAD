@@ -24,6 +24,7 @@ import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SchematicWirePreview
+import io.github.hitaf001.netloom.core.SelectRect
 
 /**
  * Compose wrapper around [BoardSurfaceView] that syncs view state and forwards lifecycle
@@ -61,6 +62,7 @@ fun BoardCanvas(
     zoneColorArgb: Int = 0xFFC73333.toInt(),
     schematicWireBuilder: ((List<PointD>, Double) -> SchematicWirePreview?)? = null,
     onSchematicWireFinished: ((SchematicWirePreview?) -> Boolean)? = null,
+    selectRect: SelectRect? = null,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -138,6 +140,7 @@ fun BoardCanvas(
                 fitBottomInsetPx = fitBottomInsetPx,
                 zonePolygon = zonePolygon,
                 zoneColorArgb = zoneColorArgb,
+                selectRect = selectRect,
             )
         },
         onRelease = { view ->

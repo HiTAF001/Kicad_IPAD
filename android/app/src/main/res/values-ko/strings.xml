@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">모든 시트에서 핀, 와이어, 레이블, 시트, 전원 핀 및 참조를 검사합니다.</string>
     <string name="t_the_schematic_changed_since_this_check">이 검사 이후 회로도가 변경되었습니다</string>
     <string name="t_excluded">제외됨: %1$s</string>
+    <string name="t_items_deleted">%1$d개 항목 삭제됨</string>
+    <string name="t_these_items_cannot_be_copied">이 항목들은 복사할 수 없습니다.</string>
+    <string name="t_items_copied">%1$d개 항목 복사됨</string>
+    <string name="t_no_matching_part_in_the_other_view">다른 보기에 일치하는 부품이 없습니다.</string>
+    <string name="t_delete_items">%1$d개 항목 삭제</string>
+    <string name="t_flip_to_the_other_side">반대 면으로 뒤집기</string>
+    <string name="t_stop_selecting_several_items">여러 항목 선택 끝내기</string>
+    <string name="t_select_several_items">여러 항목 선택</string>
+    <string name="t_copy">복사</string>
+    <string name="t_paste">붙여넣기</string>
+    <string name="t_cut">잘라내기</string>
+    <string name="t_back_side">뒷면</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">뒷면의 보드 외곽선 아래에 배치됩니다. 드래그해서 위치를 잡으세요.</string>
+    <string name="t_show_on_board">보드에서 보기</string>
+    <string name="t_show_in_schematic">회로도에서 보기</string>
+    <string name="t_items_selected">%1$d개 항목 선택됨</string>
+    <string name="t_select_none">선택 해제</string>
 </resources>

@@ -6,6 +6,7 @@ package io.github.hitaf001.netloom.canvas
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RouteOverlayData
+import io.github.hitaf001.netloom.core.SelectRect
 
 /**
  * Packs overlay shapes into the 12-double-per-shape format expected by `NativeCore.rendererSetOverlay`,
@@ -17,6 +18,42 @@ object OverlayBuilder {
     private const val SHAPE_RING = 2.0
     private const val SHAPE_DIAMOND = 3.0
     private const val STRIDE = 12
+
+    /** The rectangle's sides (x0, y0, x1, y1), cut into dashes when it selects what it touches. */
+    private fun selectRectEdges(rect: SelectRect): List<DoubleArray> {
+        val x0 = minOf(rect.start.x, rect.end.x)
+        val x1 = maxOf(rect.start.x, rect.end.x)
+        val y0 = minOf(rect.start.y, rect.end.y)
+        val y1 = maxOf(rect.start.y, rect.end.y)
+        if (x1 - x0 <= 1e-9 && y1 - y0 <= 1e-9) return emptyList()
+        val corners = listOf(
+            doubleArrayOf(x0, y0, x1, y0),
+            doubleArrayOf(x1, y0, x1, y1),
+            doubleArrayOf(x1, y1, x0, y1),
+            doubleArrayOf(x0, y1, x0, y0),
+        )
+        if (rect.inside) return corners
+
+        val dash = maxOf(x1 - x0, y1 - y0) / 40.0
+        val out = ArrayList<DoubleArray>()
+        for (c in corners) {
+            val len = kotlin.math.hypot(c[2] - c[0], c[3] - c[1])
+            if (len <= 1e-9) continue
+            val n = maxOf(1, (len / (2.0 * dash)).toInt())
+            val step = len / n
+            for (i in 0 until n) {
+                val t0 = i * step / len
+                val t1 = (i * step + step * 0.55) / len
+                out.add(
+                    doubleArrayOf(
+                        c[0] + (c[2] - c[0]) * t0, c[1] + (c[3] - c[1]) * t0,
+                        c[0] + (c[2] - c[0]) * t1, c[1] + (c[3] - c[1]) * t1,
+                    ),
+                )
+            }
+        }
+        return out
+    }
 
     /** Builds only the measuring line and endpoint reticles, or `null` when nothing is measured. */
     fun buildMeasureOverlay(a: PointD?, b: PointD?): DoubleArray? =
@@ -38,14 +75,16 @@ object OverlayBuilder {
         zonePolygon: List<PointD> = emptyList(),
         zoneColorArgb: Int = 0xFFC73333.toInt(),
         lightBackground: Boolean = false,
+        selectRect: SelectRect? = null,
     ): DoubleArray? {
         val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
         val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
         if (measureA == null && route == null && !hasStroke && drcMarkers.isEmpty() && drcFocus == null &&
-            zonePolygon.isEmpty()
+            zonePolygon.isEmpty() && selectRect == null
         ) {
             return null
         }
+        val rectEdges = selectRect?.let { selectRectEdges(it) }.orEmpty()
 
         var shapeCount = 0
         if (route != null) {
@@ -77,6 +116,7 @@ object OverlayBuilder {
             val pointCount = if (measureB != null) 2 else 1
             shapeCount += (if (measureB != null) 2 else 0) + pointCount * 3
         }
+        shapeCount += rectEdges.size * 2
         if (shapeCount == 0) return null
 
         val out = DoubleArray(shapeCount * STRIDE)
@@ -269,6 +309,20 @@ object OverlayBuilder {
                 put(SHAPE_RING, true, 0.1, 0.1, 0.1, 0.9, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
             } else {
                 put(SHAPE_RING, true, 1.0, 1.0, 1.0, 0.95, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
+            }
+        }
+
+        // ---- Selection rectangle: solid when it takes what lies inside, dashed when what it touches
+        if (rectEdges.isNotEmpty()) {
+            val inside = selectRect?.inside == true
+            val r = 0.35
+            val g = if (inside) 0.62 else 0.85
+            val b = if (inside) 1.0 else 0.45
+            for (e in rectEdges) {
+                put(SHAPE_SEGMENT, true, 0.0, 0.0, 0.0, 0.7, e[0], e[1], e[2], e[3], 3.0)
+            }
+            for (e in rectEdges) {
+                put(SHAPE_SEGMENT, true, r, g, b, 1.0, e[0], e[1], e[2], e[3], 1.5)
             }
         }
 

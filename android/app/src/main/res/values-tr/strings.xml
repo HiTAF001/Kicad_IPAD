@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Tüm sayfalarda pinleri, telleri, etiketleri, sayfaları, güç pinlerini ve referansları kontrol eder.</string>
     <string name="t_the_schematic_changed_since_this_check">Bu kontrolden sonra şema değişti</string>
     <string name="t_excluded">Hariç tutulanlar: %1$s</string>
+    <string name="t_items_deleted">%1$d öğe silindi</string>
+    <string name="t_these_items_cannot_be_copied">Bu öğeler kopyalanamıyor.</string>
+    <string name="t_items_copied">%1$d öğe kopyalandı</string>
+    <string name="t_no_matching_part_in_the_other_view">Diğer görünümde eşleşen parça yok.</string>
+    <string name="t_delete_items">%1$d öğeyi sil</string>
+    <string name="t_flip_to_the_other_side">Diğer yüze çevir</string>
+    <string name="t_stop_selecting_several_items">Çoklu seçimi bitir</string>
+    <string name="t_select_several_items">Birden çok öğe seç</string>
+    <string name="t_copy">Kopyala</string>
+    <string name="t_paste">Yapıştır</string>
+    <string name="t_cut">Kes</string>
+    <string name="t_back_side">Arka yüz</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Arka yüze, kart kenarının altına yerleştirilir; sürükleyerek yerine taşı.</string>
+    <string name="t_show_on_board">Kartta göster</string>
+    <string name="t_show_in_schematic">Şemada göster</string>
+    <string name="t_items_selected">%1$d öğe seçili</string>
+    <string name="t_select_none">Seçimi kaldır</string>
 </resources>

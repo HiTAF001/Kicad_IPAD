@@ -23,6 +23,7 @@ import io.github.hitaf001.netloom.core.RouteOverlayData
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SchematicWirePreview
+import io.github.hitaf001.netloom.core.SelectRect
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -107,6 +108,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
 
     // Zone drawing polygon preview
     private var zonePolygon: List<PointD> = emptyList()
+    private var selectRect: SelectRect? = null
     private var zoneColorArgb: Int = DEFAULT_ROUTE_COLOR
 
     var onTap: ((PointD, Double) -> Unit)? = null
@@ -245,6 +247,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         fitBottomInsetPx: Float = 0f,
         zonePolygon: List<PointD> = emptyList(),
         zoneColorArgb: Int = DEFAULT_ROUTE_COLOR,
+        selectRect: SelectRect? = null,
     ) {
         keepFitted = fitBounds != null
         val boardChanged = board !== currentBoard
@@ -269,6 +272,12 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         if (drcMarkers != this.drcMarkers || drcFocus != this.drcFocus) {
             this.drcMarkers = drcMarkers
             this.drcFocus = drcFocus
+            overlayDirty = true
+            renderDirty = true
+        }
+
+        if (selectRect != this.selectRect) {
+            this.selectRect = selectRect
             overlayDirty = true
             renderDirty = true
         }
@@ -401,7 +410,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             val spec = this.highlight
             withRenderer { r ->
                 if (spec != null) {
-                    NativeCore.rendererSetHighlight(r, spec.item.toIntArray(), spec.wholeNet)
+                    NativeCore.rendererSetHighlight(r, spec.toIntArray(), spec.wholeNet)
                 } else {
                     NativeCore.rendererSetHighlight(r, null, false)
                 }
@@ -462,6 +471,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             zonePolygon = zonePolygon,
             zoneColorArgb = zoneColorArgb,
             lightBackground = currentBoard?.isSchematic == true,
+            selectRect = selectRect,
         )
         withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }

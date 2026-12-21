@@ -1069,6 +1069,79 @@ object NativeCore {
     @JvmStatic
     external fun sceneRendererDraw(renderer: Long, width: Int, height: Int, camera: DoubleArray): Boolean
 
+    /** Board footprints whose 3D parts are drawn highlighted. */
+    @JvmStatic
+    external fun sceneRendererSetSelected(renderer: Long, footprints: IntArray?)
+
+    /** The footprint whose part lies under the view point ([nx], [ny] from -1 to 1, y up), -1 if none. */
+    @JvmStatic
+    external fun scenePick(scene: Long, camera: DoubleArray, aspect: Double, nx: Double, ny: Double): Int
+
+    // ---- Several items at once, the back side, the clipboard and cross-probing ---------------
+
+    /** Items in a rectangle, 5 ints each; [inside] = only those entirely inside. */
+    @JvmStatic
+    external fun boardPickRect(
+        board: Long, x0: Double, y0: Double, x1: Double, y1: Double, inside: Boolean,
+        visible: ByteArray, hiddenKinds: Int, flipped: Boolean,
+    ): IntArray
+
+    /** Where KiCad rotates and flips a board selection (x, y), or null. */
+    @JvmStatic
+    external fun boardSelectionCentre(board: Long, items: IntArray): DoubleArray?
+
+    @JvmStatic
+    external fun editMoveItems(doc: Long, board: Long, items: IntArray, dx: Double, dy: Double)
+
+    @JvmStatic
+    external fun editRotateItems(doc: Long, board: Long, items: IntArray, cx: Double, cy: Double, degrees: Double)
+
+    /** [direction]: 0 = left / right (KiCad 10's default), 1 = top / bottom. */
+    @JvmStatic
+    external fun editFlipItems(doc: Long, board: Long, items: IntArray, cx: Double, cy: Double, direction: Int)
+
+    @JvmStatic
+    external fun editDeleteItems(doc: Long, board: Long, items: IntArray)
+
+    @JvmStatic
+    external fun editPlaceFootprint(
+        doc: Long, board: Long, libText: ByteArray, fpid: String?, x: Double, y: Double, angle: Double,
+        back: Boolean, reference: String?, value: String?,
+    )
+
+    @JvmStatic
+    external fun schEditRotateItems(doc: Long, board: Long, items: IntArray)
+
+    @JvmStatic
+    external fun schEditMirrorItems(doc: Long, board: Long, items: IntArray, mirrorX: Boolean)
+
+    /** What clipboard text holds: 0 nothing, 1 board items, 2 a footprint, 3 schematic items. */
+    @JvmStatic
+    external fun clipboardKind(text: String?): Int
+
+    @JvmStatic
+    external fun docCopy(doc: Long, board: Long, items: IntArray, x: Double, y: Double): String?
+
+    @JvmStatic
+    external fun schDocCopy(doc: Long, board: Long, items: IntArray, x: Double, y: Double): String?
+
+    /** (count, first document position) of the pasted items. */
+    @JvmStatic
+    external fun editPaste(doc: Long, board: Long, text: String, x: Double, y: Double): IntArray?
+
+    @JvmStatic
+    external fun schEditPaste(doc: Long, board: Long, text: String, x: Double, y: Double): IntArray?
+
+    @JvmStatic
+    external fun boardItemsSince(board: Long, first: Int): IntArray
+
+    @JvmStatic
+    external fun crossFootprint(pcb: Long, sch: Long, sheet: Int, symbol: Int): Int
+
+    /** (sheet, symbol) pairs. */
+    @JvmStatic
+    external fun crossSymbols(pcb: Long, sch: Long, footprint: Int): IntArray
+
     // ---- Autodesk Eagle conversion (jni_tools.cpp) ------------------------------------------
 
     /** Converts an Eagle `.brd` or `.sch` to KiCad 10 files: 2 strings per file `[name, text]`. Throws [NetloomException]. */

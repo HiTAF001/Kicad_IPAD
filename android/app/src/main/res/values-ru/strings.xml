@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Проверяет выводы, проводники, метки, листы, выводы питания и обозначения на всех листах.</string>
     <string name="t_the_schematic_changed_since_this_check">Схема изменилась после этой проверки</string>
     <string name="t_excluded">Исключено: %1$s</string>
+    <string name="t_items_deleted">Удалено элементов: %1$d</string>
+    <string name="t_these_items_cannot_be_copied">Эти элементы нельзя скопировать.</string>
+    <string name="t_items_copied">Скопировано элементов: %1$d</string>
+    <string name="t_no_matching_part_in_the_other_view">В другом представлении нет соответствующего компонента.</string>
+    <string name="t_delete_items">Удалить элементы: %1$d</string>
+    <string name="t_flip_to_the_other_side">Перевернуть на другую сторону</string>
+    <string name="t_stop_selecting_several_items">Завершить множественный выбор</string>
+    <string name="t_select_several_items">Выбрать несколько элементов</string>
+    <string name="t_copy">Копировать</string>
+    <string name="t_paste">Вставить</string>
+    <string name="t_cut">Вырезать</string>
+    <string name="t_back_side">Нижняя сторона</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Размещается на нижней стороне под контуром платы; перетащите его на место.</string>
+    <string name="t_show_on_board">Показать на плате</string>
+    <string name="t_show_in_schematic">Показать на схеме</string>
+    <string name="t_items_selected">Выбрано элементов: %1$d</string>
+    <string name="t_select_none">Снять выделение</string>
 </resources>

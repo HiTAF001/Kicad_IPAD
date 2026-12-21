@@ -103,7 +103,11 @@ fun EditBar(
     onToggleZoneDrawTool: () -> Unit,
     onFillZones: () -> Unit,
     onRotate: (Double) -> Unit,
+    onFlip: () -> Unit,
     onDelete: () -> Unit,
+    onToggleSelectTool: () -> Unit,
+    onCopy: () -> Unit,
+    onPaste: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
     onOpenPlacement: (PlacementSheet) -> Unit,
     onSelectGrid: (Double) -> Unit,
@@ -131,10 +135,11 @@ fun EditBar(
     } else {
         tr("Redo: %@", state.docState.redoLabel)
     }
-    val deleteLabel = if (deleteTarget != null) {
-        tr("Delete: %@", deleteTarget.title)
-    } else {
-        tr("Delete")
+    val group = state.multiSelection.size >= 2
+    val deleteLabel = when {
+        group -> tr("Delete %lld items", state.multiSelection.size)
+        deleteTarget != null -> tr("Delete: %@", deleteTarget.title)
+        else -> tr("Delete")
     }
     val gridDesc = tr("Grid: %@", gridTitle(state.gridStep, gridOffLabel))
 
@@ -175,6 +180,18 @@ fun EditBar(
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
                     onClick = onRedo,
+                )
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                SelectAndClipboardButtons(
+                    state = state,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onToggleSelectTool = onToggleSelectTool,
+                    onCopy = onCopy,
+                    onPaste = onPaste,
                 )
 
                 BarDivider(horizontalPadding = dividerPadding)
@@ -266,7 +283,7 @@ fun EditBar(
                 EditBarButton(
                     icon = NetloomIcons.RotateLeft,
                     description = tr("Rotate 90° left"),
-                    enabled = state.editFootprint != null && state.canEdit,
+                    enabled = (state.editFootprint != null || group) && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
@@ -276,7 +293,7 @@ fun EditBar(
                 EditBarButton(
                     icon = NetloomIcons.RotateRight,
                     description = tr("Rotate 90° right"),
-                    enabled = state.editFootprint != null && state.canEdit,
+                    enabled = (state.editFootprint != null || group) && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
@@ -284,9 +301,19 @@ fun EditBar(
                 )
 
                 EditBarButton(
+                    icon = NetloomIcons.FlipSide,
+                    description = tr("Flip to the other side"),
+                    enabled = (state.editFootprint != null || group) && state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onFlip,
+                )
+
+                EditBarButton(
                     icon = NetloomIcons.Delete,
                     description = deleteLabel,
-                    enabled = deleteTarget != null && state.canEdit,
+                    enabled = (deleteTarget != null || group) && state.canEdit,
                     destructive = true,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
@@ -536,6 +563,9 @@ fun SchematicEditBar(
     onRotate: () -> Unit,
     onMirror: (Boolean) -> Unit,
     onDelete: () -> Unit,
+    onToggleSelectTool: () -> Unit,
+    onCopy: () -> Unit,
+    onPaste: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
     onAddSymbol: () -> Unit,
     onSave: () -> Unit,
@@ -549,6 +579,7 @@ fun SchematicEditBar(
     val dividerPadding = if (isWide) 3.dp else 0.dp
     val docState = state.docState
     var showAddMenu by remember { mutableStateOf(false) }
+    val group = state.multiSelection.size >= 2
 
     Surface(
         modifier = modifier.padding(horizontal = if (isWide) 8.dp else 4.dp),
@@ -586,6 +617,18 @@ fun SchematicEditBar(
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
                     onClick = onRedo,
+                )
+
+                BarDivider(horizontalPadding = dividerPadding)
+
+                SelectAndClipboardButtons(
+                    state = state,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onToggleSelectTool = onToggleSelectTool,
+                    onCopy = onCopy,
+                    onPaste = onPaste,
                 )
 
                 BarDivider(horizontalPadding = dividerPadding)
@@ -762,7 +805,7 @@ fun SchematicEditBar(
                 EditBarButton(
                     icon = NetloomIcons.RotateLeft,
                     description = tr("Rotate 90° left"),
-                    enabled = state.schematicCanRotate && state.canEdit,
+                    enabled = (state.schematicCanRotate || group) && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
@@ -771,7 +814,7 @@ fun SchematicEditBar(
                 EditBarButton(
                     icon = NetloomIcons.MirrorHorizontal,
                     description = tr("Mirror left to right"),
-                    enabled = state.schematicCanRotate && state.canEdit,
+                    enabled = (state.schematicCanRotate || group) && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
@@ -780,7 +823,7 @@ fun SchematicEditBar(
                 EditBarButton(
                     icon = NetloomIcons.MirrorVertical,
                     description = tr("Mirror top to bottom"),
-                    enabled = state.schematicCanRotate && state.canEdit,
+                    enabled = (state.schematicCanRotate || group) && state.canEdit,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
                     iconSize = iconSize,
@@ -788,8 +831,8 @@ fun SchematicEditBar(
                 )
                 EditBarButton(
                     icon = NetloomIcons.Delete,
-                    description = tr("Delete"),
-                    enabled = state.schematicEditItem != null && state.canEdit,
+                    description = if (group) tr("Delete %lld items", state.multiSelection.size) else tr("Delete"),
+                    enabled = (state.schematicEditItem != null || group) && state.canEdit,
                     destructive = true,
                     buttonWidth = buttonWidth,
                     buttonHeight = buttonHeight,
@@ -1451,6 +1494,63 @@ private fun RouteToggleIconButton(
             )
         }
     }
+}
+
+/** The select tool and the clipboard buttons both edit bars share. */
+@Composable
+private fun SelectAndClipboardButtons(
+    state: BoardUiState,
+    buttonWidth: Dp,
+    buttonHeight: Dp,
+    iconSize: Dp,
+    onToggleSelectTool: () -> Unit,
+    onCopy: () -> Unit,
+    onPaste: () -> Unit,
+) {
+    val selectLabel = if (state.selectTool) tr("Stop selecting several items") else tr("Select several items")
+    NamedIconButton(
+        name = selectLabel,
+        onClick = onToggleSelectTool,
+        enabled = state.canEdit || state.selectTool,
+        modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(buttonHeight - 6.dp)
+                .clip(CircleShape)
+                .background(if (state.selectTool) MaterialTheme.colorScheme.primaryContainer else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = NetloomIcons.SelectArea,
+                contentDescription = selectLabel,
+                tint = when {
+                    state.selectTool -> MaterialTheme.colorScheme.primary
+                    state.canEdit -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                },
+                modifier = Modifier.size(iconSize),
+            )
+        }
+    }
+    EditBarButton(
+        icon = NetloomIcons.Copy,
+        description = tr("Copy"),
+        enabled = state.canCopy,
+        buttonWidth = buttonWidth,
+        buttonHeight = buttonHeight,
+        iconSize = iconSize,
+        onClick = onCopy,
+    )
+    EditBarButton(
+        icon = NetloomIcons.Paste,
+        description = tr("Paste"),
+        enabled = state.canEdit,
+        buttonWidth = buttonWidth,
+        buttonHeight = buttonHeight,
+        iconSize = iconSize,
+        onClick = onPaste,
+    )
 }
 
 @Composable

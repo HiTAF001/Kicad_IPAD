@@ -625,5 +625,22 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Checks pins, wires, labels, sheets, power pins and references on all sheets." -> R.string.t_checks_pins_wires_labels_sheets_power_pins_and_r
     "The schematic changed since this check" -> R.string.t_the_schematic_changed_since_this_check
     "Excluded: %@" -> R.string.t_excluded
+    "%lld items deleted" -> R.string.t_items_deleted
+    "These items cannot be copied." -> R.string.t_these_items_cannot_be_copied
+    "%lld items copied" -> R.string.t_items_copied
+    "No matching part in the other view." -> R.string.t_no_matching_part_in_the_other_view
+    "Delete %lld items" -> R.string.t_delete_items
+    "Flip to the other side" -> R.string.t_flip_to_the_other_side
+    "Stop selecting several items" -> R.string.t_stop_selecting_several_items
+    "Select several items" -> R.string.t_select_several_items
+    "Copy" -> R.string.t_copy
+    "Paste" -> R.string.t_paste
+    "Cut" -> R.string.t_cut
+    "Back side" -> R.string.t_back_side
+    "Placed on the back side below the board outline; drag it into place." -> R.string.t_placed_on_the_back_side_below_the_board_outline_
+    "Show on board" -> R.string.t_show_on_board
+    "Show in schematic" -> R.string.t_show_in_schematic
+    "%lld items selected" -> R.string.t_items_selected
+    "Select none" -> R.string.t_select_none
     else -> null
 }

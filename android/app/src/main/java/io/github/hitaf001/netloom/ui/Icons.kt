@@ -873,6 +873,57 @@ object NetloomIcons {
     }
 
     /** Hatched copper zone rectangle: fill zones. */
+    val SelectArea: ImageVector by lazy {
+        // A dashed selection rectangle with a pointer in its corner
+        strokeIcon("SelectArea") {
+            moveTo(3.5f, 3.5f); lineTo(6.5f, 3.5f)
+            moveTo(9f, 3.5f); lineTo(12f, 3.5f)
+            moveTo(14.5f, 3.5f); lineTo(17.5f, 3.5f); lineTo(17.5f, 6.5f)
+            moveTo(17.5f, 9f); lineTo(17.5f, 10.5f)
+            moveTo(3.5f, 6f); lineTo(3.5f, 9f)
+            moveTo(3.5f, 11.5f); lineTo(3.5f, 14.5f); lineTo(6.5f, 14.5f)
+            moveTo(9f, 14.5f); lineTo(10.5f, 14.5f)
+            moveTo(12.5f, 12.5f); lineTo(20.5f, 15.5f); lineTo(17f, 17f); lineTo(15.5f, 20.5f); close()
+        }
+    }
+
+    val Copy: ImageVector by lazy {
+        strokeIcon("Copy") {
+            moveTo(9f, 8f); lineTo(19f, 8f); lineTo(19f, 20f); lineTo(9f, 20f); close()
+            moveTo(15f, 8f); lineTo(15f, 4f); lineTo(5f, 4f); lineTo(5f, 16f); lineTo(9f, 16f)
+        }
+    }
+
+    val Cut: ImageVector by lazy {
+        strokeIcon("Cut") {
+            circle(6.5f, 17.5f, 2.5f)
+            circle(17.5f, 17.5f, 2.5f)
+            moveTo(8.5f, 16f); lineTo(17f, 4f)
+            moveTo(15.5f, 16f); lineTo(7f, 4f)
+        }
+    }
+
+    val Paste: ImageVector by lazy {
+        strokeIcon("Paste") {
+            moveTo(9f, 5f); lineTo(6f, 5f); lineTo(6f, 20.5f); lineTo(18f, 20.5f); lineTo(18f, 5f); lineTo(15f, 5f)
+            moveTo(9f, 3.5f); lineTo(15f, 3.5f); lineTo(15f, 6.5f); lineTo(9f, 6.5f); close()
+            moveTo(9f, 11f); lineTo(15f, 11f)
+            moveTo(9f, 15f); lineTo(13f, 15f)
+        }
+    }
+
+    val FlipSide: ImageVector by lazy {
+        // A part turning over to the other side of the board
+        strokeIcon("FlipSide") {
+            moveTo(3f, 12f); lineTo(21f, 12f)
+            moveTo(8f, 9f); lineTo(16f, 9f); lineTo(16f, 6f); lineTo(8f, 6f); close()
+            moveTo(8f, 15f); lineTo(16f, 15f); lineTo(16f, 18f); lineTo(8f, 18f); close()
+            moveTo(19f, 5f); quadTo(21.5f, 7.5f, 19.5f, 10f)
+            moveTo(19.5f, 10f); lineTo(19.5f, 8f)
+            moveTo(19.5f, 10f); lineTo(17.5f, 10f)
+        }
+    }
+
     val FillZones: ImageVector by lazy {
         strokeIcon("FillZones") {
             rect(4f, 4f, 20f, 20f)

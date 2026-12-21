@@ -67,6 +67,7 @@ fun SelectionCard(
     onNextCandidate: () -> Unit,
     onEditZoneProperties: () -> Unit,
     modifier: Modifier = Modifier,
+    onShowInOtherView: () -> Unit = {},
 ) {
     val hasNet = selection.item.net > 0
     val isNetOnly = selection.item.itemType == ItemType.NOTHING
@@ -269,6 +270,10 @@ fun SelectionCard(
                     }
                 }
 
+                if (state.canShowInOtherView) {
+                    ShowInOtherViewButton(state, buttonPadding, onShowInOtherView)
+                }
+
                 if (selection.candidates.size > 1) {
                     val underneathLabel = tr("Item underneath")
                     OutlinedButton(
@@ -290,6 +295,121 @@ fun SelectionCard(
             }
         }
     }
+}
+
+/** "Show on board" / "Show in schematic": the same part in the other view of the project. */
+@Composable
+private fun ShowInOtherViewButton(state: BoardUiState, padding: PaddingValues, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, contentPadding = padding) {
+        Icon(
+            imageVector = if (state.isSchematicView) NetloomIcons.Cpu else NetloomIcons.Schematic,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(if (state.isSchematicView) tr("Show on board") else tr("Show in schematic"))
+    }
+}
+
+/** The card of several selected items: how many, and what can be done with them together. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun GroupCard(
+    state: BoardUiState,
+    isWide: Boolean,
+    onClear: () -> Unit,
+    onFocus: () -> Unit,
+    onCopy: () -> Unit,
+    onCut: () -> Unit,
+    onShowInOtherView: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val count = state.multiSelection.size
+    Surface(
+        modifier = if (isWide) modifier.widthIn(max = 380.dp) else modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 8.dp,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.SelectArea,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = tr("%lld items selected", count),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = groupSummary(state),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val clearLabel = tr("Select none")
+                NamedIconButton(name = clearLabel, onClick = onClear) {
+                    Icon(imageVector = NetloomIcons.Close, contentDescription = clearLabel)
+                }
+            }
+
+            HorizontalDivider()
+
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val buttonPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                OutlinedButton(onClick = onFocus, contentPadding = buttonPadding) {
+                    Icon(imageVector = NetloomIcons.Focus, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(tr("Focus"))
+                }
+                if (state.editMode && state.canEdit) {
+                    OutlinedButton(onClick = onCopy, contentPadding = buttonPadding) {
+                        Icon(imageVector = NetloomIcons.Copy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Copy"))
+                    }
+                    OutlinedButton(onClick = onCut, contentPadding = buttonPadding) {
+                        Icon(imageVector = NetloomIcons.Cut, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Cut"))
+                    }
+                }
+                if (state.canShowInOtherView) {
+                    ShowInOtherViewButton(state, buttonPadding, onShowInOtherView)
+                }
+            }
+        }
+    }
+}
+
+/** "3 footprints, 2 tracks" style summary of a group. */
+@Composable
+private fun groupSummary(state: BoardUiState): String {
+    val counts = state.multiSelection.groupingBy { it.itemType }.eachCount().entries.sortedByDescending { it.value }
+    val parts = ArrayList<String>(counts.size)
+    for ((type, n) in counts) {
+        parts.add("${itemKindName(type)} × $n")
+    }
+    return parts.joinToString(", ")
 }
 
 @Composable

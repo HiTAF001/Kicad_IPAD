@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Tarkistaa nastat, johdot, nimikkeet, arkit, virtanastat ja viitteet kaikilla arkeilla.</string>
     <string name="t_the_schematic_changed_since_this_check">Kaavio on muuttunut tämän tarkistuksen jälkeen</string>
     <string name="t_excluded">Poissuljetut: %1$s</string>
+    <string name="t_items_deleted">%1$d kohdetta poistettu</string>
+    <string name="t_these_items_cannot_be_copied">Näitä kohteita ei voi kopioida.</string>
+    <string name="t_items_copied">%1$d kohdetta kopioitu</string>
+    <string name="t_no_matching_part_in_the_other_view">Toisessa näkymässä ei ole vastaavaa komponenttia.</string>
+    <string name="t_delete_items">Poista %1$d kohdetta</string>
+    <string name="t_flip_to_the_other_side">Käännä toiselle puolelle</string>
+    <string name="t_stop_selecting_several_items">Lopeta usean kohteen valinta</string>
+    <string name="t_select_several_items">Valitse useita kohteita</string>
+    <string name="t_copy">Kopioi</string>
+    <string name="t_paste">Liitä</string>
+    <string name="t_cut">Leikkaa</string>
+    <string name="t_back_side">Takapuoli</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Sijoitetaan takapuolelle piirilevyn ääriviivan alle; vedä se paikalleen.</string>
+    <string name="t_show_on_board">Näytä piirilevyllä</string>
+    <string name="t_show_in_schematic">Näytä piirikaaviossa</string>
+    <string name="t_items_selected">%1$d kohdetta valittu</string>
+    <string name="t_select_none">Poista valinta</string>
 </resources>

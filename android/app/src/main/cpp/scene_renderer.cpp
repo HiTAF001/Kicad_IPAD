@@ -63,6 +63,7 @@ layout(location = 2) in vec4 aColor;
 layout(location = 3) in vec4 aRow0;
 layout(location = 4) in vec4 aRow1;
 layout(location = 5) in vec4 aRow2;
+layout(location = 6) in float aTint;
 uniform mat4 uViewProjection;
 out vec3 vWorld;
 out vec3 vNormal;
@@ -72,7 +73,8 @@ void main()
     vec4 p = vec4( aPosition, 1.0 );
     vWorld = vec3( dot( aRow0, p ), dot( aRow1, p ), dot( aRow2, p ) );
     vNormal = vec3( dot( aRow0.xyz, aNormal ), dot( aRow1.xyz, aNormal ), dot( aRow2.xyz, aNormal ) );
-    vColor = aColor;
+    // a selected part leans to the selection colour
+    vColor = vec4( mix( aColor.rgb, vec3( 1.0, 0.55, 0.12 ), aTint * 0.7 ), max( aColor.a, aTint ) );
     gl_Position = uViewProjection * vec4( vWorld, 1.0 );
 }
 )";
@@ -176,6 +178,33 @@ void SceneRenderer::setScene( std::shared_ptr<const kp_scene3d> aScene )
 }
 
 
+void SceneRenderer::setSelected( std::vector<int32_t> aFootprints )
+{
+    std::lock_guard<std::mutex> lock( m_mutex );
+    m_nextSelected = std::move( aFootprints );
+    m_selectedChanged = true;
+}
+
+
+/// One float per instance: 1 for the parts of selected footprints (GL thread).
+void SceneRenderer::uploadTints()
+{
+    std::vector<float> tints( std::max<size_t>( m_instanceFootprints.size(), 1 ), 0.0f );
+
+    for( size_t i = 0; i < m_instanceFootprints.size(); i++ )
+    {
+        const int32_t fp = m_instanceFootprints[i];
+
+        if( fp >= 0 && std::find( m_selected.begin(), m_selected.end(), fp ) != m_selected.end() )
+            tints[i] = 1.0f;
+    }
+
+    glBindBuffer( GL_ARRAY_BUFFER, m_tints );
+    glBufferData( GL_ARRAY_BUFFER, static_cast<GLsizeiptr>( tints.size() * sizeof( float ) ), tints.data(),
+                  GL_DYNAMIC_DRAW );
+}
+
+
 void SceneRenderer::surfaceCreated()
 {
     // a new context: the names of the old one are gone
@@ -183,13 +212,14 @@ void SceneRenderer::surfaceCreated()
     m_solidProgram = link( SOLID_VERTEX, std::string( LIGHT ) + SOLID_FRAGMENT );
     m_backProgram = link( BACK_VERTEX, BACK_FRAGMENT );
 
-    GLuint buffers[5];
-    glGenBuffers( 5, buffers );
+    GLuint buffers[6];
+    glGenBuffers( 6, buffers );
     m_flatVertices = buffers[0];
     m_flatIndices = buffers[1];
     m_solidVertices = buffers[2];
     m_solidIndices = buffers[3];
     m_instances = buffers[4];
+    m_tints = buffers[5];
 
     GLuint arrays[3];
     glGenVertexArrays( 3, arrays );
@@ -215,7 +245,7 @@ void SceneRenderer::surfaceCreated()
     glEnableVertexAttribArray( 2 );
     glVertexAttribPointer( 2, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, reinterpret_cast<const void*>( offsetof( kp_vertex3, r ) ) );
 
-    for( GLuint row = 3; row < 6; row++ )
+    for( GLuint row = 3; row < 7; row++ )
     {
         glEnableVertexAttribArray( row );
         glVertexAttribDivisor( row, 1 );
@@ -308,6 +338,10 @@ bool SceneRenderer::upload()
 
     std::vector<float> matrices;
     matrices.reserve( instances.size() * 12 );
+    m_instanceFootprints.clear();
+
+    for( const kp_instance3d& inst : instances )
+        m_instanceFootprints.push_back( inst.footprint );
 
     for( size_t i = 0; i < instances.size(); )
     {
@@ -325,6 +359,7 @@ bool SceneRenderer::upload()
         b.indexOffset = firstIndex[static_cast<size_t>( instances[i].mesh )] * sizeof( uint32_t );
         b.indexCount = static_cast<int>( count );
         b.instanceOffset = i * 12 * sizeof( float );
+        b.firstInstance = i;
         b.instanceCount = static_cast<int>( end - i );
         b.translucent = instances[i].translucent != 0;
 
@@ -336,6 +371,7 @@ bool SceneRenderer::upload()
 
     glBindBuffer( GL_ARRAY_BUFFER, m_instances );
     glBufferData( GL_ARRAY_BUFFER, static_cast<GLsizeiptr>( matrices.size() * sizeof( float ) ), matrices.data(), GL_STATIC_DRAW );
+    uploadTints();
     glBindVertexArray( 0 );
 
     if( glGetError() != GL_NO_ERROR )
@@ -352,17 +388,24 @@ bool SceneRenderer::upload()
 
 void SceneRenderer::bindInstances( const Batch& aBatch )
 {
+    glBindBuffer( GL_ARRAY_BUFFER, m_instances );
+
     for( GLuint row = 0; row < 3; row++ )
     {
         glVertexAttribPointer( 3 + row, 4, GL_FLOAT, GL_FALSE, 12 * sizeof( float ),
                                reinterpret_cast<const void*>( aBatch.instanceOffset + row * 4 * sizeof( float ) ) );
     }
+
+    glBindBuffer( GL_ARRAY_BUFFER, m_tints );
+    glVertexAttribPointer( 6, 1, GL_FLOAT, GL_FALSE, sizeof( float ),
+                           reinterpret_cast<const void*>( aBatch.firstInstance * sizeof( float ) ) );
 }
 
 
 bool SceneRenderer::draw( int aWidth, int aHeight, const kp_camera3d& aCamera )
 {
     bool changed = false;
+    bool selectionChanged = false;
 
     {
         std::lock_guard<std::mutex> lock( m_mutex );
@@ -373,9 +416,19 @@ bool SceneRenderer::draw( int aWidth, int aHeight, const kp_camera3d& aCamera )
             m_changed = false;
             changed = true;
         }
+
+        if( m_selectedChanged )
+        {
+            m_selected = m_nextSelected;
+            m_selectedChanged = false;
+            selectionChanged = true;
+        }
     }
 
     const bool uploaded = !changed || upload();
+
+    if( selectionChanged && !changed )
+        uploadTints();
 
     glViewport( 0, 0, aWidth, aHeight );
     glDisable( GL_SCISSOR_TEST );

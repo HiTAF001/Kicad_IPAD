@@ -62,6 +62,8 @@ fun Board3DScreen(
     onFlip: (Boolean) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: IntArray = IntArray(0),
+    onPick: (Int) -> Unit = {},
 ) {
     var scene by remember { mutableStateOf<BoardScene?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -128,6 +130,8 @@ fun Board3DScreen(
             request = request,
             fromBack = flipped,
             onProblem = { failed = true },
+            selected = selected,
+            onPick = onPick,
             modifier = Modifier
                 .fillMaxSize()
                 .semantics { contentDescription = label },

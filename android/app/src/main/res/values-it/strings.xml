@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Controlla pin, collegamenti, etichette, fogli, pin di alimentazione e riferimenti su tutti i fogli.</string>
     <string name="t_the_schematic_changed_since_this_check">Lo schema è cambiato da questa verifica</string>
     <string name="t_excluded">Esclusi: %1$s</string>
+    <string name="t_items_deleted">%1$d elementi eliminati</string>
+    <string name="t_these_items_cannot_be_copied">Questi elementi non possono essere copiati.</string>
+    <string name="t_items_copied">%1$d elementi copiati</string>
+    <string name="t_no_matching_part_in_the_other_view">Nessun componente corrispondente nell\'altra vista.</string>
+    <string name="t_delete_items">Elimina %1$d elementi</string>
+    <string name="t_flip_to_the_other_side">Capovolgi sull\'altro lato</string>
+    <string name="t_stop_selecting_several_items">Interrompi la selezione multipla</string>
+    <string name="t_select_several_items">Seleziona più elementi</string>
+    <string name="t_copy">Copia</string>
+    <string name="t_paste">Incolla</string>
+    <string name="t_cut">Taglia</string>
+    <string name="t_back_side">Lato inferiore</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Viene posizionato sul lato inferiore sotto il contorno della scheda; trascinalo al suo posto.</string>
+    <string name="t_show_on_board">Mostra sulla scheda</string>
+    <string name="t_show_in_schematic">Mostra nello schema</string>
+    <string name="t_items_selected">%1$d elementi selezionati</string>
+    <string name="t_select_none">Deseleziona tutto</string>
 </resources>

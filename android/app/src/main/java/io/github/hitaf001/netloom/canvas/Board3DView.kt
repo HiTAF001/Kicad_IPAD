@@ -79,6 +79,10 @@ class Board3DView(context: Context, fromBack: Boolean) : GLSurfaceView(context) 
 
     var onProblem: (() -> Unit)? = null
 
+    /** A tap on a part (its board footprint) or on nothing (-1). */
+    var onPick: ((Int) -> Unit)? = null
+    private var selected = IntArray(0)
+
     private val gestureDetector = GestureDetector(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
@@ -86,6 +90,11 @@ class Board3DView(context: Context, fromBack: Boolean) : GLSurfaceView(context) 
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 zoomAt(2.0, e.x.toDouble(), e.y.toDouble())
+                return true
+            }
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                pickAt(e.x.toDouble(), e.y.toDouble())
                 return true
             }
         },
@@ -122,6 +131,25 @@ class Board3DView(context: Context, fromBack: Boolean) : GLSurfaceView(context) 
         // an edited board keeps the point of view
         if (first || keepFitted) fitNow()
         requestRender()
+    }
+
+    /** Footprints whose parts are drawn in the selection colour. */
+    fun setSelected(footprints: IntArray) {
+        if (footprints.contentEquals(selected)) return
+        selected = footprints
+        withRenderer { r -> NativeCore.sceneRendererSetSelected(r, footprints) }
+        requestRender()
+    }
+
+    /** The part under a view point, through the same camera the frame is drawn with. */
+    private fun pickAt(x: Double, y: Double) {
+        val w = width.coerceAtLeast(1).toDouble()
+        val h = height.coerceAtLeast(1).toDouble()
+        val view = synchronized(cameraLock) { camera.copyOf() }
+        val footprint = scene?.withHandle { s ->
+            NativeCore.scenePick(s, view, w / h, x / w * 2.0 - 1.0, 1.0 - y / h * 2.0)
+        } ?: -1
+        onPick?.invoke(footprint)
     }
 
     fun request(request: View3DRequest?) {
@@ -358,8 +386,11 @@ fun Board3DCanvas(
     fromBack: Boolean,
     onProblem: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: IntArray = IntArray(0),
+    onPick: (Int) -> Unit = {},
 ) {
     val latestOnProblem by rememberUpdatedState(onProblem)
+    val latestOnPick by rememberUpdatedState(onPick)
     var surfaceView by remember { mutableStateOf<Board3DView?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -382,10 +413,12 @@ fun Board3DCanvas(
             Board3DView(context, fromBack).also { view ->
                 surfaceView = view
                 view.onProblem = { latestOnProblem() }
+                view.onPick = { fp -> latestOnPick(fp) }
             }
         },
         update = { view ->
             view.setScene(scene)
+            view.setSelected(selected)
             view.request(request)
         },
         onRelease = { view ->

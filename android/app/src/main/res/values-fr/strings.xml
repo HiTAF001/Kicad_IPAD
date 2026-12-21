@@ -619,4 +619,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Vérifie les broches, les fils, les étiquettes, les feuilles, les broches d’alimentation et les références sur toutes les feuilles.</string>
     <string name="t_the_schematic_changed_since_this_check">Le schéma a changé depuis cette vérification</string>
     <string name="t_excluded">Exclus : %1$s</string>
+    <string name="t_items_deleted">%1$d éléments supprimés</string>
+    <string name="t_these_items_cannot_be_copied">Ces éléments ne peuvent pas être copiés.</string>
+    <string name="t_items_copied">%1$d éléments copiés</string>
+    <string name="t_no_matching_part_in_the_other_view">Aucun composant correspondant dans l\'autre vue.</string>
+    <string name="t_delete_items">Supprimer %1$d éléments</string>
+    <string name="t_flip_to_the_other_side">Retourner sur l\'autre face</string>
+    <string name="t_stop_selecting_several_items">Arrêter la sélection multiple</string>
+    <string name="t_select_several_items">Sélectionner plusieurs éléments</string>
+    <string name="t_copy">Copier</string>
+    <string name="t_paste">Coller</string>
+    <string name="t_cut">Couper</string>
+    <string name="t_back_side">Face arrière</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Placée sur la face arrière sous le contour de la carte ; faites-la glisser à sa place.</string>
+    <string name="t_show_on_board">Afficher sur la carte</string>
+    <string name="t_show_in_schematic">Afficher dans le schéma</string>
+    <string name="t_items_selected">%1$d éléments sélectionnés</string>
+    <string name="t_select_none">Tout désélectionner</string>
 </resources>

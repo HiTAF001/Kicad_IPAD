@@ -620,4 +620,21 @@
     <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Checks pins, wires, labels, sheets, power pins and references on all sheets.</string>
     <string name="t_the_schematic_changed_since_this_check">The schematic changed since this check</string>
     <string name="t_excluded">Excluded: %1$s</string>
+    <string name="t_items_deleted">%1$d items deleted</string>
+    <string name="t_these_items_cannot_be_copied">These items cannot be copied.</string>
+    <string name="t_items_copied">%1$d items copied</string>
+    <string name="t_no_matching_part_in_the_other_view">No matching part in the other view.</string>
+    <string name="t_delete_items">Delete %1$d items</string>
+    <string name="t_flip_to_the_other_side">Flip to the other side</string>
+    <string name="t_stop_selecting_several_items">Stop selecting several items</string>
+    <string name="t_select_several_items">Select several items</string>
+    <string name="t_copy">Copy</string>
+    <string name="t_paste">Paste</string>
+    <string name="t_cut">Cut</string>
+    <string name="t_back_side">Back side</string>
+    <string name="t_placed_on_the_back_side_below_the_board_outline_">Placed on the back side below the board outline; drag it into place.</string>
+    <string name="t_show_on_board">Show on board</string>
+    <string name="t_show_in_schematic">Show in schematic</string>
+    <string name="t_items_selected">%1$d items selected</string>
+    <string name="t_select_none">Select none</string>
 </resources>

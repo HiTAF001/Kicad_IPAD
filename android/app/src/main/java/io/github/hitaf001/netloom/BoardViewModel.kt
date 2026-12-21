@@ -5,6 +5,8 @@ package io.github.hitaf001.netloom
 
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -69,6 +71,9 @@ import io.github.hitaf001.netloom.core.SchematicEdit
 import io.github.hitaf001.netloom.core.SchematicSymbolEntry
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.Selection
+import io.github.hitaf001.netloom.core.SelectRect
+import io.github.hitaf001.netloom.core.ClipboardKind
+import io.github.hitaf001.netloom.core.toIntArray
 import io.github.hitaf001.netloom.core.SheetEntry
 import io.github.hitaf001.netloom.core.StackupChange
 import io.github.hitaf001.netloom.core.WriteAccessDeniedException
@@ -344,6 +349,12 @@ data class BoardUiState(
     val isRebuilding: Boolean = false,
     val isSaving: Boolean = false,
     val dragPreview: PointD? = null,
+    /** The select tool: a drag draws a selection rectangle, a tap adds or removes an item. */
+    val selectTool: Boolean = false,
+    /** Several items selected together (two or more; one item stays in [selection]). */
+    val multiSelection: List<PickedItem> = emptyList(),
+    /** The selection rectangle being drawn. */
+    val selectRect: SelectRect? = null,
     val gridStep: Double = 1.27,
     val activeEditSheet: EditSheet? = null,
     val toast: Toast? = null,
@@ -608,9 +619,45 @@ data class BoardUiState(
 
     val highlight: HighlightSpec?
         get() {
+            if (multiSelection.size >= 2) {
+                return HighlightSpec(multiSelection[0], wholeNet = false, others = multiSelection.drop(1))
+            }
             val sel = selection ?: return null
             val wholeNet = (highlightWholeNet || sel.item.itemType == ItemType.NOTHING) && sel.item.net > 0
             return HighlightSpec(sel.item, wholeNet)
+        }
+
+    /** Whether Copy has something to copy: the group, or one item the edit bar works on. */
+    val canCopy: Boolean
+        get() {
+            if (!editMode) return false
+            if (multiSelection.isNotEmpty()) return true
+            if (isSchematicView) return schematicEditItem != null
+            val type = selection?.item?.itemType ?: return false
+            return editFootprint != null || type == ItemType.TRACK || type == ItemType.ARC ||
+                type == ItemType.VIA || type == ItemType.SHAPE || type == ItemType.TEXT || type == ItemType.ZONE
+        }
+
+    /** Whether the selection has a part to show in the other view ("Show on board" / "Show in schematic"). */
+    val canShowInOtherView: Boolean
+        get() {
+            if (!canSwitchView) return false
+            val items = multiSelection.ifEmpty { listOfNotNull(selection?.item) }
+            return items.any { item ->
+                item.itemType == ItemType.FOOTPRINT || item.itemType == ItemType.SCH_SYMBOL ||
+                    (item.itemType == ItemType.SCH_PIN && item.footprint >= 0) ||
+                    (board?.isSchematic == false && item.footprint >= 0)
+            }
+        }
+
+    /** Footprints whose 3D parts are highlighted: the selection and the group. */
+    val selectedFootprints: IntArray
+        get() {
+            if (isSchematicView) return IntArray(0)
+            val items = multiSelection.ifEmpty { listOfNotNull(selection?.item) }
+            return items.mapNotNull { item ->
+                if (item.itemType == ItemType.FOOTPRINT) item.index else item.footprint.takeIf { it >= 0 }
+            }.distinct().toIntArray()
         }
 
     val selectedSheetTarget: Int?
@@ -743,6 +790,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         data object None : Reselect
         data class Item(val item: PickedItem) : Reselect
         data class Footprint(val reference: String, val index: Int) : Reselect
+        data class Items(val items: List<PickedItem>) : Reselect
     }
 
     private var document: BoardDocument? = null
@@ -1089,6 +1137,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             "view3d" -> setView3D(true)
+
+            // Several footprints taken with a left-to-right selection rectangle (kept on screen).
+            "multiselect" -> runMultiSelectDemo(board, target)
+
+            // A footprint selected on the board, then the schematic with the same symbol selected.
+            "crossprobe" -> {
+                selectFootprint(target)
+                switchView()
+            }
+
+            // A footprint selected and drawn highlighted in the 3D view.
+            "select3d" -> {
+                selectFootprint(target)
+                setView3D(true)
+            }
 
             "drc" -> openPanel(ActivePanel.DRC)
 
@@ -1734,6 +1797,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 isFullScreen = state.isFullScreen && keepLayers,
                 cursorText = null,
                 selection = null,
+                selectTool = false,
+                multiSelection = emptyList(),
+                selectRect = null,
                 highlightWholeNet = false,
                 measureMode = false,
                 measureA = null,
@@ -1795,6 +1861,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         watch(watchList())
+        applyCrossProbe()
     }
 
     /** Whether "Save" can write [view] over the file or files it was opened from. */
@@ -1815,6 +1882,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val current = state.board ?: return
         val project = state.project ?: return
         if (!state.canSwitchView) return
+        pendingCross = crossSource(state, explicit = nextCrossExplicit)
 
         val parked = ParkedView(
             board = current,
@@ -1881,6 +1949,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 presentView(nextView, project = project, keepLayers = false)
             }.onFailure { error ->
+                pendingCross = null
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -1889,6 +1958,457 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    // ---- Several items at once, flipping, the clipboard, cross-probing (week plan step 3) ---
+
+    /** What a one-finger drag does while a group selection is possible. */
+    private enum class GroupDrag { RECT, MOVE }
+
+    private var groupDrag: GroupDrag? = null
+    private var groupDragStart = PointD(0.0, 0.0)
+    private var lastTapPoint: PointD? = null
+
+    /** The selection to find in the other view of the project after [switchView]. */
+    private data class CrossSource(
+        val items: List<PickedItem>,
+        val fromSchematic: Boolean,
+        val sheet: Int,
+        val explicit: Boolean,
+    )
+
+    private var pendingCross: CrossSource? = null
+
+    fun toggleSelectTool() {
+        setSelectTool(!_uiState.value.selectTool)
+    }
+
+    /** The select tool: a drag draws a selection rectangle, a tap adds or removes an item. */
+    fun setSelectTool(enabled: Boolean) {
+        val state = _uiState.value
+        if (enabled == state.selectTool) return
+        if (enabled && (!state.editMode || !state.canEdit)) return
+
+        _uiState.update { s ->
+            if (enabled) {
+                s.copy(
+                    selectTool = true,
+                    drawTool = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
+                    measureMode = false,
+                    activeEditSheet = null,
+                    multiSelection = s.multiSelection.ifEmpty { listOfNotNull(groupItemOf(s)) },
+                )
+            } else {
+                s.copy(selectTool = false, selectRect = null)
+            }
+        }
+    }
+
+    /** The one item a group starts from: the item the edit bar works on. */
+    private fun groupItemOf(state: BoardUiState): PickedItem? {
+        if (state.isSchematicView) return state.schematicEditItem
+        state.editFootprint?.let { return PickedItem.footprint(it) }
+        val item = state.selection?.item ?: return null
+        return item.takeIf {
+            it.itemType == ItemType.TRACK || it.itemType == ItemType.ARC || it.itemType == ItemType.VIA ||
+                it.itemType == ItemType.SHAPE || it.itemType == ItemType.TEXT || it.itemType == ItemType.ZONE
+        }
+    }
+
+    /** The items a group action works on: the group, else the one selected item. */
+    private fun groupItems(state: BoardUiState): List<PickedItem> =
+        state.multiSelection.ifEmpty { listOfNotNull(groupItemOf(state)) }
+
+    private fun sameItem(a: PickedItem, b: PickedItem): Boolean = a.type == b.type && a.index == b.index
+
+    /** One item keeps the normal selection card and edit bar; several show the group bar. */
+    private fun setGroup(board: LoadedBoard, items: List<PickedItem>) {
+        when (items.size) {
+            0 -> _uiState.update { it.copy(multiSelection = emptyList(), selection = null, highlightWholeNet = false) }
+            1 -> {
+                selectItem(board, items[0], items, tapPoint = null)
+                _uiState.update { it.copy(multiSelection = items, highlightWholeNet = false) }
+            }
+            else -> _uiState.update {
+                it.copy(multiSelection = items, selection = null, highlightWholeNet = false, activeEditSheet = null)
+            }
+        }
+    }
+
+    fun clearGroup() {
+        _uiState.update { it.copy(multiSelection = emptyList(), selection = null, selectRect = null) }
+    }
+
+    private fun groupCandidates(state: BoardUiState, board: LoadedBoard, point: PointD, tolerance: Double): List<PickedItem> {
+        val hits = board.pick(
+            point = point,
+            tolerance = tolerance,
+            visible = visibilityBytes(board, state.visibleSlots),
+            hiddenKinds = hiddenKindMask(state.hiddenKinds),
+            flipped = if (state.isSchematicView) false else state.flipped,
+        )
+        return if (state.isSchematicView) schematicEditCandidates(hits) else editCandidates(hits)
+    }
+
+    /** A tap with the select tool adds the item under the finger to the group or takes it out. */
+    private fun toggleGroupItem(state: BoardUiState, board: LoadedBoard, point: PointD, tolerance: Double) {
+        val hit = groupCandidates(state, board, point, tolerance).firstOrNull() ?: return
+        val current = groupItems(state)
+        val next = if (current.any { sameItem(it, hit) }) current.filterNot { sameItem(it, hit) } else current + hit
+        setGroup(board, next)
+    }
+
+    /** Called first by [dragCanBegin]: a drag on the group moves it, elsewhere the select tool draws a rectangle. */
+    private fun groupDragCanBegin(state: BoardUiState, board: LoadedBoard, point: PointD, tolerance: Double): Boolean? {
+        groupDrag = null
+        if (!state.editMode || !state.canEdit) return null
+        if (!state.selectTool && state.multiSelection.size < 2) return null
+
+        val group = state.multiSelection
+        if (group.size >= 2 || (state.selectTool && group.isNotEmpty())) {
+            val hits = groupCandidates(state, board, point, tolerance)
+            if (hits.any { h -> group.any { sameItem(it, h) } }) {
+                groupDrag = GroupDrag.MOVE
+                return true
+            }
+        }
+        if (!state.selectTool) return null
+
+        groupDrag = GroupDrag.RECT
+        groupDragStart = point
+        _uiState.update { it.copy(selectRect = SelectRect(point, point)) }
+        return true
+    }
+
+    private fun groupStep(state: BoardUiState): Double =
+        if (state.isSchematicView) SCHEMATIC_GRID else state.gridStep
+
+    private fun snapGroupDelta(state: BoardUiState, raw: PointD): PointD {
+        val step = groupStep(state)
+        if (step <= 0.0) return raw
+        return PointD(roundHalfAwayFromZero(raw.x / step) * step, roundHalfAwayFromZero(raw.y / step) * step)
+    }
+
+    /** [dragSnapped] while a group drag runs; null otherwise. */
+    private fun groupDragSnapped(raw: PointD): PointD? {
+        val state = _uiState.value
+        return when (groupDrag) {
+            GroupDrag.RECT -> {
+                val end = PointD(groupDragStart.x + raw.x, groupDragStart.y + raw.y)
+                _uiState.update { it.copy(selectRect = SelectRect(groupDragStart, end)) }
+                PointD(0.0, 0.0)
+            }
+            GroupDrag.MOVE -> snapGroupDelta(state, raw)
+            null -> null
+        }
+    }
+
+    /** [dragEnded] while a group drag runs; null otherwise. */
+    private fun groupDragEnded(raw: PointD): Boolean? {
+        val mode = groupDrag ?: return null
+        groupDrag = null
+        val state = _uiState.value
+        val board = state.board ?: return false
+
+        if (mode == GroupDrag.RECT) {
+            val rect = SelectRect(groupDragStart, PointD(groupDragStart.x + raw.x, groupDragStart.y + raw.y))
+            _uiState.update { it.copy(selectRect = null) }
+            val found = board.pickRect(
+                a = rect.start,
+                b = rect.end,
+                inside = rect.inside,
+                visible = visibilityBytes(board, state.visibleSlots),
+                hiddenKinds = hiddenKindMask(state.hiddenKinds),
+                flipped = if (state.isSchematicView) false else state.flipped,
+            )
+            val current = groupItems(state)
+            val merged = (current + found).distinctBy { it.type to it.index }
+            setGroup(board, merged)
+            return false
+        }
+
+        val delta = snapGroupDelta(state, raw)
+        if (hypot(delta.x, delta.y) <= 1e-6) return false
+        val items = groupItems(state)
+        if (items.isEmpty()) return false
+
+        if (state.isSchematicView) {
+            return performSchematic(Reselect.Items(items)) { b, doc ->
+                SchematicEdit.move(doc, b, items.toIntArray(), delta.x, delta.y, drag = true)
+            }
+        }
+        return if (perform(Reselect.Items(items)) { b, doc -> b.moveItems(items, delta.x, delta.y, doc) }) {
+            _uiState.update { it.copy(dragPreview = delta) }
+            true
+        } else {
+            false
+        }
+    }
+
+    /** Rotates the group (or the selected item); the schematic always turns 90° counter-clockwise, as KiCad's R. */
+    fun rotateGroup(degrees: Double = 90.0) {
+        val state = _uiState.value
+        val items = groupItems(state)
+        if (items.isEmpty()) return
+        if (state.isSchematicView) {
+            performSchematic(Reselect.Items(items)) { b, doc -> SchematicEdit.rotateItems(doc, b, items.toIntArray()) }
+            return
+        }
+        val board = state.board ?: return
+        val centre = board.selectionCentre(items) ?: return
+        perform(Reselect.Items(items)) { b, doc -> b.rotateItems(items, centre, degrees, doc) }
+    }
+
+    /** Flips the group (or the selected footprint) to the other side, as KiCad's F. */
+    fun flipGroup() {
+        val state = _uiState.value
+        if (state.isSchematicView) return
+        val items = groupItems(state)
+        if (items.isEmpty()) return
+        val board = state.board ?: return
+        val centre = board.selectionCentre(items) ?: return
+        val toBack = items.any { it.itemType == ItemType.FOOTPRINT && board.footprints.getOrNull(it.index)?.back == false }
+        if (perform(Reselect.Items(items)) { b, doc -> b.flipItems(items, centre, doc) }) {
+            showToast(app.tr(if (toBack) "Moved to the back side" else "Moved to the front side"))
+        }
+    }
+
+    /** Mirrors the schematic group: [vertical] = top and bottom (KiCad's X), else left and right (Y). */
+    fun mirrorGroup(vertical: Boolean) {
+        val state = _uiState.value
+        if (!state.isSchematicView) return
+        val items = groupItems(state)
+        if (items.isEmpty()) return
+        performSchematic(Reselect.Items(items)) { b, doc ->
+            SchematicEdit.mirrorItems(doc, b, items.toIntArray(), mirrorX = vertical)
+        }
+    }
+
+    fun deleteGroup() {
+        val state = _uiState.value
+        val items = groupItems(state)
+        if (items.isEmpty()) return
+        val deleted = if (state.isSchematicView) {
+            performSchematic(Reselect.None) { b, doc -> SchematicEdit.delete(doc, b, items.toIntArray()) }
+        } else {
+            perform(Reselect.None) { b, doc -> b.deleteItems(items, doc) }
+        }
+        if (deleted) {
+            _uiState.update { it.copy(multiSelection = emptyList(), selection = null) }
+            showToast(app.tr("%lld items deleted", items.size), offersUndo = true)
+        }
+    }
+
+    /** Copies the group as KiCad clipboard text, which KiCad can paste too. */
+    fun copyGroup(): Boolean {
+        val state = _uiState.value
+        val board = state.board ?: return false
+        val items = groupItems(state)
+        if (items.isEmpty()) return false
+
+        val text = try {
+            if (state.isSchematicView) {
+                val doc = schDocument ?: return false
+                val centre = groupBounds(board, items)?.let { PointD(it.midX, (it.minY + it.maxY) / 2.0) }
+                    ?: return false
+                val anchor = snapGroupPoint(state, centre)
+                SchematicEdit.copy(doc, board, items.toIntArray(), anchor.x, anchor.y)
+            } else {
+                val doc = document ?: return false
+                val centre = board.selectionCentre(items) ?: return false
+                board.copy(items, snapGroupPoint(state, centre), doc)
+            }
+        } catch (t: Throwable) {
+            null
+        }
+        if (text.isNullOrEmpty()) {
+            showToast(app.tr("These items cannot be copied."), isError = true)
+            return false
+        }
+
+        val clipboard = app.getSystemService(ClipboardManager::class.java) ?: return false
+        clipboard.setPrimaryClip(ClipData.newPlainText("KiCad", text))
+        showToast(app.tr("%lld items copied", items.size))
+        return true
+    }
+
+    fun cutGroup() {
+        if (copyGroup()) {
+            deleteGroup()
+        }
+    }
+
+    /** Pastes KiCad clipboard text at the last tapped point (else the middle of the board); the pasted items become the group. */
+    fun pasteClipboard() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (!state.editMode || !state.canEdit) return
+
+        val clipboard = app.getSystemService(ClipboardManager::class.java)
+        val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(app)?.toString()
+        val kind = NativeCore.clipboardKind(text)
+        val fits = if (state.isSchematicView) {
+            kind == ClipboardKind.SCHEMATIC
+        } else {
+            kind == ClipboardKind.BOARD || kind == ClipboardKind.FOOTPRINT
+        }
+        if (text == null || !fits) {
+            showToast(
+                app.tr(if (state.isSchematicView) "The clipboard holds no schematic items." else "The clipboard holds no board items."),
+                isError = true,
+            )
+            return
+        }
+
+        val bounds = board.bounds
+        val at = snapGroupPoint(state, lastTapPoint ?: PointD(bounds.midX, (bounds.minY + bounds.maxY) / 2.0))
+        var first = -1
+        val pasted = if (state.isSchematicView) {
+            performSchematic(Reselect.None) { b, doc -> first = SchematicEdit.paste(doc, b, text, at.x, at.y) }
+        } else {
+            perform(Reselect.None) { b, doc -> first = b.paste(text, at, doc) }
+        }
+        if (pasted && first >= 0) {
+            pendingGroupSince = first
+        }
+    }
+
+    /** Document position of the first pasted item, to select the pasted items after the rebuild. */
+    private var pendingGroupSince: Int? = null
+
+    private fun snapGroupPoint(state: BoardUiState, p: PointD): PointD {
+        val step = groupStep(state)
+        if (step <= 0.0) return p
+        return PointD(roundHalfAwayFromZero(p.x / step) * step, roundHalfAwayFromZero(p.y / step) * step)
+    }
+
+    private fun groupBounds(board: LoadedBoard, items: List<PickedItem>): BoardBounds? {
+        var out: BoardBounds? = null
+        for (item in items) {
+            val b = board.boundsOf(item, wholeNet = false) ?: continue
+            out = out?.let {
+                BoardBounds(minOf(it.minX, b.minX), minOf(it.minY, b.minY), maxOf(it.maxX, b.maxX), maxOf(it.maxY, b.maxY))
+            } ?: b
+        }
+        return out
+    }
+
+    fun focusOnGroupNow() {
+        focusOnGroup()
+    }
+
+    private fun focusOnGroup() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val bounds = groupBounds(board, groupItems(state)) ?: return
+        focus(bounds, minSize = 3.0, reserveRight = true)
+    }
+
+    /** The group after a rebuild: the same items, or the pasted ones. */
+    private fun restoreGroup(reselect: Reselect, loaded: LoadedBoard): List<PickedItem> {
+        val since = pendingGroupSince
+        pendingGroupSince = null
+        if (since != null) return loaded.itemsSince(since)
+        return when (reselect) {
+            is Reselect.Items -> reselect.items.takeIf { it.size >= 2 }.orEmpty()
+            else -> emptyList()
+        }
+    }
+
+    /** Flips the selected footprint to the other side (KiCad's F). */
+    fun flipFootprint() {
+        flipGroup()
+    }
+
+    // ---- Cross-probing: the same part in the schematic, on the board and in 3D -------------
+
+    private fun crossSource(state: BoardUiState, explicit: Boolean): CrossSource? {
+        val board = state.board ?: return null
+        val items = state.multiSelection.ifEmpty { listOfNotNull(state.selection?.item) }
+        if (items.isEmpty()) return null
+        return CrossSource(items, board.isSchematic, board.sheetIndex, explicit)
+    }
+
+    /** Board footprints of the symbols (or their pins) of a schematic selection. */
+    private fun crossFootprints(source: CrossSource, pcb: LoadedBoard, sch: LoadedBoard): List<Int> =
+        source.items.mapNotNull { item ->
+            when (item.itemType) {
+                ItemType.SCH_SYMBOL -> item.index
+                ItemType.SCH_PIN -> item.footprint.takeIf { it >= 0 }
+                else -> null
+            }
+        }.distinct().mapNotNull { pcb.crossFootprint(sch, source.sheet, it) }.distinct()
+
+    /** Schematic symbols (sheet, index) of the footprints of a board selection. */
+    private fun crossSymbolsOf(source: CrossSource, pcb: LoadedBoard, sch: LoadedBoard): List<Pair<Int, Int>> =
+        source.items.mapNotNull { item ->
+            if (item.itemType == ItemType.FOOTPRINT) item.index else item.footprint.takeIf { it >= 0 }
+        }.distinct().flatMap { pcb.crossSymbols(sch, it) }.distinct()
+
+    /** The next [switchView] comes from "Show on board" / "Show in schematic": say so when nothing matches. */
+    private var nextCrossExplicit = false
+
+    /** "Show on board" / "Show in schematic": the other view with the same part selected. */
+    fun showInOtherView() {
+        if (!_uiState.value.canShowInOtherView) return
+        nextCrossExplicit = true
+        switchView()
+        nextCrossExplicit = false
+    }
+
+    /** Selects in the view just shown what was selected in the other one. */
+    private fun applyCrossProbe() {
+        val source = pendingCross ?: return
+        pendingCross = null
+        val state = _uiState.value
+        val board = state.board ?: return
+        val other = parkedView?.board ?: return
+        if (board.isSchematic == source.fromSchematic) return
+
+        if (!board.isSchematic) {
+            val items = crossFootprints(source, board, other)
+                .filter { it in board.footprints.indices }
+                .map { PickedItem.footprint(it) }
+            if (items.isEmpty()) {
+                if (source.explicit) showToast(app.tr("No matching part in the other view."), isError = true)
+                return
+            }
+            setGroup(board, items)
+            if (items.size == 1) focusOnSelection() else focusOnGroup()
+            return
+        }
+
+        val symbols = crossSymbolsOf(source, other, board)
+        if (symbols.isEmpty()) {
+            if (source.explicit) showToast(app.tr("No matching part in the other view."), isError = true)
+            return
+        }
+        val sheet = if (symbols.any { it.first == board.sheetIndex }) board.sheetIndex else symbols.first().first
+        val here = symbols.filter { it.first == sheet }.map { it.second }
+        if (sheet == board.sheetIndex) {
+            setGroup(board, here.map { PickedItem.symbol(it) })
+            if (here.size == 1) focusOnSelection() else focusOnGroup()
+        } else {
+            openSheet(sheet, SheetFollowUp.SelectSymbol(here.first()))
+        }
+    }
+
+    /** A tap in the 3D view: the part's footprint becomes the selection (-1 clears it). */
+    fun pick3D(footprint: Int) {
+        val board = _uiState.value.board ?: return
+        if (footprint < 0 || footprint !in board.footprints.indices) {
+            _uiState.update { it.copy(selection = null, multiSelection = emptyList()) }
+            return
+        }
+        val item = PickedItem.footprint(footprint)
+        selectItem(board, item, listOf(item), tapPoint = null)
+        _uiState.update { it.copy(multiSelection = emptyList(), highlightWholeNet = false) }
     }
 
     // ---- Pending action dialogs (never lose edits) ------------------------------------------
@@ -2426,6 +2946,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         val cursor = String.format(Locale.US, "X %.3f mm   Y %.3f mm", point.x, point.y)
         _uiState.update { it.copy(cursorText = cursor) }
+        lastTapPoint = point
+
+        if (state.selectTool && state.editMode) {
+            toggleGroupItem(state, board, point, tolerance)
+            return
+        }
+        if (state.multiSelection.isNotEmpty()) {
+            _uiState.update { it.copy(multiSelection = emptyList()) }
+        }
 
         if (state.measureMode) {
             measureTap(board, point, tolerance)
@@ -2731,6 +3260,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 s.copy(
                     editMode = false,
+                    selectTool = false,
+                    multiSelection = emptyList(),
+                    selectRect = null,
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
@@ -2863,7 +3395,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val wasErcRunning = oldState.ercRunning
             val loaded = payload.board
             val slotCount = loaded.slots.size
-            val restored = restoreSelection(reselect, loaded)
+            val group = restoreGroup(reselect, loaded)
+            val restored = if (group.size == 1) {
+                restoreSelection(Reselect.Item(group[0]), loaded)
+            } else if (group.isEmpty()) {
+                restoreSelection(reselect, loaded)
+            } else {
+                null
+            }
             val sheetToOpen = pendingEditSheet
             pendingEditSheet = null
 
@@ -2890,6 +3429,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     dragPreview = null,
                     visibleSlots = state.visibleSlots.filterTo(LinkedHashSet()) { it < slotCount },
                     selection = restored,
+                    multiSelection = group,
                     activeEditSheet = sheetToOpen ?: state.activeEditSheet,
                     drcRunning = false,
                     ercRunning = if (loaded.isSchematic) false else state.ercRunning,
@@ -2957,6 +3497,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val item: PickedItem = when (reselect) {
             Reselect.None -> return null
             is Reselect.Item -> reselect.item
+            is Reselect.Items -> reselect.items.singleOrNull() ?: return null
             is Reselect.Footprint -> {
                 val matches = loaded.footprints.filter { it.reference == reselect.reference }
                 when {
@@ -2985,6 +3526,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun rotateSelection(degrees: Double) {
+        if (_uiState.value.multiSelection.size >= 2) {
+            rotateGroup(degrees)
+            return
+        }
         val fp = _uiState.value.editFootprint ?: return
         perform(Reselect.Item(PickedItem.footprint(fp))) { board, doc ->
             board.rotateFootprint(fp, degrees, doc)
@@ -2992,6 +3537,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteSelection() {
+        if (_uiState.value.multiSelection.size >= 2) {
+            deleteGroup()
+            return
+        }
         val target = deleteTarget() ?: return
         if (perform(Reselect.None) { board, doc -> board.delete(target.item, doc) }) {
             _uiState.update { it.copy(selection = null) }
@@ -3363,6 +3912,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dragCanBegin(point: PointD, tolerance: Double): Boolean {
         val state = _uiState.value
+        state.board?.let { b -> groupDragCanBegin(state, b, point, tolerance)?.let { return it } }
         if (!state.editMode || state.drawTool || state.zoneDrawTool ||
             state.schematicWireTool || state.schematicPlaceTool != null || !state.canEdit
         ) {
@@ -3398,6 +3948,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Offset that places the footprint anchor onto the active grid step (schematics: 50 mil steps). */
     fun dragSnapped(raw: PointD): PointD {
+        groupDragSnapped(raw)?.let { return it }
         val state = _uiState.value
         if (state.isSchematicView) {
             return PointD(
@@ -3419,6 +3970,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dragEnded(raw: PointD): Boolean {
+        groupDragEnded(raw)?.let { return it }
         val delta = dragSnapped(raw)
         if (hypot(delta.x, delta.y) <= 1e-6) return false
 
@@ -3582,6 +4134,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun rotateSchematicSelection() {
+        if (_uiState.value.multiSelection.size >= 2) {
+            rotateGroup(90.0)
+            return
+        }
         val state = _uiState.value
         val item = state.schematicEditItem ?: return
         if (!state.schematicCanRotate) return
@@ -3591,6 +4147,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun mirrorSchematicSelection(vertical: Boolean) {
+        if (_uiState.value.multiSelection.size >= 2) {
+            mirrorGroup(vertical)
+            return
+        }
         val state = _uiState.value
         val item = state.schematicEditItem ?: return
         if (!state.schematicCanRotate) return
@@ -3600,6 +4160,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteSchematicSelection() {
+        if (_uiState.value.multiSelection.size >= 2) {
+            deleteGroup()
+            return
+        }
         val state = _uiState.value
         val item = state.schematicEditItem ?: return
         val title = state.selection?.info?.title.orEmpty()
@@ -3850,6 +4414,25 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             showToast(app.tr("References changed: %lld", changed), offersUndo = true)
         }
+    }
+
+    private fun runMultiSelectDemo(board: LoadedBoard, target: Int) {
+        setEditMode(true)
+        setSelectTool(true)
+        val b = board.boundsOf(PickedItem.footprint(target), wholeNet = false) ?: return
+        val rect = SelectRect(PointD(b.minX - 12.0, b.minY - 8.0), PointD(b.maxX + 12.0, b.maxY + 8.0))
+        val state = _uiState.value
+        val found = board.pickRect(
+            a = rect.start,
+            b = rect.end,
+            inside = true,
+            visible = visibilityBytes(board, state.visibleSlots),
+            hiddenKinds = hiddenKindMask(state.hiddenKinds),
+            flipped = state.flipped,
+        )
+        setGroup(board, found)
+        _uiState.update { it.copy(selectRect = rect) }
+        focus(BoardBounds(rect.start.x, rect.start.y, rect.end.x, rect.end.y), minSize = 30.0, reserveRight = true)
     }
 
     private fun runSchematicToolDemo(demo: String) {
@@ -4427,10 +5010,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Places the footprint on show below the board (as KiCad does), selected for moving. */
-    fun placeFootprint(reference: String, value: String, angle: Double) {
+    fun placeFootprint(reference: String, value: String, angle: Double, back: Boolean = false) {
         val footprint = _uiState.value.browser.preview?.footprint ?: return
         closePlacement()
-        placeFootprint(footprint, reference, value, angle)
+        placeFootprint(footprint, reference, value, angle, back = back)
     }
 
     private fun placeFootprint(
@@ -4439,6 +5022,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         value: String,
         angle: Double,
         focus: Boolean = true,
+        back: Boolean = false,
     ) {
         val board = _uiState.value.board ?: return
         val b = board.bounds
@@ -4450,7 +5034,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         setEditMode(true)
         focusAfterRebuild = focus
         val placed = perform(Reselect.Footprint(reference, board.footprints.size)) { current, doc ->
-            current.addFootprint(footprint, position, angle, reference, value, doc)
+            if (back) {
+                current.placeFootprint(footprint, position, angle, back = true, reference, value, doc)
+            } else {
+                current.addFootprint(footprint, position, angle, reference, value, doc)
+            }
         }
         if (!placed) focusAfterRebuild = false
     }

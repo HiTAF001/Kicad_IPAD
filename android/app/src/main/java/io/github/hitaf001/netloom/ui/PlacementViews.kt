@@ -38,6 +38,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
@@ -257,6 +258,7 @@ private fun FootprintBrowserDialog(
     var reference by rememberSaveable { mutableStateOf("") }
     var value by rememberSaveable { mutableStateOf("") }
     var angle by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var back by rememberSaveable { mutableStateOf(false) }
     var showDetail by rememberSaveable { mutableStateOf(false) }
     val preview = state.browser.preview
     val detailOnly = !isWide && showDetail && preview != null
@@ -308,7 +310,7 @@ private fun FootprintBrowserDialog(
                         }
                     } else {
                         TextButton(
-                            onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle) },
+                            onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle, back) },
                             enabled = preview != null && !state.browser.loading && state.canEdit,
                         ) {
                             Text(tr("Place"))
@@ -348,6 +350,8 @@ private fun FootprintBrowserDialog(
                             onReference = { reference = it },
                             onValue = { value = it },
                             onAngle = { angle = it },
+                            back = back,
+                            onBack = { back = it },
                             picking = state.footprintPicking,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
@@ -375,6 +379,8 @@ private fun FootprintBrowserDialog(
                                 onReference = { reference = it },
                                 onValue = { value = it },
                                 onAngle = { angle = it },
+                                back = back,
+                                onBack = { back = it },
                                 picking = state.footprintPicking,
                             )
                         }
@@ -615,6 +621,8 @@ private fun FootprintDetail(
     onReference: (String) -> Unit,
     onValue: (String) -> Unit,
     onAngle: (Double) -> Unit,
+    back: Boolean = false,
+    onBack: (Boolean) -> Unit = {},
     picking: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -633,6 +641,8 @@ private fun FootprintDetail(
             onReference = onReference,
             onValue = onValue,
             onAngle = onAngle,
+            back = back,
+            onBack = onBack,
             picking = picking,
         )
     }
@@ -648,6 +658,8 @@ private fun FootprintPlacementFields(
     onReference: (String) -> Unit,
     onValue: (String) -> Unit,
     onAngle: (Double) -> Unit,
+    back: Boolean = false,
+    onBack: (Boolean) -> Unit = {},
     picking: Boolean = false,
 ) {
     Column(
@@ -696,7 +708,20 @@ private fun FootprintPlacementFields(
                 }
             }
         }
-        FormNote(tr("Placed on the front side below the board outline; drag it into place."))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(tr("Back side"), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Switch(checked = back, onCheckedChange = onBack)
+        }
+        FormNote(
+            if (back) {
+                tr("Placed on the back side below the board outline; drag it into place.")
+            } else {
+                tr("Placed on the front side below the board outline; drag it into place.")
+            },
+        )
     }
 }
 

@@ -872,12 +872,13 @@ JNI_FN( void, rendererSetHighlight )( JNIEnv* aEnv, jclass, jlong aRenderer, jin
     if( !r )
         return;
 
-    kp_item item = {};
+    // one item or several (5 ints each)
+    const std::vector<kp_item> items = aItem ? readItems( aEnv, aItem ) : std::vector<kp_item>();
 
-    if( aItem && readItem( aEnv, aItem, item ) )
-        r->setHighlight( &item, aWholeNet != 0 );
+    if( !items.empty() )
+        r->setHighlight( items.data(), static_cast<int>( items.size() ), aWholeNet != 0 );
     else
-        r->setHighlight( nullptr, false );
+        r->setHighlight( nullptr, 0, false );
 }
 
 

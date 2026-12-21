@@ -40,6 +40,80 @@ bool readCamera( JNIEnv* aEnv, jdoubleArray aArray, kp_camera3d& aOut )
 }
 
 
+/// Inverse of a column-major 4x4 matrix; false when it has none.
+bool invert4( const float* aM, double* aOut )
+{
+    double m[16];
+
+    for( int i = 0; i < 16; i++ )
+        m[i] = aM[i];
+
+    double inv[16];
+    inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14]
+             + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14]
+             - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+    inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13]
+             + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13]
+              - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14]
+             - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+    inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14]
+             + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+    inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13]
+             - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+    inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13]
+              + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14]
+             + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+    inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14]
+             - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+    inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13]
+              + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+    inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13]
+              - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+    inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10]
+             - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10]
+             + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9]
+              - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9]
+              + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+
+    const double det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+
+    if( det == 0.0 )
+        return false;
+
+    for( int i = 0; i < 16; i++ )
+        aOut[i] = inv[i] / det;
+
+    return true;
+}
+
+
+/// A clip-space point (x, y, z) back to the world frame.
+void unproject( const double* aInv, double aX, double aY, double aZ, double* aOut )
+{
+    double w = 0.0;
+
+    for( int r = 0; r < 4; r++ )
+    {
+        const double v = aInv[r] * aX + aInv[4 + r] * aY + aInv[8 + r] * aZ + aInv[12 + r];
+
+        if( r < 3 )
+            aOut[r] = v;
+        else
+            w = v;
+    }
+
+    for( int r = 0; r < 3; r++ )
+        aOut[r] = w != 0.0 ? aOut[r] / w : aOut[r];
+}
+
+
 void writeCamera( JNIEnv* aEnv, jdoubleArray aArray, const kp_camera3d& aCamera )
 {
     const jdouble v[CAMERA_SIZE] = { aCamera.target[0], aCamera.target[1], aCamera.target[2],
@@ -213,4 +287,36 @@ JNI_FN( jboolean, sceneRendererDraw )( JNIEnv* aEnv, jclass, jlong aRenderer, ji
         return JNI_TRUE;
 
     return r->draw( aWidth, aHeight, camera ) ? JNI_TRUE : JNI_FALSE;
+}
+
+
+/** The footprint whose 3D part is under a view point (nx, ny from -1 to 1, y up), -1 if none. */
+JNI_FN( jint, scenePick )( JNIEnv* aEnv, jclass, jlong aScene, jdoubleArray aCamera, jdouble aAspect, jdouble aNx,
+                           jdouble aNy )
+{
+    const kp_scene3d* scene = scenePtr( aScene );
+    kp_camera3d       camera;
+
+    if( !scene || !readCamera( aEnv, aCamera, camera ) )
+        return -1;
+
+    const kp_frame3d frame = kp_camera3d_frame( &camera, scene, aAspect, 0 );
+    double           inv[16];
+
+    if( !invert4( frame.view_projection, inv ) )
+        return -1;
+
+    double nearPt[3], farPt[3];
+    unproject( inv, aNx, aNy, -1.0, nearPt );
+    unproject( inv, aNx, aNy, 1.0, farPt );
+    return kp_scene3d_pick( scene, nearPt[0], nearPt[1], nearPt[2], farPt[0] - nearPt[0], farPt[1] - nearPt[1],
+                            farPt[2] - nearPt[2] );
+}
+
+
+/** The board footprints whose parts are drawn highlighted. */
+JNI_FN( void, sceneRendererSetSelected )( JNIEnv* aEnv, jclass, jlong aRenderer, jintArray aFootprints )
+{
+    if( auto* r = ptr<SceneRenderer>( aRenderer ) )
+        r->setSelected( aFootprints ? fromJIntArray( aEnv, aFootprints ) : std::vector<int32_t>() );
 }
