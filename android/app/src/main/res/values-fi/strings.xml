@@ -586,4 +586,23 @@
     <string name="t_full_screen">Koko näyttö</string>
     <string name="t_exit_full_screen">Poistu koko näytöstä</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Pidä painiketta painettuna nähdäksesi sen nimen</string>
+    <string name="t_draw_wire">Piirrä johdin</string>
+    <string name="t_add_label">Lisää nimiö</string>
+    <string name="t_add_no_connect_flag">Lisää kytkemätön-merkki</string>
+    <string name="t_add_junction">Lisää liitoskohta</string>
+    <string name="t_local_label">Paikallinen nimiö</string>
+    <string name="t_global_label">Globaali nimiö</string>
+    <string name="t_hierarchical_label">Hierarkkinen nimiö</string>
+    <string name="t_label_text">Nimiön teksti</string>
+    <string name="t_label_type">Nimiön tyyppi</string>
+    <string name="t_text_direction">Tekstin suunta</string>
+    <string name="t_up">Ylös</string>
+    <string name="t_down">Alas</string>
+    <string name="t_tap_where_the_label_goes">Napauta kohtaa, johon nimiö tulee</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Napauta nastaa, joka jää kytkemättä</string>
+    <string name="t_tap_where_the_junction_goes">Napauta kohtaa, johon liitoskohta tulee</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Piirrä nastasta tai johtimen päästä</string>
+    <string name="t_wire_end">Johtimen pää</string>
+    <string name="t_grid_point">Ruudukon piste</string>
+    <string name="t_bus_entry">Väylän liitäntä</string>
 </resources>

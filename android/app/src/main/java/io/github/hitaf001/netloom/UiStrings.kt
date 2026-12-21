@@ -592,5 +592,24 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Full screen" -> R.string.t_full_screen
     "Exit full screen" -> R.string.t_exit_full_screen
     "Touch and hold a button to see its name" -> R.string.t_touch_and_hold_a_button_to_see_its_name
+    "Draw wire" -> R.string.t_draw_wire
+    "Add label" -> R.string.t_add_label
+    "Add no-connect flag" -> R.string.t_add_no_connect_flag
+    "Add junction" -> R.string.t_add_junction
+    "Local label" -> R.string.t_local_label
+    "Global label" -> R.string.t_global_label
+    "Hierarchical label" -> R.string.t_hierarchical_label
+    "Label text" -> R.string.t_label_text
+    "Label type" -> R.string.t_label_type
+    "Text direction" -> R.string.t_text_direction
+    "Up" -> R.string.t_up
+    "Down" -> R.string.t_down
+    "Tap where the label goes" -> R.string.t_tap_where_the_label_goes
+    "Tap the pin to leave unconnected" -> R.string.t_tap_the_pin_to_leave_unconnected
+    "Tap where the junction goes" -> R.string.t_tap_where_the_junction_goes
+    "Draw from a pin or wire end" -> R.string.t_draw_from_a_pin_or_wire_end
+    "Wire end" -> R.string.t_wire_end
+    "Grid point" -> R.string.t_grid_point
+    "Bus entry" -> R.string.t_bus_entry
     else -> null
 }

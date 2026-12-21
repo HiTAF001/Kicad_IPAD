@@ -586,4 +586,23 @@
     <string name="t_full_screen">Tam ekran</string>
     <string name="t_exit_full_screen">Tam ekrandan çık</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Bir düğmenin adını görmek için ona basılı tut</string>
+    <string name="t_draw_wire">Tel çiz</string>
+    <string name="t_add_label">Etiket ekle</string>
+    <string name="t_add_no_connect_flag">Bağlantısız işareti koy</string>
+    <string name="t_add_junction">Bağlantı noktası ekle</string>
+    <string name="t_local_label">Yerel etiket</string>
+    <string name="t_global_label">Genel etiket</string>
+    <string name="t_hierarchical_label">Hiyerarşik etiket</string>
+    <string name="t_label_text">Etiket metni</string>
+    <string name="t_label_type">Etiket türü</string>
+    <string name="t_text_direction">Yazı yönü</string>
+    <string name="t_up">Yukarı</string>
+    <string name="t_down">Aşağı</string>
+    <string name="t_tap_where_the_label_goes">Etiketin konacağı yere dokun</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Boş kalacak pine dokun</string>
+    <string name="t_tap_where_the_junction_goes">Bağlantı noktasının konacağı yere dokun</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Bir pinden ya da tel ucundan çiz</string>
+    <string name="t_wire_end">Tel ucu</string>
+    <string name="t_grid_point">Izgara noktası</string>
+    <string name="t_bus_entry">Veriyolu girişi</string>
 </resources>

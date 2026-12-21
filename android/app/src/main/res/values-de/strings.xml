@@ -586,4 +586,23 @@
     <string name="t_full_screen">Vollbild</string>
     <string name="t_exit_full_screen">Vollbild beenden</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Halte eine Taste gedrückt, um ihren Namen zu sehen</string>
+    <string name="t_draw_wire">Leitung zeichnen</string>
+    <string name="t_add_label">Label hinzufügen</string>
+    <string name="t_add_no_connect_flag">Nicht-verbunden-Markierung setzen</string>
+    <string name="t_add_junction">Verbindungspunkt hinzufügen</string>
+    <string name="t_local_label">Lokales Label</string>
+    <string name="t_global_label">Globales Label</string>
+    <string name="t_hierarchical_label">Hierarchisches Label</string>
+    <string name="t_label_text">Labeltext</string>
+    <string name="t_label_type">Labeltyp</string>
+    <string name="t_text_direction">Textrichtung</string>
+    <string name="t_up">Oben</string>
+    <string name="t_down">Unten</string>
+    <string name="t_tap_where_the_label_goes">Tippe auf die Stelle für das Label</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Tippe auf den Pin, der frei bleibt</string>
+    <string name="t_tap_where_the_junction_goes">Tippe auf die Stelle für den Verbindungspunkt</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Von einem Pin oder Leitungsende aus zeichnen</string>
+    <string name="t_wire_end">Leitungsende</string>
+    <string name="t_grid_point">Rasterpunkt</string>
+    <string name="t_bus_entry">Buseinführung</string>
 </resources>

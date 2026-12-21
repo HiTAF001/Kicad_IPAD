@@ -1002,6 +1002,27 @@ JNI_FN( jdoubleArray, schEditRoute )( JNIEnv* aEnv, jclass, jlong aBoard, jdoubl
 }
 
 
+/** Snaps a schematic tap to a nearby connection point or grid: [kind, x, y], or null if not a schematic. */
+JNI_FN( jdoubleArray, schSnap )( JNIEnv* aEnv, jclass, jlong aBoard, jdouble aX, jdouble aY, jdouble aGrid,
+                                 jdouble aSnapRadius )
+{
+    const kp_board* b = boardPtr( aBoard );
+
+    if( !b )
+        return nullptr;
+
+    double        outX = 0.0;
+    double        outY = 0.0;
+    const int32_t kind = kp_sch_snap( b, aX, aY, aGrid, aSnapRadius, &outX, &outY );
+
+    if( kind < 0 )
+        return nullptr;
+
+    const double out[3] = { static_cast<double>( kind ), outX, outY };
+    return toJDoubleArray( aEnv, out, 3 );
+}
+
+
 // ---- Update PCB from schematic (kp_pcb_update) -------------------------------------------
 
 JNI_FN( jlong, updatePlan )( JNIEnv*, jclass, jlong aSchematic, jlong aBoard )

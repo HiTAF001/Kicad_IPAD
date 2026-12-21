@@ -413,6 +413,15 @@ object NetloomIcons {
         }
     }
 
+    /** Pin stub with an X on its end: schematic no-connect flag. */
+    val NoConnect: ImageVector by lazy {
+        strokeIcon("NoConnect") {
+            moveTo(3.5f, 12f); lineTo(12.5f, 12f)
+            moveTo(11.5f, 7.5f); lineTo(20.5f, 16.5f)
+            moveTo(20.5f, 7.5f); lineTo(11.5f, 16.5f)
+        }
+    }
+
     val Note: ImageVector by lazy {
         strokeIcon("Note") {
             moveTo(4f, 6f); lineTo(20f, 6f)

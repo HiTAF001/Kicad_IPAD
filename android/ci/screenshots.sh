@@ -79,6 +79,8 @@ shoot_set() {
     shoot "${prefix}47-symbol-library" --es openSample pic_programmer_sch --es demo symbols
     shoot "${prefix}48-symbol-placed" --es openSample pic_programmer_sch --es demo placesymbol
     shoot "${prefix}49-symbol-footprint" --es openSample pic_programmer_sch --es demo symbolfields
+    shoot "${prefix}52-schematic-wire" --es openSample pic_programmer_sch --es demo schwire
+    shoot "${prefix}53-schematic-label" --es openSample pic_programmer_sch --es demo schlabel
 }
 
 adb logcat -c || true

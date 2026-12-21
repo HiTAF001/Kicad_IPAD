@@ -586,4 +586,23 @@
     <string name="t_full_screen">Schermo intero</string>
     <string name="t_exit_full_screen">Esci da schermo intero</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Tieni premuto un pulsante per vederne il nome</string>
+    <string name="t_draw_wire">Disegna filo</string>
+    <string name="t_add_label">Aggiungi etichetta</string>
+    <string name="t_add_no_connect_flag">Aggiungi simbolo di non connessione</string>
+    <string name="t_add_junction">Aggiungi giunzione</string>
+    <string name="t_local_label">Etichetta locale</string>
+    <string name="t_global_label">Etichetta globale</string>
+    <string name="t_hierarchical_label">Etichetta gerarchica</string>
+    <string name="t_label_text">Testo dell\'etichetta</string>
+    <string name="t_label_type">Tipo di etichetta</string>
+    <string name="t_text_direction">Direzione del testo</string>
+    <string name="t_up">Su</string>
+    <string name="t_down">Giù</string>
+    <string name="t_tap_where_the_label_goes">Tocca dove va l\'etichetta</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Tocca il pin da lasciare scollegato</string>
+    <string name="t_tap_where_the_junction_goes">Tocca dove va la giunzione</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Disegna da un pin o dall\'estremità di un filo</string>
+    <string name="t_wire_end">Estremità del filo</string>
+    <string name="t_grid_point">Punto della griglia</string>
+    <string name="t_bus_entry">Ingresso bus</string>
 </resources>

@@ -618,6 +618,13 @@ object NativeCore {
     @JvmStatic
     external fun schEditRoute(board: Long, xy: DoubleArray, grid: Double, snapRadius: Double): DoubleArray
 
+    /**
+     * Snaps a schematic tap to a nearby connection point or grid.
+     * Returns `[kind, x, y]` where `kind` is `KP_SCH_ANCHOR_*`, or `null` if not a schematic.
+     */
+    @JvmStatic
+    external fun schSnap(board: Long, x: Double, y: Double, grid: Double, snapRadius: Double): DoubleArray?
+
     // ---- Update PCB from schematic (jni_edit.cpp) -------------------------------------------
 
     /** Compares a schematic with a board. Returns 0 if either has the wrong kind. */

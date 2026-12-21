@@ -37,6 +37,7 @@ object OverlayBuilder {
         drcFocus: PointD? = null,
         zonePolygon: List<PointD> = emptyList(),
         zoneColorArgb: Int = 0xFFC73333.toInt(),
+        lightBackground: Boolean = false,
     ): DoubleArray? {
         val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
         val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
@@ -144,13 +145,14 @@ object OverlayBuilder {
                 val baseR = ((route.colorArgb ushr 16) and 0xFF) / 255.0
                 val baseG = ((route.colorArgb ushr 8) and 0xFF) / 255.0
                 val baseB = (route.colorArgb and 0xFF) / 255.0
-                val mix = 0.35
+                val mix = if (lightBackground) 0.0 else 0.35
                 trR = baseR + (1.0 - baseR) * mix
                 trG = baseG + (1.0 - baseG) * mix
                 trB = baseB + (1.0 - baseB) * mix
-                trA = 0.92
+                trA = if (lightBackground) 0.95 else 0.92
             }
 
+            val minDp = if (lightBackground) 2.2 else 1.5
             for (t in route.tracks) {
                 put(
                     type = SHAPE_SEGMENT,
@@ -164,7 +166,7 @@ object OverlayBuilder {
                     bx = t.x2.toDouble(),
                     by = t.y2.toDouble(),
                     width = route.width,
-                    extra = 1.5,
+                    extra = minDp,
                 )
             }
 
@@ -202,13 +204,16 @@ object OverlayBuilder {
 
             // Anchor lock rings (green)
             if (route.anchors.size >= 2) {
+                val ar = if (lightBackground) 0.0 else 0.3
+                val ag = if (lightBackground) 0.62 else 0.95
+                val ab = if (lightBackground) 0.22 else 0.45
                 if (route.startAnchored) {
                     val a0 = route.anchors[0]
-                    put(SHAPE_RING, true, 0.3, 0.95, 0.45, 1.0, a0.x, a0.y, 0.0, 0.0, 7.0, 2.2)
+                    put(SHAPE_RING, true, ar, ag, ab, 1.0, a0.x, a0.y, 0.0, 0.0, 7.0, 2.2)
                 }
                 if (route.endAnchored) {
                     val a1 = route.anchors[1]
-                    put(SHAPE_RING, true, 0.3, 0.95, 0.45, 1.0, a1.x, a1.y, 0.0, 0.0, 7.0, 2.2)
+                    put(SHAPE_RING, true, ar, ag, ab, 1.0, a1.x, a1.y, 0.0, 0.0, 7.0, 2.2)
                 }
             }
 
@@ -225,15 +230,18 @@ object OverlayBuilder {
             }
         }
 
-        // ---- Hand-drawn stroke (fading white line)
+        // ---- Hand-drawn stroke (fading white on PCB, dark grey on light schematics)
         if (hasStroke) {
+            val sr = if (lightBackground) 0.2 else 1.0
+            val sg = if (lightBackground) 0.2 else 1.0
+            val sb = if (lightBackground) 0.2 else 1.0
             for (i in 0 until strokePoints.size - 1) {
                 val p0 = strokePoints[i]
                 val p1 = strokePoints[i + 1]
-                put(SHAPE_SEGMENT, true, 1.0, 1.0, 1.0, strokeAlpha, p0.x, p0.y, p1.x, p1.y, 2.5)
+                put(SHAPE_SEGMENT, true, sr, sg, sb, strokeAlpha, p0.x, p0.y, p1.x, p1.y, 2.5)
             }
             for (p in strokePoints) {
-                put(SHAPE_DISC, true, 1.0, 1.0, 1.0, strokeAlpha, p.x, p.y, 0.0, 0.0, 1.25)
+                put(SHAPE_DISC, true, sr, sg, sb, strokeAlpha, p.x, p.y, 0.0, 0.0, 1.25)
             }
         }
 

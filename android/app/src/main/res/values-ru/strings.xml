@@ -586,4 +586,23 @@
     <string name="t_full_screen">Полноэкранный режим</string>
     <string name="t_exit_full_screen">Выйти из полноэкранного режима</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Нажмите и удерживайте кнопку, чтобы увидеть её название</string>
+    <string name="t_draw_wire">Нарисовать провод</string>
+    <string name="t_add_label">Добавить метку</string>
+    <string name="t_add_no_connect_flag">Добавить флаг «не подключено»</string>
+    <string name="t_add_junction">Добавить узел</string>
+    <string name="t_local_label">Локальная метка</string>
+    <string name="t_global_label">Глобальная метка</string>
+    <string name="t_hierarchical_label">Иерархическая метка</string>
+    <string name="t_label_text">Текст метки</string>
+    <string name="t_label_type">Тип метки</string>
+    <string name="t_text_direction">Направление текста</string>
+    <string name="t_up">Вверх</string>
+    <string name="t_down">Вниз</string>
+    <string name="t_tap_where_the_label_goes">Коснитесь места для метки</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Коснитесь вывода, который останется неподключённым</string>
+    <string name="t_tap_where_the_junction_goes">Коснитесь места для узла</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Рисуйте от вывода или конца провода</string>
+    <string name="t_wire_end">Конец провода</string>
+    <string name="t_grid_point">Точка сетки</string>
+    <string name="t_bus_entry">Вход шины</string>
 </resources>

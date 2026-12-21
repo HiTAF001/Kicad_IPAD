@@ -385,6 +385,7 @@ data class RouteToolConfig(
     val settings: RouteSettings,
     val colorArgb: Int,
     val allowFinger: Boolean,
+    val isSchematicWire: Boolean = false,
 )
 
 /** One straight track segment in a route preview (mm). */

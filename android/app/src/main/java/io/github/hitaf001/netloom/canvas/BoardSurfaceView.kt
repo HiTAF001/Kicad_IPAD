@@ -22,6 +22,7 @@ import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RouteOverlayData
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteToolConfig
+import io.github.hitaf001.netloom.core.SchematicWirePreview
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -93,6 +94,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     private val pendingStrokePoints = ArrayList<PointD>(128)
     private var ignoreRemainingPointers: Boolean = false
     private var activeRoutePreview: RoutePreview? = null
+    private var activeSchematicWirePreview: SchematicWirePreview? = null
     private var activeRouteOverlay: RouteOverlayData? = null
     private var committedRouteOverlay: RouteOverlayData? = null
     private var lastRouteBuildMs: Long = 0L
@@ -113,6 +115,8 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     var onDragEnd: ((PointD) -> Boolean)? = null
     var routeBuilder: ((List<PointD>, Double, Double) -> RoutePreview?)? = null
     var onRouteFinished: ((RoutePreview?) -> Boolean)? = null
+    var schematicWireBuilder: ((List<PointD>, Double) -> SchematicWirePreview?)? = null
+    var onSchematicWireFinished: ((SchematicWirePreview?) -> Boolean)? = null
     var onStylus: (() -> Unit)? = null
     var onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null
 
@@ -422,9 +426,15 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         strokeWorldPoints.addAll(points)
         activeRoutePreview?.close()
         activeRoutePreview = null
-        val preview = routeBuilder?.invoke(points, 0.3, 1.0)
-        activeRouteOverlay = preview?.toOverlayData(routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR)
-        preview?.close()
+        activeSchematicWirePreview = null
+        if (routeConfig?.isSchematicWire == true) {
+            val preview = schematicWireBuilder?.invoke(points, 2.0)
+            activeRouteOverlay = preview?.toOverlayData(routeConfig?.colorArgb ?: SCHEMATIC_WIRE_COLOR)
+        } else {
+            val preview = routeBuilder?.invoke(points, 0.3, 1.0)
+            activeRouteOverlay = preview?.toOverlayData(routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR)
+            preview?.close()
+        }
     }
 
     private fun pushHighlightOffset() {
@@ -451,6 +461,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             drcFocus = drcFocus,
             zonePolygon = zonePolygon,
             zoneColorArgb = zoneColorArgb,
+            lightBackground = currentBoard?.isSchematic == true,
         )
         withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }
@@ -531,7 +542,11 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 if (strokePointerId != -1) {
                     // Second finger while drawing with a finger: two fingers always pan and zoom.
                     if (strokeActive) {
+                        val wasSchematicWire = routeConfig?.isSchematicWire == true
                         cancelStroke()
+                        if (wasSchematicWire) {
+                            onSchematicWireFinished?.invoke(null)
+                        }
                         pushOverlay()
                         requestRender()
                     } else {
@@ -581,6 +596,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                                 cancelGestureDetector(event)
                                 activeRoutePreview?.close()
                                 activeRoutePreview = null
+                                activeSchematicWirePreview = null
                                 activeRouteOverlay = null
                                 strokeWorldPoints.clear()
                                 strokeWorldPoints.addAll(pendingStrokePoints)
@@ -591,14 +607,28 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
 
                         if (strokeActive) {
                             val now = SystemClock.uptimeMillis()
-                            if (now - lastRouteBuildMs >= ROUTE_BUILD_INTERVAL_MS || activeRoutePreview == null) {
+                            val isSchematicWire = routeConfig?.isSchematicWire == true
+                            val hasPreview = if (isSchematicWire) {
+                                activeSchematicWirePreview != null
+                            } else {
+                                activeRoutePreview != null
+                            }
+                            if (now - lastRouteBuildMs >= ROUTE_BUILD_INTERVAL_MS || !hasPreview) {
                                 lastRouteBuildMs = now
-                                val built = buildLiveRoutePreview()
-                                activeRoutePreview?.close()
-                                activeRoutePreview = built
-                                activeRouteOverlay = built?.toOverlayData(
-                                    routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR,
-                                )
+                                if (isSchematicWire) {
+                                    val built = buildLiveSchematicWirePreview()
+                                    activeSchematicWirePreview = built
+                                    activeRouteOverlay = built?.toOverlayData(
+                                        routeConfig?.colorArgb ?: SCHEMATIC_WIRE_COLOR,
+                                    )
+                                } else {
+                                    val built = buildLiveRoutePreview()
+                                    activeRoutePreview?.close()
+                                    activeRoutePreview = built
+                                    activeRouteOverlay = built?.toOverlayData(
+                                        routeConfig?.colorArgb ?: DEFAULT_ROUTE_COLOR,
+                                    )
+                                }
                             }
                             pushOverlay()
                             requestRender()
@@ -841,7 +871,11 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
                 ignoreRemainingPointers = false
                 if (strokePointerId != -1) {
                     if (strokeActive) {
+                        val wasSchematicWire = routeConfig?.isSchematicWire == true
                         cancelStroke()
+                        if (wasSchematicWire) {
+                            onSchematicWireFinished?.invoke(null)
+                        }
                         pushOverlay()
                         requestRender()
                     } else {
@@ -941,11 +975,43 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         return routeBuilder?.invoke(strokeWorldPoints, tol, snap)
     }
 
+    private fun buildLiveSchematicWirePreview(): SchematicWirePreview? {
+        if (strokeWorldPoints.size < 2) return null
+        val zoom = synchronized(cameraLock) { camera.zoom }
+        if (zoom <= 0.0) return null
+        val snap = (16.0 * density / zoom).coerceIn(0.15, 3.0)
+        return schematicWireBuilder?.invoke(strokeWorldPoints, snap)
+    }
+
     private fun finishActiveStroke(endScreenX: Double, endScreenY: Double) {
         screenToWorld(endScreenX, endScreenY)?.let { strokeWorldPoints.add(it) }
+        if (routeConfig?.isSchematicWire == true) {
+            val finished = buildLiveSchematicWirePreview()
+            activeSchematicWirePreview = null
+            activeRouteOverlay = null
+            strokePointerId = -1
+            strokeIsStylus = false
+            strokeActive = false
+            pendingStrokePoints.clear()
+
+            val overlay = if (finished != null && finished.canCommit) {
+                finished.toOverlayData(routeConfig?.colorArgb ?: SCHEMATIC_WIRE_COLOR)
+            } else {
+                null
+            }
+            val accepted = onSchematicWireFinished?.invoke(finished) == true
+            if (accepted && overlay != null) {
+                committedRouteOverlay = overlay
+            }
+
+            startSettle()
+            return
+        }
+
         val finished = buildLiveRoutePreview()
         activeRoutePreview?.close()
         activeRoutePreview = null
+        activeSchematicWirePreview = null
         activeRouteOverlay = null
         strokePointerId = -1
         strokeIsStylus = false
@@ -980,6 +1046,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         strokeWorldPoints.clear()
         activeRoutePreview?.close()
         activeRoutePreview = null
+        activeSchematicWirePreview = null
         activeRouteOverlay = null
     }
 
@@ -1228,5 +1295,6 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         private const val ROUTE_BUILD_INTERVAL_MS = 40L
         private const val SETTLE_DURATION_MS = 450L
         private const val DEFAULT_ROUTE_COLOR = 0xFFC73333.toInt()
+        private const val SCHEMATIC_WIRE_COLOR = 0xFF009600.toInt()
     }
 }

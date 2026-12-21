@@ -586,4 +586,23 @@
     <string name="t_full_screen">Plein écran</string>
     <string name="t_exit_full_screen">Quitter le plein écran</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">Maintenez un bouton appuyé pour voir son nom</string>
+    <string name="t_draw_wire">Tracer un fil</string>
+    <string name="t_add_label">Ajouter une étiquette</string>
+    <string name="t_add_no_connect_flag">Ajouter un symbole de non-connexion</string>
+    <string name="t_add_junction">Ajouter une jonction</string>
+    <string name="t_local_label">Étiquette locale</string>
+    <string name="t_global_label">Étiquette globale</string>
+    <string name="t_hierarchical_label">Étiquette hiérarchique</string>
+    <string name="t_label_text">Texte de l\'étiquette</string>
+    <string name="t_label_type">Type d\'étiquette</string>
+    <string name="t_text_direction">Sens du texte</string>
+    <string name="t_up">Haut</string>
+    <string name="t_down">Bas</string>
+    <string name="t_tap_where_the_label_goes">Touchez l\'endroit où placer l\'étiquette</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">Touchez la broche à laisser non connectée</string>
+    <string name="t_tap_where_the_junction_goes">Touchez l\'endroit où placer la jonction</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Tracez depuis une broche ou une extrémité de fil</string>
+    <string name="t_wire_end">Extrémité de fil</string>
+    <string name="t_grid_point">Point de grille</string>
+    <string name="t_bus_entry">Entrée de bus</string>
 </resources>

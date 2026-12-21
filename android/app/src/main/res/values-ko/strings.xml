@@ -586,4 +586,23 @@
     <string name="t_full_screen">전체 화면</string>
     <string name="t_exit_full_screen">전체 화면 종료</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">버튼을 길게 누르면 이름이 표시됩니다</string>
+    <string name="t_draw_wire">와이어 그리기</string>
+    <string name="t_add_label">레이블 추가</string>
+    <string name="t_add_no_connect_flag">연결 안 함 플래그 추가</string>
+    <string name="t_add_junction">접합점 추가</string>
+    <string name="t_local_label">로컬 레이블</string>
+    <string name="t_global_label">글로벌 레이블</string>
+    <string name="t_hierarchical_label">계층 레이블</string>
+    <string name="t_label_text">레이블 텍스트</string>
+    <string name="t_label_type">레이블 종류</string>
+    <string name="t_text_direction">텍스트 방향</string>
+    <string name="t_up">위</string>
+    <string name="t_down">아래</string>
+    <string name="t_tap_where_the_label_goes">레이블을 놓을 곳을 탭하세요</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">연결하지 않을 핀을 탭하세요</string>
+    <string name="t_tap_where_the_junction_goes">접합점을 놓을 곳을 탭하세요</string>
+    <string name="t_draw_from_a_pin_or_wire_end">핀이나 와이어 끝에서 그리세요</string>
+    <string name="t_wire_end">와이어 끝</string>
+    <string name="t_grid_point">그리드 점</string>
+    <string name="t_bus_entry">버스 엔트리</string>
 </resources>

@@ -481,6 +481,21 @@ object SchematicEdit {
             NativeCore.schEditRoute(bh, xy, grid, snapRadius)
         } ?: DoubleArray(0)
     }
+
+    /**
+     * Snaps a schematic tap to the nearest connection point within [snapRadius], else a nearby wire
+     * grid point or [grid] (mm, 0 = 1.27). Returns `null` if [board] is not a schematic sheet.
+     */
+    fun snap(board: LoadedBoard, x: Double, y: Double, grid: Double, snapRadius: Double): SchematicSnap? {
+        val raw = board.withHandleOrNull { bh ->
+            NativeCore.schSnap(bh, x, y, grid, snapRadius)
+        } ?: return null
+        if (raw.size < 3) return null
+        return SchematicSnap(
+            point = PointD(raw[1], raw[2]),
+            anchorKind = raw[0].toInt(),
+        )
+    }
 }
 
 /** Label kinds for [SchematicEdit.addLabel]. */
@@ -488,4 +503,53 @@ object LabelKind {
     const val LOCAL = 0
     const val GLOBAL = 1
     const val HIERARCHICAL = 2
+}
+
+/** What a schematic wire end or snap point attaches to (`KP_SCH_ANCHOR_*`). */
+object SchematicAnchor {
+    const val NONE = 0
+    const val PIN = 1
+    const val WIRE_END = 2
+    const val WIRE = 3
+    const val LABEL = 4
+    const val JUNCTION = 5
+    const val SHEET_PIN = 6
+    const val BUS_ENTRY = 7
+}
+
+/** Snapped point on a schematic sheet with its `KP_SCH_ANCHOR_*` kind. */
+data class SchematicSnap(
+    val point: PointD,
+    val anchorKind: Int,
+)
+
+/** Orthogonal schematic wire preview produced by [SchematicEdit.routePreview]. */
+data class SchematicWirePreview(
+    val points: List<PointD>,
+    val startKind: Int,
+    val endKind: Int,
+) {
+    val canCommit: Boolean get() = points.size >= 2
+
+    fun toOverlayData(colorArgb: Int): RouteOverlayData {
+        val segments = ArrayList<RouteTrackSegment>((points.size - 1).coerceAtLeast(0))
+        for (i in 0 until points.size - 1) {
+            val a = points[i]
+            val b = points[i + 1]
+            segments.add(RouteTrackSegment(a.x.toFloat(), a.y.toFloat(), b.x.toFloat(), b.y.toFloat()))
+        }
+        val anchors = if (points.size >= 2) listOf(points.first(), points.last()) else emptyList()
+        return RouteOverlayData(
+            colorArgb = colorArgb,
+            blocked = false,
+            width = 0.2,
+            startAnchored = startKind != SchematicAnchor.NONE,
+            endAnchored = endKind != SchematicAnchor.NONE,
+            tracks = segments,
+            vias = emptyList(),
+            conflicts = emptyList(),
+            anchors = anchors,
+            shoved = emptyList(),
+        )
+    }
 }

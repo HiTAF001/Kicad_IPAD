@@ -34,6 +34,7 @@ import io.github.hitaf001.netloom.core.FootprintMatches
 import io.github.hitaf001.netloom.core.FootprintOrigin
 import io.github.hitaf001.netloom.core.HighlightSpec
 import io.github.hitaf001.netloom.core.ItemType
+import io.github.hitaf001.netloom.core.LabelKind
 import io.github.hitaf001.netloom.core.LayerKind
 import io.github.hitaf001.netloom.core.LayerSlot
 import io.github.hitaf001.netloom.core.LibraryFootprint
@@ -60,9 +61,11 @@ import io.github.hitaf001.netloom.core.RouteSettings
 import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SafTree
 import io.github.hitaf001.netloom.core.SampleBoard
+import io.github.hitaf001.netloom.core.SchematicAnchor
 import io.github.hitaf001.netloom.core.SchematicDocument
 import io.github.hitaf001.netloom.core.SchematicEdit
 import io.github.hitaf001.netloom.core.SchematicSymbolEntry
+import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.Selection
 import io.github.hitaf001.netloom.core.SheetEntry
 import io.github.hitaf001.netloom.core.StackupChange
@@ -175,6 +178,19 @@ enum class PlacementSheet {
     LOCATIONS,
     SYMBOLS,
 }
+
+/** Active tap-to-place schematic tool. */
+enum class SchematicPlaceTool {
+    LABEL,
+    NO_CONNECT,
+    JUNCTION,
+}
+
+/** Pending schematic label placement waiting for the user's text, kind and direction. */
+data class PendingSchematicLabel(
+    val point: PointD,
+    val initialText: String = "",
+)
 
 /** Linked project folders, discovered projects and recent items, matching `LocationStore`. */
 data class LocationsUiState(
@@ -338,6 +354,13 @@ data class BoardUiState(
     val routeHint: String? = null,
     val routeHintIsProblem: Boolean = false,
     val demoStroke: List<PointD>? = null,
+    // Schematic wire and placement tools
+    val schematicWireTool: Boolean = false,
+    val schematicWireHint: String? = null,
+    val schematicPlaceTool: SchematicPlaceTool? = null,
+    val pendingSchematicLabel: PendingSchematicLabel? = null,
+    val lastLabelKind: Int = LabelKind.LOCAL,
+    val lastLabelAngle: Int = 0,
     // Copper zones (fill, draw, properties)
     val zoneFillRunning: Boolean = false,
     val zoneFillProgress: Float = 0f,
@@ -507,6 +530,15 @@ data class BoardUiState(
     val routeToolConfig: RouteToolConfig?
         get() {
             val b = board ?: return null
+            if (schematicWireTool && isSchematicView && hasDocument) {
+                val wireColor = b.slots.firstOrNull { it.name == "Sch.Wires" }?.colorArgb ?: 0xFF009600.toInt()
+                return RouteToolConfig(
+                    settings = routeSettings,
+                    colorArgb = wireColor,
+                    allowFinger = fingerDrawing,
+                    isSchematicWire = true,
+                )
+            }
             if (!drawTool) return null
             val slot = routeSettings.slot
             if (slot !in b.slots.indices) return null
@@ -738,6 +770,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** CI screenshots: "symbols" or "placesymbol" once the schematic can be edited. */
     private var symbolDemo: String? = null
 
+    /** CI screenshots: "schwire" or "schlabel" once the schematic can be edited. */
+    private var schematicToolDemo: String? = null
+
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
     var impedanceLine: String? = null
         private set
@@ -828,6 +863,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (demo == "newboard") {
                 runNewBoardDemo()
                 return
+            } else if (demo == "schwire" || demo == "schlabel") {
+                val sample = samples.firstOrNull { it.id == "pic_programmer_sch" }
+                if (sample != null) {
+                    pendingDemo = demo
+                    openSample(sample)
+                    return
+                }
             } else if (placement != null) {
                 val initialLoc = if (panelLower == "location") {
                     _uiState.value.locationsState.locations.firstOrNull()?.id
@@ -1017,6 +1059,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             "symbols", "placesymbol", "symbolfields" -> {
                 symbolDemo = demo
                 setEditMode(true)
+            }
+
+            // Schematic wire preview or label dialog over pic_programmer in edit mode.
+            "schwire", "schlabel" -> {
+                if (schDocument != null) {
+                    setEditMode(true)
+                    runSchematicToolDemo(demo)
+                } else {
+                    schematicToolDemo = demo
+                    setEditMode(true)
+                }
             }
 
             "gerber" -> {
@@ -1653,6 +1706,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 routeHint = null,
                 routeHintIsProblem = false,
                 demoStroke = null,
+                schematicWireTool = false,
+                schematicWireHint = null,
+                schematicPlaceTool = null,
+                pendingSchematicLabel = null,
                 zoneFillRunning = false,
                 zoneFillProgress = 0f,
                 zonesStale = boardEditDepth !in zonesCleanDepths,
@@ -1818,6 +1875,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 fitToken = it.fitToken,
                 gridStep = it.gridStep,
                 fingerDrawing = it.fingerDrawing,
+                lastLabelKind = it.lastLabelKind,
+                lastLabelAngle = it.lastLabelAngle,
                 routeSettings = it.routeSettings.copy(slot = -1),
                 fabUseAuxOrigin = it.fabUseAuxOrigin,
                 fabPreset = it.fabPreset,
@@ -1843,6 +1902,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         when {
             state.isFullScreen -> exitFullScreen()
             state.zoneFillRunning -> cancelZoneFill()
+            state.pendingSchematicLabel != null -> dismissSchematicLabel()
             state.pcbUpdateShown -> closePcbUpdate()
             state.activeEditSheet != null -> closeEditSheet()
             state.activePanel == ActivePanel.IMPEDANCE && state.impedancePage != ImpedancePage.CALCULATOR ->
@@ -1851,6 +1911,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             state.show3D -> setView3D(false)
             state.zoneDrawTool -> cancelZoneDraw()
             state.drawTool -> setDrawTool(false)
+            state.schematicWireTool -> setSchematicWireTool(false)
+            state.schematicPlaceTool != null -> setSchematicPlaceTool(null)
             state.selection != null -> clearSelection()
             state.measureMode -> setMeasureMode(false)
             state.editMode -> setEditMode(false)
@@ -2173,6 +2235,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.board == null) return
         if (state.zoneDrawTool) cancelZoneDraw()
         if (state.drawTool) setDrawTool(false)
+        if (state.schematicWireTool) setSchematicWireTool(false)
+        if (state.schematicPlaceTool != null || state.pendingSchematicLabel != null) setSchematicPlaceTool(null)
         if (state.measureMode || state.measureA != null) setMeasureMode(false)
         _uiState.update { it.copy(isFullScreen = true) }
     }
@@ -2195,6 +2259,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
+                    demoStroke = null,
                     activePanel = null,
                 )
             } else {
@@ -2280,6 +2349,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         if (state.zoneDrawTool && !state.isSchematicView) {
             addZoneCorner(point)
+            return
+        }
+
+        if (state.schematicWireTool && state.isSchematicView) {
+            return
+        }
+
+        val placeTool = state.schematicPlaceTool
+        if (placeTool != null && state.isSchematicView) {
+            handleSchematicPlaceTap(board, point, tolerance, placeTool)
             return
         }
 
@@ -2378,7 +2457,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             candidateIndex = 0,
             tapPoint = tapPoint,
         )
-        _uiState.update { it.copy(selection = sel) }
+        _uiState.update {
+            it.copy(
+                selection = sel,
+                schematicWireTool = false,
+                schematicWireHint = null,
+                schematicPlaceTool = null,
+                pendingSchematicLabel = null,
+                demoStroke = null,
+            )
+        }
     }
 
     fun nextCandidate() {
@@ -2470,6 +2558,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
                 )
             } else {
                 state.copy(
@@ -2560,6 +2652,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
                 )
             }
         }
@@ -3016,6 +3112,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,
@@ -3153,7 +3253,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dragCanBegin(point: PointD, tolerance: Double): Boolean {
         val state = _uiState.value
-        if (!state.editMode || state.drawTool || state.zoneDrawTool || !state.canEdit) return false
+        if (!state.editMode || state.drawTool || state.zoneDrawTool ||
+            state.schematicWireTool || state.schematicPlaceTool != null || !state.canEdit
+        ) {
+            return false
+        }
         val board = state.board ?: return false
 
         if (state.isSchematicView) {
@@ -3285,9 +3389,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     symbolDemo = null
                     runSymbolDemo(it)
                 }
+                schematicToolDemo?.let {
+                    schematicToolDemo = null
+                    runSchematicToolDemo(it)
+                }
             }.onFailure { error ->
                 schematicDemo = false
                 symbolDemo = null
+                schematicToolDemo = null
                 _uiState.update { it.copy(isLoading = false) }
                 showToast(
                     localizeError(error, app.tr("The file could not be opened.")),
@@ -3390,6 +3499,279 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (deleted) {
             _uiState.update { it.copy(selection = null) }
             showToast(app.tr("%@ deleted", title), offersUndo = true)
+        }
+    }
+
+    // ---- Schematic wire & placement tools ---------------------------------------------------
+
+    fun toggleSchematicWireTool() {
+        setSchematicWireTool(!_uiState.value.schematicWireTool)
+    }
+
+    fun setSchematicWireTool(enabled: Boolean) {
+        val state = _uiState.value
+        if (enabled == state.schematicWireTool) return
+        if (enabled && (!state.isSchematicView || schDocument == null)) return
+
+        _uiState.update { s ->
+            if (enabled) {
+                s.copy(
+                    editMode = true,
+                    view3D = false,
+                    measureMode = false,
+                    measureA = null,
+                    measureB = null,
+                    measureSnapA = false,
+                    measureSnapB = false,
+                    drawTool = false,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
+                    zoneSheetMode = null,
+                    schematicWireTool = true,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
+                    selection = null,
+                    highlightWholeNet = false,
+                    activeEditSheet = null,
+                    demoStroke = null,
+                )
+            } else {
+                s.copy(
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    demoStroke = null,
+                )
+            }
+        }
+    }
+
+    fun buildSchematicWire(points: List<PointD>, snapRadius: Double): SchematicWirePreview? {
+        val state = _uiState.value
+        val board = state.board ?: return null
+        if (!state.schematicWireTool || !state.isSchematicView || state.isRebuilding || state.isSaving) {
+            return null
+        }
+        if (points.size < 2) {
+            updateSchematicWireHint(null)
+            return null
+        }
+        val xy = DoubleArray(points.size * 2)
+        for (i in points.indices) {
+            xy[i * 2] = points[i].x
+            xy[i * 2 + 1] = points[i].y
+        }
+        val raw = SchematicEdit.routePreview(board, xy, SCHEMATIC_GRID, snapRadius)
+        if (raw.size < 6) {
+            updateSchematicWireHint(null)
+            return null
+        }
+        val startKind = raw[0].toInt()
+        val endKind = raw[1].toInt()
+        val count = (raw.size - 2) / 2
+        val wirePoints = ArrayList<PointD>(count)
+        for (i in 0 until count) {
+            wirePoints.add(PointD(raw[2 + i * 2], raw[3 + i * 2]))
+        }
+        val preview = SchematicWirePreview(wirePoints, startKind, endKind)
+        updateSchematicWireHint(preview)
+        return preview
+    }
+
+    fun finishSchematicWire(preview: SchematicWirePreview?): Boolean {
+        updateSchematicWireHint(null)
+        if (preview == null || !preview.canCommit) return false
+        val xy = DoubleArray(preview.points.size * 2)
+        for (i in preview.points.indices) {
+            xy[i * 2] = preview.points[i].x
+            xy[i * 2 + 1] = preview.points[i].y
+        }
+        return performSchematic(Reselect.None) { board, doc ->
+            SchematicEdit.addWire(doc, board, xy)
+        }
+    }
+
+    private fun updateSchematicWireHint(preview: SchematicWirePreview?) {
+        val text = preview?.let {
+            "${schematicAnchorName(it.startKind)} → ${schematicAnchorName(it.endKind)}"
+        }
+        if (text != _uiState.value.schematicWireHint) {
+            _uiState.update { it.copy(schematicWireHint = text) }
+        }
+    }
+
+    private fun schematicAnchorName(kind: Int): String = when (kind) {
+        SchematicAnchor.PIN -> app.tr("Pin")
+        SchematicAnchor.WIRE_END -> app.tr("Wire end")
+        SchematicAnchor.WIRE -> app.tr("Wire")
+        SchematicAnchor.LABEL -> app.tr("Label")
+        SchematicAnchor.JUNCTION -> app.tr("Junction")
+        SchematicAnchor.SHEET_PIN -> app.tr("Sheet pin")
+        SchematicAnchor.BUS_ENTRY -> app.tr("Bus entry")
+        else -> app.tr("Grid point")
+    }
+
+    fun setSchematicPlaceTool(tool: SchematicPlaceTool?) {
+        val state = _uiState.value
+        if (tool == state.schematicPlaceTool && state.pendingSchematicLabel == null) return
+        if (tool != null && (!state.isSchematicView || schDocument == null)) return
+
+        _uiState.update { s ->
+            if (tool != null) {
+                s.copy(
+                    editMode = true,
+                    view3D = false,
+                    measureMode = false,
+                    measureA = null,
+                    measureB = null,
+                    measureSnapA = false,
+                    measureSnapB = false,
+                    drawTool = false,
+                    routeHint = null,
+                    routeHintIsProblem = false,
+                    zoneDrawTool = false,
+                    zoneOutlinePoints = emptyList(),
+                    zoneSheetMode = null,
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = tool,
+                    pendingSchematicLabel = null,
+                    selection = null,
+                    highlightWholeNet = false,
+                    activeEditSheet = null,
+                    demoStroke = null,
+                )
+            } else {
+                s.copy(
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
+                )
+            }
+        }
+    }
+
+    private fun handleSchematicPlaceTap(
+        board: LoadedBoard,
+        point: PointD,
+        tolerance: Double,
+        tool: SchematicPlaceTool,
+    ) {
+        if (!_uiState.value.canEdit || schDocument == null) return
+        val snapRadius = (tolerance * (16.0 / 12.0)).coerceIn(0.15, 3.0)
+        val snapped = SchematicEdit.snap(board, point.x, point.y, SCHEMATIC_GRID, snapRadius) ?: return
+        val target = snapped.point
+
+        when (tool) {
+            SchematicPlaceTool.LABEL -> {
+                _uiState.update { it.copy(pendingSchematicLabel = PendingSchematicLabel(point = target)) }
+            }
+            SchematicPlaceTool.NO_CONNECT -> {
+                performSchematic(Reselect.None) { b, doc ->
+                    SchematicEdit.addNoConnect(doc, b, target.x, target.y)
+                }
+            }
+            SchematicPlaceTool.JUNCTION -> {
+                performSchematic(Reselect.None) { b, doc ->
+                    SchematicEdit.addJunction(doc, b, target.x, target.y)
+                }
+            }
+        }
+    }
+
+    fun confirmSchematicLabel(text: String, kind: Int, angle: Int) {
+        val pending = _uiState.value.pendingSchematicLabel ?: return
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        _uiState.update {
+            it.copy(
+                pendingSchematicLabel = null,
+                lastLabelKind = kind,
+                lastLabelAngle = angle,
+            )
+        }
+        performSchematic(Reselect.None) { board, doc ->
+            SchematicEdit.addLabel(doc, board, pending.point.x, pending.point.y, trimmed, kind, angle)
+        }
+    }
+
+    fun dismissSchematicLabel() {
+        _uiState.update { it.copy(pendingSchematicLabel = null) }
+    }
+
+    private fun runSchematicToolDemo(demo: String) {
+        val board = _uiState.value.board ?: return
+        when (demo) {
+            "schwire" -> {
+                setSchematicWireTool(true)
+                val symbol = board.footprints.firstOrNull { !it.reference.startsWith("#") && it.padCount >= 4 }
+                    ?: board.footprints.firstOrNull()
+                    ?: return
+                val pose = board.footprintPose(symbol.id) ?: return
+                val start = SchematicEdit.snap(board, pose.position.x, pose.position.y, SCHEMATIC_GRID, 12.0)?.point
+                    ?: pose.position
+
+                fun makeStroke(end: PointD): List<PointD> = List(41) { i ->
+                    val t = i / 40.0
+                    val dx = end.x - start.x
+                    val dy = end.y - start.y
+                    PointD(
+                        x = start.x + dx * t,
+                        y = start.y + (if (t < 0.5) 0.0 else dy * (t - 0.5) * 2.0) + 0.35 * sin(t * 15.0),
+                    )
+                }
+
+                val offsets = listOf(
+                    15.24 to 10.16, -15.24 to 10.16, 15.24 to -10.16, -15.24 to -10.16,
+                    12.7 to 7.62, -12.7 to 7.62, 10.16 to 5.08,
+                )
+                var chosen = makeStroke(PointD(start.x + 15.24, start.y + 10.16))
+                for ((dx, dy) in offsets) {
+                    val candidateEnd = SchematicEdit.snap(
+                        board,
+                        start.x + dx,
+                        start.y + dy,
+                        SCHEMATIC_GRID,
+                        6.0,
+                    )
+                    if (candidateEnd != null && candidateEnd.anchorKind != SchematicAnchor.NONE &&
+                        hypot(candidateEnd.point.x - start.x, candidateEnd.point.y - start.y) >= 5.0
+                    ) {
+                        val stroke = makeStroke(candidateEnd.point)
+                        if (buildSchematicWire(stroke, snapRadius = 2.0) != null) {
+                            chosen = stroke
+                            break
+                        }
+                    }
+                }
+                buildSchematicWire(chosen, snapRadius = 2.0)
+                _uiState.update { it.copy(demoStroke = chosen) }
+
+                val minX = chosen.minOf { it.x }
+                val minY = chosen.minOf { it.y }
+                val maxX = chosen.maxOf { it.x }
+                val maxY = chosen.maxOf { it.y }
+                focus(
+                    bounds = BoardBounds(minX - 10.0, minY - 10.0, maxX + 10.0, maxY + 10.0),
+                    minSize = 30.0,
+                    reserveRight = false,
+                )
+            }
+
+            "schlabel" -> {
+                setSchematicPlaceTool(SchematicPlaceTool.LABEL)
+                val target = SchematicEdit.snap(board, board.bounds.midX, board.bounds.midY, SCHEMATIC_GRID, 12.0)?.point
+                    ?: PointD(board.bounds.midX, board.bounds.midY)
+                _uiState.update {
+                    it.copy(
+                        pendingSchematicLabel = PendingSchematicLabel(
+                            point = target,
+                            initialText = "SDA",
+                        ),
+                    )
+                }
+            }
         }
     }
 
@@ -3551,6 +3933,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 activePanel = null,
                 activeEditSheet = null,
                 zoneSheetMode = null,
+                schematicWireTool = if (sheet == PlacementSheet.SYMBOLS) false else it.schematicWireTool,
+                schematicWireHint = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicWireHint,
+                schematicPlaceTool = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicPlaceTool,
+                pendingSchematicLabel = if (sheet == PlacementSheet.SYMBOLS) null else it.pendingSchematicLabel,
+                demoStroke = if (sheet == PlacementSheet.SYMBOLS) null else it.demoStroke,
                 locationsState = it.locationsState.copy(
                     initialLocationId = if (sheet == PlacementSheet.LOCATIONS) initialLocationId else null,
                 ),
@@ -4170,6 +4557,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = true,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    schematicWireTool = false,
+                    schematicWireHint = null,
+                    schematicPlaceTool = null,
+                    pendingSchematicLabel = null,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,

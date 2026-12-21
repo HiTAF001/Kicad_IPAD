@@ -89,6 +89,7 @@ import io.github.hitaf001.netloom.BoardViewModel
 import io.github.hitaf001.netloom.EditSheet
 import io.github.hitaf001.netloom.ImpedancePage
 import io.github.hitaf001.netloom.PlacementSheet
+import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardKind
 import io.github.hitaf001.netloom.core.LoadedBoard
@@ -378,6 +379,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         onDragEnd = viewModel::dragEnded,
                         routeBuilder = viewModel::buildRoute,
                         onRouteFinished = viewModel::finishRoute,
+                        schematicWireBuilder = viewModel::buildSchematicWire,
+                        onSchematicWireFinished = viewModel::finishSchematicWire,
                         onStylus = viewModel::stylusSeen,
                         fitTopInsetPx = fitTopInsetPx,
                         fitBottomInsetPx = fitBottomInsetPx,
@@ -444,6 +447,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         isWide = isWide,
                                         onUndo = viewModel::undo,
                                         onRedo = viewModel::redo,
+                                        onToggleWireTool = viewModel::toggleSchematicWireTool,
+                                        onSelectPlaceTool = viewModel::setSchematicPlaceTool,
                                         onRotate = viewModel::rotateSchematicSelection,
                                         onMirror = viewModel::mirrorSchematicSelection,
                                         onDelete = viewModel::deleteSchematicSelection,
@@ -453,6 +458,19 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onSaveAs = viewModel::saveAs,
                                         onFinishEditing = { viewModel.setEditMode(false) },
                                     )
+                                    if (state.schematicWireTool || state.schematicPlaceTool != null) {
+                                        SchematicToolBar(
+                                            state = state,
+                                            onToggleFinger = viewModel::toggleFingerDrawing,
+                                            onClose = {
+                                                if (state.schematicWireTool) {
+                                                    viewModel.setSchematicWireTool(false)
+                                                } else {
+                                                    viewModel.setSchematicPlaceTool(null)
+                                                }
+                                            },
+                                        )
+                                    }
                                 } else EditBar(
                                     state = state,
                                     deleteTarget = viewModel.deleteTarget(state),
@@ -534,7 +552,10 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     .padding(
                                         top = when {
                                             isWide && state.isFullScreen -> 64.dp
-                                            isWide && state.editMode && (state.drawTool || state.zoneDrawTool || state.zoneFillRunning) -> 118.dp
+                                            isWide && state.editMode && (
+                                                state.drawTool || state.zoneDrawTool || state.zoneFillRunning ||
+                                                    state.schematicWireTool || state.schematicPlaceTool != null
+                                                ) -> 118.dp
                                             isWide && state.editMode -> 68.dp
                                             else -> 12.dp
                                         },
@@ -731,6 +752,17 @@ fun NetloomApp(viewModel: BoardViewModel) {
             isWide = LocalConfiguration.current.screenWidthDp >= 700,
             onChooseLibraryFolder = chooseLibraryFolder,
         )
+        val pendingLabel = state.pendingSchematicLabel
+        if (pendingLabel != null) {
+            AddLabelDialog(
+                pending = pendingLabel,
+                initialKind = state.lastLabelKind,
+                initialAngle = state.lastLabelAngle,
+                canEdit = state.canEdit,
+                onAdd = viewModel::confirmSchematicLabel,
+                onDismiss = viewModel::dismissSchematicLabel,
+            )
+        }
     }
     if (error != null) {
         AlertDialog(
@@ -1859,6 +1891,45 @@ private fun StatusBar(
                         },
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
+                state.schematicWireTool -> {
+                    Icon(
+                        imageVector = NetloomIcons.DrawTrack,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = tr("Draw wire"),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
+                state.schematicPlaceTool != null -> {
+                    val tool = state.schematicPlaceTool
+                    Icon(
+                        imageVector = when (tool) {
+                            SchematicPlaceTool.LABEL -> NetloomIcons.LabelTag
+                            SchematicPlaceTool.NO_CONNECT -> NetloomIcons.NoConnect
+                            SchematicPlaceTool.JUNCTION -> NetloomIcons.Junction
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = when (tool) {
+                            SchematicPlaceTool.LABEL -> tr("Add label")
+                            SchematicPlaceTool.NO_CONNECT -> tr("Add no-connect flag")
+                            SchematicPlaceTool.JUNCTION -> tr("Add junction")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )

@@ -23,6 +23,7 @@ import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteToolConfig
+import io.github.hitaf001.netloom.core.SchematicWirePreview
 
 /**
  * Compose wrapper around [BoardSurfaceView] that syncs view state and forwards lifecycle
@@ -58,6 +59,8 @@ fun BoardCanvas(
     onRenderError: ((status: Int, vertexMB: Int, indexMB: Int) -> Unit)? = null,
     zonePolygon: List<PointD> = emptyList(),
     zoneColorArgb: Int = 0xFFC73333.toInt(),
+    schematicWireBuilder: ((List<PointD>, Double) -> SchematicWirePreview?)? = null,
+    onSchematicWireFinished: ((SchematicWirePreview?) -> Boolean)? = null,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -65,6 +68,8 @@ fun BoardCanvas(
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
     val latestRouteBuilder by rememberUpdatedState(routeBuilder)
     val latestOnRouteFinished by rememberUpdatedState(onRouteFinished)
+    val latestSchematicWireBuilder by rememberUpdatedState(schematicWireBuilder)
+    val latestOnSchematicWireFinished by rememberUpdatedState(onSchematicWireFinished)
     val latestOnStylus by rememberUpdatedState(onStylus)
     val latestOnRenderError by rememberUpdatedState(onRenderError)
     var surfaceView by remember { mutableStateOf<BoardSurfaceView?>(null) }
@@ -96,6 +101,8 @@ fun BoardCanvas(
                 view.onDragEnd = { raw -> latestOnDragEnd(raw) }
                 view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
                 view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
+                view.schematicWireBuilder = { pts, snap -> latestSchematicWireBuilder?.invoke(pts, snap) }
+                view.onSchematicWireFinished = { preview -> latestOnSchematicWireFinished?.invoke(preview) == true }
                 view.onStylus = { latestOnStylus() }
                 view.onRenderError = { status, vMB, iMB -> latestOnRenderError?.invoke(status, vMB, iMB) }
             }
@@ -107,6 +114,8 @@ fun BoardCanvas(
             view.onDragEnd = { raw -> latestOnDragEnd(raw) }
             view.routeBuilder = { pts, tol, snap -> latestRouteBuilder(pts, tol, snap) }
             view.onRouteFinished = { preview -> latestOnRouteFinished(preview) }
+            view.schematicWireBuilder = { pts, snap -> latestSchematicWireBuilder?.invoke(pts, snap) }
+            view.onSchematicWireFinished = { preview -> latestOnSchematicWireFinished?.invoke(preview) == true }
             view.onStylus = { latestOnStylus() }
             view.onRenderError = { status, vMB, iMB -> latestOnRenderError?.invoke(status, vMB, iMB) }
             view.updateState(

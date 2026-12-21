@@ -586,4 +586,23 @@
     <string name="t_full_screen">フルスクリーン</string>
     <string name="t_exit_full_screen">フルスクリーンを終了</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">ボタンを長押しすると名前が表示されます</string>
+    <string name="t_draw_wire">ワイヤーを描く</string>
+    <string name="t_add_label">ラベルを追加</string>
+    <string name="t_add_no_connect_flag">未接続フラグを追加</string>
+    <string name="t_add_junction">ジャンクションを追加</string>
+    <string name="t_local_label">ローカルラベル</string>
+    <string name="t_global_label">グローバルラベル</string>
+    <string name="t_hierarchical_label">階層ラベル</string>
+    <string name="t_label_text">ラベルのテキスト</string>
+    <string name="t_label_type">ラベルの種類</string>
+    <string name="t_text_direction">文字の向き</string>
+    <string name="t_up">上</string>
+    <string name="t_down">下</string>
+    <string name="t_tap_where_the_label_goes">ラベルを置く場所をタップ</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">未接続にするピンをタップ</string>
+    <string name="t_tap_where_the_junction_goes">ジャンクションを置く場所をタップ</string>
+    <string name="t_draw_from_a_pin_or_wire_end">ピンまたはワイヤーの端から描く</string>
+    <string name="t_wire_end">ワイヤーの端</string>
+    <string name="t_grid_point">グリッド点</string>
+    <string name="t_bus_entry">バスエントリー</string>
 </resources>

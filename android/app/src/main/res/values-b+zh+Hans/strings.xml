@@ -586,4 +586,23 @@
     <string name="t_full_screen">全屏</string>
     <string name="t_exit_full_screen">退出全屏</string>
     <string name="t_touch_and_hold_a_button_to_see_its_name">长按按钮可查看其名称</string>
+    <string name="t_draw_wire">绘制导线</string>
+    <string name="t_add_label">添加标签</string>
+    <string name="t_add_no_connect_flag">添加不连接标志</string>
+    <string name="t_add_junction">添加结点</string>
+    <string name="t_local_label">本地标签</string>
+    <string name="t_global_label">全局标签</string>
+    <string name="t_hierarchical_label">层次标签</string>
+    <string name="t_label_text">标签文本</string>
+    <string name="t_label_type">标签类型</string>
+    <string name="t_text_direction">文本方向</string>
+    <string name="t_up">上</string>
+    <string name="t_down">下</string>
+    <string name="t_tap_where_the_label_goes">轻点标签要放置的位置</string>
+    <string name="t_tap_the_pin_to_leave_unconnected">轻点保持不连接的引脚</string>
+    <string name="t_tap_where_the_junction_goes">轻点结点要放置的位置</string>
+    <string name="t_draw_from_a_pin_or_wire_end">从引脚或导线端点开始绘制</string>
+    <string name="t_wire_end">导线端点</string>
+    <string name="t_grid_point">网格点</string>
+    <string name="t_bus_entry">总线入口</string>
 </resources>
