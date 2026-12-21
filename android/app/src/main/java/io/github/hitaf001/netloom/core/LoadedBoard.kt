@@ -690,6 +690,89 @@ class LoadedBoard private constructor(
     }
 
     /**
+     * Runs the schematic electrical rules check across all sheets (any thread; [withHandleOrNull]
+     * keeps the native board alive while checking). Optional `.kicad_pro` ([project]) bytes
+     * override the default KiCad 10 ERC rules.
+     */
+    fun runErc(project: ByteArray?): ERCReport {
+        val empty = ERCReport(
+            entries = emptyList(),
+            errors = 0,
+            warnings = 0,
+            excluded = 0,
+            milliseconds = 0.0,
+        )
+        return withHandleOrNull { h ->
+            val erc = NativeCore.ercRun(
+                board = h,
+                projectJson = project?.takeIf { it.isNotEmpty() },
+            )
+            if (erc == 0L) return@withHandleOrNull empty
+            try {
+                val rawViolations = NativeCore.ercViolations(erc)
+                val rawItemCoords = NativeCore.ercItemCoords(erc)
+                val rawItemTexts = NativeCore.ercItemTexts(erc)
+                val rawMessages = NativeCore.ercMessages(erc)
+                val summary = NativeCore.ercSummary(erc)
+                val titles = NativeCore.ercTitles()
+                val count = rawViolations.size / 6
+                val entries = ArrayList<ERCEntry>(count)
+                var itemOffset = 0
+                for (i in 0 until count) {
+                    val base = i * 6
+                    val code = rawViolations[base].toInt()
+                    val severity = ERCSeverity.fromRaw(rawViolations[base + 1].toInt())
+                    val sheet = rawViolations[base + 2].toInt()
+                    val itemCount = rawViolations[base + 3].toInt().coerceAtLeast(0)
+                    val x = rawViolations[base + 4]
+                    val y = rawViolations[base + 5]
+                    val items = ArrayList<ERCItem>(itemCount)
+                    for (j in 0 until itemCount) {
+                        val coordBase = itemOffset * 2
+                        val ix = rawItemCoords.getOrElse(coordBase) { 0.0 }
+                        val iy = rawItemCoords.getOrElse(coordBase + 1) { 0.0 }
+                        val desc = rawItemTexts.getOrElse(coordBase) { "" }
+                        val uuid = rawItemTexts.getOrElse(coordBase + 1) { "" }
+                        items.add(
+                            ERCItem(
+                                id = j,
+                                position = PointD(ix, iy),
+                                description = desc,
+                                uuid = uuid,
+                            ),
+                        )
+                        itemOffset += 1
+                    }
+                    val key = titles.getOrElse(code * 2) { "" }
+                    val rawTitle = titles.getOrElse(code * 2 + 1) { "" }
+                    entries.add(
+                        ERCEntry(
+                            id = i,
+                            code = code,
+                            key = key,
+                            title = rawTitle.ifEmpty { key },
+                            severity = severity,
+                            sheet = sheet,
+                            position = PointD(x, y),
+                            message = rawMessages.getOrElse(i) { "" },
+                            items = items,
+                        ),
+                    )
+                }
+                ERCReport(
+                    entries = entries,
+                    errors = summary.getOrElse(0) { 0.0 }.toInt(),
+                    warnings = summary.getOrElse(1) { 0.0 }.toInt(),
+                    excluded = summary.getOrElse(2) { 0.0 }.toInt(),
+                    milliseconds = summary.getOrElse(3) { 0.0 },
+                )
+            } finally {
+                NativeCore.ercFree(erc)
+            }
+        } ?: empty
+    }
+
+    /**
      * Generates Gerbers, drill files, BOM and placement files plus their ZIP archive(s) (any thread).
      */
     fun makeFabrication(

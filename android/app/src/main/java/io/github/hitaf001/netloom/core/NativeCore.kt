@@ -472,6 +472,42 @@ object NativeCore {
     @JvmStatic
     external fun drcTitles(): Array<String>
 
+    // ---- Electrical rules check (jni_edit.cpp) ----------------------------------------------
+
+    /** Runs schematic ERC via `kp_sch_erc` with optional `.kicad_pro` bytes. */
+    @JvmStatic
+    external fun ercRun(board: Long, projectJson: ByteArray?): Long
+
+    @JvmStatic
+    external fun ercFree(erc: Long)
+
+    /**
+     * Returns 6 doubles per ERC violation in `kp_erc_violation` declaration order:
+     * 0 code, 1 severity (`KP_ERC_SEVERITY_*`), 2 sheet, 3 item_count, 4 x, 5 y.
+     */
+    @JvmStatic
+    external fun ercViolations(erc: Long): DoubleArray
+
+    /** Returns 2 doubles per item across all ERC violations in order: `[x, y]` (mm). */
+    @JvmStatic
+    external fun ercItemCoords(erc: Long): DoubleArray
+
+    /** Returns 2 strings per item across all ERC violations in order: `[description, uuid]`. */
+    @JvmStatic
+    external fun ercItemTexts(erc: Long): Array<String>
+
+    /** Returns one translated message per ERC violation. */
+    @JvmStatic
+    external fun ercMessages(erc: Long): Array<String>
+
+    /** Returns 4 doubles: `[errors, warnings, exclusions, ms]`. */
+    @JvmStatic
+    external fun ercSummary(erc: Long): DoubleArray
+
+    /** Returns 2 strings per ERC check code: `[key, title]`. */
+    @JvmStatic
+    external fun ercTitles(): Array<String>
+
     // ---- Fabrication outputs (jni_edit.cpp) -------------------------------------------------
 
     /** Builds Gerbers, drill files, BOM and placement (`preset`: 0 generic, 1 JLCPCB, 2 PCBWay). */

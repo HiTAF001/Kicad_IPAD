@@ -265,7 +265,11 @@ object OverlayBuilder {
             }
         }
         if (drcFocus != null) {
-            put(SHAPE_RING, true, 1.0, 1.0, 1.0, 0.95, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
+            if (lightBackground) {
+                put(SHAPE_RING, true, 0.1, 0.1, 0.1, 0.9, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
+            } else {
+                put(SHAPE_RING, true, 1.0, 1.0, 1.0, 0.95, drcFocus.x, drcFocus.y, 0.0, 0.0, 16.0, 3.0)
+            }
         }
 
         // ---- Zone polygon preview (open polyline + closing edge back to first corner)

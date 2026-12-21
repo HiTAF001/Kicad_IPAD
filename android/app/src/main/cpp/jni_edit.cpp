@@ -563,6 +563,177 @@ JNI_FN( jobjectArray, drcTitles )( JNIEnv* aEnv, jclass )
 }
 
 
+// ---- Electrical rules check (kp_erc_*) ---------------------------------------------------
+
+/** Run schematic ERC on a schematic board with optional .kicad_pro bytes. */
+JNI_FN( jlong, ercRun )( JNIEnv* aEnv, jclass, jlong aBoard, jbyteArray aProjectJson )
+{
+    const kp_board* b = boardPtr( aBoard );
+
+    if( !b )
+        return 0;
+
+    ByteView pro( aEnv, aProjectJson );
+    kp_erc*  e = kp_sch_erc( b, pro.size() > 0 ? pro.data() : nullptr, pro.size() );
+    return handle( e );
+}
+
+
+JNI_FN( void, ercFree )( JNIEnv*, jclass, jlong aErc )
+{
+    if( auto* e = ptr<kp_erc>( aErc ) )
+        kp_erc_free( e );
+}
+
+
+/**
+ * 6 doubles per ERC violation in kp_erc_violation declaration order:
+ * 0 code, 1 severity (KP_ERC_SEVERITY_*), 2 sheet, 3 item_count, 4 x, 5 y.
+ */
+JNI_FN( jdoubleArray, ercViolations )( JNIEnv* aEnv, jclass, jlong aErc )
+{
+    const kp_erc*       e = ptr<kp_erc>( aErc );
+    std::vector<double> out;
+
+    if( e )
+    {
+        const int32_t count = kp_erc_count( e );
+        out.reserve( static_cast<size_t>( std::max( count, 0 ) ) * 6 );
+
+        for( int32_t i = 0; i < count; i++ )
+        {
+            kp_erc_violation v = {};
+            kp_erc_get( e, i, &v );
+            out.push_back( static_cast<double>( v.code ) );
+            out.push_back( static_cast<double>( v.severity ) );
+            out.push_back( static_cast<double>( v.sheet ) );
+            out.push_back( static_cast<double>( v.item_count ) );
+            out.push_back( v.x );
+            out.push_back( v.y );
+        }
+    }
+
+    return toJDoubleArray( aEnv, out );
+}
+
+
+/** 2 doubles per item across all ERC violations in order: x, y (mm). */
+JNI_FN( jdoubleArray, ercItemCoords )( JNIEnv* aEnv, jclass, jlong aErc )
+{
+    const kp_erc*       e = ptr<kp_erc>( aErc );
+    std::vector<double> out;
+
+    if( e )
+    {
+        const int32_t count = kp_erc_count( e );
+
+        for( int32_t i = 0; i < count; i++ )
+        {
+            kp_erc_violation v = {};
+            kp_erc_get( e, i, &v );
+
+            for( int32_t j = 0; j < v.item_count; j++ )
+            {
+                kp_erc_item_info it = {};
+                kp_erc_item( e, i, j, &it );
+                out.push_back( it.x );
+                out.push_back( it.y );
+            }
+        }
+    }
+
+    return toJDoubleArray( aEnv, out );
+}
+
+
+/** 2 strings per item across all ERC violations in order: description, uuid. */
+JNI_FN( jobjectArray, ercItemTexts )( JNIEnv* aEnv, jclass, jlong aErc )
+{
+    const kp_erc*            e = ptr<kp_erc>( aErc );
+    std::vector<std::string> out;
+
+    if( e )
+    {
+        const int32_t count = kp_erc_count( e );
+
+        for( int32_t i = 0; i < count; i++ )
+        {
+            kp_erc_violation v = {};
+            kp_erc_get( e, i, &v );
+
+            for( int32_t j = 0; j < v.item_count; j++ )
+            {
+                kp_erc_item_info it = {};
+                kp_erc_item( e, i, j, &it );
+                out.emplace_back( it.description ? it.description : "" );
+                out.emplace_back( it.uuid ? it.uuid : "" );
+            }
+        }
+    }
+
+    return toJStringArray( aEnv, out );
+}
+
+
+/** One translated message per ERC violation. */
+JNI_FN( jobjectArray, ercMessages )( JNIEnv* aEnv, jclass, jlong aErc )
+{
+    const kp_erc*            e = ptr<kp_erc>( aErc );
+    std::vector<std::string> out;
+
+    if( e )
+    {
+        const int32_t count = kp_erc_count( e );
+        out.reserve( static_cast<size_t>( std::max( count, 0 ) ) );
+
+        for( int32_t i = 0; i < count; i++ )
+        {
+            const char* msg = kp_erc_message( e, i );
+            out.emplace_back( msg ? msg : "" );
+        }
+    }
+
+    return toJStringArray( aEnv, out );
+}
+
+
+/** 4 doubles: error count, warning count, exclusion count, run time in ms. */
+JNI_FN( jdoubleArray, ercSummary )( JNIEnv* aEnv, jclass, jlong aErc )
+{
+    const kp_erc* e = ptr<kp_erc>( aErc );
+    double        out[4] = {};
+
+    if( e )
+    {
+        out[0] = static_cast<double>( kp_erc_error_count( e ) );
+        out[1] = static_cast<double>( kp_erc_warning_count( e ) );
+        out[2] = static_cast<double>( kp_erc_exclusion_count( e ) );
+        out[3] = kp_erc_ms( e );
+    }
+
+    return toJDoubleArray( aEnv, out, 4 );
+}
+
+
+/** 2 strings per ERC code: key, translated title. */
+JNI_FN( jobjectArray, ercTitles )( JNIEnv* aEnv, jclass )
+{
+    const int32_t            count = kp_erc_code_count();
+    std::vector<std::string> out;
+    out.reserve( static_cast<size_t>( std::max( count, 0 ) ) * 2 );
+
+    for( int32_t i = 0; i < count; i++ )
+    {
+        const char* key = kp_erc_key( i );
+        const char* title = kp_erc_title( i );
+        out.emplace_back( key ? key : "" );
+        out.emplace_back( title ? title : "" );
+    }
+
+    return toJStringArray( aEnv, out );
+}
+
+
 // ---- Fabrication outputs (kp_fab) --------------------------------------------------------
 
 JNI_FN( jlong, fabMake )( JNIEnv* aEnv, jclass, jlong aBoard, jstring aBaseName, jstring aDate, jboolean aUseAuxOrigin,

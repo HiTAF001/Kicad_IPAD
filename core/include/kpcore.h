@@ -1235,6 +1235,8 @@ const char* kp_erc_message( const kp_erc* erc, int32_t index );
 int32_t     kp_erc_code_count( void );
 /** KiCad violation type key for code (e.g. "pin_not_connected"). */
 const char* kp_erc_key( int32_t code );
+/** Translated title of the check for code (e.g. "Pin not connected"). */
+const char* kp_erc_title( int32_t code );
 /** Number of violations with error severity (excluding exclusions). */
 int32_t     kp_erc_error_count( const kp_erc* erc );
 /** Number of violations with warning severity (excluding exclusions). */

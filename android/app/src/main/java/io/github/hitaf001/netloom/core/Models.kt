@@ -527,6 +527,53 @@ data class DRCReport(
     val milliseconds: Double,
 )
 
+// ---- Electrical rules check -----------------------------------------------------------------
+
+/** Severity of an ERC violation, matching `KP_ERC_SEVERITY_*` in `kpcore.h`. */
+enum class ERCSeverity(val raw: Int) {
+    ERROR(0),
+    WARNING(1),
+    EXCLUSION(2);
+
+    companion object {
+        fun fromRaw(raw: Int): ERCSeverity = entries.firstOrNull { it.raw == raw } ?: WARNING
+    }
+}
+
+/** One schematic item involved in an ERC violation (`kp_erc_item_info`). */
+data class ERCItem(
+    val id: Int,
+    val position: PointD,
+    val description: String,
+    val uuid: String,
+)
+
+/** One problem reported by `kp_sch_erc`, matching `ERCEntry` in `App/LoadedBoard.swift`. */
+data class ERCEntry(
+    val id: Int,
+    val code: Int,
+    val key: String,
+    val title: String,
+    val severity: ERCSeverity,
+    val sheet: Int,
+    val position: PointD,
+    val message: String,
+    val items: List<ERCItem>,
+) {
+    val isError: Boolean get() = severity == ERCSeverity.ERROR
+    val isWarning: Boolean get() = severity == ERCSeverity.WARNING
+    val isExcluded: Boolean get() = severity == ERCSeverity.EXCLUSION
+}
+
+/** Complete electrical rules check result, matching `ERCReport` in `App/LoadedBoard.swift`. */
+data class ERCReport(
+    val entries: List<ERCEntry>,
+    val errors: Int,
+    val warnings: Int,
+    val excluded: Int,
+    val milliseconds: Double,
+)
+
 // ---- Fabrication outputs (Phase 5) ----------------------------------------------------------
 
 /** Board house whose file names and BOM / CPL columns the outputs follow (`kp_board_fab_preset`). */

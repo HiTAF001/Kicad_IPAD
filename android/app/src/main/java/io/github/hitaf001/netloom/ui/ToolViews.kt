@@ -49,8 +49,12 @@ import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.core.DRCEntry
 import io.github.hitaf001.netloom.core.DRCReport
+import io.github.hitaf001.netloom.core.ERCEntry
+import io.github.hitaf001.netloom.core.ERCReport
+import io.github.hitaf001.netloom.core.ERCSeverity
 import io.github.hitaf001.netloom.core.FabFileEntry
 import io.github.hitaf001.netloom.core.FabPreset
+import io.github.hitaf001.netloom.core.SheetEntry
 import io.github.hitaf001.netloom.tr
 import java.util.Locale
 
@@ -399,6 +403,395 @@ private fun DrcEntryRow(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
+        if (focused) {
+            Icon(
+                imageVector = NetloomIcons.Scope,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(18.dp),
+            )
+        }
+    }
+}
+
+private data class ErcGroup(
+    val code: Int,
+    val title: String,
+    val severity: ERCSeverity,
+    val entries: List<ERCEntry>,
+)
+
+private fun groupErcEntries(report: ERCReport?): List<ErcGroup> {
+    if (report == null) return emptyList()
+    val order = ArrayList<Int>()
+    val byCode = LinkedHashMap<Int, ArrayList<ERCEntry>>()
+    for (entry in report.entries) {
+        var list = byCode[entry.code]
+        if (list == null) {
+            list = ArrayList()
+            byCode[entry.code] = list
+            order.add(entry.code)
+        }
+        list.add(entry)
+    }
+    return order.mapNotNull { code ->
+        val list = byCode[code] ?: return@mapNotNull null
+        val first = list.firstOrNull() ?: return@mapNotNull null
+        val severity = when {
+            list.any { it.isError } -> ERCSeverity.ERROR
+            list.any { it.isWarning } -> ERCSeverity.WARNING
+            else -> ERCSeverity.EXCLUSION
+        }
+        ErcGroup(
+            code = code,
+            title = first.title,
+            severity = severity,
+            entries = list,
+        )
+    }
+}
+
+private fun ercSheetPath(index: Int, sheets: List<SheetEntry>, rootLabel: String): String {
+    if (index !in sheets.indices) return ""
+    if (index == 0) return sheets[0].displayTitle(rootLabel)
+    val parts = ArrayList<String>()
+    var cur = index
+    var guard = sheets.size
+    while (cur > 0 && cur in sheets.indices && guard > 0) {
+        parts.add(sheets[cur].displayTitle(rootLabel))
+        cur = sheets[cur].parent
+        guard -= 1
+    }
+    return parts.asReversed().joinToString(" › ")
+}
+
+/**
+ * Schematic electrical rules check panel, matching `ERCView` in `App/ToolViews.swift`.
+ * Shows description, error/warning/excluded counts, rule source, stale banner and grouped violations.
+ */
+@Composable
+fun ErcPanel(
+    state: BoardUiState,
+    onRunAgain: () -> Unit,
+    onFocusEntry: (ERCEntry) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val report = state.ercReport
+    val groups = remember(report) { groupErcEntries(report) }
+    val rootSheetLabel = tr("Root sheet")
+    val sheets = state.board?.sheets ?: emptyList()
+
+    val rulesText = if (state.ercUsedProjectRules) {
+        state.projectRulesName?.let { tr("Rules: %@", it) } ?: tr("Rules: project file")
+    } else {
+        tr("Rules: KiCad defaults")
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = tr("Electrical Rules Check"),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            val runAgainLabel = tr("Run again")
+            NamedIconButton(
+                name = runAgainLabel,
+                onClick = onRunAgain,
+                enabled = !state.ercRunning && state.isSchematicView,
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Reset,
+                    contentDescription = runAgainLabel,
+                )
+            }
+            val closeLabel = tr("Close")
+            NamedIconButton(name = closeLabel, onClick = onClose) {
+                Icon(
+                    imageVector = NetloomIcons.Close,
+                    contentDescription = closeLabel,
+                )
+            }
+        }
+        HorizontalDivider()
+
+        LazyColumn(
+            contentPadding = PaddingValues(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            item(key = "erc_summary") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = tr("Checks pins, wires, labels, sheets, power pins and references on all sheets."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    when {
+                        state.ercRunning -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = tr("Checking…"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+
+                        report != null -> {
+                            val errorsDesc = tr("Errors: %@", report.errors.toString())
+                            val warningsDesc = tr("Warnings: %@", report.warnings.toString())
+                            val excludedDesc = tr("Excluded: %@", report.excluded.toString())
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                val errColor = if (report.errors > 0) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.semantics(mergeDescendants = true) {
+                                        contentDescription = errorsDesc
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = NetloomIcons.ErrorOctagon,
+                                        contentDescription = null,
+                                        tint = errColor,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Text(
+                                        text = report.errors.toString(),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = errColor,
+                                    )
+                                }
+
+                                val warnColor = if (report.warnings > 0) {
+                                    NetloomWarningOrange
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.semantics(mergeDescendants = true) {
+                                        contentDescription = warningsDesc
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = NetloomIcons.Warning,
+                                        contentDescription = null,
+                                        tint = warnColor,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Text(
+                                        text = report.warnings.toString(),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = warnColor,
+                                    )
+                                }
+
+                                val exclColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.semantics(mergeDescendants = true) {
+                                        contentDescription = excludedDesc
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = NetloomIcons.Excluded,
+                                        contentDescription = null,
+                                        tint = exclColor,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Text(
+                                        text = report.excluded.toString(),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = exclColor,
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.weight(1f))
+
+                                Text(
+                                    text = String.format(Locale.US, "%.0f ms", report.milliseconds),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+
+                            if (state.ercStale) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = NetloomIcons.Warning,
+                                        contentDescription = null,
+                                        tint = NetloomWarningOrange,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = tr("The schematic changed since this check"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = NetloomWarningOrange,
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = rulesText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (report != null && report.entries.isEmpty() && !state.ercRunning) {
+                item(key = "erc_clean") {
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.CheckCircle,
+                            contentDescription = null,
+                            tint = NetloomSuccessGreen,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Text(
+                            text = tr("No problems found"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NetloomSuccessGreen,
+                        )
+                    }
+                }
+            }
+
+            for (group in groups) {
+                item(key = "erc_grp_${group.code}") {
+                    HorizontalDivider()
+                    SectionTitle("${group.title} (${group.entries.size})")
+                }
+                val shown = group.entries.take(DRC_GROUP_LIMIT)
+                items(shown, key = { "erc_${it.id}" }) { entry ->
+                    val sheetLabel = if (sheets.size > 1) {
+                        ercSheetPath(entry.sheet, sheets, rootSheetLabel).takeIf { it.isNotEmpty() }
+                    } else {
+                        null
+                    }
+                    ErcEntryRow(
+                        entry = entry,
+                        sheetPath = sheetLabel,
+                        focused = state.ercFocusId == entry.id,
+                        onClick = { onFocusEntry(entry) },
+                    )
+                }
+                if (group.entries.size > DRC_GROUP_LIMIT) {
+                    item(key = "erc_more_${group.code}") {
+                        Text(
+                            text = tr("… and %@ more", (group.entries.size - DRC_GROUP_LIMIT).toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErcEntryRow(
+    entry: ERCEntry,
+    sheetPath: String?,
+    focused: Boolean,
+    onClick: () -> Unit,
+) {
+    val (icon, tint) = when (entry.severity) {
+        ERCSeverity.ERROR -> NetloomIcons.ErrorOctagon to MaterialTheme.colorScheme.error
+        ERCSeverity.WARNING -> NetloomIcons.Warning to NetloomWarningOrange
+        ERCSeverity.EXCLUSION -> NetloomIcons.Excluded to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 44.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = entry.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (entry.isExcluded) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            if (sheetPath != null) {
+                Text(
+                    text = sheetPath,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         if (focused) {
             Icon(
                 imageVector = NetloomIcons.Scope,

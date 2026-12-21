@@ -95,8 +95,8 @@ struct ContentView: View {
                                 onPencil: {
                                     store.pencilSeen()
                                 },
-                                drcMarkers: store.drcMarkers,
-                                drcFocus: store.drcFocusPosition,
+                                drcMarkers: store.isSchematicView ? store.ercMarkers : store.drcMarkers,
+                                drcFocus: store.isSchematicView ? store.ercFocusPosition : store.drcFocusPosition,
                                 demoStroke: store.demoStroke,
                                 zonePolygon: store.zonePreviewPoints,
                                 zoneColor: store.zonePreviewColor,
@@ -285,6 +285,10 @@ struct ContentView: View {
             }
             .sheet(isPresented: $store.showDRC) {
                 DRCView()
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showERC) {
+                ERCView()
                     .environmentObject(store)
             }
             .sheet(isPresented: $store.showFab) {
@@ -652,6 +656,14 @@ struct ContentView: View {
                         store.showFab = true
                     } label: {
                         Label("Fabrication files", systemImage: "shippingbox")
+                    }
+                }
+
+                if store.isSchematicView {
+                    Button {
+                        store.showERC = true
+                    } label: {
+                        Label("Electrical Rules Check", systemImage: store.hasErcMarkers ? "exclamationmark.shield" : "checkmark.shield")
                     }
                 }
 

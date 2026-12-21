@@ -338,6 +338,224 @@ struct DRCView: View {
     }
 }
 
+// MARK: - Electrical rules check
+
+private struct ERCGroup: Identifiable {
+    let id: Int
+    let title: String
+    let severity: ERCSeverity
+    let entries: [ERCEntry]
+}
+
+struct ERCView: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+
+    private var groups: [ERCGroup] {
+        guard let report = store.ercReport else { return [] }
+
+        var order: [Int] = []
+        var byCode: [Int: [ERCEntry]] = [:]
+
+        for e in report.entries {
+            if byCode[e.code] == nil {
+                order.append(e.code)
+            }
+
+            byCode[e.code, default: []].append(e)
+        }
+
+        return order.compactMap { code in
+            guard let list = byCode[code], let first = list.first else { return nil }
+            let severity: ERCSeverity = list.contains(where: { $0.isError }) ? .error
+                : list.contains(where: { $0.isWarning }) ? .warning : .exclusion
+            return ERCGroup(id: code, title: first.title, severity: severity, entries: list)
+        }
+    }
+
+    private var rulesText: String {
+        if store.ercUsedProjectRules {
+            return store.projectRulesName.map { String(localized: "Rules: \($0)") } ?? String(localized: "Rules: project file")
+        }
+
+        return String(localized: "Rules: KiCad defaults")
+    }
+
+    private func iconName(for severity: ERCSeverity) -> String {
+        switch severity {
+        case .error: return "xmark.octagon.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .exclusion: return "minus.circle.fill"
+        }
+    }
+
+    private func iconColor(for severity: ERCSeverity) -> Color {
+        switch severity {
+        case .error: return .red
+        case .warning: return .orange
+        case .exclusion: return .secondary
+        }
+    }
+
+    private func sheetPath(for index: Int, in sheets: [SheetEntry]) -> String {
+        guard index >= 0, index < sheets.count else { return "" }
+
+        if index == 0 {
+            return sheets[0].title
+        }
+
+        var parts: [String] = []
+        var cur = index
+        var guardCount = sheets.count
+
+        while cur > 0 && cur < sheets.count && guardCount > 0 {
+            parts.append(sheets[cur].title)
+            cur = sheets[cur].parent
+            guardCount -= 1
+        }
+
+        return parts.reversed().joined(separator: " › ")
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text("Checks pins, wires, labels, sheets, power pins and references on all sheets.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+
+                    if store.ercRunning {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Checking…")
+                        }
+                    } else if let report = store.ercReport {
+                        HStack(spacing: 16) {
+                            Label {
+                                Text(verbatim: "\(report.errors)")
+                            } icon: {
+                                Image(systemName: "xmark.octagon.fill")
+                            }
+                            .foregroundStyle(report.errors > 0 ? Color.red : Color.secondary)
+                            .accessibilityLabel("Errors: \(String(report.errors))")
+
+                            Label {
+                                Text(verbatim: "\(report.warnings)")
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                            }
+                            .foregroundStyle(report.warnings > 0 ? Color.orange : Color.secondary)
+                            .accessibilityLabel("Warnings: \(String(report.warnings))")
+
+                            Label {
+                                Text(verbatim: "\(report.excluded)")
+                            } icon: {
+                                Image(systemName: "minus.circle.fill")
+                            }
+                            .foregroundStyle(Color.secondary)
+                            .accessibilityLabel("Excluded: \(String(report.excluded))")
+
+                            Spacer()
+                            Text(String(format: "%.0f ms", report.milliseconds))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.headline)
+
+                        if store.ercStale {
+                            Label("The schematic changed since this check", systemImage: "clock.arrow.circlepath")
+                                .foregroundStyle(.orange)
+                        }
+
+                        Text(rulesText)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let report = store.ercReport, report.entries.isEmpty, !store.ercRunning {
+                    Section {
+                        Label("No problems found", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(.green)
+                            .font(.headline)
+                    }
+                }
+
+                ForEach(groups) { group in
+                    Section {
+                        ForEach(group.entries.prefix(300)) { entry in
+                            Button {
+                                store.focusERC(entry)
+                            } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Image(systemName: iconName(for: entry.severity))
+                                        .foregroundStyle(iconColor(for: entry.severity))
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: entry.message)
+                                            .font(.callout)
+                                            .foregroundStyle(entry.isExcluded ? Color.secondary : Color.primary)
+                                            .multilineTextAlignment(.leading)
+
+                                        if let board = store.board, board.sheets.count > 1 {
+                                            let path = sheetPath(for: entry.sheet, in: board.sheets)
+
+                                            if !path.isEmpty {
+                                                Text(verbatim: path)
+                                                    .font(.caption)
+                                                    .foregroundStyle(.secondary)
+                                                    .lineLimit(1)
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(minLength: 0)
+
+                                    if store.ercFocusID == entry.id {
+                                        Image(systemName: "scope")
+                                            .foregroundStyle(Color.accentColor)
+                                    }
+                                }
+                            }
+                        }
+
+                        if group.entries.count > 300 {
+                            Text("… and \(String(group.entries.count - 300)) more")
+                                .foregroundStyle(.secondary)
+                        }
+                    } header: {
+                        Text(verbatim: "\(group.title) (\(group.entries.count))")
+                    }
+                }
+            }
+            .navigationTitle("Electrical Rules Check")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        store.runERC()
+                    } label: {
+                        Label("Run again", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(store.ercRunning || !store.isSchematicView)
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .onAppear {
+                if store.ercReport == nil || store.ercStale {
+                    store.runERC()
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .modifier(BoardStaysInteractive())
+    }
+}
+
 // MARK: - Fabrication files
 
 struct FabView: View {

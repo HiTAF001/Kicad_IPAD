@@ -82,6 +82,7 @@ shoot_set() {
     shoot "${prefix}52-schematic-wire" --es openSample pic_programmer_sch --es demo schwire
     shoot "${prefix}53-schematic-label" --es openSample pic_programmer_sch --es demo schlabel
     shoot "${prefix}54-annotate" --es openSample pic_programmer_sch --es demo annotate
+    shoot "${prefix}55-erc" --es openSample pic_programmer_sch --es demo erc
 }
 
 adb logcat -c || true

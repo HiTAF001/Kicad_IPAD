@@ -20,6 +20,8 @@ import io.github.hitaf001.netloom.core.DRCEntry
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.DRCReport
 import io.github.hitaf001.netloom.core.DocumentState
+import io.github.hitaf001.netloom.core.ERCEntry
+import io.github.hitaf001.netloom.core.ERCReport
 import io.github.hitaf001.netloom.core.EagleKind
 import io.github.hitaf001.netloom.core.FabFileEntry
 import io.github.hitaf001.netloom.core.FabPackage
@@ -144,6 +146,7 @@ enum class ActivePanel {
     SEARCH,
     HELP,
     DRC,
+    ERC,
     FAB,
     IMPEDANCE,
 }
@@ -379,6 +382,13 @@ data class BoardUiState(
     val drcBoardGeneration: Int = -1,
     val projectRulesName: String? = null,
     val designRulesSourceName: String? = null,
+    // Electrical rules check (schematic)
+    val schematicGeneration: Int = 0,
+    val ercReport: ERCReport? = null,
+    val ercRunning: Boolean = false,
+    val ercFocusId: Int? = null,
+    val ercSchematicGeneration: Int = -1,
+    val ercUsedProjectRules: Boolean = false,
     // Fabrication outputs (Phase 5)
     val fabPackage: FabPackage? = null,
     val fabRunning: Boolean = false,
@@ -482,6 +492,36 @@ data class BoardUiState(
             val report = drcReport ?: return null
             if (drcStale) return null
             return report.entries.getOrNull(id)?.position
+        }
+
+    val ercStale: Boolean
+        get() = ercReport != null && isSchematicView && ercSchematicGeneration != schematicGeneration
+
+    val hasErcMarkers: Boolean
+        get() = ercReport != null && isSchematicView && !ercStale && ercReport.entries.any { !it.isExcluded }
+
+    val ercMarkers: List<DRCMarker>
+        get() {
+            val b = board ?: return emptyList()
+            val report = ercReport
+            if (!b.isSchematic || report == null || ercStale) return emptyList()
+            return report.entries.mapNotNull { entry ->
+                if (entry.sheet != b.sheetIndex || entry.isExcluded) return@mapNotNull null
+                if (entry.items.isEmpty() && entry.position.x == 0.0 && entry.position.y == 0.0) return@mapNotNull null
+                DRCMarker(position = entry.position, isError = entry.isError)
+            }
+        }
+
+    val ercFocusPosition: PointD?
+        get() {
+            val b = board ?: return null
+            val id = ercFocusId ?: return null
+            val report = ercReport ?: return null
+            if (!b.isSchematic || ercStale) return null
+            val entry = report.entries.getOrNull(id) ?: return null
+            if (entry.sheet != b.sheetIndex) return null
+            if (entry.items.isEmpty() && entry.position.x == 0.0 && entry.position.y == 0.0) return null
+            return entry.position
         }
 
     val fabStale: Boolean
@@ -615,6 +655,7 @@ sealed interface SheetFollowUp {
     data object None : SheetFollowUp
     data class SelectNet(val net: Int) : SheetFollowUp
     data class SelectSymbol(val index: Int) : SheetFollowUp
+    data class FocusErc(val entry: ERCEntry) : SheetFollowUp
 }
 
 /**
@@ -749,6 +790,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var projectRules: ByteArray? = null
     private var designRulesText: ByteArray? = null
     private var drcRunGeneration: Int = 0
+    private var ercRunGeneration: Int = 0
+    private var openErcAfterRebuild: Boolean = false
     private var fabRunGeneration: Int = 0
     private var fabExportCounter: Int = 0
     private var pendingFabExportBytes: ByteArray? = null
@@ -905,6 +948,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "search" -> ActivePanel.SEARCH
         "help" -> ActivePanel.HELP
         "drc" -> ActivePanel.DRC
+        "erc" -> ActivePanel.ERC
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
         else -> null
@@ -1064,8 +1108,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 setEditMode(true)
             }
 
-            // Schematic wire preview, label dialog or annotate dialog over pic_programmer in edit mode.
-            "schwire", "schlabel", "annotate" -> {
+            // Schematic wire preview, label dialog, annotate dialog or ERC over pic_programmer in edit mode.
+            "schwire", "schlabel", "annotate", "erc" -> {
                 if (schDocument != null) {
                     setEditMode(true)
                     runSchematicToolDemo(demo)
@@ -1612,6 +1656,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         rebuildGeneration += 1
         drcRunGeneration += 1
+        if (!keepLayers) {
+            ercRunGeneration += 1
+            openErcAfterRebuild = false
+        }
         fabRunGeneration += 1
         abortZoneFill()
         fillZonesAfterRebuild = false
@@ -1663,7 +1711,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 view.board.slots.filter { it.defaultVisible }.map { it.id }.toSet()
             }
             val hidden = if (sameLayers) state.hiddenKinds else emptySet()
-            val nextPanel = if (state.activePanel == ActivePanel.DRC || state.activePanel == ActivePanel.FAB) {
+            val nextPanel = if (
+                state.activePanel == ActivePanel.DRC ||
+                state.activePanel == ActivePanel.FAB ||
+                (!keepLayers && state.activePanel == ActivePanel.ERC)
+            ) {
                 null
             } else {
                 state.activePanel
@@ -1724,6 +1776,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 drcRunning = false,
                 drcFocusId = null,
                 drcBoardGeneration = -1,
+                schematicGeneration = if (keepLayers) state.schematicGeneration else state.schematicGeneration + 1,
+                ercReport = if (keepLayers) state.ercReport else null,
+                ercRunning = if (keepLayers) state.ercRunning else false,
+                ercFocusId = if (keepLayers) state.ercFocusId else null,
+                ercSchematicGeneration = if (keepLayers) state.ercSchematicGeneration else -1,
+                ercUsedProjectRules = if (keepLayers) state.ercUsedProjectRules else false,
                 projectRulesName = nextProjectRulesName,
                 designRulesSourceName = nextDesignRulesName,
                 designRulesFileName = nextDesignRulesFileName,
@@ -1847,6 +1905,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         rebuildGeneration += 1
         drcRunGeneration += 1
+        ercRunGeneration += 1
+        openErcAfterRebuild = false
         fabRunGeneration += 1
         abortZoneFill()
         fillZonesAfterRebuild = false
@@ -2070,6 +2130,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             SheetFollowUp.None -> Unit
             is SheetFollowUp.SelectNet -> selectNet(followUp.net)
             is SheetFollowUp.SelectSymbol -> selectFootprint(followUp.index)
+            is SheetFollowUp.FocusErc -> applyErcFocus(followUp.entry)
         }
     }
 
@@ -2102,6 +2163,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if ((panel == ActivePanel.DRC || panel == ActivePanel.FAB) && (state.board == null || state.isViewOnly)) {
             return
         }
+        if (panel == ActivePanel.ERC && !state.isSchematicView) {
+            return
+        }
         closePcbUpdate()
         val page = if (panel == ActivePanel.IMPEDANCE) initialImpedancePage(state) else ImpedancePage.CALCULATOR
         _uiState.update { it.copy(activePanel = panel, activeEditSheet = null, zoneSheetMode = null, impedancePage = page) }
@@ -2114,6 +2178,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (opening && (panel == ActivePanel.DRC || panel == ActivePanel.FAB) &&
             (state.board == null || state.isViewOnly)
         ) {
+            return
+        }
+        if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
             return
         }
         closePcbUpdate()
@@ -2170,6 +2237,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             ActivePanel.DRC -> {
                 if (state.drcReport == null || state.drcStale) {
                     runDRC()
+                }
+            }
+            ActivePanel.ERC -> {
+                if (state.ercReport == null || state.ercStale) {
+                    runErc()
                 }
             }
             ActivePanel.FAB -> {
@@ -2788,6 +2860,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val oldState = _uiState.value
             val oldBoard = oldState.board
             val wasDrcRunning = oldState.drcRunning
+            val wasErcRunning = oldState.ercRunning
             val loaded = payload.board
             val slotCount = loaded.slots.size
             val restored = restoreSelection(reselect, loaded)
@@ -2797,6 +2870,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (wasDrcRunning) {
                 drcRunGeneration += 1
             }
+            if (wasErcRunning && loaded.isSchematic) {
+                ercRunGeneration += 1
+            }
             if (oldState.fabRunning || oldState.activePanel == ActivePanel.FAB) {
                 fabRunGeneration += 1
             }
@@ -2805,12 +2881,18 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 state.copy(
                     board = loaded,
                     boardGeneration = state.boardGeneration + 1,
+                    schematicGeneration = if (loaded.isSchematic) {
+                        state.schematicGeneration + 1
+                    } else {
+                        state.schematicGeneration
+                    },
                     isRebuilding = false,
                     dragPreview = null,
                     visibleSlots = state.visibleSlots.filterTo(LinkedHashSet()) { it < slotCount },
                     selection = restored,
                     activeEditSheet = sheetToOpen ?: state.activeEditSheet,
                     drcRunning = false,
+                    ercRunning = if (loaded.isSchematic) false else state.ercRunning,
                     fabRunning = false,
                 )
             }
@@ -2827,6 +2909,16 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val shouldFillZones = fillZonesAfterRebuild && !loaded.isSchematic
             fillZonesAfterRebuild = false
 
+            val shouldOpenErc = openErcAfterRebuild && loaded.isSchematic
+            if (loaded.isSchematic) {
+                openErcAfterRebuild = false
+            }
+
+            if (shouldOpenErc) {
+                openPanel(ActivePanel.ERC)
+            } else if (wasErcRunning && _uiState.value.activePanel == ActivePanel.ERC && loaded.isSchematic) {
+                runErc()
+            }
             if (wasDrcRunning && _uiState.value.activePanel == ActivePanel.DRC && !shouldFillZones) {
                 runDRC()
             }
@@ -2845,6 +2937,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             pendingEditSheet = null
             pendingSchematicEdits.clear()
             focusAfterRebuild = false
+            openErcAfterRebuild = false
             fillZonesAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
             val msg = localizeError(error, app.tr("The board could not be built."))
@@ -3834,6 +3927,51 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             "annotate" -> {
                 showAnnotateSheet()
+            }
+
+            "erc" -> {
+                val visible = visibilityBytes(board, _uiState.value.visibleSlots)
+                var targetWire: PickedItem? = null
+
+                for (fp in board.footprints) {
+                    if (fp.reference.startsWith("#")) continue
+                    val b = board.boundsOf(PickedItem.symbol(fp.id), wholeNet = false) ?: continue
+                    val probes = listOf(
+                        PointD(b.minX, b.midY),
+                        PointD(b.maxX, b.midY),
+                        PointD(b.midX, b.minY),
+                        PointD(b.midX, b.maxY),
+                        PointD(b.minX, b.minY),
+                        PointD(b.maxX, b.maxY),
+                    )
+                    for (probe in probes) {
+                        val snap = SchematicEdit.snap(board, probe.x, probe.y, SCHEMATIC_GRID, 6.0)
+                        if (snap == null || snap.anchorKind != SchematicAnchor.PIN) continue
+                        val hits = board.pick(
+                            point = snap.point,
+                            tolerance = 0.5,
+                            visible = visible,
+                            hiddenKinds = 0,
+                            flipped = false,
+                        )
+                        val wire = hits.firstOrNull { it.itemType == ItemType.SCH_WIRE }
+                        if (wire != null) {
+                            targetWire = wire
+                            break
+                        }
+                    }
+                    if (targetWire != null) break
+                }
+
+                val wire = targetWire
+                if (wire != null && performSchematic(Reselect.None) { b, doc ->
+                        SchematicEdit.delete(doc, b, wire.toIntArray())
+                    }
+                ) {
+                    openErcAfterRebuild = true
+                } else {
+                    openPanel(ActivePanel.ERC)
+                }
             }
         }
     }
@@ -4835,6 +4973,78 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearDRC() {
         _uiState.update { it.copy(drcReport = null, drcFocusId = null, drcBoardGeneration = -1) }
+    }
+
+    // ---- Electrical rules check (schematic) -------------------------------------------------
+
+    fun runErc() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (state.ercRunning || !board.isSchematic) return
+
+        ercRunGeneration += 1
+        val runGen = ercRunGeneration
+        val checkedGen = state.schematicGeneration
+        val proBytes = projectRules
+        val usedProject = proBytes != null && proBytes.isNotEmpty()
+
+        _uiState.update { it.copy(ercRunning = true, ercFocusId = null) }
+
+        viewModelScope.launch {
+            val report = withContext(Dispatchers.Default) {
+                board.runErc(project = proBytes)
+            }
+            if (runGen != ercRunGeneration) return@launch
+            _uiState.update {
+                it.copy(
+                    ercRunning = false,
+                    ercReport = report,
+                    ercSchematicGeneration = checkedGen,
+                    ercUsedProjectRules = usedProject,
+                )
+            }
+        }
+    }
+
+    fun focusErcEntry(entry: ERCEntry) {
+        val board = _uiState.value.board ?: return
+        if (!board.isSchematic) return
+
+        if (entry.sheet in board.sheets.indices && entry.sheet != board.sheetIndex) {
+            openSheet(entry.sheet, SheetFollowUp.FocusErc(entry))
+            return
+        }
+
+        applyErcFocus(entry)
+    }
+
+    private fun applyErcFocus(entry: ERCEntry) {
+        if (entry.items.isNotEmpty() || entry.position.x != 0.0 || entry.position.y != 0.0) {
+            val r = 8.0
+            focus(
+                bounds = BoardBounds(
+                    minX = entry.position.x - r,
+                    minY = entry.position.y - r,
+                    maxX = entry.position.x + r,
+                    maxY = entry.position.y + r,
+                ),
+                minSize = 16.0,
+                reserveRight = true,
+            )
+        }
+
+        _uiState.update { it.copy(ercFocusId = entry.id) }
+    }
+
+    fun clearErc() {
+        _uiState.update {
+            it.copy(
+                ercReport = null,
+                ercFocusId = null,
+                ercSchematicGeneration = -1,
+                ercUsedProjectRules = false,
+            )
+        }
     }
 
     /**

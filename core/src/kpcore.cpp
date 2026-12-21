@@ -4723,6 +4723,12 @@ extern "C" const char* kp_erc_key( int32_t code )
 }
 
 
+extern "C" const char* kp_erc_title( int32_t code )
+{
+    return code >= 0 && code < (int32_t) kp::ErcCode::COUNT ? kp::Tr( kp::ErcTitle( (kp::ErcCode) code ) ) : "";
+}
+
+
 extern "C" int32_t kp_erc_error_count( const kp_erc* erc )
 {
     return erc ? erc->errors : 0;

@@ -40,6 +40,8 @@ struct ProjectFiles {
     var schematic: [(name: String, data: Data)]
     /// Autodesk Eagle files (.brd / .sch): for viewing only.
     var isEagle = false
+    /// Project settings file (.kicad_pro) in the folder, if present.
+    var projectFile: (name: String, data: Data)? = nil
 
     var hasBoard: Bool { board != nil }
     var hasSchematic: Bool { !schematic.isEmpty }
@@ -51,7 +53,8 @@ struct ProjectFiles {
 
         var schematics = files.filter { ext($0.name) == "kicad_sch" }
         var boards = files.filter { ext($0.name) == "kicad_pcb" }
-        let projectStems = Set(files.filter { ext($0.name) == "kicad_pro" }.map { stem($0.name) })
+        let projectFiles = files.filter { ext($0.name) == "kicad_pro" }
+        let projectStems = Set(projectFiles.map { stem($0.name) })
         var isEagle = false
 
         if schematics.isEmpty && boards.isEmpty {
@@ -76,7 +79,16 @@ struct ProjectFiles {
             schematics.sort { a, b in (stem(a.name) == stem(board.name) ? 0 : 1, a.name) < (stem(b.name) == stem(board.name) ? 0 : 1, b.name) }
         }
 
-        return ProjectFiles(name: title, board: board, schematic: schematics, isEagle: isEagle)
+        let projectFile: (name: String, data: Data)? = isEagle ? nil : (
+            board.flatMap { b in projectFiles.first { stem($0.name) == stem(b.name) } }
+                ?? projectFiles.min { a, b in
+                    let da = a.name.filter { $0 == "/" }.count, db = b.name.filter { $0 == "/" }.count
+                    return da != db ? da < db : a.name < b.name
+                }
+        )
+
+        return ProjectFiles(name: title, board: board, schematic: schematics, isEagle: isEagle,
+                            projectFile: projectFile)
     }
 }
 
@@ -96,6 +108,7 @@ enum SheetFollowUp {
     case none
     case selectNet(Int32)
     case selectSymbol(Int)
+    case focusERC(ERCEntry)
 }
 
 /// What is selected and what the user can cycle through at the same spot.
@@ -408,6 +421,17 @@ final class BoardStore: ObservableObject {
     @Published private(set) var designRulesSourceName: String?
     private var designRulesURL: URL?
     private var drcBoard: ObjectIdentifier?
+
+    // electrical rules check (schematic)
+    @Published private(set) var ercReport: ERCReport?
+    @Published private(set) var ercRunning = false
+    @Published var showERC = false
+    @Published private(set) var ercFocusID: Int?
+    @Published private(set) var ercUsedProjectRules = false
+    @Published private(set) var schematicRevision = 0
+    private var ercRevision = -1
+    private var ercRunGeneration = 0
+    private var openErcAfterRebuild = false
 
     // fabrication outputs
     @Published var showFab = false
@@ -820,8 +844,8 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate":
-            // the symbol library, a placed symbol, fields, wire tool, label sheet or annotate sheet over a schematic in edit mode
+        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate", "erc":
+            // the symbol library, a placed symbol, fields, wire tool, label sheet, annotate sheet or ERC over a schematic in edit mode
             symbolDemo = demo
             editMode = true
 
@@ -1092,6 +1116,18 @@ final class BoardStore: ObservableObject {
 
             if doc != nil {
                 loadSiblingRules(for: url)
+            } else if loaded.isSchematic {
+                if let pro = project?.projectFile, !pro.data.isEmpty {
+                    projectRules = pro.data
+                    projectRulesName = (pro.name as NSString).lastPathComponent
+                    designRulesText = nil
+                    designRulesSourceName = nil
+                    designRulesURL = nil
+                } else {
+                    loadSiblingRules(for: url)
+                }
+            } else {
+                loadSiblingRules(for: nil)
             }
 
             if let panel = pendingPanel {
@@ -1151,6 +1187,17 @@ final class BoardStore: ObservableObject {
         drcReport = nil
         drcFocusID = nil
         showDRC = false
+        if !keepLayers {
+            ercRunGeneration += 1
+            schematicRevision += 1
+            ercReport = nil
+            ercRunning = false
+            ercFocusID = nil
+            showERC = false
+            ercRevision = -1
+            ercUsedProjectRules = false
+            openErcAfterRebuild = false
+        }
         fabPackage = nil
         showFab = false
         drawTool = false
@@ -1285,6 +1332,7 @@ final class BoardStore: ObservableObject {
         case .none: break
         case .selectNet(let net): selectNet(Int(net))
         case .selectSymbol(let index): selectFootprint(index)
+        case .focusERC(let entry): applyERCFocus(entry)
         }
     }
 
@@ -1367,6 +1415,14 @@ final class BoardStore: ObservableObject {
         editMode = false
         isRebuilding = false
         drcReport = nil
+        ercRunGeneration += 1
+        ercReport = nil
+        ercRunning = false
+        ercFocusID = nil
+        showERC = false
+        ercRevision = -1
+        ercUsedProjectRules = false
+        openErcAfterRebuild = false
         fabPackage = nil
         projectRules = nil
         projectRulesName = nil
@@ -1835,6 +1891,16 @@ final class BoardStore: ObservableObject {
                 makeFabrication()
             }
 
+            if loaded.isSchematic {
+                schematicRevision += 1
+
+                if openErcAfterRebuild {
+                    openErcAfterRebuild = false
+                    runERC()
+                    showERC = true
+                }
+            }
+
             if !pendingSchematicEdits.isEmpty {
                 let next = pendingSchematicEdits.removeFirst()
                 performSchematic(reselect, next)
@@ -1845,6 +1911,7 @@ final class BoardStore: ObservableObject {
             showToast(String(localized: "The board could not be updated: \(error.localizedDescription)"), isError: true)
 
             pendingSchematicEdits = []
+            openErcAfterRebuild = false
             fillZonesAfterRebuild = false
             let undone = retryAfterFailure
                 && (board?.isSchematic == true ? (schDocument?.undo() ?? false) : (document?.undo() ?? false))
@@ -2228,6 +2295,95 @@ final class BoardStore: ObservableObject {
     func clearDRC() {
         drcReport = nil
         drcFocusID = nil
+    }
+
+    // MARK: - Electrical rules check
+
+    var ercStale: Bool {
+        guard ercReport != nil, board?.isSchematic == true else { return false }
+        return ercRevision != schematicRevision
+    }
+
+    var hasErcMarkers: Bool {
+        guard let report = ercReport, board?.isSchematic == true, !ercStale else { return false }
+        return report.entries.contains { !$0.isExcluded }
+    }
+
+    var ercMarkers: [DRCMarker] {
+        guard let board, board.isSchematic, let report = ercReport, !ercStale else { return [] }
+        return report.entries.compactMap { entry in
+            guard entry.sheet == board.sheetIndex, !entry.isExcluded,
+                  !entry.items.isEmpty || entry.position.x != 0 || entry.position.y != 0 else {
+                return nil
+            }
+            return DRCMarker(position: entry.position, isError: entry.isError)
+        }
+    }
+
+    var ercFocusPosition: SIMD2<Double>? {
+        guard let board, board.isSchematic, let id = ercFocusID, let report = ercReport, !ercStale,
+              id >= 0, id < report.entries.count else {
+            return nil
+        }
+        let entry = report.entries[id]
+        guard entry.sheet == board.sheetIndex,
+              !entry.items.isEmpty || entry.position.x != 0 || entry.position.y != 0 else {
+            return nil
+        }
+        return entry.position
+    }
+
+    func runERC() {
+        guard let board, board.isSchematic, !ercRunning else { return }
+
+        ercRunGeneration += 1
+        let generation = ercRunGeneration
+        let checkedRevision = schematicRevision
+        ercRunning = true
+        ercFocusID = nil
+        let rules = projectRules
+        let usedProject = rules.map { !$0.isEmpty } ?? false
+
+        Task.detached(priority: .userInitiated) {
+            let report = board.runERC(project: rules)
+            await self.finishERC(report, revision: checkedRevision, usedProjectRules: usedProject,
+                                 generation: generation)
+        }
+    }
+
+    private func finishERC(_ report: ERCReport, revision: Int, usedProjectRules: Bool, generation: Int) {
+        guard generation == ercRunGeneration else { return }
+
+        ercRunning = false
+        ercReport = report
+        ercRevision = revision
+        ercUsedProjectRules = usedProjectRules
+    }
+
+    func focusERC(_ entry: ERCEntry) {
+        guard let board, board.isSchematic else { return }
+
+        if entry.sheet >= 0 && entry.sheet < board.sheets.count && entry.sheet != board.sheetIndex {
+            openSheet(entry.sheet, then: .focusERC(entry))
+            return
+        }
+
+        applyERCFocus(entry)
+    }
+
+    private func applyERCFocus(_ entry: ERCEntry) {
+        ercFocusID = entry.id
+
+        if !entry.items.isEmpty || entry.position.x != 0 || entry.position.y != 0 {
+            let r = 8.0
+            focus(on: BoardBounds(minX: entry.position.x - r, minY: entry.position.y - r,
+                                  maxX: entry.position.x + r, maxY: entry.position.y + r), minSize: 16)
+        }
+    }
+
+    func clearERC() {
+        ercReport = nil
+        ercFocusID = nil
     }
 
     /// Reads the KiCad project file next to the board, when the system lets us.
@@ -2854,6 +3010,48 @@ final class BoardStore: ObservableObject {
 
         if demo == "annotate" {
             openAnnotateSheet()
+            return
+        }
+
+        if demo == "erc" {
+            guard let board else { return }
+
+            let visible = visibilityBytes()
+            var targetWire: PickedItem?
+
+            for fp in board.footprints where !fp.reference.hasPrefix("#") {
+                guard let b = board.bounds(of: .symbol(Int32(fp.id)), wholeNet: false) else { continue }
+
+                let probes = [SIMD2(b.minX, b.midY), SIMD2(b.maxX, b.midY),
+                              SIMD2(b.midX, b.minY), SIMD2(b.midX, b.maxY),
+                              SIMD2(b.minX, b.minY), SIMD2(b.maxX, b.maxY)]
+
+                for probe in probes {
+                    guard let snap = board.schSnap(probe, grid: 1.27, snapRadius: 6.0),
+                          snap.kind == .pin else { continue }
+
+                    let hits = board.pick(at: snap.point, tolerance: 0.5, visible: visible,
+                                          hiddenKinds: 0, flipped: false)
+
+                    if let wire = hits.first(where: { $0.itemType == .schWire }) {
+                        targetWire = wire
+                        break
+                    }
+                }
+
+                if targetWire != nil {
+                    break
+                }
+            }
+
+            if let wire = targetWire,
+               performSchematic(.none, { board, doc in try board.schDelete([wire], in: doc) }) {
+                openErcAfterRebuild = true
+            } else {
+                runERC()
+                showERC = true
+            }
+
             return
         }
 

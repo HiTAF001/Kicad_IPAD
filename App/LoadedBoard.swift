@@ -1438,6 +1438,47 @@ struct DRCReport {
     let milliseconds: Double
 }
 
+// MARK: - Electrical rules check
+
+/// Severity of an ERC violation, matching KP_ERC_SEVERITY_* in kpcore.h.
+enum ERCSeverity: Int, Equatable {
+    case error = 0
+    case warning = 1
+    case exclusion = 2
+}
+
+/// One schematic item involved in an ERC violation (kp_erc_item_info).
+struct ERCItem: Identifiable, Equatable {
+    let id: Int
+    let position: SIMD2<Double>
+    let description: String
+    let uuid: String
+}
+
+struct ERCEntry: Identifiable {
+    let id: Int
+    let code: Int
+    let key: String
+    let title: String
+    let severity: ERCSeverity
+    let sheet: Int
+    let position: SIMD2<Double>
+    let message: String
+    let items: [ERCItem]
+
+    var isError: Bool { severity == .error }
+    var isWarning: Bool { severity == .warning }
+    var isExcluded: Bool { severity == .exclusion }
+}
+
+struct ERCReport {
+    let entries: [ERCEntry]
+    let errors: Int
+    let warnings: Int
+    let excluded: Int
+    let milliseconds: Double
+}
+
 // MARK: - Fabrication
 
 struct FabFileEntry: Identifiable {
@@ -1628,6 +1669,65 @@ extension LoadedBoard {
                          rulesSource: Int(kp_drc_rules_source(drc)),
                          note: String(cString: kp_drc_note(drc)),
                          milliseconds: kp_drc_ms(drc))
+    }
+
+    /// Runs the schematic electrical rules check across all sheets (any thread; the board must
+    /// stay alive meanwhile). project: the .kicad_pro text next to the root schematic, or nil.
+    func runERC(project: Data?) -> ERCReport {
+        let projectBytes = project ?? Data()
+        let erc: OpaquePointer? = projectBytes.withUnsafeBytes { pro -> OpaquePointer? in
+            kp_sch_erc(handle,
+                       pro.count > 0 ? pro.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                       pro.count)
+        }
+
+        guard let erc else {
+            return ERCReport(entries: [], errors: 0, warnings: 0, excluded: 0, milliseconds: 0)
+        }
+
+        defer { kp_erc_free(erc) }
+
+        var entries: [ERCEntry] = []
+        let count = Int(kp_erc_count(erc))
+        entries.reserveCapacity(count)
+
+        for i in 0..<count {
+            var v = kp_erc_violation()
+            kp_erc_get(erc, Int32(i), &v)
+
+            var items: [ERCItem] = []
+            let itemCount = max(0, Int(v.item_count))
+            items.reserveCapacity(itemCount)
+
+            for j in 0..<itemCount {
+                var itemInfo = kp_erc_item_info()
+                kp_erc_item(erc, Int32(i), Int32(j), &itemInfo)
+                items.append(ERCItem(id: j,
+                                     position: SIMD2(itemInfo.x, itemInfo.y),
+                                     description: itemInfo.description.map { String(cString: $0) } ?? "",
+                                     uuid: itemInfo.uuid.map { String(cString: $0) } ?? ""))
+            }
+
+            let key = kp_erc_key(v.code).map { String(cString: $0) } ?? ""
+            let rawTitle = kp_erc_title(v.code).map { String(cString: $0) } ?? ""
+            let message = kp_erc_message(erc, Int32(i)).map { String(cString: $0) } ?? ""
+
+            entries.append(ERCEntry(id: i,
+                                    code: Int(v.code),
+                                    key: key,
+                                    title: rawTitle.isEmpty ? key : rawTitle,
+                                    severity: ERCSeverity(rawValue: Int(v.severity)) ?? .warning,
+                                    sheet: Int(v.sheet),
+                                    position: SIMD2(v.x, v.y),
+                                    message: message,
+                                    items: items))
+        }
+
+        return ERCReport(entries: entries,
+                         errors: Int(kp_erc_error_count(erc)),
+                         warnings: Int(kp_erc_warning_count(erc)),
+                         excluded: Int(kp_erc_exclusion_count(erc)),
+                         milliseconds: kp_erc_ms(erc))
     }
 
     /// Gerbers, drill files, BOM and placement, plus a zip of them (any thread).

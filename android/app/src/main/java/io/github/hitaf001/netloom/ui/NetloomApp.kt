@@ -356,7 +356,16 @@ fun NetloomApp(viewModel: BoardViewModel) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val board = state.board
                 if (board != null) {
-                    val drcMarkers = remember(state.drcReport, state.drcStale) { state.drcMarkers }
+                    val checkMarkers = remember(
+                        board,
+                        state.drcReport,
+                        state.drcStale,
+                        state.ercReport,
+                        state.ercStale,
+                    ) {
+                        if (board.isSchematic) state.ercMarkers else state.drcMarkers
+                    }
+                    val checkFocus = if (board.isSchematic) state.ercFocusPosition else state.drcFocusPosition
                     // GL canvas fills the entire window edge to edge, also under the translucent top bar.
                     BoardCanvas(
                         board = board,
@@ -370,8 +379,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         focus = state.focusRequest,
                         dragPreview = state.dragPreview,
                         route = state.routeToolConfig,
-                        drcMarkers = drcMarkers,
-                        drcFocus = state.drcFocusPosition,
+                        drcMarkers = checkMarkers,
+                        drcFocus = checkFocus,
                         demoStroke = state.demoStroke,
                         onTap = viewModel::handleTap,
                         onDragBegin = viewModel::dragCanBegin,
@@ -730,8 +739,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             .then(
                                 // Fixed height for panels whose content arrives asynchronously, so the sheet
                                 // does not stay anchored too low and push content under the navigation bar.
-                                if (panel == ActivePanel.DRC || panel == ActivePanel.FAB ||
-                                    panel == ActivePanel.IMPEDANCE
+                                if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
+                                    panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -978,6 +987,19 @@ private fun PanelContent(
             },
             onPickProjectRules = { onPickRules(false) },
             onPickCustomRules = { onPickRules(true) },
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.ERC -> ErcPanel(
+            state = state,
+            onRunAgain = viewModel::runErc,
+            onFocusEntry = { entry ->
+                viewModel.focusErcEntry(entry)
+                if (!isWide) {
+                    viewModel.closePanel()
+                }
+            },
             onClose = viewModel::closePanel,
             modifier = modifier,
         )
@@ -1283,6 +1305,25 @@ private fun NetloomTopBar(
                         }
                     }
 
+                    if (state.isSchematicView) {
+                        val ercLabel = tr("Electrical Rules Check")
+                        NamedIconButton(name = ercLabel, onClick = { onOpenPanel(ActivePanel.ERC) }) {
+                            Icon(
+                                imageVector = if (!state.hasErcMarkers) {
+                                    NetloomIcons.ShieldCheck
+                                } else {
+                                    NetloomIcons.ShieldAlert
+                                },
+                                contentDescription = ercLabel,
+                                tint = if (state.activePanel == ActivePanel.ERC) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
                     if (!state.isSchematicView) {
                         val impedanceLabel = tr("Impedance")
                         NamedIconButton(name = impedanceLabel, onClick = { onOpenPanel(ActivePanel.IMPEDANCE) }) {
@@ -1563,6 +1604,27 @@ private fun NetloomTopBar(
                                     onClick = {
                                         showOverflowMenu = false
                                         onOpenPanel(ActivePanel.FAB)
+                                    },
+                                )
+                            }
+
+                            if (state.isSchematicView) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Electrical Rules Check")) },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (!state.hasErcMarkers) {
+                                                NetloomIcons.ShieldCheck
+                                            } else {
+                                                NetloomIcons.ShieldAlert
+                                            },
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.ERC)
                                     },
                                 )
                             }

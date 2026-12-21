@@ -753,6 +753,13 @@ object NetloomIcons {
         }
     }
 
+    val Excluded: ImageVector by lazy {
+        strokeIcon("Excluded") {
+            circle(12f, 12f, 8.5f)
+            moveTo(8f, 12f); lineTo(16f, 12f)
+        }
+    }
+
     val ShippingBox: ImageVector by lazy {
         strokeIcon("ShippingBox") {
             moveTo(12f, 3f); lineTo(20.5f, 7.5f); lineTo(20.5f, 16.5f); lineTo(12f, 21f)

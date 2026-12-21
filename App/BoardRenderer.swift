@@ -1437,7 +1437,10 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         if let f = drcFocus {
             var ring: [SIMD2<Float>] = []
             appendRing(&ring, f, radius: 16 * px, width: 3 * px)
-            drawTriangles(ring, color: SIMD4<Float>(1, 1, 1, 0.95), encoder: encoder, uniforms: uniforms)
+            let ringColor = board?.isSchematic == true
+                ? SIMD4<Float>(0.1, 0.1, 0.1, 0.9)
+                : SIMD4<Float>(1, 1, 1, 0.95)
+            drawTriangles(ring, color: ringColor, encoder: encoder, uniforms: uniforms)
         }
     }
 

@@ -73,8 +73,16 @@ data class ProjectFiles(
                 )
             }
 
-            val projectRules = if (board != null && !isEagle) {
-                findSibling(files, board.name, "kicad_pro")
+            val projectRules = if (!isEagle) {
+                if (board != null) {
+                    findSibling(files, board.name, "kicad_pro")
+                } else {
+                    files.filter { pathExtension(it.name) == "kicad_pro" }
+                        .minWithOrNull(
+                            compareBy<NamedFile> { it.name.count { c -> c == '/' } }
+                                .thenBy { it.name },
+                        )
+                }
             } else {
                 null
             }
