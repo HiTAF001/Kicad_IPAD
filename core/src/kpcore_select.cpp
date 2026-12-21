@@ -41,18 +41,6 @@ int32_t kp_edit_place_footprint( kp_doc*, const kp_board*, const char*, size_t, 
     return notYet( error, error_size );
 }
 
-int32_t kp_sch_edit_rotate_items( kp_sch_doc*, const kp_board*, const kp_item*, int32_t, char* error,
-                                  size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
-int32_t kp_sch_edit_mirror_items( kp_sch_doc*, const kp_board*, const kp_item*, int32_t, int32_t, char* error,
-                                  size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
 int32_t kp_clipboard_kind( const char*, size_t )
 {
     return KP_CLIP_NONE;

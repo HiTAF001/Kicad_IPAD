@@ -53,8 +53,16 @@ bool SchMoveItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
 /// Turn a symbol or label by 90 degrees counter-clockwise about its anchor (KiCad's R).
 bool SchRotateItem( SchEditTarget& t, const SchItemRef& aItem, std::string& aError );
 
+/// Rotate several symbols/labels by 90 degrees counter-clockwise together about the half-grid
+/// point nearest the centre of their bounding box (KiCad's R on a selection).
+bool SchRotateItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, std::string& aError );
+
 /// Mirror a symbol or label: aMirrorX flips top and bottom (KiCad's X), else left and right (Y).
 bool SchMirrorItem( SchEditTarget& t, const SchItemRef& aItem, bool aMirrorX, std::string& aError );
+
+/// Mirror several symbols/labels together about the half-grid point nearest the centre of their
+/// bounding box (KiCad's M on a selection).
+bool SchMirrorItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, bool aMirrorX, std::string& aError );
 
 bool SchDeleteItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, std::string& aError );
 

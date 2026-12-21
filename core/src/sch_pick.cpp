@@ -310,6 +310,79 @@ double triangleDistance( const Pt& p, const Pt& a, const Pt& b, const Pt& c )
 }
 
 
+/// True if point aP lies inside or on the closed rectangle [aX0, aX1] x [aY0, aY1].
+bool ptInsideRect( const Pt& aP, double aX0, double aY0, double aX1, double aY1 )
+{
+    return aP.x >= aX0 && aP.x <= aX1 && aP.y >= aY0 && aP.y <= aY1;
+}
+
+
+/// True if bounding box aBox lies entirely inside [aX0, aX1] x [aY0, aY1].
+bool boxInsideRect( const BBox& aBox, double aX0, double aY0, double aX1, double aY1 )
+{
+    return aBox.valid() && aBox.minX >= aX0 && aBox.maxX <= aX1 && aBox.minY >= aY0 && aBox.maxY <= aY1;
+}
+
+
+/// True if bounding box aBox overlaps [aX0, aX1] x [aY0, aY1].
+bool boxTouchesRect( const BBox& aBox, double aX0, double aY0, double aX1, double aY1 )
+{
+    return aBox.valid() && aBox.maxX >= aX0 && aBox.minX <= aX1 && aBox.maxY >= aY0 && aBox.minY <= aY1;
+}
+
+
+/// True if segment aA-aB intersects or lies inside the closed rectangle [aX0, aX1] x [aY0, aY1].
+bool segmentIntersectsRect( const Pt& aA, const Pt& aB, double aX0, double aY0, double aX1, double aY1 )
+{
+    double       t0 = 0.0;
+    double       t1 = 1.0;
+    const double dx = aB.x - aA.x;
+    const double dy = aB.y - aA.y;
+
+    auto clip = [&]( double aP, double aQ ) -> bool
+    {
+        if( aP == 0.0 )
+            return aQ >= 0.0;
+
+        const double r = aQ / aP;
+
+        if( aP < 0.0 )
+        {
+            if( r > t1 )
+                return false;
+
+            if( r > t0 )
+                t0 = r;
+        }
+        else
+        {
+            if( r < t0 )
+                return false;
+
+            if( r < t1 )
+                t1 = r;
+        }
+
+        return true;
+    };
+
+    return clip( -dx, aA.x - aX0 ) && clip( dx, aX1 - aA.x ) && clip( -dy, aA.y - aY0 ) && clip( dy, aY1 - aA.y );
+}
+
+
+/// True if at least one triangle range is on a visible slot.
+bool anyRangeVisible( const std::vector<ItemRange>& aRanges, const PickFilter& aFilter )
+{
+    for( const ItemRange& r : aRanges )
+    {
+        if( aFilter.layerVisible( r.slot ) )
+            return true;
+    }
+
+    return false;
+}
+
+
 const SheetNets* netsOf( const Schematic& sch, int sheet )
 {
     if( sheet < 0 || sheet >= (int) sch.sheetNets.size() )
@@ -574,6 +647,167 @@ void SchPick( const Schematic& aSch, int aSheet, const Mesh& aMesh, SchPickCache
 
                           return a.size < b.size;
                       } );
+}
+
+
+/// Pick schematic items of sheet aSheet inside or touched by a rectangle.
+std::vector<PickHit> SchPickRect( const Schematic& aSch, int aSheet, const Mesh& aMesh, double aX0, double aY0,
+                                  double aX1, double aY1, bool aInside, const PickFilter& aFilter )
+{
+    std::vector<PickHit> out;
+
+    if( aSheet < 0 || aSheet >= (int) aSch.sheets.size() || aSch.sheets[(size_t) aSheet].screen < 0 )
+        return out;
+
+    const double     x0 = std::min( aX0, aX1 );
+    const double     y0 = std::min( aY0, aY1 );
+    const double     x1 = std::max( aX0, aX1 );
+    const double     y1 = std::max( aY0, aY1 );
+    const SheetNode& node = aSch.sheets[(size_t) aSheet];
+    const SchScreen& sc = aSch.screens[(size_t) node.screen];
+
+    auto emit = [&]( ItemType aType, int aIndex )
+    {
+        PickHit h;
+        h.type = aType;
+        h.index = aIndex;
+        h.net = SchItemNet( aSch, aSheet, aType, aIndex );
+        out.push_back( h );
+    };
+
+    std::vector<ItemRange> rs;
+
+    for( size_t s = 0; s < sc.symbols.size(); ++s )
+    {
+        SchHighlightRanges( aSch, aSheet, aMesh, ItemType::SCH_SYMBOL, (int) s, false, -1, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        BBox b = symbolBody( aSch, node, sc, sc.symbols[s] );
+
+        if( !b.valid() )
+            b = rangesBox( aMesh, rs );
+
+        if( aInside ? boxInsideRect( b, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 ) )
+            emit( ItemType::SCH_SYMBOL, (int) s );
+    }
+
+    for( size_t i = 0; i < sc.lines.size(); ++i )
+    {
+        rs.clear();
+        itemRanges( aMesh, ItemType::SCH_WIRE, (int) i, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        const SchLine& l = sc.lines[i];
+        const bool     hit = aInside ? ( ptInsideRect( l.a, x0, y0, x1, y1 ) && ptInsideRect( l.b, x0, y0, x1, y1 ) )
+                                     : segmentIntersectsRect( l.a, l.b, x0, y0, x1, y1 );
+
+        if( hit )
+            emit( ItemType::SCH_WIRE, (int) i );
+    }
+
+    for( size_t i = 0; i < sc.junctions.size(); ++i )
+    {
+        rs.clear();
+        itemRanges( aMesh, ItemType::SCH_JUNCTION, (int) i, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        const SchJunction& j = sc.junctions[i];
+        BBox               b = rangesBox( aMesh, rs );
+
+        if( !b.valid() )
+            b.add( j.pos );
+
+        if( aInside ? ptInsideRect( j.pos, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 ) )
+            emit( ItemType::SCH_JUNCTION, (int) i );
+    }
+
+    for( size_t i = 0; i < sc.labels.size(); ++i )
+    {
+        rs.clear();
+        itemRanges( aMesh, ItemType::SCH_LABEL, (int) i, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        BBox b = rangesBox( aMesh, rs );
+        b.add( sc.labels[i].pos );
+
+        if( aInside ? boxInsideRect( b, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 ) )
+            emit( ItemType::SCH_LABEL, (int) i );
+    }
+
+    for( size_t s = 0; s < sc.sheets.size(); ++s )
+    {
+        SchHighlightRanges( aSch, aSheet, aMesh, ItemType::SCH_SHEET, (int) s, false, -1, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        const SchSheet& sh = sc.sheets[s];
+        BBox            b;
+        b.add( sh.pos );
+        b.add( sh.pos + sh.size );
+
+        for( const SchSheetPin& pin : sh.pins )
+            b.add( pin.pos );
+
+        if( aInside ? boxInsideRect( b, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 ) )
+            emit( ItemType::SCH_SHEET, (int) s );
+    }
+
+    const int noteCount = (int) ( sc.texts.size() + sc.graphics.size() + sc.images.size() + sc.noConnects.size()
+                                  + sc.busEntries.size() );
+
+    for( int i = 0; i < noteCount; ++i )
+    {
+        rs.clear();
+        itemRanges( aMesh, ItemType::SCH_NOTE, i, rs );
+
+        if( !anyRangeVisible( rs, aFilter ) )
+            continue;
+
+        const NoteRef r = noteRef( sc, i );
+        bool          hit = false;
+
+        if( r.kind == NoteRef::BUSENTRY )
+        {
+            const SchBusEntry& e = sc.busEntries[(size_t) r.index];
+            const Pt           p0 = e.pos;
+            const Pt           p1 = e.pos + e.size;
+            hit = aInside ? ( ptInsideRect( p0, x0, y0, x1, y1 ) && ptInsideRect( p1, x0, y0, x1, y1 ) )
+                          : segmentIntersectsRect( p0, p1, x0, y0, x1, y1 );
+        }
+        else if( r.kind == NoteRef::NOCONNECT )
+        {
+            const SchNoConnect& nc = sc.noConnects[(size_t) r.index];
+            BBox                b = rangesBox( aMesh, rs );
+
+            if( !b.valid() )
+                b.add( nc.pos );
+
+            hit = aInside ? ptInsideRect( nc.pos, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 );
+        }
+        else
+        {
+            BBox b = rangesBox( aMesh, rs );
+
+            if( r.kind == NoteRef::TEXT )
+                b.add( sc.texts[(size_t) r.index].pos );
+
+            hit = aInside ? boxInsideRect( b, x0, y0, x1, y1 ) : boxTouchesRect( b, x0, y0, x1, y1 );
+        }
+
+        if( hit )
+            emit( ItemType::SCH_NOTE, i );
+    }
+
+    return out;
 }
 
 

@@ -1423,7 +1423,10 @@ void orientationOf( const SymTransform& aT, int& aAngle, char& aMirror )
 /// Rotate or mirror a placed symbol about its anchor (KiCad SCH_SYMBOL::SetOrientation). Field
 /// positions are stored as drawn, so they turn with the symbol (KiCad keeps them fixed in the
 /// symbol's frame); their angles and justification stay.
-void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClearAutoplaced )
+/// aNewPos, when given, also moves the symbol's anchor (group edits rotate about the selection
+/// centre, not the item's own anchor).
+void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClearAutoplaced,
+                      const Pt* aNewPos = nullptr )
 {
     const SchSymbol& s = c.sc->symbols[(size_t) aSymbol];
     const int        di = c.docItem( s.item );
@@ -1436,11 +1439,14 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
     const SymTransform& T = s.transform;
     const SymTransform  T2 = compose( T, aTemp );
     const SymTransform  inv { T.x1, T.x2, T.y1, T.y2 }; // orthogonal: inverse = transpose
+    const Pt            oldPos = roundIU( s.pos );
+    const Pt            newPos = aNewPos ? *aNewPos : oldPos;
     int                 angle = 0;
     char                mirror = 0;
     orientationOf( T2, angle, mirror );
 
     std::vector<Patch> p;
+    setPoint( p, at, newPos );
     setAngle( p, at, angle );
     N mir = tree.root.find( "mirror" );
 
@@ -1468,8 +1474,6 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
             removeNode( p, tree, fa );
     }
 
-    const Pt pos = roundIU( s.pos );
-
     tree.root.each( "property",
                     [&]( N prop )
                     {
@@ -1478,8 +1482,8 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
                         if( !fat )
                             return;
 
-                        Pt rel = inv.apply( roundIU( Pt( fat.num( 0 ), fat.num( 1 ) ) ) - pos );
-                        setPoint( p, fat, pos + T2.apply( rel ) );
+                        Pt rel = inv.apply( roundIU( Pt( fat.num( 0 ), fat.num( 1 ) ) ) - oldPos );
+                        setPoint( p, fat, newPos + T2.apply( rel ) );
                     } );
 
     c.replace( di, tree.body, p );
@@ -1487,10 +1491,14 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
 
 
 /// The same symbol with another transform (pins only matter here).
-std::vector<Pt> transformedTips( const Ctx& c, int aSymbol, const SymTransform& aT )
+std::vector<Pt> transformedTips( const Ctx& c, int aSymbol, const SymTransform& aT, const Pt* aNewPos = nullptr )
 {
     SchSymbol s = c.sc->symbols[(size_t) aSymbol];
     s.transform = aT;
+
+    if( aNewPos )
+        s.pos = *aNewPos;
+
     std::vector<Pt>  out;
     const LibSymbol* lib = c.sch.Lib( *c.sc, s );
 
@@ -2375,6 +2383,609 @@ bool SchMirrorItem( SchEditTarget& t, const SchItemRef& aItem, bool aMirrorX, st
 
     err = Tr( "Only symbols and labels can be mirrored" );
     return false;
+}
+
+
+namespace
+{
+
+/// Snap a coordinate to the nearest half-grid point (0.635 mm), ties to even.
+double snapHalfGrid( double aMM )
+{
+    constexpr int64_t halfGrid = 6350; // 0.635 mm in 100 nm IU
+    const int64_t     v = iu( aMM );
+    const int64_t     q = v >= 0 ? v / halfGrid : -( ( -v ) / halfGrid );
+    const int64_t     r = v - q * halfGrid;
+    int64_t           n = q;
+
+    if( std::llabs( r ) * 2 > halfGrid || ( std::llabs( r ) * 2 == halfGrid && ( q & 1 ) != 0 ) )
+        n += r > 0 ? 1 : -1;
+
+    return (double) ( n * halfGrid ) / 1e4;
+}
+
+
+/// True if a library graphic or pin belongs to the symbol's shown unit and body style.
+bool itemShown( const LibSymbol& aLib, int aUnit, int aBodyStyle, int aItemUnit, int aItemBody )
+{
+    if( aItemUnit != 0 && aUnit != 0 && aItemUnit != aUnit )
+        return false;
+
+    return aLib.bodyStyleCount <= 1 || aItemBody == 0 || aItemBody == aBodyStyle;
+}
+
+
+/// Bounding box of a symbol's body (graphics and pins, without fields).
+BBox symbolBounds( const Ctx& aCtx, int aSymbol )
+{
+    const SchSymbol& sym = aCtx.sc->symbols[(size_t) aSymbol];
+    const LibSymbol* lib = aCtx.sch.Lib( *aCtx.sc, sym );
+    BBox             b;
+
+    if( lib )
+    {
+        const int unit = aCtx.unitOf( aSymbol );
+        auto      add = [&]( const Pt& p ) { b.add( roundIU( sym.pos + sym.transform.apply( p ) ) ); };
+
+        for( const SchGraphic& g : lib->graphics )
+        {
+            if( !itemShown( *lib, unit, sym.bodyStyle, g.unit, g.bodyStyle ) || g.kind == SchGraphic::TEXT )
+                continue;
+
+            switch( g.kind )
+            {
+            case SchGraphic::CIRCLE:
+                add( g.center - Pt( g.radius, g.radius ) );
+                add( g.center + Pt( g.radius, g.radius ) );
+                break;
+            case SchGraphic::ARC:
+                add( g.start );
+                add( g.mid );
+                add( g.end );
+                break;
+            default:
+                for( const Pt& p : g.pts )
+                    add( p );
+            }
+        }
+
+        for( const LibPin& p : lib->pins )
+        {
+            if( !itemShown( *lib, unit, sym.bodyStyle, p.unit, p.bodyStyle ) )
+                continue;
+
+            Pt tip, root;
+            SchematicPinPoints( sym, p, tip, root );
+            b.add( roundIU( tip ) );
+            b.add( roundIU( root ) );
+        }
+    }
+
+    if( !b.valid() )
+        b.add( roundIU( sym.pos ) );
+
+    return b;
+}
+
+
+/// Bounding box of a selection, used to find the common rotation or mirror centre.
+BBox selectionBounds( const Ctx& aCtx, const Sel& aSel )
+{
+    const SchScreen& sc = *aCtx.sc;
+    BBox             b;
+
+    for( int s : aSel.symbols )
+    {
+        BBox sb = symbolBounds( aCtx, s );
+
+        if( sb.valid() )
+        {
+            b.add( Pt( sb.minX, sb.minY ) );
+            b.add( Pt( sb.maxX, sb.maxY ) );
+        }
+    }
+
+    for( int s : aSel.sheets )
+    {
+        const SchSheet& sh = sc.sheets[(size_t) s];
+        b.add( roundIU( sh.pos ) );
+        b.add( roundIU( sh.pos + sh.size ) );
+
+        for( const SchSheetPin& pin : sh.pins )
+            b.add( roundIU( pin.pos ) );
+    }
+
+    for( int i : aSel.lines )
+    {
+        b.add( roundIU( sc.lines[(size_t) i].a ) );
+        b.add( roundIU( sc.lines[(size_t) i].b ) );
+    }
+
+    for( int i : aSel.junctions )
+        b.add( roundIU( sc.junctions[(size_t) i].pos ) );
+
+    for( int i : aSel.noConnects )
+        b.add( roundIU( sc.noConnects[(size_t) i].pos ) );
+
+    for( int i : aSel.entries )
+    {
+        const SchBusEntry& e = sc.busEntries[(size_t) i];
+        b.add( roundIU( e.pos ) );
+        b.add( roundIU( e.pos + e.size ) );
+    }
+
+    for( int i : aSel.labels )
+        b.add( roundIU( sc.labels[(size_t) i].pos ) );
+
+    for( int i : aSel.texts )
+        b.add( roundIU( sc.texts[(size_t) i].pos ) );
+
+    return b;
+}
+
+
+/// Next spin after a 90-degree counter-clockwise rotation.
+Spin rotateSpin( Spin aSpin )
+{
+    return aSpin == Spin::RIGHT ? Spin::UP
+           : aSpin == Spin::UP  ? Spin::LEFT
+           : aSpin == Spin::LEFT ? Spin::BOTTOM
+                                 : Spin::RIGHT;
+}
+
+
+/// Next spin after a mirror (aMirrorX = top/bottom, else left/right).
+Spin mirrorSpin( Spin aSpin, bool aMirrorX )
+{
+    if( !aMirrorX && ( aSpin == Spin::LEFT || aSpin == Spin::RIGHT ) )
+        return aSpin == Spin::LEFT ? Spin::RIGHT : Spin::LEFT;
+
+    if( aMirrorX && ( aSpin == Spin::UP || aSpin == Spin::BOTTOM ) )
+        return aSpin == Spin::UP ? Spin::BOTTOM : Spin::UP;
+
+    return aSpin;
+}
+
+
+/// Rotate or mirror a label and its fields about aCentre.
+void transformLabel( Ctx& aCtx, int aLabel, const Pt& aCentre, const SymTransform& aTemp, bool aMirror,
+                     bool aMirrorX )
+{
+    const SchLabel&    L = aCtx.sc->labels[(size_t) aLabel];
+    const int          di = aCtx.docItem( L.item );
+    ItemTree           tree( aCtx.body( di ) );
+    std::vector<Patch> p;
+    auto               xform = [&]( const Pt& q ) { return roundIU( aCentre + aTemp.apply( q - aCentre ) ); };
+    const Spin         next = aMirror ? mirrorSpin( L.spin, aMirrorX ) : rotateSpin( L.spin );
+
+    if( N at = tree.root.find( "at" ) )
+    {
+        setPoint( p, at, xform( roundIU( L.pos ) ) );
+
+        if( !aMirror || next != L.spin )
+            setAngle( p, at, spinAngle( next ) );
+    }
+
+    if( !aMirror || next != L.spin )
+        setHJustify( tree, tree.root, next == Spin::LEFT || next == Spin::BOTTOM ? "right" : "left", p );
+
+    tree.root.each( "property",
+                    [&]( N prop )
+                    {
+                        N fat = prop.find( "at" );
+
+                        if( !fat )
+                            return;
+
+                        const Pt   oldPos = roundIU( Pt( fat.num( 0 ), fat.num( 1 ) ) );
+                        const bool vert = isVerticalAngle( fat.num( 2 ) );
+                        setPoint( p, fat, xform( oldPos ) );
+
+                        if( !aMirror )
+                        {
+                            std::string just = hJustify( prop );
+
+                            if( vert && !just.empty() )
+                                setHJustify( tree, prop, just == "left" ? "right" : "left", p );
+
+                            setAngle( p, fat, vert ? 0 : 90 );
+                        }
+                        else
+                        {
+                            const bool leftRight = !aMirrorX;
+
+                            if( ( leftRight && !vert ) || ( !leftRight && vert ) )
+                            {
+                                std::string just = hJustify( prop );
+
+                                if( !just.empty() )
+                                    setHJustify( tree, prop, just == "right" ? "left" : "right", p );
+                            }
+                        }
+                    } );
+
+    aCtx.replace( di, tree.body, p );
+}
+
+
+/// Move a no-connect flag to aNewPos.
+void transformNoConnect( Ctx& aCtx, int aIndex, const Pt& aNewPos )
+{
+    const int          di = aCtx.docItem( aCtx.sc->noConnects[(size_t) aIndex].item );
+    ItemTree           tree( aCtx.body( di ) );
+    std::vector<Patch> p;
+
+    if( N at = tree.root.find( "at" ) )
+        setPoint( p, at, aNewPos );
+
+    aCtx.replace( di, tree.body, p );
+}
+
+
+/// Update a bus entry's position and size.
+void transformBusEntry( Ctx& aCtx, int aIndex, const Pt& aNewPos, const Pt& aNewSize )
+{
+    const int          di = aCtx.docItem( aCtx.sc->busEntries[(size_t) aIndex].item );
+    ItemTree           tree( aCtx.body( di ) );
+    std::vector<Patch> p;
+
+    if( N at = tree.root.find( "at" ) )
+        setPoint( p, at, aNewPos );
+
+    if( N sz = tree.root.find( "size" ) )
+        setPoint( p, sz, aNewSize );
+
+    aCtx.replace( di, tree.body, p );
+}
+
+
+/// Rotate or mirror a schematic text about aCentre.
+void transformText( Ctx& aCtx, int aIndex, const Pt& aNewPos, bool aMirror, bool aMirrorX )
+{
+    const SchText&     tx = aCtx.sc->texts[(size_t) aIndex];
+    const int          di = aCtx.docItem( tx.item );
+    ItemTree           tree( aCtx.body( di ) );
+    std::vector<Patch> p;
+    N                  at = tree.root.find( "at" );
+
+    if( !at )
+        return;
+
+    setPoint( p, at, aNewPos );
+    const int  a = ( (int) std::lround( tx.angle ) % 360 + 360 ) % 360;
+    const bool vert = isVerticalAngle( tx.angle );
+
+    if( !aMirror )
+    {
+        if( a == 0 || a == 90 )
+        {
+            std::string just = hJustify( tree.root );
+
+            if( vert && !just.empty() )
+                setHJustify( tree, tree.root, just == "left" ? "right" : "left", p );
+
+            setAngle( p, at, vert ? 0 : 90 );
+        }
+        else
+        {
+            setAngle( p, at, ( a + 90 ) % 360 );
+        }
+    }
+    else
+    {
+        const bool leftRight = !aMirrorX;
+
+        if( ( leftRight && !vert ) || ( !leftRight && vert ) )
+        {
+            std::string just = hJustify( tree.root );
+
+            if( !just.empty() )
+                setHJustify( tree, tree.root, just == "right" ? "left" : "right", p );
+        }
+    }
+
+    aCtx.replace( di, tree.body, p );
+}
+
+
+/// Rotate or mirror a hierarchical sheet box, its fields and its pins about aCentre.
+void transformSheet( Ctx& aCtx, int aSheet, const Pt& aCentre, const SymTransform& aTemp, bool aMirror,
+                     bool aMirrorX )
+{
+    const SchSheet&    sh = aCtx.sc->sheets[(size_t) aSheet];
+    const int          di = aCtx.docItem( sh.item );
+    ItemTree           tree( aCtx.body( di ) );
+    std::vector<Patch> p;
+    auto               xform = [&]( const Pt& q ) { return roundIU( aCentre + aTemp.apply( q - aCentre ) ); };
+
+    const Pt q0 = xform( roundIU( sh.pos ) );
+    const Pt q1 = xform( roundIU( sh.pos + sh.size ) );
+    const Pt newPos( std::min( q0.x, q1.x ), std::min( q0.y, q1.y ) );
+    const Pt newSize( std::fabs( q1.x - q0.x ), std::fabs( q1.y - q0.y ) );
+
+    if( N at = tree.root.find( "at" ) )
+        setPoint( p, at, newPos );
+
+    if( N sz = tree.root.find( "size" ) )
+        setPoint( p, sz, newSize );
+
+    tree.root.each( "property",
+                    [&]( N prop )
+                    {
+                        if( N fat = prop.find( "at" ) )
+                            setPoint( p, fat, xform( roundIU( Pt( fat.num( 0 ), fat.num( 1 ) ) ) ) );
+                    } );
+
+    tree.root.each( "pin",
+                    [&]( N pin )
+                    {
+                        N pat = pin.find( "at" );
+
+                        if( !pat )
+                            return;
+
+                        setPoint( p, pat, xform( roundIU( Pt( pat.num( 0 ), pat.num( 1 ) ) ) ) );
+                        const int oldA = ( (int) std::lround( pat.num( 2 ) ) % 360 + 360 ) % 360;
+                        int       newA = oldA;
+
+                        if( !aMirror )
+                        {
+                            newA = ( oldA + 90 ) % 360;
+                        }
+                        else if( aMirrorX )
+                        {
+                            if( oldA == 90 )
+                                newA = 270;
+                            else if( oldA == 270 )
+                                newA = 90;
+                        }
+                        else
+                        {
+                            if( oldA == 0 )
+                                newA = 180;
+                            else if( oldA == 180 )
+                                newA = 0;
+                        }
+
+                        if( !aMirror || newA != oldA )
+                        {
+                            setAngle( p, pat, newA );
+                            setHJustify( tree, pin, ( newA == 0 || newA == 90 ) ? "right" : "left", p );
+                        }
+                    } );
+
+    aCtx.replace( di, tree.body, p );
+}
+
+
+/// Rotate or mirror a selection of schematic items together as one undo step.
+bool transformSelection( SchEditTarget& t, const std::vector<SchItemRef>& aItems, bool aMirror, bool aMirrorX,
+                         std::string& err )
+{
+    Ctx c( t );
+    Sel sel;
+
+    if( !c.Init( err ) || !resolve( c, aItems, sel, true, err ) )
+        return false;
+
+    if( sel.empty() )
+    {
+        err = Tr( "Invalid item" );
+        return false;
+    }
+
+    // One symbol or label behaves identically to the single-item operation.
+    if( sel.count() == 1 )
+    {
+        if( sel.symbols.size() == 1 )
+        {
+            const SchItemRef one { ItemType::SCH_SYMBOL, *sel.symbols.begin() };
+            return aMirror ? SchMirrorItem( t, one, aMirrorX, err ) : SchRotateItem( t, one, err );
+        }
+
+        if( sel.labels.size() == 1 )
+        {
+            const SchItemRef one { ItemType::SCH_LABEL, *sel.labels.begin() };
+            return aMirror ? SchMirrorItem( t, one, aMirrorX, err ) : SchRotateItem( t, one, err );
+        }
+    }
+
+    if( !sel.graphics.empty() || !sel.images.empty() )
+    {
+        err = aMirror ? Tr( "Graphic shapes and images cannot be mirrored" )
+                      : Tr( "Graphic shapes and images cannot be rotated" );
+        return false;
+    }
+
+    const BBox box = selectionBounds( c, sel );
+
+    if( !box.valid() )
+    {
+        err = Tr( "Invalid item" );
+        return false;
+    }
+
+    const Pt           centre( snapHalfGrid( ( box.minX + box.maxX ) * 0.5 ),
+                               snapHalfGrid( ( box.minY + box.maxY ) * 0.5 ) );
+    const SymTransform temp = aMirror ? ( aMirrorX ? T_MX : T_MY ) : T_CCW;
+    auto               xform = [&]( const Pt& p ) { return roundIU( centre + temp.apply( p - centre ) ); };
+
+    return runEdit( t, err, [&]()
+    {
+        const SchScreen&  sc = *c.sc;
+        const std::string what = describe( c, sel );
+
+        if( what.empty() )
+            c.begin( aMirror ? Tr( "Mirror" ) : Tr( "Rotate" ) );
+        else
+            c.begin( aMirror ? TrF( "Mirror {0}", { what } ) : TrF( "Rotate {0}", { what } ) );
+
+        Geo             g = buildGeo( c );
+        std::vector<Pt> touched;
+
+        for( int s : sel.symbols )
+        {
+            const SchSymbol&   sym = sc.symbols[(size_t) s];
+            const Pt           newPos = xform( roundIU( sym.pos ) );
+            const SymTransform T2 = compose( sym.transform, temp );
+            std::vector<Pt>    before = pinTips( c, s );
+            std::vector<Pt>    after = transformedTips( c, s, T2, &newPos );
+
+            transformSymbol( c, s, temp, aMirror, &newPos );
+
+            size_t k = 0;
+
+            for( GAnchor& a : g.anchors )
+            {
+                if( a.kind == GAnchor::PIN && a.owner == s && k < after.size() )
+                    a.p = after[k++];
+            }
+
+            touched.insert( touched.end(), before.begin(), before.end() );
+            touched.insert( touched.end(), after.begin(), after.end() );
+        }
+
+        for( int s : sel.sheets )
+        {
+            transformSheet( c, s, centre, temp, aMirror, aMirrorX );
+
+            for( GAnchor& a : g.anchors )
+            {
+                if( a.kind == GAnchor::SHEET_PIN && a.owner == s )
+                {
+                    touched.push_back( a.p );
+                    a.p = xform( a.p );
+                    touched.push_back( a.p );
+                }
+            }
+        }
+
+        for( int i : sel.labels )
+        {
+            transformLabel( c, i, centre, temp, aMirror, aMirrorX );
+
+            for( GAnchor& a : g.anchors )
+            {
+                if( ( a.kind == GAnchor::LABEL || a.kind == GAnchor::BUS_LABEL || a.kind == GAnchor::PORT_LABEL )
+                    && a.owner == i )
+                {
+                    touched.push_back( a.p );
+                    a.p = xform( a.p );
+                    touched.push_back( a.p );
+                }
+            }
+        }
+
+        for( int i : sel.noConnects )
+        {
+            const Pt newPos = xform( roundIU( sc.noConnects[(size_t) i].pos ) );
+            transformNoConnect( c, i, newPos );
+
+            for( GAnchor& a : g.anchors )
+            {
+                if( a.kind == GAnchor::NO_CONNECT && a.owner == i )
+                    a.p = newPos;
+            }
+        }
+
+        for( int i : sel.entries )
+        {
+            const SchBusEntry& e = sc.busEntries[(size_t) i];
+            const Pt           q0 = xform( roundIU( e.pos ) );
+            const Pt           q1 = xform( roundIU( e.pos + e.size ) );
+            transformBusEntry( c, i, q0, roundIU( q1 - q0 ) );
+
+            for( GAnchor& a : g.anchors )
+            {
+                if( a.kind == GAnchor::ENTRY && a.owner == i )
+                {
+                    touched.push_back( a.p );
+                    a.p = xform( a.p );
+                    touched.push_back( a.p );
+                }
+            }
+        }
+
+        for( int i : sel.texts )
+            transformText( c, i, xform( roundIU( sc.texts[(size_t) i].pos ) ), aMirror, aMirrorX );
+
+        for( GSeg& s : g.segs )
+        {
+            if( s.line >= 0 && sel.lines.count( s.line ) )
+            {
+                touched.push_back( s.a );
+                touched.push_back( s.b );
+                s.a = xform( s.a );
+                s.b = xform( s.b );
+                touched.push_back( s.a );
+                touched.push_back( s.b );
+            }
+        }
+
+        // Graphic lines (notes) are 2-point polylines outside the electrical connection model.
+        std::map<int, std::map<int, Pt>> notePoints;
+
+        for( int i : sel.lines )
+        {
+            const SchLine& l = sc.lines[(size_t) i];
+
+            if( l.kind != SchLine::NOTES )
+                continue;
+
+            const int di = c.docItem( l.item );
+
+            if( di >= 0 )
+            {
+                notePoints[di][l.point] = xform( roundIU( l.a ) );
+                notePoints[di][l.point + 1] = xform( roundIU( l.b ) );
+            }
+        }
+
+        for( const auto& [di, pts] : notePoints )
+            writeWireItem( c, di, pts );
+
+        for( GJunction& j : g.juncs )
+        {
+            if( sel.junctions.count( j.index ) )
+            {
+                touched.push_back( j.p );
+                j.p = xform( j.p );
+                j.keep = true;
+                touched.push_back( j.p );
+            }
+        }
+
+        for( const GSeg& s : g.segs )
+        {
+            if( alive( s ) && ( s.line < 0 || !same( s.a, s.a0 ) || !same( s.b, s.b0 ) ) )
+            {
+                touched.push_back( s.a );
+                touched.push_back( s.b );
+                pointsOn( g, s.a, s.b, touched );
+            }
+        }
+
+        fixJunctions( g, touched, true, true );
+        writeGeo( c, g );
+        c.commit();
+        return true;
+    } );
+}
+
+} // anonymous namespace
+
+
+/// Rotate several schematic items by 90 degrees counter-clockwise together about the snapped centre.
+bool SchRotateItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, std::string& err )
+{
+    return transformSelection( t, aItems, false, false, err );
+}
+
+
+/// Mirror several schematic items together about the snapped centre.
+bool SchMirrorItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, bool aMirrorX, std::string& err )
+{
+    return transformSelection( t, aItems, true, aMirrorX, err );
 }
 
 

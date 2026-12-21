@@ -32,6 +32,11 @@ struct SchPickCache
 void SchPick( const Schematic& aSch, int aSheet, const Mesh& aMesh, SchPickCache& aCache, const Pt& aPoint,
               double aTolerance, const PickFilter& aFilter, std::vector<PickHit>& aOut );
 
+/// Items of sheet aSheet inside (aInside = true) or touched by (aInside = false) the rectangle
+/// (aX0, aY0)-(aX1, aY1). Symbols count whole; pins are never reported.
+std::vector<PickHit> SchPickRect( const Schematic& aSch, int aSheet, const Mesh& aMesh, double aX0, double aY0,
+                                  double aX1, double aY1, bool aInside, const PickFilter& aFilter );
+
 /// Net of an item of the sheet, -1 if none.
 int SchItemNet( const Schematic& aSch, int aSheet, ItemType aType, int aIndex );
 
