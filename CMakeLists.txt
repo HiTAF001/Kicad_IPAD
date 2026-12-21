@@ -32,6 +32,7 @@ add_library( kpcore STATIC
     core/src/sch_pick.cpp
     core/src/i18n.cpp
     core/src/kpcore.cpp
+    core/src/kpcore_select.cpp
     core/src/sch_document.cpp
     core/src/sch_edit.cpp
     core/src/sym_library.cpp

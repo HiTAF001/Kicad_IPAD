@@ -1246,6 +1246,117 @@ int32_t     kp_erc_exclusion_count( const kp_erc* erc );
 /** Run time of the ERC check in milliseconds. */
 double      kp_erc_ms( const kp_erc* erc );
 
+/* ------------------------------------------------------------------------------------------
+ * Several items at once, the back side, the clipboard and cross-probing (week plan step 3).
+ *
+ * Board item lists (kp_item, as kp_board_pick / kp_board_pick_rect report them): footprints,
+ * tracks, arcs, vias, board graphics (shapes, texts) and zones. A pad, or a text or shape of a
+ * footprint, stands for its footprint; an item named twice counts once. Every edit is one undo
+ * step and returns 1 on success, 0 on failure (message in error).
+ * ------------------------------------------------------------------------------------------ */
+
+/** Flip direction (KiCad's "Flip board items" setting; KiCad 10's default is left / right). */
+enum
+{
+    KP_FLIP_LEFT_RIGHT = 0, /**< mirror X about the centre */
+    KP_FLIP_TOP_BOTTOM = 1  /**< mirror Y about the centre */
+};
+
+/** Where KiCad rotates and flips a selection: a lone footprint's own position, else the centre
+ *  of the items' bounds. Returns 0 if the list has nothing that can be edited. */
+int32_t kp_board_selection_centre( const kp_board* board, const kp_item* items, int32_t count, double* x,
+                                   double* y );
+
+/** Items inside a rectangle (KiCad's drag selection). inside = 1: only items entirely inside
+ *  (dragging left to right), 0: also those the rectangle touches (right to left). Filters as
+ *  kp_board_pick; on a schematic board the items of the open sheet (KP_ITEM_SCH_*, symbols
+ *  whole, no pins). Footprints are judged by their pads and graphics, not their texts; pads
+ *  are not reported on their own. Returns the number found, writes at most max_out. */
+int32_t kp_board_pick_rect( const kp_board* board, double x0, double y0, double x1, double y1, int32_t inside,
+                            const uint8_t* slot_visible, int32_t slot_count, uint32_t hidden_kinds,
+                            int32_t flipped, kp_item* out, int32_t max_out );
+
+/** Move items by (dx, dy) mm. Locked items are refused, as in KiCad. */
+int32_t kp_edit_move_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count, double dx,
+                            double dy, char* error, size_t error_size );
+/** Rotate items counter-clockwise (as seen on screen) by degrees about (cx, cy). */
+int32_t kp_edit_rotate_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count, double cx,
+                              double cy, double degrees, char* error, size_t error_size );
+/** Flip items to the other side about (cx, cy) (KiCad's F): footprints change side with their
+ *  pads, graphics, texts and zones; tracks, graphics and zones move to the opposite layer
+ *  (F.Cu <-> B.Cu, In1 <-> In(n-2), F.SilkS <-> B.SilkS ...); blind and buried vias swap their
+ *  layers, through vias keep them. direction: KP_FLIP_*. */
+int32_t kp_edit_flip_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count, double cx,
+                            double cy, int32_t direction, char* error, size_t error_size );
+int32_t kp_edit_delete_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                              char* error, size_t error_size );
+/** kp_edit_add_footprint on either side: back = 1 places it flipped (left / right) about its
+ *  position, as KiCad's footprint placement with the side set to back. */
+int32_t kp_edit_place_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
+                                 const char* fpid, double x, double y, double angle, int32_t back,
+                                 const char* reference, const char* value, char* error, size_t error_size );
+
+/** Rotate schematic items 90 degrees counter-clockwise together (KiCad's R on a selection): one
+ *  item as kp_sch_edit_rotate, several about the half-grid point nearest their centre. */
+int32_t kp_sch_edit_rotate_items( kp_sch_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                  char* error, size_t error_size );
+/** Mirror schematic items together (mirror_x as kp_sch_edit_mirror) about the half-grid point
+ *  nearest their centre; one item as kp_sch_edit_mirror. */
+int32_t kp_sch_edit_mirror_items( kp_sch_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                  int32_t mirror_x, char* error, size_t error_size );
+
+/** What clipboard text holds. */
+enum
+{
+    KP_CLIP_NONE = 0,
+    KP_CLIP_BOARD = 1,     /**< board items in a "(kicad_pcb ...)" wrapper */
+    KP_CLIP_FOOTPRINT = 2, /**< one "(footprint ...)" */
+    KP_CLIP_SCHEMATIC = 3  /**< schematic items */
+};
+
+int32_t kp_clipboard_kind( const char* text, size_t length );
+
+/** Copy items as KiCad's clipboard text, so that KiCad can paste it too, with positions relative
+ *  to (x, y). board: the doc's current board. The text stays valid until the next call on this
+ *  doc; NULL if nothing can be copied. */
+const char* kp_doc_copy( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count, double x,
+                         double y, size_t* length );
+/** Schematic items of the open sheet; symbols bring their library symbols. */
+const char* kp_sch_doc_copy( kp_sch_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                             double x, double y, size_t* length );
+
+/**
+ * Paste clipboard text (from Netloom or KiCad) with its reference point at (x, y), as KiCad's
+ * plain Paste: new UUIDs; footprints keep their references; nets are matched by name and
+ * created when the board lacks them. Returns the number of top-level items added (0 = failure,
+ * message in error); first (may be NULL) receives the document position of the first one, for
+ * kp_board_items_since on the rebuilt board.
+ */
+int32_t kp_edit_paste( kp_doc* doc, const kp_board* board, const char* text, size_t length, double x, double y,
+                       int32_t* first, char* error, size_t error_size );
+/** Paste schematic items into the open sheet, as KiCad with automatic annotation (its
+ *  default): symbols keep references that are free in the schematic and get the next free
+ *  number when theirs is taken; library symbols the sheet lacks are added. */
+int32_t kp_sch_edit_paste( kp_sch_doc* doc, const kp_board* board, const char* text, size_t length, double x,
+                           double y, int32_t* first, char* error, size_t error_size );
+/** The board items made from document items at or after position first (the pasted ones, to
+ *  select them). Returns the number found, writes at most max_out. */
+int32_t kp_board_items_since( const kp_board* board, int32_t first, kp_item* out, int32_t max_out );
+
+/** Cross-probing (KiCad's "select in the other editor", and the 3D view). The footprint of a
+ *  schematic symbol: by symbol path, then by reference, as Update PCB from Schematic matches
+ *  them. sch: any sheet of the schematic; sheet, symbol: as kp_sch_symbol_entry gives them.
+ *  -1 if there is none. */
+int32_t kp_cross_footprint( const kp_board* pcb, const kp_board* sch, int32_t sheet, int32_t symbol );
+/** The symbols (all units, on any sheet) of a footprint. Returns their number, writes at most
+ *  max_out sheet / symbol pairs. */
+int32_t kp_cross_symbols( const kp_board* pcb, const kp_board* sch, int32_t footprint, int32_t* sheets,
+                          int32_t* symbols, int32_t max_out );
+/** The board footprint whose 3D part (model or box) a ray in the world frame hits first, -1 if
+ *  none. Works after kp_scene3d_release_meshes. */
+int32_t kp_scene3d_pick( const kp_scene3d* scene, double ox, double oy, double oz, double dx, double dy,
+                         double dz );
+
 #ifdef __cplusplus
 }
 #endif
