@@ -119,6 +119,8 @@
 "The file has no setup section" = "Tiedostossa ei ole setup-osiota";
 "Nothing to change" = "Ei muutettavaa";
 "Stackup" = "Kerrosrakenne";
+"The board has no copper zones" = "Piirilevyllä ei ole kuparialueita";
+"Fill zones" = "Täytä alueet";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: kierto- tai sijaintisiirtymän kenttä ei ole luku, joten se ohitettiin.";
 "The board has no copper layers." = "Piirilevyllä ei ole kuparikerroksia.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Piirilevyllä ei ole ääriviivaa Edge.Cuts-kerroksella; valmistaja ei tiedä, mistä leikata.";
@@ -175,6 +177,7 @@
 "Add {0}" = "Lisää {0}";
 "Not a library table" = "Ei ole kirjastotaulukko";
 "Not a symbol library" = "Ei ole symbolikirjasto";
+"The zones were not filled" = "Alueita ei täytetty";
 "The library file is damaged." = "Kirjastotiedosto on vioittunut.";
 "Hole walls" = "Reikien seinämät";
 "Holes" = "Reiät";

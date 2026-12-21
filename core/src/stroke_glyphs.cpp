@@ -25,7 +25,7 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0024, "H\\PBP_ RTBT_ RYIWGTFPFMGKIKKLMMNOOUQWRXSYUYXWZT[P[MZKX" }, // dollar sign
     { 0x0025, "F^[FI[ RNFPHPJOLMMKMIKIIJGLFNFPGSHVHYG[F RWTUUTWTYV[X[ZZ[X[VYTWT" }, // percent sign
     { 0x0026, "E_\\O\\N[MZMYNXPVUTXRZP[L[JZIYHWHUISJRQNRMSKSIRGPFNGMIMKNNPQUXWZY[[[\\Z\\Y" }, // ampersand
-    { 0x0027, "NVRFRK" }, // apostrophe
+    { 0x0027, "MWRFRK" }, // apostrophe
     { 0x0028, "KYVBTDRGPKOPOTPYR]T`Vb" }, // left parenthesis
     { 0x0029, "KYNBPDRGTKUPUTTYR]P`Nb" }, // right parenthesis
     { 0x002A, "JZRFRR RMIWO RWIMO" }, // asterisk
@@ -46,9 +46,9 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0039, "H\\XMWPURRSQSNRLPKMKLLINGQFRFUGWIXMXRWWUZR[P[MZLX" }, // digit nine
     { 0x003A, "MWRMQNROSNRM RRYQZR[SZRY" }, // colon
     { 0x003B, "MWRMQNROSNRM RSZR[QZRYSZS\\R^Q_" }, // semicolon
-    { 0x003C, "F^ZIJRZ[" }, // less-than sign
+    { 0x003C, "E_ZIJRZ[" }, // less-than sign
     { 0x003D, "E_IO[O RIU[U" }, // equals sign
-    { 0x003E, "F^JIZRJ[" }, // greater-than sign
+    { 0x003E, "E_JIZRJ[" }, // greater-than sign
     { 0x003F, "I[LKLJMHNGPFTFVGWHXJXLWNVORQRT RRYQZR[SZRY" }, // question mark
     { 0x0040, "E`WNVLTKQKOLNMMPMSNUPVSVUUVS RQKOMNPNSOUPV RWKVSVUXVZV\\T]Q]O\\L[JYHWGTFQFNGLHJJILHOHRIUJWLYNZQ[T[WZYYZX RXKWSWUXV" }, // commercial at
     { 0x0041, "I[RFJ[ RRFZ[ RMTWT" }, // latin capital letter a
@@ -59,7 +59,7 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0046, "HZLFL[ RLFYF RLPTP" }, // latin capital letter f
     { 0x0047, "H]ZKYIWGUFQFOGMILKKNKSLVMXOZQ[U[WZYXZVZS RUSZS" }, // latin capital letter g
     { 0x0048, "G]KFK[ RYFY[ RKPYP" }, // latin capital letter h
-    { 0x0049, "NVRFR[" }, // latin capital letter i
+    { 0x0049, "MWRFR[" }, // latin capital letter i
     { 0x004A, "JZVFVVUYTZR[P[NZMYLVLT" }, // latin capital letter j
     { 0x004B, "G\\KFK[ RYFKT RPOY[" }, // latin capital letter k
     { 0x004C, "HYLFL[ RL[X[" }, // latin capital letter l
@@ -91,11 +91,11 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0066, "MYWFUFSGRJR[ ROMVM" }, // latin small letter f
     { 0x0067, "I\\XMX]W`VaTbQbOa RXPVNTMQMONMPLSLUMXOZQ[T[VZXX" }, // latin small letter g
     { 0x0068, "I\\MFM[ RMQPNRMUMWNXQX[" }, // latin small letter h
-    { 0x0069, "NVQFRGSFREQF RRMR[" }, // latin small letter i
+    { 0x0069, "MWQFRGSFREQF RRMR[" }, // latin small letter i
     { 0x006A, "MWRFSGTFSERF RSMS^RaPbNb" }, // latin small letter j
     { 0x006B, "IZMFM[ RWMMW RQSX[" }, // latin small letter k
-    { 0x006C, "NVRFR[" }, // latin small letter l
-    { 0x006D, "CaGMG[ RGQJNLMOMQNRQR[ RRQUNWMZM\\N]Q][" }, // latin small letter m
+    { 0x006C, "MXRFR[" }, // latin small letter l
+    { 0x006D, "D`GMG[ RGQJNLMOMQNRQR[ RRQUNWMZM\\N]Q][" }, // latin small letter m
     { 0x006E, "I\\MMM[ RMQPNRMUMWNXQX[" }, // latin small letter n
     { 0x006F, "I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM" }, // latin small letter o
     { 0x0070, "H[LMLb RLPNNPMSMUNWPXSXUWXUZS[P[NZLX" }, // latin small letter p
@@ -110,7 +110,7 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0079, "JZLMR[ RXMR[P_NaLbKb" }, // latin small letter y
     { 0x007A, "J[XMM[ RMMXM RM[X[" }, // latin small letter z
     { 0x007B, "KYTBRCQDPFPHQJRKSMSOQQ RRCQEQGRISJTLTNSPORSTTVTXSZR[Q]Q_Ra RQSSUSWRYQZP\\P^Q`RaTb" }, // left curly bracket
-    { 0x007C, "NVRBRb" }, // vertical line
+    { 0x007C, "H\\RBRb" }, // vertical line
     { 0x007D, "KYPBRCSDTFTHSJRKQMQOSQ RRCSESGRIQJPLPNQPURQTPVPXQZR[S]S_Ra RSSQUQWRYSZT\\T^S`RaPb" }, // right curly bracket
     { 0x007E, "F^IUISJPLONOPPTSVTXTZS[Q RISJQLPNPPQTTVUXUZT[Q[O" }, // tilde
     { 0x00A0, "JZ" }, // no-break space
@@ -131,10 +131,10 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x00C9, "H[LFL[ RLFYF RLPTP RL[Y[ RQDTA" }, // latin capital letter e with acute
     { 0x00CA, "H[LFL[ RLFYF RLPTP RL[Y[ RODRAUD" }, // latin capital letter e with circumflex
     { 0x00CB, "H[LFL[ RLFYF RLPTP RL[Y[ ROBPCODNCOB RUBVCUDTCUB" }, // latin capital letter e with diaeresis
-    { 0x00CC, "NVRFR[ RPASD" }, // latin capital letter i with grave
-    { 0x00CD, "NVRFR[ RQDTA" }, // latin capital letter i with acute
-    { 0x00CE, "NVRFR[ RODRAUD" }, // latin capital letter i with circumflex
-    { 0x00CF, "NVRFR[ ROBPCODNCOB RUBVCUDTCUB" }, // latin capital letter i with diaeresis
+    { 0x00CC, "MWRFR[ RPASD" }, // latin capital letter i with grave
+    { 0x00CD, "MWRFR[ RQDTA" }, // latin capital letter i with acute
+    { 0x00CE, "MWRFR[ RODRAUD" }, // latin capital letter i with circumflex
+    { 0x00CF, "MWRFR[ ROBPCODNCOB RUBVCUDTCUB" }, // latin capital letter i with diaeresis
     { 0x00D0, "G\\KFK[ RKFRFUGWIXKYNYSXVWXUZR[K[ RHPOP" }, // latin capital letter eth
     { 0x00D1, "G]KFK[ RKFY[ RYFY[ RNDOBQBSDUDVB" }, // latin capital letter n with tilde
     { 0x00D2, "G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF RPASD" }, // latin capital letter o with grave
@@ -162,10 +162,10 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x00E9, "I[LSXSXQWOVNTMQMONMPLSLUMXOZQ[T[VZXX RQJTG" }, // latin small letter e with acute
     { 0x00EA, "I[LSXSXQWOVNTMQMONMPLSLUMXOZQ[T[VZXX ROJRGUJ" }, // latin small letter e with circumflex
     { 0x00EB, "I[LSXSXQWOVNTMQMONMPLSLUMXOZQ[T[VZXX ROHPIOJNIOH RUHVIUJTIUH" }, // latin small letter e with diaeresis
-    { 0x00EC, "NVRMR[ RPGSJ" }, // latin small letter i with grave
-    { 0x00ED, "NVRMR[ RQJTG" }, // latin small letter i with acute
-    { 0x00EE, "NVRMR[ ROJRGUJ" }, // latin small letter i with circumflex
-    { 0x00EF, "NVRMR[ ROHPIOJNIOH RUHVIUJTIUH" }, // latin small letter i with diaeresis
+    { 0x00EC, "MWRMR[ RPGSJ" }, // latin small letter i with grave
+    { 0x00ED, "MWRMR[ RQJTG" }, // latin small letter i with acute
+    { 0x00EE, "MWRMR[ ROJRGUJ" }, // latin small letter i with circumflex
+    { 0x00EF, "MWRMR[ ROHPIOJNIOH RUHVIUJTIUH" }, // latin small letter i with diaeresis
     { 0x00F1, "I\\MMM[ RMQPNRMUMWNXQX[ RNJOHQHSJUJVH" }, // latin small letter n with tilde
     { 0x00F2, "I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM RPGSJ" }, // latin small letter o with grave
     { 0x00F3, "I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM RQJTG" }, // latin small letter o with acute
@@ -220,28 +220,28 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x0125, "I\\MFM[ RMQPNRMUMWNXQX[ RODRAUD" }, // latin small letter h with circumflex
     { 0x0126, "G]KFK[ RYFY[ RKPYP RIJ[J" }, // latin capital letter h with stroke
     { 0x0127, "I\\MFM[ RMQPNRMUMWNXQX[ RJIPI" }, // latin small letter h with stroke
-    { 0x0128, "NVRFR[ RNDOBQBSDUDVB" }, // latin capital letter i with tilde
-    { 0x0129, "NVRMR[ RNJOHQHSJUJVH" }, // latin small letter i with tilde
-    { 0x012A, "NVRFR[ ROCUC" }, // latin capital letter i with macron
-    { 0x012B, "NVRMR[ ROIUI" }, // latin small letter i with macron
-    { 0x012C, "NVRFR[ ROAPCRDTCUA" }, // latin capital letter i with breve
-    { 0x012D, "NVRMR[ ROGPIRJTIUG" }, // latin small letter i with breve
-    { 0x012E, "NVRFR[ RQ[O]P_R_" }, // latin capital letter i with ogonek
-    { 0x012F, "NVQFRGSFREQF RRMR[ RR[P]Q_S_" }, // latin small letter i with ogonek
-    { 0x0130, "NVRFR[ RRBSCRDQCRB" }, // latin capital letter i with dot above
-    { 0x0131, "NVRMR[" }, // latin small letter dotless i
+    { 0x0128, "MWRFR[ RNDOBQBSDUDVB" }, // latin capital letter i with tilde
+    { 0x0129, "MWRMR[ RNJOHQHSJUJVH" }, // latin small letter i with tilde
+    { 0x012A, "MWRFR[ ROCUC" }, // latin capital letter i with macron
+    { 0x012B, "MWRMR[ ROIUI" }, // latin small letter i with macron
+    { 0x012C, "MWRFR[ ROAPCRDTCUA" }, // latin capital letter i with breve
+    { 0x012D, "MWRMR[ ROGPIRJTIUG" }, // latin small letter i with breve
+    { 0x012E, "MWRFR[ RQ[O]P_R_" }, // latin capital letter i with ogonek
+    { 0x012F, "MWQFRGSFREQF RRMR[ RR[P]Q_S_" }, // latin small letter i with ogonek
+    { 0x0130, "MWRFR[ RRBSCRDQCRB" }, // latin capital letter i with dot above
+    { 0x0131, "MWRMR[" }, // latin small letter dotless i
     { 0x0134, "JZVFVVUYTZR[P[NZMYLVLT RNDQATD" }, // latin capital letter j with circumflex
     { 0x0135, "MWSMS^RaPbNb RMJPGSJ" }, // latin small letter j with circumflex
     { 0x0136, "G\\KFK[ RYFKT RPOY[ RR[R]T^S`P`" }, // latin capital letter k with cedilla
     { 0x0137, "IZMFM[ RWMMW RQSX[ RR[R]T^S`P`" }, // latin small letter k with cedilla
     { 0x0139, "HYLFL[ RL[X[ RQDTA" }, // latin capital letter l with acute
-    { 0x013A, "NVRFR[ RQDTA" }, // latin small letter l with acute
+    { 0x013A, "MXRFR[ RQDTA" }, // latin small letter l with acute
     { 0x013B, "HYLFL[ RL[X[ RR[R]T^S`P`" }, // latin capital letter l with cedilla
-    { 0x013C, "NVRFR[ RR[R]T^S`P`" }, // latin small letter l with cedilla
+    { 0x013C, "MXRFR[ RR[R]T^S`P`" }, // latin small letter l with cedilla
     { 0x013D, "HYLFL[ RL[X[ ROARDUA" }, // latin capital letter l with caron
-    { 0x013E, "NXRFR[ RUFTI" }, // latin small letter l with caron
+    { 0x013E, "MZRFR[ RUFTI" }, // latin small letter l with caron
     { 0x0141, "HYLFL[ RL[X[ RIRPM" }, // latin capital letter l with stroke
-    { 0x0142, "NVRFR[ ROQUL" }, // latin small letter l with stroke
+    { 0x0142, "MXRFR[ ROQUL" }, // latin small letter l with stroke
     { 0x0143, "G]KFK[ RKFY[ RYFY[ RQDTA" }, // latin capital letter n with acute
     { 0x0144, "I\\MMM[ RMQPNRMUMWNXQX[ RQJTG" }, // latin small letter n with acute
     { 0x0145, "G]KFK[ RKFY[ RYFY[ RR[R]T^S`P`" }, // latin capital letter n with cedilla
@@ -299,8 +299,8 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x017E, "J[XMM[ RMMXM RM[X[ ROGRJUG" }, // latin small letter z with caron
     { 0x01CD, "I[RFJ[ RRFZ[ RMTWT ROARDUA" }, // latin capital letter a with caron
     { 0x01CE, "I\\XMX[ RXPVNTMQMONMPLSLUMXOZQ[T[VZXX ROGRJUG" }, // latin small letter a with caron
-    { 0x01CF, "NVRFR[ ROARDUA" }, // latin capital letter i with caron
-    { 0x01D0, "NVRMR[ ROGRJUG" }, // latin small letter i with caron
+    { 0x01CF, "MWRFR[ ROARDUA" }, // latin capital letter i with caron
+    { 0x01D0, "MWRMR[ ROGRJUG" }, // latin small letter i with caron
     { 0x01D1, "G]PFNGLIKKJNJSKVLXNZP[T[VZXXYVZSZNYKXIVGTFPF ROARDUA" }, // latin capital letter o with caron
     { 0x01D2, "I\\QMONMPLSLUMXOZQ[T[VZXXYUYSXPVNTMQM ROGRJUG" }, // latin small letter o with caron
     { 0x01D3, "G]KFKULXNZQ[S[VZXXYUYF ROARDUA" }, // latin capital letter u with caron
@@ -393,8 +393,8 @@ const StrokeGlyphData g_strokeGlyphs[] = {
     { 0x2126, "H\\K[O[LTKPKLLINGQFSFVGXIYLYPXTU[Y[" }, // ohm sign
     { 0x2212, "E_IR[R" }, // minus sign
     { 0x2248, "F^IRIPJMLLNLPMTPVQXQZP[N RIPJNLMNMPNTQVRXRZQ[N[L RIXIVJSLRNRPSTVVWXWZV[T RIVJTLSNSPTTWVXXXZW[T[R" }, // almost equal to
-    { 0x2264, "F^ZGJPZY RJ\\Z\\" }, // less-than or equal to
-    { 0x2265, "F^JGZPJY RJ\\Z\\" }, // greater-than or equal to
+    { 0x2264, "E_ZGJPZY RJ\\Z\\" }, // less-than or equal to
+    { 0x2265, "E_JGZPJY RJ\\Z\\" }, // greater-than or equal to
 };
 
 const int g_strokeGlyphCount = (int) ( sizeof( g_strokeGlyphs ) / sizeof( g_strokeGlyphs[0] ) );

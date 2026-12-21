@@ -119,6 +119,8 @@
 "The file has no setup section" = "The file has no setup section";
 "Nothing to change" = "Nothing to change";
 "Stackup" = "Stackup";
+"The board has no copper zones" = "The board has no copper zones";
+"Fill zones" = "Fill zones";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: the rotation or position offset field is not a number and was ignored.";
 "The board has no copper layers." = "The board has no copper layers.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "The board has no outline on Edge.Cuts; the fab will not know where to cut.";
@@ -175,6 +177,7 @@
 "Add {0}" = "Add {0}";
 "Not a library table" = "Not a library table";
 "Not a symbol library" = "Not a symbol library";
+"The zones were not filled" = "The zones were not filled";
 "The library file is damaged." = "The library file is damaged.";
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";

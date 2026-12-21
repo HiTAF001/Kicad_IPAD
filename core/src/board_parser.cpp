@@ -382,6 +382,13 @@ double normalizeDeg( double a )
     return a;
 }
 
+/// (zone_connect 0..3) of a pad or footprint
+PadConnection padConnection( N aNode )
+{
+    int v = (int) aNode.num( 0, -1 );
+    return v >= 0 && v <= 3 ? (PadConnection) v : PadConnection::INHERITED;
+}
+
 } // anonymous namespace
 
 
@@ -417,6 +424,7 @@ private:
     void parseArc( N aNode );
     void parseVia( N aNode );
     void parseZone( N aNode, int aFootprint, const FpXform& aXf );
+    void parseZoneFill( N aNode, Zone& aZone );
     void parseDimension( N aNode, int aFootprint, const FpXform& aXf );
     void parseTarget( N aNode );
     void parseGenerated( N aNode );
@@ -1111,6 +1119,8 @@ void BoardParser::parseShape( N aNode, int aFootprint, const FpXform& aXf,
         }
         else if( k == "radius" )
             s.radius = c.num( 0 );
+        else if( k == "net" && !aPrimitive )
+            s.net = netRef( c );
         else if( k == "fill" )
         {
             foundFill = true;
@@ -1741,6 +1751,10 @@ void BoardParser::parseFootprint( N aNode )
         {
             fp.localClearance = c.num( 0, -1.0 );
         }
+        else if( k == "zone_connect" )
+        {
+            fp.zoneConnect = padConnection( c );
+        }
         else if( k == "solder_mask_margin" )
         {
             fp.maskMargin = c.num( 0, 0.0 );
@@ -1919,6 +1933,9 @@ void BoardParser::parsePadGeom( N aNode, PadGeom& g, bool aPadstackLayer )
         {
             if( N an = c.find( "anchor" ) )
                 g.anchor = ( an.str( 0 ) == "rect" ) ? PadShape::RECT : PadShape::CIRCLE;
+
+            if( N cl = c.find( "clearance" ) )
+                g.hullInZones = cl.str( 0 ) == "convexhull";
         }
         else if( k == "primitives" )
         {
@@ -2035,6 +2052,22 @@ void BoardParser::parsePad( N aNode, int aFootprint, const FpXform& aXf )
         {
             p.localClearance = c.num( 0, -1.0 );
         }
+        else if( k == "zone_connect" )
+        {
+            p.zoneConnect = padConnection( c );
+        }
+        else if( k == "thermal_gap" )
+        {
+            p.thermalGap = c.num( 0, -1.0 );
+        }
+        else if( k == "thermal_bridge_width" || k == "thermal_width" )
+        {
+            p.thermalWidth = c.num( 0, -1.0 );
+        }
+        else if( k == "thermal_bridge_angle" )
+        {
+            p.thermalAngle = c.num( 0, 90.0 );
+        }
         else if( k == "property" )
         {
             p.castellated = c.str( 0 ) == "pad_prop_castellated";
@@ -2058,6 +2091,10 @@ void BoardParser::parsePad( N aNode, int aFootprint, const FpXform& aXf )
         else if( k == "keep_end_layers" )
         {
             p.keepEnd = flagValue( c );
+        }
+        else if( k == "zone_layer_connections" )
+        {
+            layerList( c, p.zoneLayers );
         }
         else if( k == "pinfunction" )
         {
@@ -2257,6 +2294,8 @@ void BoardParser::parseVia( N aNode )
         }
         else if( k == "keep_end_layers" )
             v.keepEnd = flagValue( c );
+        else if( k == "zone_layer_connections" )
+            layerList( c, v.zoneLayers );
         else if( k == "padstack" )
         {
             for( N L = c.arg( 0 ); L; L = L.next() )
@@ -2293,10 +2332,60 @@ void BoardParser::parseVia( N aNode )
 
 // ---------------------------------------------------------------------------- zones
 
+/// The (fill ...) list: how the zone is to be filled.
+void BoardParser::parseZoneFill( N aNode, Zone& aZone )
+{
+    aZone.filled = aNode.hasAtom( "yes" );
+
+    for( N c = aNode.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view k = c.head();
+
+        if( k == "mode" )
+            aZone.hatch = c.str( 0 ) == "hatch";
+        else if( k == "thermal_gap" )
+            aZone.thermalGap = c.num( 0, aZone.thermalGap );
+        else if( k == "thermal_bridge_width" )
+            aZone.thermalWidth = c.num( 0, aZone.thermalWidth );
+        else if( k == "smoothing" )
+        {
+            aZone.smoothing = c.str( 0 ) == "chamfer"  ? Zone::Smoothing::CHAMFER
+                              : c.str( 0 ) == "fillet" ? Zone::Smoothing::FILLET
+                                                       : Zone::Smoothing::NONE;
+        }
+        else if( k == "radius" )
+            aZone.smoothingRadius = c.num( 0 );
+        else if( k == "island_removal_mode" )
+        {
+            int mode = (int) c.num( 0, 0 );
+            aZone.islands = mode == 1 ? Zone::Islands::NEVER : mode == 2 ? Zone::Islands::BELOW_AREA : Zone::Islands::ALWAYS;
+        }
+        else if( k == "island_area_min" )
+            aZone.islandAreaMin = c.num( 0, aZone.islandAreaMin );
+        else if( k == "hatch_thickness" )
+            aZone.hatchThickness = c.num( 0, aZone.hatchThickness );
+        else if( k == "hatch_gap" )
+            aZone.hatchGap = c.num( 0, aZone.hatchGap );
+        else if( k == "hatch_orientation" )
+            aZone.hatchAngle = c.num( 0 );
+        else if( k == "hatch_smoothing_level" )
+            aZone.hatchSmoothing = (int) c.num( 0 );
+        else if( k == "hatch_smoothing_value" )
+            aZone.hatchSmoothingValue = c.num( 0, aZone.hatchSmoothingValue );
+        else if( k == "hatch_min_hole_area" )
+            aZone.hatchMinHoleArea = c.num( 0, aZone.hatchMinHoleArea );
+    }
+}
+
+
 void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
 {
     Zone z;
     z.footprint = aFootprint;
+    z.uuid = itemUuid( aNode );
     bool libFrame = ( aFootprint >= 0 && m_version >= FIRST_FP_AFFINE_TRANSFORM );
     bool foundThicknessFlag = false;
 
@@ -2335,18 +2424,42 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
         else if( k == "name" )
             z.name = std::string( c.str( 0 ) );
         else if( k == "keepout" )
+        {
             z.keepout = true;
+
+            if( N cu = c.find( "copperpour" ) )
+                z.keepoutCopper = cu.str( 0 ) != "allowed";
+        }
+        else if( k == "priority" )
+            z.priority = (int) c.num( 0, 0 );
+        else if( k == "attr" )
+            z.teardrop = (bool) c.find( "teardrop" );
         else if( k == "connect_pads" )
         {
             if( N cl = c.find( "clearance" ) )
                 z.localClearance = cl.num( 0, -1.0 );
+
+            if( c.hasAtom( "yes" ) )
+                z.padConnection = PadConnection::FULL;
+            else if( c.hasAtom( "no" ) )
+                z.padConnection = PadConnection::NONE;
+            else if( c.hasAtom( "thru_hole_only" ) )
+                z.padConnection = PadConnection::THT_THERMAL;
         }
+        else if( k == "fill" )
+            parseZoneFill( c, z );
         else if( k == "polygon" )
         {
             if( N pts = c.find( "pts" ) )
             {
-                z.outline.clear();
-                points( pts, z.outline );
+                // the first one is the outline, the others are cutouts
+                Path contour;
+                points( pts, contour );
+
+                if( z.outline.empty() )
+                    z.outline = std::move( contour );
+                else if( contour.size() >= 3 )
+                    z.holes.push_back( std::move( contour ) );
             }
         }
         else if( k == "filled_polygon" )
@@ -2393,6 +2506,12 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
     {
         for( Pt& p : z.outline )
             p = aXf.apply( p );
+
+        for( Path& hole : z.holes )
+        {
+            for( Pt& p : hole )
+                p = aXf.apply( p );
+        }
     }
 
     // KiCad 5 and older drew the stored fill outlines with a min_thickness pen

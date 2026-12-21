@@ -28,8 +28,10 @@
 #include "route.h"
 #include "sexpr.h"
 #include "eagle.h"
+#include "zone_fill.h"
 
 #include <algorithm>
+#include <atomic>
 #include <map>
 #include <cctype>
 #include <chrono>
@@ -1998,6 +2000,38 @@ static void fillItem( const kp::Board& b, const kp::DrcRef& r, kp_item& out )
 static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t project_length, bool all,
                        const char* dru = nullptr, size_t dru_length = 0 );
 
+/// The design rules of a board with its project (.kicad_pro) and custom rules (.kicad_dru) texts.
+static kp::DesignRules designRules( const kp_board* board, const char* project_json, size_t project_length,
+                                    const char* dru, size_t dru_length, std::string& note )
+{
+    kp::DesignRules rules = kp::ResolveRules( board->board, project_json, project_length, note );
+
+    if( !dru || dru_length == 0 )
+        return rules;
+
+    auto        custom = std::make_shared<kp::CustomRules>();
+    std::string err;
+
+    if( !custom->Parse( std::string( dru, dru_length ), err ) )
+    {
+        note += ( note.empty() ? "" : " " ) + kp::TrF( "The custom rules (.kicad_dru) could not be read ({0}).", { err } );
+        return rules;
+    }
+
+    if( !custom->Unsupported().empty() )
+    {
+        std::string list;
+
+        for( const std::string& u : custom->Unsupported() )
+            list += ( list.empty() ? "" : "; " ) + u;
+
+        note += ( note.empty() ? "" : " " ) + kp::TrF( "Custom rules not applied by Netloom: {0}.", { list } );
+    }
+
+    rules.custom = std::move( custom );
+    return rules;
+}
+
 extern "C" kp_drc* kp_board_drc( const kp_board* board, const char* project_json, size_t project_length )
 {
     return runDrc( board, project_json, project_length, false );
@@ -2031,35 +2065,8 @@ static kp_drc* runDrc( const kp_board* board, const char* project_json, size_t p
     try
     {
         auto             t0 = std::chrono::steady_clock::now();
-        kp::DesignRules  rules = kp::ResolveRules( board->board, project_json, project_length, d->note );
+        kp::DesignRules  rules = designRules( board, project_json, project_length, dru, dru_length, d->note );
         rules.reportAllTrackErrors = all;
-
-        if( dru && dru_length > 0 )
-        {
-            auto        custom = std::make_shared<kp::CustomRules>();
-            std::string err;
-
-            if( !custom->Parse( std::string( dru, dru_length ), err ) )
-            {
-                d->note += ( d->note.empty() ? "" : " " )
-                           + kp::TrF( "The custom rules (.kicad_dru) could not be read ({0}).", { err } );
-            }
-            else
-            {
-                if( !custom->Unsupported().empty() )
-                {
-                    std::string list;
-
-                    for( const std::string& u : custom->Unsupported() )
-                        list += ( list.empty() ? "" : "; " ) + u;
-
-                    d->note += ( d->note.empty() ? "" : " " )
-                               + kp::TrF( "Custom rules not applied by Netloom: {0}.", { list } );
-                }
-
-                rules.custom = std::move( custom );
-            }
-        }
 
         kp::Connectivity conn;
         kp::ComputeConnectivity( board->board, conn );
@@ -4278,4 +4285,120 @@ extern "C" kp_frame3d kp_camera3d_frame( const kp_camera3d* camera, const kp_sce
     f.shininess = float( kp::Light3D::SHININESS );
     f.face = c.FaceInSight( scene->scene.thickness );
     return f;
+}
+
+
+// ---------------------------------------------------------------------------- zone filling
+
+struct kp_zone_fill
+{
+    kp::ZoneFillResult result;
+    std::string        note;
+    std::atomic<bool>  cancel { false };
+    std::atomic<int>   done { 0 }, total { 0 };
+    double             ms = 0;
+    int32_t            zones = 0;
+    bool               ready = false;
+};
+
+
+extern "C" kp_zone_fill* kp_zone_fill_create( void )
+{
+    return new( std::nothrow ) kp_zone_fill();
+}
+
+
+extern "C" void kp_zone_fill_free( kp_zone_fill* fill )
+{
+    delete fill;
+}
+
+
+extern "C" int32_t kp_zone_fill_run( kp_zone_fill* fill, const kp_board* board, const char* project_json,
+                                     size_t project_length, const char* dru, size_t dru_length, int32_t threads )
+{
+    if( !fill || !board )
+        return 0;
+
+    try
+    {
+        auto            t0 = std::chrono::steady_clock::now();
+        kp::DesignRules rules = designRules( board, project_json, project_length, dru, dru_length, fill->note );
+
+        kp::ZoneFillOptions options;
+        options.threads = threads;
+        options.cancel = &fill->cancel;
+        options.done = &fill->done;
+        options.total = &fill->total;
+        fill->ready = kp::FillZones( board->board, rules, options, fill->result );
+        fill->ms = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - t0 ).count();
+        std::set<int> zones;
+
+        for( const kp::ZoneLayerFill& f : fill->result.layers )
+            zones.insert( f.zone );
+
+        fill->zones = (int32_t) zones.size();
+    }
+    catch( const std::exception& e )
+    {
+        fill->ready = false;
+        fill->note = e.what();
+    }
+
+    return fill->ready ? 1 : 0;
+}
+
+
+extern "C" void kp_zone_fill_cancel( kp_zone_fill* fill )
+{
+    if( fill )
+        fill->cancel = true;
+}
+
+
+extern "C" double kp_zone_fill_progress( const kp_zone_fill* fill )
+{
+    const int total = fill ? fill->total.load() : 0;
+    return total > 0 ? std::min( 1.0, (double) fill->done.load() / total ) : 0.0;
+}
+
+
+extern "C" int32_t kp_zone_fill_zones( const kp_zone_fill* fill )
+{
+    return fill ? fill->zones : 0;
+}
+
+
+extern "C" int32_t kp_zone_fill_removed_islands( const kp_zone_fill* fill )
+{
+    return fill ? fill->result.removedIslands : 0;
+}
+
+
+extern "C" double kp_zone_fill_ms( const kp_zone_fill* fill )
+{
+    return fill ? fill->ms : 0;
+}
+
+
+extern "C" const char* kp_zone_fill_note( const kp_zone_fill* fill )
+{
+    return fill ? fill->note.c_str() : "";
+}
+
+
+extern "C" int32_t kp_edit_zone_fills( kp_doc* doc, const kp_board* board, const kp_zone_fill* fill, char* error,
+                                       size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        if( !fill || !fill->ready )
+                        {
+                            err = kp::Tr( "The zones were not filled" );
+                            return false;
+                        }
+
+                        return kp::SetZoneFills( t, fill->result, err );
+                    } );
 }

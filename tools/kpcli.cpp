@@ -29,6 +29,8 @@
  *             width TRACK_INDEX W | undo | redo
  */
 #include "kpcore.h"
+#include "board.h"
+#include "copper_poly.h"
 #include "libpack.h"
 #include "sym_library.h"
 #include "model_pack.h"
@@ -2410,6 +2412,158 @@ static int cmdStackup( const char* aPath )
 }
 
 
+/// Compares the zone fills of two boards that differ in nothing else, zone by zone and layer by
+/// layer. True when the area only one of them has is below aLimit percent everywhere.
+static bool sameFills( const std::string& aOld, const std::string& aNew, double aLimit )
+{
+    kp::Board was, is;
+    kp::LoadBoard( was, aOld.data(), aOld.size() );
+    kp::LoadBoard( is, aNew.data(), aNew.size() );
+    bool ok = was.zones.size() == is.zones.size();
+
+    for( size_t i = 0; ok && i < was.zones.size(); ++i )
+    {
+        std::map<int, kp::NmPaths> sets[2];
+
+        for( int k = 0; k < 2; ++k )
+        {
+            for( const kp::ZoneFill& f : ( k ? is : was ).zones[i].fills )
+            {
+                for( const kp::Path& p : f.polys )
+                    kp::AppendOutline( kp::ToNm( p ), sets[k][f.layer] );
+            }
+        }
+
+        for( const auto& [layer, paths] : sets[0] )
+            sets[1][layer];
+
+        for( const auto& [layer, paths] : sets[1] )
+        {
+            auto area = []( const kp::NmPaths& aPaths )
+            {
+                double sum = 0;
+
+                for( const kp::NmPiece& p : kp::Pieces( aPaths ) )
+                    sum += p.Area() / 1e12;
+
+                return sum;
+            };
+
+            const double before = area( sets[0][layer] );
+            const double lost = area( kp::Subtract( sets[0][layer], paths ) ), added = area( kp::Subtract( paths, sets[0][layer] ) );
+            const bool   good = lost + added <= std::max( before * aLimit / 100, 0.001 );
+            printf( "%s zone %d layer %s: %.3f mm2, lost %.4f, added %.4f\n", good ? "same" : "DIFFERENT", (int) i,
+                    is.layers[(size_t) layer].fileName.c_str(), before, lost, added );
+            ok = ok && good;
+        }
+    }
+
+    // layers on which pads and vias without unused copper are joined to a zone; KiCad misses some
+    // whose spokes end at the very edge of the hole
+    int joined = 0, missing = 0, more = 0;
+
+    auto compare = [&]( const std::vector<int>& a, const std::vector<int>& b )
+    {
+        auto without = []( const std::vector<int>& x, const std::vector<int>& y )
+        { return (int) std::count_if( x.begin(), x.end(), [&]( int l ) { return std::find( y.begin(), y.end(), l ) == y.end(); } ); };
+
+        joined += (int) a.size();
+        missing += without( a, b );
+        more += without( b, a );
+    };
+
+    for( size_t i = 0; i < was.pads.size(); ++i )
+        compare( was.pads[i].zoneLayers, is.pads[i].zoneLayers );
+
+    for( size_t i = 0; i < was.vias.size(); ++i )
+        compare( was.vias[i].zoneLayers, is.vias[i].zoneLayers );
+
+    printf( "joined pad and via layers: %d, missing %d, more %d\n", joined, missing, more );
+    return ok && missing == 0;
+}
+
+
+/// kpcli zonefill <in> <out> [--threads N] [--no-pro] [--check P]: fills all copper zones with the
+/// rules of the .kicad_pro and .kicad_dru next to the board; checks that one undo gives the input
+/// back. --check: the fills must be those the input already had, to P percent of their area.
+static int cmdZoneFill( int aArgc, char** aArgv )
+{
+    std::string data, pro, dru;
+    int         threads = 0;
+    bool        project = true;
+    double      check = -1;
+
+    if( aArgc < 2 || !readFile( aArgv[0], data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", aArgc > 0 ? aArgv[0] : "" );
+        return 1;
+    }
+
+    for( int i = 2; i < aArgc; ++i )
+    {
+        if( !strcmp( aArgv[i], "--threads" ) && i + 1 < aArgc )
+            threads = atoi( aArgv[++i] );
+        else if( !strcmp( aArgv[i], "--check" ) && i + 1 < aArgc )
+            check = atof( aArgv[++i] );
+        else if( !strcmp( aArgv[i], "--no-pro" ) )
+            project = false;
+    }
+
+    std::string base = aArgv[0];
+    base = base.substr( 0, base.rfind( '.' ) );
+
+    if( project && !readFile( ( base + ".kicad_pro" ).c_str(), pro ) )
+        pro.clear();
+
+    if( project && !readFile( ( base + ".kicad_dru" ).c_str(), dru ) )
+        dru.clear();
+
+    char          err[512] = { 0 };
+    kp_doc*       doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) );
+    kp_board*     b = doc ? kp_board_load_doc( doc, err, sizeof( err ) ) : nullptr;
+    kp_zone_fill* fill = kp_zone_fill_create();
+    int           rc = 1;
+
+    if( !b )
+    {
+        fprintf( stderr, "%s\n", err );
+    }
+    else if( !kp_zone_fill_run( fill, b, pro.empty() ? nullptr : pro.data(), pro.size(), dru.empty() ? nullptr : dru.data(),
+                                dru.size(), threads )
+             || !kp_edit_zone_fills( doc, b, fill, err, sizeof( err ) ) )
+    {
+        printf( "FAILED: %s %s\n", err, kp_zone_fill_note( fill ) );
+        rc = 2;
+    }
+    else
+    {
+        size_t      len = 0;
+        const char* text = kp_doc_text( doc, &len );
+        FILE*       f = fopen( aArgv[1], "wb" );
+        rc = f && fwrite( text, 1, len, f ) == len ? 0 : 1;
+
+        if( f )
+            fclose( f );
+
+        if( check >= 0 && !sameFills( data, std::string( text, len ), check ) )
+            rc = 3;
+
+        kp_doc_undo( doc );
+        text = kp_doc_text( doc, &len );
+        const bool undone = std::string( text, len ) == data;
+        printf( "zones=%d removed_islands=%d time=%.1fms undo=%s note='%s'\n", kp_zone_fill_zones( fill ),
+                kp_zone_fill_removed_islands( fill ), kp_zone_fill_ms( fill ), undone ? "ok" : "DIFFERENT",
+                kp_zone_fill_note( fill ) );
+        rc = rc || !undone;
+    }
+
+    kp_zone_fill_free( fill );
+    kp_board_free( b );
+    kp_doc_free( doc );
+    return rc;
+}
+
+
 /// kpcli stackupedit <in> <out> [--set "LAYER|SUB|THICKNESS|MATERIAL|ER|TAN"]... [--finish F]
 /// [--expect f]: YH0 stackup editor; "-" leaves a value, LAYER is the stackup layer's name.
 /// Prints the new stackup, checks that one undo gives the input back byte for byte.
@@ -3107,6 +3261,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "zcalc" ) )
         return cmdZcalc( argv[2] );
 
+    if( argc >= 4 && !strcmp( argv[1], "zonefill" ) )
+        return cmdZoneFill( argc - 2, argv + 2 );
+
     if( argc >= 4 && !strcmp( argv[1], "stackupedit" ) )
         return cmdStackupEdit( argc - 2, argv + 2 );
 
@@ -3154,6 +3311,7 @@ int main( int argc, char** argv )
                      "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"
                      "  kpcli stackup <board>   (layer stack, KiCad's default if the file has none, and trace geometry)\n"
+                     "  kpcli zonefill <in> <out> [--threads N] [--no-pro] [--check PERCENT]   (fill copper zones)\n"
                      "  kpcli stackupedit <in> <out> [--set \"LAYER|SUB|THICKNESS|MATERIAL|ER|TAN\"]... [--finish F]\n"
                      "             [--expect f]   (stackup editor; \"-\" keeps a value; undo checked)\n"
                      "  kpcli zcalc <cases.txt>   (line impedance; lines like 'ms er h t w f', 'sl er h t w a f',\n"

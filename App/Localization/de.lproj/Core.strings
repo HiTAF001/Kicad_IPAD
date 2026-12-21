@@ -119,6 +119,8 @@
 "The file has no setup section" = "Die Datei hat keinen Setup-Abschnitt";
 "Nothing to change" = "Nichts zu ändern";
 "Stackup" = "Lagenaufbau";
+"The board has no copper zones" = "Die Platine hat keine Kupferflächen";
+"Fill zones" = "Flächen füllen";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.";
 "The board has no copper layers." = "Die Platine hat keine Kupferlagen.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.";
@@ -175,6 +177,7 @@
 "Add {0}" = "{0} hinzufügen";
 "Not a library table" = "Keine Bibliothekstabelle";
 "Not a symbol library" = "Keine Symbolbibliothek";
+"The zones were not filled" = "Die Flächen wurden nicht gefüllt";
 "The library file is damaged." = "Die Bibliotheksdatei ist beschädigt.";
 "Hole walls" = "Bohrungswände";
 "Holes" = "Bohrungen";

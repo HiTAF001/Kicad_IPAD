@@ -118,6 +118,8 @@ Invalid loss tangent	無効な誘電正接
 The file has no setup section	ファイルに setup セクションがありません
 Nothing to change	変更する内容がありません
 Stackup	スタックアップ
+The board has no copper zones	基板に銅ゾーンがありません
+Fill zones	ゾーンを塗りつぶす
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: 回転または位置オフセットのフィールドが数値ではないため無視しました。
 The board has no copper layers.	基板に銅箔層がありません。
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Edge.Cuts に基板外形がありません。製造業者が切断位置を判断できません。
@@ -174,6 +176,7 @@ No schematic	回路図がありません
 Add {0}	{0} を追加
 Not a library table	ライブラリテーブルではありません
 Not a symbol library	シンボルライブラリではありません
+The zones were not filled	ゾーンは塗りつぶされませんでした
 The library file is damaged.	ライブラリファイルが壊れています。
 Hole walls	穴の壁面
 Holes	穴

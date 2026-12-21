@@ -118,6 +118,8 @@ Invalid loss tangent	Tangente di perdita non valida
 The file has no setup section	Il file non ha una sezione setup
 Nothing to change	Niente da modificare
 Stackup	Stackup
+The board has no copper zones	La scheda non ha zone di rame
+Fill zones	Riempi le zone
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: il campo di offset di rotazione o di posizione non è un numero ed è stato ignorato.
 The board has no copper layers.	La scheda non ha strati di rame.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	La scheda non ha un contorno su Edge.Cuts; il produttore non saprà dove tagliare.
@@ -174,6 +176,7 @@ No schematic	Nessuno schema
 Add {0}	Aggiungi {0}
 Not a library table	Non è una tabella delle librerie
 Not a symbol library	Non è una libreria di simboli
+The zones were not filled	Le zone non sono state riempite
 The library file is damaged.	Il file della libreria è danneggiato.
 Hole walls	Pareti dei fori
 Holes	Fori

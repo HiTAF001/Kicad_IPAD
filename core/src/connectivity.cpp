@@ -138,6 +138,7 @@ struct CItem
     BBox     bb;
     Path     pts;     ///< arc polyline
     std::shared_ptr<PolyIndex> zone;
+    int      polygon = -1; ///< zones: place among all fill polygons
 };
 
 double segSegDist( const Pt& a1, const Pt& a2, const Pt& b1, const Pt& b2 )
@@ -297,14 +298,17 @@ void padBoundary( const Pad& p, std::vector<Pt>& out )
 class Solver
 {
 public:
-    explicit Solver( const Board& b ) :
-            m_b( b )
+    /// aFills: zone fills to use instead of those of the board.
+    explicit Solver( const Board& b, const std::vector<std::vector<ZoneFill>>* aFills = nullptr ) :
+            m_b( b ),
+            m_fills( aFills )
     {
     }
 
     void Run( Connectivity& out );
     void Islands( CopperIslands& out );
     void ZonePads( std::vector<std::vector<int>>& out );
+    void OrphanFills( std::vector<char>& out );
 
 private:
     /// The copper items; aIslands: items of any net and none, no zones (net propagation).
@@ -352,6 +356,8 @@ private:
     void anchors( const CItem& it, std::vector<Pt>& out ) const;
 
     const Board&       m_b;
+    const std::vector<std::vector<ZoneFill>>* m_fills = nullptr;
+    int                m_polygons = 0; ///< fill polygons seen by collect
     std::vector<CItem> m_items;
     std::vector<int>   m_parent;
     std::vector<Pt>    m_samples;
@@ -436,7 +442,24 @@ bool Solver::zoneTouches( const CItem& z, const CItem& o )
         if( po.anyEdge( common, [&]( const Pt& a, const Pt& ) { return pi.contains( a ); } ) )
             return true;
 
-        return pi.anyEdge( common, [&]( const Pt& a, const Pt& ) { return po.contains( a ); } );
+        if( pi.anyEdge( common, [&]( const Pt& a, const Pt& ) { return po.contains( a ); } ) )
+            return true;
+
+        // fills that only share an edge: where one zone ends at the outline of the other
+        auto onEdge = [&]( const PolyIndex& of, const Pt& q )
+        {
+            const double near = 0.001;
+
+            if( q.x < common.minX - near || q.x > common.maxX + near || q.y < common.minY - near || q.y > common.maxY + near )
+                return false;
+
+            BBox box;
+            box.add( q, near );
+            return of.anyEdge( box, [&]( const Pt& a, const Pt& b ) { return PointSegmentDistance( q, a, b ) <= near; } );
+        };
+
+        return po.anyEdge( common, [&]( const Pt& a, const Pt& b ) { return onEdge( pi, a ) || onEdge( pi, b ); } )
+               || pi.anyEdge( common, [&]( const Pt& a, const Pt& b ) { return onEdge( po, a ) || onEdge( po, b ); } );
     }
     }
 
@@ -688,26 +711,24 @@ void Solver::collect( bool aIslands )
         m_items.push_back( std::move( it ) );
     }
 
+    m_polygons = 0;
+
     for( size_t i = 0; i < m_b.zones.size() && !aIslands; ++i )
     {
         const Zone& z = m_b.zones[i];
 
-        if( z.net <= 0 || z.keepout )
-            continue;
-
-        for( const ZoneFill& f : z.fills )
+        for( const ZoneFill& f : m_fills ? ( *m_fills )[i] : z.fills )
         {
             uint64_t layers = layerBit( f.layer );
 
-            if( !layers )
-                continue;
-
             for( const Path& poly : f.polys )
             {
-                if( poly.size() < 3 )
+                int polygon = m_polygons++;
+
+                if( poly.size() < 3 || !layers || z.net <= 0 || z.keepout )
                     continue;
 
-                CItem it { C_ZONE, (int) i, layers, {}, {}, std::make_shared<PolyIndex>() };
+                CItem it { C_ZONE, (int) i, layers, {}, {}, std::make_shared<PolyIndex>(), polygon };
                 it.zone->build( poly );
                 it.bb = it.zone->bb;
                 m_items.push_back( std::move( it ) );
@@ -871,6 +892,50 @@ void Solver::ZonePads( std::vector<std::vector<int>>& out )
 
     for( std::vector<int>& pads : out )
         std::sort( pads.begin(), pads.end() );
+}
+
+
+void Solver::OrphanFills( std::vector<char>& out )
+{
+    collect( false );
+    out.assign( (size_t) m_polygons, 1 );
+    m_parent.resize( m_items.size() );
+    std::iota( m_parent.begin(), m_parent.end(), 0 );
+
+    std::unordered_set<int>                   filled; // nets with a zone
+    std::unordered_map<int, std::vector<int>> byNet;
+
+    for( const CItem& it : m_items )
+    {
+        if( it.type == C_ZONE )
+            filled.insert( netOf( it ) );
+    }
+
+    for( size_t i = 0; i < m_items.size(); ++i )
+    {
+        if( filled.count( netOf( m_items[i] ) ) )
+            byNet[netOf( m_items[i] )].push_back( (int) i );
+    }
+
+    for( const auto& [net, ids] : byNet )
+    {
+        (void) net;
+        uniteTouching( ids, false );
+    }
+
+    std::unordered_set<int> anchored;
+
+    for( size_t i = 0; i < m_items.size(); ++i )
+    {
+        if( m_items[i].type == C_PAD )
+            anchored.insert( find( (int) i ) );
+    }
+
+    for( size_t i = 0; i < m_items.size(); ++i )
+    {
+        if( m_items[i].type == C_ZONE && anchored.count( find( (int) i ) ) )
+            out[(size_t) m_items[i].polygon] = 0;
+    }
 }
 
 
@@ -1063,6 +1128,14 @@ void ComputeZonePads( const Board& aBoard, std::vector<std::vector<int>>& aOut )
 {
     Solver s( aBoard );
     s.ZonePads( aOut );
+}
+
+
+void ComputeOrphanFills( const Board& aBoard, const std::vector<std::vector<ZoneFill>>& aFills,
+                         std::vector<char>& aOrphan )
+{
+    Solver s( aBoard, &aFills );
+    s.OrphanFills( aOrphan );
 }
 
 } // namespace kp

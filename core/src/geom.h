@@ -119,8 +119,9 @@ public:
     /// aArcError: max deviation of arcs flattened to segments (mm).
     /// aFlashing: pads and vias set to drop unused layers keep only their hole where nothing of
     /// their net connects on a layer (as KiCad).
+    /// aZoneLayers: zones count for that as the last fill left it (Pad::zoneLayers).
     void Build( const Board& aBoard, bool aZones = false, bool aGraphics = true, double aArcError = 0.002,
-                bool aFlashing = false );
+                bool aFlashing = false, bool aZoneLayers = true );
 
     const std::vector<CuShape>& Shapes() const { return m_shapes; }
 
@@ -137,7 +138,7 @@ public:
     int AddUnindexed( const CuShape& aShape );
 
 private:
-    void applyFlashing( const Board& aBoard );
+    void applyFlashing( const Board& aBoard, bool aZoneLayers );
 
     static uint64_t flashKey( ItemType t, int i, int l )
     {

@@ -9,11 +9,13 @@
 #include "edit.h"
 #include "i18n.h"
 #include "sexpr.h"
+#include "zone_fill.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <random>
 
 namespace kp
@@ -1394,6 +1396,252 @@ bool SetStackup( EditTarget& t, const std::vector<StackupChange>& aChanges, cons
             if( th.arg( 0 ).text() != total )
                 t.doc.Replace( generalItem, applyPatches( general.body, { { th.begin(), th.end(), subText( "thickness", total ) } } ) );
         }
+    }
+
+    t.doc.Commit();
+    return true;
+}
+
+
+namespace
+{
+
+/// The indentation of a list's children on lines of their own, and one level of it.
+struct Indent
+{
+    std::string child = "\n\t\t";
+    std::string unit = "\t";
+};
+
+Indent indentOf( const std::string& aBody, N aList )
+{
+    Indent out;
+    N      prev;
+
+    for( N c = aList.first(); c; prev = c, c = c.next() )
+    {
+        if( !c.isList() || !prev )
+            continue;
+
+        const std::string ws = whitespaceBefore( aBody, prev, c );
+        const size_t      line = ws.rfind( '\n' );
+
+        if( line == std::string::npos )
+            continue;
+
+        out.child = ws.substr( line );
+        out.unit = out.child.find( '\t' ) != std::string::npos ? "\t" : "  ";
+        break;
+    }
+
+    return out;
+}
+
+std::string filledPolygonText( const Board& aBoard, const ZoneLayerFill& aFill, size_t aIndex, const Indent& aIndent )
+{
+    const std::string in = aIndent.child + aIndent.unit, points = in + aIndent.unit;
+    std::string       s = aIndent.child + "(filled_polygon";
+
+    if( aBoard.version > 20200000 ) // KiCad 5 has one layer per zone and no name here
+        s += in + "(layer " + QuoteString( aBoard.layers[(size_t) aFill.layer].fileName ) + ")";
+
+    if( aFill.islands[aIndex] && aBoard.version > 20200000 )
+        s += in + ( aBoard.version >= 20240108 ? "(island yes)" : "(island)" );
+
+    s += in + "(pts";
+    size_t column = 1000;
+
+    for( const Pt& p : aFill.polys[aIndex] )
+    {
+        const std::string xy = "(xy " + FormatNumber( p.x ) + " " + FormatNumber( p.y ) + ")";
+
+        if( column + xy.size() > 95 )
+        {
+            s += points;
+            column = 0;
+        }
+        else
+        {
+            s += ' ';
+        }
+
+        s += xy;
+        column += xy.size() + 1;
+    }
+
+    return s + in + ")" + aIndent.child + ")";
+}
+
+/// Replaces the fills in a "(zone ...)" list.
+void patchZone( const ItemTree& aTree, N aZone, const Board& aBoard, const std::vector<const ZoneLayerFill*>& aFills,
+                std::vector<Patch>& aPatches )
+{
+    const Indent indent = indentOf( aTree.body, aZone );
+    N            prev, last, fill;
+
+    for( N c = aZone.first(); c; prev = c, c = c.next() )
+    {
+        if( c.isList() && ( c.head() == "filled_polygon" || c.head() == "fill_segments" ) )
+        {
+            aPatches.push_back( { prev.end(), c.end(), "" } );
+            continue;
+        }
+
+        if( c.isList() && c.head() == "fill" )
+            fill = c;
+
+        last = c;
+    }
+
+    if( fill && !fill.hasAtom( "yes" ) )
+        aPatches.push_back( { fill.first().end(), fill.first().end(), " yes" } );
+
+    std::string text = fill ? "" : indent.child + "(fill yes)";
+
+    for( const ZoneLayerFill* f : aFills )
+    {
+        for( size_t i = 0; i < f->polys.size(); ++i )
+            text += filledPolygonText( aBoard, *f, i, indent );
+    }
+
+    // after the last thing that stays, in place of the old polygons if they followed it
+    auto old = std::find_if( aPatches.begin(), aPatches.end(), [&]( const Patch& p ) { return p.begin == last.end(); } );
+
+    if( old != aPatches.end() )
+        old->text = text;
+    else
+        aPatches.push_back( { last.end(), last.end(), text } );
+}
+
+/// Writes "(zone_layer_connections ...)" of a pad or via; aBody's other text stays.
+void patchFlashing( const ItemTree& aTree, N aItem, const Board& aBoard, const ZoneFlashing& aFlashing,
+                    std::vector<Patch>& aPatches )
+{
+    std::string text = "(zone_layer_connections";
+
+    for( int layer : aFlashing.layers )
+        text += " " + QuoteString( aBoard.layers[(size_t) layer].fileName );
+
+    text += ")";
+
+    if( N old = aItem.find( "zone_layer_connections" ) )
+    {
+        if( std::string( aTree.body, old.begin(), old.end() - old.begin() ) != text )
+            aPatches.push_back( { old.begin(), old.end(), text } );
+
+        return;
+    }
+
+    N after = aItem.find( "keep_end_layers" );
+
+    if( !after )
+        after = aItem.find( "remove_unused_layers" );
+
+    if( after && !aFlashing.layers.empty() )
+        aPatches.push_back( { after.end(), after.end(), indentOf( aTree.body, aItem ).child + text } );
+}
+
+/// The aNth list called aHead of a list.
+N nthChild( N aList, std::string_view aHead, int aNth )
+{
+    for( N c = aList.arg( 0 ); c; c = c.next() )
+    {
+        if( c.isList() && c.head() == aHead && aNth-- == 0 )
+            return c;
+    }
+
+    return N();
+}
+
+} // anonymous namespace
+
+
+bool SetZoneFills( EditTarget& t, const ZoneFillResult& aFills, std::string& aError )
+{
+    const Board& b = t.board;
+
+    // what changes in each item of the file
+    struct Work
+    {
+        std::map<int, std::vector<const ZoneLayerFill*>> zones;
+        std::vector<const ZoneFlashing*>                 flashing;
+    };
+
+    std::map<int, Work> work; // by document item
+    auto itemOf = [&]( int aParseIndex )
+    { return aParseIndex >= 0 && aParseIndex < (int) t.docMap.size() ? t.docMap[(size_t) aParseIndex] : -1; };
+
+    for( const ZoneLayerFill& f : aFills.layers )
+    {
+        const Zone& z = b.zones[(size_t) f.zone];
+
+        // the polygons of such zones are stored in the footprint's own frame
+        if( z.footprint >= 0 && b.version >= FIRST_FP_AFFINE_TRANSFORM )
+            continue;
+
+        work[itemOf( z.docItem )].zones[f.zone].push_back( &f );
+    }
+
+    for( const ZoneFlashing& f : aFills.flashing )
+    {
+        const int item = f.type == ItemType::VIA ? b.vias[(size_t) f.index].docItem : b.pads[(size_t) f.index].docItem;
+        work[itemOf( item )].flashing.push_back( &f );
+    }
+
+    work.erase( -1 );
+
+    if( work.empty() )
+    {
+        aError = Tr( "The board has no copper zones" );
+        return false;
+    }
+
+    t.doc.Begin( Tr( "Fill zones" ) );
+
+    for( const auto& [item, w] : work )
+    {
+        ItemTree           tree( t.doc.Item( (size_t) item ).body );
+        std::vector<Patch> patches;
+
+        for( const auto& [index, fills] : w.zones )
+        {
+            const Zone& z = b.zones[(size_t) index];
+            N           node = tree.root;
+
+            if( z.footprint >= 0 )
+            {
+                int nth = 0; // zones of a footprint are in the order of the file
+
+                for( int k = index - 1; k >= 0 && b.zones[(size_t) k].footprint == z.footprint; --k )
+                    ++nth;
+
+                node = nthChild( tree.root, "zone", nth );
+            }
+
+            if( node )
+                patchZone( tree, node, b, fills, patches );
+        }
+
+        for( const ZoneFlashing* f : w.flashing )
+        {
+            N node = tree.root;
+
+            if( f->type == ItemType::PAD )
+            {
+                int nth = 0;
+
+                for( int k = f->index - 1; k >= 0 && b.pads[(size_t) k].footprint == b.pads[(size_t) f->index].footprint; --k )
+                    ++nth;
+
+                node = nthChild( tree.root, "pad", nth );
+            }
+
+            if( node )
+                patchFlashing( tree, node, b, *f, patches );
+        }
+
+        if( !patches.empty() )
+            t.doc.Replace( item, applyPatches( tree.body, patches ) );
     }
 
     t.doc.Commit();

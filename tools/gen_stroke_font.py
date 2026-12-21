@@ -121,6 +121,13 @@ glyphs[ord("'")] = Glyph(-4, 4, [[(0, -12), (0, -7)]])                 # straigh
 glyphs[ord('`')] = Glyph(-4, 4, [[(-1, -12), (1, -9)]])                # grave accent
 glyphs[ord('^')] = Glyph(-7, 7, [[(-4, -7), (0, -12), (4, -7)]])       # caret, not an arrow
 
+# Letters that Hershey sets closer or wider than KiCad does: the same advance as in KiCad, so that
+# a text is as long here as there (measured with pcbnew; all other ASCII letters agree already).
+for ch, left, right in (("'", -5, 5), ('<', -13, 13), ('>', -13, 13), ('I', -5, 5), ('i', -5, 5), ('l', -5, 6),
+                        ('m', -14, 14), ('|', -10, 10)):
+    for g in (glyphs[ord(ch)], ascii_glyph(ch)):   # the second one is the base of accented letters
+        g.left, g.right = left, right
+
 # ---- Greek, micro, ohm --------------------------------------------------------------------
 GREEK_UPPER = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'   # at A..X of the Greek set
 GREEK_LOWER = 'αβγδεζηθικλμνξοπρστυφχψω'   # at a..x

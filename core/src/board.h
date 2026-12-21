@@ -128,6 +128,7 @@ struct Shape
     bool      decoration = false; ///< part of a dimension or target marker, not real geometry
     bool      clear = false;      ///< Gerber clear polarity: erases what is under it on its layer
     int       layer = -1;
+    int       net = 0;            ///< copper graphics may carry a net (KiCad 8 and later)
     int       footprint = -1;
     int         docItem = -1; ///< index of the top-level file item this came from
 };
@@ -164,6 +165,16 @@ struct Text
 enum class PadAttr : uint8_t { PTH, SMD, CONN, NPTH };
 enum class PadShape : uint8_t { CIRCLE, RECT, OVAL, TRAPEZOID, ROUNDRECT, CHAMFERED_RECT, CUSTOM };
 
+/// How a zone joins a pad of its net (the numbers are those of the file's "zone_connect").
+enum class PadConnection : int8_t
+{
+    INHERITED = -1, ///< pads and footprints: ask the footprint, then the zone
+    NONE = 0,
+    THERMAL = 1,
+    FULL = 2,
+    THT_THERMAL = 3 ///< thermal for plated holes, solid for the others
+};
+
 enum ChamferCorner : uint8_t
 {
     CHAMFER_TOP_LEFT = 1,
@@ -182,6 +193,7 @@ struct PadGeom
     double   chamferRatio = 0.0;
     uint8_t  chamferCorners = 0;
     PadShape anchor = PadShape::CIRCLE; ///< custom pad anchor shape (CIRCLE or RECT)
+    bool     hullInZones = false;       ///< zones keep clear of the custom shape's convex hull
     std::vector<Shape> primitives;      ///< custom pad primitives, pad-local frame
 };
 
@@ -209,6 +221,11 @@ struct Pad
     bool        castellated = false;
     bool        removeUnused = false;  ///< no copper on layers where nothing connects
     bool        keepEnd = false;       ///< ...except the outer layers
+    std::vector<int> zoneLayers;       ///< layers on which the last zone fill joined it to a zone
+    PadConnection zoneConnect = PadConnection::INHERITED;
+    double      thermalGap = -1.0;     ///< own thermal relief gap, -1 = the zone's
+    double      thermalWidth = -1.0;   ///< own thermal spoke width, -1 = the zone's
+    double      thermalAngle = NAN;    ///< direction of the spokes, NaN = 45 for round pads, else 90
     int         docItem = -1; ///< index of the top-level file item this came from
 };
 
@@ -250,6 +267,7 @@ struct Via
     int     net = 0;
     bool    removeUnused = false; ///< no copper on layers where nothing connects
     bool    keepEnd = false;      ///< ...except its outer layers
+    std::vector<int> zoneLayers;  ///< layers on which the last zone fill joined it to a zone
     int8_t  tentFront = -1;       ///< covered by solder mask: 1 yes, 0 no, -1 board default
     int8_t  tentBack = -1;
     std::string uuid;
@@ -264,12 +282,35 @@ struct ZoneFill
 
 struct Zone
 {
+    enum class Smoothing : uint8_t { NONE, CHAMFER, FILLET };
+    enum class Islands : uint8_t { ALWAYS, NEVER, BELOW_AREA }; ///< which unconnected pieces go
+
     int                   net = 0;
     std::string           netName;
     std::vector<int>      layers;
     bool                  keepout = false;
+    bool                  keepoutCopper = false; ///< rule area that keeps zone fills out
     std::string           name;
+    std::string           uuid;
     Path                  outline;
+    std::vector<Path>     holes;         ///< cutouts of the outline
+    int                   priority = 0;  ///< the higher one is filled first
+    bool                  teardrop = false;
+    bool                  filled = false; ///< the file says it is filled
+    PadConnection         padConnection = PadConnection::THERMAL;
+    double                thermalGap = 0.5;
+    double                thermalWidth = 0.5;
+    Smoothing             smoothing = Smoothing::NONE;
+    double                smoothingRadius = 0.0;
+    Islands               islands = Islands::ALWAYS;
+    double                islandAreaMin = 10.0;  ///< mm2
+    bool                  hatch = false;         ///< a grid instead of solid copper
+    double                hatchThickness = 1.0;
+    double                hatchGap = 1.5;
+    double                hatchAngle = 0.0;
+    int                   hatchSmoothing = 0;    ///< 0 none, 1 chamfer, 2 and 3 round
+    double                hatchSmoothingValue = 0.1;
+    double                hatchMinHoleArea = 0.3; ///< part of a full hole
     std::vector<ZoneFill> fills;
     int                   footprint = -1;
     double                minThickness = 0.0;
@@ -308,6 +349,7 @@ struct Footprint
     std::unordered_map<std::string, std::string> fields;
     std::vector<std::string> attrs;
     double      localClearance = -1.0;          ///< clearance override for its pads, -1 = none
+    PadConnection zoneConnect = PadConnection::INHERITED; ///< for its pads
     double      maskMargin = NAN, pasteMargin = NAN, pasteRatio = NAN; ///< overrides for its pads
     std::vector<std::string> netTieGroups;      ///< e.g. "1,2": pads allowed to short
     std::string path;                           ///< "(path ...)": the symbol it belongs to, "/sheet uuids.../symbol uuid"

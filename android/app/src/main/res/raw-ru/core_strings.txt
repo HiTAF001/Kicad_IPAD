@@ -118,6 +118,8 @@ Invalid loss tangent	Недопустимый тангенс угла потер
 The file has no setup section	В файле нет раздела setup
 Nothing to change	Нечего менять
 Stackup	Стек слоёв
+The board has no copper zones	На плате нет медных зон
+Fill zones	Заполнить зоны
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: поле смещения поворота или положения не является числом и пропущено.
 The board has no copper layers.	На плате нет слоёв меди.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	У платы нет контура на Edge.Cuts; производитель не будет знать, где резать.
@@ -174,6 +176,7 @@ No schematic	Нет схемы
 Add {0}	Добавить {0}
 Not a library table	Это не таблица библиотек
 Not a symbol library	Это не библиотека символов
+The zones were not filled	Зоны не были заполнены
 The library file is damaged.	Файл библиотеки повреждён.
 Hole walls	Стенки отверстий
 Holes	Отверстия

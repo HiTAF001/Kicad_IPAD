@@ -1115,6 +1115,29 @@ void       kp_camera3d_zoom( kp_camera3d* camera, const kp_scene3d* scene, doubl
 /** metal_depth: clip-space depth 0..1 (Metal), else -1..1 (OpenGL). */
 kp_frame3d kp_camera3d_frame( const kp_camera3d* camera, const kp_scene3d* scene, double aspect, int metal_depth );
 
+/* ---- copper zone filling: the copper of every zone from its outline, the items around it and
+ * the design rules, as KiCad's "Fill All Zones" does */
+
+typedef struct kp_zone_fill kp_zone_fill;
+
+kp_zone_fill* kp_zone_fill_create( void );
+void          kp_zone_fill_free( kp_zone_fill* fill );
+/** Computes the fills; takes a while on large boards, so call it on a background thread.
+ *  project_json / dru: the texts of the .kicad_pro and .kicad_dru files, or NULL.
+ *  threads: 0 = one per processor core. 1 = done, 0 = cancelled or failed (kp_zone_fill_note). */
+int32_t       kp_zone_fill_run( kp_zone_fill* fill, const kp_board* board, const char* project_json,
+                                size_t project_length, const char* dru, size_t dru_length, int32_t threads );
+/** These two may be called from any thread while kp_zone_fill_run works. */
+void          kp_zone_fill_cancel( kp_zone_fill* fill );
+double        kp_zone_fill_progress( const kp_zone_fill* fill );       /**< 0 .. 1 */
+int32_t       kp_zone_fill_zones( const kp_zone_fill* fill );          /**< copper zones */
+int32_t       kp_zone_fill_removed_islands( const kp_zone_fill* fill );
+double        kp_zone_fill_ms( const kp_zone_fill* fill );
+const char*   kp_zone_fill_note( const kp_zone_fill* fill );           /**< "" = nothing to say */
+/** Writes the result into the document, in one undo step. board: the one that was filled. */
+int32_t       kp_edit_zone_fills( kp_doc* doc, const kp_board* board, const kp_zone_fill* fill, char* error,
+                                  size_t error_size );
+
 #ifdef __cplusplus
 }
 #endif

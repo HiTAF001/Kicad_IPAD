@@ -49,6 +49,11 @@ void ComputeCopperIslands( const Board& aBoard, CopperIslands& aOut );
 /// Per zone: the pads of its net its fill touches (KiCad CONNECTIVITY_DATA::GetConnectedPads).
 void ComputeZonePads( const Board& aBoard, std::vector<std::vector<int>>& aOut );
 
+/// For new zone fills (aFills: by zone, instead of those of the board): which pieces reach no pad
+/// with a net, directly or through other copper. aOrphan: one entry per polygon, in their order.
+void ComputeOrphanFills( const Board& aBoard, const std::vector<std::vector<ZoneFill>>& aFills,
+                         std::vector<char>& aOrphan );
+
 } // namespace kp
 
 #endif

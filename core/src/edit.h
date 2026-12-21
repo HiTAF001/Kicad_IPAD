@@ -22,6 +22,8 @@
 namespace kp
 {
 
+struct ZoneFillResult;
+
 struct EditTarget
 {
     Document&               doc;
@@ -96,6 +98,11 @@ struct StackupChange
 /// becomes the new total, as KiCad's stackup dialog does. aCopperFinish NULL = unchanged.
 bool SetStackup( EditTarget& t, const std::vector<StackupChange>& aChanges, const std::string* aCopperFinish,
                  std::string& aError );
+
+/// Writes new zone fills (FillZones) in place of the old ones, in one undo step: the filled
+/// polygons of every zone, and the layers on which pads and vias with unused copper removed join
+/// a zone. Everything else in the file stays byte for byte.
+bool SetZoneFills( EditTarget& t, const ZoneFillResult& aFills, std::string& aError );
 
 /// "(stackup ...)" in KiCad's file format: aIndent before "(stackup", aUnit per nesting level.
 std::string FormatStackup( const Stackup& aStackup, const std::string& aIndent, const std::string& aUnit );

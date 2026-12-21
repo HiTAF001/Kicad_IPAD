@@ -119,6 +119,8 @@
 "The file has no setup section" = "Dosyada setup bölümü yok";
 "Nothing to change" = "Değişecek bir şey yok";
 "Stackup" = "Katman yığını";
+"The board has no copper zones" = "Kartta bakır bölge yok";
+"Fill zones" = "Bölgeleri doldur";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: dönüş ya da konum kaydırma alanı sayı değil, yok sayıldı.";
 "The board has no copper layers." = "Kartta bakır katman yok.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Kartın Edge.Cuts katmanında dış hattı yok; üretici nereden keseceğini bilemez.";
@@ -175,6 +177,7 @@
 "Add {0}" = "{0} ekle";
 "Not a library table" = "Kütüphane tablosu değil";
 "Not a symbol library" = "Sembol kütüphanesi değil";
+"The zones were not filled" = "Bölgeler doldurulmadı";
 "The library file is damaged." = "Kütüphane dosyası bozuk.";
 "Hole walls" = "Delik duvarları";
 "Holes" = "Delikler";

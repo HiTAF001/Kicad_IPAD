@@ -58,8 +58,13 @@ add_library( kpcore STATIC
     core/src/custom_rules.cpp
     core/src/drc_diff_pair.cpp
     core/src/stackup.cpp
+    core/src/zone_fill.cpp
+    core/src/zone_fill_hatch.cpp
+    core/src/copper_poly.cpp
+    core/third_party/clipper2/src/clipper.engine.cpp
+    core/third_party/clipper2/src/clipper.offset.cpp
 )
-target_include_directories( kpcore PUBLIC core/include PRIVATE core/src )
+target_include_directories( kpcore PUBLIC core/include PRIVATE core/src core/third_party/clipper2/include )
 
 # zip archives of fabrication files are inflated with zlib (part of the iOS SDK too)
 find_package( ZLIB REQUIRED )
@@ -83,7 +88,7 @@ if( NETLOOM_SANITIZE )
 endif()
 
 add_executable( kpcli tools/kpcli.cpp tools/model_pack.cpp tools/render3d.cpp )
-target_include_directories( kpcli PRIVATE tools core/src ) # core/src: the pack writer (libpack.h)
+target_include_directories( kpcli PRIVATE tools core/src core/third_party/clipper2/include ) # core/src: the pack writer (libpack.h)
 target_link_libraries( kpcli PRIVATE kpcore )
 
 enable_testing()
@@ -371,6 +376,18 @@ if( NETLOOM_STEP_FOUND )
               COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
                       --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )
 endif()
+# Zone fills: boards filled by KiCad 10 (tools/oracle/zone_fill_fixture.py), filled again here
+foreach( NETLOOM_ZONES pour planes )
+    add_test( NAME zone_fill_${NETLOOM_ZONES}
+              COMMAND kpcli zonefill ${CMAKE_SOURCE_DIR}/samples/calc/zones/${NETLOOM_ZONES}.kicad_pcb
+                      ${CMAKE_BINARY_DIR}/zones_${NETLOOM_ZONES}.kicad_pcb --check 0.5 )
+endforeach()
+# our own result read back and filled on one thread: the same again
+add_test( NAME zone_fill_again
+          COMMAND kpcli zonefill ${CMAKE_BINARY_DIR}/zones_pour.kicad_pcb ${CMAKE_BINARY_DIR}/zones_again.kicad_pcb
+                  --check 0 --threads 1 )
+set_tests_properties( zone_fill_pour PROPERTIES FIXTURES_SETUP zones_pour )
+set_tests_properties( zone_fill_again PROPERTIES FIXTURES_REQUIRED zones_pour )
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

@@ -119,6 +119,8 @@
 "The file has no setup section" = "Le fichier n'a pas de section setup";
 "Nothing to change" = "Rien à modifier";
 "Stackup" = "Empilement";
+"The board has no copper zones" = "La carte ne contient aucune zone de cuivre";
+"Fill zones" = "Remplir les zones";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0} : le champ de décalage de rotation ou de position n'est pas un nombre et a été ignoré.";
 "The board has no copper layers." = "La carte n'a aucune couche cuivre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La carte n'a pas de contour sur Edge.Cuts ; le fabricant ne saura pas où découper.";
@@ -175,6 +177,7 @@
 "Add {0}" = "Ajouter {0}";
 "Not a library table" = "Ce n'est pas une table de bibliothèques";
 "Not a symbol library" = "Ce n'est pas une bibliothèque de symboles";
+"The zones were not filled" = "Les zones n'ont pas été remplies";
 "The library file is damaged." = "Le fichier de bibliothèque est endommagé.";
 "Hole walls" = "Parois des trous";
 "Holes" = "Trous";

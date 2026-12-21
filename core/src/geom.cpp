@@ -805,7 +805,7 @@ void ShapePrims( const Shape& s, std::vector<Prim>& out, double err )
 }
 
 
-void CopperIndex::Build( const Board& b, bool aZones, bool aGraphics, double aArcError, bool aFlashing )
+void CopperIndex::Build( const Board& b, bool aZones, bool aGraphics, double aArcError, bool aFlashing, bool aZoneLayers )
 {
     m_shapes.clear();
     m_areas.clear();
@@ -1052,11 +1052,11 @@ void CopperIndex::Build( const Board& b, bool aZones, bool aGraphics, double aAr
     }
 
     if( aFlashing )
-        applyFlashing( b );
+        applyFlashing( b, aZoneLayers );
 }
 
 
-void CopperIndex::applyFlashing( const Board& b )
+void CopperIndex::applyFlashing( const Board& b, bool aZoneLayers )
 {
     std::vector<size_t> holeOnly;
     std::vector<int>    near;
@@ -1066,12 +1066,14 @@ void CopperIndex::applyFlashing( const Board& b )
         const CuShape& s = m_shapes[i];
         bool           removable = false, keepEnd = false;
         int            firstOrder = 0, lastOrder = (int) b.copperStack.size() - 1;
+        const std::vector<int>* joined = nullptr;
 
         if( s.type == ItemType::VIA )
         {
             const Via& v = b.vias[(size_t) s.index];
             removable = v.removeUnused;
             keepEnd = v.keepEnd;
+            joined = &v.zoneLayers;
 
             auto cu = [&]( int l ) { return l >= 0 && l < (int) b.layers.size() && b.layers[(size_t) l].kind == LayerKind::COPPER; };
 
@@ -1086,6 +1088,7 @@ void CopperIndex::applyFlashing( const Board& b )
             const Pad& p = b.pads[(size_t) s.index];
             removable = p.removeUnused && p.attr == PadAttr::PTH && p.drill.x > 0;
             keepEnd = p.keepEnd;
+            joined = &p.zoneLayers;
         }
 
         if( !removable )
@@ -1094,6 +1097,9 @@ void CopperIndex::applyFlashing( const Board& b )
         int order = b.layers[(size_t) s.layer].copperOrder;
 
         if( keepEnd && ( order == firstOrder || order == lastOrder ) )
+            continue;
+
+        if( aZoneLayers && std::find( joined->begin(), joined->end(), s.layer ) != joined->end() )
             continue;
 
         bool connected = false;
@@ -1106,7 +1112,7 @@ void CopperIndex::applyFlashing( const Board& b )
             if( (size_t) id == i || s.net <= 0 || o.net != s.net )
                 continue;
 
-            // zones do not count (KiCad flashes for them only when its zone filler says so)
+            // zones do not count here, only what the zone filler has noted (see above)
             if( o.type != ItemType::TRACK && o.type != ItemType::ARC && o.type != ItemType::PAD
                 && o.type != ItemType::VIA )
                 continue;

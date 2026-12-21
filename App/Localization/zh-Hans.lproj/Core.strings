@@ -119,6 +119,8 @@
 "The file has no setup section" = "文件中没有 setup 部分";
 "Nothing to change" = "没有需要更改的内容";
 "Stackup" = "层叠";
+"The board has no copper zones" = "板上没有铜区域";
+"Fill zones" = "填充区域";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}：旋转或位置偏移字段不是数字，已忽略。";
 "The board has no copper layers." = "电路板没有铜层。";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts 层上没有板框；厂家将无法确定切割位置。";
@@ -175,6 +177,7 @@
 "Add {0}" = "添加 {0}";
 "Not a library table" = "不是库表";
 "Not a symbol library" = "不是符号库";
+"The zones were not filled" = "区域未填充";
 "The library file is damaged." = "库文件已损坏。";
 "Hole walls" = "孔壁";
 "Holes" = "孔";

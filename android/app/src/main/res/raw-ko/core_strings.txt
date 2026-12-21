@@ -118,6 +118,8 @@ Invalid loss tangent	잘못된 손실 탄젠트
 The file has no setup section	파일에 setup 섹션이 없습니다
 Nothing to change	변경할 내용이 없습니다
 Stackup	스택업
+The board has no copper zones	기판에 구리 영역이 없습니다
+Fill zones	영역 채우기
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: 회전 또는 위치 오프셋 필드가 숫자가 아니어서 무시했습니다.
 The board has no copper layers.	보드에 구리 레이어가 없습니다.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Edge.Cuts에 보드 외곽선이 없습니다. 제조사가 어디를 잘라야 할지 알 수 없습니다.
@@ -174,6 +176,7 @@ No schematic	회로도가 없습니다
 Add {0}	{0} 추가
 Not a library table	라이브러리 테이블이 아닙니다
 Not a symbol library	심볼 라이브러리가 아닙니다
+The zones were not filled	영역이 채워지지 않았습니다
 The library file is damaged.	라이브러리 파일이 손상되었습니다.
 Hole walls	홀 벽면
 Holes	홀
