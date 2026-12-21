@@ -160,6 +160,119 @@ def root_of( folder ):
     return root if os.path.exists( root ) else None
 
 
+def instance_paths( folder, root ):
+    """Sheet file (absolute, normalised) -> the instance paths it is used at, walked from the
+    root through (sheet ... (uuid) (property "Sheetfile" ...)); paths as KiCad 7+ writes them
+    in (instances): "/<root uuid>/<sheet uuid>..."."""
+    trees = {}
+
+    def tree_of( path ):
+        key = os.path.normcase( os.path.abspath( path ) )
+
+        if key not in trees:
+            with open( path, encoding='utf-8' ) as f:
+                trees[key] = parse( f.read() )
+
+        return key, trees[key]
+
+    paths = collections.defaultdict( set )
+
+    def walk( path, inst, depth ):
+        if depth > 32 or not os.path.exists( path ):
+            return
+
+        key, tree = tree_of( path )
+        paths[key].add( inst )
+
+        for item in tree[1:]:
+            if not isinstance( item, list ) or item[0] != 'sheet':
+                continue
+
+            uuid = next( ( c[1] for c in item if isinstance( c, list ) and c[0] == 'uuid' ), None )
+            name = next( ( c[2] for c in item if isinstance( c, list ) and c[0] == 'property'
+                           and c[1] in ( 'Sheetfile', 'Sheet file' ) ), None )
+
+            if uuid and name:
+                walk( os.path.join( os.path.dirname( path ), name ), inst + '/' + uuid, depth + 1 )
+
+    _, tree = tree_of( root )
+    root_uuid = next( ( c[1] for c in tree[1:] if isinstance( c, list ) and c[0] == 'uuid' ), '' )
+    walk( root, '/' + root_uuid, 0 )
+    return paths
+
+
+def reference_problems( folder, root ):
+    """Annotation faults read from the files themselves (kicad-cli 10's ERC reports neither
+    duplicate_reference nor unannotated): a reference with '?', a unit given twice under one
+    reference, or one reference shared by different library symbols. Every sheet instance is
+    read from the symbols' (instances (project ...) (path ...)) blocks of this project, and from
+    a KiCad 6 root's (symbol_instances)."""
+    project = os.path.splitext( os.path.basename( root ) )[0]
+    seen = collections.defaultdict( list )   # reference -> [(instance key, unit, lib_id)]
+    valid = instance_paths( folder, root )
+
+    for path in glob.glob( os.path.join( folder, '**', '*.kicad_sch' ), recursive=True ):
+        here = valid.get( os.path.normcase( os.path.abspath( path ) ), set() )
+
+        with open( path, encoding='utf-8' ) as f:
+            tree = parse( f.read() )
+
+        legacy = {}
+
+        for item in tree[1:]:
+            if isinstance( item, list ) and item[0] == 'symbol_instances':
+                for p in item[1:]:
+                    ref = next( ( c[1] for c in p if isinstance( c, list ) and c[0] == 'reference' ), '' )
+                    unit = next( ( int( c[1] ) for c in p if isinstance( c, list ) and c[0] == 'unit' ), 1 )
+                    legacy[p[1]] = ( ref, unit )
+
+        for item in tree[1:]:
+            if not isinstance( item, list ) or item[0] != 'symbol':
+                continue
+
+            field = lambda name: next( ( c[1] for c in item if isinstance( c, list ) and c[0] == name ), None )
+            uuid = field( 'uuid' )
+            lib = field( 'lib_id' )
+            found = False
+
+            for inst in ( c for c in item if isinstance( c, list ) and c[0] == 'instances' ):
+                for proj in ( c for c in inst[1:] if isinstance( c, list ) and c[0] == 'project' ):
+                    if proj[1] != project:
+                        continue
+
+                    for p in ( c for c in proj[2:] if isinstance( c, list ) and c[0] == 'path' ):
+                        if p[1] not in here:
+                            continue
+
+                        ref = next( ( c[1] for c in p if isinstance( c, list ) and c[0] == 'reference' ), '' )
+                        unit = next( ( int( c[1] ) for c in p if isinstance( c, list ) and c[0] == 'unit' ), 1 )
+                        seen[ref].append( ( p[1] + '/' + str( uuid ), unit, lib ) )
+                        found = True
+
+            for key, ( ref, unit ) in legacy.items():
+                if key.endswith( '/' + str( uuid ) ):
+                    seen[ref].append( ( key, unit, lib ) )
+                    found = True
+
+    problems = []
+
+    for ref, entries in sorted( seen.items() ):
+        if '?' in ref or not ref:
+            problems.append( f'unannotated {ref!r} x{len( entries )}' )
+            continue
+
+        units = collections.Counter( e[1] for e in entries )
+        libs = { re.sub( r'_\d+$', '', e[2] or '' ) for e in entries }   # KiCad 6 copies: X_1, X_2
+
+        if any( n > 1 for n in units.values() ):
+            problems.append( f'duplicate {ref} units {dict( units )}' )
+
+        if len( libs ) > 1:
+            problems.append( f'{ref} shared by {sorted( libs )}' )
+
+    return problems
+
+
 def check( kpcli, project, work ):
     """Both modes on one project; a list of problems (empty = same as KiCad expects)."""
     name = os.path.basename( project.rstrip( '/\\' ) )
@@ -201,6 +314,9 @@ def check( kpcli, project, work ):
         for bad in ( 'duplicate_reference', 'unannotated' ):
             if got_erc[bad]:
                 problems.append( f'{mode}: {got_erc[bad]} {bad}' )
+
+        for p in reference_problems( out, root )[:5]:
+            problems.append( f'{mode}: {p}' )
 
         for kind, n in got_erc.items():
             if n > want_erc[kind] and kind not in ( 'duplicate_reference', 'unannotated' ):
