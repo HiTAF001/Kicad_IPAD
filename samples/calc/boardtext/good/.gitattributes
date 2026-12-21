@@ -1,0 +1,2 @@
+# keeps its CRLF line ends: the board text reader is tested on them
+all_options_2layer.nlboard -text
