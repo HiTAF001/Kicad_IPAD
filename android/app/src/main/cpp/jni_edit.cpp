@@ -107,9 +107,10 @@ JNI_FN( jobjectArray, docLabels )( JNIEnv* aEnv, jclass, jlong aDoc )
 
     if( doc )
     {
+        // Both labels come back in the same scratch buffer: copy each one before asking for the other
         const char* u = kp_doc_undo_label( doc );
-        const char* r = kp_doc_redo_label( doc );
         out[0] = u ? u : "";
+        const char* r = kp_doc_redo_label( doc );
         out[1] = r ? r : "";
     }
 
@@ -781,9 +782,10 @@ JNI_FN( jobjectArray, schDocLabels )( JNIEnv* aEnv, jclass, jlong aDoc )
 
     if( doc )
     {
+        // Both labels come back in the same scratch buffer: copy each one before asking for the other
         const char* u = kp_sch_doc_undo_label( doc );
-        const char* r = kp_sch_doc_redo_label( doc );
         out[0] = u ? u : "";
+        const char* r = kp_sch_doc_redo_label( doc );
         out[1] = r ? r : "";
     }
 
