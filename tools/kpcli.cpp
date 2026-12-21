@@ -32,6 +32,7 @@
 #include "board.h"
 #include "copper_poly.h"
 #include "libpack.h"
+#include "mcp_server.h"
 #include "sym_library.h"
 #include "model_pack.h"
 #include "render3d.h"
@@ -47,11 +48,17 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <iterator>
 #include <map>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 static bool readFile( const char* aPath, std::string& aOut )
 {
@@ -3377,9 +3384,241 @@ static int cmdLibpack( int argc, char** argv )
 }
 
 
+/// Host implementation for kpcli's stdio MCP server.
+class CliMcpHost final : public kp::McpHost
+{
+public:
+    CliMcpHost( const std::string& aPath, bool aAllowSave ) :
+            m_path( aPath ),
+            m_allowSave( aAllowSave )
+    {
+        namespace fs = std::filesystem;
+        fs::path p( aPath );
+        m_docName = p.filename().string();
+
+        fs::path pro = p;
+        pro.replace_extension( ".kicad_pro" );
+        readFile( pro.string().c_str(), m_projectJson );
+
+        fs::path dru = p;
+        dru.replace_extension( ".kicad_dru" );
+        readFile( dru.string().c_str(), m_designRules );
+    }
+
+    ~CliMcpHost() override
+    {
+        kp_board_free( m_board );
+        kp_doc_free( m_doc );
+    }
+
+    bool Open( std::string& aError )
+    {
+        std::string data;
+
+        if( !readFile( m_path.c_str(), data ) )
+        {
+            aError = "cannot read " + m_path;
+            return false;
+        }
+
+        char err[512] = { 0 };
+        m_doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) );
+
+        if( !m_doc )
+        {
+            aError = err[0] ? std::string( err ) : "cannot parse document";
+            return false;
+        }
+
+        if( !rebuild( aError ) )
+            return false;
+
+        return true;
+    }
+
+    kp_doc* Document() override { return m_doc; }
+
+    kp_board* Board() override
+    {
+        if( m_doc && ( !m_board || !kp_doc_board_current( m_doc, m_board ) ) )
+        {
+            std::string err;
+
+            if( !rebuild( err ) )
+                fprintf( stderr, "mcp: rebuild failed: %s\n", err.c_str() );
+        }
+
+        return m_board;
+    }
+
+    void Changed( const std::string& aLabel ) override
+    {
+        std::string err;
+
+        if( !rebuild( err ) )
+            fprintf( stderr, "mcp: rebuild after '%s' failed: %s\n", aLabel.c_str(), err.c_str() );
+    }
+
+    int Ask( int /*aTicket*/, kp::McpAsk aKind, const std::string& /*aText*/ ) override
+    {
+        if( aKind == kp::McpAsk::CONNECT )
+            return 1;
+
+        if( aKind == kp::McpAsk::SAVE )
+            return m_allowSave ? 1 : 0;
+
+        return 0;
+    }
+
+    bool Save( std::string& aError ) override
+    {
+        if( !m_doc )
+        {
+            aError = "No board is open.";
+            return false;
+        }
+
+        size_t      len = 0;
+        const char* text = kp_doc_text( m_doc, &len );
+        FILE*       f = text ? fopen( m_path.c_str(), "wb" ) : nullptr;
+
+        if( !f )
+        {
+            aError = "Cannot open file for writing: " + m_path;
+            return false;
+        }
+
+        size_t written = len > 0 ? fwrite( text, 1, len, f ) : 0;
+        int    closed = fclose( f );
+
+        if( written != len || closed != 0 )
+        {
+            aError = "Failed while writing: " + m_path;
+            return false;
+        }
+
+        kp_doc_mark_saved( m_doc );
+        return true;
+    }
+
+    std::string DocumentName() override { return m_docName; }
+    std::string ProjectJson() override { return m_projectJson; }
+    std::string DesignRules() override { return m_designRules; }
+
+private:
+    bool rebuild( std::string& aError )
+    {
+        char      err[512] = { 0 };
+        kp_board* nb = kp_board_load_doc( m_doc, err, sizeof( err ) );
+
+        if( !nb )
+        {
+            aError = err[0] ? std::string( err ) : "cannot build board";
+            return false;
+        }
+
+        kp_board_free( m_board );
+        m_board = nb;
+        return true;
+    }
+
+    std::string m_path;
+    std::string m_docName;
+    std::string m_projectJson;
+    std::string m_designRules;
+    bool        m_allowSave = false;
+    kp_doc*     m_doc = nullptr;
+    kp_board*   m_board = nullptr;
+};
+
+
+/// Run the MCP server over stdin/stdout (one JSON-RPC message per line).
+static int cmdMcp( int argc, char** argv )
+{
+    std::string path;
+    bool        allowSave = false;
+
+    for( int i = 0; i < argc; ++i )
+    {
+        if( !strcmp( argv[i], "--allow-save" ) )
+        {
+            allowSave = true;
+        }
+        else if( argv[i][0] != '-' && path.empty() )
+        {
+            path = argv[i];
+        }
+        else
+        {
+            fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--allow-save]\n" );
+            return 2;
+        }
+    }
+
+    if( path.empty() )
+    {
+        fprintf( stderr, "usage: kpcli mcp <board.kicad_pcb> [--allow-save]\n" );
+        return 2;
+    }
+
+    CliMcpHost  host( path, allowSave );
+    std::string err;
+
+    if( !host.Open( err ) )
+    {
+        fprintf( stderr, "mcp: %s\n", err.c_str() );
+        return 1;
+    }
+
+#ifdef _WIN32
+    _setmode( _fileno( stdin ), _O_BINARY );
+    _setmode( _fileno( stdout ), _O_BINARY );
+#endif
+
+    kp::McpServer server( host );
+    std::string   line;
+
+    while( std::getline( std::cin, line ) )
+    {
+        while( !line.empty() && ( line.back() == '\r' || line.back() == '\n' ) )
+            line.pop_back();
+
+        bool blank = true;
+
+        for( char c : line )
+        {
+            if( c != ' ' && c != '\t' )
+            {
+                blank = false;
+                break;
+            }
+        }
+
+        if( blank )
+            continue;
+
+        std::string reply;
+        int         ticket = 0;
+        (void) server.Handle( line, reply, ticket );
+
+        if( !reply.empty() )
+        {
+            fwrite( reply.data(), 1, reply.size(), stdout );
+            fputc( '\n', stdout );
+            fflush( stdout );
+        }
+    }
+
+    return 0;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
+
+    if( argc >= 3 && !strcmp( argv[1], "mcp" ) )
+        return cmdMcp( argc - 2, argv + 2 );
 
     if( argc >= 3
         && ( !strcmp( argv[1], "fpgen" ) || !strcmp( argv[1], "symgen" ) || !strcmp( argv[1], "symlib" )
@@ -3540,6 +3779,7 @@ int main( int argc, char** argv )
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"
+                     "  kpcli mcp <board.kicad_pcb> [--allow-save]                        (MCP server over stdin/stdout)\n"
                      "  (stats / render also take .kicad_mod and .kicad_sym files: the app's previews)\n" );
     return 2;
 }

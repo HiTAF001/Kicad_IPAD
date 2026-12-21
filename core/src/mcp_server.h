@@ -111,10 +111,20 @@ public:
 
 private:
     struct Pending;
+    struct DrcCounts
+    {
+        int errors = 0;
+        int warnings = 0;
+        int unconnected = 0;
+    };
 
     std::string dispatch( const JValue& aMessage, int& aTicket, bool& aWaiting );
     std::string callTool( const std::string& aName, const JValue& aArgs, const std::string& aId, int& aTicket,
                           bool& aWaiting );
+    std::string finishSave( const std::string& aId );
+    DrcCounts   ensureDrcBefore( kp_doc* aDoc, const kp_board* aBoard );
+    DrcCounts   updateDrcAfter( kp_doc* aDoc, const kp_board* aBoard );
+    void        recordAiState( kp_doc* aDoc, uint64_t aBeforeState );
     void        log( const std::string& aLine );
 
     McpHost&                                 m_host;
@@ -124,7 +134,9 @@ private:
     int                                      m_nextTicket = 1;
     std::map<int, std::unique_ptr<Pending>>  m_pending;
     std::deque<std::string>                  m_log;
-    uint64_t                                 m_aiState = 0;   ///< document state after the AI's last change
+    const kp_doc*                            m_aiDoc = nullptr;
+    std::deque<uint64_t>                     m_aiStates;      ///< document states after consecutive AI changes
+    const kp_doc*                            m_drcDoc = nullptr;
     uint64_t                                 m_drcState = 0;  ///< document state of the last DRC summary
     int                                      m_drcErrors = -1;
     int                                      m_drcWarnings = -1;

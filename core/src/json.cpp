@@ -8,6 +8,8 @@
  */
 #include "json.h"
 
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -376,6 +378,271 @@ bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aErro
     }
 
     return true;
+}
+
+
+std::string JsonQuote( const std::string& aText )
+{
+    std::string out;
+    out.reserve( aText.size() + 2 );
+    out += '"';
+
+    for( unsigned char c : aText )
+    {
+        switch( c )
+        {
+        case '"': out += "\\\""; break;
+        case '\\': out += "\\\\"; break;
+        case '\b': out += "\\b"; break;
+        case '\f': out += "\\f"; break;
+        case '\n': out += "\\n"; break;
+        case '\r': out += "\\r"; break;
+        case '\t': out += "\\t"; break;
+        default:
+            if( c < 0x20 )
+            {
+                char buf[8];
+                std::snprintf( buf, sizeof( buf ), "\\u%04x", (unsigned) c );
+                out += buf;
+            }
+            else
+            {
+                out += (char) c;
+            }
+
+            break;
+        }
+    }
+
+    out += '"';
+    return out;
+}
+
+
+namespace
+{
+
+void writeValue( JWriter& aWriter, const JValue& aValue )
+{
+    switch( aValue.type )
+    {
+    case JValue::NUL:
+        aWriter.Null();
+        break;
+
+    case JValue::BOOL:
+        aWriter.Bool( aValue.b );
+        break;
+
+    case JValue::NUM:
+        aWriter.Num( aValue.n );
+        break;
+
+    case JValue::STR:
+        aWriter.Str( aValue.s );
+        break;
+
+    case JValue::ARR:
+        aWriter.BeginArray();
+
+        for( const JValue& item : aValue.arr )
+            writeValue( aWriter, item );
+
+        aWriter.EndArray();
+        break;
+
+    case JValue::OBJ:
+        aWriter.BeginObject();
+
+        for( const auto& [k, v] : aValue.obj )
+        {
+            aWriter.Key( k );
+            writeValue( aWriter, v );
+        }
+
+        aWriter.EndObject();
+        break;
+    }
+}
+
+} // anonymous namespace
+
+
+std::string WriteJson( const JValue& aValue )
+{
+    JWriter w;
+    writeValue( w, aValue );
+    return w.Text();
+}
+
+
+void JWriter::separate()
+{
+    if( m_afterKey )
+    {
+        m_out += ':';
+        m_afterKey = false;
+    }
+    else if( !m_first.empty() )
+    {
+        if( m_first.back() )
+            m_first.back() = false;
+        else
+            m_out += ',';
+    }
+}
+
+
+JWriter& JWriter::BeginObject()
+{
+    separate();
+    m_out += '{';
+    m_first.push_back( true );
+    return *this;
+}
+
+
+JWriter& JWriter::EndObject()
+{
+    if( !m_first.empty() )
+        m_first.pop_back();
+
+    m_afterKey = false;
+    m_out += '}';
+    return *this;
+}
+
+
+JWriter& JWriter::BeginArray()
+{
+    separate();
+    m_out += '[';
+    m_first.push_back( true );
+    return *this;
+}
+
+
+JWriter& JWriter::EndArray()
+{
+    if( !m_first.empty() )
+        m_first.pop_back();
+
+    m_afterKey = false;
+    m_out += ']';
+    return *this;
+}
+
+
+JWriter& JWriter::Key( const std::string& aKey )
+{
+    if( !m_first.empty() )
+    {
+        if( m_first.back() )
+            m_first.back() = false;
+        else
+            m_out += ',';
+    }
+
+    m_out += JsonQuote( aKey );
+    m_afterKey = true;
+    return *this;
+}
+
+
+JWriter& JWriter::Str( const std::string& aText )
+{
+    separate();
+    m_out += JsonQuote( aText );
+    return *this;
+}
+
+
+JWriter& JWriter::Num( double aValue )
+{
+    separate();
+
+    if( !std::isfinite( aValue ) )
+    {
+        m_out += "null";
+        return *this;
+    }
+
+    if( aValue == 0.0 )
+    {
+        m_out += '0';
+        return *this;
+    }
+
+    char buf[64];
+
+    if( std::trunc( aValue ) == aValue && std::fabs( aValue ) < 9007199254740992.0 )
+    {
+        std::snprintf( buf, sizeof( buf ), "%lld", (long long) aValue );
+        m_out += buf;
+        return *this;
+    }
+
+    if( std::fabs( aValue ) < 1e15 )
+    {
+        std::snprintf( buf, sizeof( buf ), "%.6f", aValue );
+        char* dot = std::strchr( buf, '.' );
+
+        if( dot )
+        {
+            char* end = buf + std::strlen( buf ) - 1;
+
+            while( end > dot && *end == '0' )
+                *end-- = '\0';
+
+            if( end == dot )
+                *end = '\0';
+        }
+
+        if( std::strcmp( buf, "-0" ) == 0 )
+            m_out += '0';
+        else
+            m_out += buf;
+
+        return *this;
+    }
+
+    std::snprintf( buf, sizeof( buf ), "%.15g", aValue );
+    m_out += buf;
+    return *this;
+}
+
+
+JWriter& JWriter::Int( long long aValue )
+{
+    separate();
+    char buf[32];
+    std::snprintf( buf, sizeof( buf ), "%lld", aValue );
+    m_out += buf;
+    return *this;
+}
+
+
+JWriter& JWriter::Bool( bool aValue )
+{
+    separate();
+    m_out += aValue ? "true" : "false";
+    return *this;
+}
+
+
+JWriter& JWriter::Null()
+{
+    separate();
+    m_out += "null";
+    return *this;
+}
+
+
+JWriter& JWriter::Raw( const std::string& aJson )
+{
+    separate();
+    m_out += aJson;
+    return *this;
 }
 
 } // namespace kp

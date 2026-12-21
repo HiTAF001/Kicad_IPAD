@@ -435,3 +435,17 @@ add_test( NAME shove_refused
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/pad_in_way.kicad_pcb
                   ${CMAKE_BINARY_DIR}/shove_refused.kicad_pcb shove F.Cu 0.25 0.2 2 2 10 48 10 )
 set_tests_properties( shove_refused PROPERTIES PASS_REGULAR_EXPRESSION "blocked=1 .* pushed=0/0 .*commit: FAILED" )
+
+# The AI door (docs/mcp.md): stdio MCP session covering protocol, inspection, edits, DRC, undo and save.
+add_test( NAME mcp_stdio
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC}
+                  -DSESSION=${CMAKE_SOURCE_DIR}/samples/calc/mcp/session.jsonl
+                  -DOUT=${CMAKE_BINARY_DIR}/mcp_stdio.kicad_pcb -DALLOW_SAVE=ON
+                  -P ${CMAKE_SOURCE_DIR}/tools/mcp_session.cmake )
+add_test( NAME mcp_stdio_nosave
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC}
+                  -DSESSION=${CMAKE_SOURCE_DIR}/samples/calc/mcp/session.jsonl
+                  -DOUT=${CMAKE_BINARY_DIR}/mcp_stdio_nosave.kicad_pcb -DALLOW_SAVE=OFF
+                  -P ${CMAKE_SOURCE_DIR}/tools/mcp_session.cmake )

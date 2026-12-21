@@ -1,0 +1,22 @@
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"ctest"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":3,"method":"ping"}
+{"jsonrpc":"2.0","id":4,"method":"tools/list"}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"board_info"}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"list_footprints","arguments":{"match":"P10","limit":10}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_footprint","arguments":{"reference":"C1"}}}
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"list_nets","arguments":{"match":"VCC","limit":10}}}
+{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"add_track","arguments":{"points":[[85,46],[95,46]],"layer":"F.Cu","width":0.25}}}
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"run_drc","arguments":{"limit":10}}}
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"undo"}}
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"add_via","arguments":{"x":90.25,"y":46.75,"size":0.8,"drill":0.4,"net":"GND"}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"move_footprint","arguments":{"reference":"P101","x":80,"y":135}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"rotate_footprint","arguments":{"reference":"C1","angle":90}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"get_footprint","arguments":{"reference":"C1"}}}
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"delete_item","arguments":{"id":"footprint:P101"}}}
+{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"route","arguments":{"points":[[85,50],[95,50],[95,54]],"layer":"F.Cu","width":0.25}}}
+{not valid json
+{"jsonrpc":"2.0","id":"req-bad-method","method":"nope/unknown"}
+{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"no_such_tool"}}
+{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"save"}}
