@@ -1,0 +1,6 @@
+; expect: version
+(netloom_board
+  (board (copper_layers 2))
+  (version 1)
+  (outline (rect 0 0 30 20))
+)

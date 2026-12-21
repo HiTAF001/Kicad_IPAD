@@ -1,0 +1,8 @@
+; expect: Unknown pad '3'
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (footprint "R1" "Resistor_SMD:R_0805_2012Metric" (at 5 5) (pad "3" "A"))
+)

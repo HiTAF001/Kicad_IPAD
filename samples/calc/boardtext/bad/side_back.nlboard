@@ -1,0 +1,8 @@
+; expect: Back-side placement is not supported
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (footprint "R1" "Resistor_SMD:R_0805_2012Metric" (at 5 5) (side back))
+)

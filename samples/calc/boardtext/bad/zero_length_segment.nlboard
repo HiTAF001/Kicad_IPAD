@@ -1,0 +1,8 @@
+; expect: Zero-length
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (track "F.Cu" 0.2 "A" (xy 1 1) (xy 1 1))
+)

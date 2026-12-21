@@ -1,0 +1,25 @@
+; Netloom board text demo: USB 5 V LED board, 40 x 25 mm
+(netloom_board
+  (version 1)
+  (generator "demo" "1")
+  (board (copper_layers 2))
+  (outline (rect 100 100 140 125))
+  (nets "VBUS" "GND" "/LED_A")
+  (footprint "J1" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+    (at 104 111.23) (value "PWR")
+    (pad "1" "VBUS") (pad "2" "GND"))
+  (footprint "R1" "Resistor_SMD:R_0805_2012Metric"
+    (at 118 108) (value "330")
+    (pad "1" "VBUS") (pad "2" "/LED_A"))
+  (footprint "D1" "LED_SMD:LED_0805_2012Metric"
+    (at 128 108 180) (value "RED")
+    (pad "1" "GND") (pad "2" "/LED_A"))
+  (footprint "H1" "MountingHole:MountingHole_3.2mm_M3" (at 136 104))
+  (footprint "H2" "MountingHole:MountingHole_3.2mm_M3" (at 136 121))
+  (track "F.Cu" 0.5 "VBUS" (xy 104 111.23) (xy 110.77 111.23) (xy 114 108) (xy 117.0875 108))
+  (track "F.Cu" 0.3 "/LED_A" (xy 118.9125 108) (xy 127.0625 108))
+  (via 131 112 0.8 0.4 "GND")
+  (track "F.Cu" 0.5 "GND" (xy 128.9375 108) (xy 131 110.0625) (xy 131 112))
+  (zone "GND" (layers "B.Cu") (clearance 0.4)
+    (polygon (xy 100.5 100.5) (xy 139.5 100.5) (xy 139.5 124.5) (xy 100.5 124.5)))
+)

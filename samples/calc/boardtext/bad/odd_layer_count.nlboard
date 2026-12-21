@@ -1,0 +1,7 @@
+; expect: copper_layers|even
+(netloom_board
+  (version 1)
+  (board (copper_layers 3))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+)

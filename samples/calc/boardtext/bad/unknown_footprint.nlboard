@@ -1,0 +1,8 @@
+; expect: Unknown footprint 'Resistor_SMD:R_9999'
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (footprint "R1" "Resistor_SMD:R_9999" (at 5 5))
+)

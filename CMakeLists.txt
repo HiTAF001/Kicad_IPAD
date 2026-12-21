@@ -452,3 +452,17 @@ add_test( NAME mcp_stdio_nosave
                   -P ${CMAKE_SOURCE_DIR}/tools/mcp_session.cmake )
 # The AI door over HTTP (docs/mcp.md): C API, auth, session, deferred consent/save, timeout, lockout.
 add_test( NAME mcp_http COMMAND kpcli mcptest ${NETLOOM_PIC} )
+
+# Netloom board text (docs/board-text.md): good samples convert the same way twice and load, bad
+# samples are refused with the expected messages; random mutations never crash or hang.
+add_test( NAME boardtext_good_bad
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DDIR=${CMAKE_SOURCE_DIR}/samples/calc/boardtext
+                  -DOUT=${CMAKE_BINARY_DIR}/boardtext
+                  -P ${CMAKE_SOURCE_DIR}/tools/boardtext_check.cmake )
+foreach( sample led_usb all_options_2layer four_layer_vias large_grid )
+    add_test( NAME boardtext_fuzz_${sample}
+              COMMAND kpcli boardtext --fuzz ${CMAKE_SOURCE_DIR}/samples/calc/boardtext/good/${sample}.nlboard
+                      3000 20261221 --fp-dir ${CMAKE_SOURCE_DIR}/samples/calc/boardtext/lib )
+    set_tests_properties( boardtext_fuzz_${sample} PROPERTIES TIMEOUT 60 )
+endforeach()

@@ -1,0 +1,19 @@
+; 4-layer board, 1.2 mm thick: blind and buried vias, inner layer tracks and zone
+(netloom_board
+  (version 1)
+  (board (copper_layers 4) (thickness 1.2))
+  (outline (rect 0 0 40 30))
+  (nets "GND" "+5V" "/CLK")
+  (footprint "J1" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+    (at 5 10 270) (pad "1" "+5V") (pad "2" "/CLK") (pad "4" "GND"))
+  (footprint "U1" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 25 15 180)
+    (pad "1" "/CLK") (pad "8" "+5V") (pad "4" "GND"))
+  (via 15 20 0.5 0.25 "/CLK" (layers "F.Cu" "In1.Cu"))
+  (via 18 20 0.5 0.25 "/CLK" (layers "In1.Cu" "In2.Cu"))
+  (via 21 20 0.6 0.3 "/CLK")
+  (track "In1.Cu" 0.15 "/CLK" (xy 15 20) (xy 18 20))
+  (track "In2.Cu" 0.15 "/CLK" (xy 18 20) (xy 21 20))
+  (track "B.Cu" 0.3 "+5V" (xy 2 2) (xy 38 2))
+  (zone "GND" (layers "In1.Cu") (polygon (xy 1 1) (xy 39 1) (xy 39 29) (xy 1 29)) (clearance 0.25))
+  (zone "+5V" (layers "In2.Cu") (polygon (xy 1 1) (xy 39 1) (xy 39 15) (xy 1 15)) (fill no))
+)

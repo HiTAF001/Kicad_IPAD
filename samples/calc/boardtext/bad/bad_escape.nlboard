@@ -1,0 +1,7 @@
+; expect: escape
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B\q")
+)

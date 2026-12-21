@@ -1,0 +1,19 @@
+; several errors, all listed
+; expect: Unknown pad '3'
+; expect: Duplicate footprint reference 'R1'
+; expect: not a copper layer
+; expect: drill must be smaller
+; expect: comma decimal
+; expect: Undeclared net 'SIG'
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "VCC" "GND")
+  (footprint "R1" "Resistor_SMD:R_0805_2012Metric" (at 10 10) (pad "1" "VCC") (pad "3" "GND"))
+  (footprint "R1" "Resistor_SMD:R_0805_2012Metric" (at 20 10))
+  (track "F.SilkS" 0.25 "VCC" (xy 1 1) (xy 5 1))
+  (via 12.5 3 0.6 0.6 "GND")
+  (via 1,5 3 0.6 0.3 "GND")
+  (track "F.Cu" 0.25 "SIG" (xy 2 2) (xy 8 2))
+)

@@ -1,0 +1,8 @@
+; expect: at most 6 decimal
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (via 5.1234567 5 0.6 0.3 "A")
+)

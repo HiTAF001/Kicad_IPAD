@@ -1,0 +1,8 @@
+; expect: not a copper layer
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (track "F.SilkS" 0.2 "A" (xy 1 1) (xy 5 1))
+)

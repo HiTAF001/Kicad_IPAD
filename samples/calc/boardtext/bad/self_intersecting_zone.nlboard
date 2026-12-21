@@ -1,0 +1,8 @@
+; expect: self-intersecting
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (zone "A" (layers "F.Cu") (polygon (xy 1 1) (xy 9 9) (xy 9 1) (xy 1 9)))
+)

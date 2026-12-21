@@ -1,0 +1,7 @@
+; expect: X0 < X1|rect
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 30 0 0 20))
+  (nets "A" "B")
+)

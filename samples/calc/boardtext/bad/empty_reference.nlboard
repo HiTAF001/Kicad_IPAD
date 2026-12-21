@@ -1,0 +1,8 @@
+; expect: [Ee]mpty|reference
+(netloom_board
+  (version 1)
+  (board (copper_layers 2))
+  (outline (rect 0 0 30 20))
+  (nets "A" "B")
+  (footprint "" "Resistor_SMD:R_0805_2012Metric" (at 5 5))
+)
