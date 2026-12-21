@@ -248,11 +248,15 @@ def main():
     ap.add_argument( '--types', help='comma-separated violation types (default: kpcli\'s "checks")' )
     ap.add_argument( '--keep', action='store_true', help='keep the work folder' )
     ap.add_argument( '--verbose', action='store_true' )
+    ap.add_argument( '--relative', action='store_true',
+                     help='for changed copies, report only differences the unchanged project does not have' )
+    ap.add_argument( '--dump', help='write every difference (all items) to this JSON-lines file' )
     ap.add_argument( 'projects', nargs='+' )
     args = ap.parse_args()
     types = set( args.types.split( ',' ) ) if args.types else None
     kpcli = os.path.abspath( args.kpcli )
     work = tempfile.mkdtemp( prefix='erc_' )
+    dump = open( args.dump, 'w', encoding='utf-8' ) if args.dump else None
     rng = random.Random( args.seed )
     copies = 0
     bad = 0
@@ -269,6 +273,8 @@ def main():
 
         base = os.path.basename( os.path.normpath( project ) )
         cases = [ ( 'original', None, None ) ] + mutants( project, args.per_kind, rng )
+        base_missing = collections.Counter()
+        base_extra = collections.Counter()
 
         for i, ( desc, name, text ) in enumerate( cases ):
             folder = os.path.join( work, f'{base}_{i}' )
@@ -287,6 +293,20 @@ def main():
                 continue
 
             copies += 1
+
+            if not name:
+                base_missing, base_extra = collections.Counter( missing ), collections.Counter( extra )
+
+            elif args.relative:
+                missing = collections.Counter( missing ) - base_missing
+                extra = collections.Counter( extra ) - base_extra
+
+            if dump and ( missing or extra ):
+                for kind, c in ( ( 'missing', missing ), ( 'extra', extra ) ):
+                    for key, cnt in c.items():
+                        dump.write( json.dumps( { 'project': base, 'case': desc, 'kind': kind,
+                                                  'sheet': key[0], 'type': key[1],
+                                                  'items': key[2], 'count': cnt } ) + '\n' )
 
             for key, cnt in kv.items():
                 per_type[key[1]] += cnt
