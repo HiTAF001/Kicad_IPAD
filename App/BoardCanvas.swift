@@ -42,6 +42,12 @@ struct BoardCanvas: UIViewRepresentable {
     /// Top and bottom insets (in points) reserved for floating bars when fitting the board.
     var fitTopInset: CGFloat = 0
     var fitBottomInset: CGFloat = 0
+    /// Pencil wire drawing on a schematic sheet (nil = off).
+    var schematicWire: SchematicWireToolConfig? = nil
+    var schematicWireBuilder: (@MainActor ([SIMD2<Double>], Double) -> SchematicWirePreview?)? = nil
+    var onSchematicWireFinished: (@MainActor (SchematicWirePreview?) -> Void)? = nil
+    /// Wire preview just committed, shown until the rebuilt schematic arrives.
+    var pendingSchematicWire: SchematicWirePreview? = nil
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -61,6 +67,8 @@ struct BoardCanvas: UIViewRepresentable {
         renderer.onDragEnd = onDragEnd
         renderer.routeBuilder = routeBuilder
         renderer.onRouteFinished = onRouteFinished
+        renderer.schematicWireBuilder = schematicWireBuilder
+        renderer.onSchematicWireFinished = onSchematicWireFinished
         renderer.onPencil = onPencil
         renderer.keepFitted = keepFitted
         renderer.fitBounds = fitBounds
@@ -81,6 +89,8 @@ struct BoardCanvas: UIViewRepresentable {
                         zonePolygon: zonePolygon,
                         zoneColor: zoneColor,
                         fitTopInset: fitTopInset,
-                        fitBottomInset: fitBottomInset)
+                        fitBottomInset: fitBottomInset,
+                        schematicWire: schematicWire,
+                        pendingSchematicWire: pendingSchematicWire)
     }
 }

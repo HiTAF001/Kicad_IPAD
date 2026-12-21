@@ -133,9 +133,32 @@ struct Toast: Identifiable, Equatable {
 
 /// Sheets of the edit mode.
 enum EditSheet: String, Identifiable {
-    case fields, trackWidth, via, zoneProperties
+    case fields, trackWidth, via, zoneProperties, schLabel
 
     var id: String { rawValue }
+}
+
+/// Schematic tap-to-place tools (chosen from the Add menu).
+enum SchematicPlaceTool: Equatable {
+    case label
+    case noConnect
+    case junction
+
+    var hint: LocalizedStringKey {
+        switch self {
+        case .label: return "Tap where the label goes"
+        case .noConnect: return "Tap the pin to leave unconnected"
+        case .junction: return "Tap where the junction goes"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .label: return "tag"
+        case .noConnect: return "xmark"
+        case .junction: return "circle.fill"
+        }
+    }
 }
 
 /// Whether the Zone properties sheet is adding a newly drawn zone or editing an existing one.
@@ -212,6 +235,7 @@ final class BoardStore: ObservableObject {
             }
 
             view3D = false
+            clearSchematicTools()
 
             if editMode {
                 editMode = false
@@ -262,6 +286,10 @@ final class BoardStore: ObservableObject {
             if !editMode && zoneDrawTool {
                 zoneDrawTool = false
             }
+
+            if !editMode {
+                clearSchematicTools()
+            }
         }
     }
     @Published private(set) var docState = DocumentState()
@@ -297,6 +325,7 @@ final class BoardStore: ObservableObject {
                     zoneDrawTool = false
                 }
 
+                clearSchematicTools()
                 selection = nil
                 chooseRouteLayer()
             }
@@ -339,6 +368,7 @@ final class BoardStore: ObservableObject {
                     measureMode = false
                 }
 
+                clearSchematicTools()
                 view3D = false
                 selection = nil
                 highlightWholeNet = false
@@ -449,6 +479,99 @@ final class BoardStore: ObservableObject {
     private var pendingSchematicEdits: [(LoadedBoard, SchematicDocument) throws -> Void] = []
     @Published var showSchematicExporter = false
     @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
+
+    // schematic wire drawing and tap-to-place tools
+    @Published var schWireTool = false {
+        didSet {
+            guard schWireTool != oldValue else { return }
+
+            if schWireTool && (!isSchematicView || schDocument == nil) {
+                schWireTool = false
+                return
+            }
+
+            if schWireTool {
+                if !editMode {
+                    editMode = true
+                }
+
+                if schPlaceTool != nil {
+                    schPlaceTool = nil
+                }
+
+                if drawTool {
+                    drawTool = false
+                }
+
+                if zoneDrawTool {
+                    zoneDrawTool = false
+                }
+
+                if measureMode {
+                    measureMode = false
+                }
+
+                selection = nil
+                highlightWholeNet = false
+
+                if activeSheet == .schLabel {
+                    activeSheet = nil
+                }
+            } else {
+                pendingSchWire = nil
+            }
+
+            schWireHint = nil
+            demoStroke = nil
+        }
+    }
+    @Published private(set) var schWireHint: String?
+    @Published private(set) var pendingSchWire: SchematicWirePreview?
+    @Published var schPlaceTool: SchematicPlaceTool? = nil {
+        didSet {
+            guard schPlaceTool != oldValue else { return }
+
+            if schPlaceTool != nil && (!isSchematicView || schDocument == nil) {
+                schPlaceTool = nil
+                return
+            }
+
+            if schPlaceTool != nil {
+                if !editMode {
+                    editMode = true
+                }
+
+                if schWireTool {
+                    schWireTool = false
+                }
+
+                if drawTool {
+                    drawTool = false
+                }
+
+                if zoneDrawTool {
+                    zoneDrawTool = false
+                }
+
+                if measureMode {
+                    measureMode = false
+                }
+
+                selection = nil
+                highlightWholeNet = false
+            } else {
+                if activeSheet == .schLabel {
+                    activeSheet = nil
+                }
+
+                clearPendingLabel()
+            }
+        }
+    }
+    private(set) var lastLabelKind: SchematicLabelKind = .local
+    private(set) var lastLabelAngle = 0
+    private var pendingLabelPoint: SIMD2<Double>?
+    private(set) var pendingLabelInitialText = ""
 
     // changes made elsewhere: the open files with the modification dates read or saved here
     @Published var externalChange: ExternalChange?
@@ -663,8 +786,8 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol", "symbolfields":
-            // the symbol library over a schematic in edit mode, or an op-amp placed on it
+        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel":
+            // the symbol library, a placed symbol, fields, wire tool or label sheet over a schematic in edit mode
             symbolDemo = demo
             editMode = true
 
@@ -999,6 +1122,7 @@ final class BoardStore: ObservableObject {
         drawTool = false
         zoneDrawTool = false
         zoneOutlinePoints = []
+        clearSchematicTools()
         fitToken += 1
         watch(watchList())
     }
@@ -1009,6 +1133,8 @@ final class BoardStore: ObservableObject {
     /// (with its edits) until a new file is opened.
     func switchView() {
         guard canSwitchView, let current = board, let project else { return }
+
+        clearSchematicTools()
 
         let parked = ParkedView(board: current, document: document, fileURL: fileURL, docState: docState,
                                 schDocument: schDocument, boardEditDepth: boardEditDepth,
@@ -1076,6 +1202,7 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        clearSchematicTools()
         isLoading = true
         loadingName = current.sheets[index].title
 
@@ -1202,6 +1329,7 @@ final class BoardStore: ObservableObject {
         zoneDrawTool = false
         zoneOutlinePoints = []
         zoneSheetMode = nil
+        clearSchematicTools()
         editMode = false
         isRebuilding = false
         drcReport = nil
@@ -1272,6 +1400,8 @@ final class BoardStore: ObservableObject {
             drawTool = false
         }
 
+        clearSchematicTools()
+
         if measureMode || measureA != nil {
             clearMeasurement()
             measureMode = false
@@ -1296,6 +1426,7 @@ final class BoardStore: ObservableObject {
             measureMode = false
             drawTool = false
             zoneDrawTool = false
+            clearSchematicTools()
         }
     }
 
@@ -1382,6 +1513,15 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        if let placeTool = schPlaceTool, isSchematicView {
+            handleSchematicPlaceTap(at: point, tolerance: tolerance, tool: placeTool)
+            return
+        }
+
+        if schWireTool && isSchematicView {
+            return
+        }
+
         // tapping the same spot again walks through the items stacked there
         if var sel = selection, let tp = sel.tapPoint, simd_distance(tp, point) <= tolerance,
            sel.candidates.count > 1 {
@@ -1438,6 +1578,7 @@ final class BoardStore: ObservableObject {
     private func select(_ item: PickedItem, candidates: [PickedItem], tapPoint: SIMD2<Double>?) {
         guard let board else { return }
 
+        clearSchematicTools()
         selection = Selection(item: item,
                               info: board.describe(item),
                               netInfo: item.net > 0 && item.itemType != .nothing ? board.describeNet(item.net) : nil,
@@ -1637,6 +1778,7 @@ final class BoardStore: ObservableObject {
 
         isRebuilding = false
         dragPreview = nil
+        pendingSchWire = nil
 
         switch outcome {
         case .success(let loaded):
@@ -2586,7 +2728,7 @@ final class BoardStore: ObservableObject {
         performSchematic(.item(item)) { board, doc in try board.schMove([item], by: SIMD2(0, 5.08), in: doc) }
     }
 
-    /// CI screenshots: the symbol library, or an op-amp from it placed in the middle of the sheet.
+    /// CI screenshots: the symbol library, an op-amp placed on it, fields, wire preview or label sheet.
     private func runSymbolDemo(_ demo: String) {
         if demo == "symbols" {
             showSymbols = true
@@ -2605,6 +2747,77 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        if demo == "schwire" {
+            guard let board else { return }
+
+            schWireTool = true
+
+            var startPin: SIMD2<Double>?
+            var endPin: SIMD2<Double>?
+            var fallbackEndPin: SIMD2<Double>?
+
+            for fp in board.footprints where !fp.reference.hasPrefix("#") {
+                guard let b = board.bounds(of: .symbol(Int32(fp.id)), wholeNet: false) else { continue }
+
+                let probes = [SIMD2(b.minX, b.midY), SIMD2(b.maxX, b.midY),
+                              SIMD2(b.midX, b.minY), SIMD2(b.midX, b.maxY)]
+
+                for probe in probes {
+                    guard let snap = board.schSnap(probe, grid: 1.27, snapRadius: 6.0),
+                          snap.kind == .pin else { continue }
+
+                    if let first = startPin {
+                        let dist = simd_distance(first, snap.point)
+
+                        if dist >= 10.0 && dist <= 45.0 {
+                            if abs(snap.point.x - first.x) >= 5.0 && abs(snap.point.y - first.y) >= 5.0 {
+                                endPin = snap.point
+                                break
+                            } else if fallbackEndPin == nil {
+                                fallbackEndPin = snap.point
+                            }
+                        }
+                    } else {
+                        startPin = snap.point
+                    }
+                }
+
+                if endPin != nil {
+                    break
+                }
+            }
+
+            let a = startPin ?? SIMD2(board.bounds.midX - 12.7, board.bounds.midY - 6.35)
+            let b = endPin ?? fallbackEndPin ?? SIMD2(a.x + 25.4, a.y + 12.7)
+            let chosen: [SIMD2<Double>] = (0...40).map { i in
+                let t = Double(i) / 40.0
+                let x = a.x + (b.x - a.x) * t
+                let y = a.y + (t < 0.5 ? 0 : (b.y - a.y) * (t - 0.5) * 2) + 0.6 * sin(t * 15) * sin(t * .pi)
+                return SIMD2(x, y)
+            }
+
+            _ = buildSchematicWire(chosen, snapRadius: 2.0)
+            demoStroke = chosen
+
+            let xs = chosen.map(\.x), ys = chosen.map(\.y)
+            let box = BoardBounds(minX: (xs.min() ?? a.x) - 12, minY: (ys.min() ?? a.y) - 12,
+                                  maxX: (xs.max() ?? a.x) + 12, maxY: (ys.max() ?? a.y) + 12)
+            focus(on: box, minSize: 40)
+            return
+        }
+
+        if demo == "schlabel" {
+            guard let board else { return }
+
+            schPlaceTool = .label
+            let b = board.bounds
+            let mid = SIMD2((b.midX / 1.27).rounded() * 1.27, (b.midY / 1.27).rounded() * 1.27)
+            pendingLabelPoint = board.schSnap(mid, grid: 1.27, snapRadius: 2.54)?.point ?? mid
+            pendingLabelInitialText = "SDA"
+            activeSheet = .schLabel
+            return
+        }
+
         let id = FootprintID(library: "Amplifier_Operational", name: "LM358")
 
         if let text = LibraryPack.symbols?.symbol(id) {
@@ -2616,6 +2829,7 @@ final class BoardStore: ObservableObject {
     func placeSymbol(_ id: FootprintID, text: Data, unit: Int, angle: Int) {
         guard let board, board.isSchematic else { return }
 
+        clearSchematicTools()
         let grid = 1.27
         let b = board.bounds
         let position = SIMD2((b.midX / grid).rounded() * grid, (b.midY / grid).rounded() * grid)
@@ -2712,11 +2926,104 @@ final class BoardStore: ObservableObject {
     }
 
     private func schematicDragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool {
-        guard editMode, canEdit, let board, let item = schematicEditItem else { return false }
+        guard editMode, !schWireTool, schPlaceTool == nil, canEdit, let board, let item = schematicEditItem else {
+            return false
+        }
 
         let hits = schematicEditCandidates(board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
                                                       hiddenKinds: hiddenKindMask(), flipped: false))
         return hits.contains { $0.type == item.type && $0.index == item.index }
+    }
+
+    // MARK: - Schematic wire drawing and tap-to-place tools
+
+    func clearSchematicTools() {
+        if schWireTool {
+            schWireTool = false
+        }
+
+        if schPlaceTool != nil {
+            schPlaceTool = nil
+        }
+
+        schWireHint = nil
+        pendingSchWire = nil
+        clearPendingLabel()
+    }
+
+    func clearPendingLabel() {
+        pendingLabelPoint = nil
+        pendingLabelInitialText = ""
+    }
+
+    var schematicWireToolConfig: SchematicWireToolConfig? {
+        guard schWireTool, let board, board.isSchematic, schDocument != nil else { return nil }
+
+        let color = board.slots.first(where: { $0.name == "Sch.Wires" })?.color
+            ?? SIMD4<Float>(0, 150.0 / 255.0, 0, 1)
+        return SchematicWireToolConfig(color: color, allowFinger: fingerDrawing)
+    }
+
+    func buildSchematicWire(_ points: [SIMD2<Double>], snapRadius: Double) -> SchematicWirePreview? {
+        guard schWireTool, let board, board.isSchematic, !isRebuilding else { return nil }
+
+        let preview = board.schRoute(points: points, grid: 1.27, snapRadius: snapRadius)
+        let hint = preview.map { "\($0.startKind.title) → \($0.endKind.title)" }
+
+        if hint != schWireHint {
+            schWireHint = hint
+        }
+
+        return preview
+    }
+
+    func finishSchematicWire(_ preview: SchematicWirePreview?) {
+        schWireHint = nil
+
+        guard schWireTool, let preview, preview.canCommit else { return }
+
+        if performSchematic(.none, { board, doc in try board.schAddWire(preview.points, in: doc) }) {
+            pendingSchWire = preview
+        }
+    }
+
+    private func handleSchematicPlaceTap(at point: SIMD2<Double>, tolerance: Double, tool: SchematicPlaceTool) {
+        guard let board, board.isSchematic, schDocument != nil, canEdit else { return }
+
+        let snapRadius = min(max(tolerance * (16.0 / 12.0), 0.15), 3.0)
+
+        guard let snapped = board.schSnap(point, grid: 1.27, snapRadius: snapRadius)?.point else { return }
+
+        switch tool {
+        case .noConnect:
+            performSchematic(.none) { board, doc in
+                try board.schAddNoConnect(at: snapped, in: doc)
+            }
+        case .junction:
+            performSchematic(.none) { board, doc in
+                try board.schAddJunction(at: snapped, in: doc)
+            }
+        case .label:
+            pendingLabelPoint = snapped
+            pendingLabelInitialText = ""
+            activeSheet = .schLabel
+        }
+    }
+
+    func addSchematicLabel(text: String, kind: SchematicLabelKind, angle: Int) {
+        lastLabelKind = kind
+        lastLabelAngle = angle
+
+        guard let point = pendingLabelPoint else { return }
+
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmed.isEmpty else { return }
+
+        clearPendingLabel()
+        performSchematic(.none) { board, doc in
+            try board.schAddLabel(at: point, text: trimmed, kind: kind, angle: angle, in: doc)
+        }
     }
 
     private func schematicDragEnded(_ raw: SIMD2<Double>) {

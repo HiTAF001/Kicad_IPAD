@@ -322,6 +322,8 @@ jobs:
           # Copper zones: zone properties sheet for the first editable copper zone
           shoot 50-zone-properties -NetloomOpenSample pic_programmer -NetloomZoneProperties YES
           shoot 51-full-screen -NetloomOpenSample pic_programmer -NetloomFullScreen YES
+          shoot 52-schematic-wire -NetloomOpenSample pic_programmer_sch -NetloomDemo schwire
+          shoot 53-schematic-label -NetloomOpenSample pic_programmer_sch -NetloomDemo schlabel
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

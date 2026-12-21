@@ -101,7 +101,15 @@ struct ContentView: View {
                                 zonePolygon: store.zonePreviewPoints,
                                 zoneColor: store.zonePreviewColor,
                                 fitTopInset: fitTopInset,
-                                fitBottomInset: fitBottomInset)
+                                fitBottomInset: fitBottomInset,
+                                schematicWire: store.schematicWireToolConfig,
+                                schematicWireBuilder: { points, snap in
+                                    store.buildSchematicWire(points, snapRadius: snap)
+                                },
+                                onSchematicWireFinished: { preview in
+                                    store.finishSchematicWire(preview)
+                                },
+                                pendingSchematicWire: store.pendingSchWire)
                         .ignoresSafeArea()
                         .overlay(
                             GeometryReader { proxy in
@@ -227,6 +235,8 @@ struct ContentView: View {
             .animation(.easeOut(duration: 0.2), value: store.selection?.item)
             .animation(.easeOut(duration: 0.2), value: store.editMode)
             .animation(.easeOut(duration: 0.2), value: store.drawTool)
+            .animation(.easeOut(duration: 0.2), value: store.schWireTool)
+            .animation(.easeOut(duration: 0.2), value: store.schPlaceTool)
             .animation(.easeOut(duration: 0.2), value: store.zoneDrawTool)
             .animation(.easeOut(duration: 0.2), value: store.zoneFillRunning)
             .animation(.easeOut(duration: 0.2), value: store.toast)
@@ -306,7 +316,10 @@ struct ContentView: View {
                 PcbUpdateSheet()
                     .environmentObject(store)
             }
-            .sheet(item: $store.activeSheet, onDismiss: { store.zoneSheetMode = nil }) { sheet in
+            .sheet(item: $store.activeSheet, onDismiss: {
+                store.zoneSheetMode = nil
+                store.clearPendingLabel()
+            }) { sheet in
                 Group {
                     switch sheet {
                     case .fields:
@@ -320,6 +333,9 @@ struct ContentView: View {
                             .presentationDetents([.medium, .large])
                     case .zoneProperties:
                         ZonePropertiesSheet()
+                    case .schLabel:
+                        SchematicLabelSheet()
+                            .presentationDetents([.medium])
                     }
                 }
                 .environmentObject(store)
@@ -723,6 +739,24 @@ struct ContentView: View {
                 Text(store.fingerDrawing
                      ? "Draw from a pad, via or track end · Two fingers move the board" as LocalizedStringKey
                      : "Draw with Apple Pencil from a pad, via or track end · Fingers move the board")
+            } else if store.schWireTool {
+                Image(systemName: "pencil.line")
+                if let hint = store.schWireHint {
+                    Text(verbatim: hint)
+                } else {
+                    Text("Draw from a pin or wire end")
+                }
+            } else if let placeTool = store.schPlaceTool {
+                Image(systemName: placeTool.systemImage)
+                Text(placeTool.hint)
+                NamedIconButton(String(localized: "Close"),
+                                systemImage: "xmark.circle.fill",
+                                tint: Color(uiColor: .tertiaryLabel),
+                                bubbleAlignment: .trailing,
+                                bubbleEdge: .top) {
+                    store.schPlaceTool = nil
+                }
+                .font(.body)
             } else if store.editMode && store.isSchematicView {
                 Image(systemName: "hand.draw")
                 Text(store.schematicEditItem != nil
@@ -753,8 +787,9 @@ struct ContentView: View {
             }
         }
         .font(.footnote)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.leading, 12)
+        .padding(.trailing, store.schPlaceTool != nil ? 4 : 12)
+        .padding(.vertical, store.schPlaceTool != nil ? 0 : 6)
         .floatingBarSurface()
         .background(
             GeometryReader { proxy in

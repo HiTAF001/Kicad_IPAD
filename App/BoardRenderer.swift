@@ -29,6 +29,14 @@ struct RouteToolConfig: Equatable {
     var allowFinger: Bool
 }
 
+/// Pencil wire drawing on a schematic sheet.
+struct SchematicWireToolConfig: Equatable {
+    /// colour of schematic wires
+    var color: SIMD4<Float>
+    /// fingers draw too (no Apple Pencil in use)
+    var allowFinger: Bool
+}
+
 /// A design rule check result shown on the board.
 struct DRCMarker: Equatable {
     let position: SIMD2<Double>
@@ -216,6 +224,11 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var settleLink: CADisplayLink?
     private var lastDemoStroke: [SIMD2<Double>]?
 
+    // pencil schematic wire drawing
+    private var schWireConfig: SchematicWireToolConfig?
+    private var schWirePreview: SchematicWirePreview?
+    private var pendingSchWire: SchematicWirePreview?
+
     // design rule check markers
     private var drcMarkers: [DRCMarker] = []
     private var drcFocus: SIMD2<Double>?
@@ -257,6 +270,10 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     var routeBuilder: (@MainActor ([SIMD2<Double>], Double, Double) -> RoutePreview?)?
     /// Pencil lifted: the final preview (nil if the stroke made nothing).
     var onRouteFinished: (@MainActor (RoutePreview?) -> Void)?
+    /// Stroke points (mm), snap radius (mm) -> schematic wire preview.
+    var schematicWireBuilder: (@MainActor ([SIMD2<Double>], Double) -> SchematicWirePreview?)?
+    /// Pencil lifted or cancelled: the final schematic wire preview (nil if none).
+    var onSchematicWireFinished: (@MainActor (SchematicWirePreview?) -> Void)?
     /// An Apple Pencil touch was seen.
     var onPencil: (@MainActor () -> Void)?
 
@@ -385,7 +402,9 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 route: RouteToolConfig?, drcMarkers: [DRCMarker], drcFocus: SIMD2<Double>?,
                 demoStroke: [SIMD2<Double>]?, zonePolygon: [SIMD2<Double>] = [],
                 zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1),
-                fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0) {
+                fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0,
+                schematicWire: SchematicWireToolConfig? = nil,
+                pendingSchematicWire: SchematicWirePreview? = nil) {
         var dirty = false
         var highlightDirty = false
 
@@ -394,10 +413,31 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             configureStrokeInput()
 
             if route == nil {
-                strokePoints = []
+                if schWireConfig == nil {
+                    strokePoints = []
+                }
                 routePreview = nil
             }
 
+            requestDraw()
+        }
+
+        if schematicWire != schWireConfig {
+            schWireConfig = schematicWire
+            configureStrokeInput()
+
+            if schematicWire == nil {
+                if routeConfig == nil {
+                    strokePoints = []
+                }
+                schWirePreview = nil
+            }
+
+            requestDraw()
+        }
+
+        if pendingSchematicWire != pendingSchWire {
+            pendingSchWire = pendingSchematicWire
             requestDraw()
         }
 
@@ -495,16 +535,24 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         if let demoStroke, demoStroke != lastDemoStroke {
             lastDemoStroke = demoStroke
             strokePoints = demoStroke
-            routePreview = routeBuilder?(demoStroke, 0.3, 0.6)
+
+            if schWireConfig != nil {
+                schWirePreview = schematicWireBuilder?(demoStroke, 2.0)
+            } else {
+                routePreview = routeBuilder?(demoStroke, 0.3, 0.6)
+            }
+
             requestDraw()
+        } else if demoStroke == nil, lastDemoStroke != nil {
+            lastDemoStroke = nil
         }
     }
 
     /// Pencil always draws while the tool is on; one finger draws only without a pencil, and
     /// then the board pans with two fingers.
     private func configureStrokeInput() {
-        let active = routeConfig != nil
-        let finger = routeConfig?.allowFinger ?? false
+        let active = routeConfig != nil || schWireConfig != nil
+        let finger = routeConfig?.allowFinger ?? schWireConfig?.allowFinger ?? false
         strokeGesture?.acceptsStrokes = active
         strokeGesture?.allowFinger = finger
 
@@ -873,6 +921,11 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             onPencil?()
         }
 
+        if schWireConfig != nil {
+            handleSchematicStroke(g, in: view)
+            return
+        }
+
         switch g.state {
         case .began, .changed:
             strokePoints = g.points.map { screenToWorld($0, in: view) }
@@ -912,6 +965,41 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         let tolerance = min(max(5.0 * s / zoom, 0.03), 2.0) // ~5 points on screen
         let snap = min(max(16.0 * s / zoom, 0.15), 3.0)     // ~16 points
         return routeBuilder?(strokePoints, tolerance, snap)
+    }
+
+    private func handleSchematicStroke(_ g: StrokeGestureRecognizer, in view: UIView) {
+        switch g.state {
+        case .began, .changed:
+            strokePoints = g.points.map { screenToWorld($0, in: view) }
+            settleStart = nil
+            let now = CACurrentMediaTime()
+
+            if now - lastRouteBuild > 0.04 || schWirePreview == nil {
+                lastRouteBuild = now
+                schWirePreview = buildSchematicWirePreview(in: view)
+            }
+
+            requestDraw()
+
+        case .ended:
+            strokePoints = g.points.map { screenToWorld($0, in: view) }
+            let finished = buildSchematicWirePreview(in: view)
+            schWirePreview = nil
+            startSettle()
+            onSchematicWireFinished?(finished)
+
+        default: // cancelled / failed
+            strokePoints = []
+            schWirePreview = nil
+            onSchematicWireFinished?(nil)
+            requestDraw()
+        }
+    }
+
+    private func buildSchematicWirePreview(in view: UIView) -> SchematicWirePreview? {
+        let s = Double(view.contentScaleFactor)
+        let snap = min(max(16.0 * s / zoom, 0.15), 3.0) // ~16 points on screen
+        return schematicWireBuilder?(strokePoints, snap)
     }
 
     /// The hand-drawn line fades into the clean track.
@@ -1050,6 +1138,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             if let overlayState {
                 encoder.setDepthStencilState(overlayState)
                 drawRouteOverlay(encoder: encoder, uniforms: u)
+                drawSchematicWireOverlay(encoder: encoder, uniforms: u)
                 drawZoneOverlay(encoder: encoder, uniforms: u)
                 drawDRCMarkers(encoder: encoder, uniforms: u)
             }
@@ -1201,7 +1290,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         }
 
         // the hand-drawn line, fading out once the pencil is lifted
-        if strokePoints.count >= 2 {
+        if strokePoints.count >= 2 && board?.isSchematic != true {
             var line: [SIMD2<Float>] = []
 
             for i in 0..<(strokePoints.count - 1) {
@@ -1214,6 +1303,61 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
             let alpha = Float(0.6 * (1 - settle))
             drawTriangles(line, color: SIMD4<Float>(1, 1, 1, alpha), encoder: encoder, uniforms: uniforms)
+        }
+    }
+
+    private func drawSchematicWireOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {
+        let px = Double(view?.contentScaleFactor ?? 2) / zoom // one point in millimetres
+        var settle = 0.0
+
+        if let start = settleStart {
+            settle = min(1, (CACurrentMediaTime() - start) / 0.45)
+        }
+
+        if let wire = schWirePreview ?? pendingSchWire, wire.points.count >= 2 {
+            let base = schWireConfig?.color ?? SIMD4<Float>(0, 150.0 / 255.0, 0, 1)
+            let wireColor = SIMD4<Float>(base.x, base.y, base.z, 0.95)
+            let w = max(0.25, 2.5 * px)
+            var segments: [SIMD2<Float>] = []
+
+            for i in 0..<(wire.points.count - 1) {
+                appendSegment(&segments, wire.points[i], wire.points[i + 1], width: w)
+            }
+
+            for p in wire.points {
+                appendDisc(&segments, p, radius: w / 2)
+            }
+
+            drawTriangles(segments, color: wireColor, encoder: encoder, uniforms: uniforms)
+
+            // small ring at each end that snapped to an anchor (anything other than NONE)
+            var anchors: [SIMD2<Float>] = []
+
+            if let first = wire.points.first, wire.startKind != .none {
+                appendRing(&anchors, first, radius: 7 * px, width: 2.2 * px)
+            }
+
+            if let last = wire.points.last, wire.endKind != .none {
+                appendRing(&anchors, last, radius: 7 * px, width: 2.2 * px)
+            }
+
+            drawTriangles(anchors, color: SIMD4<Float>(0.0, 0.48, 1.0, 1.0), encoder: encoder, uniforms: uniforms)
+        }
+
+        // the hand-drawn line on the schematic paper, fading out once lifted
+        if strokePoints.count >= 2 && board?.isSchematic == true {
+            var line: [SIMD2<Float>] = []
+
+            for i in 0..<(strokePoints.count - 1) {
+                appendSegment(&line, strokePoints[i], strokePoints[i + 1], width: 2.0 * px)
+            }
+
+            for p in strokePoints {
+                appendDisc(&line, p, radius: 1.0 * px)
+            }
+
+            let alpha = Float(0.45 * (1 - settle))
+            drawTriangles(line, color: SIMD4<Float>(0, 0.45, 0, alpha), encoder: encoder, uniforms: uniforms)
         }
     }
 

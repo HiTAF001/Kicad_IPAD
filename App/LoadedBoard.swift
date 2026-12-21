@@ -1091,6 +1091,85 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// Adds an orthogonal wire polyline (splitting wires its ends land on and adding junctions).
+    func schAddWire(_ points: [SIMD2<Double>], in document: SchematicDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+
+        try schEdit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_sch_edit_add_wire(doc, board, p.baseAddress, Int32(points.count), err, size)
+            }
+        }
+    }
+
+    /// Adds a local (0), global (1) or hierarchical (2) label; angle is 0, 90, 180 or 270.
+    func schAddLabel(at position: SIMD2<Double>, text: String, kind: SchematicLabelKind, angle: Int,
+                     in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            text.withCString { t in
+                kp_sch_edit_add_label(doc, board, position.x, position.y, t, Int32(kind.rawValue),
+                                      Int32(angle), err, size)
+            }
+        }
+    }
+
+    func schAddNoConnect(at position: SIMD2<Double>, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_add_no_connect(doc, board, position.x, position.y, err, size)
+        }
+    }
+
+    func schAddJunction(at position: SIMD2<Double>, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_add_junction(doc, board, position.x, position.y, err, size)
+        }
+    }
+
+    /// Pencil preview on a schematic sheet (no change): orthogonal wire with at most 2 bends.
+    func schRoute(points: [SIMD2<Double>], grid: Double = 1.27, snapRadius: Double) -> SchematicWirePreview? {
+        guard points.count >= 2 else { return nil }
+
+        let xy = points.flatMap { [$0.x, $0.y] }
+        let maxOut = 4
+        var outXY = [Double](repeating: 0, count: maxOut * 2)
+        var startKind: Int32 = Int32(KP_SCH_ANCHOR_NONE)
+        var endKind: Int32 = Int32(KP_SCH_ANCHOR_NONE)
+
+        let count = xy.withUnsafeBufferPointer { input -> Int32 in
+            outXY.withUnsafeMutableBufferPointer { output -> Int32 in
+                kp_sch_edit_route(handle, input.baseAddress, Int32(points.count), grid, snapRadius,
+                                  output.baseAddress, Int32(maxOut), &startKind, &endKind)
+            }
+        }
+
+        let n = min(Int(count), maxOut)
+
+        guard n >= 2 else { return nil }
+
+        var result: [SIMD2<Double>] = []
+        result.reserveCapacity(n)
+
+        for i in 0..<n {
+            result.append(SIMD2(outXY[2 * i], outXY[2 * i + 1]))
+        }
+
+        return SchematicWirePreview(points: result,
+                                    startKind: SchematicAnchorKind(rawValue: startKind) ?? .none,
+                                    endKind: SchematicAnchorKind(rawValue: endKind) ?? .none)
+    }
+
+    /// Where a tap lands for a label, no-connect flag or junction; nil if not a schematic sheet.
+    func schSnap(_ point: SIMD2<Double>, grid: Double = 1.27,
+                 snapRadius: Double) -> (point: SIMD2<Double>, kind: SchematicAnchorKind)? {
+        var x = 0.0
+        var y = 0.0
+        let kind = kp_sch_snap(handle, point.x, point.y, grid, snapRadius, &x, &y)
+
+        guard kind >= 0 else { return nil }
+
+        return (SIMD2(x, y), SchematicAnchorKind(rawValue: kind) ?? .none)
+    }
+
     /// Places a library symbol (text from LibraryPack.symbol) of a library ("Device"); angle 0, 90, 180 or 270.
     /// Returns the reference it got.
     @discardableResult
@@ -1227,6 +1306,49 @@ struct PcbUpdateReport: Equatable {
         incomplete = c.incomplete != 0
         lines = plan.lines
     }
+}
+
+// MARK: - Schematic wiring and labels
+
+/// What a schematic wire end or tap attaches to (KP_SCH_ANCHOR_* in kpcore.h).
+enum SchematicAnchorKind: Int32, Equatable {
+    case none = 0
+    case pin = 1
+    case wireEnd = 2
+    case wire = 3
+    case label = 4
+    case junction = 5
+    case sheetPin = 6
+    case busEntry = 7
+
+    var title: String {
+        switch self {
+        case .none: return String(localized: "Grid point")
+        case .pin: return String(localized: "Pin")
+        case .wireEnd: return String(localized: "Wire end")
+        case .wire: return String(localized: "Wire")
+        case .label: return String(localized: "Label")
+        case .junction: return String(localized: "Junction")
+        case .sheetPin: return String(localized: "Sheet pin")
+        case .busEntry: return String(localized: "Bus entry")
+        }
+    }
+}
+
+/// Label kinds for kp_sch_edit_add_label (KP_SCH_LABEL_* in kpcore.h).
+enum SchematicLabelKind: Int, Equatable {
+    case local = 0
+    case global = 1
+    case hierarchical = 2
+}
+
+/// Orthogonal wire built from a pencil stroke on a schematic sheet, ready to show and to commit.
+struct SchematicWirePreview: Equatable {
+    let points: [SIMD2<Double>]
+    let startKind: SchematicAnchorKind
+    let endKind: SchematicAnchorKind
+
+    var canCommit: Bool { points.count >= 2 }
 }
 
 // MARK: - Pencil routing

@@ -192,9 +192,56 @@ struct SchematicEditBar: View {
 
             separator
 
-            barButton(String(localized: "Add symbol"), "plus.square.on.square", enabled: true) {
-                store.showSymbols = true
+            NamedIconButton(String(localized: "Draw wire"),
+                            systemImage: "pencil.line",
+                            isActive: store.schWireTool) {
+                store.schWireTool.toggle()
             }
+            .disabled(!store.canEdit && !store.schWireTool)
+
+            Menu {
+                Button {
+                    store.clearSchematicTools()
+                    store.showSymbols = true
+                } label: {
+                    Label("Add symbol", systemImage: "plus.square.on.square")
+                }
+
+                Button {
+                    store.schPlaceTool = .label
+                } label: {
+                    Label("Add label", systemImage: "tag")
+                }
+
+                Button {
+                    store.schPlaceTool = .noConnect
+                } label: {
+                    Label("Add no-connect flag", systemImage: "xmark")
+                }
+
+                Button {
+                    store.schPlaceTool = .junction
+                } label: {
+                    Label("Add junction", systemImage: "circle.fill")
+                }
+            } label: {
+                Image(systemName: "plus")
+                    .foregroundStyle(store.canEdit ? (store.schPlaceTool != nil ? Color.accentColor : Color.primary)
+                                                   : Color(uiColor: .tertiaryLabel))
+                    .frame(width: 44, height: 44)
+                    .background {
+                        if store.schPlaceTool != nil && store.canEdit {
+                            Circle()
+                                .fill(Color.accentColor.opacity(0.16))
+                                .padding(4)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .disabled(!store.canEdit)
+            .hoverEffect()
+            .help(String(localized: "Add"))
+            .accessibilityLabel(String(localized: "Add"))
 
             barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate) {
                 store.rotateSchematicSelection()
@@ -508,6 +555,82 @@ struct ViaSheet: View {
                 drillText = formatMillimetres(g.drill)
             }
         }
+    }
+}
+
+// MARK: - Schematic label sheet
+
+struct SchematicLabelSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var kind: SchematicLabelKind = .local
+    @State private var angle = 0
+    @State private var loaded = false
+    @FocusState private var textFocused: Bool
+
+    private var trimmedText: String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Label text", text: $text)
+                        .focused($textFocused)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.done)
+                        .onSubmit { submit() }
+                }
+
+                Section("Label type") {
+                    Picker("Label type", selection: $kind) {
+                        Text("Local label").tag(SchematicLabelKind.local)
+                        Text("Global label").tag(SchematicLabelKind.global)
+                        Text("Hierarchical label").tag(SchematicLabelKind.hierarchical)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+
+                Section {
+                    Picker("Text direction", selection: $angle) {
+                        Text("Right").tag(0)
+                        Text("Up").tag(90)
+                        Text("Left").tag(180)
+                        Text("Down").tag(270)
+                    }
+                }
+            }
+            .navigationTitle("Add label")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { submit() }
+                        .disabled(trimmedText.isEmpty || !store.canEdit)
+                }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                text = store.pendingLabelInitialText
+                kind = store.lastLabelKind
+                angle = store.lastLabelAngle
+                textFocused = true
+            }
+        }
+    }
+
+    private func submit() {
+        let value = trimmedText
+        guard !value.isEmpty, store.canEdit else { return }
+        store.addSchematicLabel(text: value, kind: kind, angle: angle)
+        dismiss()
     }
 }
 
