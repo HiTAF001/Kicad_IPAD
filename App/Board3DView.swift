@@ -180,7 +180,8 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     /// Footprints whose parts are drawn in the selection colour, and one float per instance for them.
     private var selected: [Int32] = []
     private var tints: MTLBuffer?
-    private var tintsScene: ObjectIdentifier?
+    /// The scene the tints were made for (weak: a new scene at the same address must not reuse them).
+    private weak var tintsScene: BoardScene?
     /// A tap on a part (its board footprint) or on nothing (-1).
     var onPick: ((Int) -> Void)?
     /// The whole board stays in sight when the view changes size, until the user moves or zooms it.
@@ -520,7 +521,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
     /// One float per instance: 1 for the parts of selected footprints.
     private func tintBuffer(for scene: BoardScene) -> MTLBuffer? {
-        if tintsScene == ObjectIdentifier(scene), let tints {
+        if tintsScene === scene, let tints {
             return tints
         }
 
@@ -533,7 +534,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
         tints = device?.makeBuffer(bytes: values, length: values.count * MemoryLayout<Float>.stride,
                                    options: .storageModeShared)
-        tintsScene = ObjectIdentifier(scene)
+        tintsScene = scene
         return tints
     }
 
