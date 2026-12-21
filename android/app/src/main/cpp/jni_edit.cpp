@@ -968,6 +968,22 @@ JNI_FN( void, schEditAddJunction )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoa
 }
 
 
+/** Bulk-annotates all sheets of the schematic; returns how many references changed. */
+JNI_FN( jint, schEditAnnotate )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aOrder, jboolean aReset )
+{
+    kp_sch_doc*     doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+    int32_t         changed = 0;
+
+    edit( aEnv,
+          [&]( char* aErr, size_t aSize )
+          {
+              return doc && b ? kp_sch_edit_annotate( doc, b, aOrder, aReset ? 1 : 0, &changed, aErr, aSize ) : 0;
+          } );
+    return static_cast<jint>( changed );
+}
+
+
 /**
  * Preview of an orthogonal schematic wire from a stroke:
  * empty when no wire is produced, else [startKind, endKind, x0, y0, ...].

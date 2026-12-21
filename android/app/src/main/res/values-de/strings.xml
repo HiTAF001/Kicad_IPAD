@@ -605,4 +605,14 @@
     <string name="t_wire_end">Leitungsende</string>
     <string name="t_grid_point">Rasterpunkt</string>
     <string name="t_bus_entry">Buseinführung</string>
+    <string name="t_annotate">Annotieren</string>
+    <string name="t_annotate_schematic">Schaltplan annotieren</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Gibt jedem Symbol ohne Nummer (R?, U?) auf allen Blättern eine Referenz.</string>
+    <string name="t_numbering_order">Nummerierungsreihenfolge</string>
+    <string name="t_by_x_position">Nach X-Position</string>
+    <string name="t_by_y_position">Nach Y-Position</string>
+    <string name="t_keep_existing_references">Vorhandene Referenzen beibehalten</string>
+    <string name="t_renumber_all_symbols">Alle Symbole neu nummerieren</string>
+    <string name="t_references_changed">Geänderte Referenzen: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">Alle Symbole haben bereits eine Nummer</string>
 </resources>

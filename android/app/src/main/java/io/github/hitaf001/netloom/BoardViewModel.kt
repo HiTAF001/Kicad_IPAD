@@ -361,6 +361,9 @@ data class BoardUiState(
     val pendingSchematicLabel: PendingSchematicLabel? = null,
     val lastLabelKind: Int = LabelKind.LOCAL,
     val lastLabelAngle: Int = 0,
+    val annotateSheetShown: Boolean = false,
+    val lastAnnotateOrder: Int = 0,
+    val lastAnnotateReset: Boolean = false,
     // Copper zones (fill, draw, properties)
     val zoneFillRunning: Boolean = false,
     val zoneFillProgress: Float = 0f,
@@ -770,7 +773,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** CI screenshots: "symbols" or "placesymbol" once the schematic can be edited. */
     private var symbolDemo: String? = null
 
-    /** CI screenshots: "schwire" or "schlabel" once the schematic can be edited. */
+    /** CI screenshots: "schwire", "schlabel" or "annotate" once the schematic can be edited. */
     private var schematicToolDemo: String? = null
 
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
@@ -863,7 +866,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (demo == "newboard") {
                 runNewBoardDemo()
                 return
-            } else if (demo == "schwire" || demo == "schlabel") {
+            } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate") {
                 val sample = samples.firstOrNull { it.id == "pic_programmer_sch" }
                 if (sample != null) {
                     pendingDemo = demo
@@ -1061,8 +1064,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 setEditMode(true)
             }
 
-            // Schematic wire preview or label dialog over pic_programmer in edit mode.
-            "schwire", "schlabel" -> {
+            // Schematic wire preview, label dialog or annotate dialog over pic_programmer in edit mode.
+            "schwire", "schlabel", "annotate" -> {
                 if (schDocument != null) {
                     setEditMode(true)
                     runSchematicToolDemo(demo)
@@ -1710,6 +1713,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                annotateSheetShown = false,
                 zoneFillRunning = false,
                 zoneFillProgress = 0f,
                 zonesStale = boardEditDepth !in zonesCleanDepths,
@@ -1877,6 +1881,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 fingerDrawing = it.fingerDrawing,
                 lastLabelKind = it.lastLabelKind,
                 lastLabelAngle = it.lastLabelAngle,
+                lastAnnotateOrder = it.lastAnnotateOrder,
+                lastAnnotateReset = it.lastAnnotateReset,
                 routeSettings = it.routeSettings.copy(slot = -1),
                 fabUseAuxOrigin = it.fabUseAuxOrigin,
                 fabPreset = it.fabPreset,
@@ -1902,6 +1908,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         when {
             state.isFullScreen -> exitFullScreen()
             state.zoneFillRunning -> cancelZoneFill()
+            state.annotateSheetShown -> dismissAnnotateSheet()
             state.pendingSchematicLabel != null -> dismissSchematicLabel()
             state.pcbUpdateShown -> closePcbUpdate()
             state.activeEditSheet != null -> closeEditSheet()
@@ -2010,6 +2017,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (index == current.sheetIndex) {
             runFollowUp(followUp)
             return
+        }
+
+        if (state.annotateSheetShown) {
+            dismissAnnotateSheet()
         }
 
         val sheetTitle = current.sheets[index].displayTitle(app.tr("Root sheet"))
@@ -2237,6 +2248,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.drawTool) setDrawTool(false)
         if (state.schematicWireTool) setSchematicWireTool(false)
         if (state.schematicPlaceTool != null || state.pendingSchematicLabel != null) setSchematicPlaceTool(null)
+        if (state.annotateSheetShown) dismissAnnotateSheet()
         if (state.measureMode || state.measureA != null) setMeasureMode(false)
         _uiState.update { it.copy(isFullScreen = true) }
     }
@@ -2263,6 +2275,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                     demoStroke = null,
                     activePanel = null,
                 )
@@ -2464,6 +2477,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                annotateSheetShown = false,
                 demoStroke = null,
             )
         }
@@ -2562,6 +2576,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                 )
             } else {
                 state.copy(
@@ -2656,6 +2671,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                 )
             }
         }
@@ -3116,6 +3132,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,
@@ -3533,6 +3550,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,
@@ -3638,6 +3656,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = tool,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,
@@ -3698,6 +3717,46 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissSchematicLabel() {
         _uiState.update { it.copy(pendingSchematicLabel = null) }
+    }
+
+    fun showAnnotateSheet() {
+        val state = _uiState.value
+        if (!state.isSchematicView || schDocument == null) return
+        _uiState.update {
+            it.copy(
+                editMode = true,
+                schematicWireTool = false,
+                schematicWireHint = null,
+                schematicPlaceTool = null,
+                pendingSchematicLabel = null,
+                demoStroke = null,
+                annotateSheetShown = true,
+            )
+        }
+    }
+
+    fun dismissAnnotateSheet() {
+        _uiState.update { if (it.annotateSheetShown) it.copy(annotateSheetShown = false) else it }
+    }
+
+    fun annotateSchematic(order: Int, reset: Boolean) {
+        _uiState.update {
+            it.copy(
+                annotateSheetShown = false,
+                lastAnnotateOrder = order,
+                lastAnnotateReset = reset,
+            )
+        }
+        var changed = 0
+        val ok = performSchematic(Reselect.None) { board, doc ->
+            changed = SchematicEdit.annotate(doc, board, order, reset)
+        }
+        if (!ok) return
+        if (changed == 0) {
+            showToast(app.tr("All symbols already have a number"))
+        } else {
+            showToast(app.tr("References changed: %lld", changed), offersUndo = true)
+        }
     }
 
     private fun runSchematicToolDemo(demo: String) {
@@ -3771,6 +3830,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         ),
                     )
                 }
+            }
+
+            "annotate" -> {
+                showAnnotateSheet()
             }
         }
     }
@@ -3937,6 +4000,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicWireHint,
                 schematicPlaceTool = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicPlaceTool,
                 pendingSchematicLabel = if (sheet == PlacementSheet.SYMBOLS) null else it.pendingSchematicLabel,
+                annotateSheetShown = false,
                 demoStroke = if (sheet == PlacementSheet.SYMBOLS) null else it.demoStroke,
                 locationsState = it.locationsState.copy(
                     initialLocationId = if (sheet == PlacementSheet.LOCATIONS) initialLocationId else null,
@@ -4561,6 +4625,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
                     activeEditSheet = null,

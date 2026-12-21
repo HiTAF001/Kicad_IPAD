@@ -606,4 +606,14 @@
     <string name="t_wire_end">Wire end</string>
     <string name="t_grid_point">Grid point</string>
     <string name="t_bus_entry">Bus entry</string>
+    <string name="t_annotate">Annotate</string>
+    <string name="t_annotate_schematic">Annotate Schematic</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Gives every symbol without a number (R?, U?) a reference, on all sheets.</string>
+    <string name="t_numbering_order">Numbering order</string>
+    <string name="t_by_x_position">By X position</string>
+    <string name="t_by_y_position">By Y position</string>
+    <string name="t_keep_existing_references">Keep existing references</string>
+    <string name="t_renumber_all_symbols">Renumber all symbols</string>
+    <string name="t_references_changed">References changed: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">All symbols already have a number</string>
 </resources>

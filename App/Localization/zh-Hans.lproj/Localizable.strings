@@ -91,6 +91,8 @@
 "The zones could not be filled." = "无法填充区域。";
 "Filled %lld zones" = "已填充 %lld 个区域";
 "Saved %@" = "已保存 %@";
+"All symbols already have a number" = "所有符号都已有编号";
+"References changed: %lld" = "已更改位号：%lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "无法保存：%@。请使用“另存为”保存到其他位置。";
 "New board" = "新建电路板";
 "The schematic could not be compared with the board." = "无法将原理图与电路板进行比较。";
@@ -255,6 +257,11 @@
 "Up" = "上";
 "Left" = "左";
 "Down" = "下";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "为所有图纸上没有编号的每个符号 (R?, U?) 分配位号。";
+"By X position" = "按 X 位置";
+"By Y position" = "按 Y 位置";
+"Keep existing references" = "保留现有位号";
+"Renumber all symbols" = "重新编号所有符号";
 "Grid: %@" = "网格：%@";
 "Updating the board" = "正在更新电路板";
 "Add symbol" = "添加符号";
@@ -264,10 +271,13 @@
 "Choose from library" = "从库中选择";
 "Apply" = "应用";
 "Add" = "添加";
+"Annotate" = "标注";
 "Undo" = "撤销";
 "Presets" = "预设";
 "Label type" = "标签类型";
+"Numbering order" = "编号顺序";
 "Track width" = "线宽";
+"Annotate Schematic" = "标注原理图";
 "Reference (e.g. R12)" = "位号（例如 R12）";
 "Value (e.g. 10k)" = "值（例如 10k）";
 "Library:Footprint (empty for none)" = "库:封装（无则留空）";

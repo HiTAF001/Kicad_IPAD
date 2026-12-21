@@ -199,7 +199,7 @@ add_test( NAME sch_annotate_duplicate
 add_test( NAME sch_annotate_no_change
           COMMAND kpcli schedit ${NETLOOM_ANNOTATE}/expect_x/annotate.kicad_sch
                   ${CMAKE_BINARY_DIR}/sch_annotate/no_change annotate x )
-set_tests_properties( sch_annotate_no_change PROPERTIES PASS_REGULAR_EXPRESSION "annotate x \\(0 changed\\): FAILED No change" )
+set_tests_properties( sch_annotate_no_change PROPERTIES PASS_REGULAR_EXPRESSION "annotate x \\(0 changed\\): ok" )
 
 # a tap snaps like a wire end (kp_sch_snap): onto a wire at a grid point, else the grid, onto a
 # pin (KiCad 10's ERC: a flag put there this way clears the pin's "not connected"); a second

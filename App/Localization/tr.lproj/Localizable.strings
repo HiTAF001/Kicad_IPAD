@@ -91,6 +91,8 @@
 "The zones could not be filled." = "Bölgeler doldurulamadı.";
 "Filled %lld zones" = "%lld bölge dolduruldu";
 "Saved %@" = "%@ kaydedildi";
+"All symbols already have a number" = "Bütün sembollerin zaten numarası var";
+"References changed: %lld" = "Değişen referans: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Kaydedilemedi: %@. \"Farklı kaydet\" ile başka bir yere kaydedebilirsin.";
 "New board" = "Yeni kart";
 "The schematic could not be compared with the board." = "Şema kartla karşılaştırılamadı.";
@@ -255,6 +257,11 @@
 "Up" = "Yukarı";
 "Left" = "Sol";
 "Down" = "Aşağı";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Numarası olmayan her sembole (R?, U?) bütün sayfalarda referans verir.";
+"By X position" = "X konumuna göre";
+"By Y position" = "Y konumuna göre";
+"Keep existing references" = "Mevcut referansları koru";
+"Renumber all symbols" = "Bütün sembolleri yeniden numaralandır";
 "Grid: %@" = "Izgara: %@";
 "Updating the board" = "Kart güncelleniyor";
 "Add symbol" = "Sembol ekle";
@@ -264,10 +271,13 @@
 "Choose from library" = "Kütüphaneden seç";
 "Apply" = "Uygula";
 "Add" = "Ekle";
+"Annotate" = "Numaralandır";
 "Undo" = "Geri al";
 "Presets" = "Hazır değerler";
 "Label type" = "Etiket türü";
+"Numbering order" = "Numaralandırma sırası";
 "Track width" = "Pist genişliği";
+"Annotate Schematic" = "Şemayı numaralandır";
 "Reference (e.g. R12)" = "Referans (ör. R12)";
 "Value (e.g. 10k)" = "Değer (ör. 10k)";
 "Library:Footprint (empty for none)" = "Kütüphane:Footprint (yoksa boş)";

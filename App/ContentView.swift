@@ -312,6 +312,11 @@ struct ContentView: View {
                 SymbolBrowserSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.annotateSheetShown) {
+                AnnotateSchematicSheet()
+                    .environmentObject(store)
+                    .presentationDetents([.medium])
+            }
             .sheet(isPresented: $store.showPcbUpdate) {
                 PcbUpdateSheet()
                     .environmentObject(store)

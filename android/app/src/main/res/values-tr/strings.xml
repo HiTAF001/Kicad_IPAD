@@ -605,4 +605,14 @@
     <string name="t_wire_end">Tel ucu</string>
     <string name="t_grid_point">Izgara noktası</string>
     <string name="t_bus_entry">Veriyolu girişi</string>
+    <string name="t_annotate">Numaralandır</string>
+    <string name="t_annotate_schematic">Şemayı numaralandır</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Numarası olmayan her sembole (R?, U?) bütün sayfalarda referans verir.</string>
+    <string name="t_numbering_order">Numaralandırma sırası</string>
+    <string name="t_by_x_position">X konumuna göre</string>
+    <string name="t_by_y_position">Y konumuna göre</string>
+    <string name="t_keep_existing_references">Mevcut referansları koru</string>
+    <string name="t_renumber_all_symbols">Bütün sembolleri yeniden numaralandır</string>
+    <string name="t_references_changed">Değişen referans: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">Bütün sembollerin zaten numarası var</string>
 </resources>

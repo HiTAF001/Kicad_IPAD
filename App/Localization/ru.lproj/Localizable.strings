@@ -91,6 +91,8 @@
 "The zones could not be filled." = "Не удалось заполнить зоны.";
 "Filled %lld zones" = "Заполнено зон: %lld";
 "Saved %@" = "%@ сохранён";
+"All symbols already have a number" = "У всех символов уже есть номер";
+"References changed: %lld" = "Изменено обозначений: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Не удалось сохранить: %@. Используйте «Сохранить как», чтобы сохранить в другое место.";
 "New board" = "Новая плата";
 "The schematic could not be compared with the board." = "Не удалось сравнить схему с платой.";
@@ -255,6 +257,11 @@
 "Up" = "Вверх";
 "Left" = "Слева";
 "Down" = "Вниз";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Присваивает обозначение каждому символу без номера (R?, U?) на всех листах.";
+"By X position" = "По положению X";
+"By Y position" = "По положению Y";
+"Keep existing references" = "Сохранить существующие обозначения";
+"Renumber all symbols" = "Перенумеровать все символы";
 "Grid: %@" = "Сетка: %@";
 "Updating the board" = "Обновление платы";
 "Add symbol" = "Добавить символ";
@@ -264,10 +271,13 @@
 "Choose from library" = "Выбрать из библиотеки";
 "Apply" = "Применить";
 "Add" = "Добавить";
+"Annotate" = "Аннотировать";
 "Undo" = "Отменить";
 "Presets" = "Готовые значения";
 "Label type" = "Тип метки";
+"Numbering order" = "Порядок нумерации";
 "Track width" = "Ширина дорожки";
+"Annotate Schematic" = "Аннотировать схему";
 "Reference (e.g. R12)" = "Обозначение (напр. R12)";
 "Value (e.g. 10k)" = "Номинал (напр. 10k)";
 "Library:Footprint (empty for none)" = "Библиотека:Посадочное_место (пусто, если нет)";

@@ -91,6 +91,8 @@
 "The zones could not be filled." = "영역을 채울 수 없습니다.";
 "Filled %lld zones" = "%lld개 영역 채움";
 "Saved %@" = "%@ 저장됨";
+"All symbols already have a number" = "모든 심볼에 이미 번호가 있습니다";
+"References changed: %lld" = "변경된 참조: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "저장할 수 없습니다: %@. '다른 이름으로 저장'으로 다른 위치에 저장하세요.";
 "New board" = "새 보드";
 "The schematic could not be compared with the board." = "회로도를 보드와 비교할 수 없습니다.";
@@ -255,6 +257,11 @@
 "Up" = "위";
 "Left" = "왼쪽";
 "Down" = "아래";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "번호가 없는 모든 심볼(R?, U?)에 모든 시트에서 참조를 지정합니다.";
+"By X position" = "X 위치 기준";
+"By Y position" = "Y 위치 기준";
+"Keep existing references" = "기존 참조 유지";
+"Renumber all symbols" = "모든 심볼 번호 다시 매기기";
 "Grid: %@" = "그리드: %@";
 "Updating the board" = "보드 업데이트 중";
 "Add symbol" = "심볼 추가";
@@ -264,10 +271,13 @@
 "Choose from library" = "라이브러리에서 선택";
 "Apply" = "적용";
 "Add" = "추가";
+"Annotate" = "주석 지정";
 "Undo" = "실행 취소";
 "Presets" = "사전 설정";
 "Label type" = "레이블 종류";
+"Numbering order" = "번호 매기기 순서";
 "Track width" = "트랙 폭";
+"Annotate Schematic" = "회로도 주석 지정";
 "Reference (e.g. R12)" = "레퍼런스 (예: R12)";
 "Value (e.g. 10k)" = "값 (예: 10k)";
 "Library:Footprint (empty for none)" = "라이브러리:풋프린트 (없으면 비움)";

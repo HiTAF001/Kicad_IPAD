@@ -611,5 +611,15 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Wire end" -> R.string.t_wire_end
     "Grid point" -> R.string.t_grid_point
     "Bus entry" -> R.string.t_bus_entry
+    "Annotate" -> R.string.t_annotate
+    "Annotate Schematic" -> R.string.t_annotate_schematic
+    "Gives every symbol without a number (R?, U?) a reference, on all sheets." -> R.string.t_gives_every_symbol_without_a_number_r_u_a_refere
+    "Numbering order" -> R.string.t_numbering_order
+    "By X position" -> R.string.t_by_x_position
+    "By Y position" -> R.string.t_by_y_position
+    "Keep existing references" -> R.string.t_keep_existing_references
+    "Renumber all symbols" -> R.string.t_renumber_all_symbols
+    "References changed: %lld" -> R.string.t_references_changed
+    "All symbols already have a number" -> R.string.t_all_symbols_already_have_a_number
     else -> null
 }

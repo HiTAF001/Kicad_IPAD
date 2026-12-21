@@ -605,4 +605,14 @@
     <string name="t_wire_end">Extrémité de fil</string>
     <string name="t_grid_point">Point de grille</string>
     <string name="t_bus_entry">Entrée de bus</string>
+    <string name="t_annotate">Annoter</string>
+    <string name="t_annotate_schematic">Annoter le schéma</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Donne une référence à chaque symbole sans numéro (R?, U?), sur toutes les feuilles.</string>
+    <string name="t_numbering_order">Ordre de numérotation</string>
+    <string name="t_by_x_position">Par position X</string>
+    <string name="t_by_y_position">Par position Y</string>
+    <string name="t_keep_existing_references">Conserver les références existantes</string>
+    <string name="t_renumber_all_symbols">Renuméroter tous les symboles</string>
+    <string name="t_references_changed">Références modifiées : %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">Tous les symboles ont déjà un numéro</string>
 </resources>

@@ -611,6 +611,13 @@ object NativeCore {
     external fun schEditAddJunction(doc: Long, board: Long, x: Double, y: Double)
 
     /**
+     * Bulk-annotates all sheets of the schematic ([order] 0 = by X, 1 = by Y; [reset] renumbers
+     * all symbols). Returns how many references changed; throws on error (including "No change").
+     */
+    @JvmStatic
+    external fun schEditAnnotate(doc: Long, board: Long, order: Int, reset: Boolean): Int
+
+    /**
      * Previews an orthogonal wire from interleaved `x, y` stroke pairs.
      * Returns empty when no wire is produced, else `[startKind, endKind, x0, y0, ...]`
      * where anchor kinds match `KP_SCH_ANCHOR_*`.

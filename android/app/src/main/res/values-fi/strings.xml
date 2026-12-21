@@ -605,4 +605,14 @@
     <string name="t_wire_end">Johtimen pää</string>
     <string name="t_grid_point">Ruudukon piste</string>
     <string name="t_bus_entry">Väylän liitäntä</string>
+    <string name="t_annotate">Numeroi</string>
+    <string name="t_annotate_schematic">Numeroi piirikaavio</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Antaa viitteen jokaiselle numerottomalle symbolille (R?, U?) kaikilla arkeilla.</string>
+    <string name="t_numbering_order">Numerointijärjestys</string>
+    <string name="t_by_x_position">X-sijainnin mukaan</string>
+    <string name="t_by_y_position">Y-sijainnin mukaan</string>
+    <string name="t_keep_existing_references">Säilytä nykyiset viitteet</string>
+    <string name="t_renumber_all_symbols">Numeroi kaikki symbolit uudelleen</string>
+    <string name="t_references_changed">Muutetut viitteet: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">Kaikilla symboleilla on jo numero</string>
 </resources>

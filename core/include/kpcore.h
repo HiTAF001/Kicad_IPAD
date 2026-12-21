@@ -608,7 +608,8 @@ int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* board, double
 /** Number the symbols of the whole schematic like KiCad's Annotate Schematic. order: 0 = by X
  *  position (KiCad's default), 1 = by Y; reset: 0 keeps existing references and numbers only
  *  unannotated ones ("R?", "U?A"), 1 renumbers all. changed (may be NULL) receives how many
- *  references changed. One undo step; "No change" error if nothing changes. */
+ *  references changed. One undo step; if every symbol already has its number, returns 1 with
+ *  changed = 0 and no undo step. */
 int32_t kp_sch_edit_annotate( kp_sch_doc* doc, const kp_board* board, int32_t order, int32_t reset,
                               int32_t* changed, char* error, size_t error_size );
 /**

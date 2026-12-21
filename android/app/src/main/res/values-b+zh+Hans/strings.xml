@@ -605,4 +605,14 @@
     <string name="t_wire_end">导线端点</string>
     <string name="t_grid_point">网格点</string>
     <string name="t_bus_entry">总线入口</string>
+    <string name="t_annotate">标注</string>
+    <string name="t_annotate_schematic">标注原理图</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">为所有图纸上没有编号的每个符号 (R?, U?) 分配位号。</string>
+    <string name="t_numbering_order">编号顺序</string>
+    <string name="t_by_x_position">按 X 位置</string>
+    <string name="t_by_y_position">按 Y 位置</string>
+    <string name="t_keep_existing_references">保留现有位号</string>
+    <string name="t_renumber_all_symbols">重新编号所有符号</string>
+    <string name="t_references_changed">已更改位号：%1$d</string>
+    <string name="t_all_symbols_already_have_a_number">所有符号都已有编号</string>
 </resources>

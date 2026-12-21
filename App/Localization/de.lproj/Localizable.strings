@@ -91,6 +91,8 @@
 "The zones could not be filled." = "Die Flächen konnten nicht gefüllt werden.";
 "Filled %lld zones" = "%lld Flächen gefüllt";
 "Saved %@" = "%@ gesichert";
+"All symbols already have a number" = "Alle Symbole haben bereits eine Nummer";
+"References changed: %lld" = "Geänderte Referenzen: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Speichern fehlgeschlagen: %@. Mit „Speichern unter“ an anderem Ort sichern.";
 "New board" = "Neue Platine";
 "The schematic could not be compared with the board." = "Der Schaltplan konnte nicht mit der Platine verglichen werden.";
@@ -255,6 +257,11 @@
 "Up" = "Oben";
 "Left" = "Links";
 "Down" = "Unten";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Gibt jedem Symbol ohne Nummer (R?, U?) auf allen Blättern eine Referenz.";
+"By X position" = "Nach X-Position";
+"By Y position" = "Nach Y-Position";
+"Keep existing references" = "Vorhandene Referenzen beibehalten";
+"Renumber all symbols" = "Alle Symbole neu nummerieren";
 "Grid: %@" = "Raster: %@";
 "Updating the board" = "Platine wird aktualisiert";
 "Add symbol" = "Symbol hinzufügen";
@@ -264,10 +271,13 @@
 "Choose from library" = "Aus Bibliothek wählen";
 "Apply" = "Anwenden";
 "Add" = "Hinzufügen";
+"Annotate" = "Annotieren";
 "Undo" = "Rückgängig";
 "Presets" = "Voreinstellungen";
 "Label type" = "Labeltyp";
+"Numbering order" = "Nummerierungsreihenfolge";
 "Track width" = "Leiterbahnbreite";
+"Annotate Schematic" = "Schaltplan annotieren";
 "Reference (e.g. R12)" = "Referenz (z. B. R12)";
 "Value (e.g. 10k)" = "Wert (z. B. 10k)";
 "Library:Footprint (empty for none)" = "Bibliothek:Footprint (leer für keinen)";

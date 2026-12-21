@@ -517,6 +517,10 @@ final class BoardStore: ObservableObject {
                 if activeSheet == .schLabel {
                     activeSheet = nil
                 }
+
+                if annotateSheetShown {
+                    annotateSheetShown = false
+                }
             } else {
                 pendingSchWire = nil
             }
@@ -559,6 +563,10 @@ final class BoardStore: ObservableObject {
 
                 selection = nil
                 highlightWholeNet = false
+
+                if annotateSheetShown {
+                    annotateSheetShown = false
+                }
             } else {
                 if activeSheet == .schLabel {
                     activeSheet = nil
@@ -572,6 +580,32 @@ final class BoardStore: ObservableObject {
     private(set) var lastLabelAngle = 0
     private var pendingLabelPoint: SIMD2<Double>?
     private(set) var pendingLabelInitialText = ""
+    @Published var annotateSheetShown = false {
+        didSet {
+            guard annotateSheetShown != oldValue else { return }
+
+            if annotateSheetShown && (!isSchematicView || schDocument == nil) {
+                annotateSheetShown = false
+                return
+            }
+
+            if annotateSheetShown {
+                if schWireTool {
+                    schWireTool = false
+                }
+
+                if schPlaceTool != nil {
+                    schPlaceTool = nil
+                }
+
+                schWireHint = nil
+                pendingSchWire = nil
+                clearPendingLabel()
+            }
+        }
+    }
+    private(set) var lastAnnotateOrder = 0
+    private(set) var lastAnnotateReset = false
 
     // changes made elsewhere: the open files with the modification dates read or saved here
     @Published var externalChange: ExternalChange?
@@ -786,8 +820,8 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel":
-            // the symbol library, a placed symbol, fields, wire tool or label sheet over a schematic in edit mode
+        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate":
+            // the symbol library, a placed symbol, fields, wire tool, label sheet or annotate sheet over a schematic in edit mode
             symbolDemo = demo
             editMode = true
 
@@ -2818,6 +2852,11 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        if demo == "annotate" {
+            openAnnotateSheet()
+            return
+        }
+
         let id = FootprintID(library: "Amplifier_Operational", name: "LM358")
 
         if let text = LibraryPack.symbols?.symbol(id) {
@@ -2949,6 +2988,36 @@ final class BoardStore: ObservableObject {
         schWireHint = nil
         pendingSchWire = nil
         clearPendingLabel()
+
+        if annotateSheetShown {
+            annotateSheetShown = false
+        }
+    }
+
+    func openAnnotateSheet() {
+        guard isSchematicView, schDocument != nil else { return }
+
+        clearSchematicTools()
+        annotateSheetShown = true
+    }
+
+    func annotateSchematic(order: Int, reset: Bool) {
+        lastAnnotateOrder = order
+        lastAnnotateReset = reset
+        annotateSheetShown = false
+
+        var changed = 0
+        let ok = performSchematic(.none) { board, doc in
+            changed = try board.schAnnotate(order: order, reset: reset, in: doc)
+        }
+
+        guard ok else { return }
+
+        if changed == 0 {
+            showToast(String(localized: "All symbols already have a number"))
+        } else {
+            showToast(String(localized: "References changed: \(Int(changed))"), offersUndo: true)
+        }
     }
 
     func clearPendingLabel() {

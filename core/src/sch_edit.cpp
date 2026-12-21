@@ -3476,11 +3476,9 @@ bool SchAnnotate( SchEditTarget& t, int aOrder, bool aReset, int* aChanged, std:
         legacy[p6 + "/" + e.uuid] = e.newRef;
     }
 
+    // nothing to number: success without an undo step, *aChanged stays 0
     if( count == 0 )
-    {
-        err = Tr( "No change" );
-        return false;
-    }
+        return true;
 
     for( const auto& [symKey, changes] : bySymbol )
     {

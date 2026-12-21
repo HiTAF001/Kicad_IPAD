@@ -91,6 +91,8 @@
 "The zones could not be filled." = "Alueita ei voitu täyttää.";
 "Filled %lld zones" = "%lld aluetta täytetty";
 "Saved %@" = "%@ tallennettu";
+"All symbols already have a number" = "Kaikilla symboleilla on jo numero";
+"References changed: %lld" = "Muutetut viitteet: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Tallennus epäonnistui: %@. Tallenna muualle valitsemalla ”Tallenna nimellä”.";
 "New board" = "Uusi piirilevy";
 "The schematic could not be compared with the board." = "Piirikaaviota ei voitu verrata piirilevyyn.";
@@ -255,6 +257,11 @@
 "Up" = "Ylös";
 "Left" = "Vasen";
 "Down" = "Alas";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Antaa viitteen jokaiselle numerottomalle symbolille (R?, U?) kaikilla arkeilla.";
+"By X position" = "X-sijainnin mukaan";
+"By Y position" = "Y-sijainnin mukaan";
+"Keep existing references" = "Säilytä nykyiset viitteet";
+"Renumber all symbols" = "Numeroi kaikki symbolit uudelleen";
 "Grid: %@" = "Ruudukko: %@";
 "Updating the board" = "Päivitetään piirilevyä";
 "Add symbol" = "Lisää symboli";
@@ -264,10 +271,13 @@
 "Choose from library" = "Valitse kirjastosta";
 "Apply" = "Käytä";
 "Add" = "Lisää";
+"Annotate" = "Numeroi";
 "Undo" = "Kumoa";
 "Presets" = "Valmiit arvot";
 "Label type" = "Nimiön tyyppi";
+"Numbering order" = "Numerointijärjestys";
 "Track width" = "Johtimen leveys";
+"Annotate Schematic" = "Numeroi piirikaavio";
 "Reference (e.g. R12)" = "Viite (esim. R12)";
 "Value (e.g. 10k)" = "Arvo (esim. 10k)";
 "Library:Footprint (empty for none)" = "Kirjasto:Footprint (tyhjä, jos ei ole)";

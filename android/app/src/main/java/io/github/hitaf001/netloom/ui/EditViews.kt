@@ -532,6 +532,7 @@ fun SchematicEditBar(
     onRedo: () -> Unit,
     onToggleWireTool: () -> Unit,
     onSelectPlaceTool: (SchematicPlaceTool) -> Unit,
+    onAnnotate: () -> Unit,
     onRotate: () -> Unit,
     onMirror: (Boolean) -> Unit,
     onDelete: () -> Unit,
@@ -745,6 +746,16 @@ fun SchematicEditBar(
                         )
                     }
                 }
+
+                EditBarButton(
+                    icon = NetloomIcons.Annotate,
+                    description = tr("Annotate"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onAnnotate,
+                )
 
                 BarDivider(horizontalPadding = dividerPadding)
 
@@ -1030,6 +1041,97 @@ fun AddLabelDialog(
                 enabled = text.isNotBlank() && canEdit,
             ) {
                 Text(tr("Add"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("Cancel"))
+            }
+        },
+    )
+}
+
+/** Dialog for bulk-annotating symbol references across all sheets of the schematic. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AnnotateDialog(
+    initialOrder: Int,
+    initialReset: Boolean,
+    canEdit: Boolean,
+    onAnnotate: (order: Int, reset: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var order by rememberSaveable { mutableIntStateOf(initialOrder) }
+    var reset by rememberSaveable { mutableStateOf(initialReset) }
+    val orders = listOf(
+        0 to tr("By X position"),
+        1 to tr("By Y position"),
+    )
+    val modes = listOf(
+        false to tr("Keep existing references"),
+        true to tr("Renumber all symbols"),
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Annotate Schematic")) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = tr("Gives every symbol without a number (R?, U?) a reference, on all sheets."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Text(tr("Numbering order"), style = MaterialTheme.typography.labelLarge)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    orders.forEachIndexed { i, (value, label) ->
+                        SegmentedButton(
+                            selected = order == value,
+                            onClick = { order = value },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = orders.size),
+                            icon = {},
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    modes.forEachIndexed { i, (value, label) ->
+                        SegmentedButton(
+                            selected = reset == value,
+                            onClick = { reset = value },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = modes.size),
+                            icon = {},
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onAnnotate(order, reset) },
+                enabled = canEdit,
+            ) {
+                Text(tr("Annotate"))
             }
         },
         dismissButton = {

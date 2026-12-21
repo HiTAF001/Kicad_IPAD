@@ -243,6 +243,13 @@ struct SchematicEditBar: View {
             .help(String(localized: "Add"))
             .accessibilityLabel(String(localized: "Add"))
 
+            NamedIconButton(String(localized: "Annotate"),
+                            systemImage: "number",
+                            isActive: store.annotateSheetShown) {
+                store.openAnnotateSheet()
+            }
+            .disabled(!store.canEdit)
+
             barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate) {
                 store.rotateSchematicSelection()
             }
@@ -631,6 +638,66 @@ struct SchematicLabelSheet: View {
         guard !value.isEmpty, store.canEdit else { return }
         store.addSchematicLabel(text: value, kind: kind, angle: angle)
         dismiss()
+    }
+}
+
+// MARK: - Annotate schematic sheet
+
+struct AnnotateSchematicSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var order = 0
+    @State private var reset = false
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("Gives every symbol without a number (R?, U?) a reference, on all sheets.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section("Numbering order") {
+                    Picker("Numbering order", selection: $order) {
+                        Text("By X position").tag(0)
+                        Text("By Y position").tag(1)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+
+                Section {
+                    Picker("", selection: $reset) {
+                        Text("Keep existing references").tag(false)
+                        Text("Renumber all symbols").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            }
+            .navigationTitle("Annotate Schematic")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Annotate") {
+                        store.annotateSchematic(order: order, reset: reset)
+                        dismiss()
+                    }
+                    .disabled(!store.canEdit)
+                }
+            }
+            .onAppear {
+                guard !loaded else { return }
+                loaded = true
+                order = store.lastAnnotateOrder
+                reset = store.lastAnnotateReset
+            }
+        }
     }
 }
 

@@ -605,4 +605,14 @@
     <string name="t_wire_end">Конец провода</string>
     <string name="t_grid_point">Точка сетки</string>
     <string name="t_bus_entry">Вход шины</string>
+    <string name="t_annotate">Аннотировать</string>
+    <string name="t_annotate_schematic">Аннотировать схему</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">Присваивает обозначение каждому символу без номера (R?, U?) на всех листах.</string>
+    <string name="t_numbering_order">Порядок нумерации</string>
+    <string name="t_by_x_position">По положению X</string>
+    <string name="t_by_y_position">По положению Y</string>
+    <string name="t_keep_existing_references">Сохранить существующие обозначения</string>
+    <string name="t_renumber_all_symbols">Перенумеровать все символы</string>
+    <string name="t_references_changed">Изменено обозначений: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">У всех символов уже есть номер</string>
 </resources>

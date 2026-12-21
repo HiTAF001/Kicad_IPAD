@@ -472,6 +472,18 @@ object SchematicEdit {
     }
 
     /**
+     * Bulk-annotates all sheets of the schematic ([order]: 0 = by X, 1 = by Y; [reset]: renumber
+     * all symbols). Returns how many references changed.
+     */
+    fun annotate(doc: SchematicDocument, board: LoadedBoard, order: Int, reset: Boolean): Int {
+        var changed = 0
+        runEdit(doc, board) { dh, bh ->
+            changed = NativeCore.schEditAnnotate(dh, bh, order, reset)
+        }
+        return changed
+    }
+
+    /**
      * Previews an orthogonal wire from interleaved `x, y` stroke pairs.
      * Returns empty array when no wire is produced, else `[startKind, endKind, x0, y0, ...]`
      * where anchor kinds match `KP_SCH_ANCHOR_*`.

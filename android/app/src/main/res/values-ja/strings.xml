@@ -605,4 +605,14 @@
     <string name="t_wire_end">ワイヤーの端</string>
     <string name="t_grid_point">グリッド点</string>
     <string name="t_bus_entry">バスエントリー</string>
+    <string name="t_annotate">番号付け</string>
+    <string name="t_annotate_schematic">回路図に番号付け</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">番号のないすべてのシンボル (R?, U?) に全シートで参照記号を付けます。</string>
+    <string name="t_numbering_order">番号付けの順序</string>
+    <string name="t_by_x_position">X 位置順</string>
+    <string name="t_by_y_position">Y 位置順</string>
+    <string name="t_keep_existing_references">既存の参照記号を保持</string>
+    <string name="t_renumber_all_symbols">すべてのシンボルを再番号付け</string>
+    <string name="t_references_changed">変更した参照記号: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">すべてのシンボルに番号が付いています</string>
 </resources>

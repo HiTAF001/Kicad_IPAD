@@ -422,6 +422,16 @@ object NetloomIcons {
         }
     }
 
+    /** Hash / number sign: annotate schematic references. */
+    val Annotate: ImageVector by lazy {
+        strokeIcon("Annotate") {
+            moveTo(9.5f, 4.5f); lineTo(7.5f, 19.5f)
+            moveTo(16.5f, 4.5f); lineTo(14.5f, 19.5f)
+            moveTo(4.5f, 9f); lineTo(19.5f, 9f)
+            moveTo(4.5f, 15f); lineTo(19.5f, 15f)
+        }
+    }
+
     val Note: ImageVector by lazy {
         strokeIcon("Note") {
             moveTo(4f, 6f); lineTo(20f, 6f)

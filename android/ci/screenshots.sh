@@ -81,6 +81,7 @@ shoot_set() {
     shoot "${prefix}49-symbol-footprint" --es openSample pic_programmer_sch --es demo symbolfields
     shoot "${prefix}52-schematic-wire" --es openSample pic_programmer_sch --es demo schwire
     shoot "${prefix}53-schematic-label" --es openSample pic_programmer_sch --es demo schlabel
+    shoot "${prefix}54-annotate" --es openSample pic_programmer_sch --es demo annotate
 }
 
 adb logcat -c || true

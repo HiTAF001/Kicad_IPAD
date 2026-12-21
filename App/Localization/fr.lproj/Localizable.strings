@@ -91,6 +91,8 @@
 "The zones could not be filled." = "Impossible de remplir les zones.";
 "Filled %lld zones" = "%lld zones remplies";
 "Saved %@" = "%@ enregistré";
+"All symbols already have a number" = "Tous les symboles ont déjà un numéro";
+"References changed: %lld" = "Références modifiées : %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Échec de l’enregistrement : %@. Utilisez « Enregistrer sous » pour l’enregistrer ailleurs.";
 "New board" = "Nouvelle carte";
 "The schematic could not be compared with the board." = "Impossible de comparer le schéma avec la carte.";
@@ -255,6 +257,11 @@
 "Up" = "Haut";
 "Left" = "Gauche";
 "Down" = "Bas";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Donne une référence à chaque symbole sans numéro (R?, U?), sur toutes les feuilles.";
+"By X position" = "Par position X";
+"By Y position" = "Par position Y";
+"Keep existing references" = "Conserver les références existantes";
+"Renumber all symbols" = "Renuméroter tous les symboles";
 "Grid: %@" = "Grille : %@";
 "Updating the board" = "Mise à jour de la carte";
 "Add symbol" = "Ajouter un symbole";
@@ -264,10 +271,13 @@
 "Choose from library" = "Choisir dans la bibliothèque";
 "Apply" = "Appliquer";
 "Add" = "Ajouter";
+"Annotate" = "Annoter";
 "Undo" = "Annuler";
 "Presets" = "Préréglages";
 "Label type" = "Type d'étiquette";
+"Numbering order" = "Ordre de numérotation";
 "Track width" = "Largeur de piste";
+"Annotate Schematic" = "Annoter le schéma";
 "Reference (e.g. R12)" = "Référence (ex. R12)";
 "Value (e.g. 10k)" = "Valeur (ex. 10k)";
 "Library:Footprint (empty for none)" = "Bibliothèque:Empreinte (vide si aucune)";

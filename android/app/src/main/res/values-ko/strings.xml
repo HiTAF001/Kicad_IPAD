@@ -605,4 +605,14 @@
     <string name="t_wire_end">와이어 끝</string>
     <string name="t_grid_point">그리드 점</string>
     <string name="t_bus_entry">버스 엔트리</string>
+    <string name="t_annotate">주석 지정</string>
+    <string name="t_annotate_schematic">회로도 주석 지정</string>
+    <string name="t_gives_every_symbol_without_a_number_r_u_a_refere">번호가 없는 모든 심볼(R?, U?)에 모든 시트에서 참조를 지정합니다.</string>
+    <string name="t_numbering_order">번호 매기기 순서</string>
+    <string name="t_by_x_position">X 위치 기준</string>
+    <string name="t_by_y_position">Y 위치 기준</string>
+    <string name="t_keep_existing_references">기존 참조 유지</string>
+    <string name="t_renumber_all_symbols">모든 심볼 번호 다시 매기기</string>
+    <string name="t_references_changed">변경된 참조: %1$d</string>
+    <string name="t_all_symbols_already_have_a_number">모든 심볼에 이미 번호가 있습니다</string>
 </resources>

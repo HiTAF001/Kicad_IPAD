@@ -1125,6 +1125,15 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// Numbers symbols across all sheets (order: 0 = by X, 1 = by Y). Returns how many references changed.
+    func schAnnotate(order: Int, reset: Bool, in document: SchematicDocument) throws -> Int {
+        var changed: Int32 = 0
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_annotate(doc, board, Int32(order), reset ? 1 : 0, &changed, err, size)
+        }
+        return Int(changed)
+    }
+
     /// Pencil preview on a schematic sheet (no change): orthogonal wire with at most 2 bends.
     func schRoute(points: [SIMD2<Double>], grid: Double = 1.27, snapRadius: Double) -> SchematicWirePreview? {
         guard points.count >= 2 else { return nil }

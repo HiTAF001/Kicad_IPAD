@@ -91,6 +91,8 @@
 "The zones could not be filled." = "ゾーンを塗りつぶせませんでした。";
 "Filled %lld zones" = "%lld 個のゾーンを塗りつぶしました";
 "Saved %@" = "%@ を保存しました";
+"All symbols already have a number" = "すべてのシンボルに番号が付いています";
+"References changed: %lld" = "変更した参照記号: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "保存できませんでした: %@。「別名で保存」で別の場所に保存できます。";
 "New board" = "新しい基板";
 "The schematic could not be compared with the board." = "回路図を基板と比較できませんでした。";
@@ -255,6 +257,11 @@
 "Up" = "上";
 "Left" = "左";
 "Down" = "下";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "番号のないすべてのシンボル (R?, U?) に全シートで参照記号を付けます。";
+"By X position" = "X 位置順";
+"By Y position" = "Y 位置順";
+"Keep existing references" = "既存の参照記号を保持";
+"Renumber all symbols" = "すべてのシンボルを再番号付け";
 "Grid: %@" = "グリッド: %@";
 "Updating the board" = "基板を更新中";
 "Add symbol" = "シンボルを追加";
@@ -264,10 +271,13 @@
 "Choose from library" = "ライブラリから選択";
 "Apply" = "適用";
 "Add" = "追加";
+"Annotate" = "番号付け";
 "Undo" = "取り消す";
 "Presets" = "プリセット";
 "Label type" = "ラベルの種類";
+"Numbering order" = "番号付けの順序";
 "Track width" = "配線幅";
+"Annotate Schematic" = "回路図に番号付け";
 "Reference (e.g. R12)" = "リファレンス (例: R12)";
 "Value (e.g. 10k)" = "定数 (例: 10k)";
 "Library:Footprint (empty for none)" = "ライブラリ:フットプリント（なしは空欄）";

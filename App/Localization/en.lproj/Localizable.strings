@@ -91,6 +91,8 @@
 "The zones could not be filled." = "The zones could not be filled.";
 "Filled %lld zones" = "Filled %lld zones";
 "Saved %@" = "Saved %@";
+"All symbols already have a number" = "All symbols already have a number";
+"References changed: %lld" = "References changed: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Could not save: %@. Use \"Save as\" to save it somewhere else.";
 "New board" = "New board";
 "The schematic could not be compared with the board." = "The schematic could not be compared with the board.";
@@ -255,6 +257,11 @@
 "Up" = "Up";
 "Left" = "Left";
 "Down" = "Down";
+"Gives every symbol without a number (R?, U?) a reference, on all sheets." = "Gives every symbol without a number (R?, U?) a reference, on all sheets.";
+"By X position" = "By X position";
+"By Y position" = "By Y position";
+"Keep existing references" = "Keep existing references";
+"Renumber all symbols" = "Renumber all symbols";
 "Grid: %@" = "Grid: %@";
 "Updating the board" = "Updating the board";
 "Add symbol" = "Add symbol";
@@ -264,10 +271,13 @@
 "Choose from library" = "Choose from library";
 "Apply" = "Apply";
 "Add" = "Add";
+"Annotate" = "Annotate";
 "Undo" = "Undo";
 "Presets" = "Presets";
 "Label type" = "Label type";
+"Numbering order" = "Numbering order";
 "Track width" = "Track width";
+"Annotate Schematic" = "Annotate Schematic";
 "Reference (e.g. R12)" = "Reference (e.g. R12)";
 "Value (e.g. 10k)" = "Value (e.g. 10k)";
 "Library:Footprint (empty for none)" = "Library:Footprint (empty for none)";

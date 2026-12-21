@@ -266,7 +266,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
     // Back undoes one step at a time and ends at the start screen; only from there it leaves the app.
     BackHandler(
-        enabled = state.board != null || state.pcbUpdateShown || state.activeEditSheet != null || state.activePanel != null,
+        enabled = state.board != null || state.pcbUpdateShown || state.activeEditSheet != null || state.activePanel != null || state.annotateSheetShown,
         onBack = viewModel::goBack,
     )
 
@@ -449,6 +449,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onRedo = viewModel::redo,
                                         onToggleWireTool = viewModel::toggleSchematicWireTool,
                                         onSelectPlaceTool = viewModel::setSchematicPlaceTool,
+                                        onAnnotate = viewModel::showAnnotateSheet,
                                         onRotate = viewModel::rotateSchematicSelection,
                                         onMirror = viewModel::mirrorSchematicSelection,
                                         onDelete = viewModel::deleteSchematicSelection,
@@ -761,6 +762,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 canEdit = state.canEdit,
                 onAdd = viewModel::confirmSchematicLabel,
                 onDismiss = viewModel::dismissSchematicLabel,
+            )
+        }
+        if (state.annotateSheetShown) {
+            AnnotateDialog(
+                initialOrder = state.lastAnnotateOrder,
+                initialReset = state.lastAnnotateReset,
+                canEdit = state.canEdit,
+                onAnnotate = viewModel::annotateSchematic,
+                onDismiss = viewModel::dismissAnnotateSheet,
             )
         }
     }
