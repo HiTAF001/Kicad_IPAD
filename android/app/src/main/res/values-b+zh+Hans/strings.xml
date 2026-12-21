@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">在原理图中显示</string>
     <string name="t_items_selected">已选择 %1$d 个项目</string>
     <string name="t_select_none">取消选择</string>
+    <string name="t_moved_to_the_back_side">已移至底面</string>
+    <string name="t_moved_to_the_front_side">已移至顶面</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">剪贴板中没有原理图项目。</string>
+    <string name="t_the_clipboard_holds_no_board_items">剪贴板中没有电路板项目。</string>
 </resources>

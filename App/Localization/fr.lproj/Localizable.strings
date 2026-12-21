@@ -100,6 +100,14 @@
 "The file could not be read." = "Impossible de lire le fichier.";
 "The selected files are too large." = "Les fichiers sélectionnés sont trop volumineux.";
 "The folder is empty." = "Le dossier est vide.";
+"Moved to the back side" = "Déplacé vers la face arrière";
+"Moved to the front side" = "Déplacé vers la face avant";
+"%lld items deleted" = "%lld éléments supprimés";
+"These items cannot be copied." = "Ces éléments ne peuvent pas être copiés.";
+"%lld items copied" = "%lld éléments copiés";
+"The clipboard holds no schematic items." = "Le presse-papiers ne contient aucun élément de schéma.";
+"The clipboard holds no board items." = "Le presse-papiers ne contient aucun élément de carte.";
+"No matching part in the other view." = "Aucun composant correspondant dans l'autre vue.";
 "%@ has unsaved edits." = "%@ contient des modifications non enregistrées.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ a été modifié dans une autre app ou sur un autre appareil après son ouverture. Enregistrer ici remplacerait cette version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Remplir les zones";
 "Rotate 90° left" = "Pivoter de 90° à gauche";
 "Rotate 90° right" = "Pivoter de 90° à droite";
+"Flip to the other side" = "Retourner sur l'autre face";
+"Delete %lld items" = "Supprimer %lld éléments";
 "Delete: %@" = "Supprimer : %@";
 "Via diameter and hole" = "Diamètre et perçage du via";
 "Zone properties" = "Propriétés de la zone";
 "Add footprint" = "Ajouter une empreinte";
 "Board outline" = "Contour de la carte";
 "Save (unsaved changes)" = "Enregistrer (modifications non enregistrées)";
+"Stop selecting several items" = "Arrêter la sélection multiple";
+"Select several items" = "Sélectionner plusieurs éléments";
+"Copy" = "Copier";
+"Paste" = "Coller";
 "Draw wire" = "Tracer un fil";
 "Mirror left to right" = "Miroir gauche-droite";
 "Mirror top to bottom" = "Miroir haut-bas";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Dossier : %@";
 "Built-in library: %@" = "Bibliothèque intégrée : %@";
 "The first %lld footprints are listed; search to find others." = "Les %lld premières empreintes sont affichées ; utilisez la recherche pour trouver les autres.";
+"Placed on the back side below the board outline; drag it into place." = "Placée sur la face arrière sous le contour de la carte ; faites-la glisser à sa place.";
 "Placed on the front side below the board outline; drag it into place." = "Placée sur la face avant sous le contour de la carte ; faites-la glisser à sa place.";
 "Pick a footprint from the list." = "Choisissez une empreinte dans la liste.";
 "Comparing the schematic with the board…" = "Comparaison du schéma avec la carte…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Bord supérieur Y (mm)";
 "Search footprints" = "Rechercher des empreintes";
 "Rotation" = "Rotation";
+"Back side" = "Face arrière";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Votre adresse e-mail et vos sessions sont supprimées du serveur de licences, ainsi que toute licence obtenue via ce compte. Les achats sur l’App Store ne sont pas concernés.";
 "Buy Netloom Pro" = "Acheter Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Aucun net correspondant";
 "(unnamed)" = "(sans nom)";
 "Net: %@" = "Net : %@";
+"%lld items selected" = "%lld éléments sélectionnés";
 "snapped to pad/via centre" = "accroché au centre de la pastille/du via";
 "Tap the second point" = "Touchez le second point";
 "Tap the first point to measure (snaps to pad and via centres)" = "Touchez le premier point pour mesurer (s’accroche aux centres des pastilles et vias)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Ouvrir la feuille";
 "Other sheets" = "Autres feuilles";
 "Item underneath" = "Élément dessous";
+"Select none" = "Tout désélectionner";
+"Cut" = "Couper";
 "Selection" = "Sélection";
 "Pad" = "Pastille";
 "Arc track" = "Piste en arc";
@@ -607,6 +626,8 @@
 "Symbol" = "Symbole";
 "Sheet" = "Feuille";
 "Note" = "Note";
+"Show on board" = "Afficher sur la carte";
+"Show in schematic" = "Afficher dans le schéma";
 "Reset measurement" = "Réinitialiser la mesure";
 "Close measurement" = "Fermer la mesure";
 "Open a board to edit its stackup." = "Ouvrez une carte pour modifier son empilement.";

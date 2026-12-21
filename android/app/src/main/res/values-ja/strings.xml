@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">回路図で表示</string>
     <string name="t_items_selected">%1$d 個の項目を選択中</string>
     <string name="t_select_none">選択を解除</string>
+    <string name="t_moved_to_the_back_side">裏面に移動しました</string>
+    <string name="t_moved_to_the_front_side">表面に移動しました</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">クリップボードに回路図のアイテムがありません。</string>
+    <string name="t_the_clipboard_holds_no_board_items">クリップボードに基板のアイテムがありません。</string>
 </resources>

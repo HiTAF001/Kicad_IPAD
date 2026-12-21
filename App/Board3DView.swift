@@ -96,6 +96,7 @@ struct SolidOut {
 vertex SolidOut kp_solid_vertex(const device Vertex3* vertices [[buffer(0)]],
                                 constant Frame& f [[buffer(1)]],
                                 const device Instance* instances [[buffer(2)]],
+                                const device float* tints [[buffer(3)]],
                                 uint vid [[vertex_id]],
                                 uint iid [[instance_id]])
 {
@@ -107,7 +108,10 @@ vertex SolidOut kp_solid_vertex(const device Vertex3* vertices [[buffer(0)]],
     SolidOut out;
     out.world = float3(dot(m.row0, p), dot(m.row1, p), dot(m.row2, p));
     out.normal = float3(dot(m.row0.xyz, n), dot(m.row1.xyz, n), dot(m.row2.xyz, n));
-    out.color = float4(uchar4(v.color)) / 255.0;
+    // the parts of selected footprints in orange
+    float4 c = float4(uchar4(v.color)) / 255.0;
+    float t = tints[iid];
+    out.color = float4(mix(c.rgb, float3(1.0, 0.55, 0.12), t * 0.7), max(c.a, t));
     out.position = f.viewProjection * float4(out.world, 1.0);
     return out;
 }
@@ -173,6 +177,12 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
     private var scene: BoardScene?
     private var camera = kp_camera3d()
+    /// Footprints whose parts are drawn in the selection colour, and one float per instance for them.
+    private var selected: [Int32] = []
+    private var tints: MTLBuffer?
+    private var tintsScene: ObjectIdentifier?
+    /// A tap on a part (its board footprint) or on nothing (-1).
+    var onPick: ((Int) -> Void)?
     /// The whole board stays in sight when the view changes size, until the user moves or zooms it.
     private var keepFitted = true
     private var lastRequest = 0
@@ -305,6 +315,10 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         let twoFingerTap = UITapGestureRecognizer(target: self, action: #selector(handleTwoFingerTap(_:)))
         twoFingerTap.numberOfTouchesRequired = 2
         view.addGestureRecognizer(twoFingerTap)
+
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        tap.require(toFail: doubleTap)
+        view.addGestureRecognizer(tap)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -314,7 +328,13 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
     // MARK: - State from SwiftUI
 
-    func update(scene: BoardScene?, request: View3DRequest?) {
+    func update(scene: BoardScene?, request: View3DRequest?, selected: [Int32]) {
+        if selected != self.selected {
+            self.selected = selected
+            tintsScene = nil
+            view?.setNeedsDisplay()
+        }
+
         if scene !== self.scene {
             let first = self.scene == nil
             self.scene = scene
@@ -473,6 +493,50 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         show(.fit)
     }
 
+    /// The part under a tap, through the same camera the frame is drawn with.
+    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard let scene, let view, let aspect, view.bounds.width > 0, view.bounds.height > 0 else { return }
+
+        let p = gesture.location(in: view)
+        let nx = Float(p.x / view.bounds.width * 2 - 1)
+        let ny = Float(1 - p.y / view.bounds.height * 2)
+        let frame = kp_camera3d_frame(&camera, scene.handle, aspect, 1)
+        let m = withUnsafeBytes(of: frame.view_projection) { Array($0.bindMemory(to: Float.self)) }
+        let vp = simd_float4x4(columns: (SIMD4(m[0], m[1], m[2], m[3]), SIMD4(m[4], m[5], m[6], m[7]),
+                                         SIMD4(m[8], m[9], m[10], m[11]), SIMD4(m[12], m[13], m[14], m[15])))
+        let inverse = vp.inverse
+
+        // Metal's depth runs from 0 (near) to 1 (far)
+        func unproject(_ z: Float) -> SIMD3<Double> {
+            let w = inverse * SIMD4(nx, ny, z, 1)
+            return SIMD3(Double(w.x / w.w), Double(w.y / w.w), Double(w.z / w.w))
+        }
+
+        let near = unproject(0)
+        let far = unproject(1)
+        let d = far - near
+        onPick?(Int(kp_scene3d_pick(scene.handle, near.x, near.y, near.z, d.x, d.y, d.z)))
+    }
+
+    /// One float per instance: 1 for the parts of selected footprints.
+    private func tintBuffer(for scene: BoardScene) -> MTLBuffer? {
+        if tintsScene == ObjectIdentifier(scene), let tints {
+            return tints
+        }
+
+        let chosen = Set(selected)
+        var values = scene.instanceFootprints.map { $0 >= 0 && chosen.contains($0) ? Float(1) : Float(0) }
+
+        if values.isEmpty {
+            values = [0]
+        }
+
+        tints = device?.makeBuffer(bytes: values, length: values.count * MemoryLayout<Float>.stride,
+                                   options: .storageModeShared)
+        tintsScene = ObjectIdentifier(scene)
+        return tints
+    }
+
     private func zoom(by factor: Double, at point: CGPoint) {
         guard let scene, let view, view.bounds.height > 0, factor.isFinite, factor > 0 else { return }
 
@@ -531,11 +595,18 @@ final class SceneRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 }
             }
 
+            let tints = tintBuffer(for: scene)
+            let matrixBytes = MemoryLayout<Float>.stride * 12
+
             for batch in scene.batches {
+                guard let tints else { break }
+
                 encoder.setRenderPipelineState(batch.translucent ? glassPipeline : solidPipeline)
                 encoder.setDepthStencilState(batch.translucent ? glassState : solidState)
                 encoder.setVertexBuffer(scene.solidVertices, offset: batch.vertexOffset, index: 0)
                 encoder.setVertexBuffer(scene.instances, offset: batch.instanceOffset, index: 2)
+                encoder.setVertexBuffer(tints, offset: batch.instanceOffset / matrixBytes * MemoryLayout<Float>.stride,
+                                        index: 3)
                 encoder.drawIndexedPrimitives(type: .triangle, indexCount: batch.indexCount, indexType: .uint32,
                                               indexBuffer: scene.solidIndices, indexBufferOffset: batch.indexOffset,
                                               instanceCount: batch.instanceCount)
@@ -554,6 +625,10 @@ struct Board3DCanvas: UIViewRepresentable {
     let request: View3DRequest?
     /// The first look is from below.
     let fromBack: Bool
+    /// Footprints drawn in the selection colour.
+    var selected: [Int32] = []
+    /// A tap on a part (its board footprint) or on nothing (-1).
+    var onPick: (Int) -> Void = { _ in }
 
     func makeCoordinator() -> SceneRenderer {
         SceneRenderer()
@@ -566,7 +641,8 @@ struct Board3DCanvas: UIViewRepresentable {
     }
 
     func updateUIView(_ view: MTKView, context: Context) {
-        context.coordinator.update(scene: scene, request: request)
+        context.coordinator.onPick = onPick
+        context.coordinator.update(scene: scene, request: request, selected: selected)
     }
 
     static func dismantleUIView(_ view: MTKView, coordinator: SceneRenderer) {
@@ -587,7 +663,8 @@ struct Board3DScreen: View {
 
     var body: some View {
         ZStack {
-            Board3DCanvas(scene: scene, request: request, fromBack: store.flipped)
+            Board3DCanvas(scene: scene, request: request, fromBack: store.flipped,
+                          selected: store.selectedFootprints, onPick: { store.pick3D($0) })
                 .ignoresSafeArea()
                 .accessibilityLabel("3D view")
 

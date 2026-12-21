@@ -100,6 +100,14 @@
 "The file could not be read." = "The file could not be read.";
 "The selected files are too large." = "The selected files are too large.";
 "The folder is empty." = "The folder is empty.";
+"Moved to the back side" = "Moved to the back side";
+"Moved to the front side" = "Moved to the front side";
+"%lld items deleted" = "%lld items deleted";
+"These items cannot be copied." = "These items cannot be copied.";
+"%lld items copied" = "%lld items copied";
+"The clipboard holds no schematic items." = "The clipboard holds no schematic items.";
+"The clipboard holds no board items." = "The clipboard holds no board items.";
+"No matching part in the other view." = "No matching part in the other view.";
 "%@ has unsaved edits." = "%@ has unsaved edits.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Fill zones";
 "Rotate 90° left" = "Rotate 90° left";
 "Rotate 90° right" = "Rotate 90° right";
+"Flip to the other side" = "Flip to the other side";
+"Delete %lld items" = "Delete %lld items";
 "Delete: %@" = "Delete: %@";
 "Via diameter and hole" = "Via diameter and hole";
 "Zone properties" = "Zone properties";
 "Add footprint" = "Add footprint";
 "Board outline" = "Board outline";
 "Save (unsaved changes)" = "Save (unsaved changes)";
+"Stop selecting several items" = "Stop selecting several items";
+"Select several items" = "Select several items";
+"Copy" = "Copy";
+"Paste" = "Paste";
 "Draw wire" = "Draw wire";
 "Mirror left to right" = "Mirror left to right";
 "Mirror top to bottom" = "Mirror top to bottom";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Folder: %@";
 "Built-in library: %@" = "Built-in library: %@";
 "The first %lld footprints are listed; search to find others." = "The first %lld footprints are listed; search to find others.";
+"Placed on the back side below the board outline; drag it into place." = "Placed on the back side below the board outline; drag it into place.";
 "Placed on the front side below the board outline; drag it into place." = "Placed on the front side below the board outline; drag it into place.";
 "Pick a footprint from the list." = "Pick a footprint from the list.";
 "Comparing the schematic with the board…" = "Comparing the schematic with the board…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Top edge Y (mm)";
 "Search footprints" = "Search footprints";
 "Rotation" = "Rotation";
+"Back side" = "Back side";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected.";
 "Buy Netloom Pro" = "Buy Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "No matching net";
 "(unnamed)" = "(unnamed)";
 "Net: %@" = "Net: %@";
+"%lld items selected" = "%lld items selected";
 "snapped to pad/via centre" = "snapped to pad/via centre";
 "Tap the second point" = "Tap the second point";
 "Tap the first point to measure (snaps to pad and via centres)" = "Tap the first point to measure (snaps to pad and via centres)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Open sheet";
 "Other sheets" = "Other sheets";
 "Item underneath" = "Item underneath";
+"Select none" = "Select none";
+"Cut" = "Cut";
 "Selection" = "Selection";
 "Pad" = "Pad";
 "Arc track" = "Arc track";
@@ -607,6 +626,8 @@
 "Symbol" = "Symbol";
 "Sheet" = "Sheet";
 "Note" = "Note";
+"Show on board" = "Show on board";
+"Show in schematic" = "Show in schematic";
 "Reset measurement" = "Reset measurement";
 "Close measurement" = "Close measurement";
 "Open a board to edit its stackup." = "Open a board to edit its stackup.";

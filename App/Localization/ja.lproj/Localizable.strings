@@ -100,6 +100,14 @@
 "The file could not be read." = "ファイルを読み込めませんでした。";
 "The selected files are too large." = "選択したファイルが大きすぎます。";
 "The folder is empty." = "フォルダーが空です。";
+"Moved to the back side" = "裏面に移動しました";
+"Moved to the front side" = "表面に移動しました";
+"%lld items deleted" = "%lld 個の項目を削除しました";
+"These items cannot be copied." = "これらの項目はコピーできません。";
+"%lld items copied" = "%lld 個の項目をコピーしました";
+"The clipboard holds no schematic items." = "クリップボードに回路図のアイテムがありません。";
+"The clipboard holds no board items." = "クリップボードに基板のアイテムがありません。";
+"No matching part in the other view." = "もう一方のビューに対応する部品がありません。";
 "%@ has unsaved edits." = "%@ に保存されていない編集があります。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";
@@ -295,12 +303,18 @@
 "Fill zones" = "ゾーンを塗りつぶし";
 "Rotate 90° left" = "左に90°回転";
 "Rotate 90° right" = "右に90°回転";
+"Flip to the other side" = "反対の面へ反転";
+"Delete %lld items" = "%lld 個の項目を削除";
 "Delete: %@" = "削除: %@";
 "Via diameter and hole" = "ビアの直径と穴";
 "Zone properties" = "ゾーンのプロパティ";
 "Add footprint" = "フットプリントを追加";
 "Board outline" = "基板外形";
 "Save (unsaved changes)" = "保存 (未保存の変更あり)";
+"Stop selecting several items" = "複数選択を終了";
+"Select several items" = "複数の項目を選択";
+"Copy" = "コピー";
+"Paste" = "貼り付け";
 "Draw wire" = "ワイヤーを描く";
 "Mirror left to right" = "左右反転";
 "Mirror top to bottom" = "上下反転";
@@ -523,6 +537,7 @@
 "Folder: %@" = "フォルダ: %@";
 "Built-in library: %@" = "内蔵ライブラリ: %@";
 "The first %lld footprints are listed; search to find others." = "最初の %lld 個のフットプリントを表示しています。ほかは検索で見つけられます。";
+"Placed on the back side below the board outline; drag it into place." = "裏面の基板外形の下に配置されます。ドラッグして位置を決めてください。";
 "Placed on the front side below the board outline; drag it into place." = "表面の基板外形の下に配置されます。ドラッグして位置を決めてください。";
 "Pick a footprint from the list." = "リストからフットプリントを選んでください。";
 "Comparing the schematic with the board…" = "回路図と基板を比較しています…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "上端 Y (mm)";
 "Search footprints" = "フットプリントを検索";
 "Rotation" = "回転";
+"Back side" = "裏面";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "メールアドレスとセッションは、このアカウントで受け取ったライセンスとともにライセンスサーバーから削除されます。App Store での購入には影響しません。";
 "Buy Netloom Pro" = "Netloom Pro を購入";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "一致するネットはありません";
 "(unnamed)" = "(名前なし)";
 "Net: %@" = "ネット: %@";
+"%lld items selected" = "%lld 個の項目を選択中";
 "snapped to pad/via centre" = "パッド/ビアの中心にスナップ";
 "Tap the second point" = "2点目をタップ";
 "Tap the first point to measure (snaps to pad and via centres)" = "測定する1点目をタップ (パッドとビアの中心にスナップ)";
@@ -599,6 +616,8 @@
 "Open sheet" = "シートを開く";
 "Other sheets" = "他のシート";
 "Item underneath" = "下の項目";
+"Select none" = "選択を解除";
+"Cut" = "切り取り";
 "Selection" = "選択";
 "Pad" = "パッド";
 "Arc track" = "円弧配線";
@@ -607,6 +626,8 @@
 "Symbol" = "シンボル";
 "Sheet" = "シート";
 "Note" = "注記";
+"Show on board" = "基板で表示";
+"Show in schematic" = "回路図で表示";
 "Reset measurement" = "測定をリセット";
 "Close measurement" = "測定を閉じる";
 "Open a board to edit its stackup." = "スタックアップを編集するには基板を開いてください。";

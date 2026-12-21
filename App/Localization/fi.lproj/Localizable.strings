@@ -100,6 +100,14 @@
 "The file could not be read." = "Tiedostoa ei voitu lukea.";
 "The selected files are too large." = "Valitut tiedostot ovat liian suuria.";
 "The folder is empty." = "Kansio on tyhjä.";
+"Moved to the back side" = "Siirretty takapuolelle";
+"Moved to the front side" = "Siirretty etupuolelle";
+"%lld items deleted" = "%lld kohdetta poistettu";
+"These items cannot be copied." = "Näitä kohteita ei voi kopioida.";
+"%lld items copied" = "%lld kohdetta kopioitu";
+"The clipboard holds no schematic items." = "Leikepöydällä ei ole kaavion kohteita.";
+"The clipboard holds no board items." = "Leikepöydällä ei ole piirilevyn kohteita.";
+"No matching part in the other view." = "Toisessa näkymässä ei ole vastaavaa komponenttia.";
 "%@ has unsaved edits." = "Tiedostossa %@ on tallentamattomia muutoksia.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ on muutettu toisessa apissa tai toisella laitteella sen avaamisen jälkeen. Tallentaminen tässä korvaisi sen version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ on muutettu toisessa apissa tai toisella laitteella, esimerkiksi iCloud Driven tai OneDriven kautta.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Täytä alueet";
 "Rotate 90° left" = "Kierrä 90° vasemmalle";
 "Rotate 90° right" = "Kierrä 90° oikealle";
+"Flip to the other side" = "Käännä toiselle puolelle";
+"Delete %lld items" = "Poista %lld kohdetta";
 "Delete: %@" = "Poista: %@";
 "Via diameter and hole" = "Vian halkaisija ja reikä";
 "Zone properties" = "Alueen ominaisuudet";
 "Add footprint" = "Lisää footprint";
 "Board outline" = "Piirilevyn ääriviiva";
 "Save (unsaved changes)" = "Tallenna (tallentamattomia muutoksia)";
+"Stop selecting several items" = "Lopeta usean kohteen valinta";
+"Select several items" = "Valitse useita kohteita";
+"Copy" = "Kopioi";
+"Paste" = "Liitä";
 "Draw wire" = "Piirrä johdin";
 "Mirror left to right" = "Peilaa vaakasuunnassa";
 "Mirror top to bottom" = "Peilaa pystysuunnassa";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Kansio: %@";
 "Built-in library: %@" = "Sisäänrakennettu kirjasto: %@";
 "The first %lld footprints are listed; search to find others." = "Luettelossa on ensimmäiset %lld footprintia; löydät muut haulla.";
+"Placed on the back side below the board outline; drag it into place." = "Sijoitetaan takapuolelle piirilevyn ääriviivan alle; vedä se paikalleen.";
 "Placed on the front side below the board outline; drag it into place." = "Sijoitetaan etupuolelle piirilevyn ääriviivan alle; vedä se paikalleen.";
 "Pick a footprint from the list." = "Valitse footprint luettelosta.";
 "Comparing the schematic with the board…" = "Verrataan piirikaaviota piirilevyyn…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Yläreuna Y (mm)";
 "Search footprints" = "Hae footprinteja";
 "Rotation" = "Kierto";
+"Back side" = "Takapuoli";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Sähköpostiosoitteesi ja istuntosi poistetaan lisenssipalvelimelta yhdessä tilin kautta saatujen lisenssien kanssa. App Store -ostot eivät muutu.";
 "Buy Netloom Pro" = "Osta Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Ei vastaavaa nettiä";
 "(unnamed)" = "(nimetön)";
 "Net: %@" = "Netti: %@";
+"%lld items selected" = "%lld kohdetta valittu";
 "snapped to pad/via centre" = "tarttui padin/vian keskipisteeseen";
 "Tap the second point" = "Napauta toista pistettä";
 "Tap the first point to measure (snaps to pad and via centres)" = "Mittaa napauttamalla ensimmäistä pistettä (tarttuu padien ja viojen keskipisteisiin)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Avaa arkki";
 "Other sheets" = "Muut arkit";
 "Item underneath" = "Alla oleva kohde";
+"Select none" = "Poista valinta";
+"Cut" = "Leikkaa";
 "Selection" = "Valinta";
 "Pad" = "Padi";
 "Arc track" = "Kaarijohdin";
@@ -607,6 +626,8 @@
 "Symbol" = "Symboli";
 "Sheet" = "Arkki";
 "Note" = "Huomautus";
+"Show on board" = "Näytä piirilevyllä";
+"Show in schematic" = "Näytä piirikaaviossa";
 "Reset measurement" = "Nollaa mittaus";
 "Close measurement" = "Sulje mittaus";
 "Open a board to edit its stackup." = "Avaa piirilevy muokataksesi sen kerrosrakennetta.";

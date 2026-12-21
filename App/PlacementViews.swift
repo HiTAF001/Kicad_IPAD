@@ -158,6 +158,7 @@ private struct FootprintBrowser: View {
     @State private var reference = ""
     @State private var value = ""
     @State private var angle = 0.0
+    @State private var back = false
     @State private var showFolderPicker = false
     let onPick: ((FootprintID) -> Void)?
 
@@ -207,7 +208,7 @@ private struct FootprintBrowser: View {
                         Button("Place") {
                             if let footprint {
                                 store.placeFootprint(footprint, reference: trimmed(reference), value: trimmed(value),
-                                                     angle: angle)
+                                                     angle: angle, back: back)
                             }
                             dismiss()
                         }
@@ -367,10 +368,16 @@ private struct FootprintBrowser: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+
+                            Toggle("Back side", isOn: $back)
                         }
                     } footer: {
                         if onPick == nil {
-                            Text("Placed on the front side below the board outline; drag it into place.")
+                            if back {
+                                Text("Placed on the back side below the board outline; drag it into place.")
+                            } else {
+                                Text("Placed on the front side below the board outline; drag it into place.")
+                            }
                         }
                     }
                 }

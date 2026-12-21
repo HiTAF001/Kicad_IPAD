@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Şemada göster</string>
     <string name="t_items_selected">%1$d öğe seçili</string>
     <string name="t_select_none">Seçimi kaldır</string>
+    <string name="t_moved_to_the_back_side">Arka yüze taşındı</string>
+    <string name="t_moved_to_the_front_side">Ön yüze taşındı</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">Panoda şema öğesi yok.</string>
+    <string name="t_the_clipboard_holds_no_board_items">Panoda kart öğesi yok.</string>
 </resources>

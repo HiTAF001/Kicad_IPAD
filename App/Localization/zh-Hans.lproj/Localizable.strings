@@ -100,6 +100,14 @@
 "The file could not be read." = "无法读取文件。";
 "The selected files are too large." = "所选文件太大。";
 "The folder is empty." = "文件夹为空。";
+"Moved to the back side" = "已移至底面";
+"Moved to the front side" = "已移至顶面";
+"%lld items deleted" = "已删除 %lld 个项目";
+"These items cannot be copied." = "无法复制这些项目。";
+"%lld items copied" = "已复制 %lld 个项目";
+"The clipboard holds no schematic items." = "剪贴板中没有原理图项目。";
+"The clipboard holds no board items." = "剪贴板中没有电路板项目。";
+"No matching part in the other view." = "另一视图中没有对应的元件。";
 "%@ has unsaved edits." = "%@ 有未保存的编辑。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 在打开后已在其他应用或其他设备上被更改。在此保存将替换那个版本。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";
@@ -295,12 +303,18 @@
 "Fill zones" = "填充区域";
 "Rotate 90° left" = "向左旋转 90°";
 "Rotate 90° right" = "向右旋转 90°";
+"Flip to the other side" = "翻转到另一面";
+"Delete %lld items" = "删除 %lld 个项目";
 "Delete: %@" = "删除：%@";
 "Via diameter and hole" = "过孔直径和孔径";
 "Zone properties" = "区域属性";
 "Add footprint" = "添加封装";
 "Board outline" = "电路板外形";
 "Save (unsaved changes)" = "保存（有未保存的更改）";
+"Stop selecting several items" = "结束多选";
+"Select several items" = "选择多个项目";
+"Copy" = "复制";
+"Paste" = "粘贴";
 "Draw wire" = "绘制导线";
 "Mirror left to right" = "左右镜像";
 "Mirror top to bottom" = "上下镜像";
@@ -523,6 +537,7 @@
 "Folder: %@" = "文件夹：%@";
 "Built-in library: %@" = "内置库：%@";
 "The first %lld footprints are listed; search to find others." = "仅列出前 %lld 个封装；其他封装请通过搜索查找。";
+"Placed on the back side below the board outline; drag it into place." = "放置在底面、电路板外形下方；拖动到所需位置。";
 "Placed on the front side below the board outline; drag it into place." = "放置在顶面、电路板外形下方；拖动到所需位置。";
 "Pick a footprint from the list." = "从列表中选择一个封装。";
 "Comparing the schematic with the board…" = "正在比较原理图与电路板…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "上边缘 Y (mm)";
 "Search footprints" = "搜索封装";
 "Rotation" = "旋转";
+"Back side" = "底面";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "你的电子邮件地址和会话将从许可证服务器删除，通过该账户获得的许可证也会一并删除。App Store 购买不受影响。";
 "Buy Netloom Pro" = "购买 Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "没有匹配的网络";
 "(unnamed)" = "（未命名）";
 "Net: %@" = "网络：%@";
+"%lld items selected" = "已选择 %lld 个项目";
 "snapped to pad/via centre" = "已吸附到焊盘/过孔中心";
 "Tap the second point" = "轻点第二个点";
 "Tap the first point to measure (snaps to pad and via centres)" = "轻点第一个点开始测量（吸附到焊盘和过孔中心）";
@@ -599,6 +616,8 @@
 "Open sheet" = "打开图纸";
 "Other sheets" = "其他图纸";
 "Item underneath" = "下方项目";
+"Select none" = "取消选择";
+"Cut" = "剪切";
 "Selection" = "选择";
 "Pad" = "焊盘";
 "Arc track" = "圆弧走线";
@@ -607,6 +626,8 @@
 "Symbol" = "符号";
 "Sheet" = "图纸";
 "Note" = "注释";
+"Show on board" = "在电路板上显示";
+"Show in schematic" = "在原理图中显示";
 "Reset measurement" = "重置测量";
 "Close measurement" = "关闭测量";
 "Open a board to edit its stackup." = "打开电路板以编辑其层叠。";

@@ -100,6 +100,14 @@
 "The file could not be read." = "Не удалось прочитать файл.";
 "The selected files are too large." = "Выбранные файлы слишком велики.";
 "The folder is empty." = "Папка пуста.";
+"Moved to the back side" = "Перемещено на нижнюю сторону";
+"Moved to the front side" = "Перемещено на верхнюю сторону";
+"%lld items deleted" = "Удалено элементов: %lld";
+"These items cannot be copied." = "Эти элементы нельзя скопировать.";
+"%lld items copied" = "Скопировано элементов: %lld";
+"The clipboard holds no schematic items." = "В буфере обмена нет элементов схемы.";
+"The clipboard holds no board items." = "В буфере обмена нет элементов платы.";
+"No matching part in the other view." = "В другом представлении нет соответствующего компонента.";
 "%@ has unsaved edits." = "В %@ есть несохранённые изменения.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ изменён в другом приложении или на другом устройстве после открытия. Сохранение здесь заменит ту версию.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ изменён в другом приложении или на другом устройстве, например через iCloud Drive или OneDrive.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Заполнить зоны";
 "Rotate 90° left" = "Повернуть на 90° влево";
 "Rotate 90° right" = "Повернуть на 90° вправо";
+"Flip to the other side" = "Перевернуть на другую сторону";
+"Delete %lld items" = "Удалить элементы: %lld";
 "Delete: %@" = "Удалить: %@";
 "Via diameter and hole" = "Диаметр и отверстие переходного отверстия";
 "Zone properties" = "Свойства зоны";
 "Add footprint" = "Добавить посадочное место";
 "Board outline" = "Контур платы";
 "Save (unsaved changes)" = "Сохранить (есть несохранённые изменения)";
+"Stop selecting several items" = "Завершить множественный выбор";
+"Select several items" = "Выбрать несколько элементов";
+"Copy" = "Копировать";
+"Paste" = "Вставить";
 "Draw wire" = "Нарисовать провод";
 "Mirror left to right" = "Отразить слева направо";
 "Mirror top to bottom" = "Отразить сверху вниз";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Папка: %@";
 "Built-in library: %@" = "Встроенная библиотека: %@";
 "The first %lld footprints are listed; search to find others." = "Показаны первые посадочные места (%lld); остальные можно найти поиском.";
+"Placed on the back side below the board outline; drag it into place." = "Размещается на нижней стороне под контуром платы; перетащите его на место.";
 "Placed on the front side below the board outline; drag it into place." = "Размещается на верхней стороне под контуром платы; перетащите его на место.";
 "Pick a footprint from the list." = "Выберите посадочное место в списке.";
 "Comparing the schematic with the board…" = "Сравнение схемы с платой…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Верхний край Y (мм)";
 "Search footprints" = "Поиск посадочных мест";
 "Rotation" = "Поворот";
+"Back side" = "Нижняя сторона";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Адрес электронной почты и сеансы будут удалены с сервера лицензий вместе со всеми лицензиями, полученными через эту учётную запись. Покупки в App Store это не затронет.";
 "Buy Netloom Pro" = "Купить Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Цепей не найдено";
 "(unnamed)" = "(без имени)";
 "Net: %@" = "Цепь: %@";
+"%lld items selected" = "Выбрано элементов: %lld";
 "snapped to pad/via centre" = "привязано к центру площадки/отверстия";
 "Tap the second point" = "Коснитесь второй точки";
 "Tap the first point to measure (snaps to pad and via centres)" = "Коснитесь первой точки для измерения (привязка к центрам площадок и отверстий)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Открыть лист";
 "Other sheets" = "Другие листы";
 "Item underneath" = "Элемент ниже";
+"Select none" = "Снять выделение";
+"Cut" = "Вырезать";
 "Selection" = "Выбор";
 "Pad" = "Площадка";
 "Arc track" = "Дуговая дорожка";
@@ -607,6 +626,8 @@
 "Symbol" = "Символ";
 "Sheet" = "Лист";
 "Note" = "Примечание";
+"Show on board" = "Показать на плате";
+"Show in schematic" = "Показать на схеме";
 "Reset measurement" = "Сбросить измерение";
 "Close measurement" = "Закрыть измерение";
 "Open a board to edit its stackup." = "Откройте плату, чтобы изменить её стек слоёв.";

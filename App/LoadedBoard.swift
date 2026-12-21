@@ -854,6 +854,65 @@ final class LoadedBoard: @unchecked Sendable {
         return out.prefix(Int(max(n, 0))).map { PickedItem($0) }
     }
 
+    /// Items in a rectangle; inside: only those entirely inside (KiCad's left-to-right drag).
+    func pickRect(from a: SIMD2<Double>, to b: SIMD2<Double>, inside: Bool, visible: [UInt8], hiddenKinds: UInt32,
+                  flipped: Bool) -> [PickedItem] {
+        var out = [kp_item](repeating: kp_item(), count: 4096)
+        let capacity = Int32(out.count)
+
+        let n = visible.withUnsafeBufferPointer { vis -> Int32 in
+            out.withUnsafeMutableBufferPointer { o -> Int32 in
+                kp_board_pick_rect(handle, a.x, a.y, b.x, b.y, inside ? 1 : 0, vis.baseAddress, Int32(vis.count),
+                                   hiddenKinds, flipped ? 1 : 0, o.baseAddress, capacity)
+            }
+        }
+
+        return out.prefix(Int(min(max(n, 0), capacity))).map { PickedItem($0) }
+    }
+
+    /// Where KiCad rotates and flips these items.
+    func selectionCentre(_ items: [PickedItem]) -> SIMD2<Double>? {
+        let c = items.map { $0.cItem }
+        var x = 0.0
+        var y = 0.0
+        let ok = c.withUnsafeBufferPointer { kp_board_selection_centre(handle, $0.baseAddress, Int32(c.count), &x, &y) }
+        return ok != 0 ? SIMD2(x, y) : nil
+    }
+
+    /// Board items made from document items at or after first (the pasted ones).
+    func items(since first: Int) -> [PickedItem] {
+        var out = [kp_item](repeating: kp_item(), count: 4096)
+        let capacity = Int32(out.count)
+        let n = out.withUnsafeMutableBufferPointer { kp_board_items_since(handle, Int32(first), $0.baseAddress, capacity) }
+        return out.prefix(Int(min(max(n, 0), capacity))).map { PickedItem($0) }
+    }
+
+    /// The footprint of a symbol (sheet, index) of the schematic, on this board.
+    func crossFootprint(schematic: LoadedBoard, sheet: Int, symbol: Int) -> Int? {
+        let fp = kp_cross_footprint(handle, schematic.handle, Int32(sheet), Int32(symbol))
+        return fp >= 0 ? Int(fp) : nil
+    }
+
+    /// The symbols (sheet, index) of a footprint of this board in the schematic.
+    func crossSymbols(schematic: LoadedBoard, footprint: Int) -> [(sheet: Int, symbol: Int)] {
+        var sheets = [Int32](repeating: 0, count: 64)
+        var symbols = [Int32](repeating: 0, count: 64)
+        let n = sheets.withUnsafeMutableBufferPointer { sh in
+            symbols.withUnsafeMutableBufferPointer { sy in
+                kp_cross_symbols(handle, schematic.handle, Int32(footprint), sh.baseAddress, sy.baseAddress, 64)
+            }
+        }
+        return (0..<Int(min(max(n, 0), 64))).map { (Int(sheets[$0]), Int(symbols[$0])) }
+    }
+
+    /// What clipboard text holds: KP_CLIP_NONE, _BOARD, _FOOTPRINT or _SCHEMATIC.
+    static func clipboardKind(_ text: String) -> Int32 {
+        var utf8 = Array(text.utf8)
+        return utf8.withUnsafeMutableBytes { raw in
+            kp_clipboard_kind(raw.baseAddress?.assumingMemoryBound(to: CChar.self), raw.count)
+        }
+    }
+
     func snap(_ point: SIMD2<Double>, tolerance: Double, visible: [UInt8]) -> SIMD2<Double>? {
         var x = 0.0
         var y = 0.0
@@ -1035,6 +1094,82 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// Places a library footprint on the front or, with back, the back side.
+    func placeFootprint(_ footprint: LibraryFootprint, at position: SIMD2<Double>, angle: Double, back: Bool,
+                        reference: String, value: String, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            footprint.text.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Int32 in
+                footprint.id.withCString { f in
+                    reference.withCString { r in
+                        value.withCString { v in
+                            kp_edit_place_footprint(doc, board, raw.baseAddress?.assumingMemoryBound(to: CChar.self),
+                                                    raw.count, f, position.x, position.y, angle, back ? 1 : 0, r, v,
+                                                    err, size)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    func moveItems(_ items: [PickedItem], by delta: SIMD2<Double>, in document: BoardDocument) throws {
+        let c = items.map { $0.cItem }
+        try edit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer { kp_edit_move_items(doc, board, $0.baseAddress, Int32(c.count), delta.x, delta.y, err, size) }
+        }
+    }
+
+    func rotateItems(_ items: [PickedItem], about centre: SIMD2<Double>, degrees: Double, in document: BoardDocument) throws {
+        let c = items.map { $0.cItem }
+        try edit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer {
+                kp_edit_rotate_items(doc, board, $0.baseAddress, Int32(c.count), centre.x, centre.y, degrees, err, size)
+            }
+        }
+    }
+
+    /// To the other side about centre, left / right as KiCad 10 does by default.
+    func flipItems(_ items: [PickedItem], about centre: SIMD2<Double>, in document: BoardDocument) throws {
+        let c = items.map { $0.cItem }
+        try edit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer {
+                kp_edit_flip_items(doc, board, $0.baseAddress, Int32(c.count), centre.x, centre.y,
+                                   Int32(KP_FLIP_LEFT_RIGHT), err, size)
+            }
+        }
+    }
+
+    func deleteItems(_ items: [PickedItem], in document: BoardDocument) throws {
+        let c = items.map { $0.cItem }
+        try edit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer { kp_edit_delete_items(doc, board, $0.baseAddress, Int32(c.count), err, size) }
+        }
+    }
+
+    /// KiCad clipboard text of items relative to reference, or nil.
+    func copy(_ items: [PickedItem], reference: SIMD2<Double>, in document: BoardDocument) -> String? {
+        let c = items.map { $0.cItem }
+        var length = 0
+        let text = c.withUnsafeBufferPointer {
+            kp_doc_copy(document.handle, handle, $0.baseAddress, Int32(c.count), reference.x, reference.y, &length)
+        }
+        guard let text, length > 0 else { return nil }
+        return String(decoding: UnsafeRawBufferPointer(start: text, count: length), as: UTF8.self)
+    }
+
+    /// Pastes clipboard text at a point; returns the document position of the first pasted item.
+    func paste(_ text: String, at point: SIMD2<Double>, in document: BoardDocument) throws -> Int {
+        var first: Int32 = -1
+        var utf8 = Array(text.utf8)
+        try edit(document) { doc, board, err, size in
+            utf8.withUnsafeMutableBytes { raw in
+                kp_edit_paste(doc, board, raw.baseAddress?.assumingMemoryBound(to: CChar.self), raw.count,
+                              point.x, point.y, &first, err, size) > 0 ? 1 : 0
+            }
+        }
+        return Int(first)
+    }
+
     // MARK: - Schematic edits (main thread; items as picked on this sheet)
 
     private func schEdit(_ document: SchematicDocument,
@@ -1079,6 +1214,47 @@ final class LoadedBoard: @unchecked Sendable {
         try schEdit(document) { doc, board, err, size in
             kp_sch_edit_mirror(doc, board, &c, vertical ? 1 : 0, err, size)
         }
+    }
+
+    /// Items together, 90 degrees counter-clockwise about the half-grid point nearest their centre.
+    func schRotateItems(_ items: [PickedItem], in document: SchematicDocument) throws {
+        let c = items.map { $0.cItem }
+        try schEdit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer { kp_sch_edit_rotate_items(doc, board, $0.baseAddress, Int32(c.count), err, size) }
+        }
+    }
+
+    func schMirrorItems(_ items: [PickedItem], vertical: Bool, in document: SchematicDocument) throws {
+        let c = items.map { $0.cItem }
+        try schEdit(document) { doc, board, err, size in
+            c.withUnsafeBufferPointer {
+                kp_sch_edit_mirror_items(doc, board, $0.baseAddress, Int32(c.count), vertical ? 1 : 0, err, size)
+            }
+        }
+    }
+
+    /// KiCad clipboard text of items of the open sheet relative to reference, or nil.
+    func schCopy(_ items: [PickedItem], reference: SIMD2<Double>, in document: SchematicDocument) -> String? {
+        let c = items.map { $0.cItem }
+        var length = 0
+        let text = c.withUnsafeBufferPointer {
+            kp_sch_doc_copy(document.handle, handle, $0.baseAddress, Int32(c.count), reference.x, reference.y, &length)
+        }
+        guard let text, length > 0 else { return nil }
+        return String(decoding: UnsafeRawBufferPointer(start: text, count: length), as: UTF8.self)
+    }
+
+    /// Pastes into the open sheet; returns the document position of the first pasted item.
+    func schPaste(_ text: String, at point: SIMD2<Double>, in document: SchematicDocument) throws -> Int {
+        var first: Int32 = -1
+        var utf8 = Array(text.utf8)
+        try schEdit(document) { doc, board, err, size in
+            utf8.withUnsafeMutableBytes { raw in
+                kp_sch_edit_paste(doc, board, raw.baseAddress?.assumingMemoryBound(to: CChar.self), raw.count,
+                                  point.x, point.y, &first, err, size) > 0 ? 1 : 0
+            }
+        }
+        return Int(first)
     }
 
     func schDelete(_ items: [PickedItem], in document: SchematicDocument) throws {

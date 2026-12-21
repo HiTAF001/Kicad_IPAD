@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Näytä piirikaaviossa</string>
     <string name="t_items_selected">%1$d kohdetta valittu</string>
     <string name="t_select_none">Poista valinta</string>
+    <string name="t_moved_to_the_back_side">Siirretty takapuolelle</string>
+    <string name="t_moved_to_the_front_side">Siirretty etupuolelle</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">Leikepöydällä ei ole kaavion kohteita.</string>
+    <string name="t_the_clipboard_holds_no_board_items">Leikepöydällä ei ole piirilevyn kohteita.</string>
 </resources>

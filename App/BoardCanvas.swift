@@ -48,6 +48,8 @@ struct BoardCanvas: UIViewRepresentable {
     var onSchematicWireFinished: (@MainActor (SchematicWirePreview?) -> Void)? = nil
     /// Wire preview just committed, shown until the rebuilt schematic arrives.
     var pendingSchematicWire: SchematicWirePreview? = nil
+    /// The selection rectangle being drawn (nil = none).
+    var selectRect: SelectRect? = nil
 
     func makeCoordinator() -> BoardRenderer {
         BoardRenderer()
@@ -91,6 +93,7 @@ struct BoardCanvas: UIViewRepresentable {
                         fitTopInset: fitTopInset,
                         fitBottomInset: fitBottomInset,
                         schematicWire: schematicWire,
-                        pendingSchematicWire: pendingSchematicWire)
+                        pendingSchematicWire: pendingSchematicWire,
+                        selectRect: selectRect)
     }
 }

@@ -100,6 +100,14 @@
 "The file could not be read." = "Die Datei konnte nicht gelesen werden.";
 "The selected files are too large." = "Die ausgewählten Dateien sind zu groß.";
 "The folder is empty." = "Der Ordner ist leer.";
+"Moved to the back side" = "Auf die Unterseite verschoben";
+"Moved to the front side" = "Auf die Oberseite verschoben";
+"%lld items deleted" = "%lld Objekte gelöscht";
+"These items cannot be copied." = "Diese Objekte können nicht kopiert werden.";
+"%lld items copied" = "%lld Objekte kopiert";
+"The clipboard holds no schematic items." = "Die Zwischenablage enthält keine Schaltplan-Elemente.";
+"The clipboard holds no board items." = "Die Zwischenablage enthält keine Platinen-Elemente.";
+"No matching part in the other view." = "Kein passendes Bauteil in der anderen Ansicht.";
 "%@ has unsaved edits." = "%@ hat ungesicherte Änderungen.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ wurde nach dem Öffnen in einer anderen App oder auf einem anderen Gerät geändert. Speichern hier würde diese Version ersetzen.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ wurde in einer anderen App oder auf einem anderen Gerät geändert, zum Beispiel über iCloud Drive oder OneDrive.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Flächen füllen";
 "Rotate 90° left" = "90° nach links drehen";
 "Rotate 90° right" = "90° nach rechts drehen";
+"Flip to the other side" = "Auf die andere Seite umdrehen";
+"Delete %lld items" = "%lld Objekte löschen";
 "Delete: %@" = "Löschen: %@";
 "Via diameter and hole" = "Via-Durchmesser und Bohrung";
 "Zone properties" = "Flächeneigenschaften";
 "Add footprint" = "Footprint hinzufügen";
 "Board outline" = "Platinenumriss";
 "Save (unsaved changes)" = "Sichern (ungesicherte Änderungen)";
+"Stop selecting several items" = "Mehrfachauswahl beenden";
+"Select several items" = "Mehrere Objekte auswählen";
+"Copy" = "Kopieren";
+"Paste" = "Einfügen";
 "Draw wire" = "Leitung zeichnen";
 "Mirror left to right" = "Links-rechts spiegeln";
 "Mirror top to bottom" = "Oben-unten spiegeln";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Ordner: %@";
 "Built-in library: %@" = "Integrierte Bibliothek: %@";
 "The first %lld footprints are listed; search to find others." = "Die ersten %lld Footprints werden aufgelistet; weitere finden Sie über die Suche.";
+"Placed on the back side below the board outline; drag it into place." = "Wird auf der Unterseite unterhalb des Platinenumrisses platziert; ziehen Sie es an seinen Platz.";
 "Placed on the front side below the board outline; drag it into place." = "Wird auf der Oberseite unterhalb des Platinenumrisses platziert; ziehen Sie es an seinen Platz.";
 "Pick a footprint from the list." = "Wählen Sie einen Footprint aus der Liste.";
 "Comparing the schematic with the board…" = "Schaltplan wird mit der Platine verglichen…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Oberer Rand Y (mm)";
 "Search footprints" = "Footprints suchen";
 "Rotation" = "Drehung";
+"Back side" = "Unterseite";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-Mail-Adresse und Sitzungen werden vom Lizenzserver gelöscht, zusammen mit jeder Lizenz, die über das Konto kam. Käufe im App Store bleiben erhalten.";
 "Buy Netloom Pro" = "Netloom Pro kaufen";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Kein passendes Netz";
 "(unnamed)" = "(unbenannt)";
 "Net: %@" = "Netz: %@";
+"%lld items selected" = "%lld Objekte ausgewählt";
 "snapped to pad/via centre" = "an Pad-/Via-Mitte eingerastet";
 "Tap the second point" = "Zweiten Punkt antippen";
 "Tap the first point to measure (snaps to pad and via centres)" = "Zum Messen ersten Punkt antippen (rastet an Pad- und Via-Mitten ein)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Blatt öffnen";
 "Other sheets" = "Andere Blätter";
 "Item underneath" = "Darunterliegendes Objekt";
+"Select none" = "Auswahl aufheben";
+"Cut" = "Ausschneiden";
 "Selection" = "Auswahl";
 "Pad" = "Pad";
 "Arc track" = "Bogenleiterbahn";
@@ -607,6 +626,8 @@
 "Symbol" = "Symbol";
 "Sheet" = "Blatt";
 "Note" = "Notiz";
+"Show on board" = "Auf der Platine zeigen";
+"Show in schematic" = "Im Schaltplan zeigen";
 "Reset measurement" = "Messung zurücksetzen";
 "Close measurement" = "Messung schließen";
 "Open a board to edit its stackup." = "Öffne eine Platine, um ihren Lagenaufbau zu bearbeiten.";

@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">회로도에서 보기</string>
     <string name="t_items_selected">%1$d개 항목 선택됨</string>
     <string name="t_select_none">선택 해제</string>
+    <string name="t_moved_to_the_back_side">뒷면으로 이동됨</string>
+    <string name="t_moved_to_the_front_side">앞면으로 이동됨</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">클립보드에 회로도 항목이 없습니다.</string>
+    <string name="t_the_clipboard_holds_no_board_items">클립보드에 기판 항목이 없습니다.</string>
 </resources>

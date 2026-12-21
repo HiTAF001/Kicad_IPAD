@@ -159,6 +159,10 @@ struct SelectionCard: View {
                 Spacer(minLength: 0)
             }
 
+            if store.canShowInOtherView {
+                ShowInOtherViewButton()
+            }
+
             if store.selectedEditableZone != nil && store.canEdit {
                 Button {
                     store.openZoneProperties()
@@ -172,28 +176,33 @@ struct SelectionCard: View {
         .padding(12)
     }
 
-    private var kindName: String {
-        switch selection.item.itemType {
-        case .pad: return String(localized: "Pad")
-        case .via: return String(localized: "Via")
-        case .track: return String(localized: "Track")
-        case .arc: return String(localized: "Arc track")
-        case .footprint: return String(localized: "Footprint")
-        case .zone: return String(localized: "Copper zone")
-        case .shape: return String(localized: "Graphic")
-        case .text: return String(localized: "Text")
-        case .nothing: return String(localized: "Net")
-        case .schSymbol: return String(localized: "Symbol")
-        case .schPin: return String(localized: "Pin")
-        case .schWire: return String(localized: "Wire")
-        case .schJunction: return String(localized: "Junction")
-        case .schLabel: return String(localized: "Label")
-        case .schSheet: return String(localized: "Sheet")
-        case .schNote: return String(localized: "Note")
-        case .schSheetPin: return String(localized: "Sheet pin")
-        }
-    }
+    private var kindName: String { itemKindName(selection.item.itemType) }
+}
 
+/// The name of a kind of item, as the cards show it.
+func itemKindName(_ type: ItemType) -> String {
+    switch type {
+    case .pad: return String(localized: "Pad")
+    case .via: return String(localized: "Via")
+    case .track: return String(localized: "Track")
+    case .arc: return String(localized: "Arc track")
+    case .footprint: return String(localized: "Footprint")
+    case .zone: return String(localized: "Copper zone")
+    case .shape: return String(localized: "Graphic")
+    case .text: return String(localized: "Text")
+    case .nothing: return String(localized: "Net")
+    case .schSymbol: return String(localized: "Symbol")
+    case .schPin: return String(localized: "Pin")
+    case .schWire: return String(localized: "Wire")
+    case .schJunction: return String(localized: "Junction")
+    case .schLabel: return String(localized: "Label")
+    case .schSheet: return String(localized: "Sheet")
+    case .schNote: return String(localized: "Note")
+    case .schSheetPin: return String(localized: "Sheet pin")
+    }
+}
+
+extension SelectionCard {
     private var icon: String {
         switch selection.item.itemType {
         case .pad: return "square.fill"
@@ -213,6 +222,113 @@ struct SelectionCard: View {
         case .schNote: return "text.alignleft"
         case .schSheetPin: return "arrowtriangle.right"
         }
+    }
+}
+
+/// "Show on board" / "Show in schematic": the same part in the other view of the project.
+struct ShowInOtherViewButton: View {
+    @EnvironmentObject private var store: BoardStore
+
+    var body: some View {
+        Button {
+            store.showInOtherView()
+        } label: {
+            Label(store.isSchematicView ? String(localized: "Show on board") : String(localized: "Show in schematic"),
+                  systemImage: store.isSchematicView ? "cpu" : "doc.plaintext")
+                .font(.callout)
+        }
+        .buttonStyle(.bordered)
+    }
+}
+
+/// The card of several selected items: how many, and what can be done with them together.
+struct GroupCard: View {
+    @EnvironmentObject private var store: BoardStore
+
+    private var summary: String {
+        var counts: [ItemType: Int] = [:]
+
+        for item in store.multiSelection {
+            counts[item.itemType, default: 0] += 1
+        }
+
+        return counts.sorted { $0.value > $1.value }
+            .map { "\(itemKindName($0.key)) × \($0.value)" }
+            .joined(separator: ", ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "rectangle.dashed")
+                    .foregroundStyle(.tint)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(store.multiSelection.count) items selected")
+                        .font(.headline)
+
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .lineLimit(2)
+                }
+
+                Spacer()
+
+                Button {
+                    store.clearGroup()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color(uiColor: .tertiaryLabel))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Select none")
+            }
+            .padding(14)
+
+            Divider()
+
+            HStack(spacing: 8) {
+                Button {
+                    store.focusOnGroup()
+                } label: {
+                    Label("Focus", systemImage: "viewfinder")
+                        .font(.callout)
+                }
+                .buttonStyle(.bordered)
+
+                if store.editMode && store.canEdit {
+                    Button {
+                        store.copyGroup()
+                    } label: {
+                        Label("Copy", systemImage: "doc.on.doc")
+                            .font(.callout)
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button {
+                        store.cutGroup()
+                    } label: {
+                        Label("Cut", systemImage: "scissors")
+                            .font(.callout)
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                if store.canShowInOtherView {
+                    ShowInOtherViewButton()
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+        }
+        .frame(maxWidth: 380)
+        .background(Color(uiColor: .systemBackground).opacity(0.97),
+                    in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(uiColor: .separator)))
+        .shadow(color: .black.opacity(0.3), radius: 12, y: 4)
     }
 }
 

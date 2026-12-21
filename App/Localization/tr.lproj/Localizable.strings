@@ -100,6 +100,14 @@
 "The file could not be read." = "Dosya okunamadı.";
 "The selected files are too large." = "Seçilen dosyalar çok büyük.";
 "The folder is empty." = "Klasör boş.";
+"Moved to the back side" = "Arka yüze taşındı";
+"Moved to the front side" = "Ön yüze taşındı";
+"%lld items deleted" = "%lld öğe silindi";
+"These items cannot be copied." = "Bu öğeler kopyalanamıyor.";
+"%lld items copied" = "%lld öğe kopyalandı";
+"The clipboard holds no schematic items." = "Panoda şema öğesi yok.";
+"The clipboard holds no board items." = "Panoda kart öğesi yok.";
+"No matching part in the other view." = "Diğer görünümde eşleşen parça yok.";
 "%@ has unsaved edits." = "%@ üzerinde kaydedilmemiş düzenlemeler var.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Bölgeleri doldur";
 "Rotate 90° left" = "90° sola döndür";
 "Rotate 90° right" = "90° sağa döndür";
+"Flip to the other side" = "Diğer yüze çevir";
+"Delete %lld items" = "%lld öğeyi sil";
 "Delete: %@" = "Sil: %@";
 "Via diameter and hole" = "Via çapı ve deliği";
 "Zone properties" = "Bölge özellikleri";
 "Add footprint" = "Footprint ekle";
 "Board outline" = "Kart kenarı";
 "Save (unsaved changes)" = "Kaydet (kaydedilmemiş değişiklik var)";
+"Stop selecting several items" = "Çoklu seçimi bitir";
+"Select several items" = "Birden çok öğe seç";
+"Copy" = "Kopyala";
+"Paste" = "Yapıştır";
 "Draw wire" = "Tel çiz";
 "Mirror left to right" = "Sağ-sol aynala";
 "Mirror top to bottom" = "Alt-üst aynala";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Klasör: %@";
 "Built-in library: %@" = "Yerleşik kütüphane: %@";
 "The first %lld footprints are listed; search to find others." = "İlk %lld footprint listeleniyor; diğerlerini bulmak için arama yap.";
+"Placed on the back side below the board outline; drag it into place." = "Arka yüze, kart kenarının altına yerleştirilir; sürükleyerek yerine taşı.";
 "Placed on the front side below the board outline; drag it into place." = "Ön yüze, kart kenarının altına yerleştirilir; sürükleyerek yerine taşıyın.";
 "Pick a footprint from the list." = "Listeden bir footprint seçin.";
 "Comparing the schematic with the board…" = "Şema kartla karşılaştırılıyor…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Üst kenar Y (mm)";
 "Search footprints" = "Footprint ara";
 "Rotation" = "Döndürme";
+"Back side" = "Arka yüz";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-posta adresin ve oturumların, hesap üzerinden gelen lisanslarla birlikte lisans sunucusundan silinir. App Store satın almaları etkilenmez.";
 "Buy Netloom Pro" = "Netloom Pro satın al";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Eşleşen net yok";
 "(unnamed)" = "(adsız)";
 "Net: %@" = "Net: %@";
+"%lld items selected" = "%lld öğe seçili";
 "snapped to pad/via centre" = "pad/via merkezine tutundu";
 "Tap the second point" = "İkinci noktaya dokun";
 "Tap the first point to measure (snaps to pad and via centres)" = "Ölçmek için ilk noktaya dokun (pad ve via merkezlerine tutunur)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Sayfayı aç";
 "Other sheets" = "Diğer sayfalar";
 "Item underneath" = "Altındaki öğe";
+"Select none" = "Seçimi kaldır";
+"Cut" = "Kes";
 "Selection" = "Seçim";
 "Pad" = "Pad";
 "Arc track" = "Yay pist";
@@ -607,6 +626,8 @@
 "Symbol" = "Sembol";
 "Sheet" = "Sayfa";
 "Note" = "Not";
+"Show on board" = "Kartta göster";
+"Show in schematic" = "Şemada göster";
 "Reset measurement" = "Ölçümü sıfırla";
 "Close measurement" = "Ölçümü kapat";
 "Open a board to edit its stackup." = "Katman yığınını düzenlemek için bir kart aç.";

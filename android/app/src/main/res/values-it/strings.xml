@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Mostra nello schema</string>
     <string name="t_items_selected">%1$d elementi selezionati</string>
     <string name="t_select_none">Deseleziona tutto</string>
+    <string name="t_moved_to_the_back_side">Spostato sul lato inferiore</string>
+    <string name="t_moved_to_the_front_side">Spostato sul lato superiore</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">Gli appunti non contengono elementi dello schema.</string>
+    <string name="t_the_clipboard_holds_no_board_items">Gli appunti non contengono elementi della scheda.</string>
 </resources>

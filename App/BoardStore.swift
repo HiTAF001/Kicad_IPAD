@@ -3,6 +3,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import simd
 
@@ -125,6 +126,8 @@ struct Selection: Equatable {
 struct HighlightSpec: Equatable {
     var item: PickedItem
     var wholeNet: Bool
+    /// The rest of a multi-selection.
+    var others: [PickedItem] = []
 }
 
 /// Ask the renderer to frame a region.
@@ -238,6 +241,20 @@ final class BoardStore: ObservableObject {
     @Published private(set) var selection: Selection?
     @Published var highlightWholeNet = false
 
+    // several items at once (week plan step 3; see the extension at the end of this file)
+    @Published private(set) var selectTool = false
+    /// Two or more items selected together (one item stays in selection too).
+    @Published private(set) var multiSelection: [PickedItem] = []
+    /// The selection rectangle being drawn.
+    @Published private(set) var selectRect: SelectRect?
+    private var groupDrag: GroupDrag?
+    private var groupDragStart = SIMD2<Double>(0, 0)
+    private var lastTapPoint: SIMD2<Double>?
+    private var pendingCross: CrossSource?
+    private var nextCrossExplicit = false
+    /// Document position of the first pasted item, to select the pasted items after the rebuild.
+    private var pendingGroupSince: Int?
+
     // measuring
     @Published var measureMode = false {
         didSet {
@@ -298,6 +315,12 @@ final class BoardStore: ObservableObject {
 
             if !editMode && zoneDrawTool {
                 zoneDrawTool = false
+            }
+
+            if !editMode && (selectTool || !multiSelection.isEmpty) {
+                selectTool = false
+                multiSelection = []
+                selectRect = nil
             }
 
             if !editMode {
@@ -672,6 +695,10 @@ final class BoardStore: ObservableObject {
     }
 
     var highlight: HighlightSpec? {
+        if multiSelection.count >= 2 {
+            return HighlightSpec(item: multiSelection[0], wholeNet: false, others: Array(multiSelection.dropFirst()))
+        }
+
         guard let selection else { return nil }
         return HighlightSpec(item: selection.item,
                              wholeNet: (highlightWholeNet || selection.item.itemType == .nothing)
@@ -828,6 +855,17 @@ final class BoardStore: ObservableObject {
             }
 
         case "view3d":
+            setView3D(true)
+
+        case "multiselect":
+            runMultiSelectDemo(target: target)
+
+        case "crossprobe":
+            selectFootprint(target)
+            switchView()
+
+        case "select3d":
+            selectFootprint(target)
             setView3D(true)
 
         case "drc":
@@ -1180,6 +1218,9 @@ final class BoardStore: ObservableObject {
         flipped = false
         cursorText = nil
         selection = nil
+        selectTool = false
+        multiSelection = []
+        selectRect = nil
         highlightWholeNet = false
         measureMode = false
         editMode = false
@@ -1206,6 +1247,7 @@ final class BoardStore: ObservableObject {
         clearSchematicTools()
         fitToken += 1
         watch(watchList())
+        applyCrossProbe()
     }
 
     // MARK: - Board and schematic of a project
@@ -1215,6 +1257,7 @@ final class BoardStore: ObservableObject {
     func switchView() {
         guard canSwitchView, let current = board, let project else { return }
 
+        noteCrossProbe()
         clearSchematicTools()
 
         let parked = ParkedView(board: current, document: document, fileURL: fileURL, docState: docState,
@@ -1266,6 +1309,7 @@ final class BoardStore: ObservableObject {
             parkedView = parked
             present(view)
         case .failure(let error):
+            dropCrossProbe()
             errorMessage = error.localizedDescription
         }
     }
@@ -1592,6 +1636,16 @@ final class BoardStore: ObservableObject {
         guard let board else { return }
 
         setCursor(point)
+        lastTapPoint = point
+
+        if selectTool && editMode {
+            toggleGroupItem(at: point, tolerance: tolerance)
+            return
+        }
+
+        if !multiSelection.isEmpty {
+            multiSelection = []
+        }
 
         if measureMode {
             measureTap(at: point, tolerance: tolerance)
@@ -1689,6 +1743,7 @@ final class BoardStore: ObservableObject {
 
     func clearSelection() {
         selection = nil
+        multiSelection = []
         highlightWholeNet = false
     }
 
@@ -1777,6 +1832,8 @@ final class BoardStore: ObservableObject {
         case item(PickedItem)
         /// A footprint found again by its reference (undo/redo may shift indices).
         case footprint(reference: String, index: Int)
+        /// Several items at once (one stays the selection, more the group).
+        case items([PickedItem])
     }
 
     private func showToast(_ text: String, isError: Bool = false, offersUndo: Bool = false) {
@@ -1877,6 +1934,12 @@ final class BoardStore: ObservableObject {
             visibleSlots = visibleSlots.filter { $0 < slotCount }
             restoreSelection(reselect, on: loaded)
 
+            if case .items(let list) = reselect {
+                restoreGroup(list, on: loaded)
+            } else {
+                restoreGroup([], on: loaded)
+            }
+
             if focusAfterRebuild {
                 focusAfterRebuild = false
                 focusOnSelection()
@@ -1936,6 +1999,9 @@ final class BoardStore: ObservableObject {
         case .item(let it):
             item = it
 
+        case .items(let list):
+            item = list.count == 1 ? list[0] : nil
+
         case .footprint(let reference, let index):
             let matches = loaded.footprints.filter { $0.reference == reference }
 
@@ -1969,6 +2035,11 @@ final class BoardStore: ObservableObject {
     }
 
     func rotateSelection(by degrees: Double) {
+        if isGroup && !isSchematicView {
+            rotateGroup(by: degrees)
+            return
+        }
+
         if isSchematicView {
             rotateSchematicSelection()
             return
@@ -2001,6 +2072,11 @@ final class BoardStore: ObservableObject {
     }
 
     func deleteSelection() {
+        if isGroup {
+            deleteGroup()
+            return
+        }
+
         if isSchematicView {
             deleteSchematicSelection()
             return
@@ -2099,6 +2175,10 @@ final class BoardStore: ObservableObject {
     // MARK: - Dragging footprints
 
     func dragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool {
+        if let group = groupDragCanBegin(at: point, tolerance: tolerance) {
+            return group
+        }
+
         if isSchematicView {
             return schematicDragCanBegin(at: point, tolerance: tolerance)
         }
@@ -2113,6 +2193,10 @@ final class BoardStore: ObservableObject {
 
     /// Offset that puts the footprint anchor on the grid.
     func dragSnapped(_ raw: SIMD2<Double>) -> SIMD2<Double> {
+        if let group = groupDragSnapped(raw) {
+            return group
+        }
+
         if isSchematicView {
             return (raw / 1.27).rounded(.toNearestOrAwayFromZero) * 1.27 // KiCad's 50 mil schematic grid
         }
@@ -2127,6 +2211,10 @@ final class BoardStore: ObservableObject {
     }
 
     func dragEnded(_ raw: SIMD2<Double>) {
+        if groupDragEnded(raw) {
+            return
+        }
+
         if isSchematicView {
             schematicDragEnded(raw)
             return
@@ -3113,18 +3201,33 @@ final class BoardStore: ObservableObject {
     }
 
     func rotateSchematicSelection() {
+        if isGroup {
+            rotateGroup()
+            return
+        }
+
         guard schematicCanRotate, let item = schematicEditItem else { return }
 
         performSchematic(.item(item)) { board, doc in try board.schRotate(item, in: doc) }
     }
 
     func mirrorSchematicSelection(vertical: Bool) {
+        if isGroup {
+            mirrorGroup(vertical: vertical)
+            return
+        }
+
         guard schematicCanRotate, let item = schematicEditItem else { return }
 
         performSchematic(.item(item)) { board, doc in try board.schMirror(item, vertical: vertical, in: doc) }
     }
 
     func deleteSchematicSelection() {
+        if isGroup {
+            deleteGroup()
+            return
+        }
+
         guard let item = schematicEditItem else { return }
 
         let title = selection?.info.title ?? ""
@@ -3422,7 +3525,7 @@ final class BoardStore: ObservableObject {
 
     /// Places a library footprint below the board (as KiCad does), selected for moving.
     func placeFootprint(_ footprint: LibraryFootprint, reference: String, value: String, angle: Double,
-                        focus: Bool = true) {
+                        back: Bool = false, focus: Bool = true) {
         guard let board else { return }
 
         let b = board.bounds
@@ -3431,7 +3534,12 @@ final class BoardStore: ObservableObject {
         focusAfterRebuild = focus
 
         let placed = perform(.footprint(reference: reference, index: index)) { board, doc in
-            try board.addFootprint(footprint, at: position, angle: angle, reference: reference, value: value, in: doc)
+            if back {
+                try board.placeFootprint(footprint, at: position, angle: angle, back: true, reference: reference,
+                                         value: value, in: doc)
+            } else {
+                try board.addFootprint(footprint, at: position, angle: angle, reference: reference, value: value, in: doc)
+            }
         }
 
         if !placed {
@@ -3949,5 +4057,529 @@ enum FileReader {
         }
 
         return files
+    }
+}
+
+// MARK: - Several items at once, flipping, the clipboard, cross-probing (week plan step 3)
+
+/// A selection rectangle in board millimetres: drawn left to right it takes only what lies inside.
+struct SelectRect: Equatable {
+    var start: SIMD2<Double>
+    var end: SIMD2<Double>
+    var inside: Bool { end.x >= start.x }
+}
+
+/// What a one-finger drag does while a group selection is possible.
+private enum GroupDrag {
+    case rect
+    case move
+}
+
+/// The selection to find in the other view of the project after switchView.
+private struct CrossSource {
+    var items: [PickedItem]
+    var fromSchematic: Bool
+    var sheet: Int
+    var explicit: Bool
+}
+
+extension BoardStore {
+    /// The select tool: a drag draws a selection rectangle, a tap adds or removes an item.
+    func setSelectTool(_ enabled: Bool) {
+        guard enabled != selectTool else { return }
+
+        if enabled {
+            guard editMode, canEdit else { return }
+
+            drawTool = false
+            zoneDrawTool = false
+            clearSchematicTools()
+
+            if multiSelection.isEmpty, let item = groupItem {
+                multiSelection = [item]
+            }
+        }
+
+        selectTool = enabled
+    }
+
+    /// The one item a group starts from: the item the edit bar works on.
+    private var groupItem: PickedItem? {
+        if isSchematicView {
+            return schematicEditItem
+        }
+
+        if let fp = editFootprint {
+            return .footprint(Int32(fp))
+        }
+
+        guard let item = selection?.item else { return nil }
+
+        switch item.itemType {
+        case .track, .arc, .via, .shape, .text, .zone: return item
+        default: return nil
+        }
+    }
+
+    /// The items a group action works on: the group, else the one selected item.
+    var groupItems: [PickedItem] {
+        multiSelection.isEmpty ? (groupItem.map { [$0] } ?? []) : multiSelection
+    }
+
+    var isGroup: Bool { multiSelection.count >= 2 }
+
+    /// Whether Copy has something to copy.
+    var canCopy: Bool { editMode && !groupItems.isEmpty }
+
+    private func sameItem(_ a: PickedItem, _ b: PickedItem) -> Bool { a.type == b.type && a.index == b.index }
+
+    /// One item keeps the normal selection card and edit bar; several show the group card.
+    func setGroup(_ items: [PickedItem]) {
+        switch items.count {
+        case 0:
+            multiSelection = []
+            selection = nil
+        case 1:
+            select(items[0], candidates: items, tapPoint: nil)
+            multiSelection = items
+        default:
+            multiSelection = items
+            selection = nil
+        }
+
+        highlightWholeNet = false
+    }
+
+    func clearGroup() {
+        multiSelection = []
+        selection = nil
+        selectRect = nil
+    }
+
+    private func groupCandidates(at point: SIMD2<Double>, tolerance: Double) -> [PickedItem] {
+        guard let board else { return [] }
+
+        let hits = board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
+                              hiddenKinds: hiddenKindMask(), flipped: isSchematicView ? false : flipped)
+        return isSchematicView ? schematicEditCandidates(hits) : editCandidates(hits)
+    }
+
+    /// A tap with the select tool adds the item under the finger to the group or takes it out.
+    func toggleGroupItem(at point: SIMD2<Double>, tolerance: Double) {
+        guard let hit = groupCandidates(at: point, tolerance: tolerance).first else { return }
+
+        let current = groupItems
+        let next = current.contains { sameItem($0, hit) } ? current.filter { !sameItem($0, hit) } : current + [hit]
+        setGroup(next)
+    }
+
+    /// Called first by dragCanBegin: a drag on the group moves it, elsewhere the select tool draws a rectangle.
+    func groupDragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool? {
+        groupDrag = nil
+
+        guard editMode, canEdit, selectTool || isGroup else { return nil }
+
+        if isGroup || (selectTool && !multiSelection.isEmpty) {
+            let hits = groupCandidates(at: point, tolerance: tolerance)
+
+            if hits.contains(where: { h in multiSelection.contains { sameItem($0, h) } }) {
+                groupDrag = .move
+                return true
+            }
+        }
+
+        guard selectTool else { return nil }
+
+        groupDrag = .rect
+        groupDragStart = point
+        selectRect = SelectRect(start: point, end: point)
+        return true
+    }
+
+    private var groupStep: Double { isSchematicView ? 1.27 : gridStep }
+
+    private func snapGroup(_ p: SIMD2<Double>) -> SIMD2<Double> {
+        let step = groupStep
+
+        guard step > 0 else { return p }
+
+        return (p / step).rounded(.toNearestOrAwayFromZero) * step
+    }
+
+    /// dragSnapped while a group drag runs; nil otherwise.
+    func groupDragSnapped(_ raw: SIMD2<Double>) -> SIMD2<Double>? {
+        switch groupDrag {
+        case .rect:
+            selectRect = SelectRect(start: groupDragStart, end: groupDragStart + raw)
+            return SIMD2(0, 0)
+        case .move:
+            return snapGroup(raw)
+        case nil:
+            return nil
+        }
+    }
+
+    /// dragEnded while a group drag runs; false when no group drag runs.
+    func groupDragEnded(_ raw: SIMD2<Double>) -> Bool {
+        guard let mode = groupDrag, let board else { return false }
+
+        groupDrag = nil
+
+        if mode == .rect {
+            let rect = SelectRect(start: groupDragStart, end: groupDragStart + raw)
+            selectRect = nil
+            let found = board.pickRect(from: rect.start, to: rect.end, inside: rect.inside, visible: visibilityBytes(),
+                                       hiddenKinds: hiddenKindMask(), flipped: isSchematicView ? false : flipped)
+            var merged = groupItems
+
+            for item in found where !merged.contains(where: { sameItem($0, item) }) {
+                merged.append(item)
+            }
+
+            setGroup(merged)
+            return true
+        }
+
+        let delta = snapGroup(raw)
+        let items = groupItems
+
+        guard simd_length(delta) > 1e-6, !items.isEmpty else { return true }
+
+        if isSchematicView {
+            performSchematic(.items(items)) { board, doc in try board.schMove(items, by: delta, in: doc) }
+        } else if perform(.items(items), { board, doc in try board.moveItems(items, by: delta, in: doc) }) {
+            dragPreview = delta
+        }
+
+        return true
+    }
+
+    /// Rotates the group; the schematic always turns 90° counter-clockwise, as KiCad's R.
+    func rotateGroup(by degrees: Double = 90) {
+        let items = groupItems
+
+        guard !items.isEmpty, let board else { return }
+
+        if isSchematicView {
+            performSchematic(.items(items)) { board, doc in try board.schRotateItems(items, in: doc) }
+            return
+        }
+
+        guard let centre = board.selectionCentre(items) else { return }
+
+        perform(.items(items)) { board, doc in try board.rotateItems(items, about: centre, degrees: degrees, in: doc) }
+    }
+
+    /// Flips the group (or the selected footprint) to the other side, as KiCad's F.
+    func flipGroup() {
+        let items = groupItems
+
+        guard !isSchematicView, !items.isEmpty, let board, let centre = board.selectionCentre(items) else { return }
+
+        let toBack = items.contains {
+            $0.itemType == .footprint && Int($0.index) < board.footprints.count && !board.footprints[Int($0.index)].back
+        }
+
+        if perform(.items(items), { board, doc in try board.flipItems(items, about: centre, in: doc) }) {
+            showToast(toBack ? String(localized: "Moved to the back side") : String(localized: "Moved to the front side"))
+        }
+    }
+
+    /// Mirrors the schematic group: vertical = top and bottom (KiCad's X), else left and right (Y).
+    func mirrorGroup(vertical: Bool) {
+        let items = groupItems
+
+        guard isSchematicView, !items.isEmpty else { return }
+
+        performSchematic(.items(items)) { board, doc in try board.schMirrorItems(items, vertical: vertical, in: doc) }
+    }
+
+    func deleteGroup() {
+        let items = groupItems
+
+        guard !items.isEmpty else { return }
+
+        let deleted: Bool
+
+        if isSchematicView {
+            deleted = performSchematic(.none) { board, doc in try board.schDelete(items, in: doc) }
+        } else {
+            deleted = perform(.none) { board, doc in try board.deleteItems(items, in: doc) }
+        }
+
+        if deleted {
+            multiSelection = []
+            selection = nil
+            showToast(String(localized: "\(items.count) items deleted"), offersUndo: true)
+        }
+    }
+
+    private func groupBounds(_ items: [PickedItem]) -> BoardBounds? {
+        guard let board else { return nil }
+
+        var out: BoardBounds?
+
+        for item in items {
+            guard let b = board.bounds(of: item, wholeNet: false) else { continue }
+
+            if let o = out {
+                out = BoardBounds(minX: min(o.minX, b.minX), minY: min(o.minY, b.minY),
+                                  maxX: max(o.maxX, b.maxX), maxY: max(o.maxY, b.maxY))
+            } else {
+                out = b
+            }
+        }
+
+        return out
+    }
+
+    func focusOnGroup() {
+        if let b = groupBounds(groupItems) {
+            focus(on: b, minSize: 3, reserveRight: true)
+        }
+    }
+
+    /// Copies the group as KiCad clipboard text, which KiCad can paste too.
+    @discardableResult
+    func copyGroup() -> Bool {
+        let items = groupItems
+
+        guard !items.isEmpty, let board else { return false }
+
+        var text: String?
+
+        if isSchematicView, let schDocument, let b = groupBounds(items) {
+            text = board.schCopy(items, reference: snapGroup(SIMD2(b.midX, (b.minY + b.maxY) / 2)), in: schDocument)
+        } else if let document, let centre = board.selectionCentre(items) {
+            text = board.copy(items, reference: snapGroup(centre), in: document)
+        }
+
+        guard let text, !text.isEmpty else {
+            showToast(String(localized: "These items cannot be copied."), isError: true)
+            return false
+        }
+
+        UIPasteboard.general.string = text
+        showToast(String(localized: "\(items.count) items copied"))
+        return true
+    }
+
+    func cutGroup() {
+        if copyGroup() {
+            deleteGroup()
+        }
+    }
+
+    /// Pastes KiCad clipboard text at the last tapped point (else the middle of the board); the pasted items become the group.
+    func pasteClipboard() {
+        guard editMode, canEdit, let board else { return }
+
+        let text = UIPasteboard.general.string ?? ""
+        let kind = LoadedBoard.clipboardKind(text)
+        let fits = isSchematicView ? kind == Int32(KP_CLIP_SCHEMATIC)
+                                   : kind == Int32(KP_CLIP_BOARD) || kind == Int32(KP_CLIP_FOOTPRINT)
+
+        guard fits else {
+            showToast(isSchematicView ? String(localized: "The clipboard holds no schematic items.")
+                                      : String(localized: "The clipboard holds no board items."), isError: true)
+            return
+        }
+
+        let b = board.bounds
+        let at = snapGroup(lastTapPoint ?? SIMD2(b.midX, (b.minY + b.maxY) / 2))
+        var first = -1
+
+        let pasted: Bool
+
+        if isSchematicView {
+            pasted = performSchematic(.none) { board, doc in first = try board.schPaste(text, at: at, in: doc) }
+        } else {
+            pasted = perform(.none) { board, doc in first = try board.paste(text, at: at, in: doc) }
+        }
+
+        if pasted && first >= 0 {
+            pendingGroupSince = first
+        }
+    }
+
+    /// The group after a rebuild: the same items, or the pasted ones.
+    func restoreGroup(_ items: [PickedItem], on loaded: LoadedBoard) {
+        if let since = pendingGroupSince {
+            pendingGroupSince = nil
+            setGroup(loaded.items(since: since))
+            return
+        }
+
+        if items.count >= 2 {
+            multiSelection = items
+            selection = nil
+        } else {
+            multiSelection = []
+        }
+    }
+
+    // MARK: Cross-probing: the same part in the schematic, on the board and in 3D
+
+    private func crossSource(explicit: Bool) -> CrossSource? {
+        guard let board else { return nil }
+
+        let items = multiSelection.isEmpty ? (selection.map { [$0.item] } ?? []) : multiSelection
+
+        guard !items.isEmpty else { return nil }
+
+        return CrossSource(items: items, fromSchematic: board.isSchematic, sheet: board.sheetIndex, explicit: explicit)
+    }
+
+    /// Whether the selection has a part to show in the other view ("Show on board" / "Show in schematic").
+    var canShowInOtherView: Bool {
+        guard canSwitchView else { return false }
+
+        let items = multiSelection.isEmpty ? (selection.map { [$0.item] } ?? []) : multiSelection
+        return items.contains { item in
+            item.itemType == .footprint || item.itemType == .schSymbol ||
+                (item.itemType == .schPin && item.footprint >= 0) || (!isSchematicView && item.footprint >= 0)
+        }
+    }
+
+    /// "Show on board" / "Show in schematic": the other view with the same part selected.
+    func showInOtherView() {
+        guard canShowInOtherView else { return }
+
+        nextCrossExplicit = true
+        switchView()
+        nextCrossExplicit = false
+    }
+
+    /// Remembers the selection before switchView changes the view.
+    func noteCrossProbe() {
+        pendingCross = crossSource(explicit: nextCrossExplicit)
+    }
+
+    func dropCrossProbe() {
+        pendingCross = nil
+    }
+
+    /// Selects in the view just shown what was selected in the other one.
+    func applyCrossProbe() {
+        guard let source = pendingCross else { return }
+
+        pendingCross = nil
+
+        guard let board, let other = parkedView?.board, board.isSchematic != source.fromSchematic else { return }
+
+        if !board.isSchematic {
+            var footprints: [Int] = []
+
+            for item in source.items {
+                let symbol: Int32? = item.itemType == .schSymbol ? item.index
+                    : (item.itemType == .schPin && item.footprint >= 0 ? item.footprint : nil)
+
+                if let symbol, let fp = board.crossFootprint(schematic: other, sheet: source.sheet, symbol: Int(symbol)),
+                   fp < board.footprints.count, !footprints.contains(fp) {
+                    footprints.append(fp)
+                }
+            }
+
+            guard !footprints.isEmpty else {
+                if source.explicit {
+                    showToast(String(localized: "No matching part in the other view."), isError: true)
+                }
+                return
+            }
+
+            setGroup(footprints.map { .footprint(Int32($0)) })
+
+            if footprints.count == 1 {
+                focusOnSelection()
+            } else {
+                focusOnGroup()
+            }
+            return
+        }
+
+        var symbols: [(sheet: Int, symbol: Int)] = []
+
+        for item in source.items {
+            let fp: Int32? = item.itemType == .footprint ? item.index : (item.footprint >= 0 ? item.footprint : nil)
+
+            guard let fp else { continue }
+
+            for s in other.crossSymbols(schematic: board, footprint: Int(fp))
+                where !symbols.contains(where: { $0.sheet == s.sheet && $0.symbol == s.symbol }) {
+                symbols.append(s)
+            }
+        }
+
+        guard let firstSymbol = symbols.first else {
+            if source.explicit {
+                showToast(String(localized: "No matching part in the other view."), isError: true)
+            }
+            return
+        }
+
+        let sheet = symbols.contains { $0.sheet == board.sheetIndex } ? board.sheetIndex : firstSymbol.sheet
+        let here = symbols.filter { $0.sheet == sheet }.map { $0.symbol }
+
+        if sheet == board.sheetIndex {
+            setGroup(here.map { .symbol(Int32($0)) })
+
+            if here.count == 1 {
+                focusOnSelection()
+            } else {
+                focusOnGroup()
+            }
+        } else {
+            openSheet(sheet, then: .selectSymbol(here[0]))
+        }
+    }
+
+    /// Footprints whose 3D parts are highlighted: the selection and the group.
+    var selectedFootprints: [Int32] {
+        guard !isSchematicView else { return [] }
+
+        let items = multiSelection.isEmpty ? (selection.map { [$0.item] } ?? []) : multiSelection
+        var out: [Int32] = []
+
+        for item in items {
+            let fp = item.itemType == .footprint ? item.index : item.footprint
+
+            if fp >= 0 && !out.contains(fp) {
+                out.append(fp)
+            }
+        }
+
+        return out
+    }
+
+    /// A tap in the 3D view: the part's footprint becomes the selection (-1 clears it).
+    func pick3D(_ footprint: Int) {
+        guard let board, footprint >= 0, footprint < board.footprints.count else {
+            multiSelection = []
+            selection = nil
+            return
+        }
+
+        let item = PickedItem.footprint(Int32(footprint))
+        multiSelection = []
+        select(item, candidates: [item], tapPoint: nil)
+        highlightWholeNet = false
+    }
+
+    /// CI screenshot: several footprints taken with a left-to-right rectangle, which stays on screen.
+    func runMultiSelectDemo(target: Int) {
+        guard let board else { return }
+
+        editMode = true
+        setSelectTool(true)
+
+        guard let b = board.bounds(of: .footprint(Int32(target)), wholeNet: false) else { return }
+
+        let rect = SelectRect(start: SIMD2(b.minX - 12, b.minY - 8), end: SIMD2(b.maxX + 12, b.maxY + 8))
+        let found = board.pickRect(from: rect.start, to: rect.end, inside: true, visible: visibilityBytes(),
+                                   hiddenKinds: hiddenKindMask(), flipped: flipped)
+        setGroup(found)
+        selectRect = rect
+        focus(on: BoardBounds(minX: rect.start.x, minY: rect.start.y, maxX: rect.end.x, maxY: rect.end.y), minSize: 30,
+              reserveRight: true)
     }
 }

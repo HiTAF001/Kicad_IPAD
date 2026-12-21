@@ -2175,7 +2175,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val centre = board.selectionCentre(items) ?: return
         val toBack = items.any { it.itemType == ItemType.FOOTPRINT && board.footprints.getOrNull(it.index)?.back == false }
         if (perform(Reselect.Items(items)) { b, doc -> b.flipItems(items, centre, doc) }) {
-            showToast(app.tr(if (toBack) "Moved to the back side" else "Moved to the front side"))
+            showToast(if (toBack) app.tr("Moved to the back side") else app.tr("Moved to the front side"))
         }
     }
 
@@ -2260,7 +2260,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (text == null || !fits) {
             showToast(
-                app.tr(if (state.isSchematicView) "The clipboard holds no schematic items." else "The clipboard holds no board items."),
+                if (state.isSchematicView) {
+                    app.tr("The clipboard holds no schematic items.")
+                } else {
+                    app.tr("The clipboard holds no board items.")
+                },
                 isError = true,
             )
             return

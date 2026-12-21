@@ -235,6 +235,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
     // copper zone polygon preview
     private var zonePolygon: [SIMD2<Double>] = []
+    private var selectRect: SelectRect?
     private var zoneColor = SIMD4<Float>(0.78, 0.2, 0.2, 1)
 
     // ratsnest geometry, rebuilt when the board or the zoom changes noticeably
@@ -404,8 +405,14 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1),
                 fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0,
                 schematicWire: SchematicWireToolConfig? = nil,
-                pendingSchematicWire: SchematicWirePreview? = nil) {
+                pendingSchematicWire: SchematicWirePreview? = nil,
+                selectRect: SelectRect? = nil) {
         var dirty = false
+
+        if selectRect != self.selectRect {
+            self.selectRect = selectRect
+            requestDraw()
+        }
         var highlightDirty = false
 
         if route != routeConfig {
@@ -662,7 +669,9 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
         guard let board, let highlight, let ib = board.indexBuffer, let device else { return }
 
-        let ranges = board.ranges(of: highlight.item, wholeNet: highlight.wholeNet).filter {
+        let ranges = ([highlight.item] + highlight.others).flatMap {
+            board.ranges(of: $0, wholeNet: highlight.wholeNet)
+        }.filter {
             let slot = Int($0.slot)
             return slotShown(slot) && !hiddenKinds.contains(Int($0.kind))
         }
@@ -1140,6 +1149,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 drawRouteOverlay(encoder: encoder, uniforms: u)
                 drawSchematicWireOverlay(encoder: encoder, uniforms: u)
                 drawZoneOverlay(encoder: encoder, uniforms: u)
+                drawSelectRect(encoder: encoder, uniforms: u)
                 drawDRCMarkers(encoder: encoder, uniforms: u)
             }
 
@@ -1359,6 +1369,56 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             let alpha = Float(0.45 * (1 - settle))
             drawTriangles(line, color: SIMD4<Float>(0, 0.45, 0, alpha), encoder: encoder, uniforms: uniforms)
         }
+    }
+
+    /// The selection rectangle: solid when it takes what lies inside, dashed when what it touches.
+    private func drawSelectRect(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {
+        guard let rect = selectRect else { return }
+
+        let lo = simd_min(rect.start, rect.end)
+        let hi = simd_max(rect.start, rect.end)
+
+        guard hi.x - lo.x > 1e-9 || hi.y - lo.y > 1e-9 else { return }
+
+        let px = Double(view?.contentScaleFactor ?? 2) / zoom
+        let corners = [SIMD2(lo.x, lo.y), SIMD2(hi.x, lo.y), SIMD2(hi.x, hi.y), SIMD2(lo.x, hi.y)]
+        var sides: [(SIMD2<Double>, SIMD2<Double>)] = []
+
+        for i in 0..<4 {
+            let a = corners[i]
+            let b = corners[(i + 1) % 4]
+
+            if rect.inside {
+                sides.append((a, b))
+                continue
+            }
+
+            let length = simd_distance(a, b)
+            let dash = max(hi.x - lo.x, hi.y - lo.y) / 40
+
+            guard length > 1e-9, dash > 0 else { continue }
+
+            let n = max(1, Int(length / (2 * dash)))
+            let step = length / Double(n)
+
+            for k in 0..<n {
+                let t0 = Double(k) * step / length
+                let t1 = (Double(k) * step + step * 0.55) / length
+                sides.append((a + (b - a) * t0, a + (b - a) * t1))
+            }
+        }
+
+        var dark: [SIMD2<Float>] = []
+        var bright: [SIMD2<Float>] = []
+
+        for (a, b) in sides {
+            appendSegment(&dark, a, b, width: 3.0 * px)
+            appendSegment(&bright, a, b, width: 1.5 * px)
+        }
+
+        let colour = rect.inside ? SIMD4<Float>(0.35, 0.62, 1.0, 1) : SIMD4<Float>(0.35, 0.85, 0.45, 1)
+        drawTriangles(dark, color: SIMD4<Float>(0, 0, 0, 0.7), encoder: encoder, uniforms: uniforms)
+        drawTriangles(bright, color: colour, encoder: encoder, uniforms: uniforms)
     }
 
     private func drawZoneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {

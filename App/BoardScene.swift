@@ -26,6 +26,8 @@ final class BoardScene: @unchecked Sendable {
     let solidVertices: MTLBuffer
     let solidIndices: MTLBuffer
     let instances: MTLBuffer
+    /// The board footprint of each instance, in the order of `instances` (-1: edge and hole walls).
+    let instanceFootprints: [Int32]
     /// Translucent ones last.
     let batches: [Batch]
 
@@ -140,6 +142,7 @@ final class BoardScene: @unchecked Sendable {
         self.solidVertices = solidVertices
         self.solidIndices = solidIndices
         self.instances = instances
+        self.instanceFootprints = placed.map { $0.footprint }
         self.batches = batches
         self.handle = handle
         frontPasses = (0..<kp_scene3d_pass_count(handle, 0)).map { kp_scene3d_pass(handle, 0, $0) }

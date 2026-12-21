@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Показать на схеме</string>
     <string name="t_items_selected">Выбрано элементов: %1$d</string>
     <string name="t_select_none">Снять выделение</string>
+    <string name="t_moved_to_the_back_side">Перемещено на нижнюю сторону</string>
+    <string name="t_moved_to_the_front_side">Перемещено на верхнюю сторону</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">В буфере обмена нет элементов схемы.</string>
+    <string name="t_the_clipboard_holds_no_board_items">В буфере обмена нет элементов платы.</string>
 </resources>

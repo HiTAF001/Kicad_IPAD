@@ -100,6 +100,14 @@
 "The file could not be read." = "Impossibile leggere il file.";
 "The selected files are too large." = "I file selezionati sono troppo grandi.";
 "The folder is empty." = "La cartella è vuota.";
+"Moved to the back side" = "Spostato sul lato inferiore";
+"Moved to the front side" = "Spostato sul lato superiore";
+"%lld items deleted" = "%lld elementi eliminati";
+"These items cannot be copied." = "Questi elementi non possono essere copiati.";
+"%lld items copied" = "%lld elementi copiati";
+"The clipboard holds no schematic items." = "Gli appunti non contengono elementi dello schema.";
+"The clipboard holds no board items." = "Gli appunti non contengono elementi della scheda.";
+"No matching part in the other view." = "Nessun componente corrispondente nell'altra vista.";
 "%@ has unsaved edits." = "%@ ha modifiche non salvate.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ è stato modificato in un’altra app o su un altro dispositivo dopo l’apertura. Salvare qui sostituirebbe quella versione.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ è stato modificato in un’altra app o su un altro dispositivo, ad esempio tramite iCloud Drive o OneDrive.";
@@ -295,12 +303,18 @@
 "Fill zones" = "Riempi zone";
 "Rotate 90° left" = "Ruota di 90° a sinistra";
 "Rotate 90° right" = "Ruota di 90° a destra";
+"Flip to the other side" = "Capovolgi sull'altro lato";
+"Delete %lld items" = "Elimina %lld elementi";
 "Delete: %@" = "Elimina: %@";
 "Via diameter and hole" = "Diametro e foro della via";
 "Zone properties" = "Proprietà della zona";
 "Add footprint" = "Aggiungi footprint";
 "Board outline" = "Contorno della scheda";
 "Save (unsaved changes)" = "Salva (modifiche non salvate)";
+"Stop selecting several items" = "Interrompi la selezione multipla";
+"Select several items" = "Seleziona più elementi";
+"Copy" = "Copia";
+"Paste" = "Incolla";
 "Draw wire" = "Disegna filo";
 "Mirror left to right" = "Specchia sinistra-destra";
 "Mirror top to bottom" = "Specchia sopra-sotto";
@@ -523,6 +537,7 @@
 "Folder: %@" = "Cartella: %@";
 "Built-in library: %@" = "Libreria integrata: %@";
 "The first %lld footprints are listed; search to find others." = "Sono elencati i primi %lld footprint; usa la ricerca per trovare gli altri.";
+"Placed on the back side below the board outline; drag it into place." = "Viene posizionato sul lato inferiore sotto il contorno della scheda; trascinalo al suo posto.";
 "Placed on the front side below the board outline; drag it into place." = "Viene posizionato sul lato superiore sotto il contorno della scheda; trascinalo al suo posto.";
 "Pick a footprint from the list." = "Scegli un footprint dall’elenco.";
 "Comparing the schematic with the board…" = "Confronto dello schema con la scheda…";
@@ -546,6 +561,7 @@
 "Top edge Y (mm)" = "Bordo superiore Y (mm)";
 "Search footprints" = "Cerca footprint";
 "Rotation" = "Rotazione";
+"Back side" = "Lato inferiore";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Il tuo indirizzo email e le sessioni vengono eliminati dal server delle licenze, insieme a ogni licenza ottenuta tramite l’account. Gli acquisti sull’App Store non sono interessati.";
 "Buy Netloom Pro" = "Acquista Netloom Pro";
 "App Store" = "App Store";
@@ -592,6 +608,7 @@
 "No matching net" = "Nessun net corrispondente";
 "(unnamed)" = "(senza nome)";
 "Net: %@" = "Net: %@";
+"%lld items selected" = "%lld elementi selezionati";
 "snapped to pad/via centre" = "agganciato al centro di piazzola/via";
 "Tap the second point" = "Tocca il secondo punto";
 "Tap the first point to measure (snaps to pad and via centres)" = "Tocca il primo punto per misurare (si aggancia ai centri di piazzole e via)";
@@ -599,6 +616,8 @@
 "Open sheet" = "Apri foglio";
 "Other sheets" = "Altri fogli";
 "Item underneath" = "Elemento sottostante";
+"Select none" = "Deseleziona tutto";
+"Cut" = "Taglia";
 "Selection" = "Selezione";
 "Pad" = "Piazzola";
 "Arc track" = "Pista ad arco";
@@ -607,6 +626,8 @@
 "Symbol" = "Simbolo";
 "Sheet" = "Foglio";
 "Note" = "Nota";
+"Show on board" = "Mostra sulla scheda";
+"Show in schematic" = "Mostra nello schema";
 "Reset measurement" = "Azzera misura";
 "Close measurement" = "Chiudi misura";
 "Open a board to edit its stackup." = "Apri una scheda per modificarne lo stackup.";

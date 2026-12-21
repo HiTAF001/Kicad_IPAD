@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Im Schaltplan zeigen</string>
     <string name="t_items_selected">%1$d Objekte ausgewählt</string>
     <string name="t_select_none">Auswahl aufheben</string>
+    <string name="t_moved_to_the_back_side">Auf die Unterseite verschoben</string>
+    <string name="t_moved_to_the_front_side">Auf die Oberseite verschoben</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">Die Zwischenablage enthält keine Schaltplan-Elemente.</string>
+    <string name="t_the_clipboard_holds_no_board_items">Die Zwischenablage enthält keine Platinen-Elemente.</string>
 </resources>

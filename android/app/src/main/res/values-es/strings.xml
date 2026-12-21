@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Mostrar en el esquema</string>
     <string name="t_items_selected">%1$d elementos seleccionados</string>
     <string name="t_select_none">Quitar la selección</string>
+    <string name="t_moved_to_the_back_side">Movido a la cara inferior</string>
+    <string name="t_moved_to_the_front_side">Movido a la cara superior</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">El portapapeles no contiene elementos del esquema.</string>
+    <string name="t_the_clipboard_holds_no_board_items">El portapapeles no contiene elementos de la placa.</string>
 </resources>

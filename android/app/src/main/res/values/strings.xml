@@ -637,4 +637,8 @@
     <string name="t_show_in_schematic">Show in schematic</string>
     <string name="t_items_selected">%1$d items selected</string>
     <string name="t_select_none">Select none</string>
+    <string name="t_moved_to_the_back_side">Moved to the back side</string>
+    <string name="t_moved_to_the_front_side">Moved to the front side</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">The clipboard holds no schematic items.</string>
+    <string name="t_the_clipboard_holds_no_board_items">The clipboard holds no board items.</string>
 </resources>

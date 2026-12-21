@@ -642,5 +642,9 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Show in schematic" -> R.string.t_show_in_schematic
     "%lld items selected" -> R.string.t_items_selected
     "Select none" -> R.string.t_select_none
+    "Moved to the back side" -> R.string.t_moved_to_the_back_side
+    "Moved to the front side" -> R.string.t_moved_to_the_front_side
+    "The clipboard holds no schematic items." -> R.string.t_the_clipboard_holds_no_schematic_items
+    "The clipboard holds no board items." -> R.string.t_the_clipboard_holds_no_board_items
     else -> null
 }

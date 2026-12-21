@@ -109,7 +109,8 @@ struct ContentView: View {
                                 onSchematicWireFinished: { preview in
                                     store.finishSchematicWire(preview)
                                 },
-                                pendingSchematicWire: store.pendingSchWire)
+                                pendingSchematicWire: store.pendingSchWire,
+                                selectRect: store.selectRect)
                         .ignoresSafeArea()
                         .overlay(
                             GeometryReader { proxy in
@@ -126,8 +127,18 @@ struct ContentView: View {
                         statusBar
                     }
 
-                    if let selection = store.selection, !store.measureMode, !store.show3D {
+                    if let selection = store.selection, !store.measureMode,
+                       !store.show3D || selection.item.itemType == .footprint {
                         SelectionCard(selection: selection)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                                   alignment: store.show3D ? .topTrailing : .bottomTrailing)
+                            .padding(.top, store.show3D ? 64 : 0)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+
+                    if store.isGroup, !store.measureMode, !store.show3D {
+                        GroupCard()
                             .padding(12)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                             .transition(.move(edge: .trailing).combined(with: .opacity))

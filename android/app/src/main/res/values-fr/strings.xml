@@ -636,4 +636,8 @@
     <string name="t_show_in_schematic">Afficher dans le schéma</string>
     <string name="t_items_selected">%1$d éléments sélectionnés</string>
     <string name="t_select_none">Tout désélectionner</string>
+    <string name="t_moved_to_the_back_side">Déplacé vers la face arrière</string>
+    <string name="t_moved_to_the_front_side">Déplacé vers la face avant</string>
+    <string name="t_the_clipboard_holds_no_schematic_items">Le presse-papiers ne contient aucun élément de schéma.</string>
+    <string name="t_the_clipboard_holds_no_board_items">Le presse-papiers ne contient aucun élément de carte.</string>
 </resources>

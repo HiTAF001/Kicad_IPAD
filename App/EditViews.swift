@@ -23,6 +23,10 @@ struct EditBar: View {
 
             separator
 
+            SelectAndClipboardButtons()
+
+            separator
+
             NamedIconButton(store.drawTool ? String(localized: "Stop drawing tracks") : String(localized: "Draw tracks"),
                             systemImage: store.drawTool ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle",
                             isActive: store.drawTool) {
@@ -44,16 +48,22 @@ struct EditBar: View {
 
             separator
 
-            barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.editFootprint != nil) {
+            barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.editFootprint != nil || store.isGroup) {
                 store.rotateSelection(by: 90)
             }
 
-            barButton(String(localized: "Rotate 90° right"), "rotate.right", enabled: store.editFootprint != nil) {
+            barButton(String(localized: "Rotate 90° right"), "rotate.right", enabled: store.editFootprint != nil || store.isGroup) {
                 store.rotateSelection(by: -90)
             }
 
-            barButton(store.deleteTarget.map { String(localized: "Delete: \($0.title)") } ?? String(localized: "Delete"), "trash",
-                      enabled: store.deleteTarget != nil, role: .destructive) {
+            barButton(String(localized: "Flip to the other side"), "rectangle.on.rectangle.angled",
+                      enabled: store.editFootprint != nil || store.isGroup) {
+                store.flipGroup()
+            }
+
+            barButton(store.isGroup ? String(localized: "Delete \(store.multiSelection.count) items")
+                                    : store.deleteTarget.map { String(localized: "Delete: \($0.title)") } ?? String(localized: "Delete"),
+                      "trash", enabled: store.deleteTarget != nil || store.isGroup, role: .destructive) {
                 store.deleteSelection()
             }
 
@@ -176,6 +186,31 @@ struct EditBar: View {
     }
 }
 
+/// The select tool and the clipboard buttons both edit bars share.
+struct SelectAndClipboardButtons: View {
+    @EnvironmentObject private var store: BoardStore
+
+    var body: some View {
+        NamedIconButton(store.selectTool ? String(localized: "Stop selecting several items")
+                                         : String(localized: "Select several items"),
+                        systemImage: store.selectTool ? "rectangle.dashed.badge.record" : "rectangle.dashed",
+                        isActive: store.selectTool) {
+            store.setSelectTool(!store.selectTool)
+        }
+        .disabled(!store.canEdit && !store.selectTool)
+
+        NamedIconButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+            store.copyGroup()
+        }
+        .disabled(!store.canCopy || !store.canEdit)
+
+        NamedIconButton(String(localized: "Paste"), systemImage: "doc.on.clipboard") {
+            store.pasteClipboard()
+        }
+        .disabled(!store.canEdit)
+    }
+}
+
 /// Floating bar at the top of a schematic sheet while editing.
 struct SchematicEditBar: View {
     @EnvironmentObject private var store: BoardStore
@@ -189,6 +224,10 @@ struct SchematicEditBar: View {
             barButton(store.docState.redoLabel.isEmpty ? String(localized: "Redo")
                                                        : String(localized: "Redo: \(store.docState.redoLabel)"),
                       "arrow.uturn.right", enabled: store.docState.canRedo) { store.redo() }
+
+            separator
+
+            SelectAndClipboardButtons()
 
             separator
 
@@ -250,21 +289,22 @@ struct SchematicEditBar: View {
             }
             .disabled(!store.canEdit)
 
-            barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate) {
+            barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.schematicCanRotate || store.isGroup) {
                 store.rotateSchematicSelection()
             }
 
             barButton(String(localized: "Mirror left to right"), "arrow.left.and.right.righttriangle.left.righttriangle.right",
-                      enabled: store.schematicCanRotate) {
+                      enabled: store.schematicCanRotate || store.isGroup) {
                 store.mirrorSchematicSelection(vertical: false)
             }
 
             barButton(String(localized: "Mirror top to bottom"), "arrow.up.and.down.righttriangle.up.righttriangle.down",
-                      enabled: store.schematicCanRotate) {
+                      enabled: store.schematicCanRotate || store.isGroup) {
                 store.mirrorSchematicSelection(vertical: true)
             }
 
-            barButton(String(localized: "Delete"), "trash", enabled: store.schematicEditItem != nil, role: .destructive) {
+            barButton(store.isGroup ? String(localized: "Delete \(store.multiSelection.count) items") : String(localized: "Delete"),
+                      "trash", enabled: store.schematicEditItem != nil || store.isGroup, role: .destructive) {
                 store.deleteSchematicSelection()
             }
 
