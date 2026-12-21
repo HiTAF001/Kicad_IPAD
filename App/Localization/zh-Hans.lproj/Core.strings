@@ -333,6 +333,7 @@
 "The symbol has no such unit" = "符号没有此单元";
 "Add no-connect flag" = "添加不连接标志";
 "Add junction" = "添加节点";
+"Annotate symbols: {0}" = "标注符号：{0}";
 "Drawing sheet" = "图框";
 "Sheets" = "图纸";
 "Notes and graphics" = "注释和图形";

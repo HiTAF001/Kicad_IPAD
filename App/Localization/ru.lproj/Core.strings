@@ -333,6 +333,7 @@
 "The symbol has no such unit" = "У символа нет такого элемента";
 "Add no-connect flag" = "Добавить флаг неподключения";
 "Add junction" = "Добавить узел";
+"Annotate symbols: {0}" = "Аннотировать символы: {0}";
 "Drawing sheet" = "Рамка листа";
 "Sheets" = "Листы";
 "Notes and graphics" = "Примечания и графика";

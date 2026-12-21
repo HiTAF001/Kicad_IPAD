@@ -333,6 +333,7 @@
 "The symbol has no such unit" = "Sembolün böyle bir birimi yok";
 "Add no-connect flag" = "Bağlantısız işareti ekle";
 "Add junction" = "Bağlantı noktası ekle";
+"Annotate symbols: {0}" = "Sembolleri numaralandır: {0}";
 "Drawing sheet" = "Çizim sayfası";
 "Sheets" = "Sayfalar";
 "Notes and graphics" = "Notlar ve çizimler";

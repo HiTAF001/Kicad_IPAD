@@ -1631,7 +1631,7 @@ static int cmdSheets( const char* aPath )
  *   ops: move ITEM DX DY | drag ITEM DX DY | rotate ITEM | mirror ITEM x|y | delete ITEM |
  *        field REF NAME VALUE | labeltext ITEM TEXT | label X Y TEXT [global|hier] [ANGLE] |
  *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
- *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] |
+ *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] | annotate [x|y] [reset] |
  *        route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) | sheet N | undo | redo |
  *        save DIR (all files as they are now, to outdir/DIR)
  *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
@@ -1959,6 +1959,27 @@ static int cmdSchEdit( int argc, char** argv )
             desc += std::string( " = " ) + placed;
             kp_libpack_text_free( one );
             kp_symlib_free( lib );
+        }
+        else if( op == "annotate" )
+        {
+            int32_t order = 0;
+            int32_t reset = 0;
+
+            if( i < argc && ( !strcmp( argv[i], "x" ) || !strcmp( argv[i], "y" ) ) )
+            {
+                order = !strcmp( argv[i], "y" ) ? 1 : 0;
+                desc += std::string( " " ) + argv[i++];
+            }
+
+            if( i < argc && !strcmp( argv[i], "reset" ) )
+            {
+                reset = 1;
+                desc += std::string( " " ) + argv[i++];
+            }
+
+            int32_t changed = 0;
+            ok = kp_sch_edit_annotate( doc, b, order, reset, &changed, err, sizeof( err ) );
+            desc += " (" + std::to_string( changed ) + " changed)";
         }
         else if( op == "sheet" && need( 1 ) )
         {

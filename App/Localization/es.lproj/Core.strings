@@ -333,6 +333,7 @@
 "The symbol has no such unit" = "El símbolo no tiene esa unidad";
 "Add no-connect flag" = "Añadir indicador de no conexión";
 "Add junction" = "Añadir unión";
+"Annotate symbols: {0}" = "Anotar símbolos: {0}";
 "Drawing sheet" = "Hoja de dibujo";
 "Sheets" = "Hojas";
 "Notes and graphics" = "Notas y gráficos";

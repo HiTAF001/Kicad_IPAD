@@ -167,6 +167,40 @@ add_test( NAME sch_field_units
                   "-DOPS=symbol ${NETLOOM_PARTS} Dual 50.8 50.8 0 1 U1 symbol ${NETLOOM_PARTS} Dual 76.2 50.8 0 2 U1 field U1A Footprint Package_SO:SOIC-8_3.9x4.9mm_P1.27mm field U1B Value LM358"
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
 
+# Bulk annotation ("Annotate Schematic"): X order keeping existing references (R2), and Y order
+# resetting all; multi-unit parts, power symbols (#PWR01), and a sub-sheet used twice. Expected
+# outputs checked by hand and with KiCad 10 ERC/netlist; undo restores every file byte for byte.
+set( NETLOOM_ANNOTATE ${CMAKE_SOURCE_DIR}/samples/annotate )
+foreach( file annotate sub )
+    add_test( NAME sch_annotate_x_${file}
+              COMMAND ${CMAKE_COMMAND}
+                      -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_ANNOTATE}/input/annotate.kicad_sch
+                      -DOUT=${CMAKE_BINARY_DIR}/sch_annotate/x_${file}
+                      -DEXPECT=${NETLOOM_ANNOTATE}/expect_x/${file}.kicad_sch
+                      "-DOPS=annotate x"
+                      -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+    add_test( NAME sch_annotate_y_reset_${file}
+              COMMAND ${CMAKE_COMMAND}
+                      -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_ANNOTATE}/input/annotate.kicad_sch
+                      -DOUT=${CMAKE_BINARY_DIR}/sch_annotate/y_reset_${file}
+                      -DEXPECT=${NETLOOM_ANNOTATE}/expect_y_reset/${file}.kicad_sch
+                      "-DOPS=annotate y reset"
+                      -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+endforeach()
+# a duplicate (R3 renamed R1): the first R1 in X order keeps its number, the other gets the
+# lowest free one, which gives the X result back
+add_test( NAME sch_annotate_duplicate
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_ANNOTATE}/expect_x/annotate.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_annotate/duplicate
+                  -DEXPECT=${NETLOOM_ANNOTATE}/expect_x/annotate.kicad_sch
+                  "-DOPS=field R3 Reference R1 annotate x"
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_symbol.cmake )
+add_test( NAME sch_annotate_no_change
+          COMMAND kpcli schedit ${NETLOOM_ANNOTATE}/expect_x/annotate.kicad_sch
+                  ${CMAKE_BINARY_DIR}/sch_annotate/no_change annotate x )
+set_tests_properties( sch_annotate_no_change PROPERTIES PASS_REGULAR_EXPRESSION "annotate x \\(0 changed\\): FAILED No change" )
+
 # a tap snaps like a wire end (kp_sch_snap): onto a wire at a grid point, else the grid, onto a
 # pin (KiCad 10's ERC: a flag put there this way clears the pin's "not connected"); a second
 # flag on the same pin is refused

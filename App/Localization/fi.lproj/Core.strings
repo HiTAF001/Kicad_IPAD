@@ -333,6 +333,7 @@
 "The symbol has no such unit" = "Symbolissa ei ole tällaista yksikköä";
 "Add no-connect flag" = "Lisää kytkemätön-merkki";
 "Add junction" = "Lisää liitoskohta";
+"Annotate symbols: {0}" = "Numeroi symbolit: {0}";
 "Drawing sheet" = "Piirustusarkki";
 "Sheets" = "Arkit";
 "Notes and graphics" = "Huomautukset ja grafiikka";

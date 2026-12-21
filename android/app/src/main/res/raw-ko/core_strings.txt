@@ -332,6 +332,7 @@ The symbol {0} needs a sheet saved by KiCad 10	{0} 심볼에는 KiCad 10으로 �
 The symbol has no such unit	심볼에 해당 유닛이 없습니다
 Add no-connect flag	미연결 플래그 추가
 Add junction	접합점 추가
+Annotate symbols: {0}	심볼 주석 지정: {0}
 Drawing sheet	도면 시트
 Sheets	시트
 Notes and graphics	메모 및 그래픽

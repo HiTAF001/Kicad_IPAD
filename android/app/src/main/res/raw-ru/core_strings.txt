@@ -332,6 +332,7 @@ The symbol {0} needs a sheet saved by KiCad 10	Для символа {0} нуж�
 The symbol has no such unit	У символа нет такого элемента
 Add no-connect flag	Добавить флаг неподключения
 Add junction	Добавить узел
+Annotate symbols: {0}	Аннотировать символы: {0}
 Drawing sheet	Рамка листа
 Sheets	Листы
 Notes and graphics	Примечания и графика

@@ -22,9 +22,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
-#include <random>
 #include <memory>
+#include <random>
 #include <set>
+#include <tuple>
 
 namespace kp
 {
@@ -1563,6 +1564,198 @@ int findItem( const SchDocument& aDoc, int aFile, const char* aHead )
 }
 
 
+struct RefPatch
+{
+    std::string p7;
+    std::string p6;
+    std::string value;
+};
+
+/// Patch a symbol item's Reference property and matching (instances ...) entries.
+void patchSymbolReferences( const ItemTree& aTree, const std::vector<RefPatch>& aChanges, bool aFallbackSingle,
+                            std::vector<Patch>& aPatches )
+{
+    if( aChanges.empty() )
+        return;
+
+    N prop;
+
+    aTree.root.each( "property",
+                     [&]( N p )
+                     {
+                         if( !prop && p.str( 0 ) == "Reference" )
+                             prop = p;
+                     } );
+
+    if( prop )
+        setString( aPatches, prop.arg( 1 ), aChanges.front().value );
+
+    std::vector<N> paths;
+
+    if( N inst = aTree.root.find( "instances" ) )
+    {
+        inst.each( "project", [&]( N proj ) { proj.each( "path", [&]( N path ) { paths.push_back( path ); } ); } );
+    }
+
+    for( const RefPatch& ch : aChanges )
+    {
+        bool found = false;
+
+        for( N path : paths )
+        {
+            std::string_view v = path.str( 0 );
+
+            if( v == ch.p7 || v == ch.p6 || ( ch.p6.empty() && v == "/" ) )
+            {
+                if( N r = path.find( "reference" ) )
+                {
+                    setString( aPatches, r.arg( 0 ), ch.value );
+                    found = true;
+                }
+            }
+        }
+
+        if( !found && aFallbackSingle && paths.size() == 1 )
+        {
+            if( N r = paths[0].find( "reference" ) )
+                setString( aPatches, r.arg( 0 ), ch.value );
+        }
+    }
+}
+
+
+/// Patch per-instance fields in a KiCad 6 root file's (symbol_instances ...) section.
+void patchLegacySymbolInstances( Ctx& c, const char* aToken, const std::map<std::string, std::string>& aValues,
+                                 bool aOverwriteEmpty )
+{
+    if( aValues.empty() || c.sch.screens.empty() )
+        return;
+
+    const int rootFile = c.sch.screens[0].file;
+
+    if( rootFile < 0 || !c.t.doc.FileEditable( (size_t) rootFile ) )
+        return;
+
+    const int si = findItem( c.t.doc, rootFile, "symbol_instances" );
+
+    if( si < 0 )
+        return;
+
+    ItemTree           rt( c.t.doc.Doc( (size_t) rootFile ).Item( (size_t) si ).body );
+    std::vector<Patch> rp;
+
+    rt.root.each( "path",
+                  [&]( N path )
+                  {
+                      auto it = aValues.find( std::string( path.str( 0 ) ) );
+
+                      if( it == aValues.end() )
+                          return;
+
+                      if( N v = path.find( aToken ) )
+                      {
+                          if( aOverwriteEmpty || !v.str( 0 ).empty() )
+                              setString( rp, v.arg( 0 ), it->second );
+                      }
+                  } );
+
+    c.replace( si, rt.body, rp, rootFile );
+}
+
+
+/// Split a reference into its prefix (without trailing digits and '?') and number (-1 if unannotated).
+void splitReference( const std::string& aRef, std::string& aPrefix, long& aNumber )
+{
+    size_t end = aRef.size();
+
+    while( end > 0 && ( std::isdigit( (unsigned char) aRef[end - 1] ) || aRef[end - 1] == '?' ) )
+        --end;
+
+    aPrefix = aRef.substr( 0, end );
+    const std::string tail = aRef.substr( end );
+    aNumber = -1;
+
+    if( !tail.empty() && tail.size() < 10 && tail.find_first_not_of( "0123456789" ) == std::string::npos )
+        aNumber = std::stol( tail );
+}
+
+
+/// Format a reference from its prefix and number; power symbols get a leading zero ("#PWR01").
+std::string formatReference( const std::string& aPrefix, long aNumber )
+{
+    return aPrefix + ( !aPrefix.empty() && aPrefix[0] == '#' ? "0" : "" ) + std::to_string( aNumber );
+}
+
+
+/// Allocate the lowest free number >= 1 not in aUsed and mark it taken.
+long nextFreeNumber( std::set<long>& aUsed )
+{
+    long n = 1;
+
+    while( aUsed.count( n ) )
+        ++n;
+
+    aUsed.insert( n );
+    return n;
+}
+
+
+/// Value field of a symbol on a sheet instance (empty if absent).
+std::string symbolValue( const Schematic& aSch, const SheetNode& aNode, const SchSymbol& aSym )
+{
+    for( const SchField& f : aSym.fields )
+    {
+        if( f.name == "Value" )
+            return aSch.FieldValue( aNode, aSym, f );
+    }
+
+    return std::string();
+}
+
+
+/// Canonical library id of a symbol for multi-unit grouping: uses (lib_id ...) instead of the
+/// sheet-local (lib_name ...) copy name, and strips a matching "_N" copy suffix from (lib_id ...).
+std::string canonicalLibId( const SchDocument& aDoc, const SchScreen& aScreen, const SchSymbol& aSym,
+                            const std::vector<int>& aLive )
+{
+    if( aScreen.file < 0 || aScreen.file >= (int) aDoc.FileCount() || !aDoc.FileEditable( (size_t) aScreen.file )
+        || aSym.item < 0 || aSym.item >= (int) aLive.size() )
+    {
+        return aSym.libId;
+    }
+
+    const int di = aLive[(size_t) aSym.item];
+    ItemTree  tree( aDoc.Doc( (size_t) aScreen.file ).Item( (size_t) di ).body );
+    N         idNode = tree.root.find( "lib_id" );
+
+    if( !idNode )
+        return aSym.libId;
+
+    std::string libId( idNode.str( 0 ) );
+    N           nameNode = tree.root.find( "lib_name" );
+
+    if( !nameNode )
+        return libId;
+
+    const std::string libName( nameNode.str( 0 ) );
+    const size_t      colon = libId.find( ':' );
+    const std::string part = colon == std::string::npos ? libId : libId.substr( colon + 1 );
+
+    if( part == libName )
+    {
+        size_t under = libId.rfind( '_' );
+
+        if( under != std::string::npos && under + 1 < libId.size()
+            && libId.find_first_not_of( "0123456789", under + 1 ) == std::string::npos )
+        {
+            libId.resize( under );
+        }
+    }
+
+    return libId;
+}
+
+
 std::string describe( const Ctx& c, const Sel& sel )
 {
     if( sel.count() != 1 )
@@ -2473,40 +2666,11 @@ bool SchSetField( SchEditTarget& t, int aSymbol, const std::string& aName, const
     {
         c.begin( TrF( "Change {0} of {1}", { Tr( aName.c_str() ), c.shownRef( aSymbol ) } ) );
         std::vector<Patch> p;
-        setString( p, prop.arg( 1 ), aValue );
 
-        // KiCad 7+: the reference of this sheet's instance (or of the only one)
         if( isRef )
-        {
-            std::vector<N> paths;
-
-            if( N inst = tree.root.find( "instances" ) )
-            {
-                inst.each( "project", [&]( N proj ) { proj.each( "path", [&]( N path ) { paths.push_back( path ); } ); } );
-            }
-
-            bool found = false;
-
-            for( N path : paths )
-            {
-                std::string_view v = path.str( 0 );
-
-                if( v == p7 || v == p6 || ( p6.empty() && v == "/" ) )
-                {
-                    if( N r = path.find( "reference" ) )
-                    {
-                        setString( p, r.arg( 0 ), aValue );
-                        found = true;
-                    }
-                }
-            }
-
-            if( !found && paths.size() == 1 )
-            {
-                if( N r = paths[0].find( "reference" ) )
-                    setString( p, r.arg( 0 ), aValue );
-            }
-        }
+            patchSymbolReferences( tree, { { p7, p6, aValue } }, true, p );
+        else
+            setString( p, prop.arg( 1 ), aValue );
 
         c.replace( di, tree.body, p );
 
@@ -2532,37 +2696,16 @@ bool SchSetField( SchEditTarget& t, int aSymbol, const std::string& aName, const
         }
 
         // KiCad 6: per-instance reference, value and footprint in the root file
-        const int rootFile = c.sch.screens[0].file;
-
-        if( ( isRef || isValue || isFootprint ) && rootFile >= 0 && t.doc.FileEditable( (size_t) rootFile ) )
+        if( isRef || isValue || isFootprint )
         {
-            const int si = findItem( t.doc, rootFile, "symbol_instances" );
+            std::map<std::string, std::string> legacy;
+            legacy[p6 + "/" + sym.uuid] = aValue;
 
-            if( si >= 0 )
-            {
-                ItemTree           rt( t.doc.Doc( (size_t) rootFile ).Item( (size_t) si ).body );
-                std::vector<Patch> rp;
-                std::set<std::string> wants = { p6 + "/" + sym.uuid };
-                const char*           tok = isRef ? "reference" : isValue ? "value" : "footprint";
+            for( int j : others )
+                legacy[p6 + "/" + c.sc->symbols[(size_t) j].uuid] = aValue;
 
-                for( int j : others )
-                    wants.insert( p6 + "/" + c.sc->symbols[(size_t) j].uuid );
-
-                rt.root.each( "path",
-                              [&]( N path )
-                              {
-                                  if( !wants.count( std::string( path.str( 0 ) ) ) )
-                                      return;
-
-                                  if( N v = path.find( tok ) )
-                                  {
-                                      if( isRef || !v.str( 0 ).empty() )
-                                          setString( rp, v.arg( 0 ), aValue );
-                                  }
-                              } );
-
-                c.replace( si, rt.body, rp, rootFile );
-            }
+            const char* tok = isRef ? "reference" : isValue ? "value" : "footprint";
+            patchLegacySymbolInstances( c, tok, legacy, isRef );
         }
 
         c.commit();
@@ -2769,13 +2912,7 @@ std::set<long> usedNumbers( const Schematic& aSch, const std::string& aPrefix )
 /// The lowest free reference; KiCad writes the numbers of power symbols with a leading zero.
 std::string nextReference( const std::string& aPrefix, std::set<long>& aUsed )
 {
-    long n = 1;
-
-    while( aUsed.count( n ) )
-        ++n;
-
-    aUsed.insert( n );
-    return aPrefix + ( !aPrefix.empty() && aPrefix[0] == '#' ? "0" : "" ) + std::to_string( n );
+    return formatReference( aPrefix, nextFreeNumber( aUsed ) );
 }
 
 
@@ -3142,6 +3279,251 @@ bool SchAddJunction( SchEditTarget& t, const Pt& aPos, std::string& err )
         addJunction( g, p, true );
         writeGeo( c, g );
         c.commit();
+        return true;
+    } );
+}
+
+
+bool SchAnnotate( SchEditTarget& t, int aOrder, bool aReset, int* aChanged, std::string& err )
+{
+    if( aChanged )
+        *aChanged = 0;
+
+    Ctx c( t );
+
+    if( !c.Init( err ) )
+        return false;
+
+    struct Entry
+    {
+        int         sheet = -1;
+        int         screen = -1;
+        int         symbol = -1;
+        std::string oldRef;
+        std::string prefix;
+        long        oldNum = -1;
+        std::string libId;
+        std::string value;
+        int         unit = 1;
+        bool        multiUnit = false;
+        Pt          pos;
+        std::string uuid;
+        std::string newRef;
+    };
+
+    std::vector<Entry>              entries;
+    std::map<int, int>              screenUses;
+    std::map<int, std::vector<int>> liveByFile;
+
+    auto liveForFile = [&]( int aFile ) -> const std::vector<int>&
+    {
+        static const std::vector<int> empty;
+
+        if( aFile < 0 || aFile >= (int) t.doc.FileCount() || !t.doc.FileEditable( (size_t) aFile ) )
+            return empty;
+
+        auto it = liveByFile.find( aFile );
+
+        if( it == liveByFile.end() )
+            it = liveByFile.emplace( aFile, t.doc.Doc( (size_t) aFile ).LiveItems() ).first;
+
+        return it->second;
+    };
+
+    for( size_t si = 0; si < c.sch.sheets.size(); ++si )
+    {
+        const SheetNode& node = c.sch.sheets[si];
+
+        if( node.screen < 0 || node.screen >= (int) c.sch.screens.size() )
+            continue;
+
+        screenUses[node.screen]++;
+        const SchScreen& sc = c.sch.screens[(size_t) node.screen];
+
+        for( size_t j = 0; j < sc.symbols.size(); ++j )
+        {
+            const SchSymbol& sym = sc.symbols[j];
+            const LibSymbol* lib = c.sch.Lib( sc, sym );
+            Entry            e;
+            e.sheet = (int) si;
+            e.screen = node.screen;
+            e.symbol = (int) j;
+            e.oldRef = c.sch.Reference( node, sym );
+            splitReference( e.oldRef, e.prefix, e.oldNum );
+            e.unit = c.sch.Unit( node, sym );
+            e.multiUnit = ( lib && lib->unitCount > 1 ) || e.unit > 1;
+            e.libId = e.multiUnit ? canonicalLibId( t.doc, sc, sym, liveForFile( sc.file ) ) : sym.libId;
+            e.value = symbolValue( c.sch, node, sym );
+            e.pos = sym.pos;
+            e.uuid = sym.uuid;
+            entries.push_back( std::move( e ) );
+        }
+    }
+
+    const bool byY = aOrder != 0;
+
+    std::sort( entries.begin(), entries.end(),
+               [byY]( const Entry& a, const Entry& b )
+               {
+                   if( a.prefix != b.prefix )
+                       return a.prefix < b.prefix;
+
+                   if( a.sheet != b.sheet )
+                       return a.sheet < b.sheet;
+
+                   const int64_t ap = byY ? iu( a.pos.y ) : iu( a.pos.x );
+                   const int64_t bp = byY ? iu( b.pos.y ) : iu( b.pos.x );
+
+                   if( ap != bp )
+                       return ap < bp;
+
+                   const int64_t as = byY ? iu( a.pos.x ) : iu( a.pos.y );
+                   const int64_t bs = byY ? iu( b.pos.x ) : iu( b.pos.y );
+
+                   if( as != bs )
+                       return as < bs;
+
+                   if( a.uuid != b.uuid )
+                       return a.uuid < b.uuid;
+
+                   return a.symbol < b.symbol;
+               } );
+
+    using PkgKey = std::tuple<std::string, std::string, std::string>;
+    std::map<std::string, std::set<long>>                 used;
+    std::map<PkgKey, std::map<long, std::set<int>>>       packages;
+    std::map<std::pair<std::string, long>, std::set<int>> takenUnits;
+
+    if( !aReset )
+    {
+        for( Entry& e : entries )
+        {
+            if( e.oldNum < 0 )
+                continue;
+
+            // a reference given twice keeps its number only the first time (in sort order); a
+            // unit may share its number only with other units of its part
+            auto       taken = takenUnits.find( { e.prefix, e.oldNum } );
+            const bool numberUsed = used[e.prefix].count( e.oldNum ) > 0;
+
+            if( e.multiUnit ? ( numberUsed && ( taken == takenUnits.end() || taken->second.count( e.unit ) ) )
+                            : numberUsed )
+            {
+                continue;
+            }
+
+            e.newRef = e.oldRef;
+            used[e.prefix].insert( e.oldNum );
+
+            if( e.multiUnit )
+            {
+                packages[{ e.prefix, e.libId, e.value }][e.oldNum].insert( e.unit );
+                takenUnits[{ e.prefix, e.oldNum }].insert( e.unit );
+            }
+        }
+    }
+
+    for( Entry& e : entries )
+    {
+        if( !e.newRef.empty() )
+            continue;
+
+        if( !e.multiUnit )
+        {
+            e.newRef = formatReference( e.prefix, nextFreeNumber( used[e.prefix] ) );
+            continue;
+        }
+
+        auto& pkgs = packages[{ e.prefix, e.libId, e.value }];
+        long  chosen = -1;
+
+        for( auto& [num, units] : pkgs )
+        {
+            if( !units.count( e.unit ) && !takenUnits[{ e.prefix, num }].count( e.unit ) )
+            {
+                chosen = num;
+                units.insert( e.unit );
+                takenUnits[{ e.prefix, num }].insert( e.unit );
+                break;
+            }
+        }
+
+        if( chosen < 0 )
+        {
+            chosen = nextFreeNumber( used[e.prefix] );
+            pkgs[chosen].insert( e.unit );
+            takenUnits[{ e.prefix, chosen }].insert( e.unit );
+        }
+
+        e.newRef = formatReference( e.prefix, chosen );
+    }
+
+    int                                                  count = 0;
+    std::map<std::pair<int, int>, std::vector<RefPatch>> bySymbol;
+    std::map<std::string, std::string>                   legacy;
+    const std::string                                    rootUuid = c.sch.screens[0].uuid;
+
+    for( const Entry& e : entries )
+    {
+        if( e.newRef == e.oldRef )
+            continue;
+
+        ++count;
+        const SheetNode&  node = c.sch.sheets[(size_t) e.sheet];
+        const std::string p6 = node.path == "/" ? std::string() : node.path;
+        const std::string p7 = "/" + rootUuid + p6;
+        bySymbol[{ e.screen, e.symbol }].push_back( { p7, p6, e.newRef } );
+        legacy[p6 + "/" + e.uuid] = e.newRef;
+    }
+
+    if( count == 0 )
+    {
+        err = Tr( "No change" );
+        return false;
+    }
+
+    for( const auto& [symKey, changes] : bySymbol )
+    {
+        const SchScreen& sc = c.sch.screens[(size_t) symKey.first];
+        const int        file = sc.file;
+
+        if( file < 0 || file >= (int) t.doc.FileCount() || !t.doc.FileEditable( (size_t) file ) )
+        {
+            err = Tr( "Item not found in the file" );
+            return false;
+        }
+
+        const std::vector<int>& live = liveForFile( file );
+        const int               ord = sc.symbols[(size_t) symKey.second].item;
+
+        if( ord < 0 || ord >= (int) live.size() )
+        {
+            err = Tr( "Item not found in the file" );
+            return false;
+        }
+    }
+
+    return runEdit( t, err, [&]()
+    {
+        c.begin( TrF( "Annotate symbols: {0}", { std::to_string( count ) } ) );
+
+        for( const auto& [symKey, changes] : bySymbol )
+        {
+            const SchScreen&   sc = c.sch.screens[(size_t) symKey.first];
+            const int          file = sc.file;
+            const int          di = liveByFile[file][(size_t) sc.symbols[(size_t) symKey.second].item];
+            ItemTree           tree( t.doc.Doc( (size_t) file ).Item( (size_t) di ).body );
+            std::vector<Patch> p;
+            patchSymbolReferences( tree, changes, screenUses[symKey.first] == 1, p );
+            c.replace( di, tree.body, p, file );
+        }
+
+        patchLegacySymbolInstances( c, "reference", legacy, true );
+        c.commit();
+
+        if( aChanged )
+            *aChanged = count;
+
         return true;
     } );
 }

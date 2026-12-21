@@ -332,6 +332,7 @@ The symbol {0} needs a sheet saved by KiCad 10	シンボル {0} には KiCad 10 
 The symbol has no such unit	シンボルにそのユニットはありません
 Add no-connect flag	未接続フラグを追加
 Add junction	ジャンクションを追加
+Annotate symbols: {0}	シンボルに番号付け: {0}
 Drawing sheet	図面枠
 Sheets	シート
 Notes and graphics	注記と図形

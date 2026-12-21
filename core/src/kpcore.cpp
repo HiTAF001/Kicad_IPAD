@@ -2660,6 +2660,21 @@ extern "C" int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* bo
 }
 
 
+extern "C" int32_t kp_sch_edit_annotate( kp_sch_doc* doc, const kp_board* board, int32_t order, int32_t reset,
+                                         int32_t* changed, char* error, size_t error_size )
+{
+    int     count = 0;
+    int32_t ok = runSchEdit( doc, board, error, error_size,
+                             [&]( kp::SchEditTarget& t, std::string& err )
+                             { return kp::SchAnnotate( t, order, reset != 0, &count, err ); } );
+
+    if( changed )
+        *changed = ok ? count : 0;
+
+    return ok;
+}
+
+
 extern "C" int32_t kp_sch_edit_route( const kp_board* board, const double* xy, int32_t point_count, double grid,
                                       double snap_radius, double* out_xy, int32_t max_points, int32_t* start_kind,
                                       int32_t* end_kind )

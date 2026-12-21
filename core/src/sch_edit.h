@@ -93,6 +93,11 @@ struct NewSymbol
 bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aSymbol, std::string& aError, std::string* aPlaced = nullptr );
 bool SchAddJunction( SchEditTarget& t, const Pt& aPos, std::string& aError );
 
+/// Number the symbols of the whole schematic like KiCad's Annotate Schematic. aOrder: 0 = by X
+/// position (KiCad's default), 1 = by Y; aReset: false keeps existing references, true renumbers
+/// all. aChanged (may be null) receives how many references changed.
+bool SchAnnotate( SchEditTarget& t, int aOrder, bool aReset, int* aChanged, std::string& aError );
+
 /// What an end of a routed wire attaches to.
 enum class SchAnchor : int { NONE = 0, PIN = 1, WIRE_END = 2, WIRE = 3, LABEL = 4, JUNCTION = 5, SHEET_PIN = 6,
                              BUS_ENTRY = 7 };

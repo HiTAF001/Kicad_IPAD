@@ -332,6 +332,7 @@ The symbol {0} needs a sheet saved by KiCad 10	El símbolo {0} necesita una hoja
 The symbol has no such unit	El símbolo no tiene esa unidad
 Add no-connect flag	Añadir indicador de no conexión
 Add junction	Añadir unión
+Annotate symbols: {0}	Anotar símbolos: {0}
 Drawing sheet	Hoja de dibujo
 Sheets	Hojas
 Notes and graphics	Notas y gráficos
