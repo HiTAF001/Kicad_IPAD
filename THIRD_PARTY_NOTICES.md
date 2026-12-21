@@ -31,6 +31,12 @@ were composed or drawn for Netloom.
 > NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 > PERFORMANCE OF THIS SOFTWARE.
 
+## Clipper2 (polygon clipping and offsetting)
+
+`core/third_party/clipper2/` - Clipper2 2.0.1 by Angus Johnson (tag `Clipper2_2.0.1`), used by the
+copper zone fill. Boost Software License 1.0; the full text is in `core/third_party/clipper2/LICENSE`.
+The files are unchanged.
+
 ## stb_image_write.h (desktop test tool only)
 
 `tools/stb_image_write.h` - Sean Barrett, public domain / MIT (dual). Used only by the `kpcli`

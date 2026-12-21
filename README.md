@@ -132,6 +132,7 @@ Third-party parts (`THIRD_PARTY_NOTICES.md`):
 
 - Hershey font data (free use with attribution, `core/third_party/hershey/NOTICE`)
 - `core/third_party/earcut.hpp`: Mapbox earcut (ISC)
+- `core/third_party/clipper2/`: Clipper2 by Angus Johnson (Boost Software License 1.0)
 - `tools/stb_image_write.h`: stb (MIT / public domain, desktop test tool only)
 - `samples/*.kicad_pcb`: KiCad demo boards (CC BY-SA 4.0, the KiCad developers)
 

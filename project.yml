@@ -43,6 +43,7 @@ targets:
       - path: App
       - path: core/src
       - path: core/include
+      - path: core/third_party/clipper2/src   # polygon library of the zone fill (Boost licence)
       - path: samples
         buildPhase: resources
         excludes:
@@ -67,7 +68,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.hitaf001.netloom
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_OBJC_BRIDGING_HEADER: Support/Netloom-Bridging-Header.h
-        HEADER_SEARCH_PATHS: "$(SRCROOT)/core/include $(SRCROOT)/core/src $(SRCROOT)/core/step/include"
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/core/include $(SRCROOT)/core/src $(SRCROOT)/core/step/include $(SRCROOT)/core/third_party/clipper2/include"
         # the STEP converter (Rust), built by tools/build_step_ios.sh
         GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) NETLOOM_STEP=1"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(TARGET_TEMP_DIR)/step"
