@@ -111,6 +111,7 @@ public:
 
 private:
     struct Pending;
+    struct ToolContext;
     struct DrcCounts
     {
         int errors = 0;
@@ -119,9 +120,31 @@ private:
     };
 
     std::string dispatch( const JValue& aMessage, int& aTicket, bool& aWaiting );
+    std::string acceptConnect( const std::string& aIdJson, const std::string& aProtocol,
+                               const std::string& aClientName );
     std::string callTool( const std::string& aName, const JValue& aArgs, const std::string& aId, int& aTicket,
                           bool& aWaiting );
     std::string finishSave( const std::string& aId );
+    template <typename Fn>
+    std::string finishEdit( const ToolContext& aCtx, const std::string& aId, const DrcCounts& aBefore,
+                            uint64_t aBeforeState, Fn&& aBuildReply );
+
+    std::string toolBoardInfo( const ToolContext& aCtx, const std::string& aId );
+    std::string toolListFootprints( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolGetFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolListNets( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolListTracks( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolListVias( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolAddTrack( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolRoute( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolAddVia( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolMoveFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolRotateFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolDeleteItem( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolRunDrc( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId );
+    std::string toolUndo( const ToolContext& aCtx, const std::string& aId );
+    std::string toolSave( const ToolContext& aCtx, const std::string& aId, int& aTicket, bool& aWaiting );
+
     DrcCounts   ensureDrcBefore( kp_doc* aDoc, const kp_board* aBoard );
     DrcCounts   updateDrcAfter( kp_doc* aDoc, const kp_board* aBoard );
     void        recordAiState( kp_doc* aDoc, uint64_t aBeforeState );

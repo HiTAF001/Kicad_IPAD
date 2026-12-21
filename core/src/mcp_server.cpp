@@ -25,6 +25,8 @@
 #include <cstdlib>
 #include <limits>
 #include <string>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace kp
@@ -43,6 +45,16 @@ struct McpServer::Pending
     std::string idJson;
     std::string protocol;
     std::string clientName;
+};
+
+
+/// Open board handles resolved once by McpServer::callTool and passed to each tool handler.
+struct McpServer::ToolContext
+{
+    kp_doc*      doc = nullptr;
+    kp_board*    kb = nullptr;
+    const Board* board = nullptr;
+    Document*    docCpp = nullptr;
 };
 
 
@@ -851,18 +863,386 @@ void endToolSchema( JWriter& aW, std::initializer_list<const char*> aRequired )
     aW.EndArray().Key( "additionalProperties" ).Bool( false ).EndObject().EndObject();
 }
 
+
+/// Write the read-only board inspection tool schemas for tools/list.
+void writeReadToolSchemas( JWriter& aW )
+{
+    beginToolSchema( aW, "board_info",
+                     "Return general information about the open board: name, modified and undo state, "
+                     "dimensions and bounds in mm, layer names, item counts, and unconnected airwires." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "list_footprints",
+                     "List footprints on the board with reference, value, library id, position, angle, "
+                     "side, and pad count. Supports case-insensitive substring filtering and paging." );
+    schemaProp( aW, "match", "string", "Optional case-insensitive substring to match against reference or value." );
+    schemaProp( aW, "offset", "integer", "First item index to return (default 0)." );
+    schemaProp( aW, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "get_footprint",
+                     "Return detailed information for one footprint by exact reference, including all "
+                     "pads with board-frame positions, nets, layers, shapes, sizes, drills, and angles." );
+    schemaProp( aW, "reference", "string", "Exact footprint reference designator (for example 'R1')." );
+    endToolSchema( aW, { "reference" } );
+
+    beginToolSchema( aW, "list_nets",
+                     "List named electrical nets on the board with pad counts (excluding the empty net). "
+                     "Supports case-insensitive substring filtering and paging." );
+    schemaProp( aW, "match", "string", "Optional case-insensitive substring to match against net names." );
+    schemaProp( aW, "offset", "integer", "First item index to return (default 0)." );
+    schemaProp( aW, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "list_tracks",
+                     "List copper tracks and arc tracks with ids, layers, endpoints, widths, and nets. "
+                     "Can filter by exact net name and/or canonical layer name." );
+    schemaProp( aW, "net", "string", "Optional exact net name to filter by." );
+    schemaProp( aW, "layer", "string", "Optional canonical layer name (for example 'F.Cu')." );
+    schemaProp( aW, "offset", "integer", "First item index to return (default 0)." );
+    schemaProp( aW, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "list_vias",
+                     "List vias on the board with ids, positions, sizes, drills, nets, and span layers. "
+                     "Can filter by exact net name." );
+    schemaProp( aW, "net", "string", "Optional exact net name to filter by." );
+    schemaProp( aW, "offset", "integer", "First item index to return (default 0)." );
+    schemaProp( aW, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
+    endToolSchema( aW, {} );
+}
+
+
+/// Write the board editing, DRC, undo, and save tool schemas for tools/list.
+void writeEditToolSchemas( JWriter& aW )
+{
+    beginToolSchema( aW, "add_track",
+                     "Add an exact polyline of straight copper track segments on one copper layer in a "
+                     "single undo step. If net is omitted, the net is inferred from copper at the first "
+                     "or last point." );
+    schemaPointsProp( aW, "Ordered polyline vertices [[x, y], ...] in mm (2 to 500 points)." );
+    schemaProp( aW, "layer", "string", "Canonical copper layer name (for example 'F.Cu' or 'B.Cu')." );
+    schemaProp( aW, "width", "number", "Track width in mm (default 0.25)." );
+    schemaProp( aW, "net", "string", "Optional exact net name (omit to infer from copper at the ends)." );
+    endToolSchema( aW, { "points", "layer" } );
+
+    beginToolSchema( aW, "route",
+                     "Route a 45-degree track from a stroke of waypoints on a copper layer, automatically "
+                     "snapping to pads/vias/tracks, adding vias for layer changes, pushing other nets "
+                     "aside when shove is enabled, and refusing shorts." );
+    schemaPointsProp( aW, "Ordered stroke waypoints [[x, y], ...] in mm (2 to 500 points)." );
+    schemaProp( aW, "layer", "string", "Canonical copper layer name (for example 'F.Cu')." );
+    schemaProp( aW, "width", "number", "Track width in mm (default 0.25)." );
+    schemaProp( aW, "clearance", "number", "Clearance to other nets in mm (default 0.2)." );
+    schemaProp( aW, "shove", "boolean", "Push other nets' tracks aside when in the way (default true)." );
+    endToolSchema( aW, { "points", "layer" } );
+
+    beginToolSchema( aW, "add_via",
+                     "Add a through via at (x, y) in mm. If net is omitted, the net is inferred from "
+                     "copper at that point on any copper layer." );
+    schemaProp( aW, "x", "number", "X coordinate in mm." );
+    schemaProp( aW, "y", "number", "Y coordinate in mm." );
+    schemaProp( aW, "size", "number", "Via outer diameter in mm (default 0.6)." );
+    schemaProp( aW, "drill", "number", "Via drill diameter in mm (default 0.3)." );
+    schemaProp( aW, "net", "string", "Optional exact net name (omit to infer from copper at the point)." );
+    endToolSchema( aW, { "x", "y" } );
+
+    beginToolSchema( aW, "move_footprint",
+                     "Move a footprint to an absolute (x, y) board position in mm in one undo step." );
+    schemaProp( aW, "reference", "string", "Exact footprint reference designator." );
+    schemaProp( aW, "x", "number", "Target absolute X coordinate in mm." );
+    schemaProp( aW, "y", "number", "Target absolute Y coordinate in mm." );
+    endToolSchema( aW, { "reference", "x", "y" } );
+
+    beginToolSchema( aW, "rotate_footprint",
+                     "Rotate a footprint to an absolute angle in degrees (counter-clockwise in KiCad's "
+                     "board frame) in one undo step." );
+    schemaProp( aW, "reference", "string", "Exact footprint reference designator." );
+    schemaProp( aW, "angle", "number", "Target absolute angle in degrees." );
+    endToolSchema( aW, { "reference", "angle" } );
+
+    beginToolSchema( aW, "delete_item",
+                     "Delete a track, arc, via, zone (by UUID or fallback id like 'track:0'), or a "
+                     "footprint (using 'footprint:REF') in one undo step." );
+    schemaProp( aW, "id", "string", "Item identifier (UUID, 'track:N', 'arc:N', 'via:N', 'zone:N', or 'footprint:REF')." );
+    endToolSchema( aW, { "id" } );
+
+    beginToolSchema( aW, "run_drc",
+                     "Run the Design Rule Check on the open board using project and custom rules when "
+                     "available, returning error/warning counts, unconnected airwires, and violation details." );
+    schemaProp( aW, "limit", "integer", "Maximum number of violations to return (default 50, max 500)." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "undo",
+                     "Undo the AI's own last board change, provided no other edits happened since. "
+                     "Consecutive AI edits can be undone one by one." );
+    endToolSchema( aW, {} );
+
+    beginToolSchema( aW, "save",
+                     "Ask the user for permission and save the open board to disk if it has unsaved changes." );
+    endToolSchema( aW, {} );
+}
+
+
+/// Collect all non-empty track UUIDs currently present on aBoard.
+std::unordered_set<std::string> collectTrackUuids( const Board& aBoard )
+{
+    std::unordered_set<std::string> out;
+    out.reserve( aBoard.tracks.size() );
+
+    for( const Track& tr : aBoard.tracks )
+    {
+        if( !tr.uuid.empty() )
+            out.insert( tr.uuid );
+    }
+
+    return out;
+}
+
+
+/// Collect all non-empty via UUIDs currently present on aBoard.
+std::unordered_set<std::string> collectViaUuids( const Board& aBoard )
+{
+    std::unordered_set<std::string> out;
+    out.reserve( aBoard.vias.size() );
+
+    for( const Via& v : aBoard.vias )
+    {
+        if( !v.uuid.empty() )
+            out.insert( v.uuid );
+    }
+
+    return out;
+}
+
+
+/// True when two board points lie within aTol mm of each other.
+bool ptsClose( const Pt& aA, const Pt& aB, double aTol )
+{
+    return std::hypot( aA.x - aB.x, aA.y - aB.y ) <= aTol;
+}
+
+
+/// True when aTrack's endpoints match (aStart, aEnd) in either direction within aTol mm.
+bool trackMatchesSeg( const Track& aTrack, const Pt& aStart, const Pt& aEnd, double aTol )
+{
+    return ( ptsClose( aTrack.start, aStart, aTol ) && ptsClose( aTrack.end, aEnd, aTol ) )
+           || ( ptsClose( aTrack.start, aEnd, aTol ) && ptsClose( aTrack.end, aStart, aTol ) );
+}
+
+
+/// Return indices of tracks whose UUID was not in aOldUuids (or appended tracks if UUID-less).
+std::vector<int> findNewTrackIndices( const Board& aBoard, const std::unordered_set<std::string>& aOldUuids,
+                                      size_t aExpectedExisting )
+{
+    std::vector<int> out;
+
+    for( size_t i = 0; i < aBoard.tracks.size(); ++i )
+    {
+        const std::string& u = aBoard.tracks[i].uuid;
+
+        if( !u.empty() && aOldUuids.find( u ) == aOldUuids.end() )
+            out.push_back( (int) i );
+    }
+
+    if( out.empty() && aBoard.tracks.size() > aExpectedExisting )
+    {
+        for( size_t i = aExpectedExisting; i < aBoard.tracks.size(); ++i )
+            out.push_back( (int) i );
+    }
+
+    return out;
+}
+
+
+/// Return indices of vias whose UUID was not in aOldUuids (or appended vias if UUID-less).
+std::vector<int> findNewViaIndices( const Board& aBoard, const std::unordered_set<std::string>& aOldUuids,
+                                    size_t aExpectedExisting )
+{
+    std::vector<int> out;
+
+    for( size_t i = 0; i < aBoard.vias.size(); ++i )
+    {
+        const std::string& u = aBoard.vias[i].uuid;
+
+        if( !u.empty() && aOldUuids.find( u ) == aOldUuids.end() )
+            out.push_back( (int) i );
+    }
+
+    if( out.empty() && aBoard.vias.size() > aExpectedExisting )
+    {
+        for( size_t i = aExpectedExisting; i < aBoard.vias.size(); ++i )
+            out.push_back( (int) i );
+    }
+
+    return out;
+}
+
+
+/// Order candidate new track indices to match aSegments within aTol mm, appending any leftovers.
+std::vector<std::string> matchNewTrackIds( const Board& aBoard, const std::vector<int>& aCandidates,
+                                           const std::vector<std::pair<Pt, Pt>>& aSegments, double aTol )
+{
+    std::vector<bool>        used( aCandidates.size(), false );
+    std::vector<std::string> ids;
+    ids.reserve( aCandidates.size() );
+
+    for( const auto& seg : aSegments )
+    {
+        for( size_t ci = 0; ci < aCandidates.size(); ++ci )
+        {
+            if( used[ci] )
+                continue;
+
+            const Track& tr = aBoard.tracks[(size_t) aCandidates[ci]];
+
+            if( trackMatchesSeg( tr, seg.first, seg.second, aTol ) )
+            {
+                used[ci] = true;
+                ids.push_back( itemId( aBoard, KP_ITEM_TRACK, aCandidates[ci] ) );
+                break;
+            }
+        }
+    }
+
+    for( size_t ci = 0; ci < aCandidates.size(); ++ci )
+    {
+        if( !used[ci] )
+            ids.push_back( itemId( aBoard, KP_ITEM_TRACK, aCandidates[ci] ) );
+    }
+
+    return ids;
+}
+
+
+/// Order candidate new via indices to match aPositions within aTol mm, appending any leftovers.
+std::vector<std::string> matchNewViaIds( const Board& aBoard, const std::vector<int>& aCandidates,
+                                         const std::vector<Pt>& aPositions, double aTol )
+{
+    std::vector<bool>        used( aCandidates.size(), false );
+    std::vector<std::string> ids;
+    ids.reserve( aCandidates.size() );
+
+    for( const Pt& pos : aPositions )
+    {
+        for( size_t ci = 0; ci < aCandidates.size(); ++ci )
+        {
+            if( used[ci] )
+                continue;
+
+            const Via& v = aBoard.vias[(size_t) aCandidates[ci]];
+
+            if( ptsClose( v.pos, pos, aTol ) )
+            {
+                used[ci] = true;
+                ids.push_back( itemId( aBoard, KP_ITEM_VIA, aCandidates[ci] ) );
+                break;
+            }
+        }
+    }
+
+    for( size_t ci = 0; ci < aCandidates.size(); ++ci )
+    {
+        if( !used[ci] )
+            ids.push_back( itemId( aBoard, KP_ITEM_VIA, aCandidates[ci] ) );
+    }
+
+    return ids;
+}
+
+
+/// Resolve a delete_item identifier (UUID, fallback 'kind:N', or 'footprint:REF') to a kp_item.
+bool findDeletableItem( const Board& aBoard, const std::string& aId, kp_item& aTarget, std::string& aError )
+{
+    aTarget = { KP_ITEM_NONE, -1, -1, 0, -1 };
+
+    if( aId.compare( 0, 10, "footprint:" ) == 0 )
+    {
+        int fpIdx = -1;
+
+        if( !findFootprint( aBoard, aId.substr( 10 ), fpIdx, aError ) )
+            return false;
+
+        aTarget.type = KP_ITEM_FOOTPRINT;
+        aTarget.index = fpIdx;
+        aTarget.footprint = fpIdx;
+        return true;
+    }
+
+    for( size_t i = 0; i < aBoard.tracks.size() && aTarget.type == KP_ITEM_NONE; ++i )
+    {
+        if( !aBoard.tracks[i].uuid.empty() && aBoard.tracks[i].uuid == aId )
+            aTarget = { KP_ITEM_TRACK, (int) i, -1, aBoard.tracks[i].net, -1 };
+    }
+
+    for( size_t i = 0; i < aBoard.arcs.size() && aTarget.type == KP_ITEM_NONE; ++i )
+    {
+        if( !aBoard.arcs[i].uuid.empty() && aBoard.arcs[i].uuid == aId )
+            aTarget = { KP_ITEM_ARC, (int) i, -1, aBoard.arcs[i].net, -1 };
+    }
+
+    for( size_t i = 0; i < aBoard.vias.size() && aTarget.type == KP_ITEM_NONE; ++i )
+    {
+        if( !aBoard.vias[i].uuid.empty() && aBoard.vias[i].uuid == aId )
+            aTarget = { KP_ITEM_VIA, (int) i, -1, aBoard.vias[i].net, -1 };
+    }
+
+    for( size_t i = 0; i < aBoard.zones.size() && aTarget.type == KP_ITEM_NONE; ++i )
+    {
+        if( !aBoard.zones[i].uuid.empty() && aBoard.zones[i].uuid == aId )
+            aTarget = { KP_ITEM_ZONE, (int) i, -1, aBoard.zones[i].net, -1 };
+    }
+
+    if( aTarget.type == KP_ITEM_NONE )
+    {
+        int idx = -1;
+
+        if( aId.compare( 0, 6, "track:" ) == 0 && parseNonNegInt( aId.substr( 6 ), idx )
+            && idx < (int) aBoard.tracks.size() )
+        {
+            aTarget = { KP_ITEM_TRACK, idx, -1, aBoard.tracks[(size_t) idx].net, -1 };
+        }
+        else if( aId.compare( 0, 4, "arc:" ) == 0 && parseNonNegInt( aId.substr( 4 ), idx )
+                 && idx < (int) aBoard.arcs.size() )
+        {
+            aTarget = { KP_ITEM_ARC, idx, -1, aBoard.arcs[(size_t) idx].net, -1 };
+        }
+        else if( aId.compare( 0, 4, "via:" ) == 0 && parseNonNegInt( aId.substr( 4 ), idx )
+                 && idx < (int) aBoard.vias.size() )
+        {
+            aTarget = { KP_ITEM_VIA, idx, -1, aBoard.vias[(size_t) idx].net, -1 };
+        }
+        else if( aId.compare( 0, 5, "zone:" ) == 0 && parseNonNegInt( aId.substr( 5 ), idx )
+                 && idx < (int) aBoard.zones.size() )
+        {
+            aTarget = { KP_ITEM_ZONE, idx, -1, aBoard.zones[(size_t) idx].net, -1 };
+        }
+    }
+
+    if( aTarget.type == KP_ITEM_NONE )
+    {
+        aError = "Item not found: " + aId;
+        return false;
+    }
+
+    return true;
+}
+
 } // anonymous namespace
 
 
+/// Construct an MCP server bound to aHost.
 McpServer::McpServer( McpHost& aHost ) :
         m_host( aHost )
 {
 }
 
 
+/// Destroy the MCP server.
 McpServer::~McpServer() = default;
 
 
+/// Append a line to the bounded activity log.
 void McpServer::log( const std::string& aLine )
 {
     m_log.push_back( aLine );
@@ -872,6 +1252,7 @@ void McpServer::log( const std::string& aLine )
 }
 
 
+/// End the active session and dismiss any pending user prompts.
 void McpServer::Disconnect()
 {
     for( const auto& [ticket, p] : m_pending )
@@ -884,6 +1265,7 @@ void McpServer::Disconnect()
 }
 
 
+/// Parse and dispatch one JSON-RPC message; returns false while waiting on a user answer.
 bool McpServer::Handle( const std::string& aMessage, std::string& aReply, int& aTicket )
 {
     aReply.clear();
@@ -918,6 +1300,7 @@ bool McpServer::Handle( const std::string& aMessage, std::string& aReply, int& a
 }
 
 
+/// Complete a pending connect or save prompt with the user's answer.
 std::string McpServer::Answer( int aTicket, bool aYes )
 {
     auto it = m_pending.find( aTicket );
@@ -931,13 +1314,7 @@ std::string McpServer::Answer( int aTicket, bool aYes )
     if( p->kind == Pending::CONNECT )
     {
         if( aYes )
-        {
-            m_connected = true;
-            m_clientName = p->clientName;
-            m_protocol = p->protocol;
-            log( "Connected: " + m_clientName );
-            return initResult( p->idJson, p->protocol );
-        }
+            return acceptConnect( p->idJson, p->protocol, p->clientName );
 
         return rpcError( p->idJson, -32000, "The user did not allow this connection." );
     }
@@ -949,6 +1326,7 @@ std::string McpServer::Answer( int aTicket, bool aYes )
 }
 
 
+/// Cancel a waiting prompt, dismiss it on the host, and return a timeout error reply.
 std::string McpServer::Cancel( int aTicket )
 {
     auto it = m_pending.find( aTicket );
@@ -963,126 +1341,47 @@ std::string McpServer::Cancel( int aTicket )
 }
 
 
+/// Serialize the tools/list result describing all board tools.
 std::string McpServer::ToolsJson() const
 {
     JWriter w;
     w.BeginObject().Key( "tools" ).BeginArray();
-
-    beginToolSchema( w, "board_info",
-                     "Return general information about the open board: name, modified and undo state, "
-                     "dimensions and bounds in mm, layer names, item counts, and unconnected airwires." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "list_footprints",
-                     "List footprints on the board with reference, value, library id, position, angle, "
-                     "side, and pad count. Supports case-insensitive substring filtering and paging." );
-    schemaProp( w, "match", "string", "Optional case-insensitive substring to match against reference or value." );
-    schemaProp( w, "offset", "integer", "First item index to return (default 0)." );
-    schemaProp( w, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "get_footprint",
-                     "Return detailed information for one footprint by exact reference, including all "
-                     "pads with board-frame positions, nets, layers, shapes, sizes, drills, and angles." );
-    schemaProp( w, "reference", "string", "Exact footprint reference designator (for example 'R1')." );
-    endToolSchema( w, { "reference" } );
-
-    beginToolSchema( w, "list_nets",
-                     "List named electrical nets on the board with pad counts (excluding the empty net). "
-                     "Supports case-insensitive substring filtering and paging." );
-    schemaProp( w, "match", "string", "Optional case-insensitive substring to match against net names." );
-    schemaProp( w, "offset", "integer", "First item index to return (default 0)." );
-    schemaProp( w, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "list_tracks",
-                     "List copper tracks and arc tracks with ids, layers, endpoints, widths, and nets. "
-                     "Can filter by exact net name and/or canonical layer name." );
-    schemaProp( w, "net", "string", "Optional exact net name to filter by." );
-    schemaProp( w, "layer", "string", "Optional canonical layer name (for example 'F.Cu')." );
-    schemaProp( w, "offset", "integer", "First item index to return (default 0)." );
-    schemaProp( w, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "list_vias",
-                     "List vias on the board with ids, positions, sizes, drills, nets, and span layers. "
-                     "Can filter by exact net name." );
-    schemaProp( w, "net", "string", "Optional exact net name to filter by." );
-    schemaProp( w, "offset", "integer", "First item index to return (default 0)." );
-    schemaProp( w, "limit", "integer", "Maximum number of items to return (default 100, max 1000)." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "add_track",
-                     "Add an exact polyline of straight copper track segments on one copper layer in a "
-                     "single undo step. If net is omitted, the net is inferred from copper at the first "
-                     "or last point." );
-    schemaPointsProp( w, "Ordered polyline vertices [[x, y], ...] in mm (2 to 500 points)." );
-    schemaProp( w, "layer", "string", "Canonical copper layer name (for example 'F.Cu' or 'B.Cu')." );
-    schemaProp( w, "width", "number", "Track width in mm (default 0.25)." );
-    schemaProp( w, "net", "string", "Optional exact net name (omit to infer from copper at the ends)." );
-    endToolSchema( w, { "points", "layer" } );
-
-    beginToolSchema( w, "route",
-                     "Route a 45-degree track from a stroke of waypoints on a copper layer, automatically "
-                     "snapping to pads/vias/tracks, adding vias for layer changes, pushing other nets "
-                     "aside when shove is enabled, and refusing shorts." );
-    schemaPointsProp( w, "Ordered stroke waypoints [[x, y], ...] in mm (2 to 500 points)." );
-    schemaProp( w, "layer", "string", "Canonical copper layer name (for example 'F.Cu')." );
-    schemaProp( w, "width", "number", "Track width in mm (default 0.25)." );
-    schemaProp( w, "clearance", "number", "Clearance to other nets in mm (default 0.2)." );
-    schemaProp( w, "shove", "boolean", "Push other nets' tracks aside when in the way (default true)." );
-    endToolSchema( w, { "points", "layer" } );
-
-    beginToolSchema( w, "add_via",
-                     "Add a through via at (x, y) in mm. If net is omitted, the net is inferred from "
-                     "copper at that point on any copper layer." );
-    schemaProp( w, "x", "number", "X coordinate in mm." );
-    schemaProp( w, "y", "number", "Y coordinate in mm." );
-    schemaProp( w, "size", "number", "Via outer diameter in mm (default 0.6)." );
-    schemaProp( w, "drill", "number", "Via drill diameter in mm (default 0.3)." );
-    schemaProp( w, "net", "string", "Optional exact net name (omit to infer from copper at the point)." );
-    endToolSchema( w, { "x", "y" } );
-
-    beginToolSchema( w, "move_footprint",
-                     "Move a footprint to an absolute (x, y) board position in mm in one undo step." );
-    schemaProp( w, "reference", "string", "Exact footprint reference designator." );
-    schemaProp( w, "x", "number", "Target absolute X coordinate in mm." );
-    schemaProp( w, "y", "number", "Target absolute Y coordinate in mm." );
-    endToolSchema( w, { "reference", "x", "y" } );
-
-    beginToolSchema( w, "rotate_footprint",
-                     "Rotate a footprint to an absolute angle in degrees (counter-clockwise in KiCad's "
-                     "board frame) in one undo step." );
-    schemaProp( w, "reference", "string", "Exact footprint reference designator." );
-    schemaProp( w, "angle", "number", "Target absolute angle in degrees." );
-    endToolSchema( w, { "reference", "angle" } );
-
-    beginToolSchema( w, "delete_item",
-                     "Delete a track, arc, via, zone (by UUID or fallback id like 'track:0'), or a "
-                     "footprint (using 'footprint:REF') in one undo step." );
-    schemaProp( w, "id", "string", "Item identifier (UUID, 'track:N', 'arc:N', 'via:N', 'zone:N', or 'footprint:REF')." );
-    endToolSchema( w, { "id" } );
-
-    beginToolSchema( w, "run_drc",
-                     "Run the Design Rule Check on the open board using project and custom rules when "
-                     "available, returning error/warning counts, unconnected airwires, and violation details." );
-    schemaProp( w, "limit", "integer", "Maximum number of violations to return (default 50, max 500)." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "undo",
-                     "Undo the AI's own last board change, provided no other edits happened since. "
-                     "Consecutive AI edits can be undone one by one." );
-    endToolSchema( w, {} );
-
-    beginToolSchema( w, "save",
-                     "Ask the user for permission and save the open board to disk if it has unsaved changes." );
-    endToolSchema( w, {} );
-
+    writeReadToolSchemas( w );
+    writeEditToolSchemas( w );
     w.EndArray().EndObject();
     return w.Text();
 }
 
 
+/// Activate an approved client session, replacing any previous client and dismissing its pending saves.
+std::string McpServer::acceptConnect( const std::string& aIdJson, const std::string& aProtocol,
+                                      const std::string& aClientName )
+{
+    if( m_connected )
+    {
+        for( auto it = m_pending.begin(); it != m_pending.end(); )
+        {
+            if( it->second->kind == Pending::SAVE )
+            {
+                m_host.Dismiss( it->first );
+                it = m_pending.erase( it );
+            }
+            else
+            {
+                ++it;
+            }
+        }
+    }
+
+    m_connected = true;
+    m_clientName = aClientName;
+    m_protocol = aProtocol;
+    log( "Connected: " + m_clientName );
+    return initResult( aIdJson, aProtocol );
+}
+
+
+/// Route a validated JSON-RPC 2.0 request object to its method handler.
 std::string McpServer::dispatch( const JValue& aMessage, int& aTicket, bool& aWaiting )
 {
     const JValue* methodVal = aMessage.Get( "method" );
@@ -1132,13 +1431,7 @@ std::string McpServer::dispatch( const JValue& aMessage, int& aTicket, bool& aWa
         int         ans = m_host.Ask( ticket, McpAsk::CONNECT, client );
 
         if( ans == 1 )
-        {
-            m_connected = true;
-            m_clientName = client;
-            m_protocol = proto;
-            log( "Connected: " + m_clientName );
-            return initResult( idJson, proto );
-        }
+            return acceptConnect( idJson, proto, client );
 
         if( ans == 0 )
             return rpcError( idJson, -32000, "The user did not allow this connection." );
@@ -1185,6 +1478,7 @@ std::string McpServer::dispatch( const JValue& aMessage, int& aTicket, bool& aWa
 }
 
 
+/// Return cached DRC counts for the document's current state, running DRC if stale.
 McpServer::DrcCounts McpServer::ensureDrcBefore( kp_doc* aDoc, const kp_board* aBoard )
 {
     Document* docCpp = DocumentOf( aDoc );
@@ -1201,6 +1495,7 @@ McpServer::DrcCounts McpServer::ensureDrcBefore( kp_doc* aDoc, const kp_board* a
 }
 
 
+/// Run DRC on aBoard, cache its counts for aDoc's current state, and return the counts.
 McpServer::DrcCounts McpServer::updateDrcAfter( kp_doc* aDoc, const kp_board* aBoard )
 {
     DrcCounts out;
@@ -1233,6 +1528,7 @@ McpServer::DrcCounts McpServer::updateDrcAfter( kp_doc* aDoc, const kp_board* aB
 }
 
 
+/// Record aDoc's new state id in the stack of consecutive AI edits for undo tracking.
 void McpServer::recordAiState( kp_doc* aDoc, uint64_t aBeforeState )
 {
     if( m_aiDoc != aDoc )
@@ -1252,6 +1548,7 @@ void McpServer::recordAiState( kp_doc* aDoc, uint64_t aBeforeState )
 }
 
 
+/// Ask the host to write the open board to disk and build the save tool reply.
 std::string McpServer::finishSave( const std::string& aId )
 {
     std::string err;
@@ -1268,6 +1565,33 @@ std::string McpServer::finishSave( const std::string& aId )
 }
 
 
+/// Finalize a board edit: track AI undo state, notify the host, refresh DRC, log, and format reply.
+template <typename Fn>
+std::string McpServer::finishEdit( const ToolContext& aCtx, const std::string& aId, const DrcCounts& aBefore,
+                                   uint64_t aBeforeState, Fn&& aBuildReply )
+{
+    recordAiState( aCtx.doc, aBeforeState );
+    std::string label = kp_doc_undo_label( aCtx.doc );
+    m_host.Changed( label );
+    kp_board*    newKb = m_host.Board();
+    const Board* newBoard = BoardOf( newKb );
+    DrcCounts    after = updateDrcAfter( aCtx.doc, newKb );
+
+    std::string logLine;
+    JWriter     w;
+    w.BeginObject();
+    aBuildReply( newBoard, w, logLine );
+
+    if( !logLine.empty() )
+        log( logLine );
+
+    writeDrcSummary( w, after.errors, after.warnings, after.unconnected, aBefore.errors, aBefore.warnings );
+    w.EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Validate tool name and open board, then dispatch to the corresponding tool handler.
 std::string McpServer::callTool( const std::string& aName, const JValue& aArgs, const std::string& aId, int& aTicket,
                                  bool& aWaiting )
 {
@@ -1292,170 +1616,185 @@ std::string McpServer::callTool( const std::string& aName, const JValue& aArgs, 
     if( !known )
         return rpcError( aId, -32602, "Unknown tool: " + aName );
 
-    kp_doc*         doc = m_host.Document();
-    kp_board*       kb = m_host.Board();
-    const Board*    board = BoardOf( kb );
-    Document*       docCpp = DocumentOf( doc );
+    ToolContext ctx;
+    ctx.doc = m_host.Document();
+    ctx.kb = m_host.Board();
+    ctx.board = BoardOf( ctx.kb );
+    ctx.docCpp = DocumentOf( ctx.doc );
 
-    if( !doc || !kb || !board || !docCpp || !kp_doc_board_current( doc, kb ) )
+    if( !ctx.doc || !ctx.kb || !ctx.board || !ctx.docCpp || !kp_doc_board_current( ctx.doc, ctx.kb ) )
         return toolError( aId, "No board is open in Netloom." );
 
-    std::string err;
-
-    // ---- board_info
     if( aName == "board_info" )
-    {
-        kp_stats st {};
-        kp_board_stats( kb, &st );
-        bool canUndo = kp_doc_can_undo( doc ) != 0;
+        return toolBoardInfo( ctx, aId );
 
-        BBox box = board->OutlineBBox();
-        bool hasOutline = box.valid();
-
-        if( !hasOutline )
-            box = board->ContentBBox();
-
-        JWriter w;
-        w.BeginObject()
-                .Key( "name" )
-                .Str( m_host.DocumentName() )
-                .Key( "modified" )
-                .Bool( kp_doc_modified( doc ) != 0 )
-                .Key( "can_undo" )
-                .Bool( canUndo )
-                .Key( "undo_label" )
-                .Str( canUndo ? kp_doc_undo_label( doc ) : "" )
-                .Key( "has_outline" )
-                .Bool( hasOutline );
-
-        if( box.valid() )
-        {
-            w.Key( "width" )
-                    .Num( box.maxX - box.minX )
-                    .Key( "height" )
-                    .Num( box.maxY - box.minY )
-                    .Key( "bounds" )
-                    .BeginObject()
-                    .Key( "min_x" )
-                    .Num( box.minX )
-                    .Key( "min_y" )
-                    .Num( box.minY )
-                    .Key( "max_x" )
-                    .Num( box.maxX )
-                    .Key( "max_y" )
-                    .Num( box.maxY )
-                    .EndObject();
-        }
-        else
-        {
-            w.Key( "width" ).Num( 0.0 ).Key( "height" ).Num( 0.0 ).Key( "bounds" ).Null();
-        }
-
-        w.Key( "copper_layers" ).BeginArray();
-
-        for( int l : board->copperStack )
-            w.Str( layerNameOf( *board, l ) );
-
-        w.EndArray().Key( "other_layers" ).BeginArray();
-
-        for( const Layer& l : board->layers )
-        {
-            if( l.kind != LayerKind::COPPER )
-                w.Str( l.canonical );
-        }
-
-        w.EndArray()
-                .Key( "counts" )
-                .BeginObject()
-                .Key( "footprints" )
-                .Int( st.footprints )
-                .Key( "pads" )
-                .Int( st.pads )
-                .Key( "tracks" )
-                .Int( st.tracks )
-                .Key( "arcs" )
-                .Int( st.arcs )
-                .Key( "vias" )
-                .Int( st.vias )
-                .Key( "zones" )
-                .Int( st.zones )
-                .Key( "nets" )
-                .Int( st.nets )
-                .EndObject()
-                .Key( "unconnected" )
-                .Int( st.unconnected )
-                .EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- list_footprints
     if( aName == "list_footprints" )
+        return toolListFootprints( ctx, aArgs, aId );
+
+    if( aName == "get_footprint" )
+        return toolGetFootprint( ctx, aArgs, aId );
+
+    if( aName == "list_nets" )
+        return toolListNets( ctx, aArgs, aId );
+
+    if( aName == "list_tracks" )
+        return toolListTracks( ctx, aArgs, aId );
+
+    if( aName == "list_vias" )
+        return toolListVias( ctx, aArgs, aId );
+
+    if( aName == "add_track" )
+        return toolAddTrack( ctx, aArgs, aId );
+
+    if( aName == "route" )
+        return toolRoute( ctx, aArgs, aId );
+
+    if( aName == "add_via" )
+        return toolAddVia( ctx, aArgs, aId );
+
+    if( aName == "move_footprint" )
+        return toolMoveFootprint( ctx, aArgs, aId );
+
+    if( aName == "rotate_footprint" )
+        return toolRotateFootprint( ctx, aArgs, aId );
+
+    if( aName == "delete_item" )
+        return toolDeleteItem( ctx, aArgs, aId );
+
+    if( aName == "run_drc" )
+        return toolRunDrc( ctx, aArgs, aId );
+
+    if( aName == "undo" )
+        return toolUndo( ctx, aId );
+
+    if( aName == "save" )
+        return toolSave( ctx, aId, aTicket, aWaiting );
+
+    return rpcError( aId, -32602, "Unknown tool: " + aName );
+}
+
+/// Handle the board_info tool: summary metadata, dimensions, layers, and item counts.
+std::string McpServer::toolBoardInfo( const ToolContext& aCtx, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    kp_stats     st {};
+    kp_board_stats( aCtx.kb, &st );
+    bool canUndo = kp_doc_can_undo( aCtx.doc ) != 0;
+
+    BBox box = board.OutlineBBox();
+    bool hasOutline = box.valid();
+
+    if( !hasOutline )
+        box = board.ContentBBox();
+
+    JWriter w;
+    w.BeginObject()
+            .Key( "name" )
+            .Str( m_host.DocumentName() )
+            .Key( "modified" )
+            .Bool( kp_doc_modified( aCtx.doc ) != 0 )
+            .Key( "can_undo" )
+            .Bool( canUndo )
+            .Key( "undo_label" )
+            .Str( canUndo ? kp_doc_undo_label( aCtx.doc ) : "" )
+            .Key( "has_outline" )
+            .Bool( hasOutline );
+
+    if( box.valid() )
     {
-        std::string match;
-        bool        hasMatch = false;
-        int         offset = 0;
-        int         limit = 100;
-
-        if( !optString( aArgs, "match", match, hasMatch, err )
-            || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
-            || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
-            return toolError( aId, err );
-
-        std::vector<int> matched;
-
-        for( size_t i = 0; i < board->footprints.size(); ++i )
-        {
-            const Footprint& fp = board->footprints[i];
-
-            if( !hasMatch || match.empty() || containsCI( fp.reference, match ) || containsCI( fp.value, match ) )
-                matched.push_back( (int) i );
-        }
-
-        JWriter w;
-        w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
-
-        size_t start = std::min( (size_t) offset, matched.size() );
-        size_t end = std::min( start + (size_t) limit, matched.size() );
-
-        for( size_t i = start; i < end; ++i )
-        {
-            const Footprint& fp = board->footprints[(size_t) matched[i]];
-            w.BeginObject()
-                    .Key( "reference" )
-                    .Str( fp.reference )
-                    .Key( "value" )
-                    .Str( fp.value )
-                    .Key( "lib_id" )
-                    .Str( fp.libId )
-                    .Key( "x" )
-                    .Num( fp.pos.x )
-                    .Key( "y" )
-                    .Num( fp.pos.y )
-                    .Key( "angle" )
-                    .Num( fp.angle )
-                    .Key( "side" )
-                    .Str( fp.back ? "back" : "front" )
-                    .Key( "pads" )
-                    .Int( fp.padCount )
-                    .EndObject();
-        }
-
-        w.EndArray().EndObject();
-        return toolResult( aId, w.Text() );
+        w.Key( "width" )
+                .Num( box.maxX - box.minX )
+                .Key( "height" )
+                .Num( box.maxY - box.minY )
+                .Key( "bounds" )
+                .BeginObject()
+                .Key( "min_x" )
+                .Num( box.minX )
+                .Key( "min_y" )
+                .Num( box.minY )
+                .Key( "max_x" )
+                .Num( box.maxX )
+                .Key( "max_y" )
+                .Num( box.maxY )
+                .EndObject();
+    }
+    else
+    {
+        w.Key( "width" ).Num( 0.0 ).Key( "height" ).Num( 0.0 ).Key( "bounds" ).Null();
     }
 
-    // ---- get_footprint
-    if( aName == "get_footprint" )
+    w.Key( "copper_layers" ).BeginArray();
+
+    for( int l : board.copperStack )
+        w.Str( layerNameOf( board, l ) );
+
+    w.EndArray().Key( "other_layers" ).BeginArray();
+
+    for( const Layer& l : board.layers )
     {
-        std::string ref;
-        int         fpIdx = -1;
+        if( l.kind != LayerKind::COPPER )
+            w.Str( l.canonical );
+    }
 
-        if( !reqString( aArgs, "reference", ref, err ) || !findFootprint( *board, ref, fpIdx, err ) )
-            return toolError( aId, err );
+    w.EndArray()
+            .Key( "counts" )
+            .BeginObject()
+            .Key( "footprints" )
+            .Int( st.footprints )
+            .Key( "pads" )
+            .Int( st.pads )
+            .Key( "tracks" )
+            .Int( st.tracks )
+            .Key( "arcs" )
+            .Int( st.arcs )
+            .Key( "vias" )
+            .Int( st.vias )
+            .Key( "zones" )
+            .Int( st.zones )
+            .Key( "nets" )
+            .Int( st.nets )
+            .EndObject()
+            .Key( "unconnected" )
+            .Int( st.unconnected )
+            .EndObject();
+    return toolResult( aId, w.Text() );
+}
 
-        const Footprint& fp = board->footprints[(size_t) fpIdx];
 
-        JWriter w;
+/// Handle the list_footprints tool: filtered, paged list of board footprints.
+std::string McpServer::toolListFootprints( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  match;
+    bool         hasMatch = false;
+    int          offset = 0;
+    int          limit = 100;
+
+    if( !optString( aArgs, "match", match, hasMatch, err )
+        || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
+        || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
+        return toolError( aId, err );
+
+    std::vector<int> matched;
+
+    for( size_t i = 0; i < board.footprints.size(); ++i )
+    {
+        const Footprint& fp = board.footprints[i];
+
+        if( !hasMatch || match.empty() || containsCI( fp.reference, match ) || containsCI( fp.value, match ) )
+            matched.push_back( (int) i );
+    }
+
+    JWriter w;
+    w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
+
+    size_t start = std::min( (size_t) offset, matched.size() );
+    size_t end = std::min( start + (size_t) limit, matched.size() );
+
+    for( size_t i = start; i < end; ++i )
+    {
+        const Footprint& fp = board.footprints[(size_t) matched[i]];
         w.BeginObject()
                 .Key( "reference" )
                 .Str( fp.reference )
@@ -1472,940 +1811,949 @@ std::string McpServer::callTool( const std::string& aName, const JValue& aArgs, 
                 .Key( "side" )
                 .Str( fp.back ? "back" : "front" )
                 .Key( "pads" )
-                .BeginArray();
-
-        for( const Pad& pad : board->pads )
-        {
-            if( pad.footprint != fpIdx )
-                continue;
-
-            w.BeginObject()
-                    .Key( "number" )
-                    .Str( pad.number )
-                    .Key( "x" )
-                    .Num( pad.pos.x )
-                    .Key( "y" )
-                    .Num( pad.pos.y )
-                    .Key( "net" )
-                    .Str( netNameOf( *board, pad.net ) )
-                    .Key( "layers" )
-                    .BeginArray();
-
-            for( int l : pad.layers )
-            {
-                std::string ln = layerNameOf( *board, l );
-
-                if( !ln.empty() )
-                    w.Str( ln );
-            }
-
-            w.EndArray()
-                    .Key( "shape" )
-                    .Str( padShapeName( pad.geom.shape ) )
-                    .Key( "size" )
-                    .BeginArray()
-                    .Num( pad.geom.size.x )
-                    .Num( pad.geom.size.y )
-                    .EndArray()
-                    .Key( "drill" )
-                    .Num( pad.drill.x > 0.0 ? pad.drill.x : 0.0 )
-                    .Key( "angle" )
-                    .Num( pad.angle )
-                    .EndObject();
-        }
-
-        w.EndArray().EndObject();
-        return toolResult( aId, w.Text() );
+                .Int( fp.padCount )
+                .EndObject();
     }
 
-    // ---- list_nets
-    if( aName == "list_nets" )
+    w.EndArray().EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Handle the get_footprint tool: full details and pads of one footprint by reference.
+std::string McpServer::toolGetFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  ref;
+    int          fpIdx = -1;
+
+    if( !reqString( aArgs, "reference", ref, err ) || !findFootprint( board, ref, fpIdx, err ) )
+        return toolError( aId, err );
+
+    const Footprint& fp = board.footprints[(size_t) fpIdx];
+
+    JWriter w;
+    w.BeginObject()
+            .Key( "reference" )
+            .Str( fp.reference )
+            .Key( "value" )
+            .Str( fp.value )
+            .Key( "lib_id" )
+            .Str( fp.libId )
+            .Key( "x" )
+            .Num( fp.pos.x )
+            .Key( "y" )
+            .Num( fp.pos.y )
+            .Key( "angle" )
+            .Num( fp.angle )
+            .Key( "side" )
+            .Str( fp.back ? "back" : "front" )
+            .Key( "pads" )
+            .BeginArray();
+
+    for( const Pad& pad : board.pads )
     {
-        std::string match;
-        bool        hasMatch = false;
-        int         offset = 0;
-        int         limit = 100;
+        if( pad.footprint != fpIdx )
+            continue;
 
-        if( !optString( aArgs, "match", match, hasMatch, err )
-            || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
-            || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
-            return toolError( aId, err );
-
-        std::vector<int> padCounts( board->nets.size(), 0 );
-
-        for( const Pad& pad : board->pads )
-        {
-            if( pad.net > 0 && pad.net < (int) padCounts.size() )
-                padCounts[(size_t) pad.net]++;
-        }
-
-        std::vector<int> matched;
-
-        for( size_t i = 1; i < board->nets.size(); ++i )
-        {
-            if( !hasMatch || match.empty() || containsCI( board->nets[i], match ) )
-                matched.push_back( (int) i );
-        }
-
-        JWriter w;
-        w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
-
-        size_t start = std::min( (size_t) offset, matched.size() );
-        size_t end = std::min( start + (size_t) limit, matched.size() );
-
-        for( size_t i = start; i < end; ++i )
-        {
-            int n = matched[i];
-            w.BeginObject()
-                    .Key( "name" )
-                    .Str( board->nets[(size_t) n] )
-                    .Key( "pads" )
-                    .Int( padCounts[(size_t) n] )
-                    .EndObject();
-        }
-
-        w.EndArray().EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- list_tracks
-    if( aName == "list_tracks" )
-    {
-        std::string netFilter;
-        std::string layerFilter;
-        bool        hasNet = false;
-        bool        hasLayer = false;
-        int         offset = 0;
-        int         limit = 100;
-
-        if( !optString( aArgs, "net", netFilter, hasNet, err )
-            || !optString( aArgs, "layer", layerFilter, hasLayer, err )
-            || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
-            || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
-            return toolError( aId, err );
-
-        int filterNetIdx = -1;
-        int filterLayerIdx = -1;
-
-        if( hasNet && !findNet( *board, netFilter, filterNetIdx, err ) )
-            return toolError( aId, err );
-
-        if( hasLayer && !findLayer( *board, layerFilter, false, filterLayerIdx, err ) )
-            return toolError( aId, err );
-
-        struct Entry
-        {
-            bool isArc;
-            int  index;
-        };
-
-        std::vector<Entry> matched;
-
-        for( size_t i = 0; i < board->tracks.size(); ++i )
-        {
-            const Track& tr = board->tracks[i];
-
-            if( ( !hasNet || tr.net == filterNetIdx ) && ( !hasLayer || tr.layer == filterLayerIdx ) )
-                matched.push_back( { false, (int) i } );
-        }
-
-        for( size_t i = 0; i < board->arcs.size(); ++i )
-        {
-            const ArcTrack& arc = board->arcs[i];
-
-            if( ( !hasNet || arc.net == filterNetIdx ) && ( !hasLayer || arc.layer == filterLayerIdx ) )
-                matched.push_back( { true, (int) i } );
-        }
-
-        JWriter w;
-        w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
-
-        size_t start = std::min( (size_t) offset, matched.size() );
-        size_t end = std::min( start + (size_t) limit, matched.size() );
-
-        for( size_t i = start; i < end; ++i )
-        {
-            const Entry& e = matched[i];
-
-            if( !e.isArc )
-            {
-                const Track& tr = board->tracks[(size_t) e.index];
-                w.BeginObject()
-                        .Key( "id" )
-                        .Str( itemId( *board, KP_ITEM_TRACK, e.index ) )
-                        .Key( "kind" )
-                        .Str( "track" )
-                        .Key( "layer" )
-                        .Str( layerNameOf( *board, tr.layer ) )
-                        .Key( "start" )
-                        .BeginArray()
-                        .Num( tr.start.x )
-                        .Num( tr.start.y )
-                        .EndArray()
-                        .Key( "end" )
-                        .BeginArray()
-                        .Num( tr.end.x )
-                        .Num( tr.end.y )
-                        .EndArray()
-                        .Key( "width" )
-                        .Num( tr.width )
-                        .Key( "net" )
-                        .Str( netNameOf( *board, tr.net ) )
-                        .EndObject();
-            }
-            else
-            {
-                const ArcTrack& arc = board->arcs[(size_t) e.index];
-                w.BeginObject()
-                        .Key( "id" )
-                        .Str( itemId( *board, KP_ITEM_ARC, e.index ) )
-                        .Key( "kind" )
-                        .Str( "arc" )
-                        .Key( "layer" )
-                        .Str( layerNameOf( *board, arc.layer ) )
-                        .Key( "start" )
-                        .BeginArray()
-                        .Num( arc.start.x )
-                        .Num( arc.start.y )
-                        .EndArray()
-                        .Key( "mid" )
-                        .BeginArray()
-                        .Num( arc.mid.x )
-                        .Num( arc.mid.y )
-                        .EndArray()
-                        .Key( "end" )
-                        .BeginArray()
-                        .Num( arc.end.x )
-                        .Num( arc.end.y )
-                        .EndArray()
-                        .Key( "width" )
-                        .Num( arc.width )
-                        .Key( "net" )
-                        .Str( netNameOf( *board, arc.net ) )
-                        .EndObject();
-            }
-        }
-
-        w.EndArray().EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- list_vias
-    if( aName == "list_vias" )
-    {
-        std::string netFilter;
-        bool        hasNet = false;
-        int         offset = 0;
-        int         limit = 100;
-
-        if( !optString( aArgs, "net", netFilter, hasNet, err )
-            || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
-            || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
-            return toolError( aId, err );
-
-        int filterNetIdx = -1;
-
-        if( hasNet && !findNet( *board, netFilter, filterNetIdx, err ) )
-            return toolError( aId, err );
-
-        std::vector<int> matched;
-
-        for( size_t i = 0; i < board->vias.size(); ++i )
-        {
-            if( !hasNet || board->vias[i].net == filterNetIdx )
-                matched.push_back( (int) i );
-        }
-
-        JWriter w;
-        w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
-
-        size_t start = std::min( (size_t) offset, matched.size() );
-        size_t end = std::min( start + (size_t) limit, matched.size() );
-
-        for( size_t i = start; i < end; ++i )
-        {
-            const Via& v = board->vias[(size_t) matched[i]];
-            w.BeginObject()
-                    .Key( "id" )
-                    .Str( itemId( *board, KP_ITEM_VIA, matched[i] ) )
-                    .Key( "x" )
-                    .Num( v.pos.x )
-                    .Key( "y" )
-                    .Num( v.pos.y )
-                    .Key( "size" )
-                    .Num( v.size )
-                    .Key( "drill" )
-                    .Num( v.drill )
-                    .Key( "net" )
-                    .Str( netNameOf( *board, v.net ) )
-                    .Key( "layers" )
-                    .BeginArray()
-                    .Str( layerNameOf( *board, v.layerA ) )
-                    .Str( layerNameOf( *board, v.layerB ) )
-                    .EndArray()
-                    .EndObject();
-        }
-
-        w.EndArray().EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- add_track
-    if( aName == "add_track" )
-    {
-        Path        pts;
-        std::string layerName;
-        std::string netName;
-        bool        hasNet = false;
-        double      width = 0.25;
-
-        if( !parsePoints( aArgs, pts, err ) || !reqString( aArgs, "layer", layerName, err )
-            || !optNumber( aArgs, "width", width, err ) || !optString( aArgs, "net", netName, hasNet, err ) )
-            return toolError( aId, err );
-
-        if( width <= 0.0 )
-            return toolError( aId, "Track width must be greater than zero." );
-
-        int layerIdx = -1;
-
-        if( !findLayer( *board, layerName, true, layerIdx, err ) )
-            return toolError( aId, err );
-
-        double totalLen = 0.0;
-
-        for( size_t i = 0; i + 1 < pts.size(); ++i )
-        {
-            double segLen = std::hypot( pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y );
-
-            if( segLen <= 1e-9 )
-                return toolError( aId, "Track contains a zero-length segment." );
-
-            totalLen += segLen;
-        }
-
-        int netIdx = 0;
-
-        if( hasNet )
-        {
-            if( !findNet( *board, netName, netIdx, err ) )
-                return toolError( aId, err );
-        }
-        else
-        {
-            netIdx = copperNetAt( *board, pts.front(), layerIdx );
-
-            if( netIdx == 0 )
-                netIdx = copperNetAt( *board, pts.back(), layerIdx );
-        }
-
-        const std::vector<int>* docMap = DocMapOf( kb );
-
-        if( !docMap )
-            return toolError( aId, "No board is open in Netloom." );
-
-        std::vector<NewTrack> tracks;
-        tracks.reserve( pts.size() - 1 );
-
-        for( size_t i = 0; i + 1 < pts.size(); ++i )
-        {
-            NewTrack tr;
-            tr.start = pts[i];
-            tr.end = pts[i + 1];
-            tr.width = width;
-            tr.layer = layerIdx;
-            tr.net = netIdx;
-            tracks.push_back( tr );
-        }
-
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        size_t    prevTracks = board->tracks.size();
-
-        bool ok = false;
-
-        try
-        {
-            EditTarget t { *docCpp, *board, *docMap };
-            ok = AddItems( t, tracks, {}, Tr( "Add track" ), err );
-        }
-        catch( const std::exception& e )
-        {
-            docCpp->Cancel();
-            err = e.what();
-            ok = false;
-        }
-
-        if( !ok )
-            return toolError( aId, err.empty() ? "Failed to add track." : err );
-
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        const Board* nb = BoardOf( kb );
-        DrcCounts    after = updateDrcAfter( doc, kb );
-
-        std::string resNet = netNameOf( nb ? *nb : *board, netIdx );
-        log( "Added track (" + std::to_string( tracks.size() ) + " seg on " + layerName + ")" );
-
-        JWriter w;
         w.BeginObject()
-                .Key( "tracks" )
-                .Int( (long long) tracks.size() )
-                .Key( "ids" )
+                .Key( "number" )
+                .Str( pad.number )
+                .Key( "x" )
+                .Num( pad.pos.x )
+                .Key( "y" )
+                .Num( pad.pos.y )
+                .Key( "net" )
+                .Str( netNameOf( board, pad.net ) )
+                .Key( "layers" )
                 .BeginArray();
 
-        if( nb && nb->tracks.size() >= prevTracks + tracks.size() )
+        for( int l : pad.layers )
         {
-            for( size_t i = prevTracks; i < nb->tracks.size(); ++i )
-                w.Str( itemId( *nb, KP_ITEM_TRACK, (int) i ) );
+            std::string ln = layerNameOf( board, l );
+
+            if( !ln.empty() )
+                w.Str( ln );
         }
 
         w.EndArray()
-                .Key( "layer" )
-                .Str( layerName )
-                .Key( "width" )
-                .Num( width )
-                .Key( "net" )
-                .Str( resNet )
-                .Key( "length" )
-                .Num( totalLen );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
+                .Key( "shape" )
+                .Str( padShapeName( pad.geom.shape ) )
+                .Key( "size" )
+                .BeginArray()
+                .Num( pad.geom.size.x )
+                .Num( pad.geom.size.y )
+                .EndArray()
+                .Key( "drill" )
+                .Num( pad.drill.x > 0.0 ? pad.drill.x : 0.0 )
+                .Key( "angle" )
+                .Num( pad.angle )
+                .EndObject();
     }
 
-    // ---- route
-    if( aName == "route" )
+    w.EndArray().EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Handle the list_nets tool: filtered, paged list of named nets with pad counts.
+std::string McpServer::toolListNets( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  match;
+    bool         hasMatch = false;
+    int          offset = 0;
+    int          limit = 100;
+
+    if( !optString( aArgs, "match", match, hasMatch, err )
+        || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
+        || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
+        return toolError( aId, err );
+
+    std::vector<int> padCounts( board.nets.size(), 0 );
+
+    for( const Pad& pad : board.pads )
     {
-        Path        pts;
-        std::string layerName;
-        double      width = 0.25;
-        double      clearance = 0.2;
-        bool        shove = true;
+        if( pad.net > 0 && pad.net < (int) padCounts.size() )
+            padCounts[(size_t) pad.net]++;
+    }
 
-        if( !parsePoints( aArgs, pts, err ) || !reqString( aArgs, "layer", layerName, err )
-            || !optNumber( aArgs, "width", width, err ) || !optNumber( aArgs, "clearance", clearance, err )
-            || !optBool( aArgs, "shove", shove, err ) )
-            return toolError( aId, err );
+    std::vector<int> matched;
 
-        if( width <= 0.0 )
-            return toolError( aId, "Track width must be greater than zero." );
+    for( size_t i = 1; i < board.nets.size(); ++i )
+    {
+        if( !hasMatch || match.empty() || containsCI( board.nets[i], match ) )
+            matched.push_back( (int) i );
+    }
 
-        if( clearance < 0.0 )
-            return toolError( aId, "Clearance must be non-negative." );
+    JWriter w;
+    w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
 
-        int layerIdx = -1;
+    size_t start = std::min( (size_t) offset, matched.size() );
+    size_t end = std::min( start + (size_t) limit, matched.size() );
 
-        if( !findLayer( *board, layerName, true, layerIdx, err ) )
-            return toolError( aId, err );
-
-        int slot = kp_board_layer_slot( kb, layerIdx );
-
-        if( slot < 0 )
-            return toolError( aId, "Layer is not available for routing: " + layerName );
-
-        std::vector<float> xy;
-        xy.reserve( pts.size() * 2 );
-
-        for( const Pt& p : pts )
-        {
-            xy.push_back( (float) p.x );
-            xy.push_back( (float) p.y );
-        }
-
-        kp_route* r = kp_route_build( kb, xy.data(), (int32_t) pts.size(), slot, width, 0.3, 0.5, 0.6, 0.3, clearance,
-                                      shove ? 1 : 0 );
-
-        if( !r )
-            return toolError( aId, "Failed to build route." );
-
-        kp_route_info info {};
-        kp_route_get_info( r, &info );
-
-        if( !info.ok || info.blocked )
-        {
-            std::string msg = kp_route_message( r );
-            kp_route_free( r );
-
-            if( msg.empty() )
-                msg = info.blocked ? "Route is blocked." : "Could not build route.";
-
-            return toolError( aId, msg );
-        }
-
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        char      ce[512] = { 0 };
-        int32_t   ok = kp_edit_add_route( doc, kb, r, ce, sizeof( ce ) );
-        kp_route_free( r );
-
-        if( !ok )
-            return toolError( aId, ce[0] ? std::string( ce ) : "Failed to commit route." );
-
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        const Board* nb = BoardOf( kb );
-        DrcCounts    after = updateDrcAfter( doc, kb );
-
-        std::string resNet = netNameOf( nb ? *nb : *board, info.net );
-        log( "Routed " + std::to_string( info.track_count ) + " track(s) on " + layerName );
-
-        JWriter w;
+    for( size_t i = start; i < end; ++i )
+    {
+        int n = matched[i];
         w.BeginObject()
-                .Key( "net" )
-                .Str( resNet )
-                .Key( "tracks" )
-                .Int( info.track_count )
-                .Key( "vias" )
-                .Int( info.via_count )
-                .Key( "length" )
-                .Num( info.length )
-                .Key( "pushed" )
-                .Int( info.shoved_tracks );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
+                .Key( "name" )
+                .Str( board.nets[(size_t) n] )
+                .Key( "pads" )
+                .Int( padCounts[(size_t) n] )
+                .EndObject();
     }
 
-    // ---- add_via
-    if( aName == "add_via" )
+    w.EndArray().EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Handle the list_tracks tool: filtered, paged list of straight and arc copper tracks.
+std::string McpServer::toolListTracks( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  netFilter;
+    std::string  layerFilter;
+    bool         hasNet = false;
+    bool         hasLayer = false;
+    int          offset = 0;
+    int          limit = 100;
+
+    if( !optString( aArgs, "net", netFilter, hasNet, err )
+        || !optString( aArgs, "layer", layerFilter, hasLayer, err )
+        || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
+        || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
+        return toolError( aId, err );
+
+    int filterNetIdx = -1;
+    int filterLayerIdx = -1;
+
+    if( hasNet && !findNet( board, netFilter, filterNetIdx, err ) )
+        return toolError( aId, err );
+
+    if( hasLayer && !findLayer( board, layerFilter, false, filterLayerIdx, err ) )
+        return toolError( aId, err );
+
+    struct Entry
     {
-        double      x = 0.0;
-        double      y = 0.0;
-        double      size = 0.6;
-        double      drill = 0.3;
-        std::string netName;
-        bool        hasNet = false;
+        bool isArc;
+        int  index;
+    };
 
-        if( !reqNumber( aArgs, "x", x, err ) || !reqNumber( aArgs, "y", y, err )
-            || !optNumber( aArgs, "size", size, err ) || !optNumber( aArgs, "drill", drill, err )
-            || !optString( aArgs, "net", netName, hasNet, err ) )
-            return toolError( aId, err );
+    std::vector<Entry> matched;
 
-        if( size <= 0.0 || drill <= 0.0 || drill >= size )
-            return toolError( aId, "Via requires 0 < drill < size." );
+    for( size_t i = 0; i < board.tracks.size(); ++i )
+    {
+        const Track& tr = board.tracks[i];
 
-        int netIdx = 0;
+        if( ( !hasNet || tr.net == filterNetIdx ) && ( !hasLayer || tr.layer == filterLayerIdx ) )
+            matched.push_back( { false, (int) i } );
+    }
 
-        if( hasNet )
+    for( size_t i = 0; i < board.arcs.size(); ++i )
+    {
+        const ArcTrack& arc = board.arcs[i];
+
+        if( ( !hasNet || arc.net == filterNetIdx ) && ( !hasLayer || arc.layer == filterLayerIdx ) )
+            matched.push_back( { true, (int) i } );
+    }
+
+    JWriter w;
+    w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
+
+    size_t start = std::min( (size_t) offset, matched.size() );
+    size_t end = std::min( start + (size_t) limit, matched.size() );
+
+    for( size_t i = start; i < end; ++i )
+    {
+        const Entry& e = matched[i];
+
+        if( !e.isArc )
         {
-            if( !findNet( *board, netName, netIdx, err ) )
-                return toolError( aId, err );
+            const Track& tr = board.tracks[(size_t) e.index];
+            w.BeginObject()
+                    .Key( "id" )
+                    .Str( itemId( board, KP_ITEM_TRACK, e.index ) )
+                    .Key( "kind" )
+                    .Str( "track" )
+                    .Key( "layer" )
+                    .Str( layerNameOf( board, tr.layer ) )
+                    .Key( "start" )
+                    .BeginArray()
+                    .Num( tr.start.x )
+                    .Num( tr.start.y )
+                    .EndArray()
+                    .Key( "end" )
+                    .BeginArray()
+                    .Num( tr.end.x )
+                    .Num( tr.end.y )
+                    .EndArray()
+                    .Key( "width" )
+                    .Num( tr.width )
+                    .Key( "net" )
+                    .Str( netNameOf( board, tr.net ) )
+                    .EndObject();
         }
         else
         {
-            netIdx = copperNetAt( *board, Pt( x, y ), -1 );
+            const ArcTrack& arc = board.arcs[(size_t) e.index];
+            w.BeginObject()
+                    .Key( "id" )
+                    .Str( itemId( board, KP_ITEM_ARC, e.index ) )
+                    .Key( "kind" )
+                    .Str( "arc" )
+                    .Key( "layer" )
+                    .Str( layerNameOf( board, arc.layer ) )
+                    .Key( "start" )
+                    .BeginArray()
+                    .Num( arc.start.x )
+                    .Num( arc.start.y )
+                    .EndArray()
+                    .Key( "mid" )
+                    .BeginArray()
+                    .Num( arc.mid.x )
+                    .Num( arc.mid.y )
+                    .EndArray()
+                    .Key( "end" )
+                    .BeginArray()
+                    .Num( arc.end.x )
+                    .Num( arc.end.y )
+                    .EndArray()
+                    .Key( "width" )
+                    .Num( arc.width )
+                    .Key( "net" )
+                    .Str( netNameOf( board, arc.net ) )
+                    .EndObject();
         }
+    }
 
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        char      ce[512] = { 0 };
+    w.EndArray().EndObject();
+    return toolResult( aId, w.Text() );
+}
 
-        if( !kp_edit_add_via( doc, kb, x, y, size, drill, netIdx, ce, sizeof( ce ) ) )
-            return toolError( aId, ce[0] ? std::string( ce ) : "Failed to add via." );
 
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        const Board* nb = BoardOf( kb );
-        DrcCounts    after = updateDrcAfter( doc, kb );
+/// Handle the list_vias tool: filtered, paged list of board vias.
+std::string McpServer::toolListVias( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  netFilter;
+    bool         hasNet = false;
+    int          offset = 0;
+    int          limit = 100;
 
-        std::string viaId;
+    if( !optString( aArgs, "net", netFilter, hasNet, err )
+        || !optInt( aArgs, "offset", offset, 0, std::numeric_limits<int>::max(), err )
+        || !optInt( aArgs, "limit", limit, 0, 1000, err ) )
+        return toolError( aId, err );
 
-        if( nb && !nb->vias.empty() )
-            viaId = itemId( *nb, KP_ITEM_VIA, (int) nb->vias.size() - 1 );
+    int filterNetIdx = -1;
 
-        std::string resNet = netNameOf( nb ? *nb : *board, netIdx );
-        log( "Added via at (" + FormatNumber( x ) + ", " + FormatNumber( y ) + ")" );
+    if( hasNet && !findNet( board, netFilter, filterNetIdx, err ) )
+        return toolError( aId, err );
 
-        JWriter w;
+    std::vector<int> matched;
+
+    for( size_t i = 0; i < board.vias.size(); ++i )
+    {
+        if( !hasNet || board.vias[i].net == filterNetIdx )
+            matched.push_back( (int) i );
+    }
+
+    JWriter w;
+    w.BeginObject().Key( "total" ).Int( (long long) matched.size() ).Key( "items" ).BeginArray();
+
+    size_t start = std::min( (size_t) offset, matched.size() );
+    size_t end = std::min( start + (size_t) limit, matched.size() );
+
+    for( size_t i = start; i < end; ++i )
+    {
+        const Via& v = board.vias[(size_t) matched[i]];
         w.BeginObject()
                 .Key( "id" )
-                .Str( viaId )
+                .Str( itemId( board, KP_ITEM_VIA, matched[i] ) )
                 .Key( "x" )
-                .Num( x )
+                .Num( v.pos.x )
                 .Key( "y" )
-                .Num( y )
+                .Num( v.pos.y )
                 .Key( "size" )
-                .Num( size )
+                .Num( v.size )
                 .Key( "drill" )
-                .Num( drill )
+                .Num( v.drill )
                 .Key( "net" )
-                .Str( resNet );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
+                .Str( netNameOf( board, v.net ) )
+                .Key( "layers" )
+                .BeginArray()
+                .Str( layerNameOf( board, v.layerA ) )
+                .Str( layerNameOf( board, v.layerB ) )
+                .EndArray()
+                .EndObject();
     }
 
-    // ---- move_footprint
-    if( aName == "move_footprint" )
+    w.EndArray().EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+/// Handle the add_track tool: append straight copper track segments in one undo step.
+std::string McpServer::toolAddTrack( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    Path         pts;
+    std::string  layerName;
+    std::string  netName;
+    bool         hasNet = false;
+    double       width = 0.25;
+
+    if( !parsePoints( aArgs, pts, err ) || !reqString( aArgs, "layer", layerName, err )
+        || !optNumber( aArgs, "width", width, err ) || !optString( aArgs, "net", netName, hasNet, err ) )
+        return toolError( aId, err );
+
+    if( width <= 0.0 )
+        return toolError( aId, "Track width must be greater than zero." );
+
+    int layerIdx = -1;
+
+    if( !findLayer( board, layerName, true, layerIdx, err ) )
+        return toolError( aId, err );
+
+    double totalLen = 0.0;
+
+    for( size_t i = 0; i + 1 < pts.size(); ++i )
     {
-        std::string ref;
-        double      x = 0.0;
-        double      y = 0.0;
-        int         fpIdx = -1;
+        double segLen = std::hypot( pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y );
 
-        if( !reqString( aArgs, "reference", ref, err ) || !reqNumber( aArgs, "x", x, err )
-            || !reqNumber( aArgs, "y", y, err ) || !findFootprint( *board, ref, fpIdx, err ) )
+        if( segLen <= 1e-9 )
+            return toolError( aId, "Track contains a zero-length segment." );
+
+        totalLen += segLen;
+    }
+
+    int netIdx = 0;
+
+    if( hasNet )
+    {
+        if( !findNet( board, netName, netIdx, err ) )
             return toolError( aId, err );
+    }
+    else
+    {
+        netIdx = copperNetAt( board, pts.front(), layerIdx );
 
-        const Footprint& fp = board->footprints[(size_t) fpIdx];
-        double           dx = x - fp.pos.x;
-        double           dy = y - fp.pos.y;
+        if( netIdx == 0 )
+            netIdx = copperNetAt( board, pts.back(), layerIdx );
+    }
 
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        char      ce[512] = { 0 };
+    const std::vector<int>* docMap = DocMapOf( aCtx.kb );
 
-        if( !kp_edit_move_footprint( doc, kb, fpIdx, dx, dy, ce, sizeof( ce ) ) )
-            return toolError( aId, ce[0] ? std::string( ce ) : "Failed to move footprint." );
+    if( !docMap )
+        return toolError( aId, "No board is open in Netloom." );
 
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        const Board* nb = BoardOf( kb );
-        DrcCounts    after = updateDrcAfter( doc, kb );
+    std::vector<NewTrack>          tracks;
+    std::vector<std::pair<Pt, Pt>> segments;
+    tracks.reserve( pts.size() - 1 );
+    segments.reserve( pts.size() - 1 );
 
-        double newX = x;
-        double newY = y;
+    for( size_t i = 0; i + 1 < pts.size(); ++i )
+    {
+        NewTrack tr;
+        tr.start = pts[i];
+        tr.end = pts[i + 1];
+        tr.width = width;
+        tr.layer = layerIdx;
+        tr.net = netIdx;
+        tracks.push_back( tr );
+        segments.emplace_back( pts[i], pts[i + 1] );
+    }
 
-        if( nb && fpIdx < (int) nb->footprints.size() )
-        {
-            newX = nb->footprints[(size_t) fpIdx].pos.x;
-            newY = nb->footprints[(size_t) fpIdx].pos.y;
-        }
+    DrcCounts                       before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t                        beforeState = aCtx.docCpp->StateId();
+    std::unordered_set<std::string> oldUuids = collectTrackUuids( board );
+    size_t                          prevTracks = board.tracks.size();
 
-        log( "Moved " + ref + " to (" + FormatNumber( newX ) + ", " + FormatNumber( newY ) + ")" );
+    bool ok = false;
 
-        JWriter w;
+    try
+    {
+        EditTarget t { *aCtx.docCpp, board, *docMap };
+        ok = AddItems( t, tracks, {}, Tr( "Add track" ), err );
+    }
+    catch( const std::exception& e )
+    {
+        aCtx.docCpp->Cancel();
+        err = e.what();
+        ok = false;
+    }
+
+    if( !ok )
+        return toolError( aId, err.empty() ? "Failed to add track." : err );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* aNewBoard, JWriter& aW, std::string& aLog )
+                       {
+                           std::string resNet = netNameOf( aNewBoard ? *aNewBoard : board, netIdx );
+                           aLog = "Added track (" + std::to_string( tracks.size() ) + " seg on " + layerName + ")";
+
+                           aW.Key( "tracks" )
+                                   .Int( (long long) tracks.size() )
+                                   .Key( "ids" )
+                                   .BeginArray();
+
+                           if( aNewBoard )
+                           {
+                               std::vector<int>         cand = findNewTrackIndices( *aNewBoard, oldUuids, prevTracks );
+                               std::vector<std::string> ids = matchNewTrackIds( *aNewBoard, cand, segments, 1e-6 );
+
+                               for( const std::string& id : ids )
+                                   aW.Str( id );
+                           }
+
+                           aW.EndArray()
+                                   .Key( "layer" )
+                                   .Str( layerName )
+                                   .Key( "width" )
+                                   .Num( width )
+                                   .Key( "net" )
+                                   .Str( resNet )
+                                   .Key( "length" )
+                                   .Num( totalLen );
+                       } );
+}
+
+
+/// Handle the route tool: build and commit a 45-degree pencil route with optional shove.
+std::string McpServer::toolRoute( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    Path         pts;
+    std::string  layerName;
+    double       width = 0.25;
+    double       clearance = 0.2;
+    bool         shove = true;
+
+    if( !parsePoints( aArgs, pts, err ) || !reqString( aArgs, "layer", layerName, err )
+        || !optNumber( aArgs, "width", width, err ) || !optNumber( aArgs, "clearance", clearance, err )
+        || !optBool( aArgs, "shove", shove, err ) )
+        return toolError( aId, err );
+
+    if( width <= 0.0 )
+        return toolError( aId, "Track width must be greater than zero." );
+
+    if( clearance < 0.0 )
+        return toolError( aId, "Clearance must be non-negative." );
+
+    int layerIdx = -1;
+
+    if( !findLayer( board, layerName, true, layerIdx, err ) )
+        return toolError( aId, err );
+
+    int slot = kp_board_layer_slot( aCtx.kb, layerIdx );
+
+    if( slot < 0 )
+        return toolError( aId, "Layer is not available for routing: " + layerName );
+
+    std::vector<float> xy;
+    xy.reserve( pts.size() * 2 );
+
+    for( const Pt& p : pts )
+    {
+        xy.push_back( (float) p.x );
+        xy.push_back( (float) p.y );
+    }
+
+    kp_route* r = kp_route_build( aCtx.kb, xy.data(), (int32_t) pts.size(), slot, width, 0.3, 0.5, 0.6, 0.3, clearance,
+                                  shove ? 1 : 0 );
+
+    if( !r )
+        return toolError( aId, "Failed to build route." );
+
+    kp_route_info info {};
+    kp_route_get_info( r, &info );
+
+    if( !info.ok || info.blocked )
+    {
+        std::string msg = kp_route_message( r );
+        kp_route_free( r );
+
+        if( msg.empty() )
+            msg = info.blocked ? "Route is blocked." : "Could not build route.";
+
+        return toolError( aId, msg );
+    }
+
+    std::vector<std::pair<Pt, Pt>> routeSegs;
+    size_t                         trackFloats = 0;
+    const float*                   tData = kp_route_tracks( r, &trackFloats );
+
+    for( size_t i = 0; i + 3 < trackFloats; i += 4 )
+        routeSegs.emplace_back( Pt( tData[i], tData[i + 1] ), Pt( tData[i + 2], tData[i + 3] ) );
+
+    std::vector<Pt> routeVias;
+    size_t          viaFloats = 0;
+    const float*    vData = kp_route_vias( r, &viaFloats );
+
+    for( size_t i = 0; i + 2 < viaFloats; i += 3 )
+        routeVias.emplace_back( vData[i], vData[i + 1] );
+
+    size_t shovedOldCount = 0;
+    (void) kp_route_shoved_old( r, &shovedOldCount );
+
+    DrcCounts                       before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t                        beforeState = aCtx.docCpp->StateId();
+    std::unordered_set<std::string> oldTrackUuids = collectTrackUuids( board );
+    std::unordered_set<std::string> oldViaUuids = collectViaUuids( board );
+    size_t                          prevTracks = board.tracks.size();
+    size_t                          prevVias = board.vias.size();
+
+    char    ce[512] = { 0 };
+    int32_t ok = kp_edit_add_route( aCtx.doc, aCtx.kb, r, ce, sizeof( ce ) );
+    kp_route_free( r );
+
+    if( !ok )
+        return toolError( aId, ce[0] ? std::string( ce ) : "Failed to commit route." );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* aNewBoard, JWriter& aW, std::string& aLog )
+                       {
+                           std::string resNet = netNameOf( aNewBoard ? *aNewBoard : board, info.net );
+                           aLog = "Routed " + std::to_string( info.track_count ) + " track(s) on " + layerName;
+
+                           aW.Key( "net" )
+                                   .Str( resNet )
+                                   .Key( "tracks" )
+                                   .Int( info.track_count )
+                                   .Key( "vias" )
+                                   .Int( info.via_count )
+                                   .Key( "ids" )
+                                   .BeginArray();
+
+                           if( aNewBoard )
+                           {
+                               size_t expectedOld = prevTracks >= shovedOldCount ? prevTracks - shovedOldCount : 0;
+                               std::vector<int> trackCand = findNewTrackIndices( *aNewBoard, oldTrackUuids, expectedOld );
+                               std::vector<std::string> trackIds = matchNewTrackIds( *aNewBoard, trackCand, routeSegs, 1e-4 );
+                               std::vector<int> viaCand = findNewViaIndices( *aNewBoard, oldViaUuids, prevVias );
+                               std::vector<std::string> viaIds = matchNewViaIds( *aNewBoard, viaCand, routeVias, 1e-4 );
+
+                               for( const std::string& id : trackIds )
+                                   aW.Str( id );
+
+                               for( const std::string& id : viaIds )
+                                   aW.Str( id );
+                           }
+
+                           aW.EndArray()
+                                   .Key( "length" )
+                                   .Num( info.length )
+                                   .Key( "pushed" )
+                                   .Int( info.shoved_tracks );
+                       } );
+}
+
+
+/// Handle the add_via tool: add a through via at (x, y) with optional net inference.
+std::string McpServer::toolAddVia( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    double       x = 0.0;
+    double       y = 0.0;
+    double       size = 0.6;
+    double       drill = 0.3;
+    std::string  netName;
+    bool         hasNet = false;
+
+    if( !reqNumber( aArgs, "x", x, err ) || !reqNumber( aArgs, "y", y, err )
+        || !optNumber( aArgs, "size", size, err ) || !optNumber( aArgs, "drill", drill, err )
+        || !optString( aArgs, "net", netName, hasNet, err ) )
+        return toolError( aId, err );
+
+    if( size <= 0.0 || drill <= 0.0 || drill >= size )
+        return toolError( aId, "Via requires 0 < drill < size." );
+
+    int netIdx = 0;
+
+    if( hasNet )
+    {
+        if( !findNet( board, netName, netIdx, err ) )
+            return toolError( aId, err );
+    }
+    else
+    {
+        netIdx = copperNetAt( board, Pt( x, y ), -1 );
+    }
+
+    DrcCounts                       before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t                        beforeState = aCtx.docCpp->StateId();
+    std::unordered_set<std::string> oldViaUuids = collectViaUuids( board );
+    size_t                          prevVias = board.vias.size();
+    char                            ce[512] = { 0 };
+
+    if( !kp_edit_add_via( aCtx.doc, aCtx.kb, x, y, size, drill, netIdx, ce, sizeof( ce ) ) )
+        return toolError( aId, ce[0] ? std::string( ce ) : "Failed to add via." );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* aNewBoard, JWriter& aW, std::string& aLog )
+                       {
+                           std::string viaId;
+
+                           if( aNewBoard )
+                           {
+                               std::vector<int>         cand = findNewViaIndices( *aNewBoard, oldViaUuids, prevVias );
+                               std::vector<std::string> ids = matchNewViaIds( *aNewBoard, cand, { Pt( x, y ) }, 1e-6 );
+
+                               if( !ids.empty() )
+                                   viaId = ids.front();
+                           }
+
+                           std::string resNet = netNameOf( aNewBoard ? *aNewBoard : board, netIdx );
+                           aLog = "Added via at (" + FormatNumber( x ) + ", " + FormatNumber( y ) + ")";
+
+                           aW.Key( "id" )
+                                   .Str( viaId )
+                                   .Key( "x" )
+                                   .Num( x )
+                                   .Key( "y" )
+                                   .Num( y )
+                                   .Key( "size" )
+                                   .Num( size )
+                                   .Key( "drill" )
+                                   .Num( drill )
+                                   .Key( "net" )
+                                   .Str( resNet );
+                       } );
+}
+
+
+/// Handle the move_footprint tool: move a footprint to an absolute (x, y) position.
+std::string McpServer::toolMoveFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  ref;
+    double       x = 0.0;
+    double       y = 0.0;
+    int          fpIdx = -1;
+
+    if( !reqString( aArgs, "reference", ref, err ) || !reqNumber( aArgs, "x", x, err )
+        || !reqNumber( aArgs, "y", y, err ) || !findFootprint( board, ref, fpIdx, err ) )
+        return toolError( aId, err );
+
+    const Footprint& fp = board.footprints[(size_t) fpIdx];
+    double           dx = x - fp.pos.x;
+    double           dy = y - fp.pos.y;
+
+    DrcCounts before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t  beforeState = aCtx.docCpp->StateId();
+    char      ce[512] = { 0 };
+
+    if( !kp_edit_move_footprint( aCtx.doc, aCtx.kb, fpIdx, dx, dy, ce, sizeof( ce ) ) )
+        return toolError( aId, ce[0] ? std::string( ce ) : "Failed to move footprint." );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* aNewBoard, JWriter& aW, std::string& aLog )
+                       {
+                           double newX = x;
+                           double newY = y;
+
+                           if( aNewBoard && fpIdx < (int) aNewBoard->footprints.size() )
+                           {
+                               newX = aNewBoard->footprints[(size_t) fpIdx].pos.x;
+                               newY = aNewBoard->footprints[(size_t) fpIdx].pos.y;
+                           }
+
+                           aLog = "Moved " + ref + " to (" + FormatNumber( newX ) + ", " + FormatNumber( newY ) + ")";
+
+                           aW.Key( "reference" )
+                                   .Str( ref )
+                                   .Key( "x" )
+                                   .Num( newX )
+                                   .Key( "y" )
+                                   .Num( newY );
+                       } );
+}
+
+
+/// Handle the rotate_footprint tool: rotate a footprint to an absolute angle in degrees.
+std::string McpServer::toolRotateFootprint( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    std::string  ref;
+    double       angle = 0.0;
+    int          fpIdx = -1;
+
+    if( !reqString( aArgs, "reference", ref, err ) || !reqNumber( aArgs, "angle", angle, err )
+        || !findFootprint( board, ref, fpIdx, err ) )
+        return toolError( aId, err );
+
+    const Footprint& fp = board.footprints[(size_t) fpIdx];
+    double           delta = normalizeDelta( angle - fp.angle );
+
+    DrcCounts before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t  beforeState = aCtx.docCpp->StateId();
+    char      ce[512] = { 0 };
+
+    if( !kp_edit_rotate_footprint( aCtx.doc, aCtx.kb, fpIdx, delta, ce, sizeof( ce ) ) )
+        return toolError( aId, ce[0] ? std::string( ce ) : "Failed to rotate footprint." );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* aNewBoard, JWriter& aW, std::string& aLog )
+                       {
+                           double newAngle = angle;
+
+                           if( aNewBoard && fpIdx < (int) aNewBoard->footprints.size() )
+                               newAngle = aNewBoard->footprints[(size_t) fpIdx].angle;
+
+                           aLog = "Rotated " + ref + " to " + FormatNumber( newAngle ) + " deg";
+
+                           aW.Key( "reference" )
+                                   .Str( ref )
+                                   .Key( "angle" )
+                                   .Num( newAngle );
+                       } );
+}
+
+
+/// Handle the delete_item tool: delete a track, arc, via, zone, or footprint by id.
+std::string McpServer::toolDeleteItem( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    std::string err;
+    std::string id;
+
+    if( !reqString( aArgs, "id", id, err ) )
+        return toolError( aId, err );
+
+    kp_item target {};
+
+    if( !findDeletableItem( *aCtx.board, id, target, err ) )
+        return toolError( aId, err );
+
+    DrcCounts before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    uint64_t  beforeState = aCtx.docCpp->StateId();
+    char      ce[512] = { 0 };
+
+    if( !kp_edit_delete( aCtx.doc, aCtx.kb, &target, ce, sizeof( ce ) ) )
+        return toolError( aId, ce[0] ? std::string( ce ) : "Failed to delete item." );
+
+    return finishEdit( aCtx, aId, before, beforeState,
+                       [&]( const Board* /*aNewBoard*/, JWriter& aW, std::string& aLog )
+                       {
+                           aLog = "Deleted " + id;
+                           aW.Key( "deleted" ).Str( id );
+                       } );
+}
+
+
+/// Handle the run_drc tool: run DRC with project/custom rules and return violations.
+std::string McpServer::toolRunDrc( const ToolContext& aCtx, const JValue& aArgs, const std::string& aId )
+{
+    const Board& board = *aCtx.board;
+    std::string  err;
+    int          limit = 50;
+
+    if( !optInt( aArgs, "limit", limit, 0, 500, err ) )
+        return toolError( aId, err );
+
+    std::string pro = m_host.ProjectJson();
+    std::string dru = m_host.DesignRules();
+    kp_drc*     drc = kp_board_drc_rules( aCtx.kb, pro.empty() ? nullptr : pro.data(), pro.size(),
+                                          dru.empty() ? nullptr : dru.data(), dru.size(), 0 );
+
+    if( !drc )
+        return toolError( aId, "Failed to run DRC." );
+
+    int         errors = kp_drc_error_count( drc );
+    int         warnings = kp_drc_warning_count( drc );
+    int         total = kp_drc_count( drc );
+    int         shown = std::min( total, limit );
+    int         srcCode = kp_drc_rules_source( drc );
+    const char* rulesName = srcCode == KP_RULES_PROJECT ? "project"
+                                                        : ( srcCode == KP_RULES_BOARD ? "board" : "defaults" );
+
+    kp_stats st {};
+    kp_board_stats( aCtx.kb, &st );
+
+    m_drcDoc = aCtx.doc;
+    m_drcState = aCtx.docCpp->StateId();
+    m_drcErrors = errors;
+    m_drcWarnings = warnings;
+
+    log( "DRC: " + std::to_string( errors ) + " error(s), " + std::to_string( warnings ) + " warning(s)" );
+
+    JWriter w;
+    w.BeginObject()
+            .Key( "errors" )
+            .Int( errors )
+            .Key( "warnings" )
+            .Int( warnings )
+            .Key( "unconnected" )
+            .Int( st.unconnected )
+            .Key( "rules" )
+            .Str( rulesName )
+            .Key( "note" )
+            .Str( kp_drc_note( drc ) )
+            .Key( "shown" )
+            .Int( shown )
+            .Key( "items" )
+            .BeginArray();
+
+    for( int i = 0; i < shown; ++i )
+    {
+        kp_drc_item it {};
+        kp_drc_get( drc, i, &it );
+
         w.BeginObject()
-                .Key( "reference" )
-                .Str( ref )
+                .Key( "type" )
+                .Str( kp_drc_key( it.code ) )
+                .Key( "severity" )
+                .Str( it.severity == KP_SEVERITY_ERROR ? "error" : "warning" )
                 .Key( "x" )
-                .Num( newX )
+                .Num( it.x )
                 .Key( "y" )
-                .Num( newY );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
-    }
+                .Num( it.y )
+                .Key( "layer" );
 
-    // ---- rotate_footprint
-    if( aName == "rotate_footprint" )
-    {
-        std::string ref;
-        double      angle = 0.0;
-        int         fpIdx = -1;
-
-        if( !reqString( aArgs, "reference", ref, err ) || !reqNumber( aArgs, "angle", angle, err )
-            || !findFootprint( *board, ref, fpIdx, err ) )
-            return toolError( aId, err );
-
-        const Footprint& fp = board->footprints[(size_t) fpIdx];
-        double           delta = normalizeDelta( angle - fp.angle );
-
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        char      ce[512] = { 0 };
-
-        if( !kp_edit_rotate_footprint( doc, kb, fpIdx, delta, ce, sizeof( ce ) ) )
-            return toolError( aId, ce[0] ? std::string( ce ) : "Failed to rotate footprint." );
-
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        const Board* nb = BoardOf( kb );
-        DrcCounts    after = updateDrcAfter( doc, kb );
-
-        double newAngle = angle;
-
-        if( nb && fpIdx < (int) nb->footprints.size() )
-            newAngle = nb->footprints[(size_t) fpIdx].angle;
-
-        log( "Rotated " + ref + " to " + FormatNumber( newAngle ) + " deg" );
-
-        JWriter w;
-        w.BeginObject()
-                .Key( "reference" )
-                .Str( ref )
-                .Key( "angle" )
-                .Num( newAngle );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- delete_item
-    if( aName == "delete_item" )
-    {
-        std::string id;
-
-        if( !reqString( aArgs, "id", id, err ) )
-            return toolError( aId, err );
-
-        kp_item target { KP_ITEM_NONE, -1, -1, 0, -1 };
-
-        if( id.compare( 0, 10, "footprint:" ) == 0 )
-        {
-            int fpIdx = -1;
-
-            if( !findFootprint( *board, id.substr( 10 ), fpIdx, err ) )
-                return toolError( aId, err );
-
-            target.type = KP_ITEM_FOOTPRINT;
-            target.index = fpIdx;
-            target.footprint = fpIdx;
-        }
+        if( it.layer_slot >= 0 )
+            w.Str( kp_board_slot_name( aCtx.kb, it.layer_slot ) );
         else
+            w.Null();
+
+        w.Key( "message" ).Str( kp_drc_message( drc, i ) ).Key( "items" ).BeginArray();
+
+        if( it.a.type != KP_ITEM_NONE )
         {
-            // Search UUIDs across tracks, arcs, vias and zones.
-            for( size_t i = 0; i < board->tracks.size() && target.type == KP_ITEM_NONE; ++i )
-            {
-                if( !board->tracks[i].uuid.empty() && board->tracks[i].uuid == id )
-                    target = { KP_ITEM_TRACK, (int) i, -1, board->tracks[i].net, -1 };
-            }
+            std::string aid = itemId( board, it.a.type, it.a.index );
 
-            for( size_t i = 0; i < board->arcs.size() && target.type == KP_ITEM_NONE; ++i )
-            {
-                if( !board->arcs[i].uuid.empty() && board->arcs[i].uuid == id )
-                    target = { KP_ITEM_ARC, (int) i, -1, board->arcs[i].net, -1 };
-            }
-
-            for( size_t i = 0; i < board->vias.size() && target.type == KP_ITEM_NONE; ++i )
-            {
-                if( !board->vias[i].uuid.empty() && board->vias[i].uuid == id )
-                    target = { KP_ITEM_VIA, (int) i, -1, board->vias[i].net, -1 };
-            }
-
-            for( size_t i = 0; i < board->zones.size() && target.type == KP_ITEM_NONE; ++i )
-            {
-                if( !board->zones[i].uuid.empty() && board->zones[i].uuid == id )
-                    target = { KP_ITEM_ZONE, (int) i, -1, board->zones[i].net, -1 };
-            }
-
-            // Fallback "kind:N" identifiers.
-            if( target.type == KP_ITEM_NONE )
-            {
-                int idx = -1;
-
-                if( id.compare( 0, 6, "track:" ) == 0 && parseNonNegInt( id.substr( 6 ), idx )
-                    && idx < (int) board->tracks.size() )
-                {
-                    target = { KP_ITEM_TRACK, idx, -1, board->tracks[(size_t) idx].net, -1 };
-                }
-                else if( id.compare( 0, 4, "arc:" ) == 0 && parseNonNegInt( id.substr( 4 ), idx )
-                         && idx < (int) board->arcs.size() )
-                {
-                    target = { KP_ITEM_ARC, idx, -1, board->arcs[(size_t) idx].net, -1 };
-                }
-                else if( id.compare( 0, 4, "via:" ) == 0 && parseNonNegInt( id.substr( 4 ), idx )
-                         && idx < (int) board->vias.size() )
-                {
-                    target = { KP_ITEM_VIA, idx, -1, board->vias[(size_t) idx].net, -1 };
-                }
-                else if( id.compare( 0, 5, "zone:" ) == 0 && parseNonNegInt( id.substr( 5 ), idx )
-                         && idx < (int) board->zones.size() )
-                {
-                    target = { KP_ITEM_ZONE, idx, -1, board->zones[(size_t) idx].net, -1 };
-                }
-            }
+            if( !aid.empty() )
+                w.Str( aid );
         }
 
-        if( target.type == KP_ITEM_NONE )
-            return toolError( aId, "Item not found: " + id );
-
-        DrcCounts before = ensureDrcBefore( doc, kb );
-        uint64_t  beforeState = docCpp->StateId();
-        char      ce[512] = { 0 };
-
-        if( !kp_edit_delete( doc, kb, &target, ce, sizeof( ce ) ) )
-            return toolError( aId, ce[0] ? std::string( ce ) : "Failed to delete item." );
-
-        recordAiState( doc, beforeState );
-        std::string label = kp_doc_undo_label( doc );
-        m_host.Changed( label );
-        kb = m_host.Board();
-        DrcCounts after = updateDrcAfter( doc, kb );
-
-        log( "Deleted " + id );
-
-        JWriter w;
-        w.BeginObject().Key( "deleted" ).Str( id );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
-        return toolResult( aId, w.Text() );
-    }
-
-    // ---- run_drc
-    if( aName == "run_drc" )
-    {
-        int limit = 50;
-
-        if( !optInt( aArgs, "limit", limit, 0, 500, err ) )
-            return toolError( aId, err );
-
-        std::string pro = m_host.ProjectJson();
-        std::string dru = m_host.DesignRules();
-        kp_drc*     drc = kp_board_drc_rules( kb, pro.empty() ? nullptr : pro.data(), pro.size(),
-                                              dru.empty() ? nullptr : dru.data(), dru.size(), 0 );
-
-        if( !drc )
-            return toolError( aId, "Failed to run DRC." );
-
-        int errors = kp_drc_error_count( drc );
-        int warnings = kp_drc_warning_count( drc );
-        int total = kp_drc_count( drc );
-        int shown = std::min( total, limit );
-        int srcCode = kp_drc_rules_source( drc );
-        const char* rulesName = srcCode == KP_RULES_PROJECT ? "project"
-                                                            : ( srcCode == KP_RULES_BOARD ? "board" : "defaults" );
-
-        kp_stats st {};
-        kp_board_stats( kb, &st );
-
-        m_drcDoc = doc;
-        m_drcState = docCpp->StateId();
-        m_drcErrors = errors;
-        m_drcWarnings = warnings;
-
-        log( "DRC: " + std::to_string( errors ) + " error(s), " + std::to_string( warnings ) + " warning(s)" );
-
-        JWriter w;
-        w.BeginObject()
-                .Key( "errors" )
-                .Int( errors )
-                .Key( "warnings" )
-                .Int( warnings )
-                .Key( "unconnected" )
-                .Int( st.unconnected )
-                .Key( "rules" )
-                .Str( rulesName )
-                .Key( "note" )
-                .Str( kp_drc_note( drc ) )
-                .Key( "shown" )
-                .Int( shown )
-                .Key( "items" )
-                .BeginArray();
-
-        for( int i = 0; i < shown; ++i )
+        if( it.b.type != KP_ITEM_NONE )
         {
-            kp_drc_item it {};
-            kp_drc_get( drc, i, &it );
+            std::string bid = itemId( board, it.b.type, it.b.index );
 
-            w.BeginObject()
-                    .Key( "type" )
-                    .Str( kp_drc_key( it.code ) )
-                    .Key( "severity" )
-                    .Str( it.severity == KP_SEVERITY_ERROR ? "error" : "warning" )
-                    .Key( "x" )
-                    .Num( it.x )
-                    .Key( "y" )
-                    .Num( it.y )
-                    .Key( "layer" );
-
-            if( it.layer_slot >= 0 )
-                w.Str( kp_board_slot_name( kb, it.layer_slot ) );
-            else
-                w.Null();
-
-            w.Key( "message" ).Str( kp_drc_message( drc, i ) ).Key( "items" ).BeginArray();
-
-            if( it.a.type != KP_ITEM_NONE )
-            {
-                std::string aid = itemId( *board, it.a.type, it.a.index );
-
-                if( !aid.empty() )
-                    w.Str( aid );
-            }
-
-            if( it.b.type != KP_ITEM_NONE )
-            {
-                std::string bid = itemId( *board, it.b.type, it.b.index );
-
-                if( !bid.empty() )
-                    w.Str( bid );
-            }
-
-            w.EndArray().EndObject();
+            if( !bid.empty() )
+                w.Str( bid );
         }
 
         w.EndArray().EndObject();
-        kp_drc_free( drc );
-        return toolResult( aId, w.Text() );
     }
 
-    // ---- undo
-    if( aName == "undo" )
+    w.EndArray().EndObject();
+    kp_drc_free( drc );
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Handle the undo tool: undo the AI's last board edit if no other edits occurred since.
+std::string McpServer::toolUndo( const ToolContext& aCtx, const std::string& aId )
+{
+    if( m_aiDoc != aCtx.doc || m_aiStates.empty() || aCtx.docCpp->StateId() != m_aiStates.back()
+        || !kp_doc_can_undo( aCtx.doc ) )
     {
-        if( m_aiDoc != doc || m_aiStates.empty() || docCpp->StateId() != m_aiStates.back()
-            || !kp_doc_can_undo( doc ) )
-        {
-            return toolError( aId,
-                              "Cannot undo: the board changed since the AI's last edit (or there is no AI edit to "
-                              "undo). The user can undo changes in Netloom." );
-        }
+        return toolError( aId,
+                          "Cannot undo: the board changed since the AI's last edit (or there is no AI edit to "
+                          "undo). The user can undo changes in Netloom." );
+    }
 
-        DrcCounts   before = ensureDrcBefore( doc, kb );
-        std::string undone = kp_doc_undo_label( doc );
+    DrcCounts   before = ensureDrcBefore( aCtx.doc, aCtx.kb );
+    std::string undone = kp_doc_undo_label( aCtx.doc );
 
-        if( !kp_doc_undo( doc ) )
-            return toolError( aId, "Nothing to undo." );
+    if( !kp_doc_undo( aCtx.doc ) )
+        return toolError( aId, "Nothing to undo." );
 
-        m_aiStates.pop_back();
-        m_host.Changed( undone );
-        kb = m_host.Board();
-        DrcCounts after = updateDrcAfter( doc, kb );
+    m_aiStates.pop_back();
+    m_host.Changed( undone );
+    kp_board* newKb = m_host.Board();
+    DrcCounts after = updateDrcAfter( aCtx.doc, newKb );
 
-        log( "Undo: " + undone );
+    log( "Undo: " + undone );
 
+    JWriter w;
+    w.BeginObject().Key( "undone" ).Str( undone );
+    writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
+    w.EndObject();
+    return toolResult( aId, w.Text() );
+}
+
+
+/// Handle the save tool: ask the user for permission and save when the document is modified.
+std::string McpServer::toolSave( const ToolContext& aCtx, const std::string& aId, int& aTicket, bool& aWaiting )
+{
+    if( !kp_doc_modified( aCtx.doc ) )
+    {
         JWriter w;
-        w.BeginObject().Key( "undone" ).Str( undone );
-        writeDrcSummary( w, after.errors, after.warnings, after.unconnected, before.errors, before.warnings );
-        w.EndObject();
+        w.BeginObject()
+                .Key( "saved" )
+                .Bool( false )
+                .Key( "reason" )
+                .Str( "No changes since the last save." )
+                .EndObject();
         return toolResult( aId, w.Text() );
     }
 
-    // ---- save
-    if( aName == "save" )
-    {
-        if( !kp_doc_modified( doc ) )
-        {
-            JWriter w;
-            w.BeginObject()
-                    .Key( "saved" )
-                    .Bool( false )
-                    .Key( "reason" )
-                    .Str( "No changes since the last save." )
-                    .EndObject();
-            return toolResult( aId, w.Text() );
-        }
+    std::string name = m_host.DocumentName();
+    int         ticket = m_nextTicket++;
+    int         ans = m_host.Ask( ticket, McpAsk::SAVE, name );
 
-        std::string name = m_host.DocumentName();
-        int         ticket = m_nextTicket++;
-        int         ans = m_host.Ask( ticket, McpAsk::SAVE, name );
+    if( ans == 1 )
+        return finishSave( aId );
 
-        if( ans == 1 )
-            return finishSave( aId );
+    if( ans == 0 )
+        return toolError( aId, "The user did not allow saving." );
 
-        if( ans == 0 )
-            return toolError( aId, "The user did not allow saving." );
-
-        auto p = std::make_unique<Pending>();
-        p->kind = Pending::SAVE;
-        p->idJson = aId;
-        m_pending[ticket] = std::move( p );
-        aTicket = ticket;
-        aWaiting = true;
-        return std::string();
-    }
-
-    return rpcError( aId, -32602, "Unknown tool: " + aName );
+    auto p = std::make_unique<Pending>();
+    p->kind = Pending::SAVE;
+    p->idJson = aId;
+    m_pending[ticket] = std::move( p );
+    aTicket = ticket;
+    aWaiting = true;
+    return std::string();
 }
 
 } // namespace kp
