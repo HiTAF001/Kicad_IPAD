@@ -61,6 +61,9 @@ add_library( kpcore STATIC
     core/src/zone_fill.cpp
     core/src/zone_fill_hatch.cpp
     core/src/copper_poly.cpp
+    core/src/mcp_server.cpp
+    core/src/mcp_http.cpp
+    core/src/mcp_capi.cpp
     core/third_party/clipper2/src/clipper.engine.cpp
     core/third_party/clipper2/src/clipper.offset.cpp
 )
@@ -72,6 +75,11 @@ target_link_libraries( kpcore PUBLIC ZLIB::ZLIB )
 
 find_package( Threads REQUIRED )
 target_link_libraries( kpcore PUBLIC Threads::Threads )
+
+# the AI door's sockets (core/src/mcp_http.cpp)
+if( WIN32 )
+    target_link_libraries( kpcore PUBLIC ws2_32 )
+endif()
 
 # STEP models (Rust)
 include( core/step/step.cmake )

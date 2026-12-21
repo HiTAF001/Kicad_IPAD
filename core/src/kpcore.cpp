@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "kpcore.h"
+#include "kpcore_access.h"
 #include "i18n.h"
 
 #include "board.h"
@@ -4575,4 +4576,24 @@ extern "C" int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board,
 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::SetZoneOutline( t, zone, outline, err ); } );
+}
+
+
+// ---- read access for other core modules (kpcore_access.h)
+
+const kp::Board* kp::BoardOf( const kp_board* aBoard )
+{
+    return aBoard ? &aBoard->board : nullptr;
+}
+
+
+const std::vector<int>* kp::DocMapOf( const kp_board* aBoard )
+{
+    return aBoard ? &aBoard->docMap : nullptr;
+}
+
+
+kp::Document* kp::DocumentOf( kp_doc* aDoc )
+{
+    return aDoc ? &aDoc->doc : nullptr;
 }

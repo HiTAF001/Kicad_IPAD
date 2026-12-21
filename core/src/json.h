@@ -52,6 +52,43 @@ struct JValue
 /// Parse UTF-8 JSON. Returns false (with a message) on malformed input.
 bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError );
 
+/// aText as a JSON string literal with quotes (control characters, '"' and '\' escaped; other
+/// UTF-8 bytes as they are).
+std::string JsonQuote( const std::string& aText );
+
+/// A value written back as compact JSON (numbers as JWriter::Num writes them).
+std::string WriteJson( const JValue& aValue );
+
+/// Compact JSON writer; commas and ':' are placed automatically.
+///   JWriter w; w.BeginObject().Key( "x" ).Num( 1.5 ).Key( "ok" ).Bool( true ).EndObject();
+class JWriter
+{
+public:
+    JWriter& BeginObject();
+    JWriter& EndObject();
+    JWriter& BeginArray();
+    JWriter& EndArray();
+    JWriter& Key( const std::string& aKey );
+    JWriter& Str( const std::string& aText );
+    /// Integral values without a fraction, others with up to 6 decimals and no trailing zeros
+    /// (enough for millimetres); NaN and infinity as null.
+    JWriter& Num( double aValue );
+    JWriter& Int( long long aValue );
+    JWriter& Bool( bool aValue );
+    JWriter& Null();
+    /// Already written JSON (one value).
+    JWriter& Raw( const std::string& aJson );
+
+    const std::string& Text() const { return m_out; }
+
+private:
+    void separate();
+
+    std::string       m_out;
+    std::vector<bool> m_first; ///< per open container: nothing written in it yet
+    bool              m_afterKey = false;
+};
+
 } // namespace kp
 
 #endif

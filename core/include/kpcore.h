@@ -1183,6 +1183,67 @@ int32_t kp_edit_set_zone( kp_doc* doc, const kp_board* board, int32_t zone, cons
 int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board, int32_t zone, const double* xy,
                                   int32_t point_count, char* error, size_t error_size );
 
+/* ------------------------------------------------------------------------------------------
+ * The AI door (docs/mcp.md): an MCP server over HTTP that lets the user's own AI read and edit
+ * the open board. The app hands the open document to the door through callbacks. Every
+ * callback and every kp_mcp_* call except kp_mcp_create's wake run on the thread that calls
+ * kp_mcp_pump (the main thread); wake comes from a socket thread.
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_mcp kp_mcp;
+
+enum
+{
+    KP_MCP_ASK_CONNECT = 0, /**< text names the client that wants to edit the board */
+    KP_MCP_ASK_SAVE = 1     /**< the AI asks to save the board */
+};
+
+typedef struct
+{
+    void* context;
+    /** The open board document, NULL when none. */
+    kp_doc* ( *document )( void* context );
+    /** A board built from the document's current state, NULL when none. */
+    kp_board* ( *board )( void* context );
+    /** The AI changed the document (label = undo label): rebuild the board, redraw. */
+    void ( *changed )( void* context, const char* label );
+    /** Ask the user (text: the client's name for KP_MCP_ASK_CONNECT, the document name for
+     *  KP_MCP_ASK_SAVE): return 1 yes, 0 no, or -1 and answer later with kp_mcp_answer. */
+    int32_t ( *ask )( void* context, int32_t ticket, int32_t kind, const char* text );
+    /** A question that returned -1 is void (the client gave up): hide it. May be NULL. */
+    void ( *dismiss )( void* context, int32_t ticket );
+    /** Save the document to its file and mark it saved (the user said yes). 1, else 0 + error. */
+    int32_t ( *save )( void* context, char* error, size_t error_size );
+    /** Document name for the AI, e.g. "board.kicad_pcb" (may return NULL). */
+    const char* ( *name )( void* context );
+    /** .kicad_pro / .kicad_dru text next to the board for DRC; may be NULL or return NULL. */
+    const char* ( *project_json )( void* context, size_t* length );
+    const char* ( *design_rules )( void* context, size_t* length );
+    /** From a socket thread: there is work, call kp_mcp_pump soon on the main thread. */
+    void ( *wake )( void* context );
+} kp_mcp_host;
+
+kp_mcp* kp_mcp_create( const kp_mcp_host* host ); /**< the host struct is copied */
+void    kp_mcp_free( kp_mcp* mcp );               /**< closes the door */
+/** Open the door. bind: "127.0.0.1" (this device) or "0.0.0.0" (local network); port 0 = any;
+ *  code NULL = a new random pairing code. Returns 1, or 0 with a message. */
+int32_t     kp_mcp_start( kp_mcp* mcp, const char* bind, int32_t port, const char* code, char* error,
+                          size_t error_size );
+void        kp_mcp_stop( kp_mcp* mcp );
+int32_t     kp_mcp_running( const kp_mcp* mcp );
+int32_t     kp_mcp_locked( const kp_mcp* mcp ); /**< closed itself after too many wrong codes */
+int32_t     kp_mcp_port( const kp_mcp* mcp );
+const char* kp_mcp_code( kp_mcp* mcp );   /**< pairing code, valid until the next call */
+const char* kp_mcp_client( kp_mcp* mcp ); /**< connected client's name, "" = none */
+/** Run the queued requests; returns how many. */
+int32_t kp_mcp_pump( kp_mcp* mcp );
+/** The user's answer to a question for which ask returned -1. */
+void kp_mcp_answer( kp_mcp* mcp, int32_t ticket, int32_t yes );
+/** What the AI did (newest last). */
+int32_t     kp_mcp_log_count( const kp_mcp* mcp );
+const char* kp_mcp_log_line( kp_mcp* mcp, int32_t index );
+/** This device's local network IPv4 addresses, one per line. */
+const char* kp_mcp_addresses( kp_mcp* mcp );
+
 #ifdef __cplusplus
 }
 #endif
