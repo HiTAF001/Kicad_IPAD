@@ -1423,7 +1423,10 @@ void orientationOf( const SymTransform& aT, int& aAngle, char& aMirror )
 /// Rotate or mirror a placed symbol about its anchor (KiCad SCH_SYMBOL::SetOrientation). Field
 /// positions are stored as drawn, so they turn with the symbol (KiCad keeps them fixed in the
 /// symbol's frame); their angles and justification stay.
-void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClearAutoplaced )
+/// aNewPos, when given, also moves the symbol's anchor (group edits rotate about the selection
+/// centre, not the item's own anchor).
+void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClearAutoplaced,
+                      const Pt* aNewPos = nullptr )
 {
     const SchSymbol& s = c.sc->symbols[(size_t) aSymbol];
     const int        di = c.docItem( s.item );
@@ -1441,6 +1444,7 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
     orientationOf( T2, angle, mirror );
 
     std::vector<Patch> p;
+    setPoint( p, at, aNewPos ? *aNewPos : roundIU( s.pos ) );
     setAngle( p, at, angle );
     N mir = tree.root.find( "mirror" );
 
@@ -1468,7 +1472,7 @@ void transformSymbol( Ctx& c, int aSymbol, const SymTransform& aTemp, bool aClea
             removeNode( p, tree, fa );
     }
 
-    const Pt pos = roundIU( s.pos );
+    const Pt pos = aNewPos ? *aNewPos : roundIU( s.pos );
 
     tree.root.each( "property",
                     [&]( N prop )
