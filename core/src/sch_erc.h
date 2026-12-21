@@ -73,11 +73,12 @@ struct ErcExclusion
     std::vector<std::string> uuids;
 };
 
-/// ERC settings: per-rule severities, 12x12 pin-to-pin matrix and exclusions.
+/// ERC settings: per-rule severities, 12x12 pin-to-pin matrix, connection grid and exclusions.
 struct ErcSettings
 {
     ErcSeverity               severity[(int) ErcCode::COUNT];
-    uint8_t                   pinMap[12][12]; ///< 0 = ok, 1 = warning, 2 = error (KiCad pin type order)
+    uint8_t                   pinMap[12][12];         ///< 0 = ok, 1 = warning, 2 = error (KiCad pin type order)
+    double                    connectionGridMm = 1.27; ///< connection grid in mm (default 50 mil; <= 0 disables check)
     std::vector<ErcExclusion> exclusions;
 
     /// Initialise with KiCad 10's default severities and pin matrix.

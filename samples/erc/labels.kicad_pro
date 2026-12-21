@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "filename": "labels.kicad_pro",
+    "version": 3
+  },
+  "erc": {
+    "meta": {
+      "version": 0
+    },
+    "rule_severities": {
+      "single_global_label": "warning"
+    }
+  }
+}

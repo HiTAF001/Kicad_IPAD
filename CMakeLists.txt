@@ -217,6 +217,51 @@ add_test( NAME sch_add_symbol_old
                   symbol ${NETLOOM_PARTS} Part 50.8 50.8 )
 set_tests_properties( sch_add_symbol_old PROPERTIES PASS_REGULAR_EXPRESSION "FAILED This sheet was saved by KiCad 7" )
 
+# Schematic ERC: synthetic fixtures per check family (checked against KiCad 10 CLI, except
+# duplicate_reference / unannotated which kicad-cli skips).
+set( NETLOOM_ERC ${CMAKE_SOURCE_DIR}/samples/erc )
+add_test( NAME erc_pins COMMAND kpcli erc ${NETLOOM_ERC}/pins.kicad_sch )
+set_tests_properties( erc_pins PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "pin_not_connected +E \\(25\\.4000, 22\\.8600\\).*pin_not_driven +E \\(76\\.2000, 25\\.4000\\).*Symbol U1 Pin 1.*pin_to_pin +E \\(50\\.8000, 50\\.8000\\).*pin_to_pin +W \\(50\\.8000, 76\\.2000\\).*pin_to_pin +W \\(50\\.8000, 101\\.6000\\).*Symbol U7 Pin 1.*erc: 3 errors, 2 warnings[\r\n]+count pin_not_connected 1[\r\n]+count pin_not_driven 1[\r\n]+count pin_to_pin 3"
+    FAIL_REGULAR_EXPRESSION "Symbol U8 Pin 1|no_connect_connected" )
+
+add_test( NAME erc_labels COMMAND kpcli erc ${NETLOOM_ERC}/labels.kicad_sch )
+set_tests_properties( erc_labels PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "label_dangling +E \\(25\\.4000, 25\\.4000\\).*FLOAT_LBL.*isolated_pin_label +W \\(63\\.5000, 22\\.8600\\).*ISO_LBL.*single_global_label +W \\(63\\.5000, 83\\.8200\\).*ONLY_ONCE.*similar_labels +W.*CLK.*clk.*multiple_net_names +W \\(55\\.8800, 53\\.3400\\).*Both NET_A and NET_B.*erc: 1 errors, 7 warnings[\r\n]+count isolated_pin_label 1[\r\n]+count label_dangling 1[\r\n]+count multiple_net_names 1[\r\n]+count similar_labels 4[\r\n]+count single_global_label 1"
+    FAIL_REGULAR_EXPRESSION "NC_LBL" )
+
+add_test( NAME erc_wires_nc COMMAND kpcli erc ${NETLOOM_ERC}/wires_nc.kicad_sch )
+set_tests_properties( erc_wires_nc PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "no_connect_dangling +W \\(25\\.4000, 38\\.1000\\).*no_connect_connected +W \\(50\\.8000, 27\\.9400\\).*Symbol R1 Pin 2.*wire_dangling +E \\(25\\.4000, 25\\.4000\\).*wire_dangling +E \\(88\\.9000, 80\\.6450\\).*Wire to bus entry.*endpoint_off_grid +W \\(76\\.2000, 80\\.6450\\).*Horizontal Bus.*erc: 3 errors, 12 warnings[\r\n]+count endpoint_off_grid 5[\r\n]+count no_connect_connected 1[\r\n]+count no_connect_dangling 1[\r\n]+count pin_not_connected 1[\r\n]+count unconnected_wire_endpoint 5[\r\n]+count wire_dangling 2"
+    FAIL_REGULAR_EXPRESSION "Symbol U1" )
+
+add_test( NAME erc_hierarchy COMMAND kpcli erc ${NETLOOM_ERC}/hierarchy.kicad_sch )
+set_tests_properties( erc_hierarchy PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "isolated_pin_label +W \\(50\\.8000, 38\\.1000\\).*EXTRA_HLBL.*\\[/\\] hier_label_mismatch +E \\(50\\.8000, 40\\.6400\\).*EXTRA_PIN.*\\[/Sub/\\] hier_label_mismatch +E \\(50\\.8000, 38\\.1000\\).*EXTRA_HLBL.*different_unit_net +E \\(101\\.6000, 35\\.5600\\).*missing_unit +W \\(152\\.4000, 30\\.4800\\).*U2.*erc: 3 errors, 2 warnings[\r\n]+count different_unit_net 1[\r\n]+count hier_label_mismatch 2[\r\n]+count isolated_pin_label 1[\r\n]+count missing_unit 1"
+    FAIL_REGULAR_EXPRESSION "NC_PORT|no_connect_connected" )
+
+add_test( NAME erc_power COMMAND kpcli erc ${NETLOOM_ERC}/power.kicad_sch )
+set_tests_properties( erc_power PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "power_pin_not_driven +E \\(25\\.4000, 25\\.4000\\).*#PWR01.*pin_to_pin +E \\(101\\.6000, 25\\.4000\\).*Power output and Power output.*erc: 2 errors, 0 warnings[\r\n]+count pin_to_pin 1[\r\n]+count power_pin_not_driven 1"
+    FAIL_REGULAR_EXPRESSION "#PWR02|U2" )
+
+add_test( NAME erc_references COMMAND kpcli erc ${NETLOOM_ERC}/references.kicad_sch )
+set_tests_properties( erc_references PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "duplicate_reference +E \\(50\\.8000, 25\\.4000\\).*Duplicate reference R1.*unannotated +E \\(76\\.2000, 25\\.4000\\).*Symbol R\\?.*erc: 2 errors, 0 warnings[\r\n]+count duplicate_reference 1[\r\n]+count unannotated 1"
+    FAIL_REGULAR_EXPRESSION "Symbol U1|#PWR|missing_unit" )
+
+add_test( NAME erc_project_rules COMMAND kpcli erc ${NETLOOM_ERC}/project_rules.kicad_sch )
+set_tests_properties( erc_project_rules PROPERTIES
+    PASS_REGULAR_EXPRESSION
+    "pin_not_connected +X \\(25\\.4000, 22\\.8600\\).*Symbol R1 Pin 1.*pin_not_connected +W \\(25\\.4000, 27\\.9400\\).*Symbol R1 Pin 2.*pin_to_pin +W \\(63\\.5000, 25\\.4000\\).*Input and Input.*erc: 0 errors, 2 warnings, 1 exclusions[\r\n]+count pin_not_connected 1[\r\n]+count pin_to_pin 1"
+    FAIL_REGULAR_EXPRESSION "endpoint_off_grid|unconnected_wire_endpoint" )
+
 # Fabrication files written for a board must read back as a Gerber board (folder and zip).
 add_test( NAME fab_gerber_roundtrip
           COMMAND ${CMAKE_COMMAND}
