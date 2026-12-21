@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "Dieses Objekt kann nicht gelöscht werden";
 "Item not found in the file" = "Objekt nicht in der Datei gefunden";
 "The item is locked. You can unlock it in KiCad." = "Das Objekt ist gesperrt. Du kannst es in KiCad entsperren.";
+"Move" = "Verschieben";
+"Rotate" = "Drehen";
 "The footprint has no \"{0}\" field" = "Der Footprint hat kein Feld „{0}“";
 "No change" = "Keine Änderung";
 "Invalid width" = "Ungültige Breite";
@@ -313,7 +315,6 @@
 "Image" = "Bild";
 "Graphic" = "Grafik";
 "Drag" = "Ziehen";
-"Move" = "Verschieben";
 "Drag {0}" = "{0} ziehen";
 "Only symbols and labels can be rotated" = "Nur Symbole und Labels können gedreht werden";
 "Mirror {0}" = "{0} spiegeln";

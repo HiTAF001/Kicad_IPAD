@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "이 항목은 삭제할 수 없습니다";
 "Item not found in the file" = "파일에서 항목을 찾을 수 없습니다";
 "The item is locked. You can unlock it in KiCad." = "항목이 잠겨 있습니다. KiCad에서 잠금을 해제할 수 있습니다.";
+"Move" = "이동";
+"Rotate" = "회전";
 "The footprint has no \"{0}\" field" = "풋프린트에 '{0}' 필드가 없습니다";
 "No change" = "변경 없음";
 "Invalid width" = "잘못된 폭";
@@ -313,7 +315,6 @@
 "Image" = "이미지";
 "Graphic" = "그래픽";
 "Drag" = "드래그";
-"Move" = "이동";
 "Drag {0}" = "{0} 드래그";
 "Only symbols and labels can be rotated" = "심볼과 레이블만 회전할 수 있습니다";
 "Mirror {0}" = "{0} 대칭";

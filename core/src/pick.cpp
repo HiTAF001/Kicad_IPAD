@@ -1437,4 +1437,336 @@ void HighlightRanges( const Board& b, const Mesh& m, ItemType type, int idx, boo
     out.swap( merged );
 }
 
+
+namespace
+{
+
+bool inRect( const Pt& p, const BBox& r )
+{
+    return p.x >= r.minX && p.x <= r.maxX && p.y >= r.minY && p.y <= r.maxY;
+}
+
+bool boxInside( const BBox& aBox, const BBox& r )
+{
+    return aBox.valid() && aBox.minX >= r.minX && aBox.maxX <= r.maxX && aBox.minY >= r.minY && aBox.maxY <= r.maxY;
+}
+
+bool boxTouches( const BBox& aBox, const BBox& r )
+{
+    return aBox.valid() && aBox.minX <= r.maxX && aBox.maxX >= r.minX && aBox.minY <= r.maxY && aBox.maxY >= r.minY;
+}
+
+/// Whether segment a-b has a point in the rectangle (Liang-Barsky clipping).
+bool segmentTouches( const Pt& a, const Pt& b, const BBox& r )
+{
+    double t0 = 0.0, t1 = 1.0;
+    const double dx = b.x - a.x, dy = b.y - a.y;
+    const double p[4] = { -dx, dx, -dy, dy };
+    const double q[4] = { a.x - r.minX, r.maxX - a.x, a.y - r.minY, r.maxY - a.y };
+
+    for( int i = 0; i < 4; ++i )
+    {
+        if( std::fabs( p[i] ) < 1e-15 )
+        {
+            if( q[i] < 0 )
+                return false;
+
+            continue;
+        }
+
+        double t = q[i] / p[i];
+
+        if( p[i] < 0 )
+            t0 = std::max( t0, t );
+        else
+            t1 = std::min( t1, t );
+
+        if( t0 > t1 )
+            return false;
+    }
+
+    return true;
+}
+
+bool pathTouches( const Path& aPath, bool aClosed, const BBox& r )
+{
+    for( size_t i = 0; i + 1 < aPath.size(); ++i )
+    {
+        if( segmentTouches( aPath[i], aPath[i + 1], r ) )
+            return true;
+    }
+
+    return aClosed && aPath.size() > 2 && segmentTouches( aPath.back(), aPath.front(), r );
+}
+
+/// A filled area touches the rectangle: an edge crosses it, or it covers the rectangle.
+bool areaTouches( const Path& aPoly, const BBox& r )
+{
+    return pathTouches( aPoly, true, r ) || inPoly( Pt( r.minX, r.minY ), aPoly );
+}
+
+bool shapeTouches( const Shape& s, const BBox& r )
+{
+    switch( s.type )
+    {
+    case ShapeType::SEGMENT:
+        return segmentTouches( s.start, s.end, r );
+
+    case ShapeType::RECT:
+    {
+        Path box { s.start, Pt( s.end.x, s.start.y ), s.end, Pt( s.start.x, s.end.y ) };
+        return s.filled ? areaTouches( box, r ) : pathTouches( box, true, r );
+    }
+
+    case ShapeType::CIRCLE:
+    {
+        const double radius = std::hypot( s.end.x - s.start.x, s.end.y - s.start.y );
+        const double nx = std::clamp( s.start.x, r.minX, r.maxX ), ny = std::clamp( s.start.y, r.minY, r.maxY );
+        const double nearest = std::hypot( nx - s.start.x, ny - s.start.y );
+        const double fx = std::max( std::fabs( r.minX - s.start.x ), std::fabs( r.maxX - s.start.x ) );
+        const double fy = std::max( std::fabs( r.minY - s.start.y ), std::fabs( r.maxY - s.start.y ) );
+        return nearest <= radius && ( s.filled || std::hypot( fx, fy ) >= radius );
+    }
+
+    case ShapeType::ARC:
+    {
+        Path pts;
+        ArcToPoints( pts, s.start, s.mid, s.end, 0.005 );
+        return pathTouches( pts, false, r );
+    }
+
+    case ShapeType::POLY:
+        return s.filled ? areaTouches( s.poly, r ) : pathTouches( s.poly, true, r );
+
+    default:
+    {
+        BBox bb;
+        shapeBounds( s, bb );
+        return boxTouches( bb, r );
+    }
+    }
+}
+
+/// The four corners of a footprint's outline box, on the board.
+Path footprintCorners( const Footprint& F )
+{
+    const BBox& bb = F.localBox;
+    Path        out;
+
+    for( const Pt& q : { Pt( bb.minX, bb.minY ), Pt( bb.maxX, bb.minY ), Pt( bb.maxX, bb.maxY ), Pt( bb.minX, bb.maxY ) } )
+        out.push_back( F.pos + RotatePt( q, F.angle ) );
+
+    return out;
+}
+
+} // anonymous namespace
+
+
+void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const PickFilter& f,
+               std::vector<PickHit>& out )
+{
+    out.clear();
+
+    auto add = [&]( ItemType aType, int aIndex, int aFootprint, int aNet, int aLayer )
+    {
+        PickHit h;
+        h.type = aType;
+        h.index = aIndex;
+        h.footprint = aFootprint;
+        h.net = aNet;
+        h.layer = aLayer;
+        out.push_back( h );
+    };
+
+    // footprints, whole (as Pick, only when a layer of their side is shown)
+    {
+        bool sideVisible[2] = { false, false };
+
+        for( size_t l = 0; l < b.layers.size(); ++l )
+        {
+            const Layer& L = b.layers[l];
+
+            if( L.side == 0 || !f.layerVisible( (int) l ) )
+                continue;
+
+            if( L.kind == LayerKind::COPPER || L.kind == LayerKind::SILK || L.kind == LayerKind::FAB
+                || L.kind == LayerKind::COURTYARD )
+            {
+                sideVisible[L.side > 0 ? 0 : 1] = true;
+            }
+        }
+
+        for( size_t i = 0; i < b.footprints.size(); ++i )
+        {
+            const Footprint& F = b.footprints[i];
+
+            if( !sideVisible[F.back ? 1 : 0] || !F.localBox.valid() )
+                continue;
+
+            Path corners = footprintCorners( F );
+            BBox bb;
+
+            for( const Pt& c : corners )
+                bb.add( c );
+
+            if( aInside ? boxInside( bb, r ) : areaTouches( corners, r ) )
+                add( ItemType::FOOTPRINT, (int) i, (int) i, 0, F.layer );
+        }
+    }
+
+    if( f.kindVisible( ItemKind::VIA ) )
+    {
+        for( size_t i = 0; i < b.vias.size(); ++i )
+        {
+            const Via& v = b.vias[i];
+            BBox       bb;
+            bb.add( v.pos, v.size / 2 );
+            const double nx = std::clamp( v.pos.x, r.minX, r.maxX ), ny = std::clamp( v.pos.y, r.minY, r.maxY );
+            bool hit = aInside ? boxInside( bb, r ) : std::hypot( nx - v.pos.x, ny - v.pos.y ) <= v.size / 2;
+
+            if( hit && ( f.layerVisible( v.layerA ) || f.layerVisible( v.layerB ) ) )
+                add( ItemType::VIA, (int) i, -1, v.net, v.layerA );
+        }
+    }
+
+    if( f.kindVisible( ItemKind::TRACK ) )
+    {
+        for( size_t i = 0; i < b.tracks.size(); ++i )
+        {
+            const Track& t = b.tracks[i];
+
+            if( !f.layerVisible( t.layer ) )
+                continue;
+
+            if( aInside ? inRect( t.start, r ) && inRect( t.end, r ) : segmentTouches( t.start, t.end, r ) )
+                add( ItemType::TRACK, (int) i, -1, t.net, t.layer );
+        }
+
+        for( size_t i = 0; i < b.arcs.size(); ++i )
+        {
+            const ArcTrack& a = b.arcs[i];
+
+            if( !f.layerVisible( a.layer ) )
+                continue;
+
+            Path pts;
+            ArcToPoints( pts, a.start, a.mid, a.end, 0.005 );
+            BBox bb;
+
+            for( const Pt& p : pts )
+                bb.add( p );
+
+            if( aInside ? boxInside( bb, r ) : pathTouches( pts, false, r ) )
+                add( ItemType::ARC, (int) i, -1, a.net, a.layer );
+        }
+    }
+
+    if( f.kindVisible( ItemKind::TEXT ) )
+    {
+        for( size_t i = 0; i < b.texts.size() && i < m.textBounds.size(); ++i )
+        {
+            const Text& t = b.texts[i];
+            const BBox& bb = m.textBounds[i];
+
+            if( t.footprint >= 0 || !f.layerVisible( t.layer ) )
+                continue;
+
+            if( aInside ? boxInside( bb, r ) : boxTouches( bb, r ) )
+                add( ItemType::TEXT, (int) i, -1, 0, t.layer );
+        }
+    }
+
+    if( f.kindVisible( ItemKind::GRAPHIC ) )
+    {
+        for( size_t i = 0; i < b.shapes.size(); ++i )
+        {
+            const Shape& s = b.shapes[i];
+
+            if( s.footprint >= 0 || s.decoration || s.clear || !f.layerVisible( s.layer ) )
+                continue;
+
+            BBox bb;
+            shapeBounds( s, bb );
+
+            if( aInside ? boxInside( bb, r ) : shapeTouches( s, r ) )
+                add( ItemType::SHAPE, (int) i, -1, s.net, s.layer );
+        }
+    }
+
+    if( f.kindVisible( ItemKind::ZONE ) )
+    {
+        for( size_t i = 0; i < b.zones.size(); ++i )
+        {
+            const Zone& z = b.zones[i];
+            int         shown = -1;
+
+            for( int l : z.layers )
+            {
+                if( f.layerVisible( l ) )
+                {
+                    shown = l;
+                    break;
+                }
+            }
+
+            if( z.footprint >= 0 || shown < 0 || z.outline.size() < 3 )
+                continue;
+
+            BBox bb;
+
+            for( const Pt& p : z.outline )
+                bb.add( p );
+
+            // a zone is touched by its edges only: a rectangle inside a pour does not take it (KiCad)
+            if( aInside ? boxInside( bb, r ) : pathTouches( z.outline, true, r ) )
+                add( ItemType::ZONE, (int) i, -1, z.net, shown );
+        }
+    }
+}
+
+
+bool SelectionCentre( const Board& b, const Mesh& m, const std::vector<std::pair<ItemType, int>>& aItems, Pt& aOut )
+{
+    BBox bb;
+    int  lone = -2; // -2: none yet, -1: not a lone footprint, else that footprint
+
+    for( const auto& [type, index] : aItems )
+    {
+        int fp = -1;
+
+        if( type == ItemType::FOOTPRINT )
+            fp = index;
+        else if( type == ItemType::PAD && index >= 0 && index < (int) b.pads.size() )
+            fp = b.pads[(size_t) index].footprint;
+        else if( type == ItemType::TEXT && index >= 0 && index < (int) b.texts.size() )
+            fp = b.texts[(size_t) index].footprint;
+        else if( type == ItemType::SHAPE && index >= 0 && index < (int) b.shapes.size() )
+            fp = b.shapes[(size_t) index].footprint;
+
+        if( fp >= (int) b.footprints.size() )
+            fp = -1;
+
+        lone = lone == -2 ? fp : ( lone == fp ? lone : -1 );
+        BBox ib = fp >= 0 ? ItemBounds( b, m, ItemType::FOOTPRINT, fp ) : ItemBounds( b, m, type, index );
+
+        if( ib.valid() )
+        {
+            bb.add( Pt( ib.minX, ib.minY ) );
+            bb.add( Pt( ib.maxX, ib.maxY ) );
+        }
+    }
+
+    if( lone >= 0 )
+    {
+        aOut = b.footprints[(size_t) lone].pos;
+        return true;
+    }
+
+    if( !bb.valid() )
+        return false;
+
+    aOut = Pt( ( bb.minX + bb.maxX ) / 2, ( bb.minY + bb.maxY ) / 2 );
+    return true;
+}
+
 } // namespace kp

@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "Tätä kohdetta ei voi poistaa";
 "Item not found in the file" = "Kohdetta ei löytynyt tiedostosta";
 "The item is locked. You can unlock it in KiCad." = "Kohde on lukittu. Voit avata lukituksen KiCadissa.";
+"Move" = "Siirrä";
+"Rotate" = "Kierrä";
 "The footprint has no \"{0}\" field" = "Footprintissä ei ole kenttää ”{0}”";
 "No change" = "Ei muutoksia";
 "Invalid width" = "Virheellinen leveys";
@@ -313,7 +315,6 @@
 "Image" = "Kuva";
 "Graphic" = "Grafiikka";
 "Drag" = "Raahaa";
-"Move" = "Siirrä";
 "Drag {0}" = "Raahaa {0}";
 "Only symbols and labels can be rotated" = "Vain symboleja ja nimiöitä voi kiertää";
 "Mirror {0}" = "Peilaa {0}";

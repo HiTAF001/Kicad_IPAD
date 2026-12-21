@@ -1041,6 +1041,139 @@ extern "C" int32_t kp_board_pick( const kp_board* board, double x, double y, dou
 }
 
 
+static kp::ItemList boardItems( const kp_item* items, int32_t count )
+{
+    kp::ItemList out;
+
+    for( int32_t i = 0; items && i < count; ++i )
+        out.emplace_back( (kp::ItemType) items[i].type, items[i].index );
+
+    return out;
+}
+
+
+static int32_t writeHits( const std::vector<kp::PickHit>& hits, kp_item* out, int32_t max_out )
+{
+    int32_t n = 0;
+
+    for( const kp::PickHit& h : hits )
+    {
+        if( n < max_out )
+        {
+            out[n].type = (int32_t) h.type;
+            out[n].index = h.index;
+            out[n].footprint = h.footprint;
+            out[n].net = h.net;
+            out[n].layer = h.layer;
+        }
+
+        ++n;
+    }
+
+    return n;
+}
+
+
+extern "C" int32_t kp_board_pick_rect( const kp_board* board, double x0, double y0, double x1, double y1,
+                                       int32_t inside, const uint8_t* slot_visible, int32_t slot_count,
+                                       uint32_t hidden_kinds, int32_t flipped, kp_item* out, int32_t max_out )
+{
+    if( !board || !out || max_out <= 0 )
+        return 0;
+
+    kp::BBox r;
+    r.add( kp::Pt( x0, y0 ) );
+    r.add( kp::Pt( x1, y1 ) );
+
+    std::vector<kp::PickHit> hits;
+
+    // the schematic half comes from the schematic rectangle pick (joined with the clipboard work)
+    if( board->sch )
+        return 0;
+
+    kp::PickRect( board->board, board->mesh, r, inside != 0, makeFilter( slot_visible, slot_count, hidden_kinds, flipped ),
+                  hits );
+    return std::min( writeHits( hits, out, max_out ), max_out );
+}
+
+
+extern "C" int32_t kp_board_selection_centre( const kp_board* board, const kp_item* items, int32_t count, double* x,
+                                              double* y )
+{
+    if( !board || board->sch || !x || !y )
+        return 0;
+
+    kp::Pt c;
+
+    if( !kp::SelectionCentre( board->board, board->mesh, boardItems( items, count ), c ) )
+        return 0;
+
+    *x = c.x;
+    *y = c.y;
+    return 1;
+}
+
+
+extern "C" int32_t kp_board_items_since( const kp_board* board, int32_t first, kp_item* out, int32_t max_out )
+{
+    if( !board || board->sch || first < 0 )
+        return 0;
+
+    const kp::Board& b = board->board;
+    int32_t          n = 0;
+
+    auto take = [&]( kp::ItemType aType, size_t aIndex, int aParse, int aFootprint, int aNet, int aLayer )
+    {
+        if( aParse < 0 || aParse >= (int) board->docMap.size() || board->docMap[(size_t) aParse] < first )
+            return;
+
+        if( out && n < max_out )
+        {
+            out[n].type = (int32_t) aType;
+            out[n].index = (int32_t) aIndex;
+            out[n].footprint = aFootprint;
+            out[n].net = aNet;
+            out[n].layer = aLayer;
+        }
+
+        ++n;
+    };
+
+    for( size_t i = 0; i < b.footprints.size(); ++i )
+        take( kp::ItemType::FOOTPRINT, i, b.footprints[i].docItem, (int) i, 0, b.footprints[i].layer );
+
+    for( size_t i = 0; i < b.tracks.size(); ++i )
+        take( kp::ItemType::TRACK, i, b.tracks[i].docItem, -1, b.tracks[i].net, b.tracks[i].layer );
+
+    for( size_t i = 0; i < b.arcs.size(); ++i )
+        take( kp::ItemType::ARC, i, b.arcs[i].docItem, -1, b.arcs[i].net, b.arcs[i].layer );
+
+    for( size_t i = 0; i < b.vias.size(); ++i )
+        take( kp::ItemType::VIA, i, b.vias[i].docItem, -1, b.vias[i].net, b.vias[i].layerA );
+
+    for( size_t i = 0; i < b.zones.size(); ++i )
+    {
+        if( b.zones[i].footprint < 0 )
+            take( kp::ItemType::ZONE, i, b.zones[i].docItem, -1, b.zones[i].net,
+                  b.zones[i].layers.empty() ? -1 : b.zones[i].layers[0] );
+    }
+
+    for( size_t i = 0; i < b.shapes.size(); ++i )
+    {
+        if( b.shapes[i].footprint < 0 && !b.shapes[i].decoration )
+            take( kp::ItemType::SHAPE, i, b.shapes[i].docItem, -1, b.shapes[i].net, b.shapes[i].layer );
+    }
+
+    for( size_t i = 0; i < b.texts.size(); ++i )
+    {
+        if( b.texts[i].footprint < 0 )
+            take( kp::ItemType::TEXT, i, b.texts[i].docItem, -1, 0, b.texts[i].layer );
+    }
+
+    return n;
+}
+
+
 extern "C" int32_t kp_board_snap( const kp_board* board, double x, double y, double tolerance,
                                   const uint8_t* slot_visible, int32_t slot_count, double* out_x,
                                   double* out_y )
@@ -1623,6 +1756,34 @@ extern "C" int32_t kp_edit_delete( kp_doc* doc, const kp_board* board, const kp_
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err )
                     { return kp::DeleteItem( t, (kp::ItemType) it.type, it.index, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_move_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                       double dx, double dy, char* error, size_t error_size )
+{
+    kp::ItemList list = boardItems( items, count );
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::MoveItems( t, list, dx, dy, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_rotate_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                         double cx, double cy, double degrees, char* error, size_t error_size )
+{
+    kp::ItemList list = boardItems( items, count );
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    { return kp::RotateItems( t, list, kp::Pt( cx, cy ), degrees, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_delete_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                         char* error, size_t error_size )
+{
+    kp::ItemList list = boardItems( items, count );
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::DeleteItems( t, list, err ); } );
 }
 
 

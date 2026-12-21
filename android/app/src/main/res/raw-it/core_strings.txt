@@ -93,6 +93,8 @@ A pad cannot be deleted on its own; delete the footprint instead	Una piazzola no
 This item cannot be deleted	Questo elemento non può essere eliminato
 Item not found in the file	Elemento non trovato nel file
 The item is locked. You can unlock it in KiCad.	L’elemento è bloccato. Puoi sbloccarlo in KiCad.
+Move	Sposta
+Rotate	Ruota
 The footprint has no "{0}" field	Il footprint non ha il campo «{0}»
 No change	Nessuna modifica
 Invalid width	Larghezza non valida
@@ -312,7 +314,6 @@ Bus entry	Ingresso bus
 Image	Immagine
 Graphic	Grafica
 Drag	Trascina
-Move	Sposta
 Drag {0}	Trascina {0}
 Only symbols and labels can be rotated	Si possono ruotare solo simboli ed etichette
 Mirror {0}	Specchia {0}

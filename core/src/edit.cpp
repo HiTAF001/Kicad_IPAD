@@ -15,6 +15,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <random>
 
@@ -571,6 +572,260 @@ bool DeleteItem( EditTarget& t, ItemType type, int idx, std::string& err )
 
     t.doc.Begin( label );
     t.doc.Remove( di );
+    t.doc.Commit();
+    return true;
+}
+
+
+namespace
+{
+
+/// One file item of a group edit.
+struct GroupMember
+{
+    ItemType type = ItemType::NONE;
+    int      index = -1;
+    int      doc = -1;
+};
+
+/// The file items behind a selection (see MoveItems), each once.
+bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<GroupMember>& aOut, std::string& aError )
+{
+    const Board&      b = t.board;
+    std::vector<char> seen( t.doc.ItemCount(), 0 );
+
+    for( const auto& [listedType, listedIndex] : aItems )
+    {
+        ItemType type = listedType;
+        int      index = listedIndex;
+        int      parse = -1;
+
+        auto in = [&]( size_t aCount ) { return index >= 0 && index < (int) aCount; };
+
+        // children stand for their footprint
+        if( type == ItemType::PAD && in( b.pads.size() ) )
+        {
+            type = ItemType::FOOTPRINT;
+            index = b.pads[(size_t) index].footprint;
+        }
+        else if( type == ItemType::TEXT && in( b.texts.size() ) && b.texts[(size_t) index].footprint >= 0 )
+        {
+            type = ItemType::FOOTPRINT;
+            index = b.texts[(size_t) index].footprint;
+        }
+        else if( type == ItemType::SHAPE && in( b.shapes.size() ) && b.shapes[(size_t) index].footprint >= 0 )
+        {
+            type = ItemType::FOOTPRINT;
+            index = b.shapes[(size_t) index].footprint;
+        }
+        else if( type == ItemType::ZONE && in( b.zones.size() ) && b.zones[(size_t) index].footprint >= 0 )
+        {
+            type = ItemType::FOOTPRINT;
+            index = b.zones[(size_t) index].footprint;
+        }
+
+        switch( type )
+        {
+        case ItemType::FOOTPRINT: parse = in( b.footprints.size() ) ? b.footprints[(size_t) index].docItem : -1; break;
+        case ItemType::TRACK: parse = in( b.tracks.size() ) ? b.tracks[(size_t) index].docItem : -1; break;
+        case ItemType::ARC: parse = in( b.arcs.size() ) ? b.arcs[(size_t) index].docItem : -1; break;
+        case ItemType::VIA: parse = in( b.vias.size() ) ? b.vias[(size_t) index].docItem : -1; break;
+        case ItemType::ZONE: parse = in( b.zones.size() ) ? b.zones[(size_t) index].docItem : -1; break;
+        case ItemType::SHAPE: parse = in( b.shapes.size() ) ? b.shapes[(size_t) index].docItem : -1; break;
+        case ItemType::TEXT: parse = in( b.texts.size() ) ? b.texts[(size_t) index].docItem : -1; break;
+        default: break;
+        }
+
+        int di = docIndex( t, parse );
+
+        if( di < 0 || di >= (int) seen.size() )
+        {
+            aError = Tr( "Item not found in the file" );
+            return false;
+        }
+
+        if( seen[(size_t) di] )
+            continue;
+
+        seen[(size_t) di] = 1;
+        ItemTree tree( t.doc.Item( (size_t) di ).body );
+
+        if( isLocked( tree.root ) )
+        {
+            aError = Tr( "The item is locked. You can unlock it in KiCad." );
+            return false;
+        }
+
+        aOut.push_back( { type, index, di } );
+    }
+
+    if( aOut.empty() )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    return true;
+}
+
+/// Map every point of a board item: start, end, mid, center, xy and at nodes at any depth.
+/// aTurn (degrees) also turns the angle of text positions, as KiCad's PCB_TEXT::Rotate.
+void mapPoints( const ItemTree& aTree, N aNode, const std::function<Pt( const Pt& )>& aMap, double aTurn,
+                std::vector<Patch>& aPatches )
+{
+    const bool isText = aNode.head() == "gr_text";
+
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "start" || h == "end" || h == "mid" || h == "center" || h == "xy" )
+        {
+            N ax = c.arg( 0 ), ay = c.arg( 1 );
+
+            if( ax.isNumber() && ay.isNumber() )
+            {
+                Pt p = aMap( Pt( c.num( 0 ), c.num( 1 ) ) );
+                aPatches.push_back( { ax.begin(), ay.end(), FormatNumber( p.x ) + " " + FormatNumber( p.y ) } );
+            }
+        }
+        else if( h == "at" )
+        {
+            Pt p = aMap( Pt( c.num( 0 ), c.num( 1 ) ) );
+            aPatches.push_back( rewriteAt( aTree, c, &p, isText && aTurn != 0.0 ? &aTurn : nullptr ) );
+        }
+        else
+        {
+            mapPoints( aTree, c, aMap, aTurn, aPatches );
+        }
+    }
+}
+
+/// Move or turn one top-level item that is not a footprint (track, via, graphic, text, zone).
+bool mapItem( EditTarget& t, int aDoc, const std::string& aLabel, const std::function<Pt( const Pt& )>& aMap,
+              double aTurn, std::string& aError )
+{
+    ItemTree           tree( t.doc.Item( (size_t) aDoc ).body );
+    std::vector<Patch> patches;
+    mapPoints( tree, tree.root, aMap, aTurn, patches );
+
+    if( patches.empty() )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    t.doc.Begin( aLabel );
+    t.doc.Replace( aDoc, applyPatches( tree.body, patches ) );
+    t.doc.Commit();
+    return true;
+}
+
+} // anonymous namespace
+
+
+bool MoveItems( EditTarget& t, const ItemList& aItems, double aDx, double aDy, std::string& aError )
+{
+    std::vector<GroupMember> members;
+
+    if( !groupMembers( t, aItems, members, aError ) )
+        return false;
+
+    auto shift = [&]( const Pt& p ) { return Pt( p.x + aDx, p.y + aDy ); };
+
+    // one footprint keeps its own undo label ("Move R1")
+    if( members.size() == 1 && members[0].type == ItemType::FOOTPRINT )
+        return MoveFootprint( t, members[0].index, aDx, aDy, aError );
+
+    t.doc.BeginGroup( Tr( "Move" ) );
+
+    for( const GroupMember& m : members )
+    {
+        bool ok = m.type == ItemType::FOOTPRINT ? MoveFootprint( t, m.index, aDx, aDy, aError )
+                                                : mapItem( t, m.doc, Tr( "Move" ), shift, 0.0, aError );
+
+        if( !ok )
+        {
+            t.doc.Cancel();
+            return false;
+        }
+    }
+
+    t.doc.EndGroup();
+    return true;
+}
+
+
+bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, double aDegrees, std::string& aError )
+{
+    std::vector<GroupMember> members;
+
+    if( !groupMembers( t, aItems, members, aError ) )
+        return false;
+
+    auto turn = [&]( const Pt& p ) { return RotatePt( p, aCentre, aDegrees ); };
+
+    // one footprint turning about its anchor keeps its own undo label ("Rotate R1")
+    if( members.size() == 1 && members[0].type == ItemType::FOOTPRINT )
+    {
+        const Pt pos = t.board.footprints[(size_t) members[0].index].pos;
+
+        if( std::hypot( aCentre.x - pos.x, aCentre.y - pos.y ) < 1e-9 )
+            return RotateFootprint( t, members[0].index, aDegrees, aError );
+    }
+
+    t.doc.BeginGroup( Tr( "Rotate" ) );
+
+    for( const GroupMember& m : members )
+    {
+        bool ok = true;
+
+        if( m.type == ItemType::FOOTPRINT )
+        {
+            // turn in place first (RotateFootprint turns zones about the old anchor), then move
+            const Pt pos = t.board.footprints[(size_t) m.index].pos;
+            const Pt moved = turn( pos );
+            ok = RotateFootprint( t, m.index, aDegrees, aError );
+
+            if( ok && std::hypot( moved.x - pos.x, moved.y - pos.y ) > 1e-9 )
+                ok = MoveFootprint( t, m.index, moved.x - pos.x, moved.y - pos.y, aError );
+        }
+        else
+        {
+            ok = mapItem( t, m.doc, Tr( "Rotate" ), turn, aDegrees, aError );
+        }
+
+        if( !ok )
+        {
+            t.doc.Cancel();
+            return false;
+        }
+    }
+
+    t.doc.EndGroup();
+    return true;
+}
+
+
+bool DeleteItems( EditTarget& t, const ItemList& aItems, std::string& aError )
+{
+    std::vector<GroupMember> members;
+
+    if( !groupMembers( t, aItems, members, aError ) )
+        return false;
+
+    // one item keeps its own undo label ("Delete R1", "Delete track")
+    if( members.size() == 1 )
+        return DeleteItem( t, members[0].type, members[0].index, aError );
+
+    t.doc.Begin( Tr( "Delete" ) );
+
+    for( const GroupMember& m : members )
+        t.doc.Remove( m.doc );
+
     t.doc.Commit();
     return true;
 }

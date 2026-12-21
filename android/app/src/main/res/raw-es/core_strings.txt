@@ -93,6 +93,8 @@ A pad cannot be deleted on its own; delete the footprint instead	Un pad no se pu
 This item cannot be deleted	Este elemento no se puede eliminar
 Item not found in the file	Elemento no encontrado en el archivo
 The item is locked. You can unlock it in KiCad.	El elemento está bloqueado. Puedes desbloquearlo en KiCad.
+Move	Mover
+Rotate	Girar
 The footprint has no "{0}" field	La huella no tiene el campo «{0}»
 No change	Sin cambios
 Invalid width	Ancho no válido
@@ -312,7 +314,6 @@ Bus entry	Entrada de bus
 Image	Imagen
 Graphic	Gráfico
 Drag	Arrastrar
-Move	Mover
 Drag {0}	Arrastrar {0}
 Only symbols and labels can be rotated	Solo se pueden girar símbolos y etiquetas
 Mirror {0}	Reflejar {0}

@@ -282,6 +282,53 @@ static void printItem( kp_board* b, const kp_item& it )
 }
 
 
+/// kpcli pickrect <board> x0 y0 x1 y1 in|touch: the drag selection, one line per item with a key
+/// an oracle can match (footprint reference, uuid, or the item's first point).
+static int cmdPickRect( char** argv )
+{
+    kp_board* b = load( argv[0] );
+
+    if( !b )
+        return 1;
+
+    std::ifstream     f( argv[0], std::ios::binary );
+    const std::string data( ( std::istreambuf_iterator<char>( f ) ), std::istreambuf_iterator<char>() );
+    kp::Board         board;
+    kp::LoadBoard( board, data.data(), data.size() );
+
+    std::vector<kp_item> hits( 100000 );
+    int n = kp_board_pick_rect( b, atof( argv[1] ), atof( argv[2] ), atof( argv[3] ), atof( argv[4] ),
+                                !strcmp( argv[5], "in" ), nullptr, 0, 0, 0, hits.data(), (int32_t) hits.size() );
+
+    for( int i = 0; i < n; ++i )
+    {
+        const kp_item& it = hits[(size_t) i];
+        const size_t   k = (size_t) it.index;
+
+        switch( it.type )
+        {
+        case KP_ITEM_FOOTPRINT: printf( "footprint %s\n", board.footprints[k].reference.c_str() ); break;
+        case KP_ITEM_TRACK: printf( "track %s\n", board.tracks[k].uuid.c_str() ); break;
+        case KP_ITEM_ARC: printf( "arc %s\n", board.arcs[k].uuid.c_str() ); break;
+        case KP_ITEM_VIA: printf( "via %s\n", board.vias[k].uuid.c_str() ); break;
+        case KP_ITEM_ZONE: printf( "zone %s\n", board.zones[k].uuid.c_str() ); break;
+        case KP_ITEM_SHAPE:
+        {
+            const kp::Shape& sh = board.shapes[k];
+            const kp::Pt     p = sh.type == kp::ShapeType::POLY && !sh.poly.empty() ? sh.poly[0] : sh.start;
+            printf( "shape %.4f %.4f\n", p.x, p.y );
+            break;
+        }
+        case KP_ITEM_TEXT: printf( "text %.4f %.4f\n", board.texts[k].pos.x, board.texts[k].pos.y ); break;
+        default: printf( "other %d %d\n", it.type, it.index ); break;
+        }
+    }
+
+    kp_board_free( b );
+    return 0;
+}
+
+
 /// Pick at a grid of points on every sheet (or the board) and describe what is hit: a
 /// robustness sweep for the pick / info / highlight code.
 static int cmdPickSweep( const char* aPath, int aSteps )
@@ -753,6 +800,74 @@ static int findFootprint( const kp_board* b, const char* ref )
 }
 
 
+/// Board items from "fp:R1,track:3,via:0,..." (kinds fp, track, arc, via, zone, shape, text; a
+/// footprint by reference or "fp#N") or "rect:x0:y0:x1:y1:in|touch" (kp_board_pick_rect).
+static bool parseItems( const kp_board* b, const std::string& aSpec, std::vector<kp_item>& aOut )
+{
+    aOut.clear();
+
+    if( aSpec.rfind( "rect:", 0 ) == 0 )
+    {
+        double x0, y0, x1, y1;
+        char   mode[16] = {};
+
+        if( sscanf( aSpec.c_str() + 5, "%lf:%lf:%lf:%lf:%15s", &x0, &y0, &x1, &y1, mode ) != 5 )
+            return false;
+
+        std::vector<kp_item> hits( 100000 );
+        int n = kp_board_pick_rect( b, x0, y0, x1, y1, !strcmp( mode, "in" ), nullptr, 0, 0, 0, hits.data(),
+                                    (int32_t) hits.size() );
+        aOut.assign( hits.begin(), hits.begin() + n );
+        return true;
+    }
+
+    size_t pos = 0;
+
+    while( pos <= aSpec.size() )
+    {
+        size_t      comma = aSpec.find( ',', pos );
+        std::string one = aSpec.substr( pos, comma == std::string::npos ? std::string::npos : comma - pos );
+        size_t      colon = one.find_first_of( ":#" );
+
+        if( colon == std::string::npos )
+            return false;
+
+        std::string kind = one.substr( 0, colon ), arg = one.substr( colon + 1 );
+        kp_item     it { KP_ITEM_NONE, atoi( arg.c_str() ), -1, 0, -1 };
+
+        if( kind == "fp" )
+        {
+            it.type = KP_ITEM_FOOTPRINT;
+            it.index = one[colon] == '#' ? atoi( arg.c_str() ) : findFootprint( b, arg.c_str() );
+            it.footprint = it.index;
+        }
+        else if( kind == "track" )
+            it.type = KP_ITEM_TRACK;
+        else if( kind == "arc" )
+            it.type = KP_ITEM_ARC;
+        else if( kind == "via" )
+            it.type = KP_ITEM_VIA;
+        else if( kind == "zone" )
+            it.type = KP_ITEM_ZONE;
+        else if( kind == "shape" )
+            it.type = KP_ITEM_SHAPE;
+        else if( kind == "text" )
+            it.type = KP_ITEM_TEXT;
+        else
+            return false;
+
+        aOut.push_back( it );
+
+        if( comma == std::string::npos )
+            break;
+
+        pos = comma + 1;
+    }
+
+    return true;
+}
+
+
 static int cmdEdit( int argc, char** argv )
 {
     const char* inPath = argv[0];
@@ -1164,6 +1279,37 @@ static int cmdEdit( int argc, char** argv )
 
             ok = kp_edit_set_zone_outline( doc, b, idx, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
             printf( "zoneoutline #%d %d points: %s %s\n", idx, n, ok ? "ok" : "FAILED", err );
+        }
+        else if( op == "moveitems" && i + 2 < argc + 0 )
+        {
+            std::vector<kp_item> sel;
+            ok = parseItems( b, argv[i], sel )
+                 && kp_edit_move_items( doc, b, sel.data(), (int32_t) sel.size(), atof( argv[i + 1] ),
+                                        atof( argv[i + 2] ), err, sizeof( err ) );
+            printf( "moveitems %s (%zu) %s %s: %s %s\n", argv[i], sel.size(), argv[i + 1], argv[i + 2],
+                    ok ? "ok" : "FAILED", err );
+            i += 3;
+        }
+        else if( op == "rotateitems" && i + 1 < argc + 0 )
+        {
+            // about the selection centre, as the app turns a selection
+            std::vector<kp_item> sel;
+            double               cx = 0, cy = 0;
+            ok = parseItems( b, argv[i], sel )
+                 && kp_board_selection_centre( b, sel.data(), (int32_t) sel.size(), &cx, &cy )
+                 && kp_edit_rotate_items( doc, b, sel.data(), (int32_t) sel.size(), cx, cy, atof( argv[i + 1] ), err,
+                                          sizeof( err ) );
+            printf( "rotateitems %s (%zu) %s about %.6f %.6f: %s %s\n", argv[i], sel.size(), argv[i + 1], cx, cy,
+                    ok ? "ok" : "FAILED", err );
+            i += 2;
+        }
+        else if( op == "deleteitems" && i < argc )
+        {
+            std::vector<kp_item> sel;
+            ok = parseItems( b, argv[i], sel )
+                 && kp_edit_delete_items( doc, b, sel.data(), (int32_t) sel.size(), err, sizeof( err ) );
+            printf( "deleteitems %s (%zu): %s %s\n", argv[i], sel.size(), ok ? "ok" : "FAILED", err );
+            i += 1;
         }
         else if( op == "undo" )
         {
@@ -3731,6 +3877,9 @@ int main( int argc, char** argv )
 
     if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
         return CmdCheckCamera( argv[2], load );
+
+    if( argc >= 8 && !strcmp( argv[1], "pickrect" ) )
+        return cmdPickRect( argv + 2 );
 
     if( argc >= 5 && !strcmp( argv[1], "pick" ) )
         return cmdPick( argv[2], atof( argv[3] ), atof( argv[4] ), argc >= 6 ? atof( argv[5] ) : 0.2 );

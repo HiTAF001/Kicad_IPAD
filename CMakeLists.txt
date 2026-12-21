@@ -104,6 +104,12 @@ add_test( NAME edit_undo_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/undo_roundtrip.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
 
+# Selection edits (move, rotate, delete several items): one undo step each, byte for byte.
+add_test( NAME group_edit_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/group_roundtrip.kicad_pcb
+                  -P ${CMAKE_SOURCE_DIR}/tools/group_edit_roundtrip.cmake )
+
 # Schematic edits on the sample hierarchy: undo gives back the files byte for byte, redo the edits.
 set( NETLOOM_PIC_SCH ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch )
 add_test( NAME sch_edit_undo_roundtrip

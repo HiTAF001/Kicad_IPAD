@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "Cet élément ne peut pas être supprimé";
 "Item not found in the file" = "Élément introuvable dans le fichier";
 "The item is locked. You can unlock it in KiCad." = "L’élément est verrouillé. Vous pouvez le déverrouiller dans KiCad.";
+"Move" = "Déplacer";
+"Rotate" = "Faire pivoter";
 "The footprint has no \"{0}\" field" = "L’empreinte n’a pas de champ « {0} »";
 "No change" = "Aucune modification";
 "Invalid width" = "Largeur non valide";
@@ -313,7 +315,6 @@
 "Image" = "Image";
 "Graphic" = "Graphique";
 "Drag" = "Glisser";
-"Move" = "Déplacer";
 "Drag {0}" = "Glisser {0}";
 "Only symbols and labels can be rotated" = "Seuls les symboles et les étiquettes peuvent être pivotés";
 "Mirror {0}" = "Miroir {0}";

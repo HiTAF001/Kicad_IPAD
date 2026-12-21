@@ -65,7 +65,13 @@ public:
     /// Whitespace in front of the last present item (to indent appended items alike).
     std::string LastItemWhitespace() const;
     void Commit();
+    /// Undo the open step (and end an open group).
     void Cancel();
+
+    /// Several edits, each with its own Begin / Commit, as one undo step labelled aLabel (a
+    /// selection moved or rotated together). Groups nest; the outermost EndGroup commits.
+    void BeginGroup( const std::string& aLabel );
+    void EndGroup();
 
     bool        CanUndo() const { return !m_undo.empty(); }
     bool        CanRedo() const { return !m_redo.empty(); }
@@ -106,6 +112,7 @@ private:
     std::vector<Step>    m_undo, m_redo;
     Step                 m_open;
     bool                 m_inStep = false;
+    int                  m_group = 0; ///< open BeginGroup calls
     uint64_t             m_state = 1;
     uint64_t             m_savedState = 1;
     uint64_t             m_nextState = 2;

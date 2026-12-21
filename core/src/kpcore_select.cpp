@@ -29,36 +29,8 @@ int32_t notYet( char* aError, size_t aErrorSize )
 
 extern "C" {
 
-int32_t kp_board_selection_centre( const kp_board*, const kp_item*, int32_t, double*, double* )
-{
-    return 0;
-}
-
-int32_t kp_board_pick_rect( const kp_board*, double, double, double, double, int32_t, const uint8_t*, int32_t,
-                            uint32_t, int32_t, kp_item*, int32_t )
-{
-    return 0;
-}
-
-int32_t kp_edit_move_items( kp_doc*, const kp_board*, const kp_item*, int32_t, double, double, char* error,
-                            size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
-int32_t kp_edit_rotate_items( kp_doc*, const kp_board*, const kp_item*, int32_t, double, double, double,
-                              char* error, size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
 int32_t kp_edit_flip_items( kp_doc*, const kp_board*, const kp_item*, int32_t, double, double, int32_t,
                             char* error, size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
-int32_t kp_edit_delete_items( kp_doc*, const kp_board*, const kp_item*, int32_t, char* error, size_t error_size )
 {
     return notYet( error, error_size );
 }
@@ -113,11 +85,6 @@ int32_t kp_sch_edit_paste( kp_sch_doc*, const kp_board*, const char*, size_t, do
                            char* error, size_t error_size )
 {
     return notYet( error, error_size );
-}
-
-int32_t kp_board_items_since( const kp_board*, int32_t, kp_item*, int32_t )
-{
-    return 0;
 }
 
 int32_t kp_cross_footprint( const kp_board*, const kp_board*, int32_t, int32_t )

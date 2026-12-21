@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "This item cannot be deleted";
 "Item not found in the file" = "Item not found in the file";
 "The item is locked. You can unlock it in KiCad." = "The item is locked. You can unlock it in KiCad.";
+"Move" = "Move";
+"Rotate" = "Rotate";
 "The footprint has no \"{0}\" field" = "The footprint has no \"{0}\" field";
 "No change" = "No change";
 "Invalid width" = "Invalid width";
@@ -313,7 +315,6 @@
 "Image" = "Image";
 "Graphic" = "Graphic";
 "Drag" = "Drag";
-"Move" = "Move";
 "Drag {0}" = "Drag {0}";
 "Only symbols and labels can be rotated" = "Only symbols and labels can be rotated";
 "Mirror {0}" = "Mirror {0}";

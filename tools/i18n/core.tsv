@@ -18,6 +18,7 @@ Footprint ‖ Footprint ‖ Footprint ‖ Empreinte ‖ Huella ‖ Footprint ‖
 Footprint position not found ‖ Footprint konumu bulunamadı ‖ Footprint-Position nicht gefunden ‖ Position de l’empreinte introuvable ‖ Posición de la huella no encontrada ‖ Posizione del footprint non trovata ‖ Footprintin sijaintia ei löytynyt ‖ Положение посадочного места не найдено ‖ フットプリントの位置が見つかりません ‖ 풋프린트 위치를 찾을 수 없습니다 ‖ 找不到封装位置
 Move {0} ‖ Taşı {0} ‖ {0} verschieben ‖ Déplacer {0} ‖ Mover {0} ‖ Sposta {0} ‖ Siirrä {0} ‖ Переместить {0} ‖ {0} を移動 ‖ {0} 이동 ‖ 移动 {0}
 Rotate {0} ‖ Döndür {0} ‖ {0} drehen ‖ Faire pivoter {0} ‖ Girar {0} ‖ Ruota {0} ‖ Kierrä {0} ‖ Повернуть {0} ‖ {0} を回転 ‖ {0} 회전 ‖ 旋转 {0}
+Rotate ‖ Döndür ‖ Drehen ‖ Faire pivoter ‖ Girar ‖ Ruota ‖ Kierrä ‖ Повернуть ‖ 回転 ‖ 회전 ‖ 旋转
 Delete {0} ‖ Sil {0} ‖ {0} löschen ‖ Supprimer {0} ‖ Eliminar {0} ‖ Elimina {0} ‖ Poista {0} ‖ Удалить {0} ‖ {0} を削除 ‖ {0} 삭제 ‖ 删除 {0}
 Delete track ‖ Pisti sil ‖ Leiterbahn löschen ‖ Supprimer la piste ‖ Eliminar pista ‖ Elimina pista ‖ Poista johdin ‖ Удалить дорожку ‖ 配線を削除 ‖ 트랙 삭제 ‖ 删除走线
 Delete arc track ‖ Yay pisti sil ‖ Bogenleiterbahn löschen ‖ Supprimer la piste en arc ‖ Eliminar pista en arco ‖ Elimina pista ad arco ‖ Poista kaarijohdin ‖ Удалить дуговую дорожку ‖ 円弧配線を削除 ‖ 호 트랙 삭제 ‖ 删除圆弧走线

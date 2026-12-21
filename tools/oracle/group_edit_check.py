@@ -1,0 +1,313 @@
+"""Check Netloom's drag selection and selection edits against KiCad 10 (week plan step 3).
+
+    python group_edit_check.py <kpcli> <work dir> [rects per board] [board ...]
+
+Run with KiCad's python (pcbnew). For random rectangles on each board:
+
+1. Selection: `kpcli pickrect` (left to right = "in", right to left = "touch") against pcbnew's
+   own BOARD_ITEM::HitTest( BOX2I, contained ) for footprints, tracks, arcs, vias, zones,
+   board graphics and board texts. Mismatches are counted per kind.
+2. Edits on Netloom's selection (the "touch" set): `kpcli edit ... moveitems`, `rotateitems 90`
+   and `deleteitems`, against pcbnew doing the same to the same items (Move, Rotate about the
+   centre kpcli reports, Remove). Both results are loaded in pcbnew and compared at 1 nm:
+   footprints (position, orientation, side, every pad), tracks, arcs, vias, zone outlines,
+   board graphics and texts.
+3. Undo: the same edit followed by `undo` must give the original file byte for byte.
+
+Boards: the given ones, else samples/ and the KiCad 10 demos.
+"""
+import glob
+import os
+import random
+import re
+import subprocess
+import sys
+
+import pcbnew
+
+KPCLI = sys.argv[1]
+WORK = sys.argv[2]
+RECTS = int( sys.argv[3] ) if len( sys.argv ) > 3 else 6
+HERE = os.path.dirname( os.path.abspath( __file__ ) )
+REPO = os.path.dirname( os.path.dirname( HERE ) )
+DEMOS = "C:/Program Files/KiCad/10.0/share/kicad/demos"
+
+os.makedirs( WORK, exist_ok=True )
+
+
+def mm( v ):
+    return pcbnew.ToMM( v )
+
+
+def nm( p ):
+    return ( int( p.x ), int( p.y ) )
+
+
+def key_shape( s ):
+    if s.GetShape() == pcbnew.SHAPE_T_POLY and s.GetPolyShape().OutlineCount() > 0:
+        p = s.GetPolyShape().Outline( 0 ).CPoint( 0 )
+    else:
+        p = s.GetStart()
+
+    return "shape %.4f %.4f" % ( mm( p.x ), mm( p.y ) )
+
+
+def item_key( it ):
+    """The key kpcli pickrect prints for an item, or None for kinds it does not report."""
+    t = it.GetClass()
+
+    if t == "FOOTPRINT":
+        return "footprint " + it.GetReference()
+
+    if t == "PCB_TRACK":
+        return "track " + it.m_Uuid.AsString()
+
+    if t == "PCB_ARC":
+        return "arc " + it.m_Uuid.AsString()
+
+    if t == "PCB_VIA":
+        return "via " + it.m_Uuid.AsString()
+
+    if t == "ZONE":
+        return "zone " + it.m_Uuid.AsString()
+
+    if t == "PCB_SHAPE":
+        return key_shape( it )
+
+    if t == "PCB_TEXT":
+        p = it.GetTextPos()
+        return "text %.4f %.4f" % ( mm( p.x ), mm( p.y ) )
+
+    return None
+
+
+def board_items( board ):
+    out = list( board.GetFootprints() ) + list( board.GetTracks() ) + list( board.Zones() )
+    out += [ d for d in board.GetDrawings() if d.GetClass() in ( "PCB_SHAPE", "PCB_TEXT" ) ]
+    return out
+
+
+def kpcli( *args ):
+    r = subprocess.run( [ KPCLI ] + [ str( a ) for a in args ], capture_output=True, text=True )
+    return r.returncode, r.stdout + r.stderr
+
+
+def netloom_pick( path, r, inside ):
+    code, out = kpcli( "pickrect", path, r[0], r[1], r[2], r[3], "in" if inside else "touch" )
+    return set( l.strip() for l in out.splitlines() if l.strip() ), code
+
+
+def kicad_pick( board, r, inside ):
+    box = pcbnew.BOX2I( pcbnew.VECTOR2I( pcbnew.FromMM( r[0] ), pcbnew.FromMM( r[1] ) ),
+                        pcbnew.VECTOR2L( pcbnew.FromMM( r[2] - r[0] ), pcbnew.FromMM( r[3] - r[1] ) ) )
+    out = set()
+
+    for it in board_items( board ):
+        k = item_key( it )
+
+        if k and it.HitTest( box, inside, 0 ):
+            out.add( k )
+
+    return out
+
+
+def facts( path ):
+    """What the comparison looks at, in nm and tenths of a degree."""
+    b = pcbnew.LoadBoard( path )
+    f = {}
+
+    for fp in b.GetFootprints():
+        ref = fp.GetReference()
+        f["fp " + ref] = ( nm( fp.GetPosition() ), round( fp.GetOrientationDegrees() * 10 ) % 3600, fp.GetLayer() )
+
+        for i, pad in enumerate( fp.Pads() ):
+            f["pad %s %d %s" % ( ref, i, pad.GetNumber() )] = ( nm( pad.GetPosition() ),
+                                                                round( pad.GetOrientationDegrees() * 10 ) % 3600 )
+
+    for t in b.GetTracks():
+        k = t.GetClass() + " " + t.m_Uuid.AsString()
+
+        if t.GetClass() == "PCB_VIA":
+            f[k] = nm( t.GetPosition() )
+        elif t.GetClass() == "PCB_ARC":
+            f[k] = ( nm( t.GetStart() ), nm( t.GetMid() ), nm( t.GetEnd() ) )
+        else:
+            f[k] = ( nm( t.GetStart() ), nm( t.GetEnd() ) )
+
+    for z in b.Zones():
+        o = z.Outline()
+        f["zone " + z.m_Uuid.AsString()] = tuple( nm( o.CVertex( i ) ) for i in range( o.TotalVertices() ) )
+
+    # board drawings: KiCad re-sorts them when it saves, so match them by what they are, not by
+    # order (files without uuids get new ones on every load)
+    shapes = []
+
+    for d in b.GetDrawings():
+        if d.GetClass() == "PCB_TEXT":
+            shapes.append( ( "text", d.GetText(), nm( d.GetTextPos() ), round( d.GetTextAngleDegrees() * 10 ) % 3600 ) )
+        elif d.GetClass() != "PCB_SHAPE":
+            continue
+        elif d.GetShape() == pcbnew.SHAPE_T_POLY:
+            ps = d.GetPolyShape()
+            shapes.append( ( "poly", d.GetLayer(), tuple( nm( ps.CVertex( j ) ) for j in range( ps.TotalVertices() ) ) ) )
+        elif d.GetShape() == pcbnew.SHAPE_T_RECTANGLE:
+            # KiCad keeps a turned rectangle's corners as given; compare the corner set
+            a, c = nm( d.GetStart() ), nm( d.GetEnd() )
+            shapes.append( ( "rect", d.GetLayer(), ( min( a[0], c[0] ), min( a[1], c[1] ), max( a[0], c[0] ),
+                                                     max( a[1], c[1] ) ) ) )
+        else:
+            shapes.append( ( "shape", d.GetLayer(), d.GetShape(), nm( d.GetStart() ), nm( d.GetEnd() ) ) )
+
+    f["drawings"] = tuple( sorted( shapes, key=repr ) )
+    return f
+
+
+def same( a, b, tol=2 ):
+    """Equal facts, numbers within tol nm (Netloom writes mm with 6 decimals)."""
+    if isinstance( a, tuple ) and isinstance( b, tuple ):
+        return len( a ) == len( b ) and all( same( x, y, tol ) for x, y in zip( a, b ) )
+
+    if isinstance( a, int ) and isinstance( b, int ):
+        return abs( a - b ) <= tol
+
+    return a == b
+
+
+def compare( expected, got ):
+    bad = []
+
+    for k in sorted( set( expected ) | set( got ) ):
+        if k not in got or k not in expected or not same( expected[k], got[k] ):
+            bad.append( ( k, expected.get( k ), got.get( k ) ) )
+
+    return bad
+
+
+def kicad_edit( src, dst, keys, op, value ):
+    b = pcbnew.LoadBoard( src )
+    chosen = [ it for it in board_items( b ) if item_key( it ) in keys ]
+
+    for it in chosen:
+        if op == "move":
+            it.Move( pcbnew.VECTOR2I( pcbnew.FromMM( value[0] ), pcbnew.FromMM( value[1] ) ) )
+        elif op == "rotate":
+            it.Rotate( pcbnew.VECTOR2I( pcbnew.FromMM( value[0] ), pcbnew.FromMM( value[1] ) ),
+                       pcbnew.EDA_ANGLE( value[2], pcbnew.DEGREES_T ) )
+        else:
+            b.Delete( it )
+
+    pcbnew.SaveBoard( dst, b )
+
+
+def boards():
+    if len( sys.argv ) > 4:
+        return sys.argv[4:]
+
+    out = sorted( glob.glob( os.path.join( REPO, "samples", "*.kicad_pcb" ) ) )
+    out += sorted( glob.glob( os.path.join( DEMOS, "*", "*.kicad_pcb" ) ) )
+    return out
+
+
+def main():
+    rnd = random.Random( 7 )
+    totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "undo": 0, "undo_bad": 0 }
+    pick_bad_kinds = {}
+
+    for path in boards():
+        name = os.path.basename( path )
+        b = pcbnew.LoadBoard( path )
+        bb = b.GetBoundingBox()
+
+        if bb.GetWidth() <= 0:
+            continue
+
+        x0, y0, w, h = mm( bb.GetX() ), mm( bb.GetY() ), mm( bb.GetWidth() ), mm( bb.GetHeight() )
+        report = []
+
+        for n in range( RECTS ):
+            rw, rh = w * rnd.uniform( 0.1, 0.4 ), h * rnd.uniform( 0.1, 0.4 )
+            rx, ry = x0 + rnd.uniform( 0, w - rw ), y0 + rnd.uniform( 0, h - rh )
+            r = ( round( rx, 3 ), round( ry, 3 ), round( rx + rw, 3 ), round( ry + rh, 3 ) )
+
+            # 1. selection
+            for inside in ( True, False ):
+                mine, _ = netloom_pick( path, r, inside )
+                theirs = kicad_pick( b, r, inside )
+                totals["pick"] += 1
+
+                if mine != theirs:
+                    totals["pick_bad"] += 1
+
+                    for k in mine ^ theirs:
+                        kind = k.split()[0] + ( " extra" if k in mine else " missing" )
+                        pick_bad_kinds[kind] = pick_bad_kinds.get( kind, 0 ) + 1
+
+            # 2. edits on Netloom's own touch selection
+            sel, _ = netloom_pick( path, r, False )
+
+            if len( sel ) < 2:
+                continue
+
+            spec = "rect:%s:%s:%s:%s:touch" % r
+            dx, dy = round( rnd.uniform( -20, 20 ), 3 ), round( rnd.uniform( -20, 20 ), 3 )
+
+            for op in ( "move", "rotate", "delete" ):
+                mine = os.path.join( WORK, "%s.%d.%s.netloom.kicad_pcb" % ( name, n, op ) )
+                theirs = os.path.join( WORK, "%s.%d.%s.kicad.kicad_pcb" % ( name, n, op ) )
+
+                if op == "move":
+                    code, out = kpcli( "edit", path, mine, "moveitems", spec, dx, dy )
+                    value = ( dx, dy )
+                elif op == "rotate":
+                    code, out = kpcli( "edit", path, mine, "rotateitems", spec, 90 )
+                    m = re.search( r"about (-?[\d.]+) (-?[\d.]+)", out )
+                    value = ( float( m.group( 1 ) ), float( m.group( 2 ) ), 90.0 ) if m else None
+                else:
+                    code, out = kpcli( "edit", path, mine, "deleteitems", spec )
+                    value = None
+
+                totals["edit"] += 1
+
+                if code != 0 or ( op == "rotate" and value is None ):
+                    totals["edit_bad"] += 1
+                    report.append( "  rect %d %s: kpcli failed: %s" % ( n, op, out.strip().splitlines()[-1:] ) )
+                    continue
+
+                kicad_edit( path, theirs, sel, op, value )
+                bad = compare( facts( theirs ), facts( mine ) )
+
+                if bad:
+                    totals["edit_bad"] += 1
+                    report.append( "  rect %d %s: %d differences, first %s" % ( n, op, len( bad ), bad[0] ) )
+
+                # 3. undo gives the file back
+                undone = os.path.join( WORK, "%s.%d.%s.undo.kicad_pcb" % ( name, n, op ) )
+                args = { "move": [ "moveitems", spec, dx, dy ], "rotate": [ "rotateitems", spec, 90 ],
+                         "delete": [ "deleteitems", spec ] }[op]
+                code, out = kpcli( "edit", path, undone, *args, "undo" )
+                totals["undo"] += 1
+
+                with open( path, "rb" ) as a, open( undone, "rb" ) as c:
+                    if a.read() != c.read():
+                        totals["undo_bad"] += 1
+                        report.append( "  rect %d %s: undo did not restore the file" % ( n, op ) )
+
+        print( "%s: %s" % ( name, "ok" if not report else "%d problem(s)" % len( report ) ) )
+
+        for line in report[:6]:
+            print( line )
+
+        sys.stdout.flush()
+
+    print()
+    print( "selection: %d of %d rectangles the same as KiCad's HitTest" % ( totals["pick"] - totals["pick_bad"],
+                                                                         totals["pick"] ) )
+
+    for k, v in sorted( pick_bad_kinds.items() ):
+        print( "  %s: %d" % ( k, v ) )
+
+    print( "edits: %d of %d the same as pcbnew" % ( totals["edit"] - totals["edit_bad"], totals["edit"] ) )
+    print( "undo: %d of %d byte for byte" % ( totals["undo"] - totals["undo_bad"], totals["undo"] ) )
+
+
+main()

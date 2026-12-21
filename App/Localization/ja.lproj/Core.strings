@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "この項目は削除できません";
 "Item not found in the file" = "ファイル内に項目が見つかりません";
 "The item is locked. You can unlock it in KiCad." = "項目はロックされています。KiCad でロックを解除できます。";
+"Move" = "移動";
+"Rotate" = "回転";
 "The footprint has no \"{0}\" field" = "フットプリントに「{0}」フィールドがありません";
 "No change" = "変更なし";
 "Invalid width" = "無効な幅";
@@ -313,7 +315,6 @@
 "Image" = "画像";
 "Graphic" = "図形";
 "Drag" = "ドラッグ";
-"Move" = "移動";
 "Drag {0}" = "{0} をドラッグ";
 "Only symbols and labels can be rotated" = "回転できるのはシンボルとラベルだけです";
 "Mirror {0}" = "{0} をミラー";

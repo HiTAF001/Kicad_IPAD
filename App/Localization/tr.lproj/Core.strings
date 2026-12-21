@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "Bu öğe silinemez";
 "Item not found in the file" = "Öğe dosyada bulunamadı";
 "The item is locked. You can unlock it in KiCad." = "Öğe kilitli. Kilidi KiCad'de açabilirsin.";
+"Move" = "Taşı";
+"Rotate" = "Döndür";
 "The footprint has no \"{0}\" field" = "Footprint'te \"{0}\" alanı yok";
 "No change" = "Değişiklik yok";
 "Invalid width" = "Geçersiz genişlik";
@@ -313,7 +315,6 @@
 "Image" = "Görüntü";
 "Graphic" = "Çizim";
 "Drag" = "Sürükle";
-"Move" = "Taşı";
 "Drag {0}" = "Sürükle {0}";
 "Only symbols and labels can be rotated" = "Yalnız semboller ve etiketler döndürülebilir";
 "Mirror {0}" = "Aynala {0}";

@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "无法删除此项目";
 "Item not found in the file" = "文件中找不到该项目";
 "The item is locked. You can unlock it in KiCad." = "该项目已锁定。可在 KiCad 中解锁。";
+"Move" = "移动";
+"Rotate" = "旋转";
 "The footprint has no \"{0}\" field" = "封装没有“{0}”字段";
 "No change" = "无更改";
 "Invalid width" = "无效的宽度";
@@ -313,7 +315,6 @@
 "Image" = "图像";
 "Graphic" = "图形";
 "Drag" = "拖动";
-"Move" = "移动";
 "Drag {0}" = "拖动 {0}";
 "Only symbols and labels can be rotated" = "只能旋转符号和标签";
 "Mirror {0}" = "镜像 {0}";

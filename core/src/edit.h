@@ -34,6 +34,17 @@ struct EditTarget
 bool MoveFootprint( EditTarget& t, int aFootprint, double aDx, double aDy, std::string& aError );
 bool RotateFootprint( EditTarget& t, int aFootprint, double aDegrees, std::string& aError );
 bool DeleteItem( EditTarget& t, ItemType aType, int aIndex, std::string& aError );
+
+/// Board items as (type, index) pairs, as kp_board_pick reports them.
+using ItemList = std::vector<std::pair<ItemType, int>>;
+
+/// A selection edited together (KiCad's move / rotate / delete of a selection), one undo step.
+/// A pad, or a footprint's text, graphic or zone, stands for its footprint; an item listed
+/// twice counts once; a locked item refuses the whole edit.
+bool MoveItems( EditTarget& t, const ItemList& aItems, double aDx, double aDy, std::string& aError );
+/// Counter-clockwise on screen by aDegrees about aCentre; footprints also turn about their anchor.
+bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, double aDegrees, std::string& aError );
+bool DeleteItems( EditTarget& t, const ItemList& aItems, std::string& aError );
 /// Several fields in one undo step (e.g. reference and value).
 bool SetFootprintFields( EditTarget& t, int aFp, const std::vector<std::pair<std::string, std::string>>& aFields,
                          std::string& err );

@@ -73,6 +73,17 @@ std::string ItemInfo( const Board& aBoard, const Mesh& aMesh, ItemType aType, in
 std::string NetInfo( const Board& aBoard, int aNet );
 
 BBox ItemBounds( const Board& aBoard, const Mesh& aMesh, ItemType aType, int aIndex );
+
+/// Items in a rectangle (KiCad's drag selection). aInside: only items entirely inside (dragging
+/// left to right); else also those it touches (right to left): tracks, outlines and zone edges
+/// that cross it. Footprints come whole (their pads, texts and graphics are not reported).
+void PickRect( const Board& aBoard, const Mesh& aMesh, const BBox& aRect, bool aInside, const PickFilter& aFilter,
+               std::vector<PickHit>& aOut );
+
+/// The point a selection turns and flips about: a lone footprint's anchor, else the middle of
+/// the selection's bounding box (KiCad's EDIT_TOOL). False for an empty selection.
+bool SelectionCentre( const Board& aBoard, const Mesh& aMesh, const std::vector<std::pair<ItemType, int>>& aItems,
+                      Pt& aOut );
 BBox NetBounds( const Board& aBoard, int aNet );
 
 /// Triangle ranges to highlight: one item (a footprint means all its children) or a whole net.

@@ -94,6 +94,8 @@
 "This item cannot be deleted" = "Этот элемент нельзя удалить";
 "Item not found in the file" = "Элемент не найден в файле";
 "The item is locked. You can unlock it in KiCad." = "Элемент заблокирован. Разблокировать можно в KiCad.";
+"Move" = "Переместить";
+"Rotate" = "Повернуть";
 "The footprint has no \"{0}\" field" = "У посадочного места нет поля «{0}»";
 "No change" = "Нет изменений";
 "Invalid width" = "Недопустимая ширина";
@@ -313,7 +315,6 @@
 "Image" = "Изображение";
 "Graphic" = "Графика";
 "Drag" = "Перетащить";
-"Move" = "Переместить";
 "Drag {0}" = "Перетащить {0}";
 "Only symbols and labels can be rotated" = "Поворачивать можно только символы и метки";
 "Mirror {0}" = "Отразить {0}";

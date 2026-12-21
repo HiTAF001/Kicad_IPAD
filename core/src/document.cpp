@@ -88,6 +88,10 @@ std::vector<int> Document::LiveItems() const
 
 void Document::Begin( const std::string& aLabel )
 {
+    // inside a group the open step goes on, under the group's label
+    if( m_group > 0 && m_inStep )
+        return;
+
     if( m_inStep )
         Commit();
 
@@ -218,7 +222,7 @@ int Document::insertAt( size_t aOrderPos, const std::string& aBody, const std::s
 
 void Document::Commit()
 {
-    if( !m_inStep )
+    if( !m_inStep || m_group > 0 )
         return;
 
     m_inStep = false;
@@ -236,6 +240,8 @@ void Document::Commit()
 
 void Document::Cancel()
 {
+    m_group = 0;
+
     if( !m_inStep )
         return;
 
@@ -247,6 +253,25 @@ void Document::Cancel()
 
     m_open = Step();
     m_inStep = false;
+}
+
+
+void Document::BeginGroup( const std::string& aLabel )
+{
+    if( m_group == 0 )
+        Begin( aLabel );
+
+    ++m_group;
+}
+
+
+void Document::EndGroup()
+{
+    if( m_group == 0 )
+        return;
+
+    if( --m_group == 0 )
+        Commit();
 }
 
 
