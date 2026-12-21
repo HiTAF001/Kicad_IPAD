@@ -615,4 +615,8 @@
     <string name="t_renumber_all_symbols">Numeroi kaikki symbolit uudelleen</string>
     <string name="t_references_changed">Muutetut viitteet: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">Kaikilla symboleilla on jo numero</string>
+    <string name="t_electrical_rules_check">Sähköisten sääntöjen tarkistus</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Tarkistaa nastat, johdot, nimikkeet, arkit, virtanastat ja viitteet kaikilla arkeilla.</string>
+    <string name="t_the_schematic_changed_since_this_check">Kaavio on muuttunut tämän tarkistuksen jälkeen</string>
+    <string name="t_excluded">Poissuljetut: %1$s</string>
 </resources>

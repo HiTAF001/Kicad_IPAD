@@ -601,7 +601,7 @@
     <string name="t_tap_where_the_label_goes">Etiketin konacağı yere dokun</string>
     <string name="t_tap_the_pin_to_leave_unconnected">Boş kalacak pine dokun</string>
     <string name="t_tap_where_the_junction_goes">Bağlantı noktasının konacağı yere dokun</string>
-    <string name="t_draw_from_a_pin_or_wire_end">Bir pinden ya da tel ucundan çiz</string>
+    <string name="t_draw_from_a_pin_or_wire_end">Pinden ya da tel ucundan çiz</string>
     <string name="t_wire_end">Tel ucu</string>
     <string name="t_grid_point">Izgara noktası</string>
     <string name="t_bus_entry">Veriyolu girişi</string>
@@ -612,7 +612,11 @@
     <string name="t_by_x_position">X konumuna göre</string>
     <string name="t_by_y_position">Y konumuna göre</string>
     <string name="t_keep_existing_references">Mevcut referansları koru</string>
-    <string name="t_renumber_all_symbols">Bütün sembolleri yeniden numaralandır</string>
+    <string name="t_renumber_all_symbols">Hepsini baştan numaralandır</string>
     <string name="t_references_changed">Değişen referans: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">Bütün sembollerin zaten numarası var</string>
+    <string name="t_electrical_rules_check">Elektrik Kuralları Denetimi</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Tüm sayfalarda pinleri, telleri, etiketleri, sayfaları, güç pinlerini ve referansları kontrol eder.</string>
+    <string name="t_the_schematic_changed_since_this_check">Bu kontrolden sonra şema değişti</string>
+    <string name="t_excluded">Hariç tutulanlar: %1$s</string>
 </resources>

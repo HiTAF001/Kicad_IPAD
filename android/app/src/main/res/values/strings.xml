@@ -616,4 +616,8 @@
     <string name="t_renumber_all_symbols">Renumber all symbols</string>
     <string name="t_references_changed">References changed: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">All symbols already have a number</string>
+    <string name="t_electrical_rules_check">Electrical Rules Check</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Checks pins, wires, labels, sheets, power pins and references on all sheets.</string>
+    <string name="t_the_schematic_changed_since_this_check">The schematic changed since this check</string>
+    <string name="t_excluded">Excluded: %1$s</string>
 </resources>

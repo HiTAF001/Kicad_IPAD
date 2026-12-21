@@ -131,6 +131,7 @@
 "Full screen" = "Schermo intero";
 "Design check" = "Verifica del progetto";
 "Fabrication files" = "File di produzione";
+"Electrical Rules Check" = "Verifica delle regole elettriche";
 "Impedance" = "Impedenza";
 "Measure" = "Misura";
 "Open a KiCad file or project folder" = "Apri un file o una cartella di progetto KiCad";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Regole personalizzate: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Controlla isolamenti, cortocircuiti, fori, bordo scheda, aree di ingombro e collegamenti mancanti.";
 "… and %@ more" = "… e altri %@";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Controlla pin, collegamenti, etichette, fogli, pin di alimentazione e riferimenti su tutti i fogli.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) per ogni strato di rame, solder mask, pasta e serigrafia e per il contorno della scheda, file di foratura Excellon, distinta base e file di posizionamento. File standard accettati da ogni produttore.";
 "Any board house" = "Qualsiasi produttore";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Carica lo ZIP Gerber come file della scheda. Per l’assemblaggio carica separatamente la BOM e il file di posizionamento (CPL).";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Usa regole personalizzate (.kicad_dru)…";
 "No problems found" = "Nessun problema trovato";
 "Run again" = "Esegui di nuovo";
+"Excluded: %@" = "Esclusi: %@";
+"The schematic changed since this check" = "Lo schema è cambiato da questa verifica";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "Questa scheda ha zone di rame ed è stata modificata qui. Usa Riempi zone prima di ordinare, altrimenti il rame potrebbe essere sbagliato.";
 "Run the design check first" = "Esegui prima la verifica";
 "Save %@" = "Salva %@";

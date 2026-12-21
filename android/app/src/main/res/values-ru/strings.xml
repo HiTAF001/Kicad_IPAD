@@ -615,4 +615,8 @@
     <string name="t_renumber_all_symbols">Перенумеровать все символы</string>
     <string name="t_references_changed">Изменено обозначений: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">У всех символов уже есть номер</string>
+    <string name="t_electrical_rules_check">Проверка электрических правил</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Проверяет выводы, проводники, метки, листы, выводы питания и обозначения на всех листах.</string>
+    <string name="t_the_schematic_changed_since_this_check">Схема изменилась после этой проверки</string>
+    <string name="t_excluded">Исключено: %1$s</string>
 </resources>

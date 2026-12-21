@@ -131,6 +131,7 @@
 "Full screen" = "Pantalla completa";
 "Design check" = "Comprobación de diseño";
 "Fabrication files" = "Archivos de fabricación";
+"Electrical Rules Check" = "Comprobación de reglas eléctricas";
 "Impedance" = "Impedancia";
 "Measure" = "Medir";
 "Open a KiCad file or project folder" = "Abrir un archivo o una carpeta de proyecto de KiCad";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Reglas personalizadas: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Comprueba separaciones, cortocircuitos, taladros, el borde de la placa, áreas de cortesía y conexiones que faltan.";
 "… and %@ more" = "… y %@ más";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Comprueba los pines, los cables, las etiquetas, las hojas, los pines de alimentación y las referencias en todas las hojas.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) para cada capa de cobre, máscara, pasta y serigrafía y el contorno de la placa, archivos de taladro Excellon, lista de materiales y archivo de colocación. Archivos estándar que acepta cualquier fabricante.";
 "Any board house" = "Cualquier fabricante";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Sube el ZIP de Gerber como archivos de la placa. Para el montaje, sube por separado la BOM y el archivo de colocación (CPL).";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Usar reglas personalizadas (.kicad_dru)…";
 "No problems found" = "No se encontraron problemas";
 "Run again" = "Volver a ejecutar";
+"Excluded: %@" = "Excluidos: %@";
+"The schematic changed since this check" = "El esquemático cambió desde esta comprobación";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "Esta placa tiene zonas de cobre y se ha editado aquí. Usa Rellenar zonas antes de hacer el pedido o el cobre puede ser incorrecto.";
 "Run the design check first" = "Ejecutar primero la comprobación";
 "Save %@" = "Guardar %@";

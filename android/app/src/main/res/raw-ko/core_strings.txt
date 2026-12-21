@@ -333,6 +333,70 @@ The symbol has no such unit	심볼에 해당 유닛이 없습니다
 Add no-connect flag	미연결 플래그 추가
 Add junction	접합점 추가
 Annotate symbols: {0}	심볼 주석 지정: {0}
+Pin not connected	연결되지 않은 핀
+A pin with a "no connection" flag is connected	"연결 없음" 플래그가 있는 핀이 연결됨
+Unconnected "no connection" flag	연결되지 않은 "연결 없음" 플래그
+Label not connected	연결되지 않은 레이블
+Label connected to only one pin	레이블이 단일 핀에만 연결됨
+Unconnected wire endpoint	연결되지 않은 배선 끝점
+Wires not connected to anything	어떤 것도 연결되지 않은 배선
+Pin to pin conflict	핀 간 충돌
+Input pin not driven by any Output pins	입력 핀이 출력 핀에 의해 구동되지 않음
+Input Power pin not driven by any Output Power pins	전원 입력 핀이 전원 출력 핀에 의해 구동되지 않음
+Hierarchical label mismatch	계층 레이블 불일치
+Labels are similar (lower/upper case difference only)	레이블이 유사함(대/소문자 차이만 있음)
+Multiple net names on the same net	동일한 네트에 여러 네트 이름이 있음
+Symbol unit pins connected to different nets	심볼 유닛 핀이 서로 다른 네트에 연결됨
+Duplicate symbol reference	중복된 심볼 참조
+Symbol not annotated	심볼이 번호 매겨지지 않음
+Symbol pin or wire end off connection grid	심볼 핀 또는 선 끝이 연결 격자 밖에 있습니다
+Global label not connected	전역 레이블이 연결되지 않았습니다
+Global label only appears once in the schematic	전역 레이블은 회로도에서 한 번만 나타납니다
+Symbol has unplaced units	심볼에 배치되지 않은 유닛이 있습니다
+Input	입력
+Output	출력
+Bidirectional	양방향
+Tri-state	트라이스테이트
+Passive	패시브
+Unspecified	지정되지 않음
+Power input	전원 입력
+Power output	전원 출력
+Open collector	오픈 컬렉터
+Open emitter	오픈 이미터
+Not connected	연결 안 됨
+Free	자유
+Inverted	반전
+Clock	클록
+Inverted clock	반전 클록
+Input low	Low 입력
+Clock low	클럭 로우
+Output low	출력 로우
+Falling edge clock	하강 에지 클럭
+Non-logic	비논리
+Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	심볼 {0} 숨겨진 핀 {1} [{2}, {3}, {4}]
+Symbol {0} Hidden pin {1} [{2}, {3}]	심볼 {0} 숨겨진 핀 {1} [{2}, {3}]
+Symbol {0} Pin {1} [{2}, {3}, {4}]	심볼 {0} 핀 {1} [{2}, {3}, {4}]
+Symbol {0} Pin {1} [{2}, {3}]	심볼 {0} 핀 {1} [{2}, {3}]
+Symbol {0} [{1}]	심볼 {0} [{1}]
+Horizontal Bus, length {0} mm	수평 버스, 길이 {0} mm
+Vertical Bus, length {0} mm	수직 버스, 길이 {0} mm
+Bus, length {0} mm	버스, 길이 {0} mm
+Horizontal Wire, length {0} mm	수평 배선, 길이 {0} mm
+Vertical Wire, length {0} mm	수직 배선, 길이 {0} mm
+Wire, length {0} mm	배선, 길이 {0} mm
+Global Label '{0}'	글로벌 레이블 '{0}'
+Hierarchical Label '{0}'	계층 레이블 '{0}'
+Label '{0}'	레이블 '{0}'
+Hierarchical Sheet Pin '{0}'	계층 시트 핀 '{0}'
+No connect	미연결
+Wire to bus entry	버스 엔트리에 연결된 배선
+Pins of type {0} and {1} are connected	{0} 및 {1} 유형의 핀이 연결되었습니다
+Sheet pin {0} has no matching hierarchical label inside the sheet	시트 핀 {0}에 일치하는 계층 레이블이 시트 내에 없습니다
+Hierarchical label {0} has no matching sheet pin in the parent sheet	계층 레이블 {0}에 일치하는 시트 핀이 상위 시트에 없습니다
+Both {0} and {1} are attached to the same items; {0} will be used in the netlist	{0} 및 {1} 모두 동일한 항목에 연결되어 있습니다. 넷리스트에는 {0}이(가) 사용됩니다
+Pin {0} is connected to both {1} and {2}	핀 {0}이(가) {1} 및 {2} 모두에 연결되어 있습니다
+Duplicate reference {0}	중복된 참조 {0}
+Symbol {0} has unplaced units [ {1} ]	심볼 {0}에 배치되지 않은 유닛이 있습니다 [ {1} ]
 Drawing sheet	도면 시트
 Sheets	시트
 Notes and graphics	메모 및 그래픽
@@ -348,18 +412,6 @@ Unknown paper size {0}	알 수 없는 용지 크기 {0}
 Sheet {0} includes itself	시트 {0}이(가) 자기 자신을 포함합니다
 {0} could not be read: {1}	{0}을(를) 읽을 수 없습니다: {1}
 Sub-sheet file not available: {0}	하위 시트 파일 없음: {0}
-Input	입력
-Output	출력
-Bidirectional	양방향
-Tri-state	트라이스테이트
-Passive	패시브
-Unspecified	지정되지 않음
-Power input	전원 입력
-Power output	전원 출력
-Open collector	오픈 컬렉터
-Open emitter	오픈 이미터
-Not connected	연결 안 됨
-Free	자유
 Dot	점
 Round	원형
 Diamond	마름모

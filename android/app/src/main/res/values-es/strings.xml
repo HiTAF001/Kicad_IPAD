@@ -615,4 +615,8 @@
     <string name="t_renumber_all_symbols">Renumerar todos los símbolos</string>
     <string name="t_references_changed">Referencias cambiadas: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">Todos los símbolos ya tienen número</string>
+    <string name="t_electrical_rules_check">Comprobación de reglas eléctricas</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Comprueba los pines, los cables, las etiquetas, las hojas, los pines de alimentación y las referencias en todas las hojas.</string>
+    <string name="t_the_schematic_changed_since_this_check">El esquemático cambió desde esta comprobación</string>
+    <string name="t_excluded">Excluidos: %1$s</string>
 </resources>

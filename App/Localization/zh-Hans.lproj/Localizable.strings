@@ -131,6 +131,7 @@
 "Full screen" = "全屏";
 "Design check" = "设计检查";
 "Fabrication files" = "生产文件";
+"Electrical Rules Check" = "电气规则检查";
 "Impedance" = "阻抗";
 "Measure" = "测量";
 "Open a KiCad file or project folder" = "打开 KiCad 文件或项目文件夹";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "自定义规则：%@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "检查间距、短路、孔、板边、元件占位区和缺失连接。";
 "… and %@ more" = "… 另外 %@ 项";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "检查所有图纸上的引脚、导线、标签、图纸、电源引脚和参考位。";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "所有铜层、阻焊、钢网和丝印层及板框的 Gerber (RS-274X X2)、Excellon 钻孔文件、物料清单和贴片文件。所有板厂都接受的标准文件。";
 "Any board house" = "任意厂家";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "将 Gerber ZIP 作为板文件上传。贴片时，请单独上传 BOM 和坐标文件 (CPL)。";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "使用自定义规则 (.kicad_dru)…";
 "No problems found" = "未发现问题";
 "Run again" = "重新运行";
+"Excluded: %@" = "已排除：%@";
+"The schematic changed since this check" = "此次检查后原理图已更改";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "此电路板有覆铜区域，并已在此处编辑。下单前请使用“填充区域”，否则铜层可能不正确。";
 "Run the design check first" = "请先运行设计检查";
 "Save %@" = "保存 %@";

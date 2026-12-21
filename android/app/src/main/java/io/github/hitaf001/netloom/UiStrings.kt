@@ -621,5 +621,9 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Renumber all symbols" -> R.string.t_renumber_all_symbols
     "References changed: %lld" -> R.string.t_references_changed
     "All symbols already have a number" -> R.string.t_all_symbols_already_have_a_number
+    "Electrical Rules Check" -> R.string.t_electrical_rules_check
+    "Checks pins, wires, labels, sheets, power pins and references on all sheets." -> R.string.t_checks_pins_wires_labels_sheets_power_pins_and_r
+    "The schematic changed since this check" -> R.string.t_the_schematic_changed_since_this_check
+    "Excluded: %@" -> R.string.t_excluded
     else -> null
 }

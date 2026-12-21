@@ -104,7 +104,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
 "Tap corners of the zone" = "Bölgenin köşelerine dokun";
-"Draw from a pin or wire end" = "Bir pinden ya da tel ucundan çiz";
+"Draw from a pin or wire end" = "Pinden ya da tel ucundan çiz";
 "Drag the footprint to move it · %@" = "Footprint'i sürükleyerek taşı · %@";
 "Editing: select a footprint, track, via, zone or text" = "Düzenleme: footprint, pist, via, bölge ya da yazı seç";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Bazı alt sayfa dosyaları eksik: tüm sayfaları görmek için proje klasörünü aç";
@@ -131,6 +131,7 @@
 "Full screen" = "Tam ekran";
 "Design check" = "Tasarım kontrolü";
 "Fabrication files" = "Üretim dosyaları";
+"Electrical Rules Check" = "Elektrik Kuralları Denetimi";
 "Impedance" = "Empedans";
 "Measure" = "Ölç";
 "Open a KiCad file or project folder" = "KiCad dosyası ya da proje klasörü aç";
@@ -261,7 +262,7 @@
 "By X position" = "X konumuna göre";
 "By Y position" = "Y konumuna göre";
 "Keep existing references" = "Mevcut referansları koru";
-"Renumber all symbols" = "Bütün sembolleri yeniden numaralandır";
+"Renumber all symbols" = "Hepsini baştan numaralandır";
 "Grid: %@" = "Izgara: %@";
 "Updating the board" = "Kart güncelleniyor";
 "Add symbol" = "Sembol ekle";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Özel kurallar: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Yalıtım aralıklarını, kısa devreleri, delikleri, kart kenarını, courtyard'ları ve eksik bağlantıları kontrol eder.";
 "… and %@ more" = "… ve %@ tane daha";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Tüm sayfalarda pinleri, telleri, etiketleri, sayfaları, güç pinlerini ve referansları kontrol eder.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Her bakır, lehim maskesi, pasta ve silkscreen katmanı ile kart dış hattı için Gerber (RS-274X X2), Excellon delik dosyaları, malzeme listesi ve dizgi dosyası. Her kart üreticisinin kabul ettiği standart dosyalar.";
 "Any board house" = "Herhangi bir üretici";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Kart dosyaları olarak Gerber ZIP'ini yükle. Montaj için BOM'u ve dizgi dosyasını (CPL) ayrıca yükle.";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Özel kuralları (.kicad_dru) kullan…";
 "No problems found" = "Sorun bulunmadı";
 "Run again" = "Yeniden çalıştır";
+"Excluded: %@" = "Hariç tutulanlar: %@";
+"The schematic changed since this check" = "Bu kontrolden sonra şema değişti";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "Bu kartta bakır bölgeler var ve kart burada düzenlendi. Sipariş vermeden önce Bölgeleri doldur'u kullan, yoksa bakır yanlış olabilir.";
 "Run the design check first" = "Önce tasarım kontrolünü çalıştırın";
 "Save %@" = "%@ dosyasını kaydet";

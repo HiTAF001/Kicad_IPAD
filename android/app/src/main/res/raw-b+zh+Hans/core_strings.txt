@@ -333,6 +333,70 @@ The symbol has no such unit	符号没有此单元
 Add no-connect flag	添加不连接标志
 Add junction	添加节点
 Annotate symbols: {0}	标注符号：{0}
+Pin not connected	引脚未连接
+A pin with a "no connection" flag is connected	带有“无连接”标志的引脚已连接
+Unconnected "no connection" flag	未连接的“无连接”标志
+Label not connected	标签未连接
+Label connected to only one pin	标签仅连接到一个引脚
+Unconnected wire endpoint	未连接的导线端点
+Wires not connected to anything	导线未连接到任何设备
+Pin to pin conflict	引脚间冲突
+Input pin not driven by any Output pins	输入引脚未由任何输出引脚驱动
+Input Power pin not driven by any Output Power pins	电源输入引脚未由任何电源输出引脚驱动
+Hierarchical label mismatch	层次标签不匹配
+Labels are similar (lower/upper case difference only)	标签相似（仅大小写不同）
+Multiple net names on the same net	同一网络上有多个网络名称
+Symbol unit pins connected to different nets	符号单元引脚连接到不同的网络
+Duplicate symbol reference	重复的符号位号
+Symbol not annotated	符号未编号
+Symbol pin or wire end off connection grid	符号引脚或导线端点超出连接网格
+Global label not connected	全局标签未连接
+Global label only appears once in the schematic	全局标签在原理图中仅出现一次
+Symbol has unplaced units	符号包含未放置的单元
+Input	输入
+Output	输出
+Bidirectional	双向
+Tri-state	三态
+Passive	无源
+Unspecified	未指定
+Power input	电源输入
+Power output	电源输出
+Open collector	集电极开路
+Open emitter	发射极开路
+Not connected	未连接
+Free	自由
+Inverted	反相
+Clock	时钟
+Inverted clock	反相时钟
+Input low	低电平输入
+Clock low	低电平时钟
+Output low	低电平输出
+Falling edge clock	下降沿时钟
+Non-logic	非逻辑
+Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	符号 {0} 隐藏引脚 {1} [{2}, {3}, {4}]
+Symbol {0} Hidden pin {1} [{2}, {3}]	符号 {0} 隐藏引脚 {1} [{2}, {3}]
+Symbol {0} Pin {1} [{2}, {3}, {4}]	符号 {0} 引脚 {1} [{2}, {3}, {4}]
+Symbol {0} Pin {1} [{2}, {3}]	符号 {0} 引脚 {1} [{2}, {3}]
+Symbol {0} [{1}]	符号 {0} [{1}]
+Horizontal Bus, length {0} mm	水平总线，长度 {0} mm
+Vertical Bus, length {0} mm	垂直总线，长度 {0} mm
+Bus, length {0} mm	总线，长度 {0} mm
+Horizontal Wire, length {0} mm	水平导线，长度 {0} mm
+Vertical Wire, length {0} mm	垂直导线，长度 {0} mm
+Wire, length {0} mm	导线，长度 {0} mm
+Global Label '{0}'	全局标签 '{0}'
+Hierarchical Label '{0}'	层次标签 '{0}'
+Label '{0}'	标签 '{0}'
+Hierarchical Sheet Pin '{0}'	层次图引脚 '{0}'
+No connect	未连接
+Wire to bus entry	连接至总线入口的导线
+Pins of type {0} and {1} are connected	类型为 {0} 和 {1} 的引脚已连接
+Sheet pin {0} has no matching hierarchical label inside the sheet	图纸引脚 {0} 在图纸内没有匹配的层次标签
+Hierarchical label {0} has no matching sheet pin in the parent sheet	层次标签 {0} 在父图纸中没有匹配的图纸引脚
+Both {0} and {1} are attached to the same items; {0} will be used in the netlist	{0} 和 {1} 都连接到了相同项目；网表中将使用 {0}
+Pin {0} is connected to both {1} and {2}	引脚 {0} 同时连接到了 {1} 和 {2}
+Duplicate reference {0}	重复的位号 {0}
+Symbol {0} has unplaced units [ {1} ]	符号 {0} 包含未放置的单元 [ {1} ]
 Drawing sheet	图框
 Sheets	图纸
 Notes and graphics	注释和图形
@@ -348,18 +412,6 @@ Unknown paper size {0}	未知纸张尺寸 {0}
 Sheet {0} includes itself	图纸 {0} 包含自身
 {0} could not be read: {1}	无法读取 {0}：{1}
 Sub-sheet file not available: {0}	子图纸文件不可用：{0}
-Input	输入
-Output	输出
-Bidirectional	双向
-Tri-state	三态
-Passive	无源
-Unspecified	未指定
-Power input	电源输入
-Power output	电源输出
-Open collector	集电极开路
-Open emitter	发射极开路
-Not connected	未连接
-Free	自由
 Dot	圆点
 Round	圆形
 Diamond	菱形

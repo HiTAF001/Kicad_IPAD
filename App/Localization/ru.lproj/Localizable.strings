@@ -131,6 +131,7 @@
 "Full screen" = "Полноэкранный режим";
 "Design check" = "Проверка правил";
 "Fabrication files" = "Файлы для производства";
+"Electrical Rules Check" = "Проверка электрических правил";
 "Impedance" = "Импеданс";
 "Measure" = "Измерить";
 "Open a KiCad file or project folder" = "Открыть файл или папку проекта KiCad";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Пользовательские правила: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Проверяет зазоры, замыкания, отверстия, край платы, посадочные зоны и отсутствующие соединения.";
 "… and %@ more" = "… и ещё %@";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Проверяет выводы, проводники, метки, листы, выводы питания и обозначения на всех листах.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) для каждого слоя меди, маски, пасты и шелкографии и контура платы, файлы сверловки Excellon, перечень элементов и файл расстановки. Стандартные файлы, которые принимает любой производитель.";
 "Any board house" = "Любой производитель";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Загрузите Gerber ZIP как файлы платы. Для монтажа загрузите BOM и файл расстановки (CPL) отдельно.";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Использовать пользовательские правила (.kicad_dru)…";
 "No problems found" = "Проблем не найдено";
 "Run again" = "Запустить снова";
+"Excluded: %@" = "Исключено: %@";
+"The schematic changed since this check" = "Схема изменилась после этой проверки";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "На плате есть медные зоны, и она была изменена здесь. Используйте «Заполнить зоны» перед заказом, иначе медь может быть неверной.";
 "Run the design check first" = "Сначала запустите проверку";
 "Save %@" = "Сохранить %@";

@@ -493,10 +493,22 @@ struct ERCView: View {
                                         .foregroundStyle(iconColor(for: entry.severity))
 
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: entry.message)
-                                            .font(.callout)
-                                            .foregroundStyle(entry.isExcluded ? Color.secondary : Color.primary)
-                                            .multilineTextAlignment(.leading)
+                                        // the message repeats the group title for most checks; the
+                                        // items (pin, wire, label) say which one it is
+                                        if entry.message != entry.title || entry.items.isEmpty {
+                                            Text(verbatim: entry.message)
+                                                .font(.callout)
+                                                .foregroundStyle(entry.isExcluded ? Color.secondary : Color.primary)
+                                                .multilineTextAlignment(.leading)
+                                        }
+
+                                        ForEach(entry.items.prefix(3)) { item in
+                                            Text(verbatim: item.description)
+                                                .font(.callout)
+                                                .foregroundStyle(entry.isExcluded ? Color.secondary : Color.primary)
+                                                .multilineTextAlignment(.leading)
+                                                .lineLimit(2)
+                                        }
 
                                         if let board = store.board, board.sheets.count > 1 {
                                             let path = sheetPath(for: entry.sheet, in: board.sheets)

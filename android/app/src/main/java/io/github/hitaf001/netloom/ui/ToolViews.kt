@@ -773,15 +773,29 @@ private fun ErcEntryRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(
-                text = entry.message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (entry.isExcluded) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-            )
+            val textColor = if (entry.isExcluded) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+            // The message repeats the group title for most checks; the items (pin, wire,
+            // label) say which one it is.
+            if (entry.message != entry.title || entry.items.isEmpty()) {
+                Text(
+                    text = entry.message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textColor,
+                )
+            }
+            for (item in entry.items.take(3)) {
+                Text(
+                    text = item.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = textColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (sheetPath != null) {
                 Text(
                     text = sheetPath,

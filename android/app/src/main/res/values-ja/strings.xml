@@ -615,4 +615,8 @@
     <string name="t_renumber_all_symbols">すべてのシンボルを再番号付け</string>
     <string name="t_references_changed">変更した参照記号: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">すべてのシンボルに番号が付いています</string>
+    <string name="t_electrical_rules_check">電気ルールチェック</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">すべてのシートのピン、配線、ラベル、シート、電源ピンおよびリファレンスをチェックします。</string>
+    <string name="t_the_schematic_changed_since_this_check">このチェックの後で回路図が変更されました</string>
+    <string name="t_excluded">除外: %1$s</string>
 </resources>

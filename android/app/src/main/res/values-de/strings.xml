@@ -615,4 +615,8 @@
     <string name="t_renumber_all_symbols">Alle Symbole neu nummerieren</string>
     <string name="t_references_changed">Geänderte Referenzen: %1$d</string>
     <string name="t_all_symbols_already_have_a_number">Alle Symbole haben bereits eine Nummer</string>
+    <string name="t_electrical_rules_check">Elektrische Regelprüfung</string>
+    <string name="t_checks_pins_wires_labels_sheets_power_pins_and_r">Prüft Pins, Drähte, Beschriftungen, Blätter, Versorgungs-Pins und Referenzen auf allen Blättern.</string>
+    <string name="t_the_schematic_changed_since_this_check">Der Schaltplan wurde seit dieser Prüfung geändert</string>
+    <string name="t_excluded">Ausgeschlossen: %1$s</string>
 </resources>

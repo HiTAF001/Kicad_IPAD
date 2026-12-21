@@ -131,6 +131,7 @@
 "Full screen" = "Vollbild";
 "Design check" = "Designprüfung";
 "Fabrication files" = "Fertigungsdaten";
+"Electrical Rules Check" = "Elektrische Regelprüfung";
 "Impedance" = "Impedanz";
 "Measure" = "Messen";
 "Open a KiCad file or project folder" = "KiCad-Datei oder Projektordner öffnen";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Benutzerdefinierte Regeln: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Prüft Abstände, Kurzschlüsse, Bohrungen, den Platinenrand, Bauteilflächen und fehlende Verbindungen.";
 "… and %@ more" = "… und %@ weitere";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Prüft Pins, Drähte, Beschriftungen, Blätter, Versorgungs-Pins und Referenzen auf allen Blättern.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) für jede Kupfer-, Lötstopp-, Pasten- und Bestückungsdrucklage und den Platinenumriss, Excellon-Bohrdateien, eine Stückliste und eine Bestückungsdatei. Standarddateien, die jeder Leiterplattenhersteller annimmt.";
 "Any board house" = "Beliebiger Hersteller";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Das Gerber-ZIP als Leiterplattendaten hochladen. Für die Bestückung die BOM und die Bestückungsdatei (CPL) separat hochladen.";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Benutzerdefinierte Regeln (.kicad_dru) verwenden…";
 "No problems found" = "Keine Probleme gefunden";
 "Run again" = "Erneut prüfen";
+"Excluded: %@" = "Ausgeschlossen: %@";
+"The schematic changed since this check" = "Der Schaltplan wurde seit dieser Prüfung geändert";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "Diese Platine hat Kupferflächen und wurde hier bearbeitet. Vor der Bestellung „Flächen füllen“ verwenden, sonst kann das Kupfer falsch sein.";
 "Run the design check first" = "Zuerst die Designprüfung ausführen";
 "Save %@" = "%@ sichern";

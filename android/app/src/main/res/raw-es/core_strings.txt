@@ -333,6 +333,70 @@ The symbol has no such unit	El símbolo no tiene esa unidad
 Add no-connect flag	Añadir indicador de no conexión
 Add junction	Añadir unión
 Annotate symbols: {0}	Anotar símbolos: {0}
+Pin not connected	Pin no conectado
+A pin with a "no connection" flag is connected	Un pin con una bandera de "sin conexión" está conectado
+Unconnected "no connection" flag	Bandera de "sin conexión" no conectada
+Label not connected	Etiqueta no conectada
+Label connected to only one pin	Etiqueta conectada a un solo pin
+Unconnected wire endpoint	Extremo de cable no conectado
+Wires not connected to anything	Cables no conectados a nada
+Pin to pin conflict	Conflicto de pin a pin
+Input pin not driven by any Output pins	Pin de entrada no controlado por ningún pin de salida
+Input Power pin not driven by any Output Power pins	Pin de entrada de alimentación no controlado por ningún pin de salida de alimentación
+Hierarchical label mismatch	Discrepancia de etiqueta jerárquica
+Labels are similar (lower/upper case difference only)	Las etiquetas son similares (solo diferencia de mayúsculas y minúsculas)
+Multiple net names on the same net	Múltiples nombres de red en la misma red
+Symbol unit pins connected to different nets	Pines de unidades de símbolo conectados a redes diferentes
+Duplicate symbol reference	Referencia de símbolo duplicada
+Symbol not annotated	Símbolo no anotado
+Symbol pin or wire end off connection grid	Pin del símbolo o extremo del cable fuera de la cuadrícula de conexión
+Global label not connected	Etiqueta global no conectada
+Global label only appears once in the schematic	La etiqueta global solo aparece una vez en el esquema
+Symbol has unplaced units	El símbolo tiene unidades sin colocar
+Input	Entrada
+Output	Salida
+Bidirectional	Bidireccional
+Tri-state	Triestado
+Passive	Pasivo
+Unspecified	No especificado
+Power input	Entrada de alimentación
+Power output	Salida de alimentación
+Open collector	Colector abierto
+Open emitter	Emisor abierto
+Not connected	No conectado
+Free	Libre
+Inverted	Invertido
+Clock	Reloj
+Inverted clock	Reloj invertido
+Input low	Entrada baja
+Clock low	Reloj bajo
+Output low	Salida baja
+Falling edge clock	Reloj de flanco descendente
+Non-logic	No lógico
+Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Símbolo {0} Pin oculto {1} [{2}, {3}, {4}]
+Symbol {0} Hidden pin {1} [{2}, {3}]	Símbolo {0} Pin oculto {1} [{2}, {3}]
+Symbol {0} Pin {1} [{2}, {3}, {4}]	Símbolo {0} Pin {1} [{2}, {3}, {4}]
+Symbol {0} Pin {1} [{2}, {3}]	Símbolo {0} Pin {1} [{2}, {3}]
+Symbol {0} [{1}]	Símbolo {0} [{1}]
+Horizontal Bus, length {0} mm	Bus horizontal, longitud {0} mm
+Vertical Bus, length {0} mm	Bus vertical, longitud {0} mm
+Bus, length {0} mm	Bus, longitud {0} mm
+Horizontal Wire, length {0} mm	Hilo horizontal, longitud {0} mm
+Vertical Wire, length {0} mm	Hilo vertical, longitud {0} mm
+Wire, length {0} mm	Hilo, longitud {0} mm
+Global Label '{0}'	Etiqueta global '{0}'
+Hierarchical Label '{0}'	Etiqueta jerárquica '{0}'
+Label '{0}'	Etiqueta '{0}'
+Hierarchical Sheet Pin '{0}'	Pin de hoja jerárquica '{0}'
+No connect	Sin conexión
+Wire to bus entry	Cable a la entrada del bus
+Pins of type {0} and {1} are connected	Los pines de tipo {0} y {1} están conectados
+Sheet pin {0} has no matching hierarchical label inside the sheet	El pin de hoja {0} no tiene una etiqueta jerárquica coincidente dentro de la hoja
+Hierarchical label {0} has no matching sheet pin in the parent sheet	La etiqueta jerárquica {0} no tiene un pin de hoja coincidente en la hoja principal
+Both {0} and {1} are attached to the same items; {0} will be used in the netlist	Tanto {0} como {1} están unidos a los mismos elementos; se usará {0} en la lista de conexiones
+Pin {0} is connected to both {1} and {2}	El pin {0} está conectado tanto a {1} como a {2}
+Duplicate reference {0}	Referencia duplicada {0}
+Symbol {0} has unplaced units [ {1} ]	El símbolo {0} tiene unidades sin colocar [ {1} ]
 Drawing sheet	Hoja de dibujo
 Sheets	Hojas
 Notes and graphics	Notas y gráficos
@@ -348,18 +412,6 @@ Unknown paper size {0}	Tamaño de papel desconocido {0}
 Sheet {0} includes itself	La hoja {0} se incluye a sí misma
 {0} could not be read: {1}	No se pudo leer {0}: {1}
 Sub-sheet file not available: {0}	Archivo de subhoja no disponible: {0}
-Input	Entrada
-Output	Salida
-Bidirectional	Bidireccional
-Tri-state	Triestado
-Passive	Pasivo
-Unspecified	No especificado
-Power input	Entrada de alimentación
-Power output	Salida de alimentación
-Open collector	Colector abierto
-Open emitter	Emisor abierto
-Not connected	No conectado
-Free	Libre
 Dot	Punto
 Round	Redondo
 Diamond	Rombo

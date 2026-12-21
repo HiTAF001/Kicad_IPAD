@@ -333,6 +333,70 @@ The symbol has no such unit	シンボルにそのユニットはありません
 Add no-connect flag	未接続フラグを追加
 Add junction	ジャンクションを追加
 Annotate symbols: {0}	シンボルに番号付け: {0}
+Pin not connected	ピンが未接続
+A pin with a "no connection" flag is connected	「接続なし」フラグ付きのピンが接続されています
+Unconnected "no connection" flag	「接続なし」フラグが未接続
+Label not connected	ラベルが未接続
+Label connected to only one pin	ラベルが単一のピンにのみ接続されています
+Unconnected wire endpoint	未接続のワイヤ端点
+Wires not connected to anything	ワイヤが何も接続されていません
+Pin to pin conflict	ピン間衝突
+Input pin not driven by any Output pins	入力ピンがどの出力ピンにも駆動されていません
+Input Power pin not driven by any Output Power pins	電源入力ピンがどの電源出力ピンにも駆動されていません
+Hierarchical label mismatch	階層ラベルの不一致
+Labels are similar (lower/upper case difference only)	ラベルが類似しています (大文字/小文字の違いのみ)
+Multiple net names on the same net	同じネット上に複数のネット名があります
+Symbol unit pins connected to different nets	シンボルユニットのピンが異なるネットに接続されています
+Duplicate symbol reference	重複するシンボル リファレンス
+Symbol not annotated	シンボルが未割り付けです
+Symbol pin or wire end off connection grid	シンボルのピンまたはワイヤー端が接続グリッドの外にあります
+Global label not connected	グローバルラベルが接続されていません
+Global label only appears once in the schematic	グローバルラベルは図面内に1回だけ表示されます
+Symbol has unplaced units	シンボルの配置されていないユニットがあります
+Input	入力
+Output	出力
+Bidirectional	双方向
+Tri-state	トライステート
+Passive	パッシブ
+Unspecified	未指定
+Power input	電源入力
+Power output	電源出力
+Open collector	オープンコレクタ
+Open emitter	オープンエミッタ
+Not connected	未接続
+Free	フリー
+Inverted	反転
+Clock	クロック
+Inverted clock	反転クロック
+Input low	入力ロー
+Clock low	クロック Low
+Output low	出力 Low
+Falling edge clock	立ち下がりエッジ クロック
+Non-logic	非論理
+Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	シンボル {0} 非表示ピン {1} [{2}, {3}, {4}]
+Symbol {0} Hidden pin {1} [{2}, {3}]	シンボル {0} 非表示ピン {1} [{2}, {3}]
+Symbol {0} Pin {1} [{2}, {3}, {4}]	シンボル {0} ピン {1} [{2}, {3}, {4}]
+Symbol {0} Pin {1} [{2}, {3}]	シンボル {0} ピン {1} [{2}, {3}]
+Symbol {0} [{1}]	シンボル {0} [{1}]
+Horizontal Bus, length {0} mm	水平バス、長さ {0} mm
+Vertical Bus, length {0} mm	垂直バス、長さ {0} mm
+Bus, length {0} mm	バス、長さ {0} mm
+Horizontal Wire, length {0} mm	水平配線、長さ {0} mm
+Vertical Wire, length {0} mm	垂直配線、長さ {0} mm
+Wire, length {0} mm	配線、長さ {0} mm
+Global Label '{0}'	グローバル ラベル '{0}'
+Hierarchical Label '{0}'	階層ラベル '{0}'
+Label '{0}'	ラベル '{0}'
+Hierarchical Sheet Pin '{0}'	階層シート ピン '{0}'
+No connect	未接続
+Wire to bus entry	バスエントリーへの配線
+Pins of type {0} and {1} are connected	タイプ {0} と {1} のピンが接続されています
+Sheet pin {0} has no matching hierarchical label inside the sheet	シートピン {0} に一致する階層ラベルがシート内にありません
+Hierarchical label {0} has no matching sheet pin in the parent sheet	階層ラベル {0} に一致するシートピンが親シートにありません
+Both {0} and {1} are attached to the same items; {0} will be used in the netlist	{0} と {1} の両方が同じ項目に接続されています。ネットリストでは {0} が使用されます
+Pin {0} is connected to both {1} and {2}	ピン {0} が {1} と {2} の両方に接続されています
+Duplicate reference {0}	重複したリファレンス {0}
+Symbol {0} has unplaced units [ {1} ]	シンボル {0} に配置されていないユニットがあります [ {1} ]
 Drawing sheet	図面枠
 Sheets	シート
 Notes and graphics	注記と図形
@@ -348,18 +412,6 @@ Unknown paper size {0}	不明な用紙サイズ {0}
 Sheet {0} includes itself	シート {0} が自分自身を含んでいます
 {0} could not be read: {1}	{0} を読み込めませんでした: {1}
 Sub-sheet file not available: {0}	サブシートのファイルがありません: {0}
-Input	入力
-Output	出力
-Bidirectional	双方向
-Tri-state	トライステート
-Passive	パッシブ
-Unspecified	未指定
-Power input	電源入力
-Power output	電源出力
-Open collector	オープンコレクタ
-Open emitter	オープンエミッタ
-Not connected	未接続
-Free	フリー
 Dot	ドット
 Round	丸
 Diamond	ひし形

@@ -131,6 +131,7 @@
 "Full screen" = "Koko näyttö";
 "Design check" = "Suunnittelutarkistus";
 "Fabrication files" = "Valmistustiedostot";
+"Electrical Rules Check" = "Sähköisten sääntöjen tarkistus";
 "Impedance" = "Impedanssi";
 "Measure" = "Mittaa";
 "Open a KiCad file or project folder" = "Avaa KiCad-tiedosto tai projektikansio";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "Mukautetut säännöt: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "Tarkistaa eristysvälit, oikosulut, reiät, levyn reunan, varoalueet ja puuttuvat yhteydet.";
 "… and %@ more" = "… ja %@ muuta";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "Tarkistaa nastat, johdot, nimikkeet, arkit, virtanastat ja viitteet kaikilla arkeilla.";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "Gerber (RS-274X X2) jokaiselle kupari-, juotosmaski-, pasta- ja silkkipainokerrokselle sekä levyn ääriviivalle, Excellon-poraustiedostot, osaluettelo ja ladontatiedosto. Vakiotiedostot, jotka jokainen valmistaja hyväksyy.";
 "Any board house" = "Mikä tahansa valmistaja";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "Lataa Gerber-ZIP piirilevyn tiedostoina. Ladontaa varten lataa BOM ja ladontatiedosto (CPL) erikseen.";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "Käytä mukautettuja sääntöjä (.kicad_dru)…";
 "No problems found" = "Ongelmia ei löytynyt";
 "Run again" = "Suorita uudelleen";
+"Excluded: %@" = "Poissuljetut: %@";
+"The schematic changed since this check" = "Kaavio on muuttunut tämän tarkistuksen jälkeen";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "Tällä piirilevyllä on kuparialueita, ja sitä on muokattu täällä. Käytä Täytä alueet -toimintoa ennen tilaamista, muuten kupari voi olla väärin.";
 "Run the design check first" = "Suorita ensin suunnittelutarkistus";
 "Save %@" = "Tallenna %@";

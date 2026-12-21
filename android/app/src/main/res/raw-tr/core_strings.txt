@@ -333,6 +333,70 @@ The symbol has no such unit	Sembolün böyle bir birimi yok
 Add no-connect flag	Bağlantısız işareti ekle
 Add junction	Bağlantı noktası ekle
 Annotate symbols: {0}	Sembolleri numaralandır: {0}
+Pin not connected	Pin bağlı değil
+A pin with a "no connection" flag is connected	Bağlantısız işareti olan bir pin bağlı
+Unconnected "no connection" flag	Hiçbir şeye değmeyen bağlantısız işareti
+Label not connected	Etiket bağlı değil
+Label connected to only one pin	Etiket yalnızca bir pine bağlı
+Unconnected wire endpoint	Bağlanmamış tel ucu
+Wires not connected to anything	Hiçbir şeye bağlı olmayan teller
+Pin to pin conflict	Pinler arası çakışma
+Input pin not driven by any Output pins	Giriş pinini hiçbir çıkış pini sürmüyor
+Input Power pin not driven by any Output Power pins	Güç girişi pinini hiçbir güç çıkışı pini sürmüyor
+Hierarchical label mismatch	Hiyerarşik etiket uyuşmazlığı
+Labels are similar (lower/upper case difference only)	Etiketler benzer (yalnız büyük/küçük harf farkı)
+Multiple net names on the same net	Aynı net üzerinde birden fazla net adı
+Symbol unit pins connected to different nets	Sembol birim pinleri farklı netlere bağlı
+Duplicate symbol reference	Yinelenen sembol referansı
+Symbol not annotated	Sembol numaralandırılmamış
+Symbol pin or wire end off connection grid	Sembol pini ya da tel ucu bağlantı ızgarasının dışında
+Global label not connected	Genel etiket bağlı değil
+Global label only appears once in the schematic	Genel etiket şemada yalnız bir kez geçiyor
+Symbol has unplaced units	Sembolün yerleştirilmemiş birimleri var
+Input	Giriş
+Output	Çıkış
+Bidirectional	Çift yönlü
+Tri-state	Üç durumlu
+Passive	Pasif
+Unspecified	Belirtilmemiş
+Power input	Güç girişi
+Power output	Güç çıkışı
+Open collector	Açık kolektör
+Open emitter	Açık emetör
+Not connected	Bağlantısız
+Free	Serbest
+Inverted	Ters
+Clock	Saat
+Inverted clock	Ters saat
+Input low	Düşük giriş
+Clock low	Düşük saat
+Output low	Düşük çıkış
+Falling edge clock	Düşen kenar saat
+Non-logic	Mantık dışı
+Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Sembol {0} Gizli pin {1} [{2}, {3}, {4}]
+Symbol {0} Hidden pin {1} [{2}, {3}]	Sembol {0} Gizli pin {1} [{2}, {3}]
+Symbol {0} Pin {1} [{2}, {3}, {4}]	Sembol {0} Pin {1} [{2}, {3}, {4}]
+Symbol {0} Pin {1} [{2}, {3}]	Sembol {0} Pin {1} [{2}, {3}]
+Symbol {0} [{1}]	Sembol {0} [{1}]
+Horizontal Bus, length {0} mm	Yatay veriyolu, uzunluk {0} mm
+Vertical Bus, length {0} mm	Dikey veriyolu, uzunluk {0} mm
+Bus, length {0} mm	Veriyolu, uzunluk {0} mm
+Horizontal Wire, length {0} mm	Yatay tel, uzunluk {0} mm
+Vertical Wire, length {0} mm	Dikey tel, uzunluk {0} mm
+Wire, length {0} mm	Tel, uzunluk {0} mm
+Global Label '{0}'	Genel etiket '{0}'
+Hierarchical Label '{0}'	Hiyerarşik etiket '{0}'
+Label '{0}'	Etiket '{0}'
+Hierarchical Sheet Pin '{0}'	Hiyerarşik sayfa pini '{0}'
+No connect	Bağlantısız işareti
+Wire to bus entry	Telden veriyoluna giriş
+Pins of type {0} and {1} are connected	{0} ve {1} türündeki pinler bağlı
+Sheet pin {0} has no matching hierarchical label inside the sheet	{0} sayfa pininin sayfanın içinde eşleşen hiyerarşik etiketi yok
+Hierarchical label {0} has no matching sheet pin in the parent sheet	{0} hiyerarşik etiketinin üst sayfada eşleşen sayfa pini yok
+Both {0} and {1} are attached to the same items; {0} will be used in the netlist	Hem {0} hem de {1} aynı öğelere bağlı; netlist'te {0} kullanılacak
+Pin {0} is connected to both {1} and {2}	{0} pini hem {1} hem {2} ile bağlı
+Duplicate reference {0}	Yinelenen referans {0}
+Symbol {0} has unplaced units [ {1} ]	{0} sembolünün yerleştirilmemiş birimleri var [ {1} ]
 Drawing sheet	Çizim sayfası
 Sheets	Sayfalar
 Notes and graphics	Notlar ve çizimler
@@ -348,18 +412,6 @@ Unknown paper size {0}	Bilinmeyen kâğıt boyutu {0}
 Sheet {0} includes itself	{0} sayfası kendini içeriyor
 {0} could not be read: {1}	{0} okunamadı: {1}
 Sub-sheet file not available: {0}	Alt sayfa dosyası yok: {0}
-Input	Giriş
-Output	Çıkış
-Bidirectional	Çift yönlü
-Tri-state	Üç durumlu
-Passive	Pasif
-Unspecified	Belirtilmemiş
-Power input	Güç girişi
-Power output	Güç çıkışı
-Open collector	Açık kolektör
-Open emitter	Açık emetör
-Not connected	Bağlantısız
-Free	Serbest
 Dot	Nokta
 Round	Yuvarlak
 Diamond	Elmas

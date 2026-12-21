@@ -131,6 +131,7 @@
 "Full screen" = "フルスクリーン";
 "Design check" = "デザインチェック";
 "Fabrication files" = "製造ファイル";
+"Electrical Rules Check" = "電気ルールチェック";
 "Impedance" = "インピーダンス";
 "Measure" = "測定";
 "Open a KiCad file or project folder" = "KiCad ファイルまたはプロジェクトフォルダを開く";
@@ -625,6 +626,7 @@
 "Custom rules: %@" = "カスタムルール: %@";
 "Checks clearances, shorts, holes, the board edge, courtyards and missing connections." = "クリアランス、短絡、穴、基板端、コートヤード、未接続をチェックします。";
 "… and %@ more" = "… ほか %@ 件";
+"Checks pins, wires, labels, sheets, power pins and references on all sheets." = "すべてのシートのピン、配線、ラベル、シート、電源ピンおよびリファレンスをチェックします。";
 "Gerber (RS-274X X2) for every copper, solder mask, paste and silkscreen layer and the board outline, Excellon drill files, a bill of materials and a placement file. Standard files every board house accepts." = "すべての銅箔・ソルダーマスク・ペースト・シルク層と基板外形のガーバー (RS-274X X2)、Excellon ドリルファイル、部品表、実装位置ファイル。どの基板メーカーでも受け付ける標準ファイルです。";
 "Any board house" = "任意のメーカー";
 "Upload the Gerber ZIP as the board files. For assembly, upload the BOM and the placement (CPL) file on their own." = "基板データとして Gerber ZIP をアップロードします。実装には BOM と部品配置ファイル (CPL) を別々にアップロードしてください。";
@@ -637,6 +639,8 @@
 "Use custom rules (.kicad_dru)…" = "カスタムルール (.kicad_dru) を使用…";
 "No problems found" = "問題は見つかりませんでした";
 "Run again" = "再実行";
+"Excluded: %@" = "除外: %@";
+"The schematic changed since this check" = "このチェックの後で回路図が変更されました";
 "This board has copper zones and was edited here. Use Fill zones before ordering, or the copper may be wrong." = "この基板には銅ゾーンがあり、ここで編集されました。発注前に「ゾーンを塗りつぶし」を使ってください。そうしないと銅が正しくない可能性があります。";
 "Run the design check first" = "先にデザインチェックを実行";
 "Save %@" = "%@ を保存";
