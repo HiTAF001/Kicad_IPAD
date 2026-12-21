@@ -120,6 +120,24 @@ Nothing to change	Değişecek bir şey yok
 Stackup	Katman yığını
 The board has no copper zones	Kartta bakır bölge yok
 Fill zones	Bölgeleri doldur
+A zone outline needs at least three points	Bölge kenarı için en az üç nokta gerekir
+The zone outline is too small	Bölge kenarı çok küçük
+Invalid net	Geçersiz net
+Choose at least one copper layer	En az bir bakır katman seçin
+Zones can only be placed on copper layers	Bölgeler yalnızca bakır katmanlara yerleştirilebilir
+Invalid clearance	Geçersiz yalıtım aralığı
+Invalid minimum thickness	Geçersiz minimum kalınlık
+Invalid thermal relief	Geçersiz termal bağlantı
+Invalid zone settings	Geçersiz bölge ayarları
+Invalid zone	Geçersiz bölge
+Zones inside footprints cannot be edited here	Footprint içindeki bölgeler buradan düzenlenemez
+Rule areas cannot be edited here	Kural alanları buradan düzenlenemez
+Teardrop zones cannot be edited here	Gözyaşı bölgeleri buradan düzenlenemez
+Zone not found in the file	Bölge dosyada bulunamadı
+Add zone	Bölge ekle
+Zone properties	Bölge özellikleri
+Zone outline not found	Bölge kenarı bulunamadı
+Edit zone outline	Bölge kenarını düzenle
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: dönüş ya da konum kaydırma alanı sayı değil, yok sayıldı.
 The board has no copper layers.	Kartta bakır katman yok.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Kartın Edge.Cuts katmanında dış hattı yok; üretici nereden keseceğini bilemez.

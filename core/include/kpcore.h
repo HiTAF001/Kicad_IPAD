@@ -1138,6 +1138,42 @@ const char*   kp_zone_fill_note( const kp_zone_fill* fill );           /**< "" =
 int32_t       kp_edit_zone_fills( kp_doc* doc, const kp_board* board, const kp_zone_fill* fill, char* error,
                                   size_t error_size );
 
+/* ---- Zones: adding and editing ------------------------------------------------------------ */
+
+typedef struct
+{
+    int32_t net;              /**< board net index, 0 = no net */
+    int32_t layers[32];       /**< board copper layer indices (kp_board_slot_layer) */
+    int32_t layer_count;      /**< at least 1, at most 32 */
+    char    name[128];        /**< UTF-8, NUL-terminated */
+    int32_t priority;
+    double  clearance;        /**< mm */
+    double  min_thickness;    /**< mm */
+    int32_t pad_connection;   /**< 0 none, 1 thermal, 2 solid (full), 3 THT thermal */
+    double  thermal_gap;      /**< mm */
+    double  thermal_width;    /**< mm */
+    int32_t islands;          /**< 0 always remove, 1 never, 2 below island_area_min */
+    double  island_area_min;  /**< mm2 */
+    int32_t hatch;            /**< 0 solid, 1 hatched */
+    double  hatch_thickness;  /**< mm */
+    double  hatch_gap;        /**< mm */
+    double  hatch_angle;      /**< degrees */
+    int32_t smoothing;        /**< 0 none, 1 chamfer, 2 fillet */
+    double  smoothing_radius; /**< mm */
+} kp_zone_settings;
+
+/** Read a copper zone's editable settings. Returns 1 on success, 0 on bad index. */
+int32_t kp_board_zone_settings( const kp_board* board, int32_t zone, kp_zone_settings* out );
+/** Append a new copper zone with outline xy (x0,y0,... in mm) in one undo step. */
+int32_t kp_edit_add_zone( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                          const kp_zone_settings* settings, char* error, size_t error_size );
+/** Patch an existing copper zone's settings in place in one undo step. */
+int32_t kp_edit_set_zone( kp_doc* doc, const kp_board* board, int32_t zone, const kp_zone_settings* settings,
+                          char* error, size_t error_size );
+/** Replace the outer outline of an existing copper zone in one undo step (keeps cutouts). */
+int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board, int32_t zone, const double* xy,
+                                  int32_t point_count, char* error, size_t error_size );
+
 #ifdef __cplusplus
 }
 #endif

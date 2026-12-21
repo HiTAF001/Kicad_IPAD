@@ -120,6 +120,24 @@ Nothing to change	Нечего менять
 Stackup	Стек слоёв
 The board has no copper zones	На плате нет медных зон
 Fill zones	Заполнить зоны
+A zone outline needs at least three points	Для контура зоны нужно не меньше трёх точек
+The zone outline is too small	Контур зоны слишком мал
+Invalid net	Недопустимая цепь
+Choose at least one copper layer	Выберите хотя бы один слой меди
+Zones can only be placed on copper layers	Зоны можно размещать только на слоях меди
+Invalid clearance	Недопустимый зазор
+Invalid minimum thickness	Недопустимая минимальная толщина
+Invalid thermal relief	Недопустимый термобарьер
+Invalid zone settings	Недопустимые настройки зоны
+Invalid zone	Недопустимая зона
+Zones inside footprints cannot be edited here	Зоны внутри посадочных мест нельзя редактировать здесь
+Rule areas cannot be edited here	Области правил нельзя редактировать здесь
+Teardrop zones cannot be edited here	Зоны каплевидных переходов нельзя редактировать здесь
+Zone not found in the file	Зона не найдена в файле
+Add zone	Добавить зону
+Zone properties	Свойства зоны
+Zone outline not found	Контур зоны не найден
+Edit zone outline	Изменить контур зоны
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: поле смещения поворота или положения не является числом и пропущено.
 The board has no copper layers.	На плате нет слоёв меди.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	У платы нет контура на Edge.Cuts; производитель не будет знать, где резать.

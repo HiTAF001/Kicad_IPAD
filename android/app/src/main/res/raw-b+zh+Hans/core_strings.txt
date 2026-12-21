@@ -120,6 +120,24 @@ Nothing to change	没有需要更改的内容
 Stackup	层叠
 The board has no copper zones	板上没有铜区域
 Fill zones	填充区域
+A zone outline needs at least three points	区域轮廓至少需要三个点
+The zone outline is too small	区域轮廓太小
+Invalid net	无效的网络
+Choose at least one copper layer	请至少选择一个铜层
+Zones can only be placed on copper layers	区域只能放置在铜层上
+Invalid clearance	无效的间距
+Invalid minimum thickness	无效的最小厚度
+Invalid thermal relief	无效的散热连接
+Invalid zone settings	无效的区域设置
+Invalid zone	无效的区域
+Zones inside footprints cannot be edited here	封装内的区域不能在此处编辑
+Rule areas cannot be edited here	规则区域不能在此处编辑
+Teardrop zones cannot be edited here	泪滴区域不能在此处编辑
+Zone not found in the file	文件中找不到区域
+Add zone	添加区域
+Zone properties	区域属性
+Zone outline not found	找不到区域轮廓
+Edit zone outline	编辑区域轮廓
 {0}: the rotation or position offset field is not a number and was ignored.	{0}：旋转或位置偏移字段不是数字，已忽略。
 The board has no copper layers.	电路板没有铜层。
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Edge.Cuts 层上没有板框；厂家将无法确定切割位置。

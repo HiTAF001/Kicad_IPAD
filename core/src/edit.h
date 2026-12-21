@@ -104,6 +104,40 @@ bool SetStackup( EditTarget& t, const std::vector<StackupChange>& aChanges, cons
 /// a zone. Everything else in the file stays byte for byte.
 bool SetZoneFills( EditTarget& t, const ZoneFillResult& aFills, std::string& aError );
 
+/// The settings of a copper zone that the app can change (KiCad's zone dialog).
+struct ZoneSettings
+{
+    int              net = 0;              ///< board net index (Board::nets), 0 = no net
+    std::vector<int> layers;               ///< copper layer indices, at least one
+    std::string      name;
+    int              priority = 0;
+    double           clearance = 0.5;      ///< mm
+    double           minThickness = 0.25;  ///< mm
+    PadConnection    padConnection = PadConnection::THERMAL;
+    double           thermalGap = 0.5;
+    double           thermalWidth = 0.5;
+    Zone::Islands    islands = Zone::Islands::ALWAYS;
+    double           islandAreaMin = 10.0; ///< mm2
+    bool             hatch = false;
+    double           hatchThickness = 1.0;
+    double           hatchGap = 1.5;
+    double           hatchAngle = 0.0;
+    Zone::Smoothing  smoothing = Zone::Smoothing::NONE;
+    double           smoothingRadius = 0.0;
+};
+
+/// Read the editable settings of a parsed copper zone.
+ZoneSettings ZoneSettingsOf( const Zone& aZone );
+
+/// Append a new copper zone with the given outline and settings in one undo step.
+bool AddZone( EditTarget& t, const Path& aOutline, const ZoneSettings& aSettings, std::string& aError );
+
+/// Patch a copper zone's properties in place in one undo step; clears fills when net or layers change.
+bool SetZoneSettings( EditTarget& t, int aZone, const ZoneSettings& aSettings, std::string& aError );
+
+/// Replace the outer outline polygon of a copper zone in one undo step, keeping cutouts and clearing fills.
+bool SetZoneOutline( EditTarget& t, int aZone, const Path& aOutline, std::string& aError );
+
 /// "(stackup ...)" in KiCad's file format: aIndent before "(stackup", aUnit per nesting level.
 std::string FormatStackup( const Stackup& aStackup, const std::string& aIndent, const std::string& aUnit );
 

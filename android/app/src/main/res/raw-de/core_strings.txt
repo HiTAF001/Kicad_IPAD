@@ -120,6 +120,24 @@ Nothing to change	Nichts zu ändern
 Stackup	Lagenaufbau
 The board has no copper zones	Die Platine hat keine Kupferflächen
 Fill zones	Flächen füllen
+A zone outline needs at least three points	Eine Flächenkontur braucht mindestens drei Punkte
+The zone outline is too small	Die Flächenkontur ist zu klein
+Invalid net	Ungültiges Netz
+Choose at least one copper layer	Mindestens eine Kupferlage wählen
+Zones can only be placed on copper layers	Flächen können nur auf Kupferlagen platziert werden
+Invalid clearance	Ungültiger Abstand
+Invalid minimum thickness	Ungültige Mindestdicke
+Invalid thermal relief	Ungültige Thermal-Anbindung
+Invalid zone settings	Ungültige Flächeneinstellungen
+Invalid zone	Ungültige Fläche
+Zones inside footprints cannot be edited here	Flächen in Footprints können hier nicht bearbeitet werden
+Rule areas cannot be edited here	Regelbereiche können hier nicht bearbeitet werden
+Teardrop zones cannot be edited here	Teardrop-Flächen können hier nicht bearbeitet werden
+Zone not found in the file	Fläche nicht in der Datei gefunden
+Add zone	Fläche hinzufügen
+Zone properties	Flächeneigenschaften
+Zone outline not found	Flächenkontur nicht gefunden
+Edit zone outline	Flächenkontur bearbeiten
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.
 The board has no copper layers.	Die Platine hat keine Kupferlagen.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.

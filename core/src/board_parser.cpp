@@ -2387,7 +2387,7 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
     z.footprint = aFootprint;
     z.uuid = itemUuid( aNode );
     bool libFrame = ( aFootprint >= 0 && m_version >= FIRST_FP_AFFINE_TRANSFORM );
-    bool foundThicknessFlag = false;
+    bool thicknessNo = false;
 
     for( N c = aNode.arg( 0 ); c; c = c.next() )
     {
@@ -2400,8 +2400,7 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
             z.minThickness = c.num( 0 );
         else if( k == "filled_areas_thickness" )
         {
-            foundThicknessFlag = true;
-            z.strokeFill = c.str( 0 ) != "no";
+            thicknessNo = c.str( 0 ) == "no";
         }
         else if( k == "net" )
             z.net = netRef( c );
@@ -2514,9 +2513,10 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
         }
     }
 
-    // KiCad 5 and older drew the stored fill outlines with a min_thickness pen
-    if( !foundThicknessFlag && m_version <= 20200000 )
-        z.strokeFill = true;
+    // Fill outlines drawn with a min_thickness pen (KiCad 5): as KiCad 10 reads it, every zone of a
+    // file older than 20250210 unless it says "(filled_areas_thickness no)"; KiCad 6 to 9 always
+    // wrote that, KiCad 10 writes nothing
+    z.strokeFill = m_version < 20250210 && !thicknessNo;
 
     if( z.minThickness <= 0 )
         z.strokeFill = false;

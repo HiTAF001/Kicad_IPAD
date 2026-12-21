@@ -962,6 +962,209 @@ static int cmdEdit( int argc, char** argv )
             printf( "  commit: %s %s\n", ok ? "ok" : "FAILED", err );
             kp_route_free( r );
         }
+        else if( op == "zone" && i + 2 < argc + 0 )
+        {
+            // zone NET LAYERS N x0 y0 ... (NET = "-" for no net; LAYERS = comma list)
+            const char* netName = argv[i++];
+            const char* layerSpec = argv[i++];
+            int         n = atoi( argv[i++] );
+            std::vector<double> xy;
+
+            for( int k = 0; k < 2 * n && i < argc; ++k )
+                xy.push_back( atof( argv[i++] ) );
+
+            kp_zone_settings s {};
+            s.net = !strcmp( netName, "-" ) ? 0 : kp_board_net_find( b, netName );
+            s.clearance = 0.5;
+            s.min_thickness = 0.25;
+            s.pad_connection = 1; // THERMAL
+            s.thermal_gap = 0.5;
+            s.thermal_width = 0.5;
+            s.islands = 0; // ALWAYS
+            s.island_area_min = 10.0;
+            s.hatch_thickness = 1.0;
+            s.hatch_gap = 1.5;
+
+            std::string spec = layerSpec;
+            size_t      pos = 0;
+
+            while( pos <= spec.size() )
+            {
+                size_t      comma = spec.find( ',', pos );
+                std::string lname = comma == std::string::npos ? spec.substr( pos ) : spec.substr( pos, comma - pos );
+
+                if( !lname.empty() && s.layer_count < 32 )
+                {
+                    int layer = -1;
+
+                    for( int k = 0; k < kp_board_slot_count( b ); ++k )
+                    {
+                        int l = kp_board_slot_layer( b, k );
+
+                        if( l >= 0 && lname == kp_board_slot_name( b, k ) )
+                        {
+                            layer = l;
+                            break;
+                        }
+                    }
+
+                    s.layers[s.layer_count++] = layer;
+                }
+
+                if( comma == std::string::npos )
+                    break;
+
+                pos = comma + 1;
+            }
+
+            ok = kp_edit_add_zone( doc, b, xy.data(), (int32_t) xy.size() / 2, &s, err, sizeof( err ) );
+            printf( "zone %s %s %d points: %s %s\n", netName, layerSpec, n, ok ? "ok" : "FAILED", err );
+        }
+        else if( op == "zoneset" && i < argc )
+        {
+            // zoneset INDEX key=value ...
+            int              idx = atoi( argv[i++] );
+            kp_zone_settings s {};
+            (void) kp_board_zone_settings( b, idx, &s );
+            bool bad = false;
+
+            while( i < argc && strchr( argv[i], '=' ) )
+            {
+                std::string arg = argv[i++];
+                size_t      eq = arg.find( '=' );
+                std::string key = arg.substr( 0, eq );
+                std::string val = arg.substr( eq + 1 );
+
+                if( key == "net" )
+                {
+                    s.net = val == "-" ? 0 : kp_board_net_find( b, val.c_str() );
+                }
+                else if( key == "layers" )
+                {
+                    s.layer_count = 0;
+                    size_t pos = 0;
+
+                    while( pos <= val.size() )
+                    {
+                        size_t      comma = val.find( ',', pos );
+                        std::string lname = comma == std::string::npos ? val.substr( pos ) : val.substr( pos, comma - pos );
+
+                        if( !lname.empty() && s.layer_count < 32 )
+                        {
+                            int layer = -1;
+
+                            for( int k = 0; k < kp_board_slot_count( b ); ++k )
+                            {
+                                int l = kp_board_slot_layer( b, k );
+
+                                if( l >= 0 && lname == kp_board_slot_name( b, k ) )
+                                {
+                                    layer = l;
+                                    break;
+                                }
+                            }
+
+                            s.layers[s.layer_count++] = layer;
+                        }
+
+                        if( comma == std::string::npos )
+                            break;
+
+                        pos = comma + 1;
+                    }
+                }
+                else if( key == "name" )
+                {
+                    size_t n = std::min( val.size(), sizeof( s.name ) - 1 );
+                    memcpy( s.name, val.data(), n );
+                    s.name[n] = '\0';
+                }
+                else if( key == "priority" )
+                    s.priority = atoi( val.c_str() );
+                else if( key == "clearance" )
+                    s.clearance = atof( val.c_str() );
+                else if( key == "min" )
+                    s.min_thickness = atof( val.c_str() );
+                else if( key == "thermal_gap" )
+                    s.thermal_gap = atof( val.c_str() );
+                else if( key == "thermal_width" )
+                    s.thermal_width = atof( val.c_str() );
+                else if( key == "connect" )
+                {
+                    if( val == "none" )
+                        s.pad_connection = 0;
+                    else if( val == "thermal" )
+                        s.pad_connection = 1;
+                    else if( val == "solid" )
+                        s.pad_connection = 2;
+                    else if( val == "tht" )
+                        s.pad_connection = 3;
+                    else
+                        bad = true;
+                }
+                else if( key == "islands" )
+                {
+                    if( val == "always" )
+                        s.islands = 0;
+                    else if( val == "never" )
+                        s.islands = 1;
+                    else if( val == "area" )
+                        s.islands = 2;
+                    else
+                        bad = true;
+                }
+                else if( key == "island_area" )
+                    s.island_area_min = atof( val.c_str() );
+                else if( key == "hatch" )
+                    s.hatch = atoi( val.c_str() ) != 0 ? 1 : 0;
+                else if( key == "hatch_thickness" )
+                    s.hatch_thickness = atof( val.c_str() );
+                else if( key == "hatch_gap" )
+                    s.hatch_gap = atof( val.c_str() );
+                else if( key == "hatch_angle" )
+                    s.hatch_angle = atof( val.c_str() );
+                else if( key == "smoothing" )
+                {
+                    if( val == "none" )
+                        s.smoothing = 0;
+                    else if( val == "chamfer" )
+                        s.smoothing = 1;
+                    else if( val == "fillet" )
+                        s.smoothing = 2;
+                    else
+                        bad = true;
+                }
+                else if( key == "radius" )
+                    s.smoothing_radius = atof( val.c_str() );
+                else
+                    bad = true;
+            }
+
+            if( bad )
+            {
+                snprintf( err, sizeof( err ), "bad zoneset option" );
+                ok = 0;
+            }
+            else
+            {
+                ok = kp_edit_set_zone( doc, b, idx, &s, err, sizeof( err ) );
+            }
+
+            printf( "zoneset #%d: %s %s\n", idx, ok ? "ok" : "FAILED", err );
+        }
+        else if( op == "zoneoutline" && i + 1 < argc + 0 )
+        {
+            // zoneoutline INDEX N x0 y0 ...
+            int                 idx = atoi( argv[i++] );
+            int                 n = atoi( argv[i++] );
+            std::vector<double> xy;
+
+            for( int k = 0; k < 2 * n && i < argc; ++k )
+                xy.push_back( atof( argv[i++] ) );
+
+            ok = kp_edit_set_zone_outline( doc, b, idx, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
+            printf( "zoneoutline #%d %d points: %s %s\n", idx, n, ok ? "ok" : "FAILED", err );
+        }
         else if( op == "undo" )
         {
             ok = kp_doc_undo( doc );
@@ -3297,7 +3500,9 @@ int main( int argc, char** argv )
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
-                     "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... | undo | redo)\n"
+                     "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
+                     "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
+                     "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"

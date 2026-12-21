@@ -91,8 +91,9 @@ struct Patch
 
 std::string applyPatches( const std::string& src, std::vector<Patch> patches )
 {
-    std::sort( patches.begin(), patches.end(),
-               []( const Patch& a, const Patch& b ) { return a.begin < b.begin; } );
+    std::stable_sort( patches.begin(), patches.end(),
+                      []( const Patch& a, const Patch& b )
+                      { return a.begin != b.begin ? a.begin < b.begin : a.end < b.end; } );
 
     std::string out;
     out.reserve( src.size() + 64 );
@@ -762,11 +763,12 @@ namespace
 /// How the file's KiCad version writes board items.
 struct ItemStyle
 {
-    bool multiline = true;   ///< KiCad 8+: one token per line, tab indented
-    bool uuid = true;        ///< "(uuid "...")" (KiCad 8+), else "(tstamp ...)" (KiCad 6/7)
+    bool multiline = true;            ///< KiCad 8+: one token per line, tab indented
+    bool uuid = true;                 ///< "(uuid "...")" (KiCad 8+), else "(tstamp ...)" (KiCad 6/7)
     bool tstamp = false;
-    bool quoteLayers = true; ///< KiCad 6+ always quotes layer names
-    bool netNames = false;   ///< items refer to nets by name (KiCad 10+ files have no net table)
+    bool quoteLayers = true;          ///< KiCad 6+ always quotes layer names
+    bool netNames = false;            ///< items refer to nets by name (KiCad 10+ files have no net table)
+    bool filledAreasThickness = false;///< KiCad 6/7 write "(filled_areas_thickness no)" on zones
 };
 
 ItemStyle styleOf( const Board& b )
@@ -778,6 +780,10 @@ ItemStyle styleOf( const Board& b )
     s.tstamp = v >= 20200000 && v < 20231100;
     s.quoteLayers = v >= 20200000;
     s.netNames = !b.netTable && v >= 20251000;
+    // KiCad 6 to 9 write "(filled_areas_thickness no)" on every zone; KiCad 10 stopped, and reads a
+    // zone without it in a file older than 20250210 as a legacy zone with stroked fill outlines
+    // (KiCad 5 files do not know the token).
+    s.filledAreasThickness = v > 20200000 && v < 20250210;
     return s;
 }
 
@@ -1644,6 +1650,925 @@ bool SetZoneFills( EditTarget& t, const ZoneFillResult& aFills, std::string& aEr
             t.doc.Replace( item, applyPatches( tree.body, patches ) );
     }
 
+    t.doc.Commit();
+    return true;
+}
+
+
+// ---- Copper zones: adding, properties and outline editing -----------------------------------
+
+namespace
+{
+
+const char* padConnectionAtom( PadConnection aConn )
+{
+    switch( aConn )
+    {
+    case PadConnection::FULL: return "yes";
+    case PadConnection::NONE: return "no";
+    case PadConnection::THT_THERMAL: return "thru_hole_only";
+    default: return "";
+    }
+}
+
+
+/// Check that a zone outline has at least three finite points and non-negligible area (>= 0.01 mm2).
+bool validateZoneOutline( const Path& aOutline, std::string& aError )
+{
+    if( aOutline.size() < 3 )
+    {
+        aError = Tr( "A zone outline needs at least three points" );
+        return false;
+    }
+
+    double area2 = 0.0;
+
+    for( size_t i = 0; i < aOutline.size(); ++i )
+    {
+        const Pt& a = aOutline[i];
+        const Pt& b = aOutline[( i + 1 ) % aOutline.size()];
+
+        if( !std::isfinite( a.x ) || !std::isfinite( a.y ) )
+        {
+            aError = Tr( "The zone outline is too small" );
+            return false;
+        }
+
+        area2 += a.x * b.y - b.x * a.y;
+    }
+
+    if( std::fabs( area2 ) * 0.5 < 0.01 )
+    {
+        aError = Tr( "The zone outline is too small" );
+        return false;
+    }
+
+    return true;
+}
+
+
+/// Check zone settings and return deduplicated copper layers in aLayers.
+bool validateZoneSettings( const Board& aBoard, const ZoneSettings& aSettings, std::vector<int>& aLayers,
+                           std::string& aError )
+{
+    if( aSettings.net < 0 || aSettings.net >= (int) aBoard.nets.size() )
+    {
+        aError = Tr( "Invalid net" );
+        return false;
+    }
+
+    if( aSettings.layers.empty() )
+    {
+        aError = Tr( "Choose at least one copper layer" );
+        return false;
+    }
+
+    aLayers.clear();
+
+    for( int l : aSettings.layers )
+    {
+        if( l < 0 || l >= (int) aBoard.layers.size() || aBoard.layers[(size_t) l].kind != LayerKind::COPPER )
+        {
+            aError = Tr( "Zones can only be placed on copper layers" );
+            return false;
+        }
+
+        if( std::find( aLayers.begin(), aLayers.end(), l ) == aLayers.end() )
+            aLayers.push_back( l );
+    }
+
+    auto badDim = []( double v ) { return !std::isfinite( v ) || v <= 0.0 || v > 100.0; };
+
+    if( badDim( aSettings.clearance ) )
+    {
+        aError = Tr( "Invalid clearance" );
+        return false;
+    }
+
+    if( badDim( aSettings.minThickness ) )
+    {
+        aError = Tr( "Invalid minimum thickness" );
+        return false;
+    }
+
+    if( badDim( aSettings.thermalGap ) || badDim( aSettings.thermalWidth ) )
+    {
+        aError = Tr( "Invalid thermal relief" );
+        return false;
+    }
+
+    if( aSettings.priority < 0 || aSettings.priority > 1000 )
+    {
+        aError = Tr( "Invalid zone settings" );
+        return false;
+    }
+
+    switch( aSettings.padConnection )
+    {
+    case PadConnection::NONE:
+    case PadConnection::THERMAL:
+    case PadConnection::FULL:
+    case PadConnection::THT_THERMAL:
+        break;
+    default:
+        aError = Tr( "Invalid zone settings" );
+        return false;
+    }
+
+    switch( aSettings.islands )
+    {
+    case Zone::Islands::ALWAYS:
+    case Zone::Islands::NEVER:
+        break;
+    case Zone::Islands::BELOW_AREA:
+        if( !std::isfinite( aSettings.islandAreaMin ) || aSettings.islandAreaMin < 0.0 )
+        {
+            aError = Tr( "Invalid zone settings" );
+            return false;
+        }
+
+        break;
+    default:
+        aError = Tr( "Invalid zone settings" );
+        return false;
+    }
+
+    if( aSettings.hatch )
+    {
+        if( badDim( aSettings.hatchThickness ) || badDim( aSettings.hatchGap )
+            || !std::isfinite( aSettings.hatchAngle ) )
+        {
+            aError = Tr( "Invalid zone settings" );
+            return false;
+        }
+    }
+
+    switch( aSettings.smoothing )
+    {
+    case Zone::Smoothing::NONE:
+        break;
+    case Zone::Smoothing::CHAMFER:
+    case Zone::Smoothing::FILLET:
+        if( !std::isfinite( aSettings.smoothingRadius ) || aSettings.smoothingRadius < 0.0
+            || aSettings.smoothingRadius > 100.0 )
+        {
+            aError = Tr( "Invalid zone settings" );
+            return false;
+        }
+
+        break;
+    default:
+        aError = Tr( "Invalid zone settings" );
+        return false;
+    }
+
+    return true;
+}
+
+
+/// Check that zone aZone can be edited and return its document item index, or -1 on refusal.
+int editableZone( const EditTarget& t, int aZone, std::string& aError )
+{
+    if( aZone < 0 || aZone >= (int) t.board.zones.size() )
+    {
+        aError = Tr( "Invalid zone" );
+        return -1;
+    }
+
+    const Zone& z = t.board.zones[(size_t) aZone];
+
+    if( z.footprint >= 0 )
+    {
+        aError = Tr( "Zones inside footprints cannot be edited here" );
+        return -1;
+    }
+
+    if( z.keepout )
+    {
+        aError = Tr( "Rule areas cannot be edited here" );
+        return -1;
+    }
+
+    if( z.teardrop )
+    {
+        aError = Tr( "Teardrop zones cannot be edited here" );
+        return -1;
+    }
+
+    int di = docIndex( t, z.docItem );
+
+    if( di < 0 )
+    {
+        aError = Tr( "Zone not found in the file" );
+        return -1;
+    }
+
+    return di;
+}
+
+
+/// Format "(layer ...)" or "(layers ...)" for a zone's copper layers.
+std::string formatZoneLayers( const Board& aBoard, const ItemStyle& aStyle, const std::vector<int>& aLayers )
+{
+    if( aLayers.size() == 1 )
+        return "(layer " + layerToken( aBoard, aStyle, aLayers[0] ) + ")";
+
+    std::string out = "(layers";
+
+    for( int l : aLayers )
+        out += " " + layerToken( aBoard, aStyle, l );
+
+    return out + ")";
+}
+
+
+/// Format "(connect_pads ... (clearance X))".
+std::string formatConnectPads( const ZoneSettings& aSettings, const std::string& aChildWs, const std::string& aCloseWs )
+{
+    const char* mode = padConnectionAtom( aSettings.padConnection );
+    std::string out = "(connect_pads";
+
+    if( *mode )
+        out += std::string( " " ) + mode;
+
+    out += aChildWs + "(clearance " + FormatNumber( aSettings.clearance ) + ")" + aCloseWs + ")";
+    return out;
+}
+
+
+/// Format "(fill ...)" without "yes", matching KiCad 10's token order.
+std::string formatZoneFill( const ZoneSettings& aSettings, const std::string& aChildWs, const std::string& aCloseWs )
+{
+    std::vector<std::string> items;
+
+    if( aSettings.hatch )
+        items.push_back( "(mode hatch)" );
+
+    items.push_back( "(thermal_gap " + FormatNumber( aSettings.thermalGap ) + ")" );
+    items.push_back( "(thermal_bridge_width " + FormatNumber( aSettings.thermalWidth ) + ")" );
+
+    if( aSettings.smoothing != Zone::Smoothing::NONE )
+    {
+        items.push_back( std::string( "(smoothing " )
+                         + ( aSettings.smoothing == Zone::Smoothing::CHAMFER ? "chamfer)" : "fillet)" ) );
+        items.push_back( "(radius " + FormatNumber( aSettings.smoothingRadius ) + ")" );
+    }
+
+    if( aSettings.islands == Zone::Islands::NEVER )
+    {
+        items.push_back( "(island_removal_mode 1)" );
+    }
+    else if( aSettings.islands == Zone::Islands::BELOW_AREA )
+    {
+        items.push_back( "(island_removal_mode 2)" );
+        items.push_back( "(island_area_min " + FormatNumber( aSettings.islandAreaMin ) + ")" );
+    }
+
+    if( aSettings.hatch )
+    {
+        items.push_back( "(hatch_thickness " + FormatNumber( aSettings.hatchThickness ) + ")" );
+        items.push_back( "(hatch_gap " + FormatNumber( aSettings.hatchGap ) + ")" );
+        items.push_back( "(hatch_orientation " + FormatNumber( aSettings.hatchAngle ) + ")" );
+    }
+
+    std::string out = "(fill";
+
+    for( const std::string& tok : items )
+        out += aChildWs + tok;
+
+    return out + aCloseWs + ")";
+}
+
+
+/// Format "(pts (xy x y) ...)" in single-line or wrapped multi-line form.
+std::string formatZonePts( const Path& aOutline, const std::string& aPointWs, const std::string& aCloseWs )
+{
+    std::string out = "(pts";
+
+    if( aPointWs.find( '\n' ) == std::string::npos )
+    {
+        for( const Pt& p : aOutline )
+            out += " (xy " + FormatNumber( p.x ) + " " + FormatNumber( p.y ) + ")";
+
+        return out + ")";
+    }
+
+    size_t column = 1000;
+
+    for( const Pt& p : aOutline )
+    {
+        const std::string xy = "(xy " + FormatNumber( p.x ) + " " + FormatNumber( p.y ) + ")";
+
+        if( column + xy.size() > 95 )
+        {
+            out += aPointWs;
+            column = 0;
+        }
+        else
+        {
+            out += ' ';
+        }
+
+        out += xy;
+        column += xy.size() + 1;
+    }
+
+    return out + aCloseWs + ")";
+}
+
+
+/// Indentation for a list's children, returning single-line (" ", "") when aList has no newlines.
+Indent listIndent( const std::string& aBody, N aList, const std::string& aFallbackChild,
+                   const std::string& aFallbackUnit )
+{
+    const size_t nl = aBody.find( '\n', aList.begin() );
+
+    if( nl == std::string::npos || nl >= aList.end() )
+        return { " ", "" };
+
+    N prev;
+
+    for( N c = aList.first(); c; prev = c, c = c.next() )
+    {
+        if( !c.isList() || !prev )
+            continue;
+
+        const std::string ws = whitespaceBefore( aBody, prev, c );
+        const size_t      line = ws.rfind( '\n' );
+
+        if( line == std::string::npos )
+            continue;
+
+        std::string child = ws.substr( line );
+        std::string unit = child.find( '\t' ) != std::string::npos ? "\t" : "  ";
+        return { child, unit };
+    }
+
+    return { aFallbackChild, aFallbackUnit };
+}
+
+
+/// Immediate predecessor of aTarget inside aList.
+N prevChild( N aList, N aTarget )
+{
+    N prev;
+
+    for( N c = aList.first(); c; prev = c, c = c.next() )
+    {
+        if( c.begin() == aTarget.begin() && c.end() == aTarget.end() )
+            return prev;
+    }
+
+    return N();
+}
+
+
+/// Last child of aList.
+N lastChild( N aList )
+{
+    N last;
+
+    for( N c = aList.first(); c; c = c.next() )
+        last = c;
+
+    return last;
+}
+
+
+/// Remove aTarget together with its preceding whitespace inside aParent.
+void removeNode( N aParent, N aTarget, std::vector<Patch>& aPatches )
+{
+    if( N prev = prevChild( aParent, aTarget ) )
+        aPatches.push_back( { prev.end(), aTarget.end(), "" } );
+}
+
+
+/// First child of aParent whose keyword matches one of aKeys, or aParent's keyword if none match.
+N findAnchor( N aParent, std::initializer_list<const char*> aKeys )
+{
+    for( const char* key : aKeys )
+    {
+        if( N n = aParent.find( key ) )
+            return n;
+    }
+
+    return aParent.first();
+}
+
+
+/// Remove all filled_polygon / fill_segments children and the "yes" flag of (fill yes ...).
+void clearZoneFills( N aZone, std::vector<Patch>& aPatches )
+{
+    N prev;
+
+    for( N c = aZone.first(); c; prev = c, c = c.next() )
+    {
+        if( c.isList() && ( c.head() == "filled_polygon" || c.head() == "fill_segments" ) )
+            aPatches.push_back( { prev.end(), c.end(), "" } );
+    }
+
+    if( N fill = aZone.find( "fill" ) )
+    {
+        N fprev;
+
+        for( N c = fill.first(); c; fprev = c, c = c.next() )
+        {
+            if( c.isAtom() && !c.isString() && c.text() == "yes" )
+            {
+                aPatches.push_back( { fprev.end(), c.end(), "" } );
+                break;
+            }
+        }
+    }
+}
+
+} // anonymous namespace
+
+
+ZoneSettings ZoneSettingsOf( const Zone& aZone )
+{
+    ZoneSettings s;
+    s.net = aZone.net;
+    s.layers = aZone.layers;
+    s.name = aZone.name;
+    s.priority = aZone.priority;
+    s.clearance = aZone.localClearance >= 0.0 ? aZone.localClearance : 0.5;
+    s.minThickness = aZone.minThickness > 0.0 ? aZone.minThickness : 0.25;
+    s.padConnection = aZone.padConnection;
+    s.thermalGap = aZone.thermalGap;
+    s.thermalWidth = aZone.thermalWidth;
+    s.islands = aZone.islands;
+    s.islandAreaMin = aZone.islandAreaMin;
+    s.hatch = aZone.hatch;
+    s.hatchThickness = aZone.hatchThickness;
+    s.hatchGap = aZone.hatchGap;
+    s.hatchAngle = aZone.hatchAngle;
+    s.smoothing = aZone.smoothing;
+    s.smoothingRadius = aZone.smoothingRadius;
+    return s;
+}
+
+
+bool AddZone( EditTarget& t, const Path& aOutline, const ZoneSettings& aSettings, std::string& aError )
+{
+    if( !validateZoneOutline( aOutline, aError ) )
+        return false;
+
+    std::vector<int> layers;
+
+    if( !validateZoneSettings( t.board, aSettings, layers, aError ) )
+        return false;
+
+    const Board&             b = t.board;
+    const ItemStyle          st = styleOf( b );
+    const std::string        netName = aSettings.net > 0 ? b.nets[(size_t) aSettings.net] : "";
+    std::vector<std::string> tok;
+
+    tok.push_back( netToken( b, st, aSettings.net ) );
+
+    if( !st.netNames )
+        tok.push_back( "(net_name " + QuoteString( netName ) + ")" );
+
+    tok.push_back( formatZoneLayers( b, st, layers ) );
+
+    const std::string id = idToken( st );
+
+    if( !id.empty() )
+        tok.push_back( id );
+
+    if( !aSettings.name.empty() )
+        tok.push_back( "(name " + QuoteString( aSettings.name ) + ")" );
+
+    tok.push_back( "(hatch edge 0.5)" );
+
+    if( aSettings.priority > 0 )
+        tok.push_back( "(priority " + std::to_string( aSettings.priority ) + ")" );
+
+    const std::string subChildWs = st.multiline ? "\n\t\t\t" : " ";
+    const std::string subCloseWs = st.multiline ? "\n\t\t" : "";
+    tok.push_back( formatConnectPads( aSettings, subChildWs, subCloseWs ) );
+    tok.push_back( "(min_thickness " + FormatNumber( aSettings.minThickness ) + ")" );
+
+    if( st.filledAreasThickness )
+        tok.push_back( "(filled_areas_thickness no)" );
+
+    tok.push_back( formatZoneFill( aSettings, subChildWs, subCloseWs ) );
+
+    if( st.multiline )
+    {
+        tok.push_back( "(polygon\n\t\t\t" + formatZonePts( aOutline, "\n\t\t\t\t", "\n\t\t\t" ) + "\n\t\t)" );
+    }
+    else
+    {
+        tok.push_back( "(polygon " + formatZonePts( aOutline, " ", "" ) + ")" );
+    }
+
+    std::string ws = t.doc.LastItemWhitespace();
+    size_t      nl = ws.rfind( '\n' );
+    ws = nl == std::string::npos ? std::string( "\n" ) + ws : ws.substr( nl );
+
+    t.doc.Begin( Tr( "Add zone" ) );
+    t.doc.Append( assemble( st, "zone", tok ), ws );
+    t.doc.Commit();
+    return true;
+}
+
+
+bool SetZoneSettings( EditTarget& t, int aZone, const ZoneSettings& aSettings, std::string& aError )
+{
+    const int di = editableZone( t, aZone, aError );
+
+    if( di < 0 )
+        return false;
+
+    std::vector<int> layers;
+
+    if( !validateZoneSettings( t.board, aSettings, layers, aError ) )
+        return false;
+
+    ItemTree tree( t.doc.Item( (size_t) di ).body );
+
+    if( isLocked( tree.root ) )
+    {
+        aError = Tr( "The item is locked. You can unlock it in KiCad." );
+        return false;
+    }
+
+    const Board&       b = t.board;
+    const ItemStyle    st = styleOf( b );
+    const Zone&        z = b.zones[(size_t) aZone];
+    const ZoneSettings old = ZoneSettingsOf( z );
+    const Indent       zIndent = listIndent( tree.body, tree.root, st.multiline ? "\n\t\t" : " ",
+                                             st.multiline ? "\t" : "" );
+    const std::string  subChildWs = zIndent.child.find( '\n' ) != std::string::npos ? zIndent.child + zIndent.unit : " ";
+    const std::string  subCloseWs = zIndent.child.find( '\n' ) != std::string::npos ? zIndent.child : "";
+    std::vector<Patch> patches;
+
+    const bool netChanged = old.net != aSettings.net;
+    const bool layersChanged = old.layers != layers;
+
+    if( netChanged )
+    {
+        const std::string netName = aSettings.net > 0 ? b.nets[(size_t) aSettings.net] : "";
+        const std::string nTok = netToken( b, st, aSettings.net );
+        N                 netNode = tree.root.find( "net" );
+        N                 netNameNode = tree.root.find( "net_name" );
+
+        if( netNode )
+            patches.push_back( { netNode.begin(), netNode.end(), nTok } );
+        else
+            patches.push_back( { tree.root.first().end(), tree.root.first().end(), zIndent.child + nTok } );
+
+        if( st.netNames )
+        {
+            if( netNameNode )
+                removeNode( tree.root, netNameNode, patches );
+        }
+        else
+        {
+            const std::string nnTok = "(net_name " + QuoteString( netName ) + ")";
+
+            if( netNameNode )
+                patches.push_back( { netNameNode.begin(), netNameNode.end(), nnTok } );
+            else
+            {
+                N anchor = netNode ? netNode : tree.root.first();
+                patches.push_back( { anchor.end(), anchor.end(), zIndent.child + nnTok } );
+            }
+        }
+    }
+
+    if( layersChanged )
+    {
+        const std::string lTok = formatZoneLayers( b, st, layers );
+        N                 layerNode = tree.root.find( "layer" );
+        N                 layersNode = tree.root.find( "layers" );
+
+        if( layerNode )
+        {
+            patches.push_back( { layerNode.begin(), layerNode.end(), lTok } );
+
+            if( layersNode )
+                removeNode( tree.root, layersNode, patches );
+        }
+        else if( layersNode )
+        {
+            patches.push_back( { layersNode.begin(), layersNode.end(), lTok } );
+        }
+        else
+        {
+            N anchor = findAnchor( tree.root, { "net_name", "net" } );
+            patches.push_back( { anchor.end(), anchor.end(), zIndent.child + lTok } );
+        }
+    }
+
+    if( old.name != aSettings.name )
+    {
+        N nameNode = tree.root.find( "name" );
+
+        if( aSettings.name.empty() )
+        {
+            if( nameNode )
+                removeNode( tree.root, nameNode, patches );
+        }
+        else
+        {
+            const std::string text = "(name " + QuoteString( aSettings.name ) + ")";
+
+            if( nameNode )
+                patches.push_back( { nameNode.begin(), nameNode.end(), text } );
+            else
+            {
+                N anchor = findAnchor( tree.root, { "uuid", "tstamp", "layers", "layer", "net_name", "net" } );
+                patches.push_back( { anchor.end(), anchor.end(), zIndent.child + text } );
+            }
+        }
+    }
+
+    if( old.priority != aSettings.priority )
+    {
+        N prioNode = tree.root.find( "priority" );
+
+        if( aSettings.priority == 0 )
+        {
+            if( prioNode )
+                removeNode( tree.root, prioNode, patches );
+        }
+        else
+        {
+            const std::string text = "(priority " + std::to_string( aSettings.priority ) + ")";
+
+            if( prioNode )
+                patches.push_back( { prioNode.begin(), prioNode.end(), text } );
+            else
+            {
+                N anchor = findAnchor( tree.root, { "hatch", "name", "uuid", "tstamp", "layers", "layer" } );
+                patches.push_back( { anchor.end(), anchor.end(), zIndent.child + text } );
+            }
+        }
+    }
+
+    const bool connChanged = old.padConnection != aSettings.padConnection;
+    const bool clearanceChanged = std::fabs( old.clearance - aSettings.clearance ) > 1e-9;
+
+    if( connChanged || clearanceChanged )
+    {
+        if( N cpNode = tree.root.find( "connect_pads" ) )
+        {
+            if( connChanged )
+            {
+                const char* want = padConnectionAtom( aSettings.padConnection );
+                N           modeAtom;
+
+                for( N c = cpNode.arg( 0 ); c; c = c.next() )
+                {
+                    if( c.isAtom() && !c.isString()
+                        && ( c.text() == "yes" || c.text() == "no" || c.text() == "thru_hole_only" ) )
+                    {
+                        modeAtom = c;
+                        break;
+                    }
+                }
+
+                if( modeAtom )
+                {
+                    if( *want )
+                        patches.push_back( { modeAtom.begin(), modeAtom.end(), want } );
+                    else
+                        removeNode( cpNode, modeAtom, patches );
+                }
+                else if( *want )
+                {
+                    patches.push_back( { cpNode.first().end(), cpNode.first().end(), std::string( " " ) + want } );
+                }
+            }
+
+            if( clearanceChanged )
+            {
+                const std::string clTok = "(clearance " + FormatNumber( aSettings.clearance ) + ")";
+
+                if( N cl = cpNode.find( "clearance" ) )
+                {
+                    patches.push_back( { cl.begin(), cl.end(), clTok } );
+                }
+                else
+                {
+                    const Indent cpIndent = listIndent( tree.body, cpNode, subChildWs, zIndent.unit );
+                    const N      endNode = lastChild( cpNode );
+                    patches.push_back( { endNode.end(), endNode.end(), cpIndent.child + clTok } );
+                }
+            }
+        }
+        else
+        {
+            N anchor = findAnchor( tree.root, { "priority", "hatch", "name", "uuid", "tstamp", "layers", "layer" } );
+            patches.push_back( { anchor.end(), anchor.end(),
+                                 zIndent.child + formatConnectPads( aSettings, subChildWs, subCloseWs ) } );
+        }
+    }
+
+    if( std::fabs( old.minThickness - aSettings.minThickness ) > 1e-9 )
+    {
+        const std::string mtTok = "(min_thickness " + FormatNumber( aSettings.minThickness ) + ")";
+
+        if( N mt = tree.root.find( "min_thickness" ) )
+        {
+            patches.push_back( { mt.begin(), mt.end(), mtTok } );
+        }
+        else
+        {
+            N anchor = findAnchor( tree.root, { "connect_pads", "priority", "hatch", "uuid", "tstamp" } );
+            patches.push_back( { anchor.end(), anchor.end(), zIndent.child + mtTok } );
+        }
+    }
+
+    const bool gapChanged = std::fabs( old.thermalGap - aSettings.thermalGap ) > 1e-9;
+    const bool widthChanged = std::fabs( old.thermalWidth - aSettings.thermalWidth ) > 1e-9;
+    const bool islandsChanged = old.islands != aSettings.islands;
+    const bool islandAreaChanged = aSettings.islands == Zone::Islands::BELOW_AREA
+                                   && ( old.islands != Zone::Islands::BELOW_AREA
+                                        || std::fabs( old.islandAreaMin - aSettings.islandAreaMin ) > 1e-9 );
+    const bool hatchChanged = old.hatch != aSettings.hatch;
+    const bool hatchThickChanged = aSettings.hatch
+                                   && ( !old.hatch
+                                        || std::fabs( old.hatchThickness - aSettings.hatchThickness ) > 1e-9 );
+    const bool hatchGapChanged = aSettings.hatch
+                                 && ( !old.hatch || std::fabs( old.hatchGap - aSettings.hatchGap ) > 1e-9 );
+    const bool hatchAngleChanged = aSettings.hatch
+                                   && ( !old.hatch || std::fabs( old.hatchAngle - aSettings.hatchAngle ) > 1e-9 );
+    const bool smoothChanged = old.smoothing != aSettings.smoothing;
+    const bool smoothRadiusChanged = aSettings.smoothing != Zone::Smoothing::NONE
+                                     && ( old.smoothing != aSettings.smoothing
+                                          || std::fabs( old.smoothingRadius - aSettings.smoothingRadius ) > 1e-9 );
+    const bool anyFillChanged = gapChanged || widthChanged || islandsChanged || islandAreaChanged || hatchChanged
+                                || hatchThickChanged || hatchGapChanged || hatchAngleChanged || smoothChanged
+                                || smoothRadiusChanged;
+
+    if( anyFillChanged )
+    {
+        if( N fillNode = tree.root.find( "fill" ) )
+        {
+            const Indent fIndent = listIndent( tree.body, fillNode, subChildWs, zIndent.unit );
+            std::string  added;
+
+            auto setFillTok = [&]( const char* aKey, const std::string& aVal )
+            {
+                const std::string tok = std::string( "(" ) + aKey + " " + aVal + ")";
+
+                if( N existing = fillNode.find( aKey ) )
+                    patches.push_back( { existing.begin(), existing.end(), tok } );
+                else
+                    added += fIndent.child + tok;
+            };
+
+            auto delFillTok = [&]( const char* aKey )
+            {
+                if( N existing = fillNode.find( aKey ) )
+                    removeNode( fillNode, existing, patches );
+            };
+
+            if( hatchChanged )
+            {
+                if( aSettings.hatch )
+                    setFillTok( "mode", "hatch" );
+                else
+                {
+                    delFillTok( "mode" );
+                    delFillTok( "hatch_thickness" );
+                    delFillTok( "hatch_gap" );
+                    delFillTok( "hatch_orientation" );
+                }
+            }
+
+            if( gapChanged )
+                setFillTok( "thermal_gap", FormatNumber( aSettings.thermalGap ) );
+
+            if( widthChanged )
+                setFillTok( "thermal_bridge_width", FormatNumber( aSettings.thermalWidth ) );
+
+            if( smoothChanged )
+            {
+                if( aSettings.smoothing == Zone::Smoothing::NONE )
+                {
+                    delFillTok( "smoothing" );
+                    delFillTok( "radius" );
+                }
+                else
+                {
+                    setFillTok( "smoothing", aSettings.smoothing == Zone::Smoothing::CHAMFER ? "chamfer" : "fillet" );
+                }
+            }
+
+            if( smoothRadiusChanged )
+                setFillTok( "radius", FormatNumber( aSettings.smoothingRadius ) );
+
+            if( islandsChanged )
+            {
+                if( aSettings.islands == Zone::Islands::ALWAYS )
+                {
+                    delFillTok( "island_removal_mode" );
+                    delFillTok( "island_area_min" );
+                }
+                else if( aSettings.islands == Zone::Islands::NEVER )
+                {
+                    setFillTok( "island_removal_mode", "1" );
+                    delFillTok( "island_area_min" );
+                }
+                else
+                {
+                    setFillTok( "island_removal_mode", "2" );
+                }
+            }
+
+            if( islandAreaChanged )
+                setFillTok( "island_area_min", FormatNumber( aSettings.islandAreaMin ) );
+
+            if( hatchThickChanged )
+                setFillTok( "hatch_thickness", FormatNumber( aSettings.hatchThickness ) );
+
+            if( hatchGapChanged )
+                setFillTok( "hatch_gap", FormatNumber( aSettings.hatchGap ) );
+
+            if( hatchAngleChanged )
+                setFillTok( "hatch_orientation", FormatNumber( aSettings.hatchAngle ) );
+
+            if( !added.empty() )
+            {
+                const N endNode = lastChild( fillNode );
+                patches.push_back( { endNode.end(), endNode.end(), added } );
+            }
+        }
+        else
+        {
+            N anchor = findAnchor( tree.root,
+                                   { "filled_areas_thickness", "min_thickness", "connect_pads", "priority", "hatch" } );
+            patches.push_back( { anchor.end(), anchor.end(),
+                                 zIndent.child + formatZoneFill( aSettings, subChildWs, subCloseWs ) } );
+        }
+    }
+
+    if( netChanged || layersChanged )
+        clearZoneFills( tree.root, patches );
+
+    if( patches.empty() )
+    {
+        aError = Tr( "Nothing to change" );
+        return false;
+    }
+
+    t.doc.Begin( Tr( "Zone properties" ) );
+    t.doc.Replace( di, applyPatches( tree.body, patches ) );
+    t.doc.Commit();
+    return true;
+}
+
+
+bool SetZoneOutline( EditTarget& t, int aZone, const Path& aOutline, std::string& aError )
+{
+    if( !validateZoneOutline( aOutline, aError ) )
+        return false;
+
+    const int di = editableZone( t, aZone, aError );
+
+    if( di < 0 )
+        return false;
+
+    ItemTree tree( t.doc.Item( (size_t) di ).body );
+
+    if( isLocked( tree.root ) )
+    {
+        aError = Tr( "The item is locked. You can unlock it in KiCad." );
+        return false;
+    }
+
+    N poly = tree.root.find( "polygon" );
+    N pts = poly ? poly.find( "pts" ) : N();
+
+    if( !pts )
+    {
+        aError = Tr( "Zone outline not found" );
+        return false;
+    }
+
+    const size_t nl = tree.body.find( '\n', pts.begin() );
+    std::string  pointWs = " ";
+    std::string  closeWs;
+
+    if( nl != std::string::npos && nl < pts.end() )
+    {
+        const std::string ptsWs = whitespaceBefore( tree.body, poly.first(), pts );
+        const size_t      line = ptsWs.rfind( '\n' );
+        closeWs = line != std::string::npos ? ptsWs.substr( line ) : "\n\t\t\t";
+        const std::string unit = closeWs.find( '\t' ) != std::string::npos ? "\t" : "  ";
+        pointWs = closeWs + unit;
+    }
+
+    std::vector<Patch> patches;
+    patches.push_back( { pts.begin(), pts.end(), formatZonePts( aOutline, pointWs, closeWs ) } );
+    clearZoneFills( tree.root, patches );
+
+    t.doc.Begin( Tr( "Edit zone outline" ) );
+    t.doc.Replace( di, applyPatches( tree.body, patches ) );
     t.doc.Commit();
     return true;
 }

@@ -388,6 +388,26 @@ add_test( NAME zone_fill_again
                   --check 0 --threads 1 )
 set_tests_properties( zone_fill_pour PROPERTIES FIXTURES_SETUP zones_pour )
 set_tests_properties( zone_fill_again PROPERTIES FIXTURES_REQUIRED zones_pour )
+# Zone creation, property editing, outline reshaping and filling of a newly added zone
+add_test( NAME zone_add
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/zones/planes.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/zone_add.kicad_pcb
+                  zone GND In1.Cu,In2.Cu 5 10 10 45 10 50 20 45 30 10 30
+                  zoneset 4 priority=4 hatch=1
+                  zoneoutline 4 4 12 12 46 12 46 28 12 28
+                  undo undo undo )
+set_tests_properties( zone_add PROPERTIES PASS_REGULAR_EXPRESSION
+    "zone GND In1\\.Cu,In2\\.Cu 5 points: ok [\r\n]+zoneset #4: ok [\r\n]+zoneoutline #4 4 points: ok [\r\n]+undo: ok[\r\n]+undo: ok[\r\n]+undo: ok[\r\n]+saved .*modified=0\\)" )
+add_test( NAME zone_add_new
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/zones/planes.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/zone_new.kicad_pcb
+                  zone GND In1.Cu,In2.Cu 5 10 10 45 10 50 20 45 30 10 30 )
+add_test( NAME zone_add_fill
+          COMMAND kpcli zonefill ${CMAKE_BINARY_DIR}/zone_new.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/zone_new_filled.kicad_pcb )
+set_tests_properties( zone_add_new PROPERTIES FIXTURES_SETUP zone_new )
+set_tests_properties( zone_add_fill PROPERTIES FIXTURES_REQUIRED zone_new
+                      PASS_REGULAR_EXPRESSION "zones=5 .* undo=ok" )
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

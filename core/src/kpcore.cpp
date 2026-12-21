@@ -4402,3 +4402,141 @@ extern "C" int32_t kp_edit_zone_fills( kp_doc* doc, const kp_board* board, const
                         return kp::SetZoneFills( t, fill->result, err );
                     } );
 }
+
+
+// ---------------------------------------------------------------------------- zone editing
+
+static bool fromCZoneSettings( const kp_zone_settings& aSrc, kp::ZoneSettings& aOut )
+{
+    if( aSrc.layer_count < 0 || aSrc.layer_count > 32 )
+        return false;
+
+    if( aSrc.pad_connection < 0 || aSrc.pad_connection > 3 )
+        return false;
+
+    if( aSrc.islands < 0 || aSrc.islands > 2 )
+        return false;
+
+    if( aSrc.smoothing < 0 || aSrc.smoothing > 2 )
+        return false;
+
+    aOut = kp::ZoneSettings {};
+    aOut.net = aSrc.net;
+    aOut.layers.assign( aSrc.layers, aSrc.layers + aSrc.layer_count );
+
+    size_t n = 0;
+
+    while( n < sizeof( aSrc.name ) && aSrc.name[n] != '\0' )
+        ++n;
+
+    aOut.name.assign( aSrc.name, n );
+    aOut.priority = aSrc.priority;
+    aOut.clearance = aSrc.clearance;
+    aOut.minThickness = aSrc.min_thickness;
+    aOut.padConnection = (kp::PadConnection) aSrc.pad_connection;
+    aOut.thermalGap = aSrc.thermal_gap;
+    aOut.thermalWidth = aSrc.thermal_width;
+    aOut.islands = (kp::Zone::Islands) aSrc.islands;
+    aOut.islandAreaMin = aSrc.island_area_min;
+    aOut.hatch = aSrc.hatch != 0;
+    aOut.hatchThickness = aSrc.hatch_thickness;
+    aOut.hatchGap = aSrc.hatch_gap;
+    aOut.hatchAngle = aSrc.hatch_angle;
+    aOut.smoothing = (kp::Zone::Smoothing) aSrc.smoothing;
+    aOut.smoothingRadius = aSrc.smoothing_radius;
+    return true;
+}
+
+
+extern "C" int32_t kp_board_zone_settings( const kp_board* board, int32_t zone, kp_zone_settings* out )
+{
+    if( !board || !out || zone < 0 || zone >= (int32_t) board->board.zones.size() )
+        return 0;
+
+    const kp::ZoneSettings s = kp::ZoneSettingsOf( board->board.zones[(size_t) zone] );
+    *out = kp_zone_settings {};
+    out->net = s.net;
+    out->layer_count = (int32_t) std::min( s.layers.size(), (size_t) 32 );
+
+    for( int32_t i = 0; i < out->layer_count; ++i )
+        out->layers[i] = s.layers[(size_t) i];
+
+    const size_t n = std::min( s.name.size(), sizeof( out->name ) - 1 );
+    std::memcpy( out->name, s.name.data(), n );
+    out->name[n] = '\0';
+    out->priority = s.priority;
+    out->clearance = s.clearance;
+    out->min_thickness = s.minThickness;
+    out->pad_connection = (int32_t) s.padConnection;
+    out->thermal_gap = s.thermalGap;
+    out->thermal_width = s.thermalWidth;
+    out->islands = (int32_t) s.islands;
+    out->island_area_min = s.islandAreaMin;
+    out->hatch = s.hatch ? 1 : 0;
+    out->hatch_thickness = s.hatchThickness;
+    out->hatch_gap = s.hatchGap;
+    out->hatch_angle = s.hatchAngle;
+    out->smoothing = (int32_t) s.smoothing;
+    out->smoothing_radius = s.smoothingRadius;
+    return 1;
+}
+
+
+extern "C" int32_t kp_edit_add_zone( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                                     const kp_zone_settings* settings, char* error, size_t error_size )
+{
+    kp::ZoneSettings zs;
+
+    if( !settings || !fromCZoneSettings( *settings, zs ) )
+    {
+        copyError( error, error_size, kp::Tr( "Invalid zone settings" ) );
+        return 0;
+    }
+
+    kp::Path outline;
+
+    if( xy && point_count > 0 )
+    {
+        outline.reserve( (size_t) point_count );
+
+        for( int32_t i = 0; i < point_count; ++i )
+            outline.emplace_back( xy[2 * i], xy[2 * i + 1] );
+    }
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::AddZone( t, outline, zs, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_set_zone( kp_doc* doc, const kp_board* board, int32_t zone,
+                                     const kp_zone_settings* settings, char* error, size_t error_size )
+{
+    kp::ZoneSettings zs;
+
+    if( !settings || !fromCZoneSettings( *settings, zs ) )
+    {
+        copyError( error, error_size, kp::Tr( "Invalid zone settings" ) );
+        return 0;
+    }
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::SetZoneSettings( t, zone, zs, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_set_zone_outline( kp_doc* doc, const kp_board* board, int32_t zone, const double* xy,
+                                             int32_t point_count, char* error, size_t error_size )
+{
+    kp::Path outline;
+
+    if( xy && point_count > 0 )
+    {
+        outline.reserve( (size_t) point_count );
+
+        for( int32_t i = 0; i < point_count; ++i )
+            outline.emplace_back( xy[2 * i], xy[2 * i + 1] );
+    }
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err ) { return kp::SetZoneOutline( t, zone, outline, err ); } );
+}
