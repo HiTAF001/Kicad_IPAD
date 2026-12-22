@@ -159,6 +159,7 @@ private struct BoardStaysInteractive: ViewModifier {
 struct DRCView: View {
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
+    @State private var showBoardSetup = false
 
     private var groups: [DRCGroup] {
         guard let report = store.drcReport else { return [] }
@@ -252,6 +253,16 @@ struct DRCView: View {
                             .foregroundStyle(.secondary)
                     }
 
+                    if store.canOpenBoardSetup {
+                        Button {
+                            store.boardSetupSeedPower = false
+                            store.boardSetupPage = .constraints
+                            showBoardSetup = true
+                        } label: {
+                            Label("Edit rules", systemImage: "slider.horizontal.3")
+                        }
+                    }
+
                     Button {
                         store.showRulesImporter = true
                     } label: {
@@ -331,6 +342,10 @@ struct DRCView: View {
                 if store.drcReport == nil || store.drcStale {
                     store.runDRC()
                 }
+            }
+            .sheet(isPresented: $showBoardSetup) {
+                BoardSetupSheet()
+                    .environmentObject(store)
             }
         }
         .presentationDetents([.medium, .large])

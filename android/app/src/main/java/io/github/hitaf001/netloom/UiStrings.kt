@@ -671,5 +671,55 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Visible" -> R.string.t_visible
     "Straight line" -> R.string.t_straight_line
     "Tap to set the points of the shape" -> R.string.t_tap_to_set_the_points_of_the_shape
+    "Board setup" -> R.string.t_board_setup
+    "Edit rules" -> R.string.t_edit_rules
+    "Constraints" -> R.string.t_constraints
+    "Sizes" -> R.string.t_sizes
+    "Copper" -> R.string.t_copper
+    "Silkscreen" -> R.string.t_silkscreen
+    "Other" -> R.string.t_other
+    "Min clearance" -> R.string.t_min_clearance
+    "Min track width" -> R.string.t_min_track_width
+    "Min connection width" -> R.string.t_min_connection_width
+    "Copper to edge" -> R.string.t_copper_to_edge
+    "Min through hole" -> R.string.t_min_through_hole
+    "Hole clearance" -> R.string.t_hole_clearance
+    "Hole to hole" -> R.string.t_hole_to_hole
+    "Min via diameter" -> R.string.t_min_via_diameter
+    "Min annular width" -> R.string.t_min_annular_width
+    "Min microvia diameter" -> R.string.t_min_microvia_diameter
+    "Min microvia drill" -> R.string.t_min_microvia_drill
+    "Silkscreen clearance" -> R.string.t_silkscreen_clearance
+    "Min text height" -> R.string.t_min_text_height
+    "Min text thickness" -> R.string.t_min_text_thickness
+    "Min spokes" -> R.string.t_min_spokes
+    "Min groove width" -> R.string.t_min_groove_width
+    "Solder mask to copper" -> R.string.t_solder_mask_to_copper
+    "Via diameter" -> R.string.t_via_diameter
+    "Via drill" -> R.string.t_via_drill
+    "Microvia diameter" -> R.string.t_microvia_diameter
+    "Microvia drill" -> R.string.t_microvia_drill
+    "Pair gap" -> R.string.t_pair_gap
+    "Pair via gap" -> R.string.t_pair_via_gap
+    "Leave a field empty to use the value from Default." -> R.string.t_leave_a_field_empty_to_use_the_value_from_defaul
+    "Net patterns" -> R.string.t_net_patterns
+    "Add net class" -> R.string.t_add_net_class
+    "Rename net class" -> R.string.t_rename_net_class
+    "Rename" -> R.string.t_rename
+    "Delete this net class and its net patterns?" -> R.string.t_delete_this_net_class_and_its_net_patterns
+    "Track widths" -> R.string.t_track_widths
+    "Via sizes" -> R.string.t_via_sizes
+    "Differential pair sizes" -> R.string.t_differential_pair_sizes
+    "Add track width" -> R.string.t_add_track_width
+    "Add via size" -> R.string.t_add_via_size
+    "Via size" -> R.string.t_via_size
+    "Add differential pair size" -> R.string.t_add_differential_pair_size
+    "Differential pair size" -> R.string.t_differential_pair_size
+    "Export" -> R.string.t_export_2
+    "Discard" -> R.string.t_discard
+    "Discard your changes to board setup?" -> R.string.t_discard_your_changes_to_board_setup
+    "Enter a valid number" -> R.string.t_enter_a_valid_number
+    "The project file could not be opened." -> R.string.t_the_project_file_could_not_be_opened
+    "The project file was changed outside Netloom. Open the board again to edit it." -> R.string.t_the_project_file_was_changed_outside_netloom_ope
     else -> null
 }

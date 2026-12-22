@@ -89,6 +89,8 @@ shoot_set() {
     shoot "${prefix}59-schematic-paste" --es openSample pic_programmer_sch --es demo schpaste
     shoot "${prefix}60-text-properties" --es openSample pic_programmer --es demo textprops
     shoot "${prefix}61-draw-shape" --es openSample pic_programmer --es demo drawshape
+    shoot "${prefix}62-board-setup" --es openSample pic_programmer --es demo boardsetup
+    shoot "${prefix}63-net-classes" --es openSample pic_programmer --es demo netclasses
 }
 
 adb logcat -c || true

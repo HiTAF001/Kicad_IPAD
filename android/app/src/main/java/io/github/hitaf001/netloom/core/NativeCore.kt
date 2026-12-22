@@ -1306,4 +1306,70 @@ object NativeCore {
         width: Double,
         filled: Boolean,
     )
+
+    // ---- Design rules and net classes (jni_rules.cpp) ---------------------------------------
+
+    /** Opens a `.kicad_pro` JSON text for editing (`null` / empty = empty project). Returns 0 on failure. */
+    @JvmStatic
+    external fun rulesOpen(json: ByteArray?): Long
+
+    @JvmStatic
+    external fun rulesFree(rules: Long)
+
+    @JvmStatic
+    external fun rulesText(rules: Long): ByteArray
+
+    @JvmStatic
+    external fun rulesGet(rules: Long, key: String): Double
+
+    @JvmStatic
+    external fun rulesSet(rules: Long, key: String, value: Double)
+
+    @JvmStatic
+    external fun rulesClassNames(rules: Long): Array<String>
+
+    @JvmStatic
+    external fun rulesClassGet(rules: Long, cls: Int, key: String): Double
+
+    @JvmStatic
+    external fun rulesClassSet(rules: Long, cls: Int, key: String, value: Double)
+
+    @JvmStatic
+    external fun rulesClassAdd(rules: Long, name: String)
+
+    @JvmStatic
+    external fun rulesClassRename(rules: Long, cls: Int, newName: String)
+
+    @JvmStatic
+    external fun rulesClassRemove(rules: Long, cls: Int)
+
+    /** Returns alternating `[pattern0, netClass0, pattern1, netClass1, ...]`. */
+    @JvmStatic
+    external fun rulesPatterns(rules: Long): Array<String>
+
+    @JvmStatic
+    external fun rulesPatternAdd(rules: Long, pattern: String, netClass: String)
+
+    @JvmStatic
+    external fun rulesPatternRemove(rules: Long, index: Int)
+
+    @JvmStatic
+    external fun rulesTrackWidths(rules: Long): DoubleArray
+
+    @JvmStatic
+    external fun rulesSetTrackWidths(rules: Long, widths: DoubleArray)
+
+    /** Returns interleaved `[diameter0, drill0, ...]`. */
+    @JvmStatic
+    external fun rulesViaSizes(rules: Long): DoubleArray
+
+    @JvmStatic
+    external fun rulesSetViaSizes(rules: Long, diameters: DoubleArray, drills: DoubleArray)
+
+    /** Returns interleaved `[width0, gap0, viaGap0, ...]`. */
+    @JvmStatic
+    external fun rulesDiffPairSizes(rules: Long): DoubleArray
+
+    @JvmStatic
+    external fun rulesSetDiffPairSizes(rules: Long, widths: DoubleArray, gaps: DoubleArray, viaGaps: DoubleArray)
 }

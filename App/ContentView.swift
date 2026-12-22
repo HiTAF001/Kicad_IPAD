@@ -300,6 +300,10 @@ struct ContentView: View {
                 ImpedanceSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showBoardSetup) {
+                BoardSetupSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showDRC) {
                 DRCView()
                     .environmentObject(store)
@@ -457,6 +461,8 @@ struct ContentView: View {
                         showPartMaker = true
                     } else if panel == "impedance" {
                         showImpedance = true
+                    } else if panel == "boardsetup" {
+                        store.openBoardSetup()
                     } else if panel == "zoneproperties" {
                         store.openFirstEditableZoneProperties()
                     }
@@ -696,6 +702,14 @@ struct ContentView: View {
                         showImpedance = true
                     } label: {
                         Label("Impedance", systemImage: "waveform.path")
+                    }
+                }
+
+                if store.canOpenBoardSetup {
+                    Button {
+                        store.openBoardSetup()
+                    } label: {
+                        Label("Board setup", systemImage: "list.bullet.rectangle")
                     }
                 }
 

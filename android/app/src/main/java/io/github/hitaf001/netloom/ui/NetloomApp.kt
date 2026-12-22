@@ -807,7 +807,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 // Fixed height for panels whose content arrives asynchronously, so the sheet
                                 // does not stay anchored too low and push content under the navigation bar.
                                 if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
-                                    panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE
+                                    panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
+                                    panel == ActivePanel.BOARD_SETUP
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1079,6 +1080,7 @@ private fun PanelContent(
             },
             onPickProjectRules = { onPickRules(false) },
             onPickCustomRules = { onPickRules(true) },
+            onEditRules = { viewModel.openBoardSetup() },
             onClose = viewModel::closePanel,
             modifier = modifier,
         )
@@ -1149,6 +1151,21 @@ private fun PanelContent(
             onViewGerber = viewModel::viewGeneratedGerber,
             onExportFile = viewModel::exportFabFile,
             onShareFile = viewModel::shareFabFile,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.BOARD_SETUP -> BoardSetupPanel(
+            board = state.board,
+            page = state.boardSetupPage,
+            projectRulesFileName = state.projectRulesFileName,
+            canSaveProjectRules = state.canSaveDesignRules,
+            seedPower = state.boardSetupSeedPower,
+            openRules = viewModel::openProjectRulesEditor,
+            onSelectPage = viewModel::setBoardSetupPage,
+            onSaveProjectRules = viewModel::saveProjectRules,
+            onExportProjectRules = viewModel::exportProjectRulesToUri,
+            onShowError = { msg -> viewModel.showToast(msg, isError = true) },
             onClose = viewModel::closePanel,
             modifier = modifier,
         )
@@ -1423,6 +1440,21 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Impedance,
                                 contentDescription = impedanceLabel,
                                 tint = if (state.activePanel == ActivePanel.IMPEDANCE) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canOpenBoardSetup) {
+                        val boardSetupLabel = tr("Board setup")
+                        NamedIconButton(name = boardSetupLabel, onClick = { onOpenPanel(ActivePanel.BOARD_SETUP) }) {
+                            Icon(
+                                imageVector = NetloomIcons.RuleList,
+                                contentDescription = boardSetupLabel,
+                                tint = if (state.activePanel == ActivePanel.BOARD_SETUP) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -1866,6 +1898,19 @@ private fun NetloomTopBar(
                                     onOpenPanel(ActivePanel.IMPEDANCE)
                                 },
                             )
+
+                            if (state.canOpenBoardSetup) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Board setup")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.RuleList, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.BOARD_SETUP)
+                                    },
+                                )
+                            }
 
                             HorizontalDivider()
 
