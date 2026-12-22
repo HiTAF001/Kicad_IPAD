@@ -284,6 +284,9 @@ struct ZoneFill
 
 struct Zone
 {
+    /// A copper zone that was drawn but never filled: outputs would miss its copper.
+    bool NeedsFill() const { return !keepout && !teardrop && !filled && fills.empty(); }
+
     enum class Smoothing : uint8_t { NONE, CHAMFER, FILLET };
     enum class Islands : uint8_t { ALWAYS, NEVER, BELOW_AREA }; ///< which unconnected pieces go
 

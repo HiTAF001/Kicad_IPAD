@@ -323,6 +323,7 @@ add_test( NAME fab_presets
 add_test( NAME pdf_output
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DPCB=${NETLOOM_PIC} -DSCH=${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch
+                  -DBRD=${CMAKE_SOURCE_DIR}/samples/eagle/qwiic_button.brd
                   -DOUT=${CMAKE_BINARY_DIR}/pdf_output -P ${CMAKE_SOURCE_DIR}/tools/pdf_output.cmake )
 
 # Update PCB from Schematic: nothing to do on the sample; an edit is applied and then up to date.

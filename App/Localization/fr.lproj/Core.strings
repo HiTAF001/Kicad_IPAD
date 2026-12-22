@@ -162,6 +162,7 @@
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0} : le champ de décalage de rotation ou de position n'est pas un nombre et a été ignoré.";
 "The board has no copper layers." = "La carte n'a aucune couche cuivre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La carte n'a pas de contour sur Edge.Cuts ; le fabricant ne saura pas où découper.";
+"Copper zones without fill: {0}. Their copper is missing here." = "Zones de cuivre non remplies : {0}. Leur cuivre manque ici.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Les vias borgnes, enterrés et micro-vias figurent dans le fichier de perçage métallisé ; vérifiez les profondeurs avec votre fabricant.";
 "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} lignes de la BOM n'ont pas de référence LCSC ; JLCPCB vous demandera de choisir ces composants.";
 "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Vérifiez l'orientation des composants dans l'aperçu de placement JLCPCB ; corrigez un composant avec un champ JLCPCB Rotation Offset (degrés, sens antihoraire).";

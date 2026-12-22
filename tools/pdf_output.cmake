@@ -38,6 +38,9 @@ make_pdf( sides ${PCB} "page 1: [^\n]*, drawing 22.490,14.889 - 187.510,126.030.
 make_pdf( assembly ${PCB} "page 1: 297.00 x 210.00 mm.*\n2 pages" --layers "F.Mask,F.SilkS,Edge.Cuts\;~B.Mask,B.SilkS,Edge.Cuts"
           --scale 0 )
 
+# copper zones that were never filled (Eagle's pours) are announced
+make_pdf( unfilled ${BRD} "note: Copper zones without fill: 2" --layers "B.Cu,Edge.Cuts" --bw --no-frame )
+
 # a layer the board doesn't have
 execute_process( COMMAND ${KPCLI} pdf ${PCB} ${OUT}/none.pdf --layers "In7.Cu" RESULT_VARIABLE rc ERROR_VARIABLE log )
 

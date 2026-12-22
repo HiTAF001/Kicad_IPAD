@@ -162,6 +162,7 @@
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: the rotation or position offset field is not a number and was ignored.";
 "The board has no copper layers." = "The board has no copper layers.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "The board has no outline on Edge.Cuts; the fab will not know where to cut.";
+"Copper zones without fill: {0}. Their copper is missing here." = "Copper zones without fill: {0}. Their copper is missing here.";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab.";
 "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts.";
 "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise).";

@@ -161,6 +161,7 @@ Edit shape	Modifica forma
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: il campo di offset di rotazione o di posizione non è un numero ed è stato ignorato.
 The board has no copper layers.	La scheda non ha strati di rame.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	La scheda non ha un contorno su Edge.Cuts; il produttore non saprà dove tagliare.
+Copper zones without fill: {0}. Their copper is missing here.	Zone di rame non riempite: {0}. Il loro rame manca qui.
 Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab.	Le via cieche, interrate e le microvia sono elencate nel file di foratura metallizzata; verifica le profondità con il produttore.
 {0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts.	{0} righe della BOM non hanno un codice LCSC; JLCPCB ti chiederà di scegliere quei componenti.
 Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise).	Controlla le rotazioni dei componenti nell'anteprima di posizionamento di JLCPCB; correggi un componente con un campo JLCPCB Rotation Offset (gradi, senso antiorario).

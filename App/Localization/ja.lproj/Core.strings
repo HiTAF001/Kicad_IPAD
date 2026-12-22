@@ -162,6 +162,7 @@
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: 回転または位置オフセットのフィールドが数値ではないため無視しました。";
 "The board has no copper layers." = "基板に銅箔層がありません。";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts に基板外形がありません。製造業者が切断位置を判断できません。";
+"Copper zones without fill: {0}. Their copper is missing here." = "塗りつぶされていない銅箔ゾーン: {0}。その銅箔はここに含まれません。";
 "Blind, buried and micro vias are listed in the plated drill file; check the drill spans with your fab." = "ブラインド、ベリード、マイクロビアはメッキ穴のドリルファイルに含まれています。穴あけ範囲を製造業者に確認してください。";
 "{0} BOM lines have no LCSC part number; JLCPCB will ask you to choose those parts." = "{0} 行の BOM に LCSC 部品番号がありません。JLCPCB でこれらの部品を選ぶよう求められます。";
 "Check the part rotations in the JLCPCB placement preview; correct a part with a JLCPCB Rotation Offset field (degrees, counter-clockwise)." = "JLCPCB の部品配置プレビューで部品の回転を確認してください。ずれている部品は JLCPCB Rotation Offset フィールド (度、反時計回り) で修正します。";

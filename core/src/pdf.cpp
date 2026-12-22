@@ -39,6 +39,7 @@ using Rgba = std::array<float, 4>;
 
 const Rgba BLACK { 0, 0, 0, 1 };
 const Rgba WHITE { 1, 1, 1, 1 };
+const Rgba PAD_GREY { 0.66f, 0.66f, 0.66f, 1 };
 
 
 std::string real( double v, int decimals = 4 )
@@ -1000,6 +1001,19 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
 
     T.pageH = paperH;
 
+    const auto copperPage = [&]( const BoardPdfPage& aPage )
+    {
+        return std::any_of( aPage.layers.begin(), aPage.layers.end(), [&]( int l )
+                            { return b.layers.at( (size_t) l ).kind == LayerKind::COPPER; } );
+    };
+    const auto open = std::count_if( b.zones.begin(), b.zones.end(), []( const Zone& z ) { return z.NeedsFill(); } );
+
+    if( open && std::any_of( aPages.begin(), aPages.end(), copperPage ) )
+    {
+        aNotes.push_back( TrF( "Copper zones without fill: {0}. Their copper is missing here.",
+                               { std::to_string( open ) } ) );
+    }
+
     PdfDocument                       pdf;
     std::map<int, std::vector<Shape>> plotted;
     const Schematic                   frame = frameFor( b, aName, aPages.size() );
@@ -1033,7 +1047,8 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
         }
 
         // holes go over the last layer that has pads
-        int holesAfter = -1;
+        int  holesAfter = -1;
+        bool silk = false;
 
         for( size_t k = 0; k < onPage.size(); ++k )
         {
@@ -1041,13 +1056,17 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
 
             if( kind == LayerKind::COPPER || kind == LayerKind::MASK )
                 holesAfter = (int) k;
+
+            silk |= kind == LayerKind::SILK;
         }
 
         for( size_t k = 0; k < onPage.size(); ++k )
         {
             const int    l = onPage[k];
             const Layer& layer = b.layers[(size_t) l];
-            const Rgba   dark = aOptions.negative ? WHITE : color ? paperColor( layer.color ) : BLACK;
+            // under a silkscreen the mask openings stand for the pads (assembly drawings)
+            const Rgba   ink = silk && layer.kind == LayerKind::MASK ? PAD_GREY : paperColor( layer.color );
+            const Rgba   dark = aOptions.negative ? WHITE : color ? ink : BLACK;
             const Rgba   light = aOptions.negative ? BLACK : WHITE;
             names += ( k ? " + " : "" ) + layer.display;
 

@@ -1789,6 +1789,13 @@ bool WriteFabFiles( const Board& b, const FabOptions& o, std::vector<FabFile>& o
     if( !hasOutline )
         warnings.push_back( Tr( "The board has no outline on Edge.Cuts; the fab will not know where to cut." ) );
 
+    if( const auto open = std::count_if( b.zones.begin(), b.zones.end(),
+                                         []( const Zone& z ) { return z.NeedsFill(); } ) )
+    {
+        warnings.push_back( TrF( "Copper zones without fill: {0}. Their copper is missing here.",
+                                 { std::to_string( open ) } ) );
+    }
+
     if( o.gerbers )
     {
         Plotter p( b, o );
