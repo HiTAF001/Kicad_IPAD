@@ -65,6 +65,7 @@ struct Scene3D
     std::vector<Instance3D>  instances;
     float                    min[3] = { 0, 0, 0 }, max[3] = { 0, 0, 0 };
     double                   thickness = 1.6;
+    std::array<float, 3>     maskColor { 0, 0, 0 }; ///< of the front side, sRGB
     bool                     outlineClosed = true; ///< false: the edge is not closed, its box is used
     uint32_t                 faceStart = 0, faceCount = 0; ///< the board's outline in flatIndices
     int                      parts = 0;            ///< footprints that ask for a 3D model

@@ -737,4 +737,16 @@
     <string name="t_the_pdf_could_not_be_made">The PDF could not be made.</string>
     <string name="t_previous_page">Previous page</string>
     <string name="t_next_page">Next page</string>
+    <string name="t_3d_model_step">3D model (STEP)</string>
+    <string name="t_parts">Parts</string>
+    <string name="t_with_3d_models">With 3D models</string>
+    <string name="t_as_boxes">As boxes</string>
+    <string name="t_board_only">Board only</string>
+    <string name="t_holes_of_vias">Holes of vias</string>
+    <string name="t_origin">Origin</string>
+    <string name="t_middle_of_the_board">Middle of the board</string>
+    <string name="t_drill_origin">Drill origin</string>
+    <string name="t_corner_of_the_sheet">Corner of the sheet</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces.</string>
+    <string name="t_the_step_file_could_not_be_made">The STEP file could not be made.</string>
 </resources>

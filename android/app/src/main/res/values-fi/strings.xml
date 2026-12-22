@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">PDF-tiedostoa ei voitu luoda.</string>
     <string name="t_previous_page">Edellinen sivu</string>
     <string name="t_next_page">Seuraava sivu</string>
+    <string name="t_3d_model_step">3D-malli (STEP)</string>
+    <string name="t_parts">Osat</string>
+    <string name="t_with_3d_models">3D-malleina</string>
+    <string name="t_as_boxes">Laatikkoina</string>
+    <string name="t_board_only">Vain piirilevy</string>
+    <string name="t_holes_of_vias">Vian reiät</string>
+    <string name="t_origin">Origo</string>
+    <string name="t_middle_of_the_board">Piirilevyn keskikohta</string>
+    <string name="t_drill_origin">Porauksen origo</string>
+    <string name="t_corner_of_the_sheet">Arkin kulma</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Mekaniikkasuunnitteluun, esimerkiksi koteloa varten: Fusion, FreeCAD, SolidWorks ja muut CAD-ohjelmat avaavat STEP-tiedostoja. Piirilevy on tarkka; pyöreät osat koostuvat pienistä tasopinnoista.</string>
+    <string name="t_the_step_file_could_not_be_made">STEP-tiedostoa ei voitu luoda.</string>
 </resources>

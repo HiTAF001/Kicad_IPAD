@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">Не удалось создать PDF.</string>
     <string name="t_previous_page">Предыдущая страница</string>
     <string name="t_next_page">Следующая страница</string>
+    <string name="t_3d_model_step">3D-модель (STEP)</string>
+    <string name="t_parts">Компоненты</string>
+    <string name="t_with_3d_models">С 3D-моделями</string>
+    <string name="t_as_boxes">Параллелепипедами</string>
+    <string name="t_board_only">Только плата</string>
+    <string name="t_holes_of_vias">Отверстия переходных</string>
+    <string name="t_origin">Начало координат</string>
+    <string name="t_middle_of_the_board">Центр платы</string>
+    <string name="t_drill_origin">Начало координат сверловки</string>
+    <string name="t_corner_of_the_sheet">Угол листа</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Для механического проектирования, например корпуса: Fusion, FreeCAD, SolidWorks и другие САПР открывают файлы STEP. Плата точная; круглые компоненты состоят из небольших плоских граней.</string>
+    <string name="t_the_step_file_could_not_be_made">Не удалось создать файл STEP.</string>
 </resources>

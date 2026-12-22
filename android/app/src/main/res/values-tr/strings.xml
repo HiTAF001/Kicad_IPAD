@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">PDF oluşturulamadı.</string>
     <string name="t_previous_page">Önceki sayfa</string>
     <string name="t_next_page">Sonraki sayfa</string>
+    <string name="t_3d_model_step">3B model (STEP)</string>
+    <string name="t_parts">Parçalar</string>
+    <string name="t_with_3d_models">3B modelleriyle</string>
+    <string name="t_as_boxes">Kutu olarak</string>
+    <string name="t_board_only">Yalnız kart</string>
+    <string name="t_holes_of_vias">Via delikleri</string>
+    <string name="t_origin">Sıfır noktası</string>
+    <string name="t_middle_of_the_board">Kartın ortası</string>
+    <string name="t_drill_origin">Delik sıfır noktası</string>
+    <string name="t_corner_of_the_sheet">Sayfanın köşesi</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Kutu gibi mekanik tasarımlar için: Fusion, FreeCAD, SolidWorks ve benzeri çizim programları STEP dosyasını açar. Kart birebir ölçüdedir; yuvarlak parçalar küçük düz yüzeylerden oluşur.</string>
+    <string name="t_the_step_file_could_not_be_made">STEP dosyası oluşturulamadı.</string>
 </resources>

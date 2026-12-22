@@ -46,6 +46,7 @@ add_library( kpcore STATIC
     core/src/mesh_files.cpp
     core/src/triangle_sink.cpp
     core/src/scene3d.cpp
+    core/src/step_out.cpp
     core/src/camera3d.cpp
     core/src/xml.cpp
     core/src/eagle_util.cpp
@@ -470,6 +471,13 @@ add_test( NAME libpack_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/libpack_check.cmake )
 # 3D models: every model of a small pack decodes, survives a second encoding, damaged copies do no harm
 set( NETLOOM_MODELS ${CMAKE_SOURCE_DIR}/samples/calc/models.nlpack )
+
+# STEP output for mechanical CAD (compared with KiCad's by tools/oracle/step_check.py)
+add_test( NAME step_output
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DPCB=${NETLOOM_PIC} -DMODELS=${NETLOOM_MODELS} -DREADER=${NETLOOM_STEP_FOUND}
+                  -DOUT=${CMAKE_BINARY_DIR}/step_output -P ${CMAKE_SOURCE_DIR}/tools/step_output.cmake )
+
 add_test( NAME model3d_codec COMMAND kpcli libpack checkmodels ${NETLOOM_MODELS} )
 # VRML models: places, mirrored and concave faces, colours per face, KiCad's rule for the unit; damaged copies do no harm
 add_test( NAME vrml_shapes COMMAND kpcli libpack checkmesh ${CMAKE_SOURCE_DIR}/samples/calc/mesh/models/shapes.wrl )

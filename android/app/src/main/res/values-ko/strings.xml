@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">PDF를 만들 수 없습니다.</string>
     <string name="t_previous_page">이전 페이지</string>
     <string name="t_next_page">다음 페이지</string>
+    <string name="t_3d_model_step">3D 모델 (STEP)</string>
+    <string name="t_parts">부품</string>
+    <string name="t_with_3d_models">3D 모델 포함</string>
+    <string name="t_as_boxes">상자로</string>
+    <string name="t_board_only">보드만</string>
+    <string name="t_holes_of_vias">비아 홀</string>
+    <string name="t_origin">원점</string>
+    <string name="t_middle_of_the_board">보드 중앙</string>
+    <string name="t_drill_origin">드릴 원점</string>
+    <string name="t_corner_of_the_sheet">시트 모서리</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">케이스 같은 기구 설계용입니다. Fusion, FreeCAD, SolidWorks 등의 CAD 프로그램에서 STEP 파일을 열 수 있습니다. 보드는 정확하며, 둥근 부품은 작은 평면들로 이루어집니다.</string>
+    <string name="t_the_step_file_could_not_be_made">STEP 파일을 만들 수 없습니다.</string>
 </resources>

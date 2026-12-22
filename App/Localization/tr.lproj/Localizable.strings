@@ -208,6 +208,7 @@
 "Design check" = "Tasarım kontrolü";
 "Fabrication files" = "Üretim dosyaları";
 "PDF output" = "PDF çıktısı";
+"3D model (STEP)" = "3B model (STEP)";
 "Electrical Rules Check" = "Elektrik Kuralları Denetimi";
 "Impedance" = "Empedans";
 "Measure" = "Ölç";
@@ -512,6 +513,7 @@
 "Sheet pin" = "Sayfa pini";
 "Bus entry" = "Veriyolu girişi";
 "The PDF could not be made." = "PDF oluşturulamadı.";
+"The STEP file could not be made." = "STEP dosyası oluşturulamadı.";
 "Locations" = "Konumlar";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Dosyalar uygulamasında görünen herhangi bir depolamadan klasör bağla: iCloud Drive, OneDrive, Google Drive, Dropbox, bir sunucu ya da USB bellek. Netloom dosyaları olduğu yerde açar ve kaydeder, kendisi hiçbir yere yüklemez. Bir konumu kaldırmak yalnız bağlantıyı kaldırır, dosyalarını değil.";
 "No KiCad projects were found in this folder." = "Bu klasörde KiCad projesi bulunamadı.";
@@ -731,6 +733,16 @@
 "Material" = "Malzeme";
 "Material library" = "Malzeme kütüphanesi";
 "Copper finish" = "Bakır yüzey kaplaması";
+"With 3D models" = "3B modelleriyle";
+"As boxes" = "Kutu olarak";
+"Board only" = "Yalnız kart";
+"Middle of the board" = "Kartın ortası";
+"Drill origin" = "Delik sıfır noktası";
+"Corner of the sheet" = "Sayfanın köşesi";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "Kutu gibi mekanik tasarımlar için: Fusion, FreeCAD, SolidWorks ve benzeri çizim programları STEP dosyasını açar. Kart birebir ölçüdedir; yuvarlak parçalar küçük düz yüzeylerden oluşur.";
+"Parts" = "Parçalar";
+"Origin" = "Sıfır noktası";
+"Holes of vias" = "Via delikleri";
 "KiCad's symbol library is not in this build." = "KiCad'in sembol kütüphanesi bu derlemede yok.";
 "The first %lld symbols are listed; search to find others." = "İlk %lld sembol listelendi; diğerleri için arayın.";
 "Placed in the middle of the sheet; drag it into place." = "Sayfanın ortasına konur; yerine sürükleyin.";

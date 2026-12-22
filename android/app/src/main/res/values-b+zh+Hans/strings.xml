@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">无法创建 PDF。</string>
     <string name="t_previous_page">上一页</string>
     <string name="t_next_page">下一页</string>
+    <string name="t_3d_model_step">3D 模型 (STEP)</string>
+    <string name="t_parts">元件</string>
+    <string name="t_with_3d_models">带 3D 模型</string>
+    <string name="t_as_boxes">作为方块</string>
+    <string name="t_board_only">仅电路板</string>
+    <string name="t_holes_of_vias">过孔的孔</string>
+    <string name="t_origin">原点</string>
+    <string name="t_middle_of_the_board">电路板中心</string>
+    <string name="t_drill_origin">钻孔原点</string>
+    <string name="t_corner_of_the_sheet">图纸角</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">用于外壳等机械设计：Fusion、FreeCAD、SolidWorks 等 CAD 软件都能打开 STEP 文件。电路板尺寸精确；圆形元件由小平面组成。</string>
+    <string name="t_the_step_file_could_not_be_made">无法创建 STEP 文件。</string>
 </resources>

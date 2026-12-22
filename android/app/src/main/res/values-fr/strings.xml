@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">Impossible de créer le PDF.</string>
     <string name="t_previous_page">Page précédente</string>
     <string name="t_next_page">Page suivante</string>
+    <string name="t_3d_model_step">Modèle 3D (STEP)</string>
+    <string name="t_parts">Composants</string>
+    <string name="t_with_3d_models">Avec modèles 3D</string>
+    <string name="t_as_boxes">Comme des boîtes</string>
+    <string name="t_board_only">Carte seule</string>
+    <string name="t_holes_of_vias">Trous des vias</string>
+    <string name="t_origin">Origine</string>
+    <string name="t_middle_of_the_board">Milieu de la carte</string>
+    <string name="t_drill_origin">Origine de perçage</string>
+    <string name="t_corner_of_the_sheet">Coin de la feuille</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Pour la conception mécanique, par exemple un boîtier : Fusion, FreeCAD, SolidWorks et d’autres logiciels de CAO ouvrent les fichiers STEP. La carte est exacte ; les composants ronds sont faits de petites faces planes.</string>
+    <string name="t_the_step_file_could_not_be_made">Impossible de créer le fichier STEP.</string>
 </resources>

@@ -534,6 +534,9 @@
 "Unclosed quote" = "Kapanmamış tırnak";
 "Too many tracks would have to be pushed aside" = "Çok fazla pistin kenara itilmesi gerekirdi";
 "The track of {0} in the way cannot be pushed aside" = "{0} ağının pisti yolu kapatıyor ve kenara itilemiyor";
+"The board outline is not closed; the board in the file may be wrong." = "Kartın dış hattı kapalı değil; dosyadaki kart yanlış olabilir.";
+"Very detailed models written as boxes: {0}" = "Çok ayrıntılı olduğu için kutu olarak yazılan modeller: {0}";
+"Parts without a 3D model, written as boxes of a guessed height: {0}" = "3B modeli olmayan, yüksekliği tahminî kutu olarak yazılan parçalar: {0}";
 "The library has no symbol \"{0}\"" = "Kütüphanede \"{0}\" sembolü yok";
 "Not a valid symbol description: {0}" = "Geçerli bir sembol tanımı değil: {0}";
 "The part needs a name" = "Parçanın bir adı olmalı";

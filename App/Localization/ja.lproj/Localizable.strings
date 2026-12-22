@@ -208,6 +208,7 @@
 "Design check" = "デザインチェック";
 "Fabrication files" = "製造ファイル";
 "PDF output" = "PDF 出力";
+"3D model (STEP)" = "3Dモデル (STEP)";
 "Electrical Rules Check" = "電気ルールチェック";
 "Impedance" = "インピーダンス";
 "Measure" = "測定";
@@ -512,6 +513,7 @@
 "Sheet pin" = "シートピン";
 "Bus entry" = "バスエントリー";
 "The PDF could not be made." = "PDF を作成できませんでした。";
+"The STEP file could not be made." = "STEPファイルを作成できませんでした。";
 "Locations" = "場所";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "「ファイル」App に表示される任意のストレージ（iCloud Drive、OneDrive、Google Drive、Dropbox、サーバ、USB ドライブ）からフォルダをリンクします。Netloom はその場でファイルを開いて保存し、自らどこかにアップロードすることはありません。場所を削除してもリンクが消えるだけで、ファイルは削除されません。";
 "No KiCad projects were found in this folder." = "このフォルダに KiCad プロジェクトは見つかりませんでした。";
@@ -731,6 +733,16 @@
 "Material" = "材料";
 "Material library" = "材料ライブラリ";
 "Copper finish" = "銅箔の表面処理";
+"With 3D models" = "3Dモデル付き";
+"As boxes" = "箱として";
+"Board only" = "基板のみ";
+"Middle of the board" = "基板の中央";
+"Drill origin" = "ドリル原点";
+"Corner of the sheet" = "シートの角";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "筐体などの機械設計用です。Fusion、FreeCAD、SolidWorks などの CAD ソフトで STEP ファイルを開けます。基板は正確な寸法で、丸い部品は小さな平面で構成されます。";
+"Parts" = "部品";
+"Origin" = "原点";
+"Holes of vias" = "ビアの穴";
 "KiCad's symbol library is not in this build." = "このビルドには KiCad のシンボルライブラリが含まれていません。";
 "The first %lld symbols are listed; search to find others." = "最初の %lld 個のシンボルを表示しています。他は検索してください。";
 "Placed in the middle of the sheet; drag it into place." = "シートの中央に置かれます。目的の場所までドラッグしてください。";

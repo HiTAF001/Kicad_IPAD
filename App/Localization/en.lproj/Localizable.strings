@@ -208,6 +208,7 @@
 "Design check" = "Design check";
 "Fabrication files" = "Fabrication files";
 "PDF output" = "PDF output";
+"3D model (STEP)" = "3D model (STEP)";
 "Electrical Rules Check" = "Electrical Rules Check";
 "Impedance" = "Impedance";
 "Measure" = "Measure";
@@ -512,6 +513,7 @@
 "Sheet pin" = "Sheet pin";
 "Bus entry" = "Bus entry";
 "The PDF could not be made." = "The PDF could not be made.";
+"The STEP file could not be made." = "The STEP file could not be made.";
 "Locations" = "Locations";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files.";
 "No KiCad projects were found in this folder." = "No KiCad projects were found in this folder.";
@@ -731,6 +733,16 @@
 "Material" = "Material";
 "Material library" = "Material library";
 "Copper finish" = "Copper finish";
+"With 3D models" = "With 3D models";
+"As boxes" = "As boxes";
+"Board only" = "Board only";
+"Middle of the board" = "Middle of the board";
+"Drill origin" = "Drill origin";
+"Corner of the sheet" = "Corner of the sheet";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces.";
+"Parts" = "Parts";
+"Origin" = "Origin";
+"Holes of vias" = "Holes of vias";
 "KiCad's symbol library is not in this build." = "KiCad's symbol library is not in this build.";
 "The first %lld symbols are listed; search to find others." = "The first %lld symbols are listed; search to find others.";
 "Placed in the middle of the sheet; drag it into place." = "Placed in the middle of the sheet; drag it into place.";

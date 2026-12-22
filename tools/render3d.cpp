@@ -10,6 +10,8 @@
  */
 #include "render3d.h"
 
+#include "part_models.h"
+
 #include "stb_image_write.h"
 
 #include <algorithm>
@@ -22,6 +24,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -250,32 +253,53 @@ private:
 };
 
 /// Adds the STEP files of the project folder that the board asks for, as the apps do.
-int addProjectModels( kp_part_models* aModels, const std::string& aBoard, const std::string& aFolder )
+int addProjectModels( kp_part_models* aModels, const std::string& aBoard, std::vector<std::string> aFolders )
 {
     namespace fs = std::filesystem;
 
-    std::error_code ec;
-    fs::path        root = fs::u8path( aFolder.empty() ? aBoard : aFolder );
-    int             added = 0;
+    int added = 0;
 
-    if( aFolder.empty() )
-        root = fs::absolute( root, ec ).parent_path();
-
-    for( fs::recursive_directory_iterator it( root, fs::directory_options::skip_permission_denied, ec ), end;
-         !ec && it != end; it.increment( ec ) )
+    if( aFolders.empty() )
     {
-        std::string name = it->path().u8string();
+        std::error_code ec;
+        aFolders.push_back( fs::absolute( fs::u8path( aBoard ), ec ).parent_path().u8string() );
+    }
 
-        if( !it->is_regular_file( ec ) || !kp_part_models_wants( aModels, name.c_str() ) )
-            continue;
+    for( const std::string& folder : aFolders )
+    {
+        std::error_code ec;
 
-        std::ifstream in( it->path(), std::ios::binary );
-        std::string   data { std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() };
-        added += kp_part_models_add( aModels, name.c_str(), data.data(), data.size() );
+        for( fs::recursive_directory_iterator it( fs::u8path( folder ), fs::directory_options::skip_permission_denied, ec ), end;
+             !ec && it != end; it.increment( ec ) )
+        {
+            std::string name = it->path().u8string();
+
+            if( !it->is_regular_file( ec ) || !kp_part_models_wants( aModels, name.c_str() ) )
+                continue;
+
+            std::ifstream in( it->path(), std::ios::binary );
+            std::string   data { std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() };
+            added += kp_part_models_add( aModels, name.c_str(), data.data(), data.size() );
+        }
     }
 
     kp_part_models_search_done( aModels );
     return added;
+}
+
+/// A pack of 3D models from a file; aData must stay as long as the pack.
+kp_libpack* openPack( const std::string& aPath, std::string& aData )
+{
+    std::ifstream in( aPath, std::ios::binary );
+    aData.assign( std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() );
+
+    char        error[256] = { 0 };
+    kp_libpack* pack = kp_libpack_open( aData.data(), aData.size(), error, sizeof( error ) );
+
+    if( !pack )
+        fprintf( stderr, "%s: %s\n", aPath.c_str(), error );
+
+    return pack;
 }
 
 } // namespace
@@ -328,20 +352,8 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
     std::string data;
     kp_libpack* pack = nullptr;
 
-    if( !packPath.empty() )
-    {
-        std::ifstream in( packPath, std::ios::binary );
-        data.assign( std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() );
-
-        char error[256] = { 0 };
-        pack = kp_libpack_open( data.data(), data.size(), error, sizeof( error ) );
-
-        if( !pack )
-        {
-            fprintf( stderr, "%s: %s\n", packPath.c_str(), error );
-            return 1;
-        }
-    }
+    if( !packPath.empty() && !( pack = openPack( packPath, data ) ) )
+        return 1;
 
     kp_board* board = aLoad( path );
 
@@ -353,7 +365,7 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
     int             files = 0;
 
     if( !boxesOnly && kp_part_models_update( own, board, pack ) > 0 )
-        files = addProjectModels( own, path, project );
+        files = addProjectModels( own, path, project.empty() ? std::vector<std::string>() : std::vector { project } );
 
     double          modelMs = std::chrono::duration<double, std::milli>( Clock::now() - t0 ).count();
 
@@ -596,4 +608,197 @@ int CmdCheckCamera( const char* aPath, kp_board* ( *aLoad )( const char* aPath )
     kp_scene3d_free( scene );
     kp_board_free( board );
     return bad ? 1 : 0;
+}
+
+
+int CmdStep( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath ) )
+{
+    std::string     packPath, data;
+    kp_step_options o {};
+
+    std::vector<std::string> projects; // folders with models
+    o.parts = KP_STEP_PARTS_MODELS;
+
+    for( int i = 2; i < argc; ++i )
+    {
+        std::string a = argv[i], v = i + 1 < argc ? argv[i + 1] : "";
+
+        if( a == "--vias" )
+        {
+            o.via_holes = 1;
+            continue;
+        }
+
+        if( a == "--models" )
+            packPath = v;
+        else if( a == "--project" )
+            projects.push_back( v );
+        else if( a == "--date" )
+            o.date = i + 1 < argc ? argv[i + 1] : nullptr;
+        else if( a == "--parts" && ( v == "none" || v == "boxes" || v == "models" ) )
+            o.parts = v == "none" ? KP_STEP_PARTS_NONE : v == "boxes" ? KP_STEP_PARTS_BOXES : KP_STEP_PARTS_MODELS;
+        else if( a == "--origin" && ( v == "centre" || v == "drill" || v == "page" ) )
+            o.origin = v == "centre" ? KP_STEP_ORIGIN_CENTRE : v == "drill" ? KP_STEP_ORIGIN_DRILL : KP_STEP_ORIGIN_PAGE;
+        else
+            return fprintf( stderr, "step: unknown option %s %s\n", a.c_str(), v.c_str() ), 2;
+
+        ++i;
+    }
+
+    kp_libpack* pack = nullptr;
+
+    if( !packPath.empty() && !( pack = openPack( packPath, data ) ) )
+        return 1;
+
+    kp_board* board = aLoad( argv[0] );
+
+    if( !board )
+        return 1;
+
+    kp_scene3d* scene = nullptr;
+
+    if( o.parts != KP_STEP_PARTS_NONE )
+    {
+        kp_part_models* own = kp_part_models_create();
+
+        if( kp_part_models_update( own, board, pack ) > 0 )
+            addProjectModels( own, argv[0], projects );
+
+        scene = kp_scene3d_build( board, pack, own );
+        kp_part_models_free( own );
+    }
+
+    std::string base = std::filesystem::u8path( argv[0] ).stem().u8string();
+    char        error[512] = "";
+    const auto  t0 = std::chrono::steady_clock::now();
+    kp_step*    step = kp_board_step( board, scene, base.c_str(), &o, error, sizeof( error ) );
+    const double ms = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - t0 ).count();
+    kp_scene3d_free( scene );
+    kp_board_free( board );
+    kp_libpack_free( pack );
+
+    if( !step )
+        return fprintf( stderr, "step: %s\n", error ), 1;
+
+    for( int32_t i = 0; i < kp_step_note_count( step ); ++i )
+        printf( "note: %s\n", kp_step_note( step, i ) );
+
+    size_t        n = 0;
+    const char*   text = kp_step_data( step, &n );
+    std::ofstream out( argv[1], std::ios::binary );
+    out.write( text, (std::streamsize) n );
+    out.close();
+    printf( "%s: %zu bytes, %.0f ms\n", argv[1], n, ms );
+    kp_step_free( step );
+    return out ? 0 : 1;
+}
+
+
+int CmdStepCheck( const char* aPath )
+{
+    std::ifstream in( std::filesystem::u8path( aPath ), std::ios::binary );
+    std::string   text { std::istreambuf_iterator<char>( in ), std::istreambuf_iterator<char>() };
+
+    // the file has one entity per line: #12=NAME(...);
+    std::map<int, std::string> entities;
+    size_t                     at = text.find( "DATA;\n" );
+
+    if( text.rfind( "ISO-10303-21;\n", 0 ) != 0 || at == std::string::npos
+        || text.find( "ENDSEC;\nEND-ISO-10303-21;\n", at ) == std::string::npos )
+        return fprintf( stderr, "not a STEP file\n" ), 1;
+
+    for( at += 6; at < text.size() && text[at] == '#'; )
+    {
+        const size_t equals = text.find( '=', at ), end = text.find( ";\n", at );
+        entities[atoi( text.c_str() + at + 1 )] = text.substr( equals + 1, end - equals - 1 );
+        at = end + 2;
+    }
+
+    auto refs = []( const std::string& aBody )
+    {
+        std::vector<int> out;
+        bool             quoted = false;
+
+        for( size_t i = 0; i < aBody.size(); ++i )
+        {
+            quoted ^= aBody[i] == '\'';
+
+            if( !quoted && aBody[i] == '#' )
+                out.push_back( atoi( aBody.c_str() + i + 1 ) );
+        }
+
+        return out;
+    };
+
+    auto is = []( const std::string& aBody, const char* aName ) { return aBody.rfind( std::string( aName ) + "(", 0 ) == 0; };
+
+    int parts = 0, uses = 0, closed = 0, open = 0, faces = 0;
+
+    for( const auto& [id, body] : entities )
+    {
+        for( int r : refs( body ) )
+        {
+            if( !entities.count( r ) )
+                return fprintf( stderr, "#%d points to #%d, which is not there\n", id, r ), 1;
+        }
+
+        parts += is( body, "PRODUCT" );
+        uses += is( body, "NEXT_ASSEMBLY_USAGE_OCCURRENCE" );
+        open += is( body, "OPEN_SHELL" );
+
+        if( !is( body, "CLOSED_SHELL" ) )
+            continue;
+
+        // in a closed shell every edge is used twice, once in each direction
+        std::map<int, std::pair<int, int>> balance;
+        ++closed;
+
+        for( int face : refs( body ) )
+        {
+            ++faces;
+
+            for( int bound : refs( entities[face] ) )
+            {
+                if( entities[bound].find( "BOUND(" ) == std::string::npos )
+                    continue;
+
+                for( int side : refs( entities[refs( entities[bound] )[0]] ) )
+                {
+                    const std::string& o = entities[side];
+                    auto& [forward, backward] = balance[refs( o )[0]];
+                    ( o.find( ".T." ) != std::string::npos ? forward : backward )++;
+                }
+            }
+        }
+
+        for( const auto& [edge, n] : balance )
+        {
+            if( n.first != 1 || n.second != 1 )
+                return fprintf( stderr, "shell #%d is not closed at edge #%d\n", id, edge ), 1;
+        }
+    }
+
+    printf( "%d products, %d placed, %d solids, %d open shells, %d faces\n", parts, uses, closed, open, faces );
+
+    // and as our own reader sees it
+    kp::Model3D model;
+
+    if( kp::ConvertModel( text, model ) )
+    {
+        double volume = 0;
+
+        for( size_t i = 0; i + 2 < model.indices.size(); i += 3 )
+        {
+            const float *a = model.vertices[model.indices[i]].pos, *b = model.vertices[model.indices[i + 1]].pos,
+                        *c = model.vertices[model.indices[i + 2]].pos;
+            volume += ( a[0] * ( b[1] * (double) c[2] - b[2] * (double) c[1] )
+                        - a[1] * ( b[0] * (double) c[2] - b[2] * (double) c[0] )
+                        + a[2] * ( b[0] * (double) c[1] - b[1] * (double) c[0] ) ) / 6;
+        }
+
+        printf( "box %.3f %.3f %.3f - %.3f %.3f %.3f, volume %.1f\n", model.min[0], model.min[1], model.min[2],
+                model.max[0], model.max[1], model.max[2], volume );
+    }
+
+    return 0;
 }

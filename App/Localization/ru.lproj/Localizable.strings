@@ -208,6 +208,7 @@
 "Design check" = "Проверка правил";
 "Fabrication files" = "Файлы для производства";
 "PDF output" = "Вывод в PDF";
+"3D model (STEP)" = "3D-модель (STEP)";
 "Electrical Rules Check" = "Проверка электрических правил";
 "Impedance" = "Импеданс";
 "Measure" = "Измерить";
@@ -512,6 +513,7 @@
 "Sheet pin" = "Вывод листа";
 "Bus entry" = "Вход шины";
 "The PDF could not be made." = "Не удалось создать PDF.";
+"The STEP file could not be made." = "Не удалось создать файл STEP.";
 "Locations" = "Расположения";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Подключите папку из любого хранилища, которое показывает приложение «Файлы»: iCloud Drive, OneDrive, Google Drive, Dropbox, сервер или USB-накопитель. Netloom открывает и сохраняет файлы прямо там и сам никуда их не загружает. Удаление расположения удаляет только ссылку, а не ваши файлы.";
 "No KiCad projects were found in this folder." = "В этой папке не найдено проектов KiCad.";
@@ -731,6 +733,16 @@
 "Material" = "Материал";
 "Material library" = "Библиотека материалов";
 "Copper finish" = "Покрытие меди";
+"With 3D models" = "С 3D-моделями";
+"As boxes" = "Параллелепипедами";
+"Board only" = "Только плата";
+"Middle of the board" = "Центр платы";
+"Drill origin" = "Начало координат сверловки";
+"Corner of the sheet" = "Угол листа";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "Для механического проектирования, например корпуса: Fusion, FreeCAD, SolidWorks и другие САПР открывают файлы STEP. Плата точная; круглые компоненты состоят из небольших плоских граней.";
+"Parts" = "Компоненты";
+"Origin" = "Начало координат";
+"Holes of vias" = "Отверстия переходных";
 "KiCad's symbol library is not in this build." = "Библиотеки символов KiCad нет в этой сборке.";
 "The first %lld symbols are listed; search to find others." = "Показаны первые %lld символов; воспользуйтесь поиском, чтобы найти другие.";
 "Placed in the middle of the sheet; drag it into place." = "Ставится в центр листа; перетащите его на место.";

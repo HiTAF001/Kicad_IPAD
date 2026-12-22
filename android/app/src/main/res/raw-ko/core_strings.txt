@@ -533,6 +533,9 @@ Unclosed parenthesis	닫히지 않은 괄호
 Unclosed quote	닫히지 않은 따옴표
 Too many tracks would have to be pushed aside	밀어내야 할 트랙이 너무 많습니다
 The track of {0} in the way cannot be pushed aside	{0} 트랙이 방해되어 밀어낼 수 없습니다
+The board outline is not closed; the board in the file may be wrong.	보드 외곽선이 닫혀 있지 않습니다. 파일의 보드가 잘못되었을 수 있습니다.
+Very detailed models written as boxes: {0}	매우 세밀하여 상자로 기록된 모델: {0}
+Parts without a 3D model, written as boxes of a guessed height: {0}	3D 모델이 없어 추정 높이의 상자로 기록된 부품: {0}
 The library has no symbol "{0}"	라이브러리에 '{0}' 심볼이 없습니다
 Not a valid symbol description: {0}	올바른 심볼 설명이 아닙니다: {0}
 The part needs a name	부품 이름이 필요합니다

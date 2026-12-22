@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">Das PDF konnte nicht erstellt werden.</string>
     <string name="t_previous_page">Vorherige Seite</string>
     <string name="t_next_page">Nächste Seite</string>
+    <string name="t_3d_model_step">3D-Modell (STEP)</string>
+    <string name="t_parts">Bauteile</string>
+    <string name="t_with_3d_models">Mit 3D-Modellen</string>
+    <string name="t_as_boxes">Als Quader</string>
+    <string name="t_board_only">Nur Platine</string>
+    <string name="t_holes_of_vias">Bohrungen der Vias</string>
+    <string name="t_origin">Nullpunkt</string>
+    <string name="t_middle_of_the_board">Mitte der Platine</string>
+    <string name="t_drill_origin">Bohrnullpunkt</string>
+    <string name="t_corner_of_the_sheet">Ecke des Blatts</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Für die mechanische Konstruktion, etwa ein Gehäuse: Fusion, FreeCAD, SolidWorks und andere CAD-Programme öffnen STEP-Dateien. Die Platine ist exakt; runde Bauteile bestehen aus kleinen ebenen Flächen.</string>
+    <string name="t_the_step_file_could_not_be_made">Die STEP-Datei konnte nicht erstellt werden.</string>
 </resources>

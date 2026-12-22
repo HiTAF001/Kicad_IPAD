@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">Impossibile creare il PDF.</string>
     <string name="t_previous_page">Pagina precedente</string>
     <string name="t_next_page">Pagina successiva</string>
+    <string name="t_3d_model_step">Modello 3D (STEP)</string>
+    <string name="t_parts">Componenti</string>
+    <string name="t_with_3d_models">Con modelli 3D</string>
+    <string name="t_as_boxes">Come scatole</string>
+    <string name="t_board_only">Solo scheda</string>
+    <string name="t_holes_of_vias">Fori delle via</string>
+    <string name="t_origin">Origine</string>
+    <string name="t_middle_of_the_board">Centro della scheda</string>
+    <string name="t_drill_origin">Origine di foratura</string>
+    <string name="t_corner_of_the_sheet">Angolo del foglio</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Per la progettazione meccanica, ad esempio un contenitore: Fusion, FreeCAD, SolidWorks e altri programmi CAD aprono i file STEP. La scheda è esatta; i componenti rotondi sono fatti di piccole facce piane.</string>
+    <string name="t_the_step_file_could_not_be_made">Impossibile creare il file STEP.</string>
 </resources>

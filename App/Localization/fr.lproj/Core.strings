@@ -534,6 +534,9 @@
 "Unclosed quote" = "Guillemet non fermé";
 "Too many tracks would have to be pushed aside" = "Trop de pistes devraient être écartées";
 "The track of {0} in the way cannot be pushed aside" = "La piste de {0} gêne et ne peut pas être écartée";
+"The board outline is not closed; the board in the file may be wrong." = "Le contour de la carte n'est pas fermé ; la carte dans le fichier peut être fausse.";
+"Very detailed models written as boxes: {0}" = "Modèles très détaillés écrits comme des boîtes : {0}";
+"Parts without a 3D model, written as boxes of a guessed height: {0}" = "Composants sans modèle 3D, écrits comme des boîtes de hauteur estimée : {0}";
 "The library has no symbol \"{0}\"" = "La bibliothèque n’a pas de symbole « {0} »";
 "Not a valid symbol description: {0}" = "Description de symbole non valide : {0}";
 "The part needs a name" = "Le composant doit avoir un nom";

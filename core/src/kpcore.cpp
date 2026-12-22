@@ -24,6 +24,7 @@
 #include "sch_to_pcb.h"
 #include "part_models.h"
 #include "scene3d.h"
+#include "step_out.h"
 #include "sch_pick.h"
 #include "document.h"
 #include "edit.h"
@@ -4902,6 +4903,72 @@ extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack
     {
         return nullptr; // out of memory
     }
+}
+
+
+// ---- STEP output ------------------------------------------------------------------------------
+
+struct kp_step
+{
+    std::string              data;
+    std::vector<std::string> notes;
+};
+
+
+extern "C" kp_step* kp_board_step( const kp_board* board, const kp_scene3d* scene, const char* base_name,
+                                   const kp_step_options* options, char* error, size_t error_size )
+{
+    try
+    {
+        if( !board || board->sch )
+            throw std::runtime_error( kp::Tr( "Not a board" ) );
+
+        kp::StepOptions o;
+
+        if( base_name && *base_name )
+            o.name = base_name;
+
+        if( options )
+        {
+            o.parts = options->parts == KP_STEP_PARTS_NONE    ? kp::StepOptions::Parts::NONE
+                      : options->parts == KP_STEP_PARTS_BOXES ? kp::StepOptions::Parts::BOXES
+                                                              : kp::StepOptions::Parts::MODELS;
+            o.origin = options->origin == KP_STEP_ORIGIN_DRILL  ? kp::StepOptions::Origin::DRILL
+                       : options->origin == KP_STEP_ORIGIN_PAGE ? kp::StepOptions::Origin::PAGE
+                                                                : kp::StepOptions::Origin::CENTRE;
+            o.viaHoles = options->via_holes != 0;
+
+            if( options->date )
+                o.date = options->date;
+        }
+
+        std::unique_ptr<kp_step> step( new kp_step() );
+        step->data = kp::BoardStep( board->board, scene ? &scene->scene : nullptr, o, step->notes );
+        return step.release();
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+        return nullptr;
+    }
+}
+
+
+extern "C" void kp_step_free( kp_step* step ) { delete step; }
+
+extern "C" const char* kp_step_data( const kp_step* step, size_t* length )
+{
+    if( length )
+        *length = step ? step->data.size() : 0;
+
+    return step ? step->data.data() : "";
+}
+
+extern "C" int32_t kp_step_note_count( const kp_step* step ) { return step ? (int32_t) step->notes.size() : 0; }
+
+extern "C" const char* kp_step_note( const kp_step* step, int32_t i )
+{
+    return step && i >= 0 && i < (int32_t) step->notes.size() ? step->notes[(size_t) i].c_str() : "";
 }
 
 

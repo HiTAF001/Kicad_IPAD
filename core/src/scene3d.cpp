@@ -285,6 +285,8 @@ private:
             else if( l.name == "F.SilkS" || l.name == "B.SilkS" || l.name == "F.Silkscreen" || l.name == "B.Silkscreen" )
                 m_silkColor[side] = stackupColor( l.color, m_silkColor[side] );
         }
+
+        m_out.maskColor = m_maskColor[0];
     }
 
     void outline()

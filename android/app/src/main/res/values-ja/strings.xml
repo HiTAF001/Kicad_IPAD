@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">PDF を作成できませんでした。</string>
     <string name="t_previous_page">前のページ</string>
     <string name="t_next_page">次のページ</string>
+    <string name="t_3d_model_step">3Dモデル (STEP)</string>
+    <string name="t_parts">部品</string>
+    <string name="t_with_3d_models">3Dモデル付き</string>
+    <string name="t_as_boxes">箱として</string>
+    <string name="t_board_only">基板のみ</string>
+    <string name="t_holes_of_vias">ビアの穴</string>
+    <string name="t_origin">原点</string>
+    <string name="t_middle_of_the_board">基板の中央</string>
+    <string name="t_drill_origin">ドリル原点</string>
+    <string name="t_corner_of_the_sheet">シートの角</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">筐体などの機械設計用です。Fusion、FreeCAD、SolidWorks などの CAD ソフトで STEP ファイルを開けます。基板は正確な寸法で、丸い部品は小さな平面で構成されます。</string>
+    <string name="t_the_step_file_could_not_be_made">STEPファイルを作成できませんでした。</string>
 </resources>

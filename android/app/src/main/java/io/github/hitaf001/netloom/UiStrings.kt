@@ -742,5 +742,17 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The PDF could not be made." -> R.string.t_the_pdf_could_not_be_made
     "Previous page" -> R.string.t_previous_page
     "Next page" -> R.string.t_next_page
+    "3D model (STEP)" -> R.string.t_3d_model_step
+    "Parts" -> R.string.t_parts
+    "With 3D models" -> R.string.t_with_3d_models
+    "As boxes" -> R.string.t_as_boxes
+    "Board only" -> R.string.t_board_only
+    "Holes of vias" -> R.string.t_holes_of_vias
+    "Origin" -> R.string.t_origin
+    "Middle of the board" -> R.string.t_middle_of_the_board
+    "Drill origin" -> R.string.t_drill_origin
+    "Corner of the sheet" -> R.string.t_corner_of_the_sheet
+    "For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." -> R.string.t_for_mechanical_design_such_as_an_enclosure_fusio
+    "The STEP file could not be made." -> R.string.t_the_step_file_could_not_be_made
     else -> null
 }

@@ -549,6 +549,33 @@ const char* kp_pdf_data( const kp_pdf* pdf, size_t* length );
 int32_t     kp_pdf_note_count( const kp_pdf* pdf );
 const char* kp_pdf_note( const kp_pdf* pdf, int32_t index ); /**< e.g. a larger page was needed */
 
+/* ------------------------------------------------------------------------------------------
+ * STEP output for mechanical CAD: the bare board with exact holes and its parts, as an assembly in
+ * millimetres; Z = 0 is the back of the board.
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_step kp_step;
+struct kp_scene3d;
+
+enum { KP_STEP_PARTS_NONE = 0, KP_STEP_PARTS_BOXES = 1, KP_STEP_PARTS_MODELS = 2 };
+enum { KP_STEP_ORIGIN_CENTRE = 0, KP_STEP_ORIGIN_DRILL = 1, KP_STEP_ORIGIN_PAGE = 2 };
+
+typedef struct
+{
+    int32_t     parts;     /**< KP_STEP_PARTS_* */
+    int32_t     origin;    /**< KP_STEP_ORIGIN_*: the middle of the board, the drill origin, the sheet's corner */
+    int32_t     via_holes; /**< also the holes of vias that go through the board */
+    const char* date;      /**< ISO 8601, may be NULL */
+} kp_step_options;
+
+/** scene: made by kp_scene3d_build for this board, its meshes not released; NULL = no parts. May take
+ *  a few seconds: not on the main thread. */
+kp_step*    kp_board_step( const kp_board* board, const struct kp_scene3d* scene, const char* base_name,
+                           const kp_step_options* options, char* error, size_t error_size );
+void        kp_step_free( kp_step* step );
+const char* kp_step_data( const kp_step* step, size_t* length );
+int32_t     kp_step_note_count( const kp_step* step );
+const char* kp_step_note( const kp_step* step, int32_t index ); /**< e.g. parts without a model */
+
 const char* kp_core_version( void );
 
 /* ------------------------------------------------------------------------------------------

@@ -534,6 +534,9 @@
 "Unclosed quote" = "Unclosed quote";
 "Too many tracks would have to be pushed aside" = "Too many tracks would have to be pushed aside";
 "The track of {0} in the way cannot be pushed aside" = "The track of {0} in the way cannot be pushed aside";
+"The board outline is not closed; the board in the file may be wrong." = "The board outline is not closed; the board in the file may be wrong.";
+"Very detailed models written as boxes: {0}" = "Very detailed models written as boxes: {0}";
+"Parts without a 3D model, written as boxes of a guessed height: {0}" = "Parts without a 3D model, written as boxes of a guessed height: {0}";
 "The library has no symbol \"{0}\"" = "The library has no symbol \"{0}\"";
 "Not a valid symbol description: {0}" = "Not a valid symbol description: {0}";
 "The part needs a name" = "The part needs a name";

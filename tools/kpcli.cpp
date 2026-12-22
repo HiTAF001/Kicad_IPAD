@@ -5592,6 +5592,12 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "render3d" ) )
         return CmdRender3D( argc - 2, argv + 2, load );
 
+    if( argc >= 3 && !strcmp( argv[1], "stepcheck" ) )
+        return CmdStepCheck( argv[2] );
+
+    if( argc >= 4 && !strcmp( argv[1], "step" ) )
+        return CmdStep( argc - 2, argv + 2, load );
+
     if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
         return CmdCheckCamera( argv[2], load );
 

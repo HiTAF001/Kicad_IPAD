@@ -208,6 +208,7 @@
 "Design check" = "Vérification des règles";
 "Fabrication files" = "Fichiers de fabrication";
 "PDF output" = "Sortie PDF";
+"3D model (STEP)" = "Modèle 3D (STEP)";
 "Electrical Rules Check" = "Vérification des règles électriques";
 "Impedance" = "Impédance";
 "Measure" = "Mesurer";
@@ -512,6 +513,7 @@
 "Sheet pin" = "Broche de feuille";
 "Bus entry" = "Entrée de bus";
 "The PDF could not be made." = "Impossible de créer le PDF.";
+"The STEP file could not be made." = "Impossible de créer le fichier STEP.";
 "Locations" = "Emplacements";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Liez un dossier de n’importe quel stockage affiché dans l’app Fichiers : iCloud Drive, OneDrive, Google Drive, Dropbox, un serveur ou une clé USB. Netloom ouvre et enregistre les fichiers sur place et ne les envoie nulle part lui-même. Retirer un emplacement ne retire que le lien, pas vos fichiers.";
 "No KiCad projects were found in this folder." = "Aucun projet KiCad n’a été trouvé dans ce dossier.";
@@ -731,6 +733,16 @@
 "Material" = "Matériau";
 "Material library" = "Bibliothèque de matériaux";
 "Copper finish" = "Finition du cuivre";
+"With 3D models" = "Avec modèles 3D";
+"As boxes" = "Comme des boîtes";
+"Board only" = "Carte seule";
+"Middle of the board" = "Milieu de la carte";
+"Drill origin" = "Origine de perçage";
+"Corner of the sheet" = "Coin de la feuille";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "Pour la conception mécanique, par exemple un boîtier : Fusion, FreeCAD, SolidWorks et d’autres logiciels de CAO ouvrent les fichiers STEP. La carte est exacte ; les composants ronds sont faits de petites faces planes.";
+"Parts" = "Composants";
+"Origin" = "Origine";
+"Holes of vias" = "Trous des vias";
 "KiCad's symbol library is not in this build." = "La bibliothèque de symboles de KiCad n’est pas incluse dans cette version.";
 "The first %lld symbols are listed; search to find others." = "Les %lld premiers symboles sont affichés ; recherchez pour trouver les autres.";
 "Placed in the middle of the sheet; drag it into place." = "Placé au milieu de la feuille ; faites-le glisser à sa place.";

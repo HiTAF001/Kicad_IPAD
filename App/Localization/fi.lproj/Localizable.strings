@@ -208,6 +208,7 @@
 "Design check" = "Suunnittelutarkistus";
 "Fabrication files" = "Valmistustiedostot";
 "PDF output" = "PDF-tuloste";
+"3D model (STEP)" = "3D-malli (STEP)";
 "Electrical Rules Check" = "Sähköisten sääntöjen tarkistus";
 "Impedance" = "Impedanssi";
 "Measure" = "Mittaa";
@@ -512,6 +513,7 @@
 "Sheet pin" = "Arkin nasta";
 "Bus entry" = "Väylän liitäntä";
 "The PDF could not be made." = "PDF-tiedostoa ei voitu luoda.";
+"The STEP file could not be made." = "STEP-tiedostoa ei voitu luoda.";
 "Locations" = "Sijainnit";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "Linkitä kansio mistä tahansa Tiedostot-apin näyttämästä tallennustilasta: iCloud Drive, OneDrive, Google Drive, Dropbox, palvelin tai USB-asema. Netloom avaa ja tallentaa tiedostot suoraan sinne eikä lähetä niitä itse minnekään. Sijainnin poistaminen poistaa vain linkin, ei tiedostojasi.";
 "No KiCad projects were found in this folder." = "Tästä kansiosta ei löytynyt KiCad-projekteja.";
@@ -731,6 +733,16 @@
 "Material" = "Materiaali";
 "Material library" = "Materiaalikirjasto";
 "Copper finish" = "Kuparin pintakäsittely";
+"With 3D models" = "3D-malleina";
+"As boxes" = "Laatikkoina";
+"Board only" = "Vain piirilevy";
+"Middle of the board" = "Piirilevyn keskikohta";
+"Drill origin" = "Porauksen origo";
+"Corner of the sheet" = "Arkin kulma";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "Mekaniikkasuunnitteluun, esimerkiksi koteloa varten: Fusion, FreeCAD, SolidWorks ja muut CAD-ohjelmat avaavat STEP-tiedostoja. Piirilevy on tarkka; pyöreät osat koostuvat pienistä tasopinnoista.";
+"Parts" = "Osat";
+"Origin" = "Origo";
+"Holes of vias" = "Vian reiät";
 "KiCad's symbol library is not in this build." = "KiCadin symbolikirjasto ei ole tässä koontiversiossa.";
 "The first %lld symbols are listed; search to find others." = "Ensimmäiset %lld symbolia näytetään; hae löytääksesi muita.";
 "Placed in the middle of the sheet; drag it into place." = "Sijoitetaan sivun keskelle; vedä se paikalleen.";

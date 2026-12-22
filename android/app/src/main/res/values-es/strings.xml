@@ -736,4 +736,16 @@
     <string name="t_the_pdf_could_not_be_made">No se pudo crear el PDF.</string>
     <string name="t_previous_page">Página anterior</string>
     <string name="t_next_page">Página siguiente</string>
+    <string name="t_3d_model_step">Modelo 3D (STEP)</string>
+    <string name="t_parts">Componentes</string>
+    <string name="t_with_3d_models">Con modelos 3D</string>
+    <string name="t_as_boxes">Como cajas</string>
+    <string name="t_board_only">Solo la placa</string>
+    <string name="t_holes_of_vias">Taladros de las vías</string>
+    <string name="t_origin">Origen</string>
+    <string name="t_middle_of_the_board">Centro de la placa</string>
+    <string name="t_drill_origin">Origen de taladrado</string>
+    <string name="t_corner_of_the_sheet">Esquina de la hoja</string>
+    <string name="t_for_mechanical_design_such_as_an_enclosure_fusio">Para el diseño mecánico, por ejemplo una caja: Fusion, FreeCAD, SolidWorks y otros programas CAD abren archivos STEP. La placa es exacta; los componentes redondos se forman con pequeñas caras planas.</string>
+    <string name="t_the_step_file_could_not_be_made">No se pudo crear el archivo STEP.</string>
 </resources>

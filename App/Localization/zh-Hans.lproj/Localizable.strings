@@ -208,6 +208,7 @@
 "Design check" = "设计检查";
 "Fabrication files" = "生产文件";
 "PDF output" = "PDF 输出";
+"3D model (STEP)" = "3D 模型 (STEP)";
 "Electrical Rules Check" = "电气规则检查";
 "Impedance" = "阻抗";
 "Measure" = "测量";
@@ -512,6 +513,7 @@
 "Sheet pin" = "图纸引脚";
 "Bus entry" = "总线入口";
 "The PDF could not be made." = "无法创建 PDF。";
+"The STEP file could not be made." = "无法创建 STEP 文件。";
 "Locations" = "位置";
 "Link a folder from any storage the Files app shows: iCloud Drive, OneDrive, Google Drive, Dropbox, a server or a USB drive. Netloom opens and saves the files right there and does not upload them anywhere itself. Removing a location removes only the link, not your files." = "从“文件”App 显示的任何存储位置链接文件夹：iCloud Drive、OneDrive、Google Drive、Dropbox、服务器或 USB 驱动器。Netloom 直接在原处打开和保存文件，自身不会将其上传到任何地方。移除位置只会移除链接，不会删除你的文件。";
 "No KiCad projects were found in this folder." = "此文件夹中未找到 KiCad 项目。";
@@ -731,6 +733,16 @@
 "Material" = "材料";
 "Material library" = "材料库";
 "Copper finish" = "铜面处理";
+"With 3D models" = "带 3D 模型";
+"As boxes" = "作为方块";
+"Board only" = "仅电路板";
+"Middle of the board" = "电路板中心";
+"Drill origin" = "钻孔原点";
+"Corner of the sheet" = "图纸角";
+"For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." = "用于外壳等机械设计：Fusion、FreeCAD、SolidWorks 等 CAD 软件都能打开 STEP 文件。电路板尺寸精确；圆形元件由小平面组成。";
+"Parts" = "元件";
+"Origin" = "原点";
+"Holes of vias" = "过孔的孔";
 "KiCad's symbol library is not in this build." = "此版本不包含 KiCad 符号库。";
 "The first %lld symbols are listed; search to find others." = "已列出前 %lld 个符号；搜索以查找其他符号。";
 "Placed in the middle of the sheet; drag it into place." = "放置在图纸中央；请拖动到所需位置。";
