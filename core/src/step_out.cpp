@@ -1755,6 +1755,106 @@ Triangles weld( const Model3D& aMesh, const Vec3& aScale )
 }
 
 
+/// Closes seams where a corner of one triangle lies on the side of its neighbour: that side is split
+/// there. (Triangles that became lines on the grid of the models are gone and leave such seams.)
+void closeSeams( Triangles& aMesh )
+{
+    constexpr double NEAR = 1e-4;
+
+    auto key = []( int a, int b ) { return (uint64_t) std::min( a, b ) << 32 | (uint32_t) std::max( a, b ); };
+
+    std::unordered_map<uint64_t, int> balance; // forward minus backward
+    balance.reserve( aMesh.corners.size() * 2 );
+
+    for( const std::array<int, 3>& t : aMesh.corners )
+    {
+        for( size_t k = 0; k < 3; ++k )
+        {
+            const int a = t[k], b = t[( k + 1 ) % 3];
+            balance[key( a, b )] += a < b ? 1 : -1;
+        }
+    }
+
+    std::vector<int> ends; // corners at an open side, from left to right
+
+    for( const auto& [edge, sum] : balance )
+    {
+        if( sum != 0 )
+        {
+            ends.push_back( int( edge >> 32 ) );
+            ends.push_back( int( edge & 0xFFFFFFFF ) );
+        }
+    }
+
+    const std::vector<Vec3>& p = aMesh.points;
+    std::sort( ends.begin(), ends.end(), [&]( int a, int b ) { return std::tie( p[(size_t) a], a ) < std::tie( p[(size_t) b], b ); } );
+    ends.erase( std::unique( ends.begin(), ends.end() ), ends.end() );
+
+    auto between = [&]( int a, int b ) // a corner on the side, -1 = none
+    {
+        const Vec3 &from = p[(size_t) a], &to = p[(size_t) b], d = to - from;
+        const double l = length( d ), left = std::min( from[0], to[0] ) - NEAR, right = std::max( from[0], to[0] ) + NEAR;
+        auto         it = std::lower_bound( ends.begin(), ends.end(), left, [&]( int i, double x ) { return p[(size_t) i][0] < x; } );
+
+        for( ; it != ends.end() && p[(size_t) *it][0] <= right; ++it )
+        {
+            const Vec3   v = p[(size_t) *it] - from;
+            const double along = dot( v, d ) / l;
+
+            if( *it != a && *it != b && along > NEAR && along < l - NEAR && length( cross( v, d ) ) / l < NEAR )
+                return *it;
+        }
+
+        return -1;
+    };
+
+    struct Work
+    {
+        std::array<int, 3>  t;
+        std::array<bool, 3> open;
+    };
+
+    std::vector<std::array<int, 3>> corners;
+    std::vector<int>                color;
+    std::vector<Work>               work;
+
+    for( size_t i = 0; i < aMesh.corners.size(); ++i )
+    {
+        const std::array<int, 3>& t = aMesh.corners[i];
+        work.push_back( { t, { balance[key( t[0], t[1] )] != 0, balance[key( t[1], t[2] )] != 0, balance[key( t[2], t[0] )] != 0 } } );
+
+        while( !work.empty() )
+        {
+            Work w = work.back();
+            work.pop_back();
+            bool split = false;
+
+            for( size_t k = 0; k < 3 && !split; ++k )
+            {
+                const int a = w.t[k], b = w.t[( k + 1 ) % 3], c = w.t[( k + 2 ) % 3];
+                const int m = w.open[k] ? between( a, b ) : -1;
+
+                if( m < 0 || m == c )
+                    continue;
+
+                work.push_back( { { a, m, c }, { true, false, w.open[( k + 2 ) % 3] } } );
+                work.push_back( { { m, b, c }, { true, w.open[( k + 1 ) % 3], false } } );
+                split = true;
+            }
+
+            if( !split )
+            {
+                corners.push_back( w.t );
+                color.push_back( aMesh.color[i] );
+            }
+        }
+    }
+
+    aMesh.corners = std::move( corners );
+    aMesh.color = std::move( color );
+}
+
+
 /// The box of a mesh in its most common colour.
 Item boxOf( Writer& aWriter, const Model3D& aMesh, const Vec3& aScale )
 {
@@ -1923,6 +2023,7 @@ std::string BoardStep( const Board& b, const Scene3D* aScene, const StepOptions&
             if( aOptions.parts == StepOptions::Parts::MODELS )
             {
                 triangles = weld( mesh, scale );
+                closeSeams( triangles );
                 pieces = std::move( FaceBuilder( triangles ).pieces );
             }
 
