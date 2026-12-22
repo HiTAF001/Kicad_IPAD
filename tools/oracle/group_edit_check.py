@@ -269,7 +269,12 @@ def main():
 
     for path in boards():
         name = os.path.basename( path )
-        b = pcbnew.LoadBoard( path )
+        b = pcbnew.LoadBoard( path ) if os.path.isfile( path ) else None
+
+        if b is None:
+            print( "%s: cannot be loaded, skipped" % path )
+            continue
+
         bb = b.GetBoundingBox()
 
         if bb.GetWidth() <= 0:
