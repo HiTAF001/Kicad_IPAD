@@ -376,6 +376,8 @@ private:
         }
 
         m_face = append( acc );
+        m_out.faceStart = m_face.first;
+        m_out.faceCount = m_face.second;
     }
 
     bool onBoard( const Pt& p ) const

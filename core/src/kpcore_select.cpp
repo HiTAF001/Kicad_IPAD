@@ -120,19 +120,4 @@ int32_t kp_board_items_since( const kp_board*, int32_t, kp_item*, int32_t )
     return 0;
 }
 
-int32_t kp_cross_footprint( const kp_board*, const kp_board*, int32_t, int32_t )
-{
-    return -1;
-}
-
-int32_t kp_cross_symbols( const kp_board*, const kp_board*, int32_t, int32_t*, int32_t*, int32_t )
-{
-    return 0;
-}
-
-int32_t kp_scene3d_pick( const kp_scene3d*, double, double, double, double, double, double )
-{
-    return -1;
-}
-
 } // extern "C"

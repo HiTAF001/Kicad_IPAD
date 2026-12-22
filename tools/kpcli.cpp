@@ -49,6 +49,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -1352,6 +1353,334 @@ static int cmdSch2Pcb( int argc, char** argv )
     kp_board_free( board );
     kp_doc_free( doc );
     return rc;
+}
+
+
+/// kpcli cross <board.kicad_pcb> <root.kicad_sch> [--symbols] [--check]: cross-probe footprints
+/// to schematic symbols, or schematic symbols to board footprints with --symbols.
+static int cmdCross( int aArgc, char** aArgv )
+{
+    bool               bySymbols = false;
+    bool               check = false;
+    std::vector<char*> args;
+
+    for( int i = 0; i < aArgc; ++i )
+    {
+        if( !strcmp( aArgv[i], "--symbols" ) )
+            bySymbols = true;
+        else if( !strcmp( aArgv[i], "--check" ) )
+            check = true;
+        else
+            args.push_back( aArgv[i] );
+    }
+
+    if( args.size() < 2 )
+    {
+        fprintf( stderr, "usage: kpcli cross <board.kicad_pcb> <root.kicad_sch> [--symbols] [--check]\n" );
+        return 2;
+    }
+
+    kp_board* board = load( args[0] );
+    kp_board* sch = loadSchematic( args[1] );
+
+    if( !board || !sch )
+    {
+        kp_board_free( board );
+        kp_board_free( sch );
+        return 1;
+    }
+
+    struct SymEntry
+    {
+        int32_t     sheet, symbol;
+        std::string ref;
+    };
+
+    const int32_t                  symCount = kp_sch_symbol_count( sch );
+    std::vector<SymEntry>          symEntries;
+    std::map<std::pair<int32_t, int32_t>, std::string> symRefs;
+
+    for( int32_t i = 0; i < symCount; ++i )
+    {
+        int32_t     sheet = 0, sym = 0;
+        const char* ref = "";
+        const char* val = "";
+
+        if( kp_sch_symbol_entry( sch, i, &sheet, &sym, &ref, &val ) )
+        {
+            symEntries.push_back( { sheet, sym, ref ? ref : "" } );
+            symRefs[{ sheet, sym }] = ref ? ref : "";
+        }
+    }
+
+    const int32_t fpCount = kp_board_footprint_count( board );
+
+    if( !bySymbols )
+    {
+        int32_t matchedFp = 0;
+        int32_t totalSyms = 0;
+
+        for( int32_t f = 0; f < fpCount; ++f )
+        {
+            const char* fpRef = kp_board_footprint_ref( board, f );
+            int32_t     n = kp_cross_symbols( board, sch, f, nullptr, nullptr, 0 );
+
+            printf( "fp %d\t%s\t", f, fpRef ? fpRef : "" );
+
+            if( n <= 0 )
+            {
+                printf( "-\n" );
+                continue;
+            }
+
+            ++matchedFp;
+            totalSyms += n;
+            std::vector<int32_t> sheets( (size_t) n ), syms( (size_t) n );
+            kp_cross_symbols( board, sch, f, sheets.data(), syms.data(), n );
+
+            for( int32_t j = 0; j < n; ++j )
+            {
+                auto        it = symRefs.find( { sheets[(size_t) j], syms[(size_t) j] } );
+                const char* r = it != symRefs.end() ? it->second.c_str() : "";
+                printf( "%s%d:%d:%s", j ? " " : "", sheets[(size_t) j], syms[(size_t) j], r );
+            }
+
+            printf( "\n" );
+        }
+
+        printf( "summary footprints=%d matched=%d symbols=%d\n", fpCount, matchedFp, totalSyms );
+    }
+    else
+    {
+        int32_t           matchedSym = 0;
+        std::set<int32_t> matchedFps;
+
+        for( const SymEntry& e : symEntries )
+        {
+            int32_t fp = kp_cross_footprint( board, sch, e.sheet, e.symbol );
+
+            if( fp >= 0 )
+            {
+                const char* fpRef = kp_board_footprint_ref( board, fp );
+                printf( "sym %d:%d\t%s\t%d:%s\n", e.sheet, e.symbol, e.ref.c_str(), fp, fpRef ? fpRef : "" );
+                ++matchedSym;
+                matchedFps.insert( fp );
+            }
+            else
+            {
+                printf( "sym %d:%d\t%s\t-\n", e.sheet, e.symbol, e.ref.c_str() );
+            }
+        }
+
+        printf( "summary symbols=%d matched=%d footprints=%zu\n", symCount, matchedSym, matchedFps.size() );
+    }
+
+    int rc = 0;
+
+    if( check )
+    {
+        int32_t matchedFp = 0;
+        int32_t matchedSym = 0;
+        int32_t mismatches = 0;
+
+        for( int32_t f = 0; f < fpCount; ++f )
+        {
+            int32_t n = kp_cross_symbols( board, sch, f, nullptr, nullptr, 0 );
+
+            if( n <= 0 )
+                continue;
+
+            ++matchedFp;
+            std::vector<int32_t> sheets( (size_t) n ), syms( (size_t) n );
+            kp_cross_symbols( board, sch, f, sheets.data(), syms.data(), n );
+
+            for( int32_t j = 0; j < n; ++j )
+            {
+                int32_t back = kp_cross_footprint( board, sch, sheets[(size_t) j], syms[(size_t) j] );
+
+                if( back != f )
+                {
+                    fprintf( stderr, "mismatch: fp %d -> sym %d:%d -> fp %d\n", f, sheets[(size_t) j],
+                             syms[(size_t) j], back );
+                    ++mismatches;
+                }
+            }
+        }
+
+        for( const SymEntry& e : symEntries )
+        {
+            int32_t fp = kp_cross_footprint( board, sch, e.sheet, e.symbol );
+
+            if( fp < 0 )
+                continue;
+
+            ++matchedSym;
+            int32_t              n = kp_cross_symbols( board, sch, fp, nullptr, nullptr, 0 );
+            std::vector<int32_t> sheets( (size_t) n ), syms( (size_t) n );
+            kp_cross_symbols( board, sch, fp, sheets.data(), syms.data(), n );
+            bool found = false;
+
+            for( int32_t j = 0; j < n; ++j )
+            {
+                if( sheets[(size_t) j] == e.sheet && syms[(size_t) j] == e.symbol )
+                    found = true;
+            }
+
+            if( !found )
+            {
+                fprintf( stderr, "mismatch: sym %d:%d -> fp %d does not list it back\n", e.sheet, e.symbol, fp );
+                ++mismatches;
+            }
+        }
+
+        printf( "check %s matched=%d/%d symbols=%d mismatches=%d\n",
+                ( mismatches == 0 && matchedFp > 0 ) ? "ok" : "FAILED", matchedFp, fpCount, matchedSym, mismatches );
+
+        if( mismatches > 0 || matchedFp == 0 )
+            rc = 1;
+    }
+
+    kp_board_free( sch );
+    kp_board_free( board );
+    return rc;
+}
+
+
+/// kpcli pick3d <board.kicad_pcb> [--models <pack.nlpack>] [--min-rate PCT]: cast straight-down
+/// rays from z = +50 mm onto each footprint's 3D part, before and after releasing scene meshes.
+static int cmdPick3D( int aArgc, char** aArgv )
+{
+    const char*        modelsPath = nullptr;
+    double             minRate = 0.0;
+    std::vector<char*> args;
+
+    for( int i = 0; i < aArgc; ++i )
+    {
+        if( !strcmp( aArgv[i], "--models" ) && i + 1 < aArgc )
+            modelsPath = aArgv[++i];
+        else if( !strcmp( aArgv[i], "--min-rate" ) && i + 1 < aArgc )
+            minRate = atof( aArgv[++i] );
+        else
+            args.push_back( aArgv[i] );
+    }
+
+    if( args.empty() )
+    {
+        fprintf( stderr, "usage: kpcli pick3d <board.kicad_pcb> [--models <pack.nlpack>] [--min-rate PCT]\n" );
+        return 2;
+    }
+
+    kp_board* board = load( args[0] );
+
+    if( !board )
+        return 1;
+
+    std::string packBytes;
+    kp_libpack* pack = nullptr;
+
+    if( modelsPath )
+    {
+        if( !readFile( modelsPath, packBytes ) )
+        {
+            fprintf( stderr, "cannot read %s\n", modelsPath );
+            kp_board_free( board );
+            return 1;
+        }
+
+        char err[256] = { 0 };
+        pack = kp_libpack_open( packBytes.data(), packBytes.size(), err, sizeof( err ) );
+
+        if( !pack )
+        {
+            fprintf( stderr, "%s: %s\n", modelsPath, err );
+            kp_board_free( board );
+            return 1;
+        }
+    }
+
+    kp_scene3d* scene = kp_scene3d_build( board, pack, nullptr );
+
+    if( !scene )
+    {
+        fprintf( stderr, "no 3D view of %s\n", args[0] );
+        kp_libpack_free( pack );
+        kp_board_free( board );
+        return 1;
+    }
+
+    const int32_t     fpCount = kp_board_footprint_count( board );
+    std::vector<char> hasPart( (size_t) std::max( fpCount, 0 ), 0 );
+
+    for( int32_t k = 0; k < kp_scene3d_instance_count( scene ); ++k )
+    {
+        kp_instance3d inst = kp_scene3d_instance( scene, k );
+
+        if( inst.footprint >= 0 && inst.footprint < fpCount )
+            hasPart[(size_t) inst.footprint] = 1;
+    }
+
+    auto sweep = [&]( const char* aLabel ) -> double
+    {
+        int32_t tested = 0;
+        int32_t hits = 0;
+        int32_t direct = 0;
+        int32_t occluded = 0;
+        int32_t backs = 0;
+        int32_t seenThrough = 0; // back-side parts picked by a ray from above
+
+        for( int32_t f = 0; f < fpCount; ++f )
+        {
+            if( !hasPart[(size_t) f] )
+                continue;
+
+            double x = 0.0, y = 0.0, angle = 0.0;
+
+            if( !kp_board_footprint_pose( board, f, &x, &y, &angle ) )
+                continue;
+
+            ++tested;
+
+            // from the part's own side: the board hides a back-side part from above
+            const bool back = kp_board_footprint_back( board, f ) != 0;
+            backs += back ? 1 : 0;
+            int32_t    hit = kp_scene3d_pick( scene, x, -y, back ? -50.0 : 50.0, 0.0, 0.0, back ? 1.0 : -1.0 );
+
+            if( back && kp_scene3d_pick( scene, x, -y, 50.0, 0.0, 0.0, -1.0 ) == f )
+                ++seenThrough;
+
+            if( hit == f )
+            {
+                ++hits;
+                ++direct;
+            }
+            else if( hit >= 0 )
+            {
+                ++hits;
+                ++occluded;
+            }
+            else
+            {
+                const char* ref = kp_board_footprint_ref( board, f );
+                printf( "  miss (%s): fp %d (%s) at (%.3f, %.3f)\n", aLabel, f, ref ? ref : "", x, y );
+            }
+        }
+
+        const double rate = tested > 0 ? 100.0 * double( hits ) / double( tested ) : 0.0;
+        printf( "pick3d %s: hits=%d/%d (%.1f%%, direct=%d, occluded=%d, footprints=%d, back=%d, seen through the "
+                "board=%d)\n", aLabel, hits, tested, rate, direct, occluded, fpCount, backs, seenThrough );
+        return seenThrough > 0 ? 0.0 : rate;
+    };
+
+    const double rateMeshes = sweep( "meshes" );
+    const bool   missEmptyMeshes = kp_scene3d_pick( scene, 1e6, 1e6, 50.0, 0.0, 0.0, -1.0 ) == -1;
+    kp_scene3d_release_meshes( scene );
+    const double rateReleased = sweep( "released" );
+    const bool   missEmptyReleased = kp_scene3d_pick( scene, 1e6, 1e6, 50.0, 0.0, 0.0, -1.0 ) == -1;
+
+    kp_scene3d_free( scene );
+    kp_libpack_free( pack );
+    kp_board_free( board );
+    return ( rateMeshes >= minRate && rateReleased >= minRate && missEmptyMeshes && missEmptyReleased ) ? 0 : 1;
 }
 
 
@@ -3666,6 +3995,9 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "sch2pcb" ) )
         return cmdSch2Pcb( argc - 2, argv + 2 );
 
+    if( argc >= 4 && !strcmp( argv[1], "cross" ) )
+        return cmdCross( argc - 2, argv + 2 );
+
     if( argc >= 3 && !strcmp( argv[1], "newboard" ) )
     {
         char    err[512] = { 0 };
@@ -3732,6 +4064,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
         return CmdCheckCamera( argv[2], load );
 
+    if( argc >= 3 && !strcmp( argv[1], "pick3d" ) )
+        return cmdPick3D( argc - 2, argv + 2 );
+
     if( argc >= 5 && !strcmp( argv[1], "pick" ) )
         return cmdPick( argv[2], atof( argv[3] ), atof( argv[4] ), argc >= 6 ? atof( argv[5] ) : 0.2 );
 
@@ -3774,6 +4109,7 @@ int main( int argc, char** argv )
                      "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"
                      "                 [--zoom F] [--move X Y] [--list]\n"
                      "  kpcli check3d <file>\n"
+                     "  kpcli pick3d <file> [--models <pack>] [--min-rate PCT]  (3D ray pick hit rate across footprints)\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
@@ -3789,6 +4125,7 @@ int main( int argc, char** argv )
                      "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n"
                      "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb] [--fp-dir DIR]  (plan of Update PCB from Schematic;\n"
                      "             with out.kicad_pcb the update is applied and the board saved)\n"
+                     "  kpcli cross <board.kicad_pcb> <root.kicad_sch> [--symbols] [--check]  (cross-probe footprints and schematic symbols)\n"
                      "  kpcli fpgen <package.json> <out.kicad_mod|->   (footprint from package dimensions, IPC-7351B)\n"
                      "  kpcli symgen <pins.json> <out.kicad_sym|->     (symbol from a pin list)\n"
                      "  kpcli symlib <library.kicad_sym|-new> <symbols.kicad_sym> <out>   (add / replace symbols)\n"

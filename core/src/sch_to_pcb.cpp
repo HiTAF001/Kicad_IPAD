@@ -358,9 +358,10 @@ struct Component
     std::vector<std::pair<std::string, std::string>> fields;
     bool                     dnp = false, excludeFromBom = false, excludeFromPosFiles = false;
     std::string              path;  ///< "/sheet uuids/symbol uuid" of the primary unit as the file spells it
-    std::string              sheetName, sheetFile; ///< "/" or "/A/B/", and the sheet's file name
-    std::vector<std::string> keys;  ///< normalised paths of all its units
-    std::vector<PinNet>      pins;  ///< sorted by net name, like the netlist
+    std::string               sheetName, sheetFile; ///< "/" or "/A/B/", and the sheet's file name
+    std::vector<std::string>  keys;  ///< normalised paths of all its units
+    std::vector<SchSymbolRef> units; ///< (sheet, symbol) of all its units, on any sheet
+    std::vector<PinNet>       pins;  ///< sorted by net name, like the netlist
     std::unordered_map<std::string, std::vector<size_t>> byPad;
 
     /// KiCad's COMPONENT::GetNet: the first net of the pad, but a net the user named wins over
@@ -408,7 +409,8 @@ struct Collected
 };
 
 
-Collected collectComponents( const Schematic& aSch )
+/// Collect board-going components from a schematic; skips pin/net extraction when aWithPins is false.
+Collected collectComponents( const Schematic& aSch, bool aWithPins = true )
 {
     Collected out;
 
@@ -424,7 +426,9 @@ Collected collectComponents( const Schematic& aSch )
             continue;
 
         const SchScreen& sc = aSch.screens[(size_t) node.screen];
-        pinBase[si] = SchematicPinBase( aSch, sc );
+
+        if( aWithPins )
+            pinBase[si] = SchematicPinBase( aSch, sc );
 
         for( size_t s = 0; s < sc.symbols.size(); ++s )
         {
@@ -484,7 +488,17 @@ Collected collectComponents( const Schematic& aSch )
             const SchSymbol& sym = sc.symbols[p.symbol];
 
             if( p.lib->unitCount > 1 && !multiSeen.insert( p.ref ).second )
+            {
+                auto existing = firstOfRef.find( p.ref );
+
+                if( existing != firstOfRef.end() )
+                {
+                    for( size_t m : groups[lowerAscii( p.ref )] )
+                        out.comps[existing->second].units.push_back( { (int) si, (int) placed[m].symbol } );
+                }
+
                 continue;
+            }
 
             Component c;
             c.ref = p.ref;
@@ -509,6 +523,7 @@ Collected collectComponents( const Schematic& aSch )
             {
                 const SchSymbol& unit = sc.symbols[placed[m].symbol];
                 c.keys.push_back( normalizePath( ( node.path == "/" ? std::string() : node.path ) + "/" + unit.uuid ) );
+                c.units.push_back( { (int) si, (int) placed[m].symbol } );
             }
 
             // fields as the netlist exporter gives them (addSymbolFields): user fields, then
@@ -567,6 +582,9 @@ Collected collectComponents( const Schematic& aSch )
     }
 
     out.symbols = (int) out.comps.size();
+
+    if( !aWithPins )
+        return out;
 
     // pins, from every placed unit; they belong to the first component with their reference
     struct Raw
@@ -797,10 +815,155 @@ bool hasAttr( const Footprint& aFp, const char* aName )
     return std::find( aFp.attrs.begin(), aFp.attrs.end(), aName ) != aFp.attrs.end();
 }
 
+
+/// Match collected schematic components and board footprints: by symbol path, then by reference.
+/// Board-only footprints are left out (Update PCB) unless aBoardOnly (cross-probing, which KiCad
+/// does by reference whatever the footprint's attributes).
+SchPcbMatch matchComponents( const std::vector<Component>& aComps, const Schematic& aSch, const Board& aBoard,
+                             bool aBoardOnly = false )
+{
+    SchPcbMatch out;
+    out.footprintOfComponent.assign( aComps.size(), -1 );
+    out.matchedByReference.assign( aComps.size(), 0 );
+    out.footprintUsed.assign( aBoard.footprints.size(), 0 );
+
+    std::unordered_map<std::string, std::vector<int>> fpByPath, fpByRef;
+    std::unordered_set<std::string>                   allKeys;
+
+    for( const Component& c : aComps )
+        allKeys.insert( c.keys.begin(), c.keys.end() );
+
+    for( size_t i = 0; i < aBoard.footprints.size(); ++i )
+    {
+        const Footprint& fp = aBoard.footprints[i];
+
+        if( !aBoardOnly && isBoardOnly( fp ) )
+        {
+            out.footprintUsed[i] = 1; // "not in schematic": never matched, never reported
+            continue;
+        }
+
+        if( !fp.path.empty() )
+            fpByPath[normalizePath( fp.path )].push_back( (int) i );
+
+        fpByRef[lowerAscii( fp.reference )].push_back( (int) i );
+    }
+
+    auto prefer = [&]( const std::vector<int>& aCandidates, const Component& aComp ) -> int
+    {
+        int first = -1;
+
+        for( int f : aCandidates )
+        {
+            if( out.footprintUsed[(size_t) f] )
+                continue;
+
+            if( first < 0 )
+                first = f;
+
+            if( aComp.footprint.empty() || fpidsEquivalent( aBoard.footprints[(size_t) f].libId, aComp.footprint ) )
+                return f;
+        }
+
+        return first;
+    };
+
+    for( size_t c = 0; c < aComps.size(); ++c )
+    {
+        for( const std::string& key : aComps[c].keys )
+        {
+            auto it = fpByPath.find( key );
+
+            if( it == fpByPath.end() )
+                continue;
+
+            int f = prefer( it->second, aComps[c] );
+
+            if( f >= 0 )
+            {
+                out.footprintOfComponent[c] = f;
+                out.footprintUsed[(size_t) f] = 1;
+                break;
+            }
+        }
+    }
+
+    for( size_t c = 0; c < aComps.size(); ++c )
+    {
+        if( out.footprintOfComponent[c] >= 0 )
+            continue;
+
+        auto it = fpByRef.find( lowerAscii( aComps[c].ref ) );
+
+        if( it == fpByRef.end() )
+            continue;
+
+        // footprints that belong to another symbol by their path are not taken over
+        std::vector<int> free;
+
+        for( int f : it->second )
+        {
+            const std::string& path = aBoard.footprints[(size_t) f].path;
+
+            if( path.empty() || !allKeys.count( normalizePath( path ) ) )
+                free.push_back( f );
+        }
+
+        int f = prefer( free, aComps[c] );
+
+        if( f >= 0 )
+        {
+            out.footprintOfComponent[c] = f;
+            out.footprintUsed[(size_t) f] = 1;
+            out.matchedByReference[c] = 1;
+        }
+    }
+
+    out.symbolsOfFootprint.resize( aBoard.footprints.size() );
+    out.footprintOfSymbol.resize( aSch.sheets.size() );
+
+    for( size_t si = 0; si < aSch.sheets.size(); ++si )
+    {
+        const SheetNode& node = aSch.sheets[si];
+
+        if( node.screen >= 0 && node.screen < (int) aSch.screens.size() )
+            out.footprintOfSymbol[si].assign( aSch.screens[(size_t) node.screen].symbols.size(), -1 );
+    }
+
+    for( size_t c = 0; c < aComps.size(); ++c )
+    {
+        int fp = out.footprintOfComponent[c];
+
+        if( fp < 0 )
+            continue;
+
+        for( const SchSymbolRef& u : aComps[c].units )
+        {
+            out.symbolsOfFootprint[(size_t) fp].push_back( u );
+
+            if( u.sheet >= 0 && u.sheet < (int) out.footprintOfSymbol.size()
+                && u.symbol >= 0 && u.symbol < (int) out.footprintOfSymbol[(size_t) u.sheet].size() )
+            {
+                out.footprintOfSymbol[(size_t) u.sheet][(size_t) u.symbol] = fp;
+            }
+        }
+    }
+
+    return out;
+}
+
 } // anonymous namespace
 
 
 // ---------------------------------------------------------------------------------------- plan
+
+/// Match schematic symbols and board footprints by symbol path, then by reference designator.
+SchPcbMatch MatchSchematicToBoard( const Schematic& aSch, const Board& aBoard )
+{
+    const Collected col = collectComponents( aSch, false );
+    return matchComponents( col.comps, aSch, aBoard, true );
+}
+
 
 void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan )
 {
@@ -840,99 +1003,10 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
     }
 
     // ---- match symbols and footprints: by symbol path, then by reference designator
-    std::vector<int>  fpOfComp( comps.size(), -1 );
-    std::vector<char> byRef( comps.size(), 0 ), fpUsed( aBoard.footprints.size(), 0 );
-    std::unordered_map<std::string, std::vector<int>> fpByPath, fpByRef;
-    std::unordered_set<std::string>                   allKeys;
-
-    for( const Component& c : comps )
-        allKeys.insert( c.keys.begin(), c.keys.end() );
-
-    for( size_t i = 0; i < aBoard.footprints.size(); ++i )
-    {
-        const Footprint& fp = aBoard.footprints[i];
-
-        if( isBoardOnly( fp ) )
-        {
-            fpUsed[i] = 1; // "not in schematic": never matched, never reported
-            continue;
-        }
-
-        if( !fp.path.empty() )
-            fpByPath[normalizePath( fp.path )].push_back( (int) i );
-
-        fpByRef[lowerAscii( fp.reference )].push_back( (int) i );
-    }
-
-    auto prefer = [&]( const std::vector<int>& aCandidates, const Component& aComp ) -> int
-    {
-        int first = -1;
-
-        for( int f : aCandidates )
-        {
-            if( fpUsed[(size_t) f] )
-                continue;
-
-            if( first < 0 )
-                first = f;
-
-            if( aComp.footprint.empty() || fpidsEquivalent( aBoard.footprints[(size_t) f].libId, aComp.footprint ) )
-                return f;
-        }
-
-        return first;
-    };
-
-    for( size_t c = 0; c < comps.size(); ++c )
-    {
-        for( const std::string& key : comps[c].keys )
-        {
-            auto it = fpByPath.find( key );
-
-            if( it == fpByPath.end() )
-                continue;
-
-            int f = prefer( it->second, comps[c] );
-
-            if( f >= 0 )
-            {
-                fpOfComp[c] = f;
-                fpUsed[(size_t) f] = 1;
-                break;
-            }
-        }
-    }
-
-    for( size_t c = 0; c < comps.size(); ++c )
-    {
-        if( fpOfComp[c] >= 0 )
-            continue;
-
-        auto it = fpByRef.find( lowerAscii( comps[c].ref ) );
-
-        if( it == fpByRef.end() )
-            continue;
-
-        // footprints that belong to another symbol by their path are not taken over
-        std::vector<int> free;
-
-        for( int f : it->second )
-        {
-            const std::string& path = aBoard.footprints[(size_t) f].path;
-
-            if( path.empty() || !allKeys.count( normalizePath( path ) ) )
-                free.push_back( f );
-        }
-
-        int f = prefer( free, comps[c] );
-
-        if( f >= 0 )
-        {
-            fpOfComp[c] = f;
-            fpUsed[(size_t) f] = 1;
-            byRef[c] = 1;
-        }
-    }
+    const SchPcbMatch        match = matchComponents( comps, aSch, aBoard );
+    const std::vector<int>&  fpOfComp = match.footprintOfComponent;
+    const std::vector<char>& byRef = match.matchedByReference;
+    const std::vector<char>& fpUsed = match.footprintUsed;
 
     // ---- decisions per footprint
     std::vector<FootprintDecision> decisions;

@@ -20,6 +20,7 @@
 #include "gerber.h"
 #include "schematic.h"
 #include "sch_erc.h"
+#include "sch_to_pcb.h"
 #include "part_models.h"
 #include "scene3d.h"
 #include "sch_pick.h"
@@ -73,6 +74,8 @@ struct kp_board
     const void*        docOwner = nullptr;
     uint64_t           docState = 0;
     std::unique_ptr<kp::CopperIndex> copper; // built on first use (routing, checks)
+    std::weak_ptr<const kp::Schematic> crossSch;
+    kp::SchPcbMatch                    crossMatch;
 
     const kp::CopperIndex& Copper()
     {
@@ -197,6 +200,68 @@ extern "C" int32_t kp_sch_symbol_entry( const kp_board* board, int32_t i, int32_
         *value = e.value.c_str();
 
     return 1;
+}
+
+
+/// Return the cached symbol/footprint match between a PCB and a schematic hierarchy.
+static const kp::SchPcbMatch& crossMatchFor( const kp_board* aPcb, const kp_board* aSch )
+{
+    kp_board* pcb = const_cast<kp_board*>( aPcb );
+
+    if( pcb->crossSch.lock() != aSch->sch )
+    {
+        pcb->crossMatch = kp::MatchSchematicToBoard( *aSch->sch, aPcb->board );
+        pcb->crossSch = aSch->sch;
+    }
+
+    return pcb->crossMatch;
+}
+
+
+/// Footprint index of a schematic symbol (by path, then by reference), -1 if none.
+extern "C" int32_t kp_cross_footprint( const kp_board* aPcb, const kp_board* aSch, int32_t aSheet, int32_t aSymbol )
+{
+    if( !aPcb || aPcb->sch || !aSch || !aSch->sch )
+        return -1;
+
+    const kp::SchPcbMatch& match = crossMatchFor( aPcb, aSch );
+
+    if( aSheet < 0 || aSheet >= (int32_t) match.footprintOfSymbol.size() )
+        return -1;
+
+    const auto& row = match.footprintOfSymbol[(size_t) aSheet];
+
+    if( aSymbol < 0 || aSymbol >= (int32_t) row.size() )
+        return -1;
+
+    return row[(size_t) aSymbol];
+}
+
+
+/// All (sheet, symbol) units of a board footprint across the schematic hierarchy.
+extern "C" int32_t kp_cross_symbols( const kp_board* aPcb, const kp_board* aSch, int32_t aFootprint, int32_t* aSheets,
+                                     int32_t* aSymbols, int32_t aMaxOut )
+{
+    if( !aPcb || aPcb->sch || !aSch || !aSch->sch )
+        return 0;
+
+    const kp::SchPcbMatch& match = crossMatchFor( aPcb, aSch );
+
+    if( aFootprint < 0 || aFootprint >= (int32_t) match.symbolsOfFootprint.size() )
+        return 0;
+
+    const auto& list = match.symbolsOfFootprint[(size_t) aFootprint];
+
+    for( int32_t i = 0; i < (int32_t) list.size() && i < aMaxOut; ++i )
+    {
+        if( aSheets )
+            aSheets[i] = list[(size_t) i].sheet;
+
+        if( aSymbols )
+            aSymbols[i] = list[(size_t) i].symbol;
+    }
+
+    return (int32_t) list.size();
 }
 
 
@@ -2753,8 +2818,6 @@ extern "C" int32_t kp_sch_snap( const kp_board* board, double x, double y, doubl
 
 // ---- Phase 7: update PCB from schematic
 
-#include "sch_to_pcb.h"
-
 struct kp_pcb_update
 {
     kp::PcbUpdate plan;
@@ -4011,7 +4074,19 @@ struct kp_part_models
 
 struct kp_scene3d
 {
-    kp::Scene3D scene;
+    struct PickBox
+    {
+        bool   valid = false;
+        bool   invertible = false;
+        double bmin[3] = { 0, 0, 0 }; ///< local mesh box when invertible, world AABB otherwise
+        double bmax[3] = { 0, 0, 0 };
+        double inv[9] = { 0 };        ///< inverse of the upper-left 3x3 of Instance3D::matrix
+        double trans[3] = { 0, 0, 0 };
+    };
+
+    kp::Scene3D          scene;
+    std::vector<PickBox> pickBoxes; ///< one per scene.instances, kept after kp_scene3d_release_meshes
+    std::vector<float>   pickFace;  ///< the board's outline as triangles (x0 y0 x1 y1 x2 y2, board frame)
 
     const kp::Model3D* Mesh( int32_t aIndex ) const
     {
@@ -4024,6 +4099,126 @@ struct kp_scene3d
                            double( scene.max[2] ) - scene.min[2] );
     }
 };
+
+
+/// Transform a local mesh point by a 3x4 row-major instance matrix into the 3D world frame.
+static void transformPoint3D( const std::array<float, 12>& aMat, const float aPt[3], double aOut[3] )
+{
+    for( int r = 0; r < 3; ++r )
+    {
+        const float* row = &aMat[(size_t) r * 4];
+        aOut[r] = double( row[0] ) * aPt[0] + double( row[1] ) * aPt[1] + double( row[2] ) * aPt[2] + double( row[3] );
+    }
+}
+
+
+/// Build per-instance oriented bounding boxes from the scene's meshes before they can be released.
+static void buildScene3DPickBoxes( kp_scene3d& aScene )
+{
+    const size_t nMeshes = aScene.scene.meshes.size();
+    std::vector<bool>                  meshValid( nMeshes, false );
+    std::vector<std::array<double, 3>> meshMin( nMeshes ), meshMax( nMeshes );
+
+    for( size_t mi = 0; mi < nMeshes; ++mi )
+    {
+        const kp::Model3D& m = aScene.scene.meshes[mi];
+
+        if( m.vertices.empty() )
+            continue;
+
+        double lo[3] = { m.vertices[0].pos[0], m.vertices[0].pos[1], m.vertices[0].pos[2] };
+        double hi[3] = { lo[0], lo[1], lo[2] };
+
+        for( const kp::Vertex3& v : m.vertices )
+        {
+            for( int k = 0; k < 3; ++k )
+            {
+                lo[k] = std::min( lo[k], double( v.pos[k] ) );
+                hi[k] = std::max( hi[k], double( v.pos[k] ) );
+            }
+        }
+
+        meshValid[mi] = true;
+        meshMin[mi] = { lo[0], lo[1], lo[2] };
+        meshMax[mi] = { hi[0], hi[1], hi[2] };
+    }
+
+    aScene.pickBoxes.clear();
+    aScene.pickBoxes.resize( aScene.scene.instances.size() );
+
+    for( size_t i = 0; i < aScene.scene.instances.size(); ++i )
+    {
+        const kp::Instance3D& inst = aScene.scene.instances[i];
+
+        if( inst.mesh < 0 || size_t( inst.mesh ) >= nMeshes || !meshValid[size_t( inst.mesh )] )
+            continue;
+
+        kp_scene3d::PickBox& box = aScene.pickBoxes[i];
+        const auto&          lo = meshMin[size_t( inst.mesh )];
+        const auto&          hi = meshMax[size_t( inst.mesh )];
+        const auto&          m = inst.matrix;
+
+        const double a00 = m[0], a01 = m[1], a02 = m[2];
+        const double a10 = m[4], a11 = m[5], a12 = m[6];
+        const double a20 = m[8], a21 = m[9], a22 = m[10];
+
+        const double c00 = a11 * a22 - a12 * a21;
+        const double c01 = a12 * a20 - a10 * a22;
+        const double c02 = a10 * a21 - a11 * a20;
+        const double det = a00 * c00 + a01 * c01 + a02 * c02;
+
+        box.valid = true;
+        box.trans[0] = m[3];
+        box.trans[1] = m[7];
+        box.trans[2] = m[11];
+
+        if( std::abs( det ) > 1e-18 )
+        {
+            const double invDet = 1.0 / det;
+            box.invertible = true;
+            box.inv[0] = c00 * invDet;
+            box.inv[1] = ( a02 * a21 - a01 * a22 ) * invDet;
+            box.inv[2] = ( a01 * a12 - a02 * a11 ) * invDet;
+            box.inv[3] = c01 * invDet;
+            box.inv[4] = ( a00 * a22 - a02 * a20 ) * invDet;
+            box.inv[5] = ( a02 * a10 - a00 * a12 ) * invDet;
+            box.inv[6] = c02 * invDet;
+            box.inv[7] = ( a01 * a20 - a00 * a21 ) * invDet;
+            box.inv[8] = ( a00 * a11 - a01 * a10 ) * invDet;
+
+            for( int k = 0; k < 3; ++k )
+            {
+                box.bmin[k] = lo[size_t( k )];
+                box.bmax[k] = hi[size_t( k )];
+            }
+        }
+        else
+        {
+            box.invertible = false;
+
+            for( int k = 0; k < 3; ++k )
+            {
+                box.bmin[k] = 1e30;
+                box.bmax[k] = -1e30;
+            }
+
+            for( int corner = 0; corner < 8; ++corner )
+            {
+                float  pt[3] = { float( ( corner & 1 ) ? hi[0] : lo[0] ),
+                                 float( ( corner & 2 ) ? hi[1] : lo[1] ),
+                                 float( ( corner & 4 ) ? hi[2] : lo[2] ) };
+                double w[3];
+                transformPoint3D( m, pt, w );
+
+                for( int k = 0; k < 3; ++k )
+                {
+                    box.bmin[k] = std::min( box.bmin[k], w[k] );
+                    box.bmax[k] = std::max( box.bmax[k], w[k] );
+                }
+            }
+        }
+    }
+}
 
 
 extern "C" kp_part_models* kp_part_models_create( void )
@@ -4099,6 +4294,22 @@ extern "C" kp_scene3d* kp_scene3d_build( const kp_board* board, const kp_libpack
 
         kp::BuildScene3D( board->board, released ? fresh : board->mesh, models ? &models->pack : nullptr,
                           own ? &own->models : nullptr, out->scene );
+        buildScene3DPickBoxes( *out );
+
+        // the board hides what is behind it, also after the flat triangles are released
+        const kp::Scene3D& sc = out->scene;
+
+        for( uint32_t k = sc.faceStart; k < sc.faceStart + sc.faceCount && k < sc.flatIndices.size(); ++k )
+        {
+            const size_t v = size_t( sc.flatIndices[k] ) * 2;
+
+            if( v + 1 < sc.flatVertices.size() )
+            {
+                out->pickFace.push_back( sc.flatVertices[v] );
+                out->pickFace.push_back( sc.flatVertices[v + 1] );
+            }
+        }
+
         return out.release();
     }
     catch( const std::exception& )
@@ -4197,6 +4408,228 @@ extern "C" kp_instance3d kp_scene3d_instance( const kp_scene3d* scene, int32_t i
     out.translucent = i.translucent ? 1 : 0;
     std::copy( i.matrix.begin(), i.matrix.end(), out.matrix );
     return out;
+}
+
+
+/// Intersect a world-space ray with a stored instance oriented box; sets aOutT to hit distance >= 0.
+static bool rayPickBoxHit( const kp_scene3d::PickBox& aBox, const double aO[3], const double aD[3], double& aOutT )
+{
+    if( !aBox.valid )
+        return false;
+
+    double ro[3], rd[3];
+
+    if( aBox.invertible )
+    {
+        const double ox = aO[0] - aBox.trans[0];
+        const double oy = aO[1] - aBox.trans[1];
+        const double oz = aO[2] - aBox.trans[2];
+
+        for( int r = 0; r < 3; ++r )
+        {
+            const double* row = &aBox.inv[r * 3];
+            ro[r] = row[0] * ox + row[1] * oy + row[2] * oz;
+            rd[r] = row[0] * aD[0] + row[1] * aD[1] + row[2] * aD[2];
+        }
+    }
+    else
+    {
+        for( int r = 0; r < 3; ++r )
+        {
+            ro[r] = aO[r];
+            rd[r] = aD[r];
+        }
+    }
+
+    double tMin = -1e30;
+    double tMax = 1e30;
+
+    for( int axis = 0; axis < 3; ++axis )
+    {
+        if( std::abs( rd[axis] ) < 1e-12 )
+        {
+            if( ro[axis] < aBox.bmin[axis] - 1e-9 || ro[axis] > aBox.bmax[axis] + 1e-9 )
+                return false;
+
+            continue;
+        }
+
+        const double invD = 1.0 / rd[axis];
+        double       t0 = ( aBox.bmin[axis] - ro[axis] ) * invD;
+        double       t1 = ( aBox.bmax[axis] - ro[axis] ) * invD;
+
+        if( t0 > t1 )
+            std::swap( t0, t1 );
+
+        tMin = std::max( tMin, t0 );
+        tMax = std::min( tMax, t1 );
+
+        if( tMax < tMin - 1e-9 )
+            return false;
+    }
+
+    if( tMax < 0.0 )
+        return false;
+
+    aOutT = tMin > 0.0 ? tMin : 0.0;
+    return true;
+}
+
+
+/// Double-sided Moller-Trumbore ray-triangle intersection in world space; sets aOutT >= 0 on hit.
+static bool rayTriangleHit( const double aO[3], const double aD[3], const double aV0[3], const double aV1[3],
+                            const double aV2[3], double& aOutT )
+{
+    const double e1[3] = { aV1[0] - aV0[0], aV1[1] - aV0[1], aV1[2] - aV0[2] };
+    const double e2[3] = { aV2[0] - aV0[0], aV2[1] - aV0[1], aV2[2] - aV0[2] };
+    const double p[3] = { aD[1] * e2[2] - aD[2] * e2[1],
+                          aD[2] * e2[0] - aD[0] * e2[2],
+                          aD[0] * e2[1] - aD[1] * e2[0] };
+    const double det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+
+    if( std::abs( det ) < 1e-12 )
+        return false;
+
+    const double invDet = 1.0 / det;
+    const double tv[3] = { aO[0] - aV0[0], aO[1] - aV0[1], aO[2] - aV0[2] };
+    const double u = ( tv[0] * p[0] + tv[1] * p[1] + tv[2] * p[2] ) * invDet;
+
+    if( u < -1e-7 || u > 1.0 + 1e-7 )
+        return false;
+
+    const double q[3] = { tv[1] * e1[2] - tv[2] * e1[1],
+                          tv[2] * e1[0] - tv[0] * e1[2],
+                          tv[0] * e1[1] - tv[1] * e1[0] };
+    const double v = ( aD[0] * q[0] + aD[1] * q[1] + aD[2] * q[2] ) * invDet;
+
+    if( v < -1e-7 || u + v > 1.0 + 1e-7 )
+        return false;
+
+    const double t = ( e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2] ) * invDet;
+
+    if( t < 0.0 )
+        return false;
+
+    aOutT = t;
+    return true;
+}
+
+
+/// Board footprint whose 3D part a world-space ray hits first (-1 if none); works after release.
+extern "C" int32_t kp_scene3d_pick( const kp_scene3d* aScene, double aOx, double aOy, double aOz, double aDx,
+                                    double aDy, double aDz )
+{
+    if( !aScene )
+        return -1;
+
+    const double len = std::sqrt( aDx * aDx + aDy * aDy + aDz * aDz );
+
+    if( len < 1e-12 )
+        return -1;
+
+    const double o[3] = { aOx, aOy, aOz };
+    const double d[3] = { aDx / len, aDy / len, aDz / len };
+
+    struct BoxHit
+    {
+        double t;
+        size_t instance;
+    };
+
+    // where the ray meets the board's face on its side (world: x, -y, z; the board is z 0..thickness)
+    double boardT = 1e30;
+    {
+        const double zFace = o[2] >= aScene->scene.thickness ? aScene->scene.thickness : 0.0;
+        const bool   faces = ( o[2] >= aScene->scene.thickness && d[2] < 0 ) || ( o[2] <= 0 && d[2] > 0 );
+        const double t = faces ? ( zFace - o[2] ) / d[2] : -1;
+        const double px = o[0] + d[0] * t, py = -( o[1] + d[1] * t );
+        const std::vector<float>& f = aScene->pickFace;
+
+        for( size_t k = 0; t > 0 && k + 5 < f.size(); k += 6 )
+        {
+            auto side = [&]( size_t a, size_t b )
+            { return ( f[b] - f[a] ) * ( py - f[a + 1] ) - ( f[b + 1] - f[a + 1] ) * ( px - f[a] ); };
+            const double s0 = side( k, k + 2 ), s1 = side( k + 2, k + 4 ), s2 = side( k + 4, k );
+
+            if( ( s0 >= 0 && s1 >= 0 && s2 >= 0 ) || ( s0 <= 0 && s1 <= 0 && s2 <= 0 ) )
+            {
+                boardT = t;
+                break;
+            }
+        }
+    }
+
+    std::vector<BoxHit> hits;
+    double              bestBoxT = 1e30;
+    int32_t             bestBoxFp = -1;
+
+    for( size_t i = 0; i < aScene->scene.instances.size() && i < aScene->pickBoxes.size(); ++i )
+    {
+        const kp::Instance3D& inst = aScene->scene.instances[i];
+
+        if( inst.footprint < 0 )
+            continue;
+
+        double tBox = 0.0;
+
+        if( !rayPickBoxHit( aScene->pickBoxes[i], o, d, tBox ) || tBox > boardT )
+            continue;
+
+        hits.push_back( { tBox, i } );
+
+        if( tBox < bestBoxT )
+        {
+            bestBoxT = tBox;
+            bestBoxFp = inst.footprint;
+        }
+    }
+
+    if( hits.empty() )
+        return -1;
+
+    std::sort( hits.begin(), hits.end(), []( const BoxHit& a, const BoxHit& b ) { return a.t < b.t; } );
+
+    double  bestTriT = 1e30;
+    int32_t bestTriFp = -1;
+
+    for( const BoxHit& h : hits )
+    {
+        if( bestTriFp >= 0 && h.t > bestTriT )
+            break;
+
+        const kp::Instance3D& inst = aScene->scene.instances[h.instance];
+        const kp::Model3D*    mesh = aScene->Mesh( inst.mesh );
+
+        if( !mesh || mesh->vertices.empty() || mesh->indices.size() < 3 )
+            continue;
+
+        const size_t nv = mesh->vertices.size();
+
+        for( size_t t = 0; t + 2 < mesh->indices.size(); t += 3 )
+        {
+            const uint32_t i0 = mesh->indices[t];
+            const uint32_t i1 = mesh->indices[t + 1];
+            const uint32_t i2 = mesh->indices[t + 2];
+
+            if( i0 >= nv || i1 >= nv || i2 >= nv )
+                continue;
+
+            double v0[3], v1[3], v2[3];
+            transformPoint3D( inst.matrix, mesh->vertices[i0].pos, v0 );
+            transformPoint3D( inst.matrix, mesh->vertices[i1].pos, v1 );
+            transformPoint3D( inst.matrix, mesh->vertices[i2].pos, v2 );
+
+            double triT = 0.0;
+
+            if( rayTriangleHit( o, d, v0, v1, v2, triT ) && triT < bestTriT && triT <= boardT )
+            {
+                bestTriT = triT;
+                bestTriFp = inst.footprint;
+            }
+        }
+    }
+
+    return bestTriFp >= 0 ? bestTriFp : bestBoxFp;
 }
 
 
