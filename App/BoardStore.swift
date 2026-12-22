@@ -2577,24 +2577,13 @@ final class BoardStore: ObservableObject {
 
         guard let url else { return }
 
-        if let folder = projectFolderURL, let pro = project?.projectFile {
-            let proURL = folder.appendingPathComponent(pro.name)
-            projectRulesURL = proURL
-            if !pro.data.isEmpty {
-                projectRules = pro.data
-                projectRulesName = proURL.lastPathComponent
-            } else if let data = try? FileReader.read(url: proURL), !data.isEmpty {
-                projectRules = data
-                projectRulesName = proURL.lastPathComponent
-            }
-        } else {
-            let pro = url.deletingPathExtension().appendingPathExtension("kicad_pro")
-            projectRulesURL = pro
+        // the board's own project only: a folder may hold others, and Board setup writes this file
+        let pro = url.deletingPathExtension().appendingPathExtension("kicad_pro")
+        projectRulesURL = pro
 
-            if let data = try? FileReader.read(url: pro), !data.isEmpty {
-                projectRules = data
-                projectRulesName = pro.lastPathComponent
-            }
+        if let data = try? FileReader.read(url: pro), !data.isEmpty {
+            projectRules = data
+            projectRulesName = pro.lastPathComponent
         }
 
         // KiCad keeps custom rules next to the project file; it may not exist yet
@@ -2735,6 +2724,12 @@ final class BoardStore: ObservableObject {
             try FileWriter.write(text, to: url)
             projectRules = text
             projectRulesName = url.lastPathComponent
+
+            // the copy the schematic's checks use
+            if let name = project?.projectFile?.name, folder.appendingPathComponent(name).path == url.path {
+                project?.projectFile = (name: name, data: text)
+            }
+
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
 
             if drcReport != nil {
