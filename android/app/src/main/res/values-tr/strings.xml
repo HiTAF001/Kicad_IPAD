@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Önce tasarım kontrolünü çalıştırın</string>
     <string name="t_save_zip">ZIP\'i kaydet…</string>
     <string name="t_done">Bitti</string>
+    <string name="t_layer">Katman</string>
     <string name="t_coordinates_from_the_drill_place_origin">Koordinatlar delme/dizgi orijininden</string>
     <string name="t_rules">Kurallar: %1$s</string>
     <string name="t_rules_project_file">Kurallar: proje dosyası</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">Ön yüze taşındı</string>
     <string name="t_the_clipboard_holds_no_schematic_items">Panoda şema öğesi yok.</string>
     <string name="t_the_clipboard_holds_no_board_items">Panoda kart öğesi yok.</string>
+    <string name="t_add_text">Yazı ekle</string>
+    <string name="t_text_properties">Yazı özellikleri</string>
+    <string name="t_shape_properties">Şekil özellikleri</string>
+    <string name="t_shape">Şekil</string>
+    <string name="t_rectangle">Dikdörtgen</string>
+    <string name="t_circle">Daire</string>
+    <string name="t_arc">Yay</string>
+    <string name="t_polygon">Çokgen</string>
+    <string name="t_line_width">Çizgi kalınlığı</string>
+    <string name="t_filled">Dolu</string>
+    <string name="t_height">Yükseklik</string>
+    <string name="t_angle">Açı</string>
+    <string name="t_automatic_thickness">Otomatik kalınlık</string>
+    <string name="t_horizontal_alignment">Yatay hizalama</string>
+    <string name="t_vertical_alignment">Dikey hizalama</string>
+    <string name="t_center">Orta</string>
+    <string name="t_bold">Kalın</string>
+    <string name="t_italic">Eğik</string>
+    <string name="t_mirrored">Yansıtılmış</string>
+    <string name="t_knockout">Oyma</string>
+    <string name="t_visible">Görünür</string>
+    <string name="t_straight_line">Çizgi</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Şeklin noktalarını dokunarak koy</string>
 </resources>

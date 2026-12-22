@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Zuerst die Designprüfung ausführen</string>
     <string name="t_save_zip">ZIP sichern …</string>
     <string name="t_done">Fertig</string>
+    <string name="t_layer">Lage</string>
     <string name="t_coordinates_from_the_drill_place_origin">Koordinaten ab dem Bohr-/Bestückungsursprung</string>
     <string name="t_rules">Regeln: %1$s</string>
     <string name="t_rules_project_file">Regeln: Projektdatei</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">Auf die Oberseite verschoben</string>
     <string name="t_the_clipboard_holds_no_schematic_items">Die Zwischenablage enthält keine Schaltplan-Elemente.</string>
     <string name="t_the_clipboard_holds_no_board_items">Die Zwischenablage enthält keine Platinen-Elemente.</string>
+    <string name="t_add_text">Text hinzufügen</string>
+    <string name="t_text_properties">Texteigenschaften</string>
+    <string name="t_shape_properties">Formeigenschaften</string>
+    <string name="t_shape">Form</string>
+    <string name="t_rectangle">Rechteck</string>
+    <string name="t_circle">Kreis</string>
+    <string name="t_arc">Bogen</string>
+    <string name="t_polygon">Polygon</string>
+    <string name="t_line_width">Linienbreite</string>
+    <string name="t_filled">Gefüllt</string>
+    <string name="t_height">Höhe</string>
+    <string name="t_angle">Winkel</string>
+    <string name="t_automatic_thickness">Automatische Stärke</string>
+    <string name="t_horizontal_alignment">Horizontale Ausrichtung</string>
+    <string name="t_vertical_alignment">Vertikale Ausrichtung</string>
+    <string name="t_center">Mitte</string>
+    <string name="t_bold">Fett</string>
+    <string name="t_italic">Kursiv</string>
+    <string name="t_mirrored">Gespiegelt</string>
+    <string name="t_knockout">Ausgespart</string>
+    <string name="t_visible">Sichtbar</string>
+    <string name="t_straight_line">Gerade Linie</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Tippe, um die Punkte der Form zu setzen</string>
 </resources>

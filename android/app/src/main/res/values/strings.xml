@@ -213,6 +213,7 @@
     <string name="t_run_the_design_check_first">Run the design check first</string>
     <string name="t_save_zip">Save ZIP…</string>
     <string name="t_done">Done</string>
+    <string name="t_layer">Layer</string>
     <string name="t_coordinates_from_the_drill_place_origin">Coordinates from the drill/place origin</string>
     <string name="t_rules">Rules: %1$s</string>
     <string name="t_rules_project_file">Rules: project file</string>
@@ -642,4 +643,27 @@
     <string name="t_moved_to_the_front_side">Moved to the front side</string>
     <string name="t_the_clipboard_holds_no_schematic_items">The clipboard holds no schematic items.</string>
     <string name="t_the_clipboard_holds_no_board_items">The clipboard holds no board items.</string>
+    <string name="t_add_text">Add text</string>
+    <string name="t_text_properties">Text properties</string>
+    <string name="t_shape_properties">Shape properties</string>
+    <string name="t_shape">Shape</string>
+    <string name="t_rectangle">Rectangle</string>
+    <string name="t_circle">Circle</string>
+    <string name="t_arc">Arc</string>
+    <string name="t_polygon">Polygon</string>
+    <string name="t_line_width">Line width</string>
+    <string name="t_filled">Filled</string>
+    <string name="t_height">Height</string>
+    <string name="t_angle">Angle</string>
+    <string name="t_automatic_thickness">Automatic thickness</string>
+    <string name="t_horizontal_alignment">Horizontal alignment</string>
+    <string name="t_vertical_alignment">Vertical alignment</string>
+    <string name="t_center">Center</string>
+    <string name="t_bold">Bold</string>
+    <string name="t_italic">Italic</string>
+    <string name="t_mirrored">Mirrored</string>
+    <string name="t_knockout">Knockout</string>
+    <string name="t_visible">Visible</string>
+    <string name="t_straight_line">Straight line</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Tap to set the points of the shape</string>
 </resources>

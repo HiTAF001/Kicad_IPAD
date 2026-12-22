@@ -957,6 +957,212 @@ static bool parseItems( const kp_board* b, const std::string& aSpec, std::vector
 }
 
 
+/// Board layer index of a layer name, -1 if there is none.
+static int layerByName( const kp_board* b, const char* aName )
+{
+    for( int32_t k = 0; k < kp_board_slot_count( b ); ++k )
+    {
+        if( !strcmp( kp_board_slot_name( b, k ), aName ) && kp_board_slot_layer( b, k ) >= 0 )
+            return kp_board_slot_layer( b, k );
+    }
+
+    return -1;
+}
+
+
+/// The KEY=VALUE arguments of a text or shape at argv[i]; false on a key or layer it does not know.
+/// "\\n" in a text is a new line.
+static bool drawingKeys( const kp_board* b, int argc, char** argv, int& i, kp_text_props& aText, std::string& aString,
+                         kp_shape_props& aShape )
+{
+    for( ; i < argc && strchr( argv[i], '=' ); ++i )
+    {
+        const char* eq = strchr( argv[i], '=' );
+        std::string key( argv[i], eq - argv[i] ), value = eq + 1;
+        const double num = atof( value.c_str() );
+
+        if( key == "text" )
+        {
+            for( size_t p; ( p = value.find( "\\n" ) ) != std::string::npos; )
+                value.replace( p, 2, "\n" );
+
+            aString = value;
+        }
+        else if( key == "layer" )
+        {
+            aText.layer = aShape.layer = layerByName( b, value.c_str() );
+
+            if( aText.layer < 0 )
+                return false;
+        }
+        else if( key == "w" ) aText.width = num;
+        else if( key == "h" ) aText.height = num;
+        else if( key == "th" ) aText.thickness = num;
+        else if( key == "angle" ) aText.angle = num;
+        else if( key == "ha" ) aText.h_align = (int32_t) num;
+        else if( key == "va" ) aText.v_align = (int32_t) num;
+        else if( key == "bold" ) aText.bold = (int32_t) num;
+        else if( key == "italic" ) aText.italic = (int32_t) num;
+        else if( key == "mirror" ) aText.mirrored = (int32_t) num;
+        else if( key == "knockout" ) aText.knockout = (int32_t) num;
+        else if( key == "visible" ) aText.visible = (int32_t) num;
+        else if( key == "width" ) aShape.width = num;
+        else if( key == "fill" ) aShape.filled = (int32_t) num;
+        else return false;
+    }
+
+    aText.text = aString.c_str();
+    return true;
+}
+
+
+/// The addtext, settext, addshape and setshape operations of "kpcli edit".
+static bool drawingOp( kp_doc* doc, const kp_board* b, const std::string& aOp, int argc, char** argv, int& i, char* err,
+                       size_t aErrSize )
+{
+    kp_text_props  text {};
+    kp_shape_props shape {};
+    std::string    string;
+
+    if( aOp == "addtext" && i + 1 < argc )
+    {
+        const double x = atof( argv[i] ), y = atof( argv[i + 1] );
+        text.width = text.height = 1.0;
+        text.mirrored = -1;
+        text.visible = 1;
+        text.layer = -1;
+        i += 2;
+        return drawingKeys( b, argc, argv, i, text, string, shape )
+               && kp_edit_add_text( doc, b, x, y, &text, err, aErrSize );
+    }
+
+    if( aOp == "settext" || aOp == "setshape" )
+    {
+        const bool isText = aOp == "settext";
+        kp_item    item { isText ? KP_ITEM_TEXT : KP_ITEM_SHAPE, atoi( argv[i++] ), -1, 0, -1 };
+
+        if( !( isText ? kp_doc_text_props( doc, b, &item, &text ) : kp_doc_shape_props( doc, b, &item, &shape ) ) )
+        {
+            snprintf( err, aErrSize, "no properties" );
+            return false;
+        }
+
+        if( isText )
+            string = text.text;
+
+        if( !drawingKeys( b, argc, argv, i, text, string, shape ) )
+            return false;
+
+        return isText ? kp_edit_set_text( doc, b, &item, &text, err, aErrSize ) != 0
+                      : kp_edit_set_shape( doc, b, &item, &shape, err, aErrSize ) != 0;
+    }
+
+    if( aOp == "addshape" && i + 1 < argc )
+    {
+        static const char* kinds[] = { "line", "rect", "circle", "arc", "poly" };
+        const std::string  kind = argv[i];
+        const int          n = atoi( argv[i + 1] );
+        std::vector<double> xy;
+        shape.kind = -1;
+        shape.layer = -1;
+
+        for( int k = 0; k < 5; ++k )
+        {
+            if( kind == kinds[k] )
+                shape.kind = k;
+        }
+
+        for( i += 2; (int) xy.size() < 2 * n && i < argc; ++i )
+            xy.push_back( atof( argv[i] ) );
+
+        return (int) xy.size() == 2 * n && drawingKeys( b, argc, argv, i, text, string, shape )
+               && kp_edit_add_shape( doc, b, xy.data(), n, &shape, err, aErrSize );
+    }
+
+    return false;
+}
+
+
+/// kpcli drawings <board>: the editable properties of every text and graphic shape, one JSON line each.
+static int cmdDrawings( char** argv )
+{
+    std::string data;
+    char        err[512] = { 0 };
+
+    if( !readFile( argv[0], data ) )
+        return 1;
+
+    kp_doc*   doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) );
+    kp_board* b = doc ? kp_board_load_doc( doc, err, sizeof( err ) ) : nullptr;
+
+    if( !b )
+    {
+        fprintf( stderr, "%s\n", err );
+        kp_doc_free( doc );
+        return 1;
+    }
+
+    auto layerName = [&]( int32_t aLayer )
+    {
+        const int32_t slot = kp_board_layer_slot( b, aLayer );
+        return slot < 0 ? "?" : kp_board_slot_name( b, slot );
+    };
+
+    auto quoted = []( const char* s )
+    {
+        std::string out = "\"";
+
+        for( ; *s; ++s )
+        {
+            char hex[8];
+
+            if( *s == '"' || *s == '\\' )
+                out += std::string( "\\" ) + *s;
+            else if( (unsigned char) *s < 0x20 )
+            {
+                snprintf( hex, sizeof( hex ), "\\u%04x", *s );
+                out += hex;
+            }
+            else
+                out += *s;
+        }
+
+        return out + "\"";
+    };
+
+    for( int32_t i = 0; i < kp_board_drawing_count( b, KP_ITEM_TEXT ); ++i )
+    {
+        kp_item       item { KP_ITEM_TEXT, i, -1, 0, -1 };
+        kp_text_props p;
+
+        if( kp_doc_text_props( doc, b, &item, &p ) )
+        {
+            printf( "{\"kind\": \"text\", \"index\": %d, \"role\": %d, \"text\": %s, \"layer\": %s, \"w\": %.6f, "
+                    "\"h\": %.6f, \"th\": %.6f, \"angle\": %.6f, \"ha\": %d, \"va\": %d, \"bold\": %d, \"italic\": %d, "
+                    "\"mirror\": %d, \"knockout\": %d, \"visible\": %d}\n",
+                    i, p.role, quoted( p.text ).c_str(), quoted( layerName( p.layer ) ).c_str(), p.width, p.height,
+                    p.thickness, p.angle, p.h_align, p.v_align, p.bold, p.italic, p.mirrored, p.knockout, p.visible );
+        }
+    }
+
+    for( int32_t i = 0; i < kp_board_drawing_count( b, KP_ITEM_SHAPE ); ++i )
+    {
+        kp_item        item { KP_ITEM_SHAPE, i, -1, 0, -1 };
+        kp_shape_props p;
+
+        if( kp_doc_shape_props( doc, b, &item, &p ) )
+        {
+            printf( "{\"kind\": \"shape\", \"index\": %d, \"shape\": %d, \"layer\": %s, \"width\": %.6f, \"fill\": %d}\n",
+                    i, p.kind, quoted( layerName( p.layer ) ).c_str(), p.width, p.filled );
+        }
+    }
+
+    kp_board_free( b );
+    kp_doc_free( doc );
+    return 0;
+}
+
+
 static int cmdCopy( int argc, char** argv )
 {
     if( argc < 5 )
@@ -1170,6 +1376,13 @@ static int cmdEdit( int argc, char** argv )
 
             ok = kp_edit_add_outline( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
             printf( "outline %d points: %s %s\n", n, ok ? "ok" : "FAILED", err );
+        }
+        else if( ( op == "addtext" || op == "settext" || op == "addshape" || op == "setshape" ) && i < argc )
+        {
+            // addtext X Y KEY=VALUE ... | settext INDEX KEY=VALUE ... | addshape KIND N X0 Y0 ... KEY=VALUE ... |
+            // setshape INDEX KEY=VALUE ...
+            ok = drawingOp( doc, b, op, argc, argv, i, err, sizeof( err ) );
+            printf( "%s: %s %s\n", op.c_str(), ok ? "ok" : "FAILED", err );
         }
         else if( ( op == "place" || op == "placeback" ) && i + 5 < argc + 0 )
         {
@@ -4633,6 +4846,9 @@ int main( int argc, char** argv )
     if( argc >= 8 && !strcmp( argv[1], "pickrect" ) )
         return cmdPickRect( argv + 2 );
 
+    if( argc >= 3 && !strcmp( argv[1], "drawings" ) )
+        return cmdDrawings( argv + 2 );
+
     if( argc >= 3 && !strcmp( argv[1], "pick3d" ) )
         return cmdPick3D( argc - 2, argv + 2 );
 
@@ -4692,11 +4908,15 @@ int main( int argc, char** argv )
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place FILE.kicad_mod FPID REF X Y ANGLE [--back] |\n"
                      "             placeback FILE.kicad_mod FPID REF X Y ANGLE | moveitems SPEC DX DY | rotateitems SPEC DEG |\n"
                      "             flipitems SPEC lr|tb | deleteitems SPEC | paste CLIP.txt X Y |\n"
+                     "             addtext X Y KEY=VALUE ... | settext INDEX KEY=VALUE ... |\n"
+                     "             addshape line|rect|circle|arc|poly N X0 Y0 ... KEY=VALUE ... | setshape INDEX KEY=VALUE ... |\n"
+                     "             (keys: text layer w h th angle ha va bold italic mirror knockout visible; layer width fill)\n"
                      "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
                      "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
                      "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli copy <board> <spec> <x> <y> <out.txt>\n"
+                     "  kpcli drawings <board>   (properties of its texts and graphic shapes, one JSON line each)\n"
                      "  kpcli schcopy <root.kicad_sch> <sheet> <spec> <x> <y> <out.txt>\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"

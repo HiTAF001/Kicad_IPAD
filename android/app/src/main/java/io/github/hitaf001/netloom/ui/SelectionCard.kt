@@ -66,6 +66,10 @@ fun SelectionCard(
     onShowNetOnSheet: (Int) -> Unit,
     onNextCandidate: () -> Unit,
     onEditZoneProperties: () -> Unit,
+    canEditText: Boolean = false,
+    canEditShape: Boolean = false,
+    onEditTextProperties: () -> Unit = {},
+    onEditShapeProperties: () -> Unit = {},
     modifier: Modifier = Modifier,
     onShowInOtherView: () -> Unit = {},
 ) {
@@ -219,6 +223,36 @@ fun SelectionCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(tr("Zone properties"))
+                    }
+                }
+
+                if (canEditText) {
+                    OutlinedButton(
+                        onClick = onEditTextProperties,
+                        contentPadding = buttonPadding,
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.TextIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Text properties"))
+                    }
+                }
+
+                if (canEditShape) {
+                    OutlinedButton(
+                        onClick = onEditShapeProperties,
+                        contentPadding = buttonPadding,
+                    ) {
+                        Icon(
+                            imageVector = NetloomIcons.Graphic,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(tr("Shape properties"))
                     }
                 }
 

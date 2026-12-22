@@ -46,6 +46,37 @@ struct EditBar: View {
                 store.fillZones()
             }
 
+            barButton(String(localized: "Text"), "textformat", enabled: true) {
+                store.openAddText()
+            }
+
+            Menu {
+                ForEach(ShapeKind.drawable) { kind in
+                    Button {
+                        store.startShapeDrawTool(kind)
+                    } label: {
+                        HStack {
+                            Text(shapeKindTitle(kind))
+                            if store.shapeDrawTool == kind {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            } label: {
+                let shapeActive = store.shapeDrawTool != nil
+                Image(systemName: shapeActive ? "square.on.circle.fill" : "square.on.circle")
+                    .foregroundStyle(shapeActive ? Color.accentColor
+                                                 : (store.canEdit ? Color.primary : Color(uiColor: .tertiaryLabel)))
+                    .frame(width: 44, height: 44)
+                    .background(shapeActive ? Color.accentColor.opacity(0.16) : Color.clear, in: Circle())
+                    .contentShape(Rectangle())
+            }
+            .disabled(!store.canEdit && store.shapeDrawTool == nil)
+            .hoverEffect()
+            .help(String(localized: "Shape"))
+            .accessibilityLabel("Shape")
+
             separator
 
             barButton(String(localized: "Rotate 90° left"), "rotate.left", enabled: store.editFootprint != nil || store.isGroup) {
@@ -82,6 +113,14 @@ struct EditBar: View {
             } else if store.selectedEditableZone != nil {
                 barButton(String(localized: "Zone properties"), "slider.horizontal.3", enabled: true) {
                     store.openZoneProperties()
+                }
+            } else if store.selectedEditableTextProps != nil {
+                barButton(String(localized: "Text properties"), "slider.horizontal.3", enabled: true) {
+                    store.openTextProperties()
+                }
+            } else if store.selectedEditableShapeProps != nil {
+                barButton(String(localized: "Shape properties"), "slider.horizontal.3", enabled: true) {
+                    store.openShapeProperties()
                 }
             }
 

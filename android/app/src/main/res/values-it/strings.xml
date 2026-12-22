@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Esegui prima la verifica</string>
     <string name="t_save_zip">Salva ZIP…</string>
     <string name="t_done">Fine</string>
+    <string name="t_layer">Strato</string>
     <string name="t_coordinates_from_the_drill_place_origin">Coordinate dall’origine di foratura/posizionamento</string>
     <string name="t_rules">Regole: %1$s</string>
     <string name="t_rules_project_file">Regole: file di progetto</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">Spostato sul lato superiore</string>
     <string name="t_the_clipboard_holds_no_schematic_items">Gli appunti non contengono elementi dello schema.</string>
     <string name="t_the_clipboard_holds_no_board_items">Gli appunti non contengono elementi della scheda.</string>
+    <string name="t_add_text">Aggiungi testo</string>
+    <string name="t_text_properties">Proprietà del testo</string>
+    <string name="t_shape_properties">Proprietà della forma</string>
+    <string name="t_shape">Forma</string>
+    <string name="t_rectangle">Rettangolo</string>
+    <string name="t_circle">Cerchio</string>
+    <string name="t_arc">Arco</string>
+    <string name="t_polygon">Poligono</string>
+    <string name="t_line_width">Larghezza linea</string>
+    <string name="t_filled">Pieno</string>
+    <string name="t_height">Altezza</string>
+    <string name="t_angle">Angolo</string>
+    <string name="t_automatic_thickness">Spessore automatico</string>
+    <string name="t_horizontal_alignment">Allineamento orizzontale</string>
+    <string name="t_vertical_alignment">Allineamento verticale</string>
+    <string name="t_center">Centro</string>
+    <string name="t_bold">Grassetto</string>
+    <string name="t_italic">Corsivo</string>
+    <string name="t_mirrored">Specchiato</string>
+    <string name="t_knockout">Scontornato</string>
+    <string name="t_visible">Visibile</string>
+    <string name="t_straight_line">Linea retta</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Tocca per posizionare i punti della forma</string>
 </resources>

@@ -72,7 +72,11 @@ import io.github.hitaf001.netloom.core.SchematicSymbolEntry
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.Selection
 import io.github.hitaf001.netloom.core.SelectRect
+import io.github.hitaf001.netloom.core.ShapeKind
+import io.github.hitaf001.netloom.core.ShapeProps
 import io.github.hitaf001.netloom.core.ClipboardKind
+import io.github.hitaf001.netloom.core.TextProps
+import io.github.hitaf001.netloom.core.TextRole
 import io.github.hitaf001.netloom.core.toIntArray
 import io.github.hitaf001.netloom.core.SheetEntry
 import io.github.hitaf001.netloom.core.StackupChange
@@ -169,6 +173,8 @@ enum class EditSheet {
     TRACK_WIDTH,
     VIA,
     ZONE_PROPERTIES,
+    TEXT_PROPERTIES,
+    SHAPE_PROPERTIES,
 }
 
 /** Whether the Zone properties sheet is adding a newly drawn zone or editing an existing one. */
@@ -176,6 +182,18 @@ sealed interface ZoneSheetMode {
     data class Add(val outline: List<PointD>, val initial: ZoneSettings) : ZoneSheetMode
     data class Edit(val zoneIndex: Int, val original: ZoneSettings) : ZoneSheetMode
 }
+
+/** Whether the Text properties sheet is adding a new board text or editing an existing one. */
+sealed interface TextSheetMode {
+    data class Add(val initial: TextProps) : TextSheetMode
+    data class Edit(val item: PickedItem, val original: TextProps) : TextSheetMode
+}
+
+/** State of the Shape properties sheet for a selected graphic shape. */
+data class ShapeSheetState(
+    val item: PickedItem,
+    val original: ShapeProps,
+)
 
 /** Dialogs for boards from scratch, new parts and locations. */
 enum class PlacementSheet {
@@ -385,6 +403,14 @@ data class BoardUiState(
     val zoneDrawTool: Boolean = false,
     val zoneOutlinePoints: List<PointD> = emptyList(),
     val zoneSheetMode: ZoneSheetMode? = null,
+    // Texts and graphic shapes
+    val textSheetMode: TextSheetMode? = null,
+    val shapeSheetState: ShapeSheetState? = null,
+    val shapeDrawTool: ShapeKind? = null,
+    val shapeDrawPoints: List<PointD> = emptyList(),
+    val shapeDrawLayer: Int = -1,
+    val shapeDrawWidth: Double = 0.15,
+    val shapeDrawFilled: Boolean = false,
     // Design rule check (Phase 4)
     val boardGeneration: Int = 0,
     val drcReport: DRCReport? = null,
@@ -561,13 +587,25 @@ data class BoardUiState(
             return item.index
         }
 
-    /** Polygon corners shown on the canvas while drawing a zone or configuring its settings. */
+    /** Polygon corners shown on the canvas while drawing a shape, a zone, or configuring a zone. */
     val zonePreviewPoints: List<PointD>
         get() = when {
+            shapeDrawTool != null -> shapeDrawPoints
             zoneDrawTool -> zoneOutlinePoints
             activeEditSheet == EditSheet.ZONE_PROPERTIES && zoneSheetMode is ZoneSheetMode.Add ->
                 zoneSheetMode.outline
             else -> emptyList()
+        }
+
+    /** Colour of the active drawing layer (shape layer when drawing shapes, else active copper). */
+    val previewColorArgb: Int
+        get() {
+            val b = board
+            if (shapeDrawTool != null && b != null) {
+                return b.boardLayerSlots.firstOrNull { it.boardLayer == shapeDrawLayer }?.colorArgb
+                    ?: activeCopperColorArgb
+            }
+            return activeCopperColorArgb
         }
 
     /** Colour of the active copper layer for zone polygon previews. */
@@ -1142,6 +1180,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             // Several footprints taken with a left-to-right selection rectangle (kept on screen).
             "multiselect" -> runMultiSelectDemo(board, target)
+
+            // A board text selected in edit mode with its properties sheet open.
+            "textprops" -> runTextPropsDemo(board)
+
+            // Shape drawing tool (polygon) active with three points set.
+            "drawshape" -> runDrawShapeDemo(board)
 
             // A footprint selected on the board, then the schematic with the same symbol selected.
             "crossprobe" -> {
@@ -1840,6 +1884,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 zoneDrawTool = false,
                 zoneOutlinePoints = emptyList(),
                 zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = null,
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
                 drcReport = null,
                 drcRunning = false,
                 drcFocusId = null,
@@ -1998,12 +2046,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     schematicWireTool = false,
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
                     measureMode = false,
                     activeEditSheet = null,
+                    zoneSheetMode = null,
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     multiSelection = s.multiSelection.ifEmpty { listOfNotNull(groupItemOf(s)) },
                 )
             } else {
@@ -2069,11 +2122,18 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** Called first by [dragCanBegin]: a drag on the group moves it, elsewhere the select tool draws a rectangle. */
     private fun groupDragCanBegin(state: BoardUiState, board: LoadedBoard, point: PointD, tolerance: Double): Boolean? {
         groupDrag = null
-        if (!state.editMode || !state.canEdit) return null
-        if (!state.selectTool && state.multiSelection.size < 2) return null
+        if (!state.editMode || !state.canEdit || state.drawTool || state.zoneDrawTool || state.shapeDrawTool != null) {
+            return null
+        }
+        val singleMovable = if (!state.isSchematicView && state.editFootprint == null && state.multiSelection.isEmpty()) {
+            state.selection?.item?.takeIf { it.itemType == ItemType.TEXT || it.itemType == ItemType.SHAPE }
+        } else {
+            null
+        }
+        if (!state.selectTool && state.multiSelection.size < 2 && singleMovable == null) return null
 
-        val group = state.multiSelection
-        if (group.size >= 2 || (state.selectTool && group.isNotEmpty())) {
+        val group = if (singleMovable != null) listOf(singleMovable) else state.multiSelection
+        if (group.size >= 2 || singleMovable != null || (state.selectTool && group.isNotEmpty())) {
             val hits = groupCandidates(state, board, point, tolerance)
             if (hits.any { h -> group.any { sameItem(it, h) } }) {
                 groupDrag = GroupDrag.MOVE
@@ -2503,6 +2563,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             state.activePanel != null -> closePanel()
             state.show3D -> setView3D(false)
             state.zoneDrawTool -> cancelZoneDraw()
+            state.shapeDrawTool != null -> cancelShapeDraw()
             state.drawTool -> setDrawTool(false)
             state.schematicWireTool -> setSchematicWireTool(false)
             state.schematicPlaceTool != null -> setSchematicPlaceTool(null)
@@ -2790,11 +2851,21 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             openZoneProperties()
             return
         }
+        if (sheet == EditSheet.TEXT_PROPERTIES) {
+            openTextProperties()
+            return
+        }
+        if (sheet == EditSheet.SHAPE_PROPERTIES) {
+            openShapeProperties()
+            return
+        }
         closePcbUpdate()
         _uiState.update {
             it.copy(
                 activeEditSheet = sheet,
                 zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = null,
                 activePanel = null,
                 impedancePage = ImpedancePage.CALCULATOR,
             )
@@ -2802,7 +2873,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun closeEditSheet() {
-        _uiState.update { it.copy(activeEditSheet = null, zoneSheetMode = null) }
+        _uiState.update {
+            it.copy(
+                activeEditSheet = null,
+                zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = null,
+            )
+        }
     }
 
     fun clearError() {
@@ -2843,6 +2921,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (state.board == null) return
         if (state.zoneDrawTool) cancelZoneDraw()
+        if (state.shapeDrawTool != null) cancelShapeDraw()
         if (state.drawTool) setDrawTool(false)
         if (state.schematicWireTool) setSchematicWireTool(false)
         if (state.schematicPlaceTool != null || state.pendingSchematicLabel != null) setSchematicPlaceTool(null)
@@ -2869,6 +2948,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     schematicWireTool = false,
                     schematicWireHint = null,
                     schematicPlaceTool = null,
@@ -2969,6 +3050,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         if (state.zoneDrawTool && !state.isSchematicView) {
             addZoneCorner(point)
+            return
+        }
+
+        if (state.shapeDrawTool != null && !state.isSchematicView) {
+            addShapePoint(point)
             return
         }
 
@@ -3174,8 +3260,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     activeEditSheet = null,
                     zoneSheetMode = null,
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
@@ -3272,8 +3362,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     drawTool = false,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     activeEditSheet = null,
                     zoneSheetMode = null,
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
@@ -3676,6 +3770,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 zoneFillProgress = 0f,
                 zoneDrawTool = false,
                 zoneOutlinePoints = emptyList(),
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
             )
         }
 
@@ -3773,6 +3869,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     measureSnapA = false,
                     measureSnapB = false,
                     drawTool = false,
+                    selectTool = false,
+                    selectRect = null,
                     routeHint = null,
                     routeHintIsProblem = false,
                     demoStroke = null,
@@ -3782,9 +3880,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     pendingSchematicLabel = null,
                     annotateSheetShown = false,
                     selection = null,
+                    multiSelection = emptyList(),
                     highlightWholeNet = false,
                     activeEditSheet = null,
                     zoneSheetMode = null,
+                    textSheetMode = null,
+                    shapeSheetState = null,
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     zoneDrawTool = true,
                     zoneOutlinePoints = emptyList(),
                 )
@@ -3914,12 +4017,294 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---- Board texts and graphic shapes -----------------------------------------------------
+
+    fun canEditSelectedText(state: BoardUiState): Boolean {
+        if (!state.editMode || state.isViewOnly || state.isSchematicView || !state.canEdit) return false
+        if (state.multiSelection.size >= 2) return false
+        val item = state.selection?.item ?: return false
+        if (item.itemType != ItemType.TEXT) return false
+        val board = state.board ?: return false
+        val doc = document ?: return false
+        return board.textProps(item, doc) != null
+    }
+
+    fun canEditSelectedShape(state: BoardUiState): Boolean {
+        if (!state.editMode || state.isViewOnly || state.isSchematicView || !state.canEdit) return false
+        if (state.multiSelection.size >= 2) return false
+        val item = state.selection?.item ?: return false
+        if (item.itemType != ItemType.SHAPE) return false
+        val board = state.board ?: return false
+        val doc = document ?: return false
+        return board.shapeProps(item, doc) != null
+    }
+
+    private fun defaultSilkLayer(board: LoadedBoard, flipped: Boolean, forText: Boolean): Int {
+        val slots = if (forText) board.textLayerSlots else board.boardLayerSlots
+        val targetSide = if (flipped) -1 else 1
+        val chosen = slots.firstOrNull { it.kind == LayerKind.SILK && it.side == targetSide }
+            ?: slots.firstOrNull { it.kind == LayerKind.SILK }
+            ?: slots.firstOrNull()
+        return chosen?.boardLayer ?: 0
+    }
+
+    /** Opens the Text properties sheet to add a new board text with defaults. */
+    fun openAddText() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (!state.editMode || state.isViewOnly || state.isSchematicView || !state.canEdit || document == null) return
+        val layer = defaultSilkLayer(board, state.flipped, forText = true)
+        val slot = board.textLayerSlots.firstOrNull { it.boardLayer == layer }
+        val defaults = TextProps(
+            role = TextRole.BOARD,
+            text = "",
+            layer = layer,
+            width = 1.0,
+            height = 1.0,
+            thickness = 0.0,
+            angle = 0.0,
+            hAlign = 0,
+            vAlign = 0,
+            bold = false,
+            italic = false,
+            mirrored = (slot?.side ?: 1) < 0,
+            knockout = false,
+            visible = true,
+        )
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                drawTool = false,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
+                selectTool = false,
+                selectRect = null,
+                activePanel = null,
+                activeEditSheet = EditSheet.TEXT_PROPERTIES,
+                zoneSheetMode = null,
+                shapeSheetState = null,
+                textSheetMode = TextSheetMode.Add(defaults),
+            )
+        }
+    }
+
+    /** Opens the Text properties sheet for the currently selected text item. */
+    fun openTextProperties() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val doc = document ?: return
+        if (!state.editMode || state.isViewOnly || state.isSchematicView || !state.canEdit) return
+        val item = state.selection?.item ?: return
+        if (item.itemType != ItemType.TEXT) return
+        val props = board.textProps(item, doc) ?: return
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                drawTool = false,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
+                activePanel = null,
+                activeEditSheet = EditSheet.TEXT_PROPERTIES,
+                zoneSheetMode = null,
+                shapeSheetState = null,
+                textSheetMode = TextSheetMode.Edit(item = item, original = props),
+            )
+        }
+    }
+
+    /** Adds a board text at [lastTapPoint] (else the middle of the board) and selects it. */
+    fun addText(props: TextProps) {
+        val state = _uiState.value
+        val board = state.board ?: return
+        closeEditSheet()
+        val bounds = board.bounds
+        val at = snapGroupPoint(state, lastTapPoint ?: PointD(bounds.midX, (bounds.minY + bounds.maxY) / 2.0))
+        val nextIndex = board.drawingCount(ItemType.TEXT)
+        perform(Reselect.Item(PickedItem(type = ItemType.TEXT.raw, index = nextIndex))) { b, doc ->
+            b.addText(at, props, doc)
+        }
+    }
+
+    /** Updates an existing text item's properties, keeping it selected. */
+    fun setTextProperties(item: PickedItem, original: TextProps, props: TextProps) {
+        closeEditSheet()
+        if (props == original) return
+        // a hidden text is no longer on the board, its number belongs to the next one
+        perform(if (props.visible) Reselect.Item(item) else Reselect.None) { board, doc ->
+            board.setText(item, props, doc)
+        }
+    }
+
+    /** Opens the Shape properties sheet for the currently selected graphic shape. */
+    fun openShapeProperties() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val doc = document ?: return
+        if (!state.editMode || state.isViewOnly || state.isSchematicView || !state.canEdit) return
+        val item = state.selection?.item ?: return
+        if (item.itemType != ItemType.SHAPE) return
+        val props = board.shapeProps(item, doc) ?: return
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                drawTool = false,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
+                activePanel = null,
+                activeEditSheet = EditSheet.SHAPE_PROPERTIES,
+                zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = ShapeSheetState(item = item, original = props),
+            )
+        }
+    }
+
+    /** Updates an existing graphic shape's properties, keeping it selected. */
+    fun setShapeProperties(item: PickedItem, original: ShapeProps, props: ShapeProps) {
+        closeEditSheet()
+        if (props == original) return
+        perform(Reselect.Item(item)) { board, doc ->
+            board.setShape(item, props, doc)
+        }
+    }
+
+    /** Starts (or switches) the interactive graphic shape drawing tool. */
+    fun startShapeDrawTool(kind: ShapeKind) {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (kind == ShapeKind.CURVE) return
+        if (state.isViewOnly || state.isSchematicView || document == null || !state.canEdit) return
+        val layer = if (state.shapeDrawLayer >= 0 && board.boardLayerSlots.any { it.boardLayer == state.shapeDrawLayer }) {
+            state.shapeDrawLayer
+        } else {
+            defaultSilkLayer(board, state.flipped, forText = false)
+        }
+        _uiState.update { s ->
+            s.copy(
+                editMode = true,
+                view3D = false,
+                measureMode = false,
+                measureA = null,
+                measureB = null,
+                measureSnapA = false,
+                measureSnapB = false,
+                drawTool = false,
+                routeHint = null,
+                routeHintIsProblem = false,
+                demoStroke = null,
+                selectTool = false,
+                selectRect = null,
+                multiSelection = emptyList(),
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                schematicWireTool = false,
+                schematicWireHint = null,
+                schematicPlaceTool = null,
+                pendingSchematicLabel = null,
+                annotateSheetShown = false,
+                selection = null,
+                highlightWholeNet = false,
+                activeEditSheet = null,
+                zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = null,
+                shapeDrawTool = kind,
+                shapeDrawPoints = emptyList(),
+                shapeDrawLayer = layer,
+            )
+        }
+    }
+
+    fun setShapeDrawLayer(boardLayer: Int) {
+        _uiState.update { it.copy(shapeDrawLayer = boardLayer) }
+    }
+
+    fun setShapeDrawWidth(width: Double) {
+        if (!width.isFinite() || width < 0.0) return
+        _uiState.update { it.copy(shapeDrawWidth = width) }
+    }
+
+    fun toggleShapeDrawFilled() {
+        _uiState.update { s ->
+            val nextFilled = !s.shapeDrawFilled
+            val nextWidth = if (!nextFilled && s.shapeDrawWidth == 0.0) 0.15 else s.shapeDrawWidth
+            s.copy(shapeDrawFilled = nextFilled, shapeDrawWidth = nextWidth)
+        }
+    }
+
+    private fun addShapePoint(rawPoint: PointD) {
+        val state = _uiState.value
+        val kind = state.shapeDrawTool ?: return
+        val step = state.gridStep
+        val snapped = if (step > 0.0) {
+            PointD(
+                roundHalfAwayFromZero(rawPoint.x / step) * step,
+                roundHalfAwayFromZero(rawPoint.y / step) * step,
+            )
+        } else {
+            rawPoint
+        }
+        val current = state.shapeDrawPoints
+        val last = current.lastOrNull()
+        if (last != null && hypot(last.x - snapped.x, last.y - snapped.y) <= 1e-6) {
+            return
+        }
+        val next = current + snapped
+        val auto = kind.autoPointCount
+        if (auto != null && next.size >= auto) {
+            if (commitShape(kind, next)) {
+                _uiState.update { it.copy(shapeDrawPoints = emptyList()) }
+            }
+        } else {
+            _uiState.update { it.copy(shapeDrawPoints = next) }
+        }
+    }
+
+    fun undoShapePoint() {
+        _uiState.update { s ->
+            if (s.shapeDrawPoints.isEmpty()) s else s.copy(shapeDrawPoints = s.shapeDrawPoints.dropLast(1))
+        }
+    }
+
+    fun cancelShapeDraw() {
+        _uiState.update { it.copy(shapeDrawTool = null, shapeDrawPoints = emptyList()) }
+    }
+
+    /** Finishes a polygon shape (>= 3 points) and keeps the polygon tool active for the next one. */
+    fun finishShapeDraw() {
+        val state = _uiState.value
+        val kind = state.shapeDrawTool ?: return
+        if (kind != ShapeKind.POLYGON || state.shapeDrawPoints.size < 3) return
+        if (commitShape(kind, state.shapeDrawPoints)) {
+            _uiState.update { it.copy(shapeDrawPoints = emptyList()) }
+        }
+    }
+
+    private fun commitShape(kind: ShapeKind, points: List<PointD>): Boolean {
+        val state = _uiState.value
+        val props = ShapeProps(
+            kind = kind,
+            layer = state.shapeDrawLayer,
+            width = state.shapeDrawWidth,
+            filled = kind.isFillable && state.shapeDrawFilled,
+        )
+        return perform(Reselect.None) { board, doc ->
+            board.addShape(points, props, doc)
+        }
+    }
+
     // ---- Dragging footprints with grid snapping ---------------------------------------------
 
     fun dragCanBegin(point: PointD, tolerance: Double): Boolean {
         val state = _uiState.value
         state.board?.let { b -> groupDragCanBegin(state, b, point, tolerance)?.let { return it } }
-        if (!state.editMode || state.drawTool || state.zoneDrawTool ||
+        if (!state.editMode || state.drawTool || state.zoneDrawTool || state.shapeDrawTool != null ||
             state.schematicWireTool || state.schematicPlaceTool != null || !state.canEdit
         ) {
             return false
@@ -4209,6 +4594,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
                     zoneSheetMode = null,
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     schematicWireTool = true,
                     schematicWireHint = null,
                     schematicPlaceTool = null,
@@ -4315,6 +4704,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
                     zoneSheetMode = null,
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     schematicWireTool = false,
                     schematicWireHint = null,
                     schematicPlaceTool = tool,
@@ -4439,6 +4832,50 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         setGroup(board, found)
         _uiState.update { it.copy(selectRect = rect) }
         focus(BoardBounds(rect.start.x, rect.start.y, rect.end.x, rect.end.y), minSize = 30.0, reserveRight = true)
+    }
+
+    private fun runTextPropsDemo(board: LoadedBoard) {
+        setEditMode(true)
+        val doc = document ?: return
+        val count = board.drawingCount(ItemType.TEXT)
+        var chosen: PickedItem? = null
+        var fallback: PickedItem? = null
+        for (i in 0 until count) {
+            val candidate = PickedItem(type = ItemType.TEXT.raw, index = i)
+            val props = board.textProps(candidate, doc) ?: continue
+            if (props.role == TextRole.BOARD) {
+                chosen = candidate
+                break
+            }
+            if (fallback == null) {
+                fallback = candidate
+            }
+        }
+        val item = chosen ?: fallback ?: return
+        selectItem(board, item, listOf(item), tapPoint = null)
+        board.boundsOf(item, wholeNet = false)?.let { focus(it, minSize = 18.0, reserveRight = true) }
+        openTextProperties()
+    }
+
+    private fun runDrawShapeDemo(board: LoadedBoard) {
+        setEditMode(true)
+        startShapeDrawTool(ShapeKind.POLYGON)
+        val b = board.bounds
+        val cx = b.midX
+        val cy = (b.minY + b.maxY) / 2.0
+        val pts = listOf(
+            PointD(cx - 10.0, cy - 6.0),
+            PointD(cx + 10.0, cy - 6.0),
+            PointD(cx + 4.0, cy + 8.0),
+        )
+        for (p in pts) {
+            addShapePoint(p)
+        }
+        focus(
+            BoardBounds(cx - 18.0, cy - 14.0, cx + 18.0, cy + 16.0),
+            minSize = 30.0,
+            reserveRight = false,
+        )
     }
 
     private fun runSchematicToolDemo(demo: String) {
@@ -4750,6 +5187,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 activePanel = null,
                 activeEditSheet = null,
                 zoneSheetMode = null,
+                textSheetMode = null,
+                shapeSheetState = null,
                 schematicWireTool = if (sheet == PlacementSheet.SYMBOLS) false else it.schematicWireTool,
                 schematicWireHint = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicWireHint,
                 schematicPlaceTool = if (sheet == PlacementSheet.SYMBOLS) null else it.schematicPlaceTool,
@@ -5378,17 +5817,24 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     measureSnapA = false,
                     measureSnapB = false,
                     drawTool = true,
+                    selectTool = false,
+                    selectRect = null,
                     zoneDrawTool = false,
                     zoneOutlinePoints = emptyList(),
+                    shapeDrawTool = null,
+                    shapeDrawPoints = emptyList(),
                     schematicWireTool = false,
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
                     annotateSheetShown = false,
                     selection = null,
+                    multiSelection = emptyList(),
                     highlightWholeNet = false,
                     activeEditSheet = null,
                     zoneSheetMode = null,
+                    textSheetMode = null,
+                    shapeSheetState = null,
                     routeSettings = s.routeSettings.copy(slot = chosenSlot),
                     routeHint = null,
                     routeHintIsProblem = false,

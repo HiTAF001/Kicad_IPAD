@@ -360,10 +360,13 @@ object NetloomIcons {
         }
     }
 
+    /** A square and a circle: graphic shapes (a pencil would look like the track pencil). */
     val Graphic: ImageVector by lazy {
         strokeIcon("Graphic") {
-            moveTo(4f, 20f); lineTo(7.5f, 19f); lineTo(18.5f, 8f); lineTo(16f, 5.5f); lineTo(5f, 16.5f); close()
-            moveTo(14f, 7.5f); lineTo(16.5f, 10f)
+            moveTo(3.5f, 3.5f); lineTo(13.5f, 3.5f); lineTo(13.5f, 13.5f); lineTo(3.5f, 13.5f); close()
+            moveTo(20.5f, 14.5f)
+            arcTo(6f, 6f, 0f, true, true, 8.5f, 14.5f)
+            arcTo(6f, 6f, 0f, true, true, 20.5f, 14.5f)
         }
     }
 

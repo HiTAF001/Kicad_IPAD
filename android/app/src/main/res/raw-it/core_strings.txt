@@ -144,6 +144,20 @@ The board does not have layer {0}	La scheda non ha il layer {0}
 Clipboard does not contain board items	Gli appunti non contengono elementi della scheda
 Could not read clipboard: {0}	Impossibile leggere gli appunti: {0}
 Paste	Incolla
+The texts and graphics of a footprint cannot be edited in this KiCad version's files yet	I testi e la grafica di un'impronta non sono ancora modificabili nei file di questa versione di KiCad
+The text is empty	Il testo è vuoto
+Invalid text size	Dimensione del testo non valida
+Invalid layer	Strato non valido
+Text cannot be on the board outline or margin layer	Il testo non può stare sullo strato del contorno scheda o del margine
+Knockout text needs a board saved by KiCad 7 or newer	Il testo in negativo richiede una scheda salvata con KiCad 7 o successivo
+Text boxes, tables and dimension texts cannot be edited yet	Le caselle di testo, le tabelle e i testi delle quote non sono ancora modificabili
+Add text	Aggiungi testo
+Edit text	Modifica testo
+This graphic cannot be edited yet	Questa grafica non è ancora modificabile
+The shape is too small	La forma è troppo piccola
+This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape.	Questa scheda è stata salvata con KiCad 5 o precedente. Salvala una volta in un KiCad più recente per aggiungere questa forma.
+Add shape	Aggiungi forma
+Edit shape	Modifica forma
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: il campo di offset di rotazione o di posizione non è un numero ed è stato ignorato.
 The board has no copper layers.	La scheda non ha strati di rame.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	La scheda non ha un contorno su Edge.Cuts; il produttore non saprà dove tagliare.

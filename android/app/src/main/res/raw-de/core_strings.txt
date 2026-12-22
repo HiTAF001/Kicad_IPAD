@@ -144,6 +144,20 @@ The board does not have layer {0}	Die Platine hat keine Lage {0}
 Clipboard does not contain board items	Die Zwischenablage enthält keine Platinenelemente
 Could not read clipboard: {0}	Zwischenablage konnte nicht gelesen werden: {0}
 Paste	Einfügen
+The texts and graphics of a footprint cannot be edited in this KiCad version's files yet	Texte und Grafiken eines Footprints können in Dateien dieser KiCad-Version noch nicht bearbeitet werden
+The text is empty	Der Text ist leer
+Invalid text size	Ungültige Textgröße
+Invalid layer	Ungültige Lage
+Text cannot be on the board outline or margin layer	Text darf nicht auf der Lage für Platinenumriss oder Rand liegen
+Knockout text needs a board saved by KiCad 7 or newer	Ausgesparter Text braucht eine mit KiCad 7 oder neuer gespeicherte Platine
+Text boxes, tables and dimension texts cannot be edited yet	Textfelder, Tabellen und Maßtexte können noch nicht bearbeitet werden
+Add text	Text hinzufügen
+Edit text	Text bearbeiten
+This graphic cannot be edited yet	Diese Grafik kann noch nicht bearbeitet werden
+The shape is too small	Die Form ist zu klein
+This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape.	Diese Platine wurde mit KiCad 5 oder älter gespeichert. Speichere sie einmal in einem neueren KiCad, um diese Form hinzuzufügen.
+Add shape	Form hinzufügen
+Edit shape	Form bearbeiten
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.
 The board has no copper layers.	Die Platine hat keine Kupferlagen.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.

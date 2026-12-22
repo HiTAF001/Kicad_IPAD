@@ -742,3 +742,26 @@ Moved to the back side ‖ Arka yüze taşındı ‖ Auf die Unterseite verschob
 Moved to the front side ‖ Ön yüze taşındı ‖ Auf die Oberseite verschoben ‖ Déplacé vers la face avant ‖ Movido a la cara superior ‖ Spostato sul lato superiore ‖ Siirretty etupuolelle ‖ Перемещено на верхнюю сторону ‖ 表面に移動しました ‖ 앞면으로 이동됨 ‖ 已移至顶面
 The clipboard holds no schematic items. ‖ Panoda şema öğesi yok. ‖ Die Zwischenablage enthält keine Schaltplan-Elemente. ‖ Le presse-papiers ne contient aucun élément de schéma. ‖ El portapapeles no contiene elementos del esquema. ‖ Gli appunti non contengono elementi dello schema. ‖ Leikepöydällä ei ole kaavion kohteita. ‖ В буфере обмена нет элементов схемы. ‖ クリップボードに回路図のアイテムがありません。 ‖ 클립보드에 회로도 항목이 없습니다. ‖ 剪贴板中没有原理图项目。
 The clipboard holds no board items. ‖ Panoda kart öğesi yok. ‖ Die Zwischenablage enthält keine Platinen-Elemente. ‖ Le presse-papiers ne contient aucun élément de carte. ‖ El portapapeles no contiene elementos de la placa. ‖ Gli appunti non contengono elementi della scheda. ‖ Leikepöydällä ei ole piirilevyn kohteita. ‖ В буфере обмена нет элементов платы. ‖ クリップボードに基板のアイテムがありません。 ‖ 클립보드에 기판 항목이 없습니다. ‖ 剪贴板中没有电路板项目。
+Add text ‖ Yazı ekle ‖ Text hinzufügen ‖ Ajouter un texte ‖ Añadir texto ‖ Aggiungi testo ‖ Lisää teksti ‖ Добавить текст ‖ テキストを追加 ‖ 텍스트 추가 ‖ 添加文字
+Text properties ‖ Yazı özellikleri ‖ Texteigenschaften ‖ Propriétés du texte ‖ Propiedades del texto ‖ Proprietà del testo ‖ Tekstin ominaisuudet ‖ Свойства текста ‖ テキストのプロパティ ‖ 텍스트 속성 ‖ 文字属性
+Shape properties ‖ Şekil özellikleri ‖ Formeigenschaften ‖ Propriétés de la forme ‖ Propiedades de la forma ‖ Proprietà della forma ‖ Muodon ominaisuudet ‖ Свойства фигуры ‖ 図形のプロパティ ‖ 도형 속성 ‖ 图形属性
+Shape ‖ Şekil ‖ Form ‖ Forme ‖ Forma ‖ Forma ‖ Muoto ‖ Фигура ‖ 図形 ‖ 도형 ‖ 图形
+Rectangle ‖ Dikdörtgen ‖ Rechteck ‖ Rectangle ‖ Rectángulo ‖ Rettangolo ‖ Suorakulmio ‖ Прямоугольник ‖ 長方形 ‖ 직사각형 ‖ 矩形
+Circle ‖ Daire ‖ Kreis ‖ Cercle ‖ Círculo ‖ Cerchio ‖ Ympyrä ‖ Окружность ‖ 円 ‖ 원 ‖ 圆
+Arc ‖ Yay ‖ Bogen ‖ Arc ‖ Arco ‖ Arco ‖ Kaari ‖ Дуга ‖ 円弧 ‖ 호 ‖ 圆弧
+Polygon ‖ Çokgen ‖ Polygon ‖ Polygone ‖ Polígono ‖ Poligono ‖ Monikulmio ‖ Многоугольник ‖ 多角形 ‖ 다각형 ‖ 多边形
+Line width ‖ Çizgi kalınlığı ‖ Linienbreite ‖ Largeur de ligne ‖ Ancho de línea ‖ Larghezza linea ‖ Viivan leveys ‖ Толщина линии ‖ 線幅 ‖ 선 굵기 ‖ 线宽
+Filled ‖ Dolu ‖ Gefüllt ‖ Rempli ‖ Relleno ‖ Pieno ‖ Täytetty ‖ Заливка ‖ 塗りつぶし ‖ 채우기 ‖ 填充
+Height ‖ Yükseklik ‖ Höhe ‖ Hauteur ‖ Altura ‖ Altezza ‖ Korkeus ‖ Высота ‖ 高さ ‖ 높이 ‖ 高度
+Angle ‖ Açı ‖ Winkel ‖ Angle ‖ Ángulo ‖ Angolo ‖ Kulma ‖ Угол ‖ 角度 ‖ 각도 ‖ 角度
+Automatic thickness ‖ Otomatik kalınlık ‖ Automatische Stärke ‖ Épaisseur automatique ‖ Grosor automático ‖ Spessore automatico ‖ Automaattinen paksuus ‖ Автоматическая толщина ‖ 太さを自動設定 ‖ 자동 두께 ‖ 自动线宽
+Horizontal alignment ‖ Yatay hizalama ‖ Horizontale Ausrichtung ‖ Alignement horizontal ‖ Alineación horizontal ‖ Allineamento orizzontale ‖ Vaakatasaus ‖ Горизонтальное выравнивание ‖ 水平揃え ‖ 가로 정렬 ‖ 水平对齐
+Vertical alignment ‖ Dikey hizalama ‖ Vertikale Ausrichtung ‖ Alignement vertical ‖ Alineación vertical ‖ Allineamento verticale ‖ Pystytasaus ‖ Вертикальное выравнивание ‖ 垂直揃え ‖ 세로 정렬 ‖ 垂直对齐
+Center ‖ Orta ‖ Mitte ‖ Centre ‖ Centro ‖ Centro ‖ Keski ‖ По центру ‖ 中央 ‖ 가운데 ‖ 居中
+Bold ‖ Kalın ‖ Fett ‖ Gras ‖ Negrita ‖ Grassetto ‖ Lihavoitu ‖ Жирный ‖ 太字 ‖ 굵게 ‖ 粗体
+Italic ‖ Eğik ‖ Kursiv ‖ Italique ‖ Cursiva ‖ Corsivo ‖ Kursivoitu ‖ Курсив ‖ 斜体 ‖ 기울임 ‖ 斜体
+Mirrored ‖ Yansıtılmış ‖ Gespiegelt ‖ Miroir ‖ Reflejado ‖ Specchiato ‖ Peilattu ‖ Отражён ‖ 反転 ‖ 반전 ‖ 镜像
+Knockout ‖ Oyma ‖ Ausgespart ‖ Évidé ‖ Calado ‖ Scontornato ‖ Aukotettu ‖ Выворотка ‖ 抜き文字 ‖ 넉아웃 ‖ 镂空
+Visible ‖ Görünür ‖ Sichtbar ‖ Visible ‖ Visible ‖ Visibile ‖ Näkyvä ‖ Видимый ‖ 表示 ‖ 표시 ‖ 可见
+Straight line ‖ Çizgi ‖ Gerade Linie ‖ Ligne droite ‖ Línea recta ‖ Linea retta ‖ Suora viiva ‖ Прямая линия ‖ 直線 ‖ 직선 ‖ 直线
+Tap to set the points of the shape ‖ Şeklin noktalarını dokunarak koy ‖ Tippe, um die Punkte der Form zu setzen ‖ Touchez pour placer les points de la forme ‖ Toca para colocar los puntos de la forma ‖ Tocca per posizionare i punti della forma ‖ Aseta muodon pisteet napauttamalla ‖ Касайтесь, чтобы поставить точки фигуры ‖ タップして図形の点を置きます ‖ 탭하여 도형의 점을 놓으세요 ‖ 点按以放置形状的点

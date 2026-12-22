@@ -55,6 +55,14 @@ class LoadedBoard private constructor(
     val copperSlots: List<LayerSlot>
         get() = slots.filter { it.kind == LayerKind.COPPER && it.parentSlot < 0 && it.boardLayer >= 0 }
 
+    /** All real board layers (copper, silk, mask, fab, edge, margin, user, etc.). */
+    val boardLayerSlots: List<LayerSlot>
+        get() = slots.filter { it.parentSlot < 0 && it.boardLayer >= 0 }.distinctBy { it.boardLayer }
+
+    /** Board layers that can hold text (everything except Edge.Cuts and Margin). */
+    val textLayerSlots: List<LayerSlot>
+        get() = boardLayerSlots.filter { it.kind != LayerKind.EDGE && it.kind != LayerKind.MARGIN }
+
     init {
         try {
             kind = BoardKind.fromRaw(NativeCore.boardKind(handle))
@@ -553,6 +561,88 @@ class LoadedBoard private constructor(
         }
     }
 
+    /** Number of [ItemType.TEXT] or [ItemType.SHAPE] items on this board. */
+    fun drawingCount(type: ItemType): Int {
+        if (isSchematic) return 0
+        return withHandleOrNull { h -> NativeCore.boardDrawingCount(h, type.raw) } ?: 0
+    }
+
+    /** Editable properties of a text item, or null for text boxes, tables and dimension texts. */
+    fun textProps(item: PickedItem, document: BoardDocument): TextProps? {
+        if (isSchematic || item.itemType != ItemType.TEXT) return null
+        val packed = item.toIntArray()
+        return document.withHandleOrNull { dh ->
+            withHandleOrNull { bh ->
+                val nums = NativeCore.docTextPropsNumbers(dh, bh, packed) ?: return@withHandleOrNull null
+                if (nums.size < 13) return@withHandleOrNull null
+                val text = NativeCore.docTextPropsText(dh, bh, packed) ?: return@withHandleOrNull null
+                TextProps(
+                    role = TextRole.fromRaw(nums[0].toInt()),
+                    text = text,
+                    layer = nums[1].toInt(),
+                    width = nums[2],
+                    height = nums[3],
+                    thickness = nums[4],
+                    angle = nums[5],
+                    hAlign = nums[6].toInt().coerceIn(-1, 1),
+                    vAlign = nums[7].toInt().coerceIn(-1, 1),
+                    bold = nums[8] != 0.0,
+                    italic = nums[9] != 0.0,
+                    mirrored = nums[10].toInt() > 0,
+                    knockout = nums[11] != 0.0,
+                    visible = nums[12] != 0.0,
+                )
+            }
+        }
+    }
+
+    /** Adds a board text at [at] (mm) in one undo step. */
+    fun addText(at: PointD, props: TextProps, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editAddText(doc, board, at.x, at.y, props.text, props.packedInts(), props.packedDoubles())
+        }
+    }
+
+    /** Updates an existing text item's properties in one undo step. */
+    fun setText(item: PickedItem, props: TextProps, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editSetText(doc, board, item.toIntArray(), props.text, props.packedInts(), props.packedDoubles())
+        }
+    }
+
+    /** Editable properties of a graphic shape, or null for dimension and text-box lines. */
+    fun shapeProps(item: PickedItem, document: BoardDocument): ShapeProps? {
+        if (isSchematic || item.itemType != ItemType.SHAPE) return null
+        val packed = item.toIntArray()
+        return document.withHandleOrNull { dh ->
+            withHandleOrNull { bh ->
+                val nums = NativeCore.docShapeProps(dh, bh, packed) ?: return@withHandleOrNull null
+                if (nums.size < 4) return@withHandleOrNull null
+                ShapeProps(
+                    kind = ShapeKind.fromRaw(nums[0].toInt()),
+                    layer = nums[1].toInt(),
+                    width = nums[2],
+                    filled = nums[3] != 0.0,
+                )
+            }
+        }
+    }
+
+    /** Adds a graphic shape in one undo step. */
+    fun addShape(points: List<PointD>, props: ShapeProps, document: BoardDocument) {
+        val xy = DoubleArray(points.size * 2) { if (it % 2 == 0) points[it / 2].x else points[it / 2].y }
+        runEdit(document) { doc, board ->
+            NativeCore.editAddShape(doc, board, xy, props.kind.raw, props.layer, props.width, props.filled)
+        }
+    }
+
+    /** Updates an existing graphic shape's layer, line width or fill in one undo step. */
+    fun setShape(item: PickedItem, props: ShapeProps, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editSetShape(doc, board, item.toIntArray(), props.layer, props.width, props.filled)
+        }
+    }
+
     fun setReferenceAndValue(index: Int, reference: String?, value: String?, document: BoardDocument) {
         if (reference == null && value == null) return
         runEdit(document) { doc, board ->
@@ -983,3 +1073,83 @@ class LoadedBoard private constructor(
         }
     }
 }
+
+/** Role of a board or footprint text (`KP_TEXT_*`). */
+enum class TextRole(val raw: Int) {
+    BOARD(0),
+    REFERENCE(1),
+    VALUE(2),
+    FIELD(3),
+    FOOTPRINT(4),
+    ;
+
+    val isFootprintText: Boolean get() = this != BOARD
+
+    companion object {
+        fun fromRaw(raw: Int): TextRole = entries.firstOrNull { it.raw == raw } ?: BOARD
+    }
+}
+
+/** Properties of a board or footprint text (`kp_text_props`). */
+data class TextProps(
+    val role: TextRole = TextRole.BOARD,
+    val text: String = "",
+    val layer: Int = 0,
+    val width: Double = 1.0,
+    val height: Double = 1.0,
+    val thickness: Double = 0.0,
+    val angle: Double = 0.0,
+    val hAlign: Int = 0,
+    val vAlign: Int = 0,
+    val bold: Boolean = false,
+    val italic: Boolean = false,
+    val mirrored: Boolean = false,
+    val knockout: Boolean = false,
+    val visible: Boolean = true,
+) {
+    fun packedInts(): IntArray = intArrayOf(
+        layer,
+        hAlign,
+        vAlign,
+        if (bold) 1 else 0,
+        if (italic) 1 else 0,
+        if (mirrored) 1 else 0,
+        if (knockout) 1 else 0,
+        if (visible) 1 else 0,
+    )
+
+    fun packedDoubles(): DoubleArray = doubleArrayOf(width, height, thickness, angle)
+}
+
+/** Kind of a board or footprint graphic shape (`KP_SHAPE_*`). */
+enum class ShapeKind(val raw: Int) {
+    LINE(0),
+    RECT(1),
+    CIRCLE(2),
+    ARC(3),
+    POLYGON(4),
+    CURVE(5),
+    ;
+
+    val isFillable: Boolean get() = this == RECT || this == CIRCLE || this == POLYGON
+
+    /** Number of tapped points that auto-finish this shape, or null for Polygon (uses Done). */
+    val autoPointCount: Int?
+        get() = when (this) {
+            LINE, RECT, CIRCLE -> 2
+            ARC -> 3
+            POLYGON, CURVE -> null
+        }
+
+    companion object {
+        fun fromRaw(raw: Int): ShapeKind = entries.firstOrNull { it.raw == raw } ?: LINE
+    }
+}
+
+/** Properties of a graphic shape (`kp_shape_props`). */
+data class ShapeProps(
+    val kind: ShapeKind = ShapeKind.LINE,
+    val layer: Int = 0,
+    val width: Double = 0.15,
+    val filled: Boolean = false,
+)

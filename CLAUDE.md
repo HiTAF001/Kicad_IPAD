@@ -181,6 +181,12 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   KiCad'in kendi biçimleyicisinin (`PCB_IO_KICAD_SEXPR`) metniyle, yapıştırma pcbnew'in aynı öğeleri
   çoğaltmasıyla, KiCad'in metni Netloom'la yapıştırılınca da aynı mı (UUID'siz anahtarlar, 2 nm;
   yapıştırma hedef kartın dışına, KiCad üst üste binen bakırda neti her yüklemede farklı atıyor).
+- `text_shape_check.py` — kart yazıları ve şekilleri: rastgele eklenen / düzenlenen yazı (parça
+  alanları dahil) ve çizimler pcbnew'in aynı ayarları vermesiyle öğe öğe aynı mı, okunan özellikler
+  pcbnew'inkiyle aynı mı, KiCad 10 dosyasında yazılan metin KiCad'in kaydettiğiyle harfi harfine aynı
+  mı; KiCad 5–8 biçimleri için kendi küçük kartlarını üretir (`old`). 2026-12-22: 20 kartta düzenleme
+  farkı yok; eklemede yalnız ters yönde verilen yayın orta noktası ≤ 40 nm (KiCad merkezi yuvarlar).
+  KiCad her yüklemede yeniden kurduğu uzunluk desenleri (`generated`) dışarıda. KiCad'in python.exe'siyle.
 - `sch_clipboard_check.py` — şema panosu, `kicad-cli` ile (şemada pcbnew yok): Netloom'un kopyası
   kaynağın başlığıyla sarılıp `sch upgrade` ile KiCad'e yükletilir, kaydırılmış asıllarla öğe öğe
   (UUID'siz) karşılaştırılır; yapıştırma (aynı sayfada boş yere ve başka bir demoya) sonrası `sch upgrade`,
@@ -574,6 +580,13 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   dosyası yoksa ya da sayfa kendini içeriyorsa reddedilir); `kp_board_items_since` şemada da çalışır.
   KiCad'in arayüzünde Netloom'un pano metnini yapıştırmak (ve KiCad'in metnini Netloom'a) elle
   denenmedi: oracle'lar KiCad'in okuyucusuyla (pcbnew / `kicad-cli sch upgrade`) yükler.
+- 4. adım, çekirdek (dal `phase-library-text`, 2026-12-22): kart yazısı ve şekil ekleme / düzenleme
+  (`kp::AddText`, `SetText`, `AddShape`, `SetShape`; `kp_doc_text_props`, `kp_edit_add_text`,
+  `kp_edit_set_text`, `kp_doc_shape_props`, `kp_edit_add_shape`, `kp_edit_set_shape`,
+  `kp_board_drawing_count`; `Text` / `Shape` `docChild` = parçanın kaçıncı çocuğu). Yalnız değişen alan
+  yazılır, dosyanın sürümünün biçiminde (KiCad 5–10); dış çizgi yazılı (`render_cache`) yazının eski
+  harfleri silinir. Yazı kutusu, tablo ve ölçü yazısı düzenlenmez. kpcli `drawings`, `edit ... addtext |
+  settext | addshape | setshape`, ctest `text_shape_roundtrip`. **Uygulama ekranları henüz yok.**
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler

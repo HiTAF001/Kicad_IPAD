@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">먼저 설계 검사를 실행하세요</string>
     <string name="t_save_zip">ZIP 저장…</string>
     <string name="t_done">완료</string>
+    <string name="t_layer">레이어</string>
     <string name="t_coordinates_from_the_drill_place_origin">드릴/배치 원점 기준 좌표</string>
     <string name="t_rules">규칙: %1$s</string>
     <string name="t_rules_project_file">규칙: 프로젝트 파일</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">앞면으로 이동됨</string>
     <string name="t_the_clipboard_holds_no_schematic_items">클립보드에 회로도 항목이 없습니다.</string>
     <string name="t_the_clipboard_holds_no_board_items">클립보드에 기판 항목이 없습니다.</string>
+    <string name="t_add_text">텍스트 추가</string>
+    <string name="t_text_properties">텍스트 속성</string>
+    <string name="t_shape_properties">도형 속성</string>
+    <string name="t_shape">도형</string>
+    <string name="t_rectangle">직사각형</string>
+    <string name="t_circle">원</string>
+    <string name="t_arc">호</string>
+    <string name="t_polygon">다각형</string>
+    <string name="t_line_width">선 굵기</string>
+    <string name="t_filled">채우기</string>
+    <string name="t_height">높이</string>
+    <string name="t_angle">각도</string>
+    <string name="t_automatic_thickness">자동 두께</string>
+    <string name="t_horizontal_alignment">가로 정렬</string>
+    <string name="t_vertical_alignment">세로 정렬</string>
+    <string name="t_center">가운데</string>
+    <string name="t_bold">굵게</string>
+    <string name="t_italic">기울임</string>
+    <string name="t_mirrored">반전</string>
+    <string name="t_knockout">넉아웃</string>
+    <string name="t_visible">표시</string>
+    <string name="t_straight_line">직선</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">탭하여 도형의 점을 놓으세요</string>
 </resources>

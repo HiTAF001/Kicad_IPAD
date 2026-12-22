@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">先にデザインチェックを実行</string>
     <string name="t_save_zip">ZIP を保存…</string>
     <string name="t_done">完了</string>
+    <string name="t_layer">層</string>
     <string name="t_coordinates_from_the_drill_place_origin">ドリル/実装原点からの座標</string>
     <string name="t_rules">ルール: %1$s</string>
     <string name="t_rules_project_file">ルール: プロジェクトファイル</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">表面に移動しました</string>
     <string name="t_the_clipboard_holds_no_schematic_items">クリップボードに回路図のアイテムがありません。</string>
     <string name="t_the_clipboard_holds_no_board_items">クリップボードに基板のアイテムがありません。</string>
+    <string name="t_add_text">テキストを追加</string>
+    <string name="t_text_properties">テキストのプロパティ</string>
+    <string name="t_shape_properties">図形のプロパティ</string>
+    <string name="t_shape">図形</string>
+    <string name="t_rectangle">長方形</string>
+    <string name="t_circle">円</string>
+    <string name="t_arc">円弧</string>
+    <string name="t_polygon">多角形</string>
+    <string name="t_line_width">線幅</string>
+    <string name="t_filled">塗りつぶし</string>
+    <string name="t_height">高さ</string>
+    <string name="t_angle">角度</string>
+    <string name="t_automatic_thickness">太さを自動設定</string>
+    <string name="t_horizontal_alignment">水平揃え</string>
+    <string name="t_vertical_alignment">垂直揃え</string>
+    <string name="t_center">中央</string>
+    <string name="t_bold">太字</string>
+    <string name="t_italic">斜体</string>
+    <string name="t_mirrored">反転</string>
+    <string name="t_knockout">抜き文字</string>
+    <string name="t_visible">表示</string>
+    <string name="t_straight_line">直線</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">タップして図形の点を置きます</string>
 </resources>

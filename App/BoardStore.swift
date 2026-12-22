@@ -149,9 +149,21 @@ struct Toast: Identifiable, Equatable {
 
 /// Sheets of the edit mode.
 enum EditSheet: String, Identifiable {
-    case fields, trackWidth, via, zoneProperties, schLabel
+    case fields, trackWidth, via, zoneProperties, textProperties, shapeProperties, schLabel
 
     var id: String { rawValue }
+}
+
+/// Whether the Text properties sheet is adding a new board text or editing an existing one.
+enum TextSheetMode: Equatable {
+    case add(initial: TextProps)
+    case edit(item: PickedItem, original: TextProps)
+}
+
+/// State of the Shape properties sheet for a selected graphic shape.
+struct ShapeSheetState: Equatable {
+    let item: PickedItem
+    let original: ShapeProps
 }
 
 /// Schematic tap-to-place tools (chosen from the Add menu).
@@ -317,6 +329,10 @@ final class BoardStore: ObservableObject {
                 zoneDrawTool = false
             }
 
+            if !editMode && shapeDrawTool != nil {
+                cancelShapeDraw()
+            }
+
             if !editMode && (selectTool || !multiSelection.isEmpty) {
                 selectTool = false
                 multiSelection = []
@@ -361,6 +377,14 @@ final class BoardStore: ObservableObject {
                     zoneDrawTool = false
                 }
 
+                if shapeDrawTool != nil {
+                    cancelShapeDraw()
+                }
+
+                if selectTool {
+                    setSelectTool(false)
+                }
+
                 clearSchematicTools()
                 selection = nil
                 chooseRouteLayer()
@@ -400,6 +424,14 @@ final class BoardStore: ObservableObject {
                     drawTool = false
                 }
 
+                if shapeDrawTool != nil {
+                    cancelShapeDraw()
+                }
+
+                if selectTool {
+                    setSelectTool(false)
+                }
+
                 if measureMode {
                     measureMode = false
                 }
@@ -407,9 +439,12 @@ final class BoardStore: ObservableObject {
                 clearSchematicTools()
                 view3D = false
                 selection = nil
+                multiSelection = []
                 highlightWholeNet = false
                 activeSheet = nil
                 zoneSheetMode = nil
+                textSheetMode = nil
+                shapeSheetState = nil
                 chooseRouteLayer()
                 zoneOutlinePoints = []
             } else {
@@ -419,6 +454,15 @@ final class BoardStore: ObservableObject {
     }
     @Published private(set) var zoneOutlinePoints: [SIMD2<Double>] = []
     @Published var zoneSheetMode: ZoneSheetMode?
+
+    // board texts and graphic shapes
+    @Published var textSheetMode: TextSheetMode?
+    @Published var shapeSheetState: ShapeSheetState?
+    @Published private(set) var shapeDrawTool: ShapeKind?
+    @Published private(set) var shapeDrawPoints: [SIMD2<Double>] = []
+    @Published var shapeDrawLayer: Int = -1
+    @Published var shapeDrawWidth: Double = 0.15
+    @Published var shapeDrawFilled = false
 
     private var boardEditDepth = 0
     private var zonesCleanDepths: Set<Int> = [0]
@@ -554,6 +598,10 @@ final class BoardStore: ObservableObject {
                     zoneDrawTool = false
                 }
 
+                if shapeDrawTool != nil {
+                    cancelShapeDraw()
+                }
+
                 if measureMode {
                     measureMode = false
                 }
@@ -602,6 +650,10 @@ final class BoardStore: ObservableObject {
 
                 if zoneDrawTool {
                     zoneDrawTool = false
+                }
+
+                if shapeDrawTool != nil {
+                    cancelShapeDraw()
                 }
 
                 if measureMode {
@@ -859,6 +911,12 @@ final class BoardStore: ObservableObject {
 
         case "multiselect":
             runMultiSelectDemo(target: target)
+
+        case "textprops":
+            runTextPropsDemo()
+
+        case "drawshape":
+            runDrawShapeDemo()
 
         case "crossprobe":
             selectFootprint(target)
@@ -1245,6 +1303,9 @@ final class BoardStore: ObservableObject {
         drawTool = false
         zoneDrawTool = false
         zoneOutlinePoints = []
+        cancelShapeDraw()
+        textSheetMode = nil
+        shapeSheetState = nil
         clearSchematicTools()
         fitToken += 1
         watch(watchList())
@@ -1456,6 +1517,9 @@ final class BoardStore: ObservableObject {
         zoneDrawTool = false
         zoneOutlinePoints = []
         zoneSheetMode = nil
+        cancelShapeDraw()
+        textSheetMode = nil
+        shapeSheetState = nil
         clearSchematicTools()
         editMode = false
         isRebuilding = false
@@ -1531,6 +1595,10 @@ final class BoardStore: ObservableObject {
             cancelZoneDraw()
         }
 
+        if shapeDrawTool != nil {
+            cancelShapeDraw()
+        }
+
         if drawTool {
             drawTool = false
         }
@@ -1561,6 +1629,7 @@ final class BoardStore: ObservableObject {
             measureMode = false
             drawTool = false
             zoneDrawTool = false
+            cancelShapeDraw()
             clearSchematicTools()
         }
     }
@@ -1655,6 +1724,11 @@ final class BoardStore: ObservableObject {
 
         if zoneDrawTool && !isSchematicView {
             addZoneCorner(point)
+            return
+        }
+
+        if shapeDrawTool != nil && !isSchematicView {
+            addShapePoint(point)
             return
         }
 
@@ -2184,7 +2258,7 @@ final class BoardStore: ObservableObject {
             return schematicDragCanBegin(at: point, tolerance: tolerance)
         }
 
-        guard editMode, !drawTool, !zoneDrawTool, canEdit, let board, let fp = editFootprint else { return false }
+        guard editMode, !drawTool, !zoneDrawTool, shapeDrawTool == nil, canEdit, let board, let fp = editFootprint else { return false }
 
         let hits = board.pick(at: point, tolerance: tolerance, visible: visibilityBytes(),
                               hiddenKinds: hiddenKindMask(), flipped: flipped)
@@ -2623,8 +2697,11 @@ final class BoardStore: ObservableObject {
         return board.zoneSettings(index) != nil ? index : nil
     }
 
-    /// Polygon corners shown on the canvas while drawing a zone or configuring its settings.
+    /// Polygon corners shown on the canvas while drawing a shape, a zone, or configuring a zone.
     var zonePreviewPoints: [SIMD2<Double>] {
+        if shapeDrawTool != nil {
+            return shapeDrawPoints
+        }
         if zoneDrawTool {
             return zoneOutlinePoints
         }
@@ -2634,8 +2711,12 @@ final class BoardStore: ObservableObject {
         return []
     }
 
-    /// Colour of the active copper layer for zone polygon previews.
+    /// Colour of the active drawing layer (shape layer when drawing shapes, else active copper).
     var zonePreviewColor: SIMD4<Float> {
+        if shapeDrawTool != nil, let board,
+           let slot = board.boardLayerSlots.first(where: { $0.boardLayer == shapeDrawLayer }) {
+            return slot.color
+        }
         let copper = copperSlots
         if let active = copper.first(where: { $0.id == routeSettings.slot }) ?? (flipped ? copper.last : copper.first) {
             return active.color
@@ -2659,6 +2740,7 @@ final class BoardStore: ObservableObject {
         zoneFillRunning = true
         zoneFillProgress = 0
         zoneDrawTool = false
+        cancelShapeDraw()
 
         let rules = projectRules
         let designRules = designRulesText
@@ -2850,6 +2932,227 @@ final class BoardStore: ObservableObject {
 
         if !started {
             fillZonesAfterRebuild = false
+        }
+    }
+
+    // MARK: - Board texts and graphic shapes
+
+    /// Editable properties of the currently selected text item in edit mode, if any.
+    var selectedEditableTextProps: TextProps? {
+        guard editMode, !isViewOnly, !isSchematicView, canEdit, !isGroup,
+              let board, let document, let item = selection?.item,
+              item.itemType == .text else { return nil }
+        return board.textProps(of: item, in: document)
+    }
+
+    /// Editable properties of the currently selected graphic shape in edit mode, if any.
+    var selectedEditableShapeProps: ShapeProps? {
+        guard editMode, !isViewOnly, !isSchematicView, canEdit, !isGroup,
+              let board, let document, let item = selection?.item,
+              item.itemType == .shape else { return nil }
+        return board.shapeProps(of: item, in: document)
+    }
+
+    private func defaultSilkLayer(for board: LoadedBoard, forText: Bool) -> Int {
+        let slots = forText ? board.textLayerSlots : board.boardLayerSlots
+        let targetSide = flipped ? -1 : 1
+        let chosen = slots.first(where: { $0.kind == .silk && $0.side == targetSide })
+            ?? slots.first(where: { $0.kind == .silk })
+            ?? slots.first
+        return chosen?.boardLayer ?? 0
+    }
+
+    /// Opens the Text properties sheet with defaults to add a new board text.
+    func openAddText() {
+        guard editMode, !isViewOnly, !isSchematicView, canEdit, let board, document != nil else { return }
+
+        let layer = defaultSilkLayer(for: board, forText: true)
+        let slot = board.textLayerSlots.first(where: { $0.boardLayer == layer })
+        let defaults = TextProps(role: .board,
+                                 text: "",
+                                 layer: layer,
+                                 width: 1.0,
+                                 height: 1.0,
+                                 thickness: 0.0,
+                                 angle: 0.0,
+                                 hAlign: 0,
+                                 vAlign: 0,
+                                 bold: false,
+                                 italic: false,
+                                 mirrored: (slot?.side ?? 1) < 0,
+                                 knockout: false,
+                                 visible: true)
+        drawTool = false
+        zoneDrawTool = false
+        cancelShapeDraw()
+        if selectTool { setSelectTool(false) }
+        zoneSheetMode = nil
+        shapeSheetState = nil
+        textSheetMode = .add(initial: defaults)
+        activeSheet = .textProperties
+    }
+
+    /// Opens the Text properties sheet for the currently selected text item.
+    func openTextProperties() {
+        guard let item = selection?.item, let props = selectedEditableTextProps else { return }
+
+        drawTool = false
+        zoneDrawTool = false
+        cancelShapeDraw()
+        zoneSheetMode = nil
+        shapeSheetState = nil
+        textSheetMode = .edit(item: item, original: props)
+        activeSheet = .textProperties
+    }
+
+    /// Adds a board text at `lastTapPoint` (else the middle of the board) and selects it.
+    func addText(_ props: TextProps) {
+        activeSheet = nil
+        textSheetMode = nil
+
+        guard let board else { return }
+
+        let b = board.bounds
+        let at = snapGroup(lastTapPoint ?? SIMD2(b.midX, (b.minY + b.maxY) / 2))
+        let nextIndex = Int32(board.drawingCount(.text))
+        let target = PickedItem(type: ItemType.text.rawValue, index: nextIndex)
+        _ = perform(.item(target)) { current, doc in
+            try current.addText(at: at, props: props, in: doc)
+        }
+    }
+
+    /// Saves changes to an existing text item, keeping it selected.
+    func setTextProperties(item: PickedItem, original: TextProps, props: TextProps) {
+        activeSheet = nil
+        textSheetMode = nil
+
+        if props == original { return }
+
+        // a hidden text is no longer on the board, its number belongs to the next one
+        _ = perform(props.visible ? .item(item) : .none) { board, doc in
+            try board.setText(item, props: props, in: doc)
+        }
+    }
+
+    /// Opens the Shape properties sheet for the currently selected graphic shape.
+    func openShapeProperties() {
+        guard let item = selection?.item, let props = selectedEditableShapeProps else { return }
+
+        drawTool = false
+        zoneDrawTool = false
+        cancelShapeDraw()
+        zoneSheetMode = nil
+        textSheetMode = nil
+        shapeSheetState = ShapeSheetState(item: item, original: props)
+        activeSheet = .shapeProperties
+    }
+
+    /// Saves changes to an existing graphic shape, keeping it selected.
+    func setShapeProperties(item: PickedItem, original: ShapeProps, props: ShapeProps) {
+        activeSheet = nil
+        shapeSheetState = nil
+
+        if props == original { return }
+
+        _ = perform(.item(item)) { board, doc in
+            try board.setShape(item, props: props, in: doc)
+        }
+    }
+
+    /// Starts (or switches) the interactive graphic shape drawing tool.
+    func startShapeDrawTool(_ kind: ShapeKind) {
+        guard kind != .curve, !isViewOnly, !isSchematicView, document != nil, canEdit, let board else { return }
+
+        if !editMode {
+            editMode = true
+        }
+        if drawTool {
+            drawTool = false
+        }
+        if zoneDrawTool {
+            zoneDrawTool = false
+        }
+        if selectTool {
+            setSelectTool(false)
+        }
+        if measureMode {
+            measureMode = false
+        }
+
+        clearSchematicTools()
+        view3D = false
+        selection = nil
+        multiSelection = []
+        highlightWholeNet = false
+        activeSheet = nil
+        zoneSheetMode = nil
+        textSheetMode = nil
+        shapeSheetState = nil
+
+        if shapeDrawLayer < 0 || !board.boardLayerSlots.contains(where: { $0.boardLayer == shapeDrawLayer }) {
+            shapeDrawLayer = defaultSilkLayer(for: board, forText: false)
+        }
+
+        shapeDrawTool = kind
+        shapeDrawPoints = []
+    }
+
+    func toggleShapeDrawFilled() {
+        shapeDrawFilled.toggle()
+        if !shapeDrawFilled && shapeDrawWidth == 0 {
+            shapeDrawWidth = 0.15
+        }
+    }
+
+    private func addShapePoint(_ rawPoint: SIMD2<Double>) {
+        guard let kind = shapeDrawTool else { return }
+
+        let snapped: SIMD2<Double>
+        if gridStep > 0 {
+            snapped = (rawPoint / gridStep).rounded(.toNearestOrAwayFromZero) * gridStep
+        } else {
+            snapped = rawPoint
+        }
+
+        if let last = shapeDrawPoints.last, simd_distance(last, snapped) <= 1e-6 {
+            return
+        }
+
+        let next = shapeDrawPoints + [snapped]
+        if let auto = kind.autoPointCount, next.count >= auto {
+            if commitShape(kind, points: next) {
+                shapeDrawPoints = []
+            }
+        } else {
+            shapeDrawPoints = next
+        }
+    }
+
+    func undoShapePoint() {
+        guard !shapeDrawPoints.isEmpty else { return }
+        shapeDrawPoints.removeLast()
+    }
+
+    func cancelShapeDraw() {
+        shapeDrawTool = nil
+        shapeDrawPoints = []
+    }
+
+    /// Finishes a polygon shape (>= 3 points) and keeps the polygon tool active for the next one.
+    func finishShapeDraw() {
+        guard let kind = shapeDrawTool, kind == .polygon, shapeDrawPoints.count >= 3 else { return }
+        if commitShape(kind, points: shapeDrawPoints) {
+            shapeDrawPoints = []
+        }
+    }
+
+    private func commitShape(_ kind: ShapeKind, points: [SIMD2<Double>]) -> Bool {
+        let props = ShapeProps(kind: kind,
+                               layer: shapeDrawLayer,
+                               width: shapeDrawWidth,
+                               filled: kind.isFillable && shapeDrawFilled)
+        return perform(.none) { board, doc in
+            try board.addShape(points: points, props: props, in: doc)
         }
     }
 
@@ -4121,6 +4424,7 @@ extension BoardStore {
 
             drawTool = false
             zoneDrawTool = false
+            cancelShapeDraw()
             clearSchematicTools()
 
             if multiSelection.isEmpty, let item = groupItem {
@@ -4205,12 +4509,23 @@ extension BoardStore {
     func groupDragCanBegin(at point: SIMD2<Double>, tolerance: Double) -> Bool? {
         groupDrag = nil
 
-        guard editMode, canEdit, selectTool || isGroup else { return nil }
+        guard editMode, canEdit, !drawTool, !zoneDrawTool, shapeDrawTool == nil else { return nil }
 
-        if isGroup || (selectTool && !multiSelection.isEmpty) {
+        let singleMovable: PickedItem?
+        if !isSchematicView && editFootprint == nil && multiSelection.isEmpty,
+           let item = selection?.item, item.itemType == .text || item.itemType == .shape {
+            singleMovable = item
+        } else {
+            singleMovable = nil
+        }
+
+        guard selectTool || isGroup || singleMovable != nil else { return nil }
+
+        let group = singleMovable.map { [$0] } ?? multiSelection
+        if isGroup || singleMovable != nil || (selectTool && !group.isEmpty) {
             let hits = groupCandidates(at: point, tolerance: tolerance)
 
-            if hits.contains(where: { h in multiSelection.contains { sameItem($0, h) } }) {
+            if hits.contains(where: { h in group.contains { sameItem($0, h) } }) {
                 groupDrag = .move
                 return true
             }
@@ -4609,5 +4924,54 @@ extension BoardStore {
         selectRect = rect
         focus(on: BoardBounds(minX: rect.start.x, minY: rect.start.y, maxX: rect.end.x, maxY: rect.end.y), minSize: 30,
               reserveRight: true)
+    }
+
+    /// CI screenshot: board in edit mode with a text selected and its properties sheet open.
+    func runTextPropsDemo() {
+        guard let board, let document else { return }
+
+        editMode = true
+        let count = board.drawingCount(.text)
+        var chosen: PickedItem?
+        var fallback: PickedItem?
+
+        for i in 0..<count {
+            let candidate = PickedItem(type: ItemType.text.rawValue, index: Int32(i))
+            guard let props = board.textProps(of: candidate, in: document) else { continue }
+            if props.role == .board {
+                chosen = candidate
+                break
+            }
+            if fallback == nil {
+                fallback = candidate
+            }
+        }
+
+        guard let item = chosen ?? fallback else { return }
+        select(item, candidates: [item], tapPoint: nil)
+        if let bounds = board.bounds(of: item, wholeNet: false) {
+            focus(on: bounds, minSize: 18, reserveRight: true)
+        }
+        openTextProperties()
+    }
+
+    /// CI screenshot: polygon shape drawing tool active with three points set.
+    func runDrawShapeDemo() {
+        guard let board else { return }
+
+        editMode = true
+        startShapeDrawTool(.polygon)
+        let b = board.bounds
+        let cx = b.midX
+        let cy = (b.minY + b.maxY) / 2
+        let pts = [
+            SIMD2<Double>(cx - 10, cy - 6),
+            SIMD2<Double>(cx + 10, cy - 6),
+            SIMD2<Double>(cx + 4, cy + 8),
+        ]
+        for p in pts {
+            addShapePoint(p)
+        }
+        focus(on: BoardBounds(minX: cx - 18, minY: cy - 14, maxX: cx + 18, maxY: cy + 16), minSize: 30)
     }
 }

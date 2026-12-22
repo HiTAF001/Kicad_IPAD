@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Сначала запустите проверку</string>
     <string name="t_save_zip">Сохранить ZIP…</string>
     <string name="t_done">Готово</string>
+    <string name="t_layer">Слой</string>
     <string name="t_coordinates_from_the_drill_place_origin">Координаты от начала сверловки/расстановки</string>
     <string name="t_rules">Правила: %1$s</string>
     <string name="t_rules_project_file">Правила: файл проекта</string>
@@ -641,4 +642,27 @@
     <string name="t_moved_to_the_front_side">Перемещено на верхнюю сторону</string>
     <string name="t_the_clipboard_holds_no_schematic_items">В буфере обмена нет элементов схемы.</string>
     <string name="t_the_clipboard_holds_no_board_items">В буфере обмена нет элементов платы.</string>
+    <string name="t_add_text">Добавить текст</string>
+    <string name="t_text_properties">Свойства текста</string>
+    <string name="t_shape_properties">Свойства фигуры</string>
+    <string name="t_shape">Фигура</string>
+    <string name="t_rectangle">Прямоугольник</string>
+    <string name="t_circle">Окружность</string>
+    <string name="t_arc">Дуга</string>
+    <string name="t_polygon">Многоугольник</string>
+    <string name="t_line_width">Толщина линии</string>
+    <string name="t_filled">Заливка</string>
+    <string name="t_height">Высота</string>
+    <string name="t_angle">Угол</string>
+    <string name="t_automatic_thickness">Автоматическая толщина</string>
+    <string name="t_horizontal_alignment">Горизонтальное выравнивание</string>
+    <string name="t_vertical_alignment">Вертикальное выравнивание</string>
+    <string name="t_center">По центру</string>
+    <string name="t_bold">Жирный</string>
+    <string name="t_italic">Курсив</string>
+    <string name="t_mirrored">Отражён</string>
+    <string name="t_knockout">Выворотка</string>
+    <string name="t_visible">Видимый</string>
+    <string name="t_straight_line">Прямая линия</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Касайтесь, чтобы поставить точки фигуры</string>
 </resources>

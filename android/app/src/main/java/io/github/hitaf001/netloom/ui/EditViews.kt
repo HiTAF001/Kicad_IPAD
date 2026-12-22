@@ -79,6 +79,7 @@ import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.Toast
 import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LabelKind
+import io.github.hitaf001.netloom.core.ShapeKind
 import io.github.hitaf001.netloom.formatMillimetres
 import io.github.hitaf001.netloom.gridTitle
 import io.github.hitaf001.netloom.parseMillimetres
@@ -102,6 +103,8 @@ fun EditBar(
     onToggleDrawTool: () -> Unit,
     onToggleZoneDrawTool: () -> Unit,
     onFillZones: () -> Unit,
+    onAddText: () -> Unit,
+    onStartShapeDraw: (ShapeKind) -> Unit,
     onRotate: (Double) -> Unit,
     onFlip: () -> Unit,
     onDelete: () -> Unit,
@@ -119,6 +122,7 @@ fun EditBar(
     val selectedType = state.selection?.item?.itemType ?: ItemType.NOTHING
     val gridOffLabel = tr("Grid off")
     var showGridMenu by remember { mutableStateOf(false) }
+    var showShapeMenu by remember { mutableStateOf(false) }
 
     val buttonWidth = if (isWide) 40.dp else 30.dp
     val buttonHeight = if (isWide) 40.dp else 36.dp
@@ -277,6 +281,89 @@ fun EditBar(
                     iconSize = iconSize,
                     onClick = onFillZones,
                 )
+
+                EditBarButton(
+                    icon = NetloomIcons.TextIcon,
+                    description = tr("Text"),
+                    enabled = state.canEdit,
+                    buttonWidth = buttonWidth,
+                    buttonHeight = buttonHeight,
+                    iconSize = iconSize,
+                    onClick = onAddText,
+                )
+
+                // Draw graphic shape menu
+                Box {
+                    val shapeLabel = tr("Shape")
+                    val shapeActive = state.shapeDrawTool != null
+                    NamedIconButton(
+                        name = shapeLabel,
+                        onClick = { showShapeMenu = true },
+                        enabled = state.canEdit || shapeActive,
+                        modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(if (isWide) 34.dp else 28.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (shapeActive) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = NetloomIcons.Graphic,
+                                contentDescription = shapeLabel,
+                                tint = if (shapeActive) {
+                                    MaterialTheme.colorScheme.primary
+                                } else if (state.canEdit) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                },
+                                modifier = Modifier.size(iconSize),
+                            )
+                        }
+                    }
+
+                    DropdownMenu(
+                        expanded = showShapeMenu,
+                        onDismissRequest = { showShapeMenu = false },
+                    ) {
+                        val shapes = listOf(
+                            ShapeKind.LINE,
+                            ShapeKind.RECT,
+                            ShapeKind.CIRCLE,
+                            ShapeKind.ARC,
+                            ShapeKind.POLYGON,
+                        )
+                        for (kind in shapes) {
+                            DropdownMenuItem(
+                                text = { Text(shapeKindTitle(kind)) },
+                                trailingIcon = if (state.shapeDrawTool == kind) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showShapeMenu = false
+                                    onStartShapeDraw(kind)
+                                },
+                            )
+                        }
+                    }
+                }
 
                 BarDivider(horizontalPadding = dividerPadding)
 

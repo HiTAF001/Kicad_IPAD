@@ -144,6 +144,20 @@ The board does not have layer {0}	电路板没有 {0} 层
 Clipboard does not contain board items	剪贴板中没有电路板项目
 Could not read clipboard: {0}	无法读取剪贴板：{0}
 Paste	粘贴
+The texts and graphics of a footprint cannot be edited in this KiCad version's files yet	在此 KiCad 版本的文件中，暂时无法编辑封装的文本和图形
+The text is empty	文本为空
+Invalid text size	文本大小无效
+Invalid layer	层无效
+Text cannot be on the board outline or margin layer	文本不能放在板框层或边距层上
+Knockout text needs a board saved by KiCad 7 or newer	镂空文本需要由 KiCad 7 或更高版本保存的电路板
+Text boxes, tables and dimension texts cannot be edited yet	文本框、表格和尺寸文本暂时无法编辑
+Add text	添加文本
+Edit text	编辑文本
+This graphic cannot be edited yet	此图形暂时无法编辑
+The shape is too small	形状太小
+This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape.	此电路板由 KiCad 5 或更早版本保存。要添加此形状，请先在较新的 KiCad 中保存一次。
+Add shape	添加形状
+Edit shape	编辑形状
 {0}: the rotation or position offset field is not a number and was ignored.	{0}：旋转或位置偏移字段不是数字，已忽略。
 The board has no copper layers.	电路板没有铜层。
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Edge.Cuts 层上没有板框；厂家将无法确定切割位置。

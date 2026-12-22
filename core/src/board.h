@@ -131,6 +131,7 @@ struct Shape
     int       net = 0;            ///< copper graphics may carry a net (KiCad 8 and later)
     int       footprint = -1;
     int         docItem = -1; ///< index of the top-level file item this came from
+    int         docChild = -1; ///< argument of the footprint it is in the file, -1 for a board item
 };
 
 enum class HAlign : int8_t { LEFT = -1, CENTER = 0, RIGHT = 1 };
@@ -160,6 +161,7 @@ struct Text
     /// [0] = outline, [1..] = holes.
     std::vector<std::vector<Path>> renderCache;
     int         docItem = -1; ///< index of the top-level file item this came from
+    int         docChild = -1; ///< argument of the footprint it is in the file, -1 for a board item
 };
 
 enum class PadAttr : uint8_t { PTH, SMD, CONN, NPTH };

@@ -1802,12 +1802,17 @@ void BoardParser::parseFootprint( N aNode )
     int idx = (int) m_board.footprints.size() - 1;
 
     // pass 2: children
+    int child = -1;
+
     for( N c = aNode.arg( 0 ); c; c = c.next() )
     {
+        ++child;
+
         if( !c.isList() )
             continue;
 
         std::string_view k = c.head();
+        const size_t     firstText = m_board.texts.size(), firstShape = m_board.shapes.size();
 
         try
         {
@@ -1836,6 +1841,12 @@ void BoardParser::parseFootprint( N aNode )
         {
             warn( TrF( "Footprint item skipped: {0}", { e.what() } ) );
         }
+
+        for( size_t i = firstText; i < m_board.texts.size(); ++i )
+            m_board.texts[i].docChild = child;
+
+        for( size_t i = firstShape; i < m_board.shapes.size(); ++i )
+            m_board.shapes[i].docChild = child;
     }
 }
 

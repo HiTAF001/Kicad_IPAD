@@ -277,6 +277,31 @@ yeni ekran için CI'de `shoot` satırı; Netloom'un satış sitesine bağlantı 
 sitelerine bağlantı fiziksel ürün olduğu için 3.1.1 kapsamında görünmüyor (3.1.3(e)), ama ilk
 sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metniyle başlamak en güvenlisi.
 
+### Uygulama hazır olduktan sonraki büyük işler (Fatih'in kararları, 2026-12-22)
+
+Önce hafta planı ve uygulamanın yayına hazır olması; aşağıdakilere ondan önce başlanmaz.
+
+1. **Devre benzetimi — kesin yapılacak, ilk sırada.** KiCad'in Simulator'ı; bu belgenin ilk hâlinde
+   unutulmuştu. KiCad'de olduğu için ücretsiz çekirdekte kalır.
+   - Motor: ngspice (KiCad de onu kitaplık olarak kullanır). Lisansı "Modified BSD", gömülebilir;
+     başka lisanslı parçaları var (Debian'ın dökümüne göre `frontend/numparam` LGPL,
+     `spicelib/devices/adms` GPL): GPL olanlar derlemeye alınmaz, LGPL olanlar için yükümlülük ya da
+     yerine kendi kodumuz ayrıca kararlaştırılır.
+   - İlk adım bir risk denemesi: ngspice'ı iOS ve Android için statik derleyip bir RC devresi
+     çözdürmek (iPad'de ayrı süreç yok, motor uygulamanın içinde çalışmalı ve durdurulabilmeli).
+     Kaynağı indirmek için Fatih'e sorulur.
+   - Sonra: şemadan SPICE netlisti (`Sim.*` alanları, `kicad-cli sch export netlist --format spice`
+     oracle), model atama, geçici rejim / AC / DC tarama, dokunmatik osiloskop ekranı, değeri
+     parmakla değiştirip yeniden çalıştırma.
+2. **Akım yoğunluğu ve gerilim düşümü haritası.** Çözücü kendi kodumuz (bakır dolgu ve 2B alan
+   çözücü hazır). Bulunan açık kaynak örnek padne (KiCad'e yönelik, Python) GPL-3.0: gömülmez,
+   kodu kopyalanmaz, sonuç karşılaştırması için çalıştırılabilir. Fatih'in bildiği başka bir yazılım
+   var, adını söyleyecek.
+3. **RF: anten ve filtre tasarımı.** Kendi Rust alan çözücümüz; openEMS (GPL) yalnız karşılaştırma için.
+
+Yapılmayacak: şemadaki işlemcide kod çalıştırma (Arduino / Pico; Fatih: "çok riskli"), kamerayla
+kartın üstüne bindirme (Fatih: "gerek yok").
+
 ## 6. Kaynaklar
 
 1. JLCPCB, "How to generate Gerber and Drill files in KiCad 9":

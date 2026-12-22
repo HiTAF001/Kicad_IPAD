@@ -1690,6 +1690,17 @@ extension LoadedBoard {
         slots.filter { $0.kind == .copper && $0.parentSlot < 0 && $0.boardLayer >= 0 }
     }
 
+    /// All real board layers (copper, silk, mask, fab, edge, margin, user, etc.).
+    var boardLayerSlots: [LayerSlot] {
+        var seen = Set<Int>()
+        return slots.filter { $0.parentSlot < 0 && $0.boardLayer >= 0 && seen.insert($0.boardLayer).inserted }
+    }
+
+    /// Board layers that can hold text (everything except Edge.Cuts and Margin).
+    var textLayerSlots: [LayerSlot] {
+        boardLayerSlots.filter { $0.kind != .edge && $0.kind != .margin }
+    }
+
     private static func floats(_ pointer: UnsafePointer<Float>?, _ count: Int) -> [Float] {
         guard let pointer, count > 0 else { return [] }
         return Array(UnsafeBufferPointer(start: pointer, count: count))
@@ -2373,6 +2384,212 @@ extension LoadedBoard {
             xy.withUnsafeBufferPointer { p in
                 kp_edit_set_zone_outline(doc, board, Int32(zone), p.baseAddress, Int32(points.count), err, size)
             }
+        }
+    }
+}
+
+// MARK: - Texts and graphic shapes
+
+/// Role of a board or footprint text (`KP_TEXT_*`).
+enum TextRole: Int32, Equatable {
+    case board = 0
+    case reference = 1
+    case value = 2
+    case field = 3
+    case footprint = 4
+
+    var isFootprintText: Bool { self != .board }
+}
+
+/// Editable properties of a board or footprint text (`kp_text_props`).
+struct TextProps: Equatable {
+    var role: TextRole = .board
+    var text: String = ""
+    var layer: Int = 0
+    var width: Double = 1.0
+    var height: Double = 1.0
+    var thickness: Double = 0.0
+    var angle: Double = 0.0
+    var hAlign: Int = 0
+    var vAlign: Int = 0
+    var bold: Bool = false
+    var italic: Bool = false
+    var mirrored: Bool = false
+    var knockout: Bool = false
+    var visible: Bool = true
+
+    init(role: TextRole = .board, text: String = "", layer: Int = 0, width: Double = 1.0, height: Double = 1.0,
+         thickness: Double = 0.0, angle: Double = 0.0, hAlign: Int = 0, vAlign: Int = 0, bold: Bool = false,
+         italic: Bool = false, mirrored: Bool = false, knockout: Bool = false, visible: Bool = true) {
+        self.role = role
+        self.text = text
+        self.layer = layer
+        self.width = width
+        self.height = height
+        self.thickness = thickness
+        self.angle = angle
+        self.hAlign = hAlign
+        self.vAlign = vAlign
+        self.bold = bold
+        self.italic = italic
+        self.mirrored = mirrored
+        self.knockout = knockout
+        self.visible = visible
+    }
+
+    init(c: kp_text_props) {
+        role = TextRole(rawValue: c.role) ?? .board
+        text = c.text.map { String(cString: $0) } ?? ""
+        layer = Int(c.layer)
+        width = c.width
+        height = c.height
+        thickness = c.thickness
+        angle = c.angle
+        hAlign = min(max(Int(c.h_align), -1), 1)
+        vAlign = min(max(Int(c.v_align), -1), 1)
+        bold = c.bold != 0
+        italic = c.italic != 0
+        mirrored = c.mirrored > 0
+        knockout = c.knockout != 0
+        visible = c.visible != 0
+    }
+
+    func toC(cText: UnsafePointer<CChar>) -> kp_text_props {
+        kp_text_props(role: role.rawValue,
+                      text: cText,
+                      layer: Int32(layer),
+                      width: width,
+                      height: height,
+                      thickness: thickness,
+                      angle: angle,
+                      h_align: Int32(hAlign),
+                      v_align: Int32(vAlign),
+                      bold: bold ? 1 : 0,
+                      italic: italic ? 1 : 0,
+                      mirrored: mirrored ? 1 : 0,
+                      knockout: knockout ? 1 : 0,
+                      visible: visible ? 1 : 0)
+    }
+}
+
+/// Kind of a board or footprint graphic shape (`KP_SHAPE_*`).
+enum ShapeKind: Int32, Equatable, CaseIterable, Identifiable {
+    case line = 0
+    case rect = 1
+    case circle = 2
+    case arc = 3
+    case polygon = 4
+    case curve = 5
+
+    var id: Int32 { rawValue }
+
+    var isFillable: Bool { self == .rect || self == .circle || self == .polygon }
+
+    /// Number of tapped points that auto-finish this shape, or nil for Polygon (uses Done).
+    var autoPointCount: Int? {
+        switch self {
+        case .line, .rect, .circle: return 2
+        case .arc: return 3
+        case .polygon, .curve: return nil
+        }
+    }
+
+    /// Kinds the user can draw with the shape tool.
+    static let drawable: [ShapeKind] = [.line, .rect, .circle, .arc, .polygon]
+}
+
+/// Editable properties of a graphic shape (`kp_shape_props`).
+struct ShapeProps: Equatable {
+    var kind: ShapeKind = .line
+    var layer: Int = 0
+    var width: Double = 0.15
+    var filled: Bool = false
+
+    init(kind: ShapeKind = .line, layer: Int = 0, width: Double = 0.15, filled: Bool = false) {
+        self.kind = kind
+        self.layer = layer
+        self.width = width
+        self.filled = filled
+    }
+
+    init(c: kp_shape_props) {
+        kind = ShapeKind(rawValue: c.kind) ?? .line
+        layer = Int(c.layer)
+        width = c.width
+        filled = c.filled != 0
+    }
+
+    func toC() -> kp_shape_props {
+        kp_shape_props(kind: kind.rawValue,
+                       layer: Int32(layer),
+                       width: width,
+                       filled: filled ? 1 : 0)
+    }
+}
+
+extension LoadedBoard {
+    /// How many `ItemType.text` or `ItemType.shape` items this board has.
+    func drawingCount(_ type: ItemType) -> Int {
+        guard !isSchematic else { return 0 }
+        return Int(kp_board_drawing_count(handle, type.rawValue))
+    }
+
+    /// Editable properties of a text item, or nil for text boxes, tables and dimension texts.
+    func textProps(of item: PickedItem, in document: BoardDocument) -> TextProps? {
+        guard !isSchematic, item.itemType == .text else { return nil }
+        var cItem = item.cItem
+        var out = kp_text_props()
+        guard kp_doc_text_props(document.handle, handle, &cItem, &out) != 0 else { return nil }
+        return TextProps(c: out)
+    }
+
+    /// Adds a board text at a point (mm) in one undo step.
+    func addText(at point: SIMD2<Double>, props: TextProps, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            props.text.withCString { cText in
+                var c = props.toC(cText: cText)
+                return kp_edit_add_text(doc, board, point.x, point.y, &c, err, size)
+            }
+        }
+    }
+
+    /// Updates an existing text item's properties in one undo step.
+    func setText(_ item: PickedItem, props: TextProps, in document: BoardDocument) throws {
+        var cItem = item.cItem
+        try edit(document) { doc, board, err, size in
+            props.text.withCString { cText in
+                var c = props.toC(cText: cText)
+                return kp_edit_set_text(doc, board, &cItem, &c, err, size)
+            }
+        }
+    }
+
+    /// Editable properties of a graphic shape, or nil for dimension and text-box lines.
+    func shapeProps(of item: PickedItem, in document: BoardDocument) -> ShapeProps? {
+        guard !isSchematic, item.itemType == .shape else { return nil }
+        var cItem = item.cItem
+        var out = kp_shape_props()
+        guard kp_doc_shape_props(document.handle, handle, &cItem, &out) != 0 else { return nil }
+        return ShapeProps(c: out)
+    }
+
+    /// Adds a graphic shape in one undo step.
+    func addShape(points: [SIMD2<Double>], props: ShapeProps, in document: BoardDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+        var c = props.toC()
+        try edit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_edit_add_shape(doc, board, p.baseAddress, Int32(points.count), &c, err, size)
+            }
+        }
+    }
+
+    /// Updates an existing graphic shape's layer, stroke width or fill in one undo step.
+    func setShape(_ item: PickedItem, props: ShapeProps, in document: BoardDocument) throws {
+        var cItem = item.cItem
+        var c = props.toC()
+        try edit(document) { doc, board, err, size in
+            kp_edit_set_shape(doc, board, &cItem, &c, err, size)
         }
     }
 }
