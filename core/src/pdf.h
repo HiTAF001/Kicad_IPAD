@@ -51,11 +51,17 @@ struct PdfOptions
 /// Every sheet on a page of its own, with bookmarks and links into the sub-sheets.
 std::string SchematicPdf( const Schematic& aSch, const PdfOptions& aOptions );
 
-/// One page per aPages entry, each a list of layers painted in the given order. With a frame the
+struct BoardPdfPage
+{
+    std::vector<int> layers;         ///< painted in this order
+    bool             mirror = false; ///< turns PdfOptions::mirror around for this page
+};
+
+/// One page per aPages entry. With a frame the
 /// board sits on its own page as in KiCad; without one it is centred on aOptions.paper, on a
 /// larger page when it does not fit (aNotes says so). Throws std::runtime_error when there is
 /// nothing to draw.
-std::string BoardPdf( const Board& aBoard, const std::string& aName, const std::vector<std::vector<int>>& aPages,
+std::string BoardPdf( const Board& aBoard, const std::string& aName, const std::vector<BoardPdfPage>& aPages,
                       const PdfOptions& aOptions, std::vector<std::string>& aNotes );
 
 } // namespace kp

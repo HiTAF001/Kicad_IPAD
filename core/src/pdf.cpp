@@ -689,7 +689,7 @@ bool hasRim( const Pad& p )
 {
     const PadGeom& g = p.geom;
 
-    if( p.attr != PadAttr::NPTH || g.shape == PadShape::CUSTOM )
+    if( g.shape == PadShape::CUSTOM )
         return true;
 
     const double hx = p.drill.x, hy = p.drillOval ? p.drill.y : p.drill.x;
@@ -744,6 +744,15 @@ void holes( const Board& b, const std::vector<int>& aLayers, PdfOptions::Holes a
 
         if( w <= 0 )
             continue;
+
+        if( !hasRim( p ) && p.attr != PadAttr::NPTH )
+        {
+            // plated without a ring: the Gerber has a disc as large as the hole, keep it
+            if( marks )
+                disc( aOver, p.pos, std::min( w, DRILL_MARK ) );
+
+            continue;
+        }
 
         if( !hasRim( p ) )
         {
@@ -903,7 +912,7 @@ std::string SchematicPdf( const Schematic& aSch, const PdfOptions& aOptions )
 }
 
 
-std::string BoardPdf( const Board& b, const std::string& aName, const std::vector<std::vector<int>>& aPages,
+std::string BoardPdf( const Board& b, const std::string& aName, const std::vector<BoardPdfPage>& aPages,
                       const PdfOptions& aOptions, std::vector<std::string>& aNotes )
 {
     BBox area = b.OutlineBBox();
@@ -919,13 +928,15 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
     double       paperW = b.paperW, paperH = b.paperH;
     Placement    T;
     T.scale = aOptions.scale;
-    T.mirror = aOptions.mirror;
 
     // the board is at the same place on every page, so that films line up
     if( aOptions.frame )
     {
+        // the free area: inside the border, above the title block
+        const double left = 14, top = 14, freeW = std::max( 20.0, paperW - 28 ), freeH = std::max( 20.0, paperH - 62 );
+
         if( T.scale <= 0 )
-            T.scale = std::min( ( paperW - 30 ) / boardW, ( paperH - 30 ) / boardH );
+            T.scale = std::min( freeW / boardW, freeH / boardH );
 
         if( T.scale == 1.0 )
         {
@@ -936,7 +947,7 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
         else
         {
             T.origin = middle;
-            T.at = Pt( paperW / 2, paperH / 2 );
+            T.at = Pt( left + freeW / 2, top + freeH / 2 );
         }
     }
     else
@@ -998,8 +1009,10 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
 
     for( size_t i = 0; i < aPages.size(); ++i )
     {
-        const int   page = pdf.AddPage( paperW, paperH );
-        std::string names;
+        const int               page = pdf.AddPage( paperW, paperH );
+        const std::vector<int>& onPage = aPages[i].layers;
+        std::string             names;
+        T.mirror = aOptions.mirror != aPages[i].mirror;
 
         if( aOptions.frame && aOptions.frameLines )
         {
@@ -1022,17 +1035,17 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
         // holes go over the last layer that has pads
         int holesAfter = -1;
 
-        for( size_t k = 0; k < aPages[i].size(); ++k )
+        for( size_t k = 0; k < onPage.size(); ++k )
         {
-            const LayerKind kind = b.layers.at( (size_t) aPages[i][k] ).kind;
+            const LayerKind kind = b.layers.at( (size_t) onPage[k] ).kind;
 
             if( kind == LayerKind::COPPER || kind == LayerKind::MASK )
                 holesAfter = (int) k;
         }
 
-        for( size_t k = 0; k < aPages[i].size(); ++k )
+        for( size_t k = 0; k < onPage.size(); ++k )
         {
-            const int    l = aPages[i][k];
+            const int    l = onPage[k];
             const Layer& layer = b.layers[(size_t) l];
             const Rgba   dark = aOptions.negative ? WHITE : color ? paperColor( layer.color ) : BLACK;
             const Rgba   light = aOptions.negative ? BLACK : WHITE;
@@ -1097,7 +1110,7 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
             if( (int) k == holesAfter && aOptions.holes != PdfOptions::Holes::NONE )
             {
                 VecList over, solid;
-                holes( b, aPages[i], aOptions.holes, over, solid );
+                holes( b, onPage, aOptions.holes, over, solid );
                 pdf.SetColor( page, light );
                 pdf.Draw( page, over, T );
                 pdf.SetColor( page, dark );
@@ -1110,7 +1123,7 @@ std::string BoardPdf( const Board& b, const std::string& aName, const std::vecto
             // under the board, readable on the paper: which film this is
             std::string caption = aName + "  -  " + names + "  -  " + scaleText( T.scale );
 
-            if( aOptions.mirror )
+            if( T.mirror )
                 caption += std::string( "  -  " ) + Tr( "mirrored" );
 
             if( aOptions.negative )

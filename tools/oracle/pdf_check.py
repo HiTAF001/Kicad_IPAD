@@ -148,9 +148,23 @@ def check_board(args, path, work):
     return f'{"ok  " if ok else "FAIL"} {name}: {len(layers)} layers' + ''.join('\n' + l for l in lines), ok
 
 
+def text_of(doc, i):
+    # PDFium takes a '-' at the end of a text for a hyphenated line and marks it with U+FFFE
+    return doc[i].get_textpage().get_text_range().replace('\ufffe', '- ')
+
+
 def words(doc, i):
-    t = doc[i].get_textpage().get_text_range()
-    return set(w for w in re.split(r'\s+', t) if len(w) > 2)
+    return set(w for w in re.split(r'\s+', text_of(doc, i)) if len(w) > 2)
+
+
+def made_of(word, known):
+    """PDFium glues texts that touch ("GND" + "V-"): can the word be cut into words of ours?"""
+    ends = [True] + [False] * len(word)
+
+    for i in range(1, len(word) + 1):
+        ends[i] = any(ends[k] and word[k:i] in known for k in range(i))
+
+    return ends[-1]
 
 
 def check_schematic(args, path, work):
@@ -182,8 +196,9 @@ def check_schematic(args, path, work):
         left.remove(j)
         wb = words(b, j)
         # PDFium joins neighbours into words differently
-        joined = ''.join(a[i].get_textpage().get_text_range().split())
-        missing = sorted(w for w in wb if w not in joined and not re.search(r'10\.0\.\d|:$', w))
+        text = text_of(a, i)
+        joined, known = ''.join(text.split()), set(re.split(r'\s+', text))
+        missing = sorted(w for w in wb if w not in joined and not made_of(w, known) and not re.search(r'10\.0\.\d|:$', w))
         pa, pb = same_size(np.asarray(picture(a, i, 200)).astype(int), np.asarray(picture(b, j, 200)).astype(int))
         green = [(p[..., 1] > p[..., 0] + 60) & (p[..., 1] > p[..., 2] + 60) for p in (pa, pb)]
         wires = int(far(green[0], green[1], 2).sum()) + int(far(green[1], green[0], 2).sum())

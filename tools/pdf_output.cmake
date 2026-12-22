@@ -32,6 +32,12 @@ make_pdf( larger ${PCB} "note: The board does not fit on A5 at 1.5:1: the page i
 make_pdf( negative ${PCB} "page 1: 210.00 x 148.00 mm" --layers "B.Cu" --no-frame --paper A5 --mirror --negative )
 make_pdf( framed ${PCB} "page 1: 297.00 x 210.00 mm, drawing 10.000,10.000 - 287.000,200.000" --layers "F.Cu,F.Mask,F.SilkS,Edge.Cuts" )
 
+# one page mirrored: the solder side's drawing changes sides, the page stays
+make_pdf( sides ${PCB} "page 1: [^\n]*, drawing 22.490,14.889 - 187.510,126.030.*page 2: [^\n]*, drawing 22.490,14.889 - 187.510,126.030.*\n2 pages"
+          --layers "B.Cu\;~B.Cu" --no-frame --paper A5 --negative )
+make_pdf( assembly ${PCB} "page 1: 297.00 x 210.00 mm.*\n2 pages" --layers "F.Mask,F.SilkS,Edge.Cuts\;~B.Mask,B.SilkS,Edge.Cuts"
+          --scale 0 )
+
 # a layer the board doesn't have
 execute_process( COMMAND ${KPCLI} pdf ${PCB} ${OUT}/none.pdf --layers "In7.Cu" RESULT_VARIABLE rc ERROR_VARIABLE log )
 

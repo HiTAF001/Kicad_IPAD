@@ -540,7 +540,8 @@ typedef struct
 /** Schematic boards: the whole hierarchy, a page per sheet (sheet -1), or one sheet. */
 kp_pdf*     kp_sch_pdf( const kp_board* board, int32_t sheet, const kp_pdf_options* options, char* error,
                         size_t error_size );
-/** Boards: pages of layer names, e.g. "B.Cu,Edge.Cuts;F.SilkS,Edge.Cuts", painted in that order. */
+/** Boards: pages of layer names, e.g. "B.Cu,Edge.Cuts;~F.Cu,Edge.Cuts", painted in that order; a
+ *  page that starts with ~ is mirrored (against the mirror option). */
 kp_pdf*     kp_board_pdf( const kp_board* board, const char* base_name, const char* pages, const kp_pdf_options* options,
                           char* error, size_t error_size );
 void        kp_pdf_free( kp_pdf* pdf );

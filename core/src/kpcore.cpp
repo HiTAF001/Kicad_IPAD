@@ -2777,11 +2777,17 @@ extern "C" kp_pdf* kp_board_pdf( const kp_board* board, const char* base_name, c
         if( !board || board->sch )
             throw std::runtime_error( kp::Tr( "Not a board" ) );
 
-        std::vector<std::vector<int>> list( 1 );
+        std::vector<kp::BoardPdfPage> list( 1 );
         std::string                   name;
 
         for( const char* c = pages ? pages : "";; ++c )
         {
+            if( *c == '~' && name.empty() && list.back().layers.empty() )
+            {
+                list.back().mirror = true;
+                continue;
+            }
+
             if( *c && *c != ',' && *c != ';' )
             {
                 name += *c;
@@ -2801,18 +2807,18 @@ extern "C" kp_pdf* kp_board_pdf( const kp_board* board, const char* base_name, c
                 if( found < 0 )
                     throw std::runtime_error( kp::TrF( "The board has no layer {0}", { name } ) );
 
-                list.back().push_back( found );
+                list.back().layers.push_back( found );
                 name.clear();
             }
 
-            if( *c == ';' && !list.back().empty() )
+            if( *c == ';' && !list.back().layers.empty() )
                 list.emplace_back();
 
             if( !*c )
                 break;
         }
 
-        if( list.back().empty() )
+        if( list.back().layers.empty() )
             list.pop_back();
 
         std::unique_ptr<kp_pdf> pdf( new kp_pdf() );
