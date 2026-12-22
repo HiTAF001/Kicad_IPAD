@@ -957,7 +957,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (demo == "newboard") {
                 runNewBoardDemo()
                 return
-            } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate") {
+            } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate" || demo == "schpaste") {
                 val sample = samples.firstOrNull { it.id == "pic_programmer_sch" }
                 if (sample != null) {
                     pendingDemo = demo
@@ -1174,7 +1174,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             // Schematic wire preview, label dialog, annotate dialog or ERC over pic_programmer in edit mode.
-            "schwire", "schlabel", "annotate", "erc" -> {
+            "schwire", "schlabel", "annotate", "erc", "schpaste" -> {
                 if (schDocument != null) {
                     setEditMode(true)
                     runSchematicToolDemo(demo)
@@ -4516,6 +4516,33 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             "annotate" -> {
                 showAnnotateSheet()
+            }
+
+            // A symbol taken with a selection rectangle, copied, and pasted to the right of the sheet.
+            "schpaste" -> {
+                setSelectTool(true)
+                val symbol = board.footprints.firstOrNull { !it.reference.startsWith("#") && it.padCount >= 4 }
+                    ?: return
+                val b = board.boundsOf(PickedItem.symbol(symbol.id), wholeNet = false) ?: return
+                val state = _uiState.value
+                val found = board.pickRect(
+                    a = PointD(b.minX - 5.0, b.minY - 5.0),
+                    b = PointD(b.maxX + 5.0, b.maxY + 5.0),
+                    inside = true,
+                    visible = visibilityBytes(board, state.visibleSlots),
+                    hiddenKinds = hiddenKindMask(state.hiddenKinds),
+                    flipped = state.flipped,
+                )
+                setGroup(board, found)
+                if (!copyGroup()) return
+                val sheet = board.bounds
+                lastTapPoint = PointD(sheet.maxX + 30.0, (sheet.minY + sheet.maxY) / 2.0)
+                pasteClipboard()
+                focus(
+                    BoardBounds(sheet.minX, sheet.minY, sheet.maxX + 30.0 + (b.maxX - b.minX), sheet.maxY),
+                    minSize = 30.0,
+                    reserveRight = true,
+                )
             }
 
             "erc" -> {
