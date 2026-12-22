@@ -58,6 +58,7 @@ add_library( kpcore STATIC
     core/src/materials.cpp
     core/src/custom_rules.cpp
     core/src/drc_diff_pair.cpp
+    core/src/project_rules.cpp
     core/src/stackup.cpp
     core/src/zone_fill.cpp
     core/src/zone_fill_hatch.cpp
@@ -560,3 +561,11 @@ set_tests_properties( cross_probe PROPERTIES PASS_REGULAR_EXPRESSION "check ok m
 # 3D ray pick: straight-down rays from z = +50 mm hit >= 95 % of parts, before and after mesh release.
 add_test( NAME pick3d
           COMMAND kpcli pick3d ${NETLOOM_PIC} --models ${NETLOOM_MODELS} --min-rate 95 )
+
+# Project design rules and net classes (.kicad_pro): in-place edits, round-trips and refusals.
+add_test( NAME rules_edit
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli>
+                  -DIN=${CMAKE_SOURCE_DIR}/samples/rules_test.kicad_pro
+                  -DOUT=${CMAKE_BINARY_DIR}/rules_edit
+                  -P ${CMAKE_SOURCE_DIR}/tools/rules_edit.cmake )

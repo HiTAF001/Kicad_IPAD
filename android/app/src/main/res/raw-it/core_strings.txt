@@ -314,6 +314,20 @@ A board outline needs at least two points	Un contorno scheda richiede almeno due
 The board has no Edge.Cuts layer	La scheda non ha il layer Edge.Cuts
 The board outline is too small	Il contorno della scheda è troppo piccolo
 Add board outline	Aggiungi contorno scheda
+Value must be a finite number	Il valore deve essere un numero
+Value cannot be negative	Il valore non può essere negativo
+Size cannot exceed 1000 mm	La dimensione non può superare 1000 mm
+Unknown design rule	Regola di progetto sconosciuta
+Net class does not exist	La classe di net non esiste
+Unknown net class property	Proprietà della classe di net sconosciuta
+Default net class values cannot be cleared	I valori della classe di net Default non possono essere cancellati
+Drill must be smaller than diameter	Il foro deve essere più piccolo del diametro
+Net class name cannot be empty	Il nome della classe di net non può essere vuoto
+A net class with this name already exists	Esiste già una classe di net con questo nome
+The Default net class cannot be renamed	La classe di net Default non può essere rinominata
+The Default net class cannot be removed	La classe di net Default non può essere rimossa
+Pattern cannot be empty	Il modello non può essere vuoto
+Pattern does not exist	Il modello non esiste
 Choose a copper layer to draw tracks on	Scegli uno strato di rame su cui disegnare
 The stroke is too short	Il tratto è troppo corto
 The stroke starts and ends on the same spot	Il tratto inizia e finisce nello stesso punto

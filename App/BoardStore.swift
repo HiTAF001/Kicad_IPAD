@@ -482,6 +482,10 @@ final class BoardStore: ObservableObject {
     @Published private(set) var projectRulesName: String?
     @Published var showRulesImporter = false
     private var projectRules: Data?
+    private var projectRulesURL: URL?
+    @Published var showBoardSetup = false
+    @Published var boardSetupPage: BoardSetupPage = .constraints
+    @Published var boardSetupSeedPower = false
     // YH0: the project's custom rules (.kicad_dru next to the board), for net class impedance
     @Published private(set) var designRulesText: Data?
     /// Name of the custom rules file the design check uses (next to the board or imported).
@@ -917,6 +921,12 @@ final class BoardStore: ObservableObject {
 
         case "drawshape":
             runDrawShapeDemo()
+
+        case "boardsetup":
+            runBoardSetupDemo(page: .constraints)
+
+        case "netclasses":
+            runBoardSetupDemo(page: .netClasses)
 
         case "crossprobe":
             selectFootprint(target)
@@ -1535,6 +1545,9 @@ final class BoardStore: ObservableObject {
         fabPackage = nil
         projectRules = nil
         projectRulesName = nil
+        projectRulesURL = nil
+        showBoardSetup = false
+        boardSetupSeedPower = false
         designRulesText = nil
         designRulesURL = nil
         watch([])
@@ -1909,6 +1922,10 @@ final class BoardStore: ObservableObject {
         case footprint(reference: String, index: Int)
         /// Several items at once (one stays the selection, more the group).
         case items([PickedItem])
+    }
+
+    func showErrorToast(_ text: String) {
+        showToast(text, isError: true)
     }
 
     private func showToast(_ text: String, isError: Bool = false, offersUndo: Bool = false) {
@@ -2553,13 +2570,16 @@ final class BoardStore: ObservableObject {
     private func loadSiblingRules(for url: URL?) {
         projectRules = nil
         projectRulesName = nil
+        projectRulesURL = nil
         designRulesText = nil
         designRulesSourceName = nil
         designRulesURL = nil
 
         guard let url else { return }
 
+        // the board's own project only: a folder may hold others, and Board setup writes this file
         let pro = url.deletingPathExtension().appendingPathExtension("kicad_pro")
+        projectRulesURL = pro
 
         if let data = try? FileReader.read(url: pro), !data.isEmpty {
             projectRules = data
@@ -2627,6 +2647,91 @@ final class BoardStore: ObservableObject {
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
 
             // the design check applies these rules too
+            if drcReport != nil {
+                runDRC()
+            }
+
+            return true
+        } catch {
+            showToast(String(localized: "Could not save: \(error.localizedDescription)"), isError: true)
+            return false
+        }
+    }
+
+    // MARK: - Board setup (.kicad_pro design rules and net classes)
+
+    /// Board setup is available for KiCad boards (not schematics, Gerber or Eagle boards).
+    var canOpenBoardSetup: Bool {
+        board != nil && board?.kind == .pcb && !isViewOnly && project?.isEagle != true
+    }
+
+    /// File name of the board's `.kicad_pro`, also when it does not exist yet.
+    var projectRulesFileName: String {
+        projectRulesURL?.lastPathComponent
+            ?? projectRulesName
+            ?? ((fileURL?.deletingPathExtension().lastPathComponent ?? board?.name ?? "board") + ".kicad_pro")
+    }
+
+    /// Whether `.kicad_pro` can be written next to the board (only inside an open project folder).
+    var canSaveProjectRules: Bool {
+        projectRulesURL != nil && projectFolderURL != nil && canOpenBoardSetup
+    }
+
+    func openBoardSetup(page: BoardSetupPage = .constraints) {
+        guard canOpenBoardSetup else { return }
+        boardSetupSeedPower = false
+        boardSetupPage = page
+        showBoardSetup = true
+    }
+
+    func projectRulesModel() -> ProjectRulesModel? {
+        guard canOpenBoardSetup else { return nil }
+        return ProjectRulesModel(json: projectRules, seedPower: boardSetupSeedPower)
+    }
+
+    /// Writes the edited `.kicad_pro` next to the board after verifying it did not change on disk.
+    @discardableResult
+    func saveProjectRules(_ text: Data, initial: Data?) -> Bool {
+        guard let url = projectRulesURL, let folder = projectFolderURL else { return false }
+
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                folder.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        let exists = FileManager.default.fileExists(atPath: url.path)
+        if exists {
+            guard let onDisk = try? FileReader.read(url: url) else {
+                showToast(String(localized: "The project file was changed outside Netloom. Open the board again to edit it."),
+                          isError: true)
+                return false
+            }
+            let matches = initial == nil ? onDisk.isEmpty : (onDisk == initial)
+            if !matches {
+                showToast(String(localized: "The project file was changed outside Netloom. Open the board again to edit it."),
+                          isError: true)
+                return false
+            }
+        } else if initial != nil {
+            showToast(String(localized: "The project file was changed outside Netloom. Open the board again to edit it."),
+                      isError: true)
+            return false
+        }
+
+        do {
+            try FileWriter.write(text, to: url)
+            projectRules = text
+            projectRulesName = url.lastPathComponent
+
+            // the copy the schematic's checks use
+            if let name = project?.projectFile?.name, folder.appendingPathComponent(name).path == url.path {
+                project?.projectFile = (name: name, data: text)
+            }
+
+            showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+
             if drcReport != nil {
                 runDRC()
             }
@@ -4973,5 +5078,13 @@ extension BoardStore {
             addShapePoint(p)
         }
         focus(on: BoardBounds(minX: cx - 18, minY: cy - 14, maxX: cx + 18, maxY: cy + 16), minSize: 30)
+    }
+
+    /// CI screenshot: Board setup sheet on constraints or net classes page (seeds "Power" if no .kicad_pro).
+    func runBoardSetupDemo(page: BoardSetupPage) {
+        guard canOpenBoardSetup else { return }
+        boardSetupSeedPower = (projectRules == nil)
+        boardSetupPage = page
+        showBoardSetup = true
     }
 }

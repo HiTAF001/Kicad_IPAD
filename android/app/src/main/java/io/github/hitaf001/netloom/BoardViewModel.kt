@@ -59,6 +59,7 @@ import io.github.hitaf001.netloom.core.ProjectEntry
 import io.github.hitaf001.netloom.core.ProjectFiles
 import io.github.hitaf001.netloom.core.ProjectLocation
 import io.github.hitaf001.netloom.core.ProjectLocationsStore
+import io.github.hitaf001.netloom.core.ProjectRulesHandle
 import io.github.hitaf001.netloom.core.RecentItem
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteSettings
@@ -85,8 +86,10 @@ import io.github.hitaf001.netloom.core.ZoneFillHandle
 import io.github.hitaf001.netloom.core.ZonePadConnection
 import io.github.hitaf001.netloom.core.ZoneSettings
 import io.github.hitaf001.netloom.core.ZRulesHandle
+import io.github.hitaf001.netloom.core.addClass
 import io.github.hitaf001.netloom.core.addZone
 import io.github.hitaf001.netloom.core.applyZoneFills
+import io.github.hitaf001.netloom.core.openProjectRules
 import io.github.hitaf001.netloom.core.openZRules
 import io.github.hitaf001.netloom.core.runZoneFill
 import io.github.hitaf001.netloom.core.setStackup
@@ -158,6 +161,14 @@ enum class ActivePanel {
     ERC,
     FAB,
     IMPEDANCE,
+    BOARD_SETUP,
+}
+
+/** Active page inside [ActivePanel.BOARD_SETUP]. */
+enum class BoardSetupPage {
+    CONSTRAINTS,
+    NET_CLASSES,
+    SIZES,
 }
 
 /** Active sub-screen inside [ActivePanel.IMPEDANCE]. */
@@ -458,6 +469,10 @@ data class BoardUiState(
     val impedancePage: ImpedancePage = ImpedancePage.CALCULATOR,
     val designRulesFileName: String = "board.kicad_dru",
     val canSaveDesignRules: Boolean = false,
+    // Board setup (.kicad_pro design rules and net classes)
+    val projectRulesFileName: String = "board.kicad_pro",
+    val boardSetupPage: BoardSetupPage = BoardSetupPage.CONSTRAINTS,
+    val boardSetupSeedPower: Boolean = false,
 ) {
     val isSchematicView: Boolean get() = board?.isSchematic == true
     val isFabricationView: Boolean get() = board?.isFabrication == true
@@ -471,6 +486,7 @@ data class BoardUiState(
 
     val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving && !zoneFillRunning
     val canEditStackup: Boolean get() = canEdit && !isViewOnly && board?.kind == BoardKind.PCB
+    val canOpenBoardSetup: Boolean get() = board != null && board.kind == BoardKind.PCB && !isViewOnly && project?.isEagle != true
     val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
 
     /** Every view with unsaved edits can be written back to the files it came from. */
@@ -1039,6 +1055,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "erc" -> ActivePanel.ERC
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
+        "boardsetup" -> ActivePanel.BOARD_SETUP
         else -> null
     }
 
@@ -1186,6 +1203,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             // Shape drawing tool (polygon) active with three points set.
             "drawshape" -> runDrawShapeDemo(board)
+
+            // Board setup sheet: constraints or net classes page (seeds "Power" if no .kicad_pro).
+            "boardsetup" -> openBoardSetupDemo(BoardSetupPage.CONSTRAINTS)
+            "netclasses" -> openBoardSetupDemo(BoardSetupPage.NET_CLASSES)
 
             // A footprint selected on the board, then the schematic with the same symbol selected.
             "crossprobe" -> {
@@ -1805,6 +1826,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             view.fileUri != null -> "${ProjectFiles.fileStem(FileReader.displayName(app, view.fileUri))}.kicad_dru"
             else -> "${view.board.name}.kicad_dru"
         }
+        val nextProjectRulesFileName = when {
+            project?.projectRules != null -> ProjectFiles.lastPathComponent(project.projectRules.name)
+            project?.board != null -> "${ProjectFiles.fileStem(project.board.name)}.kicad_pro"
+            view.fileUri != null -> "${ProjectFiles.fileStem(FileReader.displayName(app, view.fileUri))}.kicad_pro"
+            else -> "${view.board.name}.kicad_pro"
+        }
         val nextCanSaveDesignRules = projectFolderUri != null &&
             project != null &&
             project.board != null &&
@@ -1823,6 +1850,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val nextPanel = if (
                 state.activePanel == ActivePanel.DRC ||
                 state.activePanel == ActivePanel.FAB ||
+                state.activePanel == ActivePanel.BOARD_SETUP ||
                 (!keepLayers && state.activePanel == ActivePanel.ERC)
             ) {
                 null
@@ -1902,6 +1930,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 designRulesSourceName = nextDesignRulesName,
                 designRulesFileName = nextDesignRulesFileName,
                 canSaveDesignRules = nextCanSaveDesignRules,
+                projectRulesFileName = nextProjectRulesFileName,
+                boardSetupPage = BoardSetupPage.CONSTRAINTS,
+                boardSetupSeedPower = false,
                 impedancePage = ImpedancePage.CALCULATOR,
                 fabPackage = null,
                 fabRunning = false,
@@ -2750,13 +2781,42 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if ((panel == ActivePanel.DRC || panel == ActivePanel.FAB) && (state.board == null || state.isViewOnly)) {
             return
         }
+        if (panel == ActivePanel.BOARD_SETUP && !state.canOpenBoardSetup) {
+            return
+        }
         if (panel == ActivePanel.ERC && !state.isSchematicView) {
             return
         }
         closePcbUpdate()
         val page = if (panel == ActivePanel.IMPEDANCE) initialImpedancePage(state) else ImpedancePage.CALCULATOR
-        _uiState.update { it.copy(activePanel = panel, activeEditSheet = null, zoneSheetMode = null, impedancePage = page) }
+        _uiState.update {
+            it.copy(
+                activePanel = panel,
+                activeEditSheet = null,
+                zoneSheetMode = null,
+                impedancePage = page,
+                boardSetupSeedPower = false,
+            )
+        }
         triggerPanelWork(panel)
+    }
+
+    fun openBoardSetup(page: BoardSetupPage = BoardSetupPage.CONSTRAINTS) {
+        if (!_uiState.value.canOpenBoardSetup) return
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                activePanel = ActivePanel.BOARD_SETUP,
+                activeEditSheet = null,
+                zoneSheetMode = null,
+                boardSetupPage = page,
+                boardSetupSeedPower = false,
+            )
+        }
+    }
+
+    fun setBoardSetupPage(page: BoardSetupPage) {
+        _uiState.update { it.copy(boardSetupPage = page) }
     }
 
     fun togglePanel(panel: ActivePanel) {
@@ -2765,6 +2825,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (opening && (panel == ActivePanel.DRC || panel == ActivePanel.FAB) &&
             (state.board == null || state.isViewOnly)
         ) {
+            return
+        }
+        if (opening && panel == ActivePanel.BOARD_SETUP && !state.canOpenBoardSetup) {
             return
         }
         if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
@@ -2786,6 +2849,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 activeEditSheet = null,
                 zoneSheetMode = null,
                 impedancePage = page,
+                boardSetupSeedPower = false,
             )
         }
         if (opening) {
@@ -2843,7 +2907,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun closePanel() {
         impedanceTarget = null
         pendingStackupEditor = false
-        _uiState.update { it.copy(activePanel = null, impedancePage = ImpedancePage.CALCULATOR) }
+        _uiState.update {
+            it.copy(
+                activePanel = null,
+                impedancePage = ImpedancePage.CALCULATOR,
+                boardSetupSeedPower = false,
+            )
+        }
     }
 
     fun openEditSheet(sheet: EditSheet) {
@@ -4878,6 +4948,20 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private fun openBoardSetupDemo(page: BoardSetupPage) {
+        if (!_uiState.value.canOpenBoardSetup) return
+        closePcbUpdate()
+        _uiState.update {
+            it.copy(
+                activePanel = ActivePanel.BOARD_SETUP,
+                activeEditSheet = null,
+                zoneSheetMode = null,
+                boardSetupPage = page,
+                boardSetupSeedPower = (projectRules == null),
+            )
+        }
+    }
+
     private fun runSchematicToolDemo(demo: String) {
         val board = _uiState.value.board ?: return
         when (demo) {
@@ -6270,6 +6354,168 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---- Board setup: .kicad_pro design rules and net classes -------------------------------
+
+    /**
+     * Opens a `kp_rules` handle on the open board's `.kicad_pro` bytes together with a snapshot of
+     * the starting bytes (for conflict detection on save). Returns `null` if unavailable or invalid.
+     */
+    fun openProjectRulesEditor(): Pair<ProjectRulesHandle, ByteArray?>? {
+        val state = _uiState.value
+        if (!state.canOpenBoardSetup) return null
+        val initial = projectRules?.copyOf()
+        val handle = openProjectRules(initial) ?: return null
+        if (state.boardSetupSeedPower && initial == null) {
+            runCatching { handle.addClass("Power") }
+        }
+        return Pair(handle, initial)
+    }
+
+    /**
+     * Writes the edited `.kicad_pro` next to the board inside the open SAF project folder.
+     * Re-reads the file first and refuses if it changed outside Netloom since the sheet opened.
+     */
+    fun saveProjectRules(
+        bytes: ByteArray,
+        initialBytes: ByteArray?,
+        onResult: (Boolean) -> Unit = {},
+    ) {
+        val state = _uiState.value
+        val startBoard = state.board
+        val folderUri = projectFolderUri
+        val treeUri = projectTreeUri
+        val project = state.project
+        val boardRelPath = project?.board?.name
+        if (startBoard == null || folderUri == null || project == null || boardRelPath == null || project.isEagle ||
+            !state.canSaveDesignRules || state.isLoading || state.isSaving
+        ) {
+            onResult(false)
+            return
+        }
+
+        val parentRel = boardRelPath.substringBeforeLast('/', missingDelimiterValue = "")
+        val proFileName = project.projectRules?.let { ProjectFiles.lastPathComponent(it.name) }
+            ?: "${ProjectFiles.fileStem(boardRelPath)}.kicad_pro"
+        val proRelPath = project.projectRules?.name
+            ?: if (parentRel.isEmpty()) proFileName else "$parentRel/$proFileName"
+        val existingUri = projectFileUris[proRelPath]
+
+        _uiState.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val currentUri = existingUri ?: findProjectSibling(
+                        folderUri = folderUri,
+                        treeUri = treeUri,
+                        relativePath = proRelPath,
+                        fileName = proFileName,
+                    )
+                    if (currentUri != null) {
+                        val onDisk = try {
+                            FileReader.read(app, currentUri).data
+                        } catch (_: Exception) {
+                            throw ProjectRulesConflictException()
+                        }
+                        val matches = if (initialBytes == null) {
+                            onDisk.isEmpty()
+                        } else {
+                            onDisk.contentEquals(initialBytes)
+                        }
+                        if (!matches) {
+                            throw ProjectRulesConflictException()
+                        }
+                    } else if (initialBytes != null) {
+                        throw ProjectRulesConflictException()
+                    }
+                    val targetUri = currentUri ?: resolveOrCreateProjectSibling(
+                        folderUri = folderUri,
+                        treeUri = treeUri,
+                        relativePath = proRelPath,
+                        fileName = proFileName,
+                    )
+                    writeBytesAllowEmpty(targetUri, bytes)
+                    targetUri
+                }
+            }
+            _uiState.update { it.copy(isSaving = false) }
+            outcome.onSuccess { writtenUri ->
+                val current = _uiState.value.board
+                val sameBoard = current != null && (
+                    current === startBoard ||
+                        (startBoard.lineage != 0 && current.lineage == startBoard.lineage)
+                    )
+                if (sameBoard) {
+                    projectFileUris = projectFileUris + (proRelPath to writtenUri)
+                    projectRules = bytes.takeIf { it.isNotEmpty() }
+                    val rerunDrc = _uiState.value.drcReport != null || _uiState.value.drcRunning
+                    if (rerunDrc) {
+                        drcRunGeneration += 1
+                    }
+                    _uiState.update {
+                        it.copy(
+                            projectRulesName = proFileName,
+                            projectRulesFileName = proFileName,
+                            drcRunning = if (rerunDrc) false else it.drcRunning,
+                        )
+                    }
+                    watch(watchList())
+                    if (rerunDrc) {
+                        runDRC()
+                    }
+                }
+                showToast(app.tr("Saved: %@", proFileName))
+                onResult(true)
+            }.onFailure { error ->
+                if (error is ProjectRulesConflictException) {
+                    showToast(
+                        app.tr("The project file was changed outside Netloom. Open the board again to edit it."),
+                        isError = true,
+                    )
+                    onResult(false)
+                    return@onFailure
+                }
+                if (error is WriteAccessDeniedException) {
+                    _uiState.update { it.copy(canSaveDesignRules = false) }
+                } else {
+                    watch(watchList())
+                }
+                val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+                showToast(app.tr("Could not save: %@", msg), isError = true)
+                onResult(false)
+            }
+        }
+    }
+
+    /** Writes an exported `.kicad_pro` to a user-picked SAF URI. */
+    fun exportProjectRulesToUri(uri: Uri?, bytes: ByteArray, onResult: (Boolean) -> Unit = {}) {
+        exportDesignRulesToUri(uri, bytes, onResult)
+    }
+
+    private fun findProjectSibling(
+        folderUri: Uri,
+        treeUri: Uri?,
+        relativePath: String,
+        fileName: String,
+    ): Uri? {
+        val effectiveTree = treeUri ?: folderUri
+        var dirUri = if (treeUri != null) folderUri else SafTree.root(effectiveTree)
+        val dirParts = relativePath.substringBeforeLast('/', missingDelimiterValue = "")
+            .split('/')
+            .filter { it.isNotEmpty() && it != "." && it != ".." }
+        for (part in dirParts) {
+            val child = SafTree.children(app, effectiveTree, dirUri)
+                .firstOrNull { it.isFolder && it.name == part }
+                ?: return null
+            dirUri = child.uri
+        }
+        return SafTree.children(app, effectiveTree, dirUri)
+            .firstOrNull { !it.isFolder && it.name == fileName }
+            ?.uri
+    }
+
+    private class ProjectRulesConflictException : Exception()
+
     private fun resolveOrCreateProjectSibling(
         folderUri: Uri,
         treeUri: Uri?,
@@ -6865,12 +7111,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 } else if (document === doc) {
                     fileUri = uri
                     fileWritable = true
-                    val nextDruName = "${ProjectFiles.fileStem(FileReader.displayName(app, uri))}.kicad_dru"
+                    val stem = ProjectFiles.fileStem(FileReader.displayName(app, uri))
+                    val nextDruName = "$stem.kicad_dru"
+                    val nextProName = "$stem.kicad_pro"
                     _uiState.update {
                         it.copy(
                             docState = nextDocState,
                             canSaveInPlace = true,
                             designRulesFileName = nextDruName,
+                            projectRulesFileName = it.projectRulesName ?: nextProName,
                         )
                     }
                     watch(watchList())

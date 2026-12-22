@@ -314,6 +314,20 @@ A board outline needs at least two points	板框至少需要两个点
 The board has no Edge.Cuts layer	电路板没有 Edge.Cuts 层
 The board outline is too small	板框太小
 Add board outline	添加板框
+Value must be a finite number	该值必须是数字
+Value cannot be negative	该值不能为负数
+Size cannot exceed 1000 mm	尺寸不能超过 1000 mm
+Unknown design rule	未知的设计规则
+Net class does not exist	网络类不存在
+Unknown net class property	未知的网络类属性
+Default net class values cannot be cleared	无法清除 Default 网络类的值
+Drill must be smaller than diameter	钻孔必须小于直径
+Net class name cannot be empty	网络类名称不能为空
+A net class with this name already exists	已存在同名的网络类
+The Default net class cannot be renamed	无法重命名 Default 网络类
+The Default net class cannot be removed	无法删除 Default 网络类
+Pattern cannot be empty	模式不能为空
+Pattern does not exist	模式不存在
 Choose a copper layer to draw tracks on	请选择要绘制走线的铜层
 The stroke is too short	笔画太短
 The stroke starts and ends on the same spot	笔画起点与终点相同

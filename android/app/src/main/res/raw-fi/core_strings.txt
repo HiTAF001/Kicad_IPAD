@@ -314,6 +314,20 @@ A board outline needs at least two points	Piirilevyn ääriviiva tarvitsee vähi
 The board has no Edge.Cuts layer	Piirilevyllä ei ole Edge.Cuts-kerrosta
 The board outline is too small	Piirilevyn ääriviiva on liian pieni
 Add board outline	Lisää piirilevyn ääriviiva
+Value must be a finite number	Arvon on oltava luku
+Value cannot be negative	Arvo ei voi olla negatiivinen
+Size cannot exceed 1000 mm	Koko ei voi olla yli 1000 mm
+Unknown design rule	Tuntematon suunnittelusääntö
+Net class does not exist	Verkkoluokkaa ei ole
+Unknown net class property	Tuntematon verkkoluokan ominaisuus
+Default net class values cannot be cleared	Verkkoluokan Default arvoja ei voi tyhjentää
+Drill must be smaller than diameter	Porauksen on oltava halkaisijaa pienempi
+Net class name cannot be empty	Verkkoluokan nimi ei voi olla tyhjä
+A net class with this name already exists	Samanniminen verkkoluokka on jo olemassa
+The Default net class cannot be renamed	Verkkoluokkaa Default ei voi nimetä uudelleen
+The Default net class cannot be removed	Verkkoluokkaa Default ei voi poistaa
+Pattern cannot be empty	Malli ei voi olla tyhjä
+Pattern does not exist	Mallia ei ole
 Choose a copper layer to draw tracks on	Valitse kuparikerros, jolle piirretään
 The stroke is too short	Viiva on liian lyhyt
 The stroke starts and ends on the same spot	Viiva alkaa ja päättyy samaan kohtaan

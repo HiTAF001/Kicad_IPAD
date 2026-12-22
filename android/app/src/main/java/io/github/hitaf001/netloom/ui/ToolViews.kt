@@ -103,6 +103,7 @@ fun DrcPanel(
     onFocusEntry: (DRCEntry) -> Unit,
     onPickProjectRules: () -> Unit,
     onPickCustomRules: () -> Unit,
+    onEditRules: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -304,6 +305,13 @@ fun DrcPanel(
 
                 HorizontalDivider()
 
+                if (state.canOpenBoardSetup) {
+                    ToolActionRow(
+                        icon = NetloomIcons.Edit,
+                        title = tr("Edit rules"),
+                        onClick = onEditRules,
+                    )
+                }
                 ToolActionRow(
                     icon = NetloomIcons.Document,
                     title = if (state.projectRulesName == null) {

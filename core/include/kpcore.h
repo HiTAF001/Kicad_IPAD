@@ -1428,6 +1428,86 @@ int32_t kp_edit_add_shape( kp_doc* doc, const kp_board* board, const double* xy,
 int32_t kp_edit_set_shape( kp_doc* doc, const kp_board* board, const kp_item* item, const kp_shape_props* props,
                            char* error, size_t error_size );
 
+/*
+ * Design rules and net classes: editing (.kicad_pro).
+ *
+ * Edits the project JSON in place so untouched keys, numbers and arrays stay byte for byte as in
+ * the input. Pass json = NULL or length = 0 to start from an empty project (smallest valid KiCad 10
+ * file with only what was set).
+ */
+typedef struct kp_rules kp_rules;
+
+/** Open a .kicad_pro JSON text for editing (NULL / length 0 = empty project). Returns NULL on
+ *  malformed JSON or out of memory. */
+kp_rules*   kp_rules_open( const char* json, size_t length );
+void        kp_rules_free( kp_rules* rules );
+/** Current .kicad_pro text (valid until the next edit on this handle). */
+const char* kp_rules_text( const kp_rules* rules, size_t* length );
+
+/** Value of a board.design_settings.rules key (mm; integer count for min_resolved_spokes), or NaN
+ *  if not in the file or unknown. */
+double      kp_rules_get( const kp_rules* rules, const char* key );
+/** Set a board.design_settings.rules key in place. Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_set( kp_rules* rules, const char* key, double value, char* error, size_t error_size );
+
+/** Net classes in file order ("Default" always exists). */
+int32_t     kp_rules_class_count( const kp_rules* rules );
+const char* kp_rules_class_name( const kp_rules* rules, int32_t cls );
+/** Value of a numeric key on a net class (mm; integer mils for wire_width / bus_width), or NaN if
+ *  not set or unknown. */
+double      kp_rules_class_get( const kp_rules* rules, int32_t cls, const char* key );
+/** Set a numeric key on a net class; pass NaN to remove the override (refused for "Default").
+ *  Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_class_set( kp_rules* rules, int32_t cls, const char* key, double value,
+                                char* error, size_t error_size );
+/** Add a new net class with the next priority. Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_class_add( kp_rules* rules, const char* name, char* error, size_t error_size );
+/** Rename a net class (also updates netclass_patterns and netclass_assignments). Refused for
+ *  "Default". Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_class_rename( kp_rules* rules, int32_t cls, const char* new_name,
+                                   char* error, size_t error_size );
+/** Remove a net class and its netclass_patterns. Refused for "Default". Returns 1 on success, 0 on
+ *  refusal. */
+int32_t     kp_rules_class_remove( kp_rules* rules, int32_t cls, char* error, size_t error_size );
+
+/** Net class assignment patterns (net_settings.netclass_patterns). */
+int32_t     kp_rules_pattern_count( const kp_rules* rules );
+/** Pattern and target net class at index; strings stay valid until the next edit. Returns 1 if
+ *  index is in range, 0 otherwise. */
+int32_t     kp_rules_pattern_get( const kp_rules* rules, int32_t index,
+                                  const char** pattern, const char** net_class );
+/** Add a (pattern, net_class) entry; net_class must exist. Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_pattern_add( kp_rules* rules, const char* pattern, const char* net_class,
+                                  char* error, size_t error_size );
+/** Remove the pattern at index. Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_pattern_remove( kp_rules* rules, int32_t index, char* error, size_t error_size );
+
+/** Pre-defined track widths (board.design_settings.track_widths), without the leading 0 entry.
+ *  Returns the total count; when out is not NULL writes up to max_count values. */
+int32_t     kp_rules_track_widths_get( const kp_rules* rules, double* out, int32_t max_count );
+/** Replace pre-defined track widths (the leading 0.0 entry is kept automatically). Returns 1 on
+ *  success, 0 on refusal. */
+int32_t     kp_rules_track_widths_set( kp_rules* rules, const double* widths, int32_t count,
+                                       char* error, size_t error_size );
+
+/** Pre-defined via sizes (board.design_settings.via_dimensions), without the leading 0/0 entry.
+ *  Returns the total count; writes up to max_count values into non-NULL arrays. */
+int32_t     kp_rules_via_sizes_get( const kp_rules* rules, double* diameters, double* drills, int32_t max_count );
+/** Replace pre-defined via sizes (leading 0.0/0.0 kept automatically). Each drill must be smaller
+ *  than its diameter. Returns 1 on success, 0 on refusal. */
+int32_t     kp_rules_via_sizes_set( kp_rules* rules, const double* diameters, const double* drills,
+                                    int32_t count, char* error, size_t error_size );
+
+/** Pre-defined differential pair sizes (board.design_settings.diff_pair_dimensions), without the
+ *  leading 0/0/0 entry. Returns the total count; writes up to max_count values into non-NULL arrays. */
+int32_t     kp_rules_diff_pair_sizes_get( const kp_rules* rules, double* widths, double* gaps,
+                                          double* via_gaps, int32_t max_count );
+/** Replace pre-defined differential pair sizes (leading 0.0/0.0/0.0 kept automatically). Returns 1
+ *  on success, 0 on refusal. */
+int32_t     kp_rules_diff_pair_sizes_set( kp_rules* rules, const double* widths, const double* gaps,
+                                          const double* via_gaps, int32_t count,
+                                          char* error, size_t error_size );
+
 #ifdef __cplusplus
 }
 #endif
