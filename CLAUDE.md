@@ -181,6 +181,14 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   KiCad'in kendi biçimleyicisinin (`PCB_IO_KICAD_SEXPR`) metniyle, yapıştırma pcbnew'in aynı öğeleri
   çoğaltmasıyla, KiCad'in metni Netloom'la yapıştırılınca da aynı mı (UUID'siz anahtarlar, 2 nm;
   yapıştırma hedef kartın dışına, KiCad üst üste binen bakırda neti her yüklemede farklı atıyor).
+- `sch_clipboard_check.py` — şema panosu, `kicad-cli` ile (şemada pcbnew yok): Netloom'un kopyası
+  kaynağın başlığıyla sarılıp `sch upgrade` ile KiCad'e yükletilir, kaydırılmış asıllarla öğe öğe
+  (UUID'siz) karşılaştırılır; yapıştırma (aynı sayfada boş yere ve başka bir demoya) sonrası `sch upgrade`,
+  sonuç eksi hedef = kopyalanan öğeler, `sch export netlist` ile yapıştırılan sembollerin kendi aralarındaki
+  bağlantıları kaynaktakiyle aynı, `sch erc` ile çift referans yok (2026-12-22: 92 şema × 3 dikdörtgen
+  240/240 kopya, 480/480 yapıştırma, 388/388 netlist; benim tekrarım 22 şema × 6 dikdörtgen 114/114,
+  228/228, 182/182). `kicad-cli 10.0.4 sch upgrade`, `(path "/")` içeren tek başına dosyada çöküyor;
+  betik o yolu sarmalayıcının kök UUID'sine çevirir (KiCad'in Paste'i de yeniden yazar).
   2026-12-22: 20 kart, 74 dikdörtgen, hepsi aynı. KiCad'in python.exe'siyle.
 - `sch_group_check.py` — şemada toplu döndür / aynala: KiCad 10 demolarında bütün sayfa ve bağlı
   gruplar, kicad-cli netlisti önce / sonra (2026-12-22: 8 demo, 54/54).
@@ -555,9 +563,17 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   `kp_edit_paste`, `kp_clipboard_kind`; KiCad'in pano metni: `(kicad_pcb ...)` başlığı, öğeler aynen,
   başvuru noktası orijin; yapıştırmada her öğe ve alt öğe yeni UUID, footprint adı kalır, netler adla,
   eksik net eklenir, kartta olmayan katman reddedilir; Antigravity'nin işi, ctest `paste_roundtrip`,
-  kpcli `copy` / `edit ... paste`). **Henüz yer tutucu** (`kpcore_select.cpp`, "not yet" döner): şema
-  panosu (`kp_sch_doc_copy`, `kp_sch_edit_paste`). KiCad'in arayüzünde Netloom'un pano metnini
-  yapıştırmak elle denenmedi (oracle pcbnew'in okuyucusuyla yükler).
+  kpcli `copy` / `edit ... paste`). Şema panosu (`kp::SchCopyItems` / `SchPasteItems`, `kp_sch_doc_copy`,
+  `kp_sch_edit_paste`; Antigravity'nin işi, ctest `sch_paste_roundtrip`, kpcli `schcopy` / `schedit ...
+  paste`): KiCad 10'un pano metni başlıksız, önce `lib_symbols`, sonra öğeler aynen, başvuru noktası
+  1,27 mm ızgaraya yuvarlanıp orijin, sembol `instances` yolu kopyalanan sayfaya göre `"/"`. Yapıştırma
+  KiCad'in varsayılan Paste'i: yeni UUID'ler, referans boşsa kalır, doluysa kendisinden büyük ilk boş
+  numarayı alır (çok birimli semboller birlikte; güç sembolleri `#PWR0nn`), sayfanın her yolu için
+  instance, aynı adlı farklı kütüphane sembolü `_1`, `_2` ... adıyla eklenir (`lib_name`), tel ucu /
+  pin var olan tele düşerse bağlantı noktası, sayfa sembolleri alt sayfa instance'larıyla (alt sayfa
+  dosyası yoksa ya da sayfa kendini içeriyorsa reddedilir); `kp_board_items_since` şemada da çalışır.
+  KiCad'in arayüzünde Netloom'un pano metnini yapıştırmak (ve KiCad'in metnini Netloom'a) elle
+  denenmedi: oracle'lar KiCad'in okuyucusuyla (pcbnew / `kicad-cli sch upgrade`) yükler.
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler
