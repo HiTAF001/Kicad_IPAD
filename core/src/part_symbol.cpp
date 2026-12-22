@@ -638,7 +638,7 @@ std::vector<PartEntry> SymbolEditor::Entries()
         if( s.pin >= 0 )
         {
             const LibPin& p = lib.pins[(size_t) s.pin];
-            e.title = p.number.empty() ? Tr( "No number" ) : p.number;
+            e.title = p.number.empty() ? Tr( "No number" ) : TrF( "Pin {0}", { p.number } );
 
             if( !p.name.empty() )
                 e.title += "  " + p.name;

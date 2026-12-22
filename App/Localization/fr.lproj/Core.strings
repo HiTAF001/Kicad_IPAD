@@ -366,6 +366,7 @@
 "3D models" = "Modèles 3D";
 "The part needs a name" = "Le composant doit avoir un nom";
 "No number" = "Sans numéro";
+"Pad {0}" = "Pastille {0}";
 "hidden" = "caché";
 "Pad {0} has no hole" = "La pastille {0} n'a pas de perçage";
 "The hole of pad {0} leaves no copper around it" = "Le perçage de la pastille {0} ne laisse pas de cuivre autour";
@@ -396,6 +397,7 @@
 "Non-logic" = "Non logique";
 "The library has no symbols" = "La bibliothèque ne contient aucun symbole";
 "The library has no symbol \"{0}\"" = "La bibliothèque n’a pas de symbole « {0} »";
+"Pin {0}" = "Broche {0}";
 "A pin has no number" = "Une broche n'a pas de numéro";
 "Pin \"{0}\" has no number" = "La broche \"{0}\" n'a pas de numéro";
 "Pin {0} is a hidden power input: it joins the net of its name without being seen" = "La broche {0} est une entrée d'alimentation cachée : elle se connecte au net de son nom sans être visible";
@@ -465,7 +467,6 @@
 "Drill hole (non-plated)" = "Trou (non métallisé)";
 "Drill hole (plated)" = "Trou (métallisé)";
 "oval {0}" = "ovale {0}";
-"Pad {0}" = "Pastille {0}";
 "Net" = "Net";
 "Pin function" = "Fonction de la broche";
 "Pin type" = "Type de broche";
@@ -635,7 +636,6 @@
 "{0} of {1}" = "{0} sur {1}";
 "Not on board" = "Absent du circuit imprimé";
 "Excluded from simulation" = "Exclu de la simulation";
-"Pin {0}" = "Broche {0}";
 "Number" = "Numéro";
 "Bus" = "Bus";
 "Graphic line" = "Ligne graphique";

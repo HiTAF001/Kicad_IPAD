@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardSetupPage
 import io.github.hitaf001.netloom.core.LoadedBoard
+import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.core.NetClassPattern
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.PredefinedDiffPairSize
@@ -796,6 +797,7 @@ private fun ConstraintsPage(
                     label = constraintFieldLabel(spec.key),
                     value = constraintTexts[spec.key].orEmpty(),
                     suffix = if (spec.isInt) null else "mm",
+                    fallback = formatRuleValue(NativeCore.rulesDefault(spec.key), spec.isInt),
                     errorText = constraintErrors[spec.key],
                     isInt = spec.isInt,
                     onValueChange = { onValueChange(spec.key, it) },
@@ -1462,14 +1464,17 @@ private fun RuleNumberField(
     onValueChange: (String) -> Unit,
     onCommit: () -> Unit,
     commitOnBlur: Boolean = true,
+    fallback: String = "",
 ) {
     var hadFocus by remember { mutableStateOf(false) }
+    // an empty field shows what applies without it, next to the unit
+    val trailing = listOfNotNull(fallback.takeIf { value.isEmpty() && it.isNotEmpty() }, suffix).joinToString(" ")
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         // not the field's own suffix: that one hides while the field is empty
-        trailingIcon = suffix?.let { s -> { Text(s, modifier = Modifier.padding(end = 12.dp)) } },
+        trailingIcon = trailing.takeIf { it.isNotEmpty() }?.let { s -> { Text(s, modifier = Modifier.padding(end = 12.dp)) } },
         singleLine = true,
         isError = errorText != null,
         supportingText = errorText?.let { msg -> { Text(msg) } },

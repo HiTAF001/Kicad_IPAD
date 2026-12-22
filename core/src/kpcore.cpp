@@ -6083,6 +6083,12 @@ extern "C" double kp_rules_get( const kp_rules* rules, const char* key )
 }
 
 
+extern "C" double kp_rules_default( const char* key )
+{
+    return kp::ProjectRules::RuleDefault( key ? key : "" );
+}
+
+
 extern "C" int32_t kp_rules_set( kp_rules* rules, const char* key, double value, char* error, size_t error_size )
 {
     if( !rules )

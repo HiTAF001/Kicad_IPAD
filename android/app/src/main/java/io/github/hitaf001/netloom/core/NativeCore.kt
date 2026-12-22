@@ -585,6 +585,109 @@ object NativeCore {
     @JvmStatic
     external fun stepNotes(step: Long): Array<String>
 
+    // ---- Footprint and symbol editor (jni_part.cpp) -----------------------------------------
+    // Items cross as five numbers each: type, index, footprint, net, layer. Edits throw
+    // [NetloomException] when they are refused. One part is used by one thread at a time.
+
+    /** Opens a footprint (kind 0) or the symbol [name] of a library file (kind 1, null = the first). */
+    @JvmStatic
+    external fun partOpen(kind: Int, text: ByteArray, name: String?): Long
+
+    /** A new, empty footprint, or a library with one new symbol. */
+    @JvmStatic
+    external fun partNew(kind: Int, name: String): Long
+
+    @JvmStatic
+    external fun partFree(part: Long)
+
+    @JvmStatic
+    external fun partName(part: Long): String
+
+    /** The whole file as it is now. */
+    @JvmStatic
+    external fun partText(part: Long): ByteArray
+
+    @JvmStatic
+    external fun partModified(part: Long): Boolean
+
+    @JvmStatic
+    external fun partMarkSaved(part: Long)
+
+    @JvmStatic
+    external fun partUndo(part: Long): Boolean
+
+    @JvmStatic
+    external fun partRedo(part: Long): Boolean
+
+    /** What undo would take back, null if there is nothing. */
+    @JvmStatic
+    external fun partUndoLabel(part: Long): String?
+
+    @JvmStatic
+    external fun partRedoLabel(part: Long): String?
+
+    /** Units, body styles, the unit and the body style shown. */
+    @JvmStatic
+    external fun partView(part: Long): IntArray
+
+    @JvmStatic
+    external fun partSetView(part: Long, unit: Int, bodyStyle: Int)
+
+    /** The part as a board handle ([freeBoard]) with grid dots every [grid] mm (0 = none). */
+    @JvmStatic
+    external fun partBoard(part: Long, grid: Double): Long
+
+    /** False for what a derived symbol takes from its parent. */
+    @JvmStatic
+    external fun partHas(part: Long, type: Int, index: Int): Boolean
+
+    /** UTF-8 JSON, see `kp_part_entries_json` in kpcore.h. */
+    @JvmStatic
+    external fun partEntriesJson(part: Long): ByteArray
+
+    @JvmStatic
+    external fun partCheckJson(part: Long): ByteArray
+
+    @JvmStatic
+    external fun partFieldsJson(part: Long, items: IntArray): ByteArray
+
+    /** 1 = done, 2 = done and the items have new numbers (drop the selection). */
+    @JvmStatic
+    external fun partSet(part: Long, items: IntArray, key: String, value: String): Int
+
+    @JvmStatic
+    external fun partMove(part: Long, items: IntArray, dx: Double, dy: Double)
+
+    /** Counter-clockwise about (x, y), a multiple of 90 degrees. */
+    @JvmStatic
+    external fun partRotate(part: Long, items: IntArray, x: Double, y: Double, degrees: Int)
+
+    @JvmStatic
+    external fun partMirror(part: Long, items: IntArray, x: Double, y: Double, leftRight: Boolean)
+
+    @JvmStatic
+    external fun partDelete(part: Long, items: IntArray)
+
+    /** Copies in columns x rows, the items at the first place; returns the new items. */
+    @JvmStatic
+    external fun partDuplicate(part: Long, items: IntArray, columns: Int, rows: Int, dx: Double, dy: Double): IntArray
+
+    /** Adds one item ([what] and [text] as for `kp_part_add`) through the points [xy]; returns it. */
+    @JvmStatic
+    external fun partAdd(part: Long, what: String, xy: DoubleArray, text: String?): IntArray
+
+    /** The movement changed so that the first item ends on the grid. */
+    @JvmStatic
+    external fun partSnap(part: Long, items: IntArray, grid: Double, dx: Double, dy: Double): DoubleArray
+
+    /** The point a selection turns about. */
+    @JvmStatic
+    external fun partCentre(part: Long, items: IntArray, grid: Double): DoubleArray
+
+    /** The names of the symbols of a .kicad_sym file. */
+    @JvmStatic
+    external fun symlibNames(text: ByteArray): Array<String>
+
     // ---- Schematic document & edits (jni_edit.cpp) ------------------------------------------
 
     /**
@@ -1366,6 +1469,10 @@ object NativeCore {
 
     @JvmStatic
     external fun rulesGet(rules: Long, key: String): Double
+
+    /** What KiCad takes for a rule that is not in the file, or NaN. */
+    @JvmStatic
+    external fun rulesDefault(key: String): Double
 
     @JvmStatic
     external fun rulesSet(rules: Long, key: String, value: Double)

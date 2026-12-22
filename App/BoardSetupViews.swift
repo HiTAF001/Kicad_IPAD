@@ -540,7 +540,8 @@ private struct BoardSetupContent: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(spec.label)
-                                TextField("", text: constraintBinding(for: spec.key))
+                                TextField("", text: constraintBinding(for: spec.key),
+                                          prompt: Text(verbatim: formatRuleValue(kp_rules_default(spec.key), isInt: spec.isInt)))
                                     .keyboardType(spec.isInt ? .numberPad : .decimalPad)
                                     .multilineTextAlignment(.trailing)
                                     .foregroundStyle(constraintErrors[spec.key] != nil ? Color.red : Color.primary)

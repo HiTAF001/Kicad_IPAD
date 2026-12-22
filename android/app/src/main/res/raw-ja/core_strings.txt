@@ -365,6 +365,7 @@ Add a 3D model	3D モデルを追加
 3D models	3D モデル
 The part needs a name	部品には名前が必要です
 No number	番号なし
+Pad {0}	パッド {0}
 hidden	非表示
 Pad {0} has no hole	パッド {0} に穴がありません
 The hole of pad {0} leaves no copper around it	パッド {0} の穴の周囲に銅が残っていません
@@ -395,6 +396,7 @@ Falling edge clock	立ち下がりエッジ クロック
 Non-logic	非論理
 The library has no symbols	ライブラリにシンボルがありません
 The library has no symbol "{0}"	ライブラリにシンボル「{0}」がありません
+Pin {0}	ピン {0}
 A pin has no number	番号のないピンがあります
 Pin "{0}" has no number	ピン "{0}" に番号がありません
 Pin {0} is a hidden power input: it joins the net of its name without being seen	ピン {0} は非表示の電源入力です。表示されずに同じ名前のネットに接続されます
@@ -464,7 +466,6 @@ All copper ({0})	全銅箔層 ({0})
 Drill hole (non-plated)	穴 (メッキなし)
 Drill hole (plated)	穴 (メッキあり)
 oval {0}	長円 {0}
-Pad {0}	パッド {0}
 Net	ネット
 Pin function	ピン機能
 Pin type	ピンタイプ
@@ -634,7 +635,6 @@ Symbol	シンボル
 {0} of {1}	{0} / {1}
 Not on board	基板に含めない
 Excluded from simulation	シミュレーション対象外
-Pin {0}	ピン {0}
 Number	番号
 Bus	バス
 Graphic line	図形ライン

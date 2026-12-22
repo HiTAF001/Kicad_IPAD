@@ -366,6 +366,7 @@
 "3D models" = "3D models";
 "The part needs a name" = "The part needs a name";
 "No number" = "No number";
+"Pad {0}" = "Pad {0}";
 "hidden" = "hidden";
 "Pad {0} has no hole" = "Pad {0} has no hole";
 "The hole of pad {0} leaves no copper around it" = "The hole of pad {0} leaves no copper around it";
@@ -396,6 +397,7 @@
 "Non-logic" = "Non-logic";
 "The library has no symbols" = "The library has no symbols";
 "The library has no symbol \"{0}\"" = "The library has no symbol \"{0}\"";
+"Pin {0}" = "Pin {0}";
 "A pin has no number" = "A pin has no number";
 "Pin \"{0}\" has no number" = "Pin \"{0}\" has no number";
 "Pin {0} is a hidden power input: it joins the net of its name without being seen" = "Pin {0} is a hidden power input: it joins the net of its name without being seen";
@@ -465,7 +467,6 @@
 "Drill hole (non-plated)" = "Drill hole (non-plated)";
 "Drill hole (plated)" = "Drill hole (plated)";
 "oval {0}" = "oval {0}";
-"Pad {0}" = "Pad {0}";
 "Net" = "Net";
 "Pin function" = "Pin function";
 "Pin type" = "Pin type";
@@ -635,7 +636,6 @@
 "{0} of {1}" = "{0} of {1}";
 "Not on board" = "Not on board";
 "Excluded from simulation" = "Excluded from simulation";
-"Pin {0}" = "Pin {0}";
 "Number" = "Number";
 "Bus" = "Bus";
 "Graphic line" = "Graphic line";

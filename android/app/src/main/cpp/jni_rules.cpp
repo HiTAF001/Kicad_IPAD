@@ -52,6 +52,14 @@ JNI_FN( jdouble, rulesGet )( JNIEnv* aEnv, jclass, jlong aRules, jstring aKey )
 }
 
 
+/** What KiCad takes for a rule that is not in the file, or NaN. */
+JNI_FN( jdouble, rulesDefault )( JNIEnv* aEnv, jclass, jstring aKey )
+{
+    const std::string key = fromJString( aEnv, aKey );
+    return kp_rules_default( key.c_str() );
+}
+
+
 JNI_FN( void, rulesSet )( JNIEnv* aEnv, jclass, jlong aRules, jstring aKey, jdouble aValue )
 {
     kp_rules*         r = ptr<kp_rules>( aRules );

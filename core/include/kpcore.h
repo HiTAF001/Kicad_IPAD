@@ -1507,6 +1507,8 @@ const char* kp_rules_text( const kp_rules* rules, size_t* length );
 /** Value of a board.design_settings.rules key (mm; integer count for min_resolved_spokes), or NaN
  *  if not in the file or unknown. */
 double      kp_rules_get( const kp_rules* rules, const char* key );
+/** What KiCad takes for such a key when it is not in the file, or NaN if unknown. */
+double      kp_rules_default( const char* key );
 /** Set a board.design_settings.rules key in place. Returns 1 on success, 0 on refusal. */
 int32_t     kp_rules_set( kp_rules* rules, const char* key, double value, char* error, size_t error_size );
 

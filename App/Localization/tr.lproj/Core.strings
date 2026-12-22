@@ -366,6 +366,7 @@
 "3D models" = "3B modeller";
 "The part needs a name" = "Parçanın bir adı olmalı";
 "No number" = "Numarasız";
+"Pad {0}" = "Pad {0}";
 "hidden" = "gizli";
 "Pad {0} has no hole" = "{0} numaralı pad'in deliği yok";
 "The hole of pad {0} leaves no copper around it" = "{0} numaralı pad'in deliği çevresinde bakır bırakmıyor";
@@ -396,6 +397,7 @@
 "Non-logic" = "Mantık dışı";
 "The library has no symbols" = "Kütüphanede sembol yok";
 "The library has no symbol \"{0}\"" = "Kütüphanede \"{0}\" sembolü yok";
+"Pin {0}" = "Pin {0}";
 "A pin has no number" = "Bir pinin numarası yok";
 "Pin \"{0}\" has no number" = "\"{0}\" pininin numarası yok";
 "Pin {0} is a hidden power input: it joins the net of its name without being seen" = "{0} numaralı pin gizli bir güç girişi: görünmeden kendi adındaki nete bağlanır";
@@ -465,7 +467,6 @@
 "Drill hole (non-plated)" = "Delik (metalize değil)";
 "Drill hole (plated)" = "Delik (metalize)";
 "oval {0}" = "oval {0}";
-"Pad {0}" = "Pad {0}";
 "Net" = "Net";
 "Pin function" = "Pin işlevi";
 "Pin type" = "Pin tipi";
@@ -635,7 +636,6 @@
 "{0} of {1}" = "{0} / {1}";
 "Not on board" = "Kartta yok";
 "Excluded from simulation" = "Simülasyon dışı";
-"Pin {0}" = "Pin {0}";
 "Number" = "Numara";
 "Bus" = "Veriyolu";
 "Graphic line" = "Çizim çizgisi";

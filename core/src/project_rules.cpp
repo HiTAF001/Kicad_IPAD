@@ -61,6 +61,27 @@ const KeySpec kRuleKeys[] = {
     { "solder_mask_to_copper_clearance", false },
 };
 
+// What KiCad 10 takes for a rule that is not in the file (its new board's values).
+const std::pair<const char*, double> kRuleDefaults[] = {
+    { "min_clearance", 0.0 },
+    { "min_connection", 0.0 },
+    { "min_copper_edge_clearance", 0.5 },
+    { "min_groove_width", 0.0 },
+    { "min_hole_clearance", 0.25 },
+    { "min_hole_to_hole", 0.25 },
+    { "min_microvia_diameter", 0.2 },
+    { "min_microvia_drill", 0.1 },
+    { "min_resolved_spokes", 2.0 },
+    { "min_silk_clearance", 0.0 },
+    { "min_text_height", 0.8 },
+    { "min_text_thickness", 0.08 },
+    { "min_through_hole_diameter", 0.3 },
+    { "min_track_width", 0.2 },
+    { "min_via_annular_width", 0.1 },
+    { "min_via_diameter", 0.5 },
+    { "solder_mask_to_copper_clearance", 0.0 },
+};
+
 // Editable numeric keys in net_settings.classes[*] (alphabetical).
 const KeySpec kClassKeys[] = {
     { "bus_width", true },
@@ -1087,6 +1108,18 @@ bool ProjectRules::Open( const char* aJson, size_t aLen )
 
     m_impl->DetectStyle( m_text );
     return true;
+}
+
+
+double ProjectRules::RuleDefault( const std::string& aKey )
+{
+    for( const auto& [key, value] : kRuleDefaults )
+    {
+        if( aKey == key )
+            return value;
+    }
+
+    return std::numeric_limits<double>::quiet_NaN();
 }
 
 

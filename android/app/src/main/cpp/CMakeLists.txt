@@ -21,6 +21,7 @@ add_library( netloom SHARED
     jni_library.cpp
     jni_scene.cpp
     jni_step.cpp
+    jni_part.cpp
     jni_zones.cpp
     jni_select.cpp
     jni_draw.cpp

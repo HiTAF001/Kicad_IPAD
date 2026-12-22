@@ -366,6 +366,7 @@
 "3D models" = "3D 模型";
 "The part needs a name" = "元件需要名称";
 "No number" = "无编号";
+"Pad {0}" = "焊盘 {0}";
 "hidden" = "隐藏";
 "Pad {0} has no hole" = "焊盘 {0} 没有孔";
 "The hole of pad {0} leaves no copper around it" = "焊盘 {0} 的孔周围没有剩余铜环";
@@ -396,6 +397,7 @@
 "Non-logic" = "非逻辑";
 "The library has no symbols" = "库中没有符号";
 "The library has no symbol \"{0}\"" = "库中没有符号“{0}”";
+"Pin {0}" = "引脚 {0}";
 "A pin has no number" = "有一个引脚没有编号";
 "Pin \"{0}\" has no number" = "引脚 \"{0}\" 没有编号";
 "Pin {0} is a hidden power input: it joins the net of its name without being seen" = "引脚 {0} 是隐藏的电源输入：它会在不可见的情况下连接到同名网络";
@@ -465,7 +467,6 @@
 "Drill hole (non-plated)" = "钻孔（非金属化）";
 "Drill hole (plated)" = "钻孔（金属化）";
 "oval {0}" = "椭圆 {0}";
-"Pad {0}" = "焊盘 {0}";
 "Net" = "网络";
 "Pin function" = "引脚功能";
 "Pin type" = "引脚类型";
@@ -635,7 +636,6 @@
 "{0} of {1}" = "{0} / {1}";
 "Not on board" = "不在 PCB 上";
 "Excluded from simulation" = "不参与仿真";
-"Pin {0}" = "引脚 {0}";
 "Number" = "编号";
 "Bus" = "总线";
 "Graphic line" = "图形线";

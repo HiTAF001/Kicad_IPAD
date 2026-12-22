@@ -366,6 +366,7 @@
 "3D models" = "3D-mallit";
 "The part needs a name" = "Komponentti tarvitsee nimen";
 "No number" = "Ei numeroa";
+"Pad {0}" = "Padi {0}";
 "hidden" = "piilotettu";
 "Pad {0} has no hole" = "Padilla {0} ei ole reikää";
 "The hole of pad {0} leaves no copper around it" = "Padin {0} reikä ei jätä ympärilleen kuparia";
@@ -396,6 +397,7 @@
 "Non-logic" = "Ei-logiikka";
 "The library has no symbols" = "Kirjastossa ei ole symboleja";
 "The library has no symbol \"{0}\"" = "Kirjastossa ei ole symbolia ”{0}”";
+"Pin {0}" = "Nasta {0}";
 "A pin has no number" = "Nastalla ei ole numeroa";
 "Pin \"{0}\" has no number" = "Nastalla \"{0}\" ei ole numeroa";
 "Pin {0} is a hidden power input: it joins the net of its name without being seen" = "Nasta {0} on piilotettu tehonsyöttötulo: se kytkeytyy nimensä mukaiseen nettiin näkymättä";
@@ -465,7 +467,6 @@
 "Drill hole (non-plated)" = "Reikä (pinnoittamaton)";
 "Drill hole (plated)" = "Reikä (pinnoitettu)";
 "oval {0}" = "soikea {0}";
-"Pad {0}" = "Padi {0}";
 "Net" = "Netti";
 "Pin function" = "Nastan toiminto";
 "Pin type" = "Nastan tyyppi";
@@ -635,7 +636,6 @@
 "{0} of {1}" = "{0} / {1}";
 "Not on board" = "Ei piirilevyllä";
 "Excluded from simulation" = "Ei simulaatiossa";
-"Pin {0}" = "Nasta {0}";
 "Number" = "Numero";
 "Bus" = "Väylä";
 "Graphic line" = "Grafiikkaviiva";

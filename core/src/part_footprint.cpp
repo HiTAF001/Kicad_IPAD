@@ -1658,7 +1658,7 @@ std::vector<PartEntry> FootprintEditor::Entries()
         PartEntry  e;
         e.type = ItemType::PAD;
         e.index = (int) i;
-        e.title = p.number.empty() ? Tr( "No number" ) : p.number;
+        e.title = p.number.empty() ? Tr( "No number" ) : TrF( "Pad {0}", { p.number } );
         e.detail = FormatNumber( std::round( p.geom.size.x * 1000 ) / 1000 ) + " × " + FormatNumber( std::round( p.geom.size.y * 1000 ) / 1000 ) + " mm";
 
         if( p.drill.x > 0.0 )

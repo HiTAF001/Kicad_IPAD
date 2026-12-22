@@ -51,6 +51,8 @@ public:
     const std::string& Text() const { return m_text; }
 
     /// Value of a board.design_settings.rules key, or NaN if not present or unknown.
+    /// What KiCad takes for a rule that is not in the file; NaN for an unknown key.
+    static double RuleDefault( const std::string& aKey );
     double GetRule( const char* aKey ) const;
 
     /// Set a board.design_settings.rules key in place.

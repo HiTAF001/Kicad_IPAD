@@ -365,6 +365,7 @@ Add a 3D model	3D-Modell hinzufügen
 3D models	3D-Modelle
 The part needs a name	Das Bauteil braucht einen Namen
 No number	Keine Nummer
+Pad {0}	Pad {0}
 hidden	versteckt
 Pad {0} has no hole	Pad {0} hat keine Bohrung
 The hole of pad {0} leaves no copper around it	Die Bohrung von Pad {0} lässt kein Kupfer darum herum übrig
@@ -395,6 +396,7 @@ Falling edge clock	Takt fallende Flanke
 Non-logic	Nicht-Logik
 The library has no symbols	Die Bibliothek enthält keine Symbole
 The library has no symbol "{0}"	Die Bibliothek enthält kein Symbol „{0}“
+Pin {0}	Pin {0}
 A pin has no number	Ein Pin hat keine Nummer
 Pin "{0}" has no number	Pin "{0}" hat keine Nummer
 Pin {0} is a hidden power input: it joins the net of its name without being seen	Pin {0} ist ein versteckter Versorgungseingang: Er verbindet sich unsichtbar mit dem Netz seines Namens
@@ -464,7 +466,6 @@ All copper ({0})	Alle Kupferlagen ({0})
 Drill hole (non-plated)	Bohrung (nicht durchkontaktiert)
 Drill hole (plated)	Bohrung (durchkontaktiert)
 oval {0}	oval {0}
-Pad {0}	Pad {0}
 Net	Netz
 Pin function	Pinfunktion
 Pin type	Pintyp
@@ -634,7 +635,6 @@ Symbol	Symbol
 {0} of {1}	{0} von {1}
 Not on board	Nicht auf der Platine
 Excluded from simulation	Von der Simulation ausgeschlossen
-Pin {0}	Pin {0}
 Number	Nummer
 Bus	Bus
 Graphic line	Grafiklinie
