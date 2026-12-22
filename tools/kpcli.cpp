@@ -5970,6 +5970,27 @@ static int cmdPart( int argc, char** argv )
             done = g_board && cmdRender( 3, args ) == 0;
             g_board = nullptr;
         }
+        else if( op == "hit" )
+        {
+            // what a tap finds: item, may it be edited, triangles of its highlight, size
+            const double x = atof( next() );
+            const double y = atof( next() );
+            kp_item      hits[16];
+            kp_board*    b = kp_part_board( part, 0.0, err, sizeof( err ) );
+            const int    count = b ? kp_board_pick( b, x, y, 0.2, nullptr, 0, 0, 0, hits, 16 ) : 0;
+
+            for( int i = 0; i < count; ++i )
+            {
+                double box[4] = { 0, 0, 0, 0 };
+                kp_board_item_bounds( b, &hits[i], 0, box, box + 1, box + 2, box + 3 );
+                printf( "  hit %d:%d editable %d, %d ranges, %.2f x %.2f mm\n", hits[i].type, hits[i].index,
+                        kp_part_has( part, hits[i].type, hits[i].index ), kp_board_item_ranges( b, &hits[i], 0, nullptr, 0 ),
+                        box[2] - box[0], box[3] - box[1] );
+            }
+
+            kp_board_free( b );
+            done = count > 0;
+        }
         else if( op == "add" )
         {
             const std::string   what = next();

@@ -328,6 +328,10 @@ struct ContentView: View {
                 NewBoardSheet()
                     .environmentObject(store)
             }
+            .fullScreenCover(item: $store.partRequest) { request in
+                PartEditorView(request: request)
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $showPartMaker) {
                 PartMakerSheet()
                     .environmentObject(licence)
@@ -441,6 +445,14 @@ struct ContentView: View {
                     showPro = true
                 }
 
+                // -NetloomFootprint | -NetloomSymbol "Library:Name" (CI screenshots, with -NetloomPartDemo)
+                for (key, kind) in [("NetloomFootprint", PartKind.footprint), ("NetloomSymbol", PartKind.symbol)] {
+                    if let id = UserDefaults.standard.string(forKey: key) {
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        store.openLibraryPart(kind, id: id)
+                    }
+                }
+
                 // -NetloomPanel locations | location (CI screenshots, with -NetloomDemoLocation YES)
                 if let panel = UserDefaults.standard.string(forKey: "NetloomPanel"), panel == "locations" || panel == "location" {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
@@ -527,8 +539,24 @@ struct ContentView: View {
             Label("New board", systemImage: "doc.badge.plus")
         }
 
-        Button {
-            showPartMaker = true
+        Menu {
+            Button {
+                showPartMaker = true
+            } label: {
+                Label("From package dimensions", systemImage: "cpu")
+            }
+
+            Button {
+                store.newPart(.footprint)
+            } label: {
+                Label("Empty footprint", systemImage: "smallcircle.filled.circle")
+            }
+
+            Button {
+                store.newPart(.symbol)
+            } label: {
+                Label("Empty symbol", systemImage: "square.and.pencil")
+            }
         } label: {
             Label("New part", systemImage: "cpu")
         }

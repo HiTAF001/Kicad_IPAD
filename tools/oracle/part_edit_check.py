@@ -131,6 +131,11 @@ def pads(fp):
     return list(fp.Pads())
 
 
+def numbered(fp):
+    # KiCad drops the number of a pad without copper when it reads the file
+    return [p for p in fp.Pads() if p.CanHaveNumber()]
+
+
 def everything(fp):
     # KiCad adds the fields that a file leaves out
     return list(fp.Pads()) + list(fp.GraphicalItems()) + [f for f in fp.GetFields() if f.GetName() in fp.in_file]
@@ -234,7 +239,7 @@ EDITS = {
     'mirror h': (['flip', 'all', 'h'], lambda fp: mirror(everything(fp), 0, 0, True)),
     'mirror v': (['flip', 'all', 'v'], lambda fp: mirror(everything(fp), 0, 0, False)),
     'pad width': (['set', 'pads', 'size.x', '1.1'], lambda fp: size(fp, 1.1, None)),
-    'pad number': (['set', 'pads', 'number', 'A7'], lambda fp: each(pads(fp), lambda p: p.SetNumber('A7'))),
+    'pad number': (['set', 'pads', 'number', 'A7'], lambda fp: each(numbered(fp), lambda p: p.SetNumber('A7'))),
     'pad angle': (['set', 'pads', 'angle', '30'],
                   lambda fp: each(pads(fp), lambda p: p.SetOrientation(pcbnew.EDA_ANGLE(30.0, pcbnew.DEGREES_T)))),
     'pad x': (['set', 'pads', 'at.x', '2.5'], lambda fp: each(pads(fp), lambda p: p.SetX(mm(2.5)))),
@@ -285,6 +290,9 @@ def check_footprints(kpcli, work, every, pattern, only):
             os.makedirs(out, exist_ok=True)
             made = os.path.join(out, name + '.kicad_mod')
             run = subprocess.run([kpcli, 'part', path] + command + ['out', made], capture_output=True, encoding='utf-8')
+
+            if 'nothing is selected' in run.stderr:
+                continue
 
             if run.returncode:
                 refused.setdefault(edit + ': ' + run.stderr.strip()[:120], []).append(name)

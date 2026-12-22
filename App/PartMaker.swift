@@ -627,8 +627,9 @@ struct PartDraft: Equatable, Sendable {
 
 /// Adds a generated part to the libraries of a KiCad project folder.
 enum PartInstaller {
-    /// Writes the footprint, merges the symbol and adds the table rows; returns the files written.
-    static func install(footprint: GeneratedLibraryText, symbol: GeneratedLibraryText, library: String,
+    /// Writes the footprint, merges the symbol (nil: there is none) and adds the table rows; returns
+    /// the files written.
+    static func install(footprint: GeneratedLibraryText?, symbol: GeneratedLibraryText?, library: String,
                         folder: URL) throws -> [String] {
         let scoped = folder.startAccessingSecurityScopedResource()
         defer {
@@ -640,18 +641,23 @@ enum PartInstaller {
         // refuse before writing anything when a table already uses the name for another library
         let fpURI = "${KIPRJMOD}/\(library).pretty"
         let symURI = "${KIPRJMOD}/\(library).kicad_sym"
-        let fpTable = try tableText(folder, "fp-lib-table", library: library, uri: fpURI)
-        let symTable = try tableText(folder, "sym-lib-table", library: library, uri: symURI)
+        let fpTable = footprint == nil ? nil : try tableText(folder, "fp-lib-table", library: library, uri: fpURI)
+        let symTable = symbol == nil ? nil : try tableText(folder, "sym-lib-table", library: library, uri: symURI)
+        var written: [String] = []
 
-        let pretty = folder.appendingPathComponent(library + ".pretty", isDirectory: true)
-        try FileManager.default.createDirectory(at: pretty, withIntermediateDirectories: true)
-        try footprint.text.write(to: pretty.appendingPathComponent(footprint.name + ".kicad_mod"), options: .atomic)
+        if let footprint {
+            let pretty = folder.appendingPathComponent(library + ".pretty", isDirectory: true)
+            try FileManager.default.createDirectory(at: pretty, withIntermediateDirectories: true)
+            try footprint.text.write(to: pretty.appendingPathComponent(footprint.name + ".kicad_mod"), options: .atomic)
+            written.append("\(library).pretty/\(footprint.name).kicad_mod")
+        }
 
-        let symFile = folder.appendingPathComponent(library + ".kicad_sym")
-        let merged = try LibGen.putSymbols(library: try? Data(contentsOf: symFile), symbols: symbol.text)
-        try merged.write(to: symFile, options: .atomic)
-
-        var written = ["\(library).pretty/\(footprint.name).kicad_mod", "\(library).kicad_sym"]
+        if let symbol {
+            let symFile = folder.appendingPathComponent(library + ".kicad_sym")
+            let merged = try LibGen.putSymbols(library: try? Data(contentsOf: symFile), symbols: symbol.text)
+            try merged.write(to: symFile, options: .atomic)
+            written.append("\(library).kicad_sym")
+        }
 
         if let fpTable {
             let table = try LibGen.putTableRow(table: fpTable.data, symbols: false, name: library, uri: fpURI,

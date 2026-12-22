@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	KiCad の基板ファイルでは�
 Item skipped ({0}): {1}	項目をスキップしました ({0}): {1}
 Unrecognized layer definition: {0}	認識できないレイヤー定義: {0}
 Footprint item skipped: {0}	フットプリントの項目をスキップしました: {0}
+The library file is not a footprint	ライブラリファイルはフットプリントではありません
 condition not understood near {0}	{0} 付近の条件を解釈できません
 operator {0}	演算子 {0}
 number with a unit in a condition	条件内の単位付き数値
@@ -222,6 +223,232 @@ The library file is damaged.	ライブラリファイルが壊れています。
 Hole walls	穴の壁面
 Holes	穴
 Labels ({0})	ラベル ({0})
+"{0}" is not a valid number here	"{0}" はここでは有効な数値ではありません
+Text style	文字スタイル
+Text height	文字の高さ
+Text width	文字の幅
+Thickness	線幅
+Horizontal alignment	水平揃え
+Left	左
+Centre	中央
+Right	右
+Vertical alignment	垂直揃え
+Top	上
+Bottom	下
+Bold	太字
+Italic	斜体
+Mirrored	反転
+Line width	線幅
+Line style	線種
+Default	デフォルト
+Solid line	実線
+Dashed	破線
+Dotted	点線
+Dash-dot	一点鎖線
+Dash-dot-dot	二点鎖線
+Position	位置
+Centre X	中心 X
+Centre Y	中心 Y
+Start X	始点 X
+Start Y	始点 Y
+Middle X	中点 X
+Middle Y	中点 Y
+Radius	半径
+End X	終点 X
+End Y	終点 Y
+Nothing that can be edited is selected	編集可能な項目が選択されていません
+Edit properties	プロパティを編集
+Unknown property	不明なプロパティ
+Invalid position	無効な位置
+Mirror	ミラー
+The reference and the value of a part cannot be deleted; they can be hidden	部品のリファレンスと定数は削除できませんが、非表示にできます
+That is not a valid number of copies	コピー数が有効ではありません
+Duplicate	複製
+Add pad	パッドを追加
+Add pin	ピンを追加
+Grid	グリッド
+Footprints of KiCad 5 and older cannot be edited	KiCad 5 以前のフットプリントは編集できません
+Line	線
+Rectangle	矩形
+Circle	円
+Arc	円弧
+Polygon	多角形
+Curve	曲線
+SMD	SMD
+Through-hole (plated)	スルーホール (メッキあり)
+Through-hole (non-plated)	スルーホール (メッキなし)
+Edge connector	エッジコネクタ
+As the board says	基板設定に従う
+Thermal relief	サーマルリリーフ
+Solid	ソリッド
+Thermal relief for through-hole pads only	スルーホールパッドのみサーマルリリーフ
+Not connected	未接続
+Layer	レイヤー
+Size	サイズ
+Hole	穴
+Layers	レイヤー
+Clearances	クリアランス
+Pad number	パッド番号
+Pad type	パッドタイプ
+Rounded rectangle	角丸矩形
+Oval	長円
+Chamfered rectangle	面取り矩形
+Trapezoid	台形
+Custom shape	カスタム形状
+Shape	形状
+Angle	角度
+Diameter	直径
+Width	幅
+Height	高さ
+Corner radius	角丸半径
+Chamfer	面取り
+Top left corner	左上角
+Top right corner	右上角
+Bottom left corner	左下角
+Bottom right corner	右下角
+Hole width	穴の幅
+Hole height	穴の高さ
+Pad offset X	パッドオフセット X
+Pad offset Y	パッドオフセット Y
+Front	表面
+Back	裏面
+All copper layers	すべての銅レイヤー
+Front and back	表裏
+No copper	銅なし
+Other layers	その他のレイヤー
+Copper	銅
+Solder mask opening, front	ソルダーマスク開口 (表面)
+Solder mask opening, back	ソルダーマスク開口 (裏面)
+Solder paste, front	はんだペースト (表面)
+Solder paste, back	はんだペースト (裏面)
+Clearance	クリアランス
+Solder mask expansion	ソルダーマスククリアランス
+Solder paste margin	はんだペーストマージン
+Connection to copper zones	銅ゾーンへの接続
+Purpose	用途
+None	なし
+Fiducial of the board	基板のフィデューシャル
+Fiducial of the footprint	フットプリントのフィデューシャル
+Test point	テストポイント
+Heat sink	ヒートシンク
+Castellated	端面スルーホール
+Mechanical	機械
+Press-fit	プレスフィット
+A chamfered pad needs at least one cut corner	面取りパッドには少なくとも 1 つの面取り角が必要です
+Reference	リファレンス
+Value	定数
+Text	テキスト
+Visible	表示
+Filled	塗りつぶし
+Unknown layer	不明なレイヤー
+Unknown item	不明な項目
+Fabrication	製造
+Name	名前
+Description	説明
+Keywords	キーワード
+Component type	部品タイプ
+Through-hole	スルーホール
+Other	その他
+Exclude from position files	実装位置ファイルから除外
+Exclude from bill of materials	部品表から除外
+Not in the schematic	回路図になし
+Do not populate	未実装
+May have no courtyard	コートヤード不要
+Solder mask bridges between pads allowed	パッド間のソルダーマスクブリッジを許可
+3D model {0}	3D モデル {0}
+File	ファイル
+Offset	オフセット
+Rotation	回転
+Scale	スケール
+Remove the 3D model	3D モデルを削除
+Add a 3D model	3D モデルを追加
+3D models	3D モデル
+The part needs a name	部品には名前が必要です
+No number	番号なし
+hidden	非表示
+Pad {0} has no hole	パッド {0} に穴がありません
+The hole of pad {0} leaves no copper around it	パッド {0} の穴の周囲に銅が残っていません
+A copper pad has no number, so no pin of a symbol can connect to it	銅パッドに番号がないため、シンボルのピンを接続できません
+Pad {0} is covered by solder mask	パッド {0} がソルダーマスクで覆われています
+Pads {0} and {1} touch each other	パッド {0} と {1} が接触しています
+The component type is SMD, but the pads are through-hole	部品タイプは SMD ですが、パッドはスルーホールです
+The component type is through-hole, but the pads are SMD	部品タイプはスルーホールですが、パッドは SMD です
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	コートヤードがありません。部品が必要とする領域を示す F.Courtyard 上の外形線です
+Input	入力
+Output	出力
+Bidirectional	双方向
+Tri-state	トライステート
+Passive	パッシブ
+Free	フリー
+Unspecified	未指定
+Power input	電源入力
+Power output	電源出力
+Open collector	オープンコレクタ
+Open emitter	オープンエミッタ
+Inverted	反転
+Clock	クロック
+Inverted clock	反転クロック
+Input low	入力ロー
+Clock low	クロック Low
+Output low	出力 Low
+Falling edge clock	立ち下がりエッジ クロック
+Non-logic	非論理
+The library has no symbols	ライブラリにシンボルがありません
+The library has no symbol "{0}"	ライブラリにシンボル「{0}」がありません
+A pin has no number	番号のないピンがあります
+Pin "{0}" has no number	ピン "{0}" に番号がありません
+Pin {0} is a hidden power input: it joins the net of its name without being seen	ピン {0} は非表示の電源入力です。表示されずに同じ名前のネットに接続されます
+Two pins have the number {0}	2 つのピンに番号 {0} が付いています
+{0} pins are off the 1.27 mm grid, so wires may miss them	{0} 個のピンが 1.27 mm グリッドから外れており、ワイヤーが接続できない可能性があります
+The symbol has no reference letter, such as R or U	シンボルに R や U などのリファレンス文字がありません
+All units	すべてのユニット
+Unit {0}	ユニット {0}
+Unit	ユニット
+Belongs to	所属
+Body style	ボディスタイル
+All body styles	すべてのボディスタイル
+Standard	標準
+Alternate	代替
+Pin number	ピン番号
+Pin name	ピン名
+Electrical type	電気的タイプ
+Body side	ボディ側
+Length	長さ
+Number text size	番号の文字サイズ
+Name text size	名前の文字サイズ
+Show the field name	フィールド名を表示
+Direction	向き
+Horizontal	水平
+Vertical	垂直
+No fill	塗りつぶしなし
+Body colour	ボディ色
+Line colour	線の色
+Own colour	固有の色
+Fill	塗りつぶし
+The value of a power symbol is the name of its net	電源シンボルの定数はそのネット名です
+The drawing of this symbol comes from another one; edit that symbol instead	このシンボルの描画は別のシンボルから継承されています。元のシンボルを編集してください
+Fields of a symbol cannot be copied	シンボルのフィールドはコピーできません
+Use	用途
+Pins	ピン
+Units	ユニット
+Fields	フィールド
+Drawing from	描画の継承元
+Datasheet	データシート
+Footprint filters	フットプリントフィルター
+In the bill of materials	部品表に含める
+On the board	基板上
+Exclude from simulation	シミュレーションから除外
+No	なし
+Power symbol	電源シンボル
+Power symbol of one sheet	1 シートのみの電源シンボル
+Show pin numbers	ピン番号を表示
+Show pin names	ピン名を表示
+Pin name offset (0: over the pin)	ピン名オフセット (0: ピン上)
+Add a unit	ユニットを追加
+Remove unit {0} with its pins	ユニット {0} をピンごと削除
+New field: its name	新しいフィールド名
+The library already has a symbol "{0}"	ライブラリにシンボル "{0}" はすでに存在します
+There is already a field "{0}"	フィールド "{0}" はすでに存在します
 Nothing to draw	描画するものがありません
 The board is larger than A0: the page is {0} x {1} mm	基板が A0 より大きいため、ページを {0} x {1} mm にしました
 The board does not fit on {0} at {1}: the page is {2}	基板は {1} では {0} に収まらないため、ページを {2} にしました
@@ -236,50 +463,28 @@ Differential pair	差動ペア
 All copper ({0})	全銅箔層 ({0})
 Drill hole (non-plated)	穴 (メッキなし)
 Drill hole (plated)	穴 (メッキあり)
-Hole	穴
 oval {0}	長円 {0}
-Position	位置
 Pad {0}	パッド {0}
 Net	ネット
 Pin function	ピン機能
 Pin type	ピンタイプ
-Through-hole (plated)	スルーホール (メッキあり)
-Through-hole (non-plated)	スルーホール (メッキなし)
-Edge connector	エッジコネクタ
 Type	種類
-Circle	円
-Rectangle	矩形
-Oval	長円
-Trapezoid	台形
-Rounded rectangle	角丸矩形
-Chamfered rectangle	面取り矩形
-Custom shape	カスタム形状
-Shape	形状
-Size	サイズ
-Angle	角度
-Layers	レイヤー
 Blind	ブラインド
 Buried	ベリッド
 Micro	マイクロ
 Through	貫通
 Via	ビア
-Diameter	直径
 Annular ring	アニュラリング
 Track	配線
-Layer	レイヤー
-Width	幅
-Length	長さ
 Net track length	ネットの配線長
 Start	始点
 End	終点
 Arc track	円弧配線
-Value	定数
 Library	ライブラリ
 Side	面
 Back (B)	裏面 (B)
 Front (F)	表面 (F)
 Pads	パッド
-Through-hole	スルーホール
 Board only	基板のみ
 Not in position files	部品座標ファイルから除外
 Not in BOM	部品表から除外
@@ -288,27 +493,16 @@ Courtyard not required	コートヤード不要
 Solder mask bridges allowed	ソルダーマスクブリッジ許可
 Virtual	仮想
 Attributes	属性
-Datasheet	データシート
-Description	説明
 Copper zone	銅ゾーン
 Copper zone: {0}	銅ゾーン: {0}
 Filled area	充填面積
 Outline corners	外形の頂点数
 Min. thickness	最小幅
-Line	線
-Arc	円弧
-Polygon	多角形
 Graphic: {0}	図形: {0}
-Thickness	線幅
 Center	中心
-Radius	半径
 Corners	頂点数
-Fill	塗りつぶし
 Yes	あり
-No	なし
-Text	テキスト
 Content	内容
-Mirrored	反転
 Font	フォント
 Vias	ビア
 Tracks	配線
@@ -316,7 +510,6 @@ Total track length	配線総延長
 Copper zones	銅ゾーン
 Components	部品
 Placing footprints needs a KiCad 8, 9 or 10 board	フットプリントの配置には KiCad 8、9、10 の基板が必要です
-The library file is not a footprint	ライブラリファイルはフットプリントではありません
 Net {0} is not on the board	ネット {0} は基板にありません
 A board outline needs at least two points	基板外形には 2 点以上が必要です
 The board has no Edge.Cuts layer	基板に Edge.Cuts レイヤーがありません
@@ -360,7 +553,6 @@ Mirror {0}	{0} をミラー
 Only symbols and labels can be mirrored	ミラーできるのはシンボルとラベルだけです
 Graphic shapes and images cannot be mirrored	図形と画像はミラーできません
 Graphic shapes and images cannot be rotated	図形と画像は回転できません
-Mirror	ミラー
 The symbol has no "{0}" field	シンボルに「{0}」フィールドがありません
 Change {0} of {1}	{1} の {0} を変更
 The label needs a name	ラベルには名前が必要です
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	シンボルのピンまたはワイ�
 Global label not connected	グローバルラベルが接続されていません
 Global label only appears once in the schematic	グローバルラベルは図面内に1回だけ表示されます
 Symbol has unplaced units	シンボルの配置されていないユニットがあります
-Input	入力
-Output	出力
-Bidirectional	双方向
-Tri-state	トライステート
-Passive	パッシブ
-Unspecified	未指定
-Power input	電源入力
-Power output	電源出力
-Open collector	オープンコレクタ
-Open emitter	オープンエミッタ
-Not connected	未接続
-Free	フリー
-Inverted	反転
-Clock	クロック
-Inverted clock	反転クロック
-Input low	入力ロー
-Clock low	クロック Low
-Output low	出力 Low
-Falling edge clock	立ち下がりエッジ クロック
-Non-logic	非論理
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	シンボル {0} 非表示ピン {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	シンボル {0} 非表示ピン {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	シンボル {0} ピン {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	図面枠
 Sheets	シート
 Notes and graphics	注記と図形
 Symbols	シンボル
-Pins	ピン
 Wires	ワイヤー
 Buses	バス
 Pin names and numbers	ピン名と番号
 Symbol fields	シンボルフィールド
 Labels	ラベル
-File	ファイル
 Unknown paper size {0}	不明な用紙サイズ {0}
 {0} could not be read: {1}	{0} を読み込めませんでした: {1}
 Dot	ドット
 Round	丸
 Diamond	ひし形
 Symbol	シンボル
-Power symbol	電源シンボル
-Unit	ユニット
 {0} of {1}	{0} / {1}
 Not on board	基板に含めない
 Excluded from simulation	シミュレーション対象外
 Pin {0}	ピン {0}
-Name	名前
 Number	番号
-Electrical type	電気的タイプ
 Bus	バス
 Graphic line	図形ライン
 Global label	グローバルラベル
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	{0}の配線が邪魔で押�
 The board outline is not closed; the board in the file may be wrong.	基板外形が閉じていません。ファイル内の基板が正しくない可能性があります。
 Very detailed models written as boxes: {0}	非常に詳細なため箱として書き出したモデル: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	3Dモデルがなく、推定の高さの箱として書き出した部品: {0}
-The library has no symbol "{0}"	ライブラリにシンボル「{0}」がありません
 Not a valid symbol description: {0}	有効なシンボル記述ではありません: {0}
-The part needs a name	部品には名前が必要です
 The pin list is empty	ピンリストが空です
 Pin {0} has no number	ピン {0} に番号がありません
 Pin number {0} is used twice	ピン番号 {0} が 2 回使われています
 Pin {0}: unknown type "{1}", set to unspecified	ピン {0}: 不明なタイプ "{1}"、未指定にしました
 Pin {0}: unknown side "{1}"	ピン {0}: 不明な辺 "{1}"
 XML: {0} at line {1}	XML: {1} 行目で {0}
-Reference	リファレンス

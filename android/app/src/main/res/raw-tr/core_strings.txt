@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	Bu bir KiCad kart dosyası değil (
 Item skipped ({0}): {1}	Öğe atlandı ({0}): {1}
 Unrecognized layer definition: {0}	Tanınmayan katman tanımı: {0}
 Footprint item skipped: {0}	Footprint öğesi atlandı: {0}
+The library file is not a footprint	Kütüphane dosyası bir footprint değil
 condition not understood near {0}	{0} yakınındaki koşul anlaşılamadı
 operator {0}	işleç {0}
 number with a unit in a condition	koşulda birimli sayı
@@ -222,6 +223,232 @@ The library file is damaged.	Kütüphane dosyası bozuk.
 Hole walls	Delik duvarları
 Holes	Delikler
 Labels ({0})	Etiketler ({0})
+"{0}" is not a valid number here	"{0}" burada geçerli bir sayı değil
+Text style	Yazı biçimi
+Text height	Yazı yüksekliği
+Text width	Yazı genişliği
+Thickness	Kalınlık
+Horizontal alignment	Yatay hizalama
+Left	Sol
+Centre	Orta
+Right	Sağ
+Vertical alignment	Dikey hizalama
+Top	Üst
+Bottom	Alt
+Bold	Kalın
+Italic	İtalik
+Mirrored	Aynalı
+Line width	Çizgi kalınlığı
+Line style	Çizgi biçimi
+Default	Varsayılan
+Solid line	Düz çizgi
+Dashed	Kesik çizgi
+Dotted	Noktalı
+Dash-dot	Çizgi-nokta
+Dash-dot-dot	Çizgi-nokta-nokta
+Position	Konum
+Centre X	Merkez X
+Centre Y	Merkez Y
+Start X	Başlangıç X
+Start Y	Başlangıç Y
+Middle X	Orta nokta X
+Middle Y	Orta nokta Y
+Radius	Yarıçap
+End X	Bitiş X
+End Y	Bitiş Y
+Nothing that can be edited is selected	Düzenlenebilir bir şey seçili değil
+Edit properties	Özellikleri düzenle
+Unknown property	Bilinmeyen özellik
+Invalid position	Geçersiz konum
+Mirror	Aynala
+The reference and the value of a part cannot be deleted; they can be hidden	Parçanın referansı ve değeri silinemez; gizlenebilir
+That is not a valid number of copies	Bu kopya sayısı geçerli değil
+Duplicate	Çoğalt
+Add pad	Pad ekle
+Add pin	Pin ekle
+Grid	Izgara
+Footprints of KiCad 5 and older cannot be edited	KiCad 5 ve öncesinin footprint'leri düzenlenemez
+Line	Çizgi
+Rectangle	Dikdörtgen
+Circle	Daire
+Arc	Yay
+Polygon	Çokgen
+Curve	Eğri
+SMD	SMD
+Through-hole (plated)	Delikli (kaplamalı)
+Through-hole (non-plated)	Delikli (kaplamasız)
+Edge connector	Kenar konnektörü
+As the board says	Kartın ayarı neyse o
+Thermal relief	Isı köprülü
+Solid	Tam bağlantı
+Thermal relief for through-hole pads only	Yalnız delikli pad'lerde ısı köprülü
+Not connected	Bağlantısız
+Layer	Katman
+Size	Boyut
+Hole	Delik
+Layers	Katmanlar
+Clearances	Açıklıklar
+Pad number	Pad numarası
+Pad type	Pad türü
+Rounded rectangle	Yuvarlak köşeli
+Oval	Oval
+Chamfered rectangle	Pahlı
+Trapezoid	Yamuk
+Custom shape	Özel şekil
+Shape	Şekil
+Angle	Açı
+Diameter	Çap
+Width	Genişlik
+Height	Yükseklik
+Corner radius	Köşe yarıçapı
+Chamfer	Pah
+Top left corner	Sol üst köşe
+Top right corner	Sağ üst köşe
+Bottom left corner	Sol alt köşe
+Bottom right corner	Sağ alt köşe
+Hole width	Delik genişliği
+Hole height	Delik yüksekliği
+Pad offset X	Pad kaydırması X
+Pad offset Y	Pad kaydırması Y
+Front	Ön
+Back	Arka
+All copper layers	Bütün bakır katmanlar
+Front and back	Ön ve arka
+No copper	Bakır yok
+Other layers	Diğer katmanlar
+Copper	Bakır
+Solder mask opening, front	Lehim maskesi açıklığı, ön
+Solder mask opening, back	Lehim maskesi açıklığı, arka
+Solder paste, front	Krem lehim, ön
+Solder paste, back	Krem lehim, arka
+Clearance	Açıklık
+Solder mask expansion	Lehim maskesi payı
+Solder paste margin	Krem lehim payı
+Connection to copper zones	Bakır dolguya bağlantı
+Purpose	Amaç
+None	Yok
+Fiducial of the board	Kartın hizalama işareti
+Fiducial of the footprint	Footprint'in hizalama işareti
+Test point	Test noktası
+Heat sink	Soğutucu
+Castellated	Yarım delikli kenar
+Mechanical	Mekanik
+Press-fit	Sıkı geçme
+A chamfered pad needs at least one cut corner	Pahlı pad'in en az bir köşesi kesik olmalı
+Reference	Referans
+Value	Değer
+Text	Yazı
+Visible	Görünür
+Filled	Dolu
+Unknown layer	Bilinmeyen katman
+Unknown item	Bilinmeyen öğe
+Fabrication	Üretim
+Name	Ad
+Description	Açıklama
+Keywords	Anahtar kelimeler
+Component type	Parça türü
+Through-hole	Delikli
+Other	Diğer
+Exclude from position files	Konum dosyalarına alma
+Exclude from bill of materials	Malzeme listesine alma
+Not in the schematic	Şemada yok
+Do not populate	Dizme (DNP)
+May have no courtyard	Courtyard gerekmez
+Solder mask bridges between pads allowed	Pad'ler arasında lehim maskesi köprüsüne izin var
+3D model {0}	3B model {0}
+File	Dosya
+Offset	Kaydırma
+Rotation	Dönüş
+Scale	Ölçek
+Remove the 3D model	3B modeli kaldır
+Add a 3D model	3B model ekle
+3D models	3B modeller
+The part needs a name	Parçanın bir adı olmalı
+No number	Numarasız
+hidden	gizli
+Pad {0} has no hole	{0} numaralı pad'in deliği yok
+The hole of pad {0} leaves no copper around it	{0} numaralı pad'in deliği çevresinde bakır bırakmıyor
+A copper pad has no number, so no pin of a symbol can connect to it	Bir bakır pad'in numarası yok; hiçbir sembol pini ona bağlanamaz
+Pad {0} is covered by solder mask	{0} numaralı pad lehim maskesiyle kaplı
+Pads {0} and {1} touch each other	{0} ve {1} numaralı pad'ler birbirine değiyor
+The component type is SMD, but the pads are through-hole	Parça türü SMD, ama pad'ler delikli
+The component type is through-hole, but the pads are SMD	Parça türü delikli, ama pad'ler SMD
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	Courtyard yok: F.Courtyard katmanında, parçanın ne kadar yer istediğini gösteren çerçeve
+Input	Giriş
+Output	Çıkış
+Bidirectional	Çift yönlü
+Tri-state	Üç durumlu
+Passive	Pasif
+Free	Serbest
+Unspecified	Belirtilmemiş
+Power input	Güç girişi
+Power output	Güç çıkışı
+Open collector	Açık kolektör
+Open emitter	Açık emetör
+Inverted	Ters
+Clock	Saat
+Inverted clock	Ters saat
+Input low	Düşük giriş
+Clock low	Düşük saat
+Output low	Düşük çıkış
+Falling edge clock	Düşen kenar saat
+Non-logic	Mantık dışı
+The library has no symbols	Kütüphanede sembol yok
+The library has no symbol "{0}"	Kütüphanede "{0}" sembolü yok
+A pin has no number	Bir pinin numarası yok
+Pin "{0}" has no number	"{0}" pininin numarası yok
+Pin {0} is a hidden power input: it joins the net of its name without being seen	{0} numaralı pin gizli bir güç girişi: görünmeden kendi adındaki nete bağlanır
+Two pins have the number {0}	İki pinin numarası da {0}
+{0} pins are off the 1.27 mm grid, so wires may miss them	{0} pin 1,27 mm ızgarada değil; teller onlara denk gelmeyebilir
+The symbol has no reference letter, such as R or U	Sembolün R ya da U gibi bir referans harfi yok
+All units	Bütün birimler
+Unit {0}	{0} birimi
+Unit	Birim
+Belongs to	Ait olduğu yer
+Body style	Gövde biçimi
+All body styles	Bütün gövde biçimleri
+Standard	Standart
+Alternate	Alternatif
+Pin number	Pin numarası
+Pin name	Pin adı
+Electrical type	Elektriksel tür
+Body side	Gövde tarafı
+Length	Uzunluk
+Number text size	Numara yazısının boyu
+Name text size	Ad yazısının boyu
+Show the field name	Alanın adını göster
+Direction	Yön
+Horizontal	Yatay
+Vertical	Dikey
+No fill	Dolgu yok
+Body colour	Gövde rengi
+Line colour	Çizgi rengi
+Own colour	Kendi rengi
+Fill	Dolgu
+The value of a power symbol is the name of its net	Güç sembolünün değeri, netinin adıdır
+The drawing of this symbol comes from another one; edit that symbol instead	Bu sembolün çizimi başka bir sembolden geliyor; onu düzenle
+Fields of a symbol cannot be copied	Sembolün alanları kopyalanamaz
+Use	Kullanım
+Pins	Pinler
+Units	Birimler
+Fields	Alanlar
+Drawing from	Çizimin kaynağı
+Datasheet	Datasheet
+Footprint filters	Footprint süzgeçleri
+In the bill of materials	Malzeme listesinde
+On the board	Kartta var
+Exclude from simulation	Simülasyona alma
+No	Yok
+Power symbol	Güç sembolü
+Power symbol of one sheet	Tek sayfalık güç sembolü
+Show pin numbers	Pin numaralarını göster
+Show pin names	Pin adlarını göster
+Pin name offset (0: over the pin)	Pin adı uzaklığı (0: pinin üstünde)
+Add a unit	Birim ekle
+Remove unit {0} with its pins	{0} birimini pinleriyle sil
+New field: its name	Yeni alanın adı
+The library already has a symbol "{0}"	Kütüphanede "{0}" adlı bir sembol zaten var
+There is already a field "{0}"	"{0}" adlı bir alan zaten var
 Nothing to draw	Çizilecek bir şey yok
 The board is larger than A0: the page is {0} x {1} mm	Kart A0'dan büyük: sayfa {0} x {1} mm yapıldı
 The board does not fit on {0} at {1}: the page is {2}	Kart {1} ölçekte {0} sayfasına sığmıyor: sayfa {2} yapıldı
@@ -236,50 +463,28 @@ Differential pair	Diferansiyel çift
 All copper ({0})	Tüm bakır ({0})
 Drill hole (non-plated)	Delik (metalize değil)
 Drill hole (plated)	Delik (metalize)
-Hole	Delik
 oval {0}	oval {0}
-Position	Konum
 Pad {0}	Pad {0}
 Net	Net
 Pin function	Pin işlevi
 Pin type	Pin tipi
-Through-hole (plated)	Delikli (kaplamalı)
-Through-hole (non-plated)	Delikli (kaplamasız)
-Edge connector	Kenar konnektörü
 Type	Tür
-Circle	Daire
-Rectangle	Dikdörtgen
-Oval	Oval
-Trapezoid	Yamuk
-Rounded rectangle	Yuvarlak köşeli
-Chamfered rectangle	Pahlı
-Custom shape	Özel şekil
-Shape	Şekil
-Size	Boyut
-Angle	Açı
-Layers	Katmanlar
 Blind	Kör
 Buried	Gömülü
 Micro	Mikro
 Through	Geçişli
 Via	Via
-Diameter	Çap
 Annular ring	Halka
 Track	Pist
-Layer	Katman
-Width	Genişlik
-Length	Uzunluk
 Net track length	Netin toplam pisti
 Start	Başlangıç
 End	Bitiş
 Arc track	Yay pist
-Value	Değer
 Library	Kütüphane
 Side	Taraf
 Back (B)	Arka (B)
 Front (F)	Ön (F)
 Pads	Pad'ler
-Through-hole	Delikli
 Board only	Sadece kart
 Not in position files	Dizgi dosyasına girmez
 Not in BOM	BOM'a girmez
@@ -288,27 +493,16 @@ Courtyard not required	Courtyard gerekmez
 Solder mask bridges allowed	Maske köprüsüne izin
 Virtual	Sanal
 Attributes	Özellikler
-Datasheet	Datasheet
-Description	Açıklama
 Copper zone	Bakır bölge
 Copper zone: {0}	Bakır bölge: {0}
 Filled area	Dolu alan
 Outline corners	Kenar köşe sayısı
 Min. thickness	Min. kalınlık
-Line	Çizgi
-Arc	Yay
-Polygon	Çokgen
 Graphic: {0}	Çizim: {0}
-Thickness	Kalınlık
 Center	Merkez
-Radius	Yarıçap
 Corners	Köşe sayısı
-Fill	Dolgu
 Yes	Var
-No	Yok
-Text	Yazı
 Content	İçerik
-Mirrored	Aynalı
 Font	Yazı tipi
 Vias	Via'lar
 Tracks	Pistler
@@ -316,7 +510,6 @@ Total track length	Toplam pist uzunluğu
 Copper zones	Bakır bölgeler
 Components	Bağlı elemanlar
 Placing footprints needs a KiCad 8, 9 or 10 board	Footprint yerleştirmek için KiCad 8, 9 ya da 10 kartı gerekir
-The library file is not a footprint	Kütüphane dosyası bir footprint değil
 Net {0} is not on the board	{0} neti kartta yok
 A board outline needs at least two points	Kart dış hattı için en az iki nokta gerekir
 The board has no Edge.Cuts layer	Kartta Edge.Cuts katmanı yok
@@ -360,7 +553,6 @@ Mirror {0}	Aynala {0}
 Only symbols and labels can be mirrored	Yalnız semboller ve etiketler aynalanabilir
 Graphic shapes and images cannot be mirrored	Çizimler ve resimler aynalanamaz
 Graphic shapes and images cannot be rotated	Çizimler ve resimler döndürülemez
-Mirror	Aynala
 The symbol has no "{0}" field	Sembolde "{0}" alanı yok
 Change {0} of {1}	{1} öğesinin {0} alanını değiştir
 The label needs a name	Etiketin bir adı olmalı
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	Sembol pini ya da tel ucu bağlantı 
 Global label not connected	Genel etiket bağlı değil
 Global label only appears once in the schematic	Genel etiket şemada yalnız bir kez geçiyor
 Symbol has unplaced units	Sembolün yerleştirilmemiş birimleri var
-Input	Giriş
-Output	Çıkış
-Bidirectional	Çift yönlü
-Tri-state	Üç durumlu
-Passive	Pasif
-Unspecified	Belirtilmemiş
-Power input	Güç girişi
-Power output	Güç çıkışı
-Open collector	Açık kolektör
-Open emitter	Açık emetör
-Not connected	Bağlantısız
-Free	Serbest
-Inverted	Ters
-Clock	Saat
-Inverted clock	Ters saat
-Input low	Düşük giriş
-Clock low	Düşük saat
-Output low	Düşük çıkış
-Falling edge clock	Düşen kenar saat
-Non-logic	Mantık dışı
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Sembol {0} Gizli pin {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	Sembol {0} Gizli pin {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	Sembol {0} Pin {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	Çizim sayfası
 Sheets	Sayfalar
 Notes and graphics	Notlar ve çizimler
 Symbols	Semboller
-Pins	Pinler
 Wires	Teller
 Buses	Veriyolları
 Pin names and numbers	Pin adları ve numaraları
 Symbol fields	Sembol alanları
 Labels	Etiketler
-File	Dosya
 Unknown paper size {0}	Bilinmeyen kâğıt boyutu {0}
 {0} could not be read: {1}	{0} okunamadı: {1}
 Dot	Nokta
 Round	Yuvarlak
 Diamond	Elmas
 Symbol	Sembol
-Power symbol	Güç sembolü
-Unit	Birim
 {0} of {1}	{0} / {1}
 Not on board	Kartta yok
 Excluded from simulation	Simülasyon dışı
 Pin {0}	Pin {0}
-Name	Ad
 Number	Numara
-Electrical type	Elektriksel tür
 Bus	Veriyolu
 Graphic line	Çizim çizgisi
 Global label	Genel etiket
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	{0} ağının pisti yolu kapa
 The board outline is not closed; the board in the file may be wrong.	Kartın dış hattı kapalı değil; dosyadaki kart yanlış olabilir.
 Very detailed models written as boxes: {0}	Çok ayrıntılı olduğu için kutu olarak yazılan modeller: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	3B modeli olmayan, yüksekliği tahminî kutu olarak yazılan parçalar: {0}
-The library has no symbol "{0}"	Kütüphanede "{0}" sembolü yok
 Not a valid symbol description: {0}	Geçerli bir sembol tanımı değil: {0}
-The part needs a name	Parçanın bir adı olmalı
 The pin list is empty	Pin listesi boş
 Pin {0} has no number	{0} adlı pinin numarası yok
 Pin number {0} is used twice	{0} pin numarası iki kez kullanılmış
 Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: bilinmeyen tür "{1}", belirtilmemiş yapıldı
 Pin {0}: unknown side "{1}"	Pin {0}: bilinmeyen kenar "{1}"
 XML: {0} at line {1}	XML: {1}. satırda {0}
-Reference	Referans

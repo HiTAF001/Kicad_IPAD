@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	No es un archivo de placa de KiCad 
 Item skipped ({0}): {1}	Elemento omitido ({0}): {1}
 Unrecognized layer definition: {0}	Definición de capa no reconocida: {0}
 Footprint item skipped: {0}	Elemento de huella omitido: {0}
+The library file is not a footprint	El archivo de biblioteca no es una huella
 condition not understood near {0}	condición no entendida cerca de {0}
 operator {0}	operador {0}
 number with a unit in a condition	número con unidad en una condición
@@ -222,6 +223,232 @@ The library file is damaged.	El archivo de biblioteca está dañado.
 Hole walls	Paredes de taladros
 Holes	Taladros
 Labels ({0})	Etiquetas ({0})
+"{0}" is not a valid number here	"{0}" no es un número válido aquí
+Text style	Estilo de texto
+Text height	Altura del texto
+Text width	Anchura del texto
+Thickness	Grosor
+Horizontal alignment	Alineación horizontal
+Left	Izquierda
+Centre	Centro
+Right	Derecha
+Vertical alignment	Alineación vertical
+Top	Arriba
+Bottom	Abajo
+Bold	Negrita
+Italic	Cursiva
+Mirrored	Reflejado
+Line width	Grosor de línea
+Line style	Estilo de línea
+Default	Predeterminado
+Solid line	Línea continua
+Dashed	Discontinua
+Dotted	Punteada
+Dash-dot	Raya y punto
+Dash-dot-dot	Raya y doble punto
+Position	Posición
+Centre X	Centro X
+Centre Y	Centro Y
+Start X	Inicio X
+Start Y	Inicio Y
+Middle X	Punto medio X
+Middle Y	Punto medio Y
+Radius	Radio
+End X	Fin X
+End Y	Fin Y
+Nothing that can be edited is selected	No hay nada editable seleccionado
+Edit properties	Editar propiedades
+Unknown property	Propiedad desconocida
+Invalid position	Posición no válida
+Mirror	Reflejar
+The reference and the value of a part cannot be deleted; they can be hidden	La referencia y el valor de un componente no se pueden eliminar; se pueden ocultar
+That is not a valid number of copies	Ese no es un número de copias válido
+Duplicate	Duplicar
+Add pad	Añadir pad
+Add pin	Añadir pin
+Grid	Cuadrícula
+Footprints of KiCad 5 and older cannot be edited	No se pueden editar huellas de KiCad 5 y anteriores
+Line	Línea
+Rectangle	Rectángulo
+Circle	Círculo
+Arc	Arco
+Polygon	Polígono
+Curve	Curva
+SMD	SMD
+Through-hole (plated)	Pasante (metalizado)
+Through-hole (non-plated)	Pasante (sin metalizar)
+Edge connector	Conector de borde
+As the board says	Según la placa
+Thermal relief	Alivio térmico
+Solid	Sólida
+Thermal relief for through-hole pads only	Alivio térmico solo para pads pasantes
+Not connected	No conectado
+Layer	Capa
+Size	Tamaño
+Hole	Taladro
+Layers	Capas
+Clearances	Separaciones
+Pad number	Número de pad
+Pad type	Tipo de pad
+Rounded rectangle	Rectángulo redondeado
+Oval	Óvalo
+Chamfered rectangle	Rectángulo achaflanado
+Trapezoid	Trapecio
+Custom shape	Forma personalizada
+Shape	Forma
+Angle	Ángulo
+Diameter	Diámetro
+Width	Ancho
+Height	Altura
+Corner radius	Radio de esquina
+Chamfer	Chaflán
+Top left corner	Esquina superior izquierda
+Top right corner	Esquina superior derecha
+Bottom left corner	Esquina inferior izquierda
+Bottom right corner	Esquina inferior derecha
+Hole width	Anchura de taladro
+Hole height	Altura de taladro
+Pad offset X	Desplazamiento de pad X
+Pad offset Y	Desplazamiento de pad Y
+Front	Frontal
+Back	Posterior
+All copper layers	Todas las capas de cobre
+Front and back	Frontal y posterior
+No copper	Sin cobre
+Other layers	Otras capas
+Copper	Cobre
+Solder mask opening, front	Abertura de máscara de soldadura, frontal
+Solder mask opening, back	Abertura de máscara de soldadura, posterior
+Solder paste, front	Pasta de soldadura, frontal
+Solder paste, back	Pasta de soldadura, posterior
+Clearance	Separación
+Solder mask expansion	Expansión de máscara de soldadura
+Solder paste margin	Margen de pasta de soldadura
+Connection to copper zones	Conexión a zonas de cobre
+Purpose	Propósito
+None	Ninguno
+Fiducial of the board	Fiducial de la placa
+Fiducial of the footprint	Fiducial de la huella
+Test point	Punto de prueba
+Heat sink	Disipador
+Castellated	Almenado
+Mechanical	Mecánico
+Press-fit	Ajuste a presión
+A chamfered pad needs at least one cut corner	Un pad achaflanado necesita al menos una esquina cortada
+Reference	Referencia
+Value	Valor
+Text	Texto
+Visible	Visible
+Filled	Relleno
+Unknown layer	Capa desconocida
+Unknown item	Elemento desconocido
+Fabrication	Fabricación
+Name	Nombre
+Description	Descripción
+Keywords	Palabras clave
+Component type	Tipo de componente
+Through-hole	Pasante
+Other	Otro
+Exclude from position files	Excluir de archivos de colocación
+Exclude from bill of materials	Excluir de la lista de materiales
+Not in the schematic	No está en el esquema
+Do not populate	No montar
+May have no courtyard	Puede no tener courtyard
+Solder mask bridges between pads allowed	Puentes de máscara permitidos entre pads
+3D model {0}	Modelo 3D {0}
+File	Archivo
+Offset	Desplazamiento
+Rotation	Rotación
+Scale	Escala
+Remove the 3D model	Eliminar modelo 3D
+Add a 3D model	Añadir modelo 3D
+3D models	Modelos 3D
+The part needs a name	El componente necesita un nombre
+No number	Sin número
+hidden	oculto
+Pad {0} has no hole	El pad {0} no tiene taladro
+The hole of pad {0} leaves no copper around it	El taladro del pad {0} no deja cobre alrededor
+A copper pad has no number, so no pin of a symbol can connect to it	Un pad de cobre no tiene número, por lo que ningún pin de un símbolo puede conectarse a él
+Pad {0} is covered by solder mask	El pad {0} está cubierto por máscara de soldadura
+Pads {0} and {1} touch each other	Los pads {0} y {1} se tocan
+The component type is SMD, but the pads are through-hole	El tipo de componente es SMD, pero los pads son pasantes
+The component type is through-hole, but the pads are SMD	El tipo de componente es pasante, pero los pads son SMD
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	No hay área de cortesía: un contorno en F.Courtyard que indica cuánto espacio necesita el componente
+Input	Entrada
+Output	Salida
+Bidirectional	Bidireccional
+Tri-state	Triestado
+Passive	Pasivo
+Free	Libre
+Unspecified	No especificado
+Power input	Entrada de alimentación
+Power output	Salida de alimentación
+Open collector	Colector abierto
+Open emitter	Emisor abierto
+Inverted	Invertido
+Clock	Reloj
+Inverted clock	Reloj invertido
+Input low	Entrada baja
+Clock low	Reloj bajo
+Output low	Salida baja
+Falling edge clock	Reloj de flanco descendente
+Non-logic	No lógico
+The library has no symbols	La biblioteca no tiene símbolos
+The library has no symbol "{0}"	La biblioteca no tiene el símbolo «{0}»
+A pin has no number	Un pin no tiene número
+Pin "{0}" has no number	El pin "{0}" no tiene número
+Pin {0} is a hidden power input: it joins the net of its name without being seen	El pin {0} es una entrada de alimentación oculta: se conecta a la red con su nombre sin mostrarse
+Two pins have the number {0}	Dos pines tienen el número {0}
+{0} pins are off the 1.27 mm grid, so wires may miss them	{0} pines están fuera de la cuadrícula de 1,27 mm, así que los cables pueden no conectar con ellos
+The symbol has no reference letter, such as R or U	El símbolo no tiene letra de referencia, como R o U
+All units	Todas las unidades
+Unit {0}	Unidad {0}
+Unit	Unidad
+Belongs to	Pertenece a
+Body style	Estilo de cuerpo
+All body styles	Todos los estilos de cuerpo
+Standard	Estándar
+Alternate	Alternativo
+Pin number	Número de pin
+Pin name	Nombre de pin
+Electrical type	Tipo eléctrico
+Body side	Lado del cuerpo
+Length	Longitud
+Number text size	Tamaño de texto del número
+Name text size	Tamaño de texto del nombre
+Show the field name	Mostrar el nombre del campo
+Direction	Dirección
+Horizontal	Horizontal
+Vertical	Vertical
+No fill	Sin relleno
+Body colour	Color del cuerpo
+Line colour	Color de línea
+Own colour	Color propio
+Fill	Relleno
+The value of a power symbol is the name of its net	El valor de un símbolo de alimentación es el nombre de su red
+The drawing of this symbol comes from another one; edit that symbol instead	El dibujo de este símbolo proviene de otro; edita ese símbolo en su lugar
+Fields of a symbol cannot be copied	Los campos de un símbolo no se pueden copiar
+Use	Uso
+Pins	Pines
+Units	Unidades
+Fields	Campos
+Drawing from	Dibujo desde
+Datasheet	Hoja de datos
+Footprint filters	Filtros de huella
+In the bill of materials	En la lista de materiales
+On the board	En la placa
+Exclude from simulation	Excluir de la simulación
+No	No
+Power symbol	Símbolo de alimentación
+Power symbol of one sheet	Símbolo de alimentación de una hoja
+Show pin numbers	Mostrar números de pines
+Show pin names	Mostrar nombres de pines
+Pin name offset (0: over the pin)	Desplazamiento del nombre de pin (0: sobre el pin)
+Add a unit	Añadir unidad
+Remove unit {0} with its pins	Eliminar la unidad {0} con sus pines
+New field: its name	Nuevo campo: nombre
+The library already has a symbol "{0}"	La biblioteca ya tiene un símbolo "{0}"
+There is already a field "{0}"	Ya existe un campo "{0}"
 Nothing to draw	Nada que dibujar
 The board is larger than A0: the page is {0} x {1} mm	La placa es mayor que A0: la página mide {0} x {1} mm
 The board does not fit on {0} at {1}: the page is {2}	La placa no cabe en {0} a escala {1}: la página es {2}
@@ -236,50 +463,28 @@ Differential pair	Par diferencial
 All copper ({0})	Todo el cobre ({0})
 Drill hole (non-plated)	Taladro (no metalizado)
 Drill hole (plated)	Taladro (metalizado)
-Hole	Taladro
 oval {0}	ovalado {0}
-Position	Posición
 Pad {0}	Pad {0}
 Net	Red
 Pin function	Función del pin
 Pin type	Tipo de pin
-Through-hole (plated)	Pasante (metalizado)
-Through-hole (non-plated)	Pasante (sin metalizar)
-Edge connector	Conector de borde
 Type	Tipo
-Circle	Círculo
-Rectangle	Rectángulo
-Oval	Óvalo
-Trapezoid	Trapecio
-Rounded rectangle	Rectángulo redondeado
-Chamfered rectangle	Rectángulo achaflanado
-Custom shape	Forma personalizada
-Shape	Forma
-Size	Tamaño
-Angle	Ángulo
-Layers	Capas
 Blind	Ciega
 Buried	Enterrada
 Micro	Micro
 Through	Pasante
 Via	Vía
-Diameter	Diámetro
 Annular ring	Anillo
 Track	Pista
-Layer	Capa
-Width	Ancho
-Length	Longitud
 Net track length	Longitud de pista de la red
 Start	Inicio
 End	Fin
 Arc track	Pista en arco
-Value	Valor
 Library	Biblioteca
 Side	Cara
 Back (B)	Inferior (B)
 Front (F)	Superior (F)
 Pads	Pads
-Through-hole	Pasante
 Board only	Solo placa
 Not in position files	Excluido de los archivos de posición
 Not in BOM	Excluido de la lista de materiales
@@ -288,27 +493,16 @@ Courtyard not required	Courtyard no necesario
 Solder mask bridges allowed	Puentes de máscara permitidos
 Virtual	Virtual
 Attributes	Atributos
-Datasheet	Hoja de datos
-Description	Descripción
 Copper zone	Zona de cobre
 Copper zone: {0}	Zona de cobre: {0}
 Filled area	Área rellena
 Outline corners	Vértices del contorno
 Min. thickness	Grosor mín.
-Line	Línea
-Arc	Arco
-Polygon	Polígono
 Graphic: {0}	Gráfico: {0}
-Thickness	Grosor
 Center	Centro
-Radius	Radio
 Corners	Vértices
-Fill	Relleno
 Yes	Sí
-No	No
-Text	Texto
 Content	Contenido
-Mirrored	Reflejado
 Font	Fuente
 Vias	Vías
 Tracks	Pistas
@@ -316,7 +510,6 @@ Total track length	Longitud total de pistas
 Copper zones	Zonas de cobre
 Components	Componentes
 Placing footprints needs a KiCad 8, 9 or 10 board	Colocar huellas requiere una placa de KiCad 8, 9 o 10
-The library file is not a footprint	El archivo de biblioteca no es una huella
 Net {0} is not on the board	La red {0} no está en la placa
 A board outline needs at least two points	Un contorno de placa necesita al menos dos puntos
 The board has no Edge.Cuts layer	La placa no tiene capa Edge.Cuts
@@ -360,7 +553,6 @@ Mirror {0}	Reflejar {0}
 Only symbols and labels can be mirrored	Solo se pueden reflejar símbolos y etiquetas
 Graphic shapes and images cannot be mirrored	Las formas gráficas y las imágenes no se pueden reflejar
 Graphic shapes and images cannot be rotated	Las formas gráficas y las imágenes no se pueden girar
-Mirror	Reflejar
 The symbol has no "{0}" field	El símbolo no tiene el campo «{0}»
 Change {0} of {1}	Cambiar {0} de {1}
 The label needs a name	La etiqueta necesita un nombre
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	Pin del símbolo o extremo del cable 
 Global label not connected	Etiqueta global no conectada
 Global label only appears once in the schematic	La etiqueta global solo aparece una vez en el esquema
 Symbol has unplaced units	El símbolo tiene unidades sin colocar
-Input	Entrada
-Output	Salida
-Bidirectional	Bidireccional
-Tri-state	Triestado
-Passive	Pasivo
-Unspecified	No especificado
-Power input	Entrada de alimentación
-Power output	Salida de alimentación
-Open collector	Colector abierto
-Open emitter	Emisor abierto
-Not connected	No conectado
-Free	Libre
-Inverted	Invertido
-Clock	Reloj
-Inverted clock	Reloj invertido
-Input low	Entrada baja
-Clock low	Reloj bajo
-Output low	Salida baja
-Falling edge clock	Reloj de flanco descendente
-Non-logic	No lógico
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Símbolo {0} Pin oculto {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	Símbolo {0} Pin oculto {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	Símbolo {0} Pin {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	Hoja de dibujo
 Sheets	Hojas
 Notes and graphics	Notas y gráficos
 Symbols	Símbolos
-Pins	Pines
 Wires	Cables
 Buses	Buses
 Pin names and numbers	Nombres y números de pines
 Symbol fields	Campos de símbolo
 Labels	Etiquetas
-File	Archivo
 Unknown paper size {0}	Tamaño de papel desconocido {0}
 {0} could not be read: {1}	No se pudo leer {0}: {1}
 Dot	Punto
 Round	Redondo
 Diamond	Rombo
 Symbol	Símbolo
-Power symbol	Símbolo de alimentación
-Unit	Unidad
 {0} of {1}	{0} de {1}
 Not on board	No está en la placa
 Excluded from simulation	Excluido de la simulación
 Pin {0}	Pin {0}
-Name	Nombre
 Number	Número
-Electrical type	Tipo eléctrico
 Bus	Bus
 Graphic line	Línea gráfica
 Global label	Etiqueta global
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	La pista de {0} estorba y no 
 The board outline is not closed; the board in the file may be wrong.	El contorno de la placa no está cerrado; la placa del archivo puede ser incorrecta.
 Very detailed models written as boxes: {0}	Modelos muy detallados escritos como cajas: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	Componentes sin modelo 3D, escritos como cajas de altura estimada: {0}
-The library has no symbol "{0}"	La biblioteca no tiene el símbolo «{0}»
 Not a valid symbol description: {0}	No es una descripción de símbolo válida: {0}
-The part needs a name	El componente necesita un nombre
 The pin list is empty	La lista de pines está vacía
 Pin {0} has no number	El pin {0} no tiene número
 Pin number {0} is used twice	El número de pin {0} se usa dos veces
 Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: tipo "{1}" desconocido, se usa sin especificar
 Pin {0}: unknown side "{1}"	Pin {0}: lado "{1}" desconocido
 XML: {0} at line {1}	XML: {0} en la línea {1}
-Reference	Referencia

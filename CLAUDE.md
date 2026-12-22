@@ -354,6 +354,15 @@ CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürü
 - Oracle `tools/oracle/scene3d_compare.py` (KiCad'in python.exe'siyle; 14 kart, 857/857 parça, en çok
   0,004 mm).
 
+Haftalık plan (2026-12-21, 7 adım: dolgu, şema telleri / ERC, arka yüz + çoklu seçim, kart ayarları + yazı /
+şekil, PDF + STEP, **düzenleyiciler**, anten): 6. adım `phase-library-editors` dalında. Footprint ve sembol
+düzenleyicisi: `core/src/part_edit.*`, `part_footprint.cpp`, `part_symbol.cpp`; `kp_part_*`; `kpcli part |
+partsweep`; `App/PartEditor.swift` (durum), `App/PartEditorViews.swift` (ekran), Android `core/PartEditor.kt`,
+`ui/PartEditorViews.kt`, `jni_part.cpp`. Özellikler ekranı çekirdeğin alan listesinden kurulur: yeni alan yalnız
+çekirdekte eklenir. Oracle `part_edit_check.py [--symbols]` (KiCad'in python.exe'siyle; betik `PAD.Mirror`
+çağırmaz: ekranda ileti penceresi açar). CI ekran görüntüleri 67–70 (`-NetloomFootprint | -NetloomSymbol
+"Kütüphane:Ad" -NetloomPartDemo select|draw|check`).
+
 ### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
 
 Kararlar (Gemini sohbeti + Fatih): KiCad eşdeğeri çekirdek hep ücretsiz; Pro **tek seferlik, ömür

@@ -525,6 +525,8 @@ final class BoardStore: ObservableObject {
     // PDF output
     @Published var showPdf = false
     @Published var showStep = false
+    /// The footprint and symbol editor over the open document; nil = closed.
+    @Published var partRequest: PartEditRequest?
     /// Contents the PDF sheet starts with (CI screenshots), nil = one page per layer.
     private(set) var pdfDemoKind: PdfKind?
     @Published private(set) var fabExportFile = ExportFile(data: Data())
@@ -999,6 +1001,12 @@ final class BoardStore: ObservableObject {
     // MARK: - Opening
 
     func open(url: URL) {
+        // library parts open in their own editor, above whatever is open
+        if let kind = PartKind(url: url) {
+            openPart(kind, url: url)
+            return
+        }
+
         if unsavedEdits {
             pendingAction = .open(url)
             return
@@ -1012,6 +1020,34 @@ final class BoardStore: ObservableObject {
         let name = url.deletingPathExtension().lastPathComponent
         load(name: name, url: url) {
             try FileReader.read(url: url)
+        }
+    }
+
+    /// A .kicad_mod or .kicad_sym file in the footprint and symbol editor.
+    private func openPart(_ kind: PartKind, url: URL) {
+        Task {
+            let outcome = await Task.detached(priority: .userInitiated) { Result { try FileReader.read(url: url) } }.value
+
+            switch outcome {
+            case .success(let text): partRequest = PartEditRequest(kind: kind, text: text, name: "", file: url)
+            case .failure(let error): errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    /// An empty footprint or symbol in the editor.
+    func newPart(_ kind: PartKind) {
+        partRequest = PartEditRequest(kind: kind, text: nil, name: kind == .footprint ? "New_Footprint" : "New_Symbol")
+    }
+
+    /// CI screenshots: a part of the built-in library, such as "Package_DIP:DIP-8_W7.62mm".
+    func openLibraryPart(_ kind: PartKind, id: String) {
+        guard let id = FootprintID(id) else { return }
+
+        let text = kind == .footprint ? LibraryPack.footprints?.read(id) : LibraryPack.symbols?.symbol(id)
+
+        if let text {
+            partRequest = PartEditRequest(kind: kind, text: text, name: kind == .footprint ? "" : id.name)
         }
     }
 

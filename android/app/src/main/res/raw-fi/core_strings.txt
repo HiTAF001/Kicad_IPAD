@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	Tämä ei ole KiCad-piirilevytiedos
 Item skipped ({0}): {1}	Kohde ohitettiin ({0}): {1}
 Unrecognized layer definition: {0}	Tunnistamaton kerrosmäärittely: {0}
 Footprint item skipped: {0}	Footprintin kohde ohitettiin: {0}
+The library file is not a footprint	Kirjastotiedosto ei ole footprint
 condition not understood near {0}	ehtoa ei ymmärretty lähellä kohtaa {0}
 operator {0}	operaattori {0}
 number with a unit in a condition	yksiköllinen luku ehdossa
@@ -222,6 +223,232 @@ The library file is damaged.	Kirjastotiedosto on vioittunut.
 Hole walls	Reikien seinämät
 Holes	Reiät
 Labels ({0})	Nimiöt ({0})
+"{0}" is not a valid number here	"{0}" ei ole kelvollinen luku tässä
+Text style	Tekstityyli
+Text height	Tekstin korkeus
+Text width	Tekstin leveys
+Thickness	Paksuus
+Horizontal alignment	Vaakatasaus
+Left	Vasen
+Centre	Keski
+Right	Oikea
+Vertical alignment	Pystytasaus
+Top	Ylhäällä
+Bottom	Alhaalla
+Bold	Lihavoitu
+Italic	Kursivoitu
+Mirrored	Peilattu
+Line width	Viivan leveys
+Line style	Viivatyyli
+Default	Oletus
+Solid line	Yhtenäinen viiva
+Dashed	Katkoviiva
+Dotted	Pisteviiva
+Dash-dot	Viiva-piste
+Dash-dot-dot	Viiva-piste-piste
+Position	Sijainti
+Centre X	Keskipiste X
+Centre Y	Keskipiste Y
+Start X	Alku X
+Start Y	Alku Y
+Middle X	Keskikohta X
+Middle Y	Keskikohta Y
+Radius	Säde
+End X	Loppu X
+End Y	Loppu Y
+Nothing that can be edited is selected	Mitään muokattavaa ei ole valittu
+Edit properties	Muokkaa ominaisuuksia
+Unknown property	Tuntematon ominaisuus
+Invalid position	Virheellinen sijainti
+Mirror	Peilaa
+The reference and the value of a part cannot be deleted; they can be hidden	Komponentin viitettä ja arvoa ei voi poistaa; ne voi piilottaa
+That is not a valid number of copies	Kopioiden määrä ei ole kelvollinen
+Duplicate	Monista
+Add pad	Lisää padi
+Add pin	Lisää nasta
+Grid	Ruudukko
+Footprints of KiCad 5 and older cannot be edited	KiCad 5:n ja vanhempien footprintteja ei voi muokata
+Line	Viiva
+Rectangle	Suorakulmio
+Circle	Ympyrä
+Arc	Kaari
+Polygon	Monikulmio
+Curve	Käyrä
+SMD	SMD
+Through-hole (plated)	Läpivienti (pinnoitettu)
+Through-hole (non-plated)	Läpivienti (pinnoittamaton)
+Edge connector	Reunaliitin
+As the board says	Piirilevyn mukaan
+Thermal relief	Lämpökevennys
+Solid	Kiinteä
+Thermal relief for through-hole pads only	Lämpökevennys vain läpivientipadeille
+Not connected	Kytkemätön
+Layer	Kerros
+Size	Koko
+Hole	Reikä
+Layers	Kerrokset
+Clearances	Välykset
+Pad number	Padin numero
+Pad type	Padin tyyppi
+Rounded rectangle	Pyöristetty suorakulmio
+Oval	Soikio
+Chamfered rectangle	Viistetty suorakulmio
+Trapezoid	Puolisuunnikas
+Custom shape	Mukautettu muoto
+Shape	Muoto
+Angle	Kulma
+Diameter	Halkaisija
+Width	Leveys
+Height	Korkeus
+Corner radius	Kulmasäde
+Chamfer	Viiste
+Top left corner	Vasen yläkulma
+Top right corner	Oikea yläkulma
+Bottom left corner	Vasen alakulma
+Bottom right corner	Oikea alakulma
+Hole width	Reiän leveys
+Hole height	Reiän korkeus
+Pad offset X	Padin siirtymä X
+Pad offset Y	Padin siirtymä Y
+Front	Etu
+Back	Taka
+All copper layers	Kaikki kuparikerrokset
+Front and back	Etu ja taka
+No copper	Ei kuparia
+Other layers	Muut kerrokset
+Copper	Kupari
+Solder mask opening, front	Juotosmaskin aukko, etu
+Solder mask opening, back	Juotosmaskin aukko, taka
+Solder paste, front	Juotospasta, etu
+Solder paste, back	Juotospasta, taka
+Clearance	Välys
+Solder mask expansion	Juotosmaskin laajennus
+Solder paste margin	Juotospastan marginaali
+Connection to copper zones	Kytkentä kuparialueisiin
+Purpose	Tarkoitus
+None	Ei mitään
+Fiducial of the board	Piirilevyn kohdistusmerkki
+Fiducial of the footprint	Footprintin kohdistusmerkki
+Test point	Testipiste
+Heat sink	Jäähdytyselementti
+Castellated	Reunametallointi
+Mechanical	Mekaaninen
+Press-fit	Puristussovite
+A chamfered pad needs at least one cut corner	Viistetty padi tarvitsee vähintään yhden viistetyn kulman
+Reference	Viite
+Value	Arvo
+Text	Teksti
+Visible	Näkyvä
+Filled	Täytetty
+Unknown layer	Tuntematon kerros
+Unknown item	Tuntematon kohde
+Fabrication	Valmistus
+Name	Nimi
+Description	Kuvaus
+Keywords	Avainsanat
+Component type	Komponentin tyyppi
+Through-hole	Läpiladottava
+Other	Muu
+Exclude from position files	Jätä pois ladontatiedostoista
+Exclude from bill of materials	Jätä pois osaluettelosta
+Not in the schematic	Ei piirikaaviossa
+Do not populate	Ei asenneta
+May have no courtyard	Voi olla ilman courtyardia
+Solder mask bridges between pads allowed	Juotosestesillat padien välillä sallittu
+3D model {0}	3D-malli {0}
+File	Tiedosto
+Offset	Siirtymä
+Rotation	Kierto
+Scale	Skaalaus
+Remove the 3D model	Poista 3D-malli
+Add a 3D model	Lisää 3D-malli
+3D models	3D-mallit
+The part needs a name	Komponentti tarvitsee nimen
+No number	Ei numeroa
+hidden	piilotettu
+Pad {0} has no hole	Padilla {0} ei ole reikää
+The hole of pad {0} leaves no copper around it	Padin {0} reikä ei jätä ympärilleen kuparia
+A copper pad has no number, so no pin of a symbol can connect to it	Kuparipadilla ei ole numeroa, joten mikään symbolin nasta ei voi kytkeytyä siihen
+Pad {0} is covered by solder mask	Padi {0} on juotosmaskin peitossa
+Pads {0} and {1} touch each other	Padit {0} ja {1} koskettavat toisiaan
+The component type is SMD, but the pads are through-hole	Komponentin tyyppi on SMD, mutta padit ovat läpivientejä
+The component type is through-hole, but the pads are SMD	Komponentin tyyppi on läpiladottava, mutta padit ovat SMD
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	Varoalue puuttuu: ääriviiva kerroksella F.Courtyard, joka kertoo komponentin tilantarpeen
+Input	Tulo
+Output	Lähtö
+Bidirectional	Kaksisuuntainen
+Tri-state	Kolmitila
+Passive	Passiivinen
+Free	Vapaa
+Unspecified	Määrittämätön
+Power input	Tehotulo
+Power output	Tehon lähtö
+Open collector	Avoin kollektori
+Open emitter	Avoin emitteri
+Inverted	Käänteinen
+Clock	Kello
+Inverted clock	Käänteinen kello
+Input low	Matala tulo
+Clock low	Kello matala
+Output low	Lähtö matala
+Falling edge clock	Kello laskeva reuna
+Non-logic	Ei-logiikka
+The library has no symbols	Kirjastossa ei ole symboleja
+The library has no symbol "{0}"	Kirjastossa ei ole symbolia ”{0}”
+A pin has no number	Nastalla ei ole numeroa
+Pin "{0}" has no number	Nastalla "{0}" ei ole numeroa
+Pin {0} is a hidden power input: it joins the net of its name without being seen	Nasta {0} on piilotettu tehonsyöttötulo: se kytkeytyy nimensä mukaiseen nettiin näkymättä
+Two pins have the number {0}	Kahdella nastalla on numero {0}
+{0} pins are off the 1.27 mm grid, so wires may miss them	{0} nastaa ei ole 1,27 mm:n ruudukossa, joten johtimet voivat mennä ohi
+The symbol has no reference letter, such as R or U	Symbolilla ei ole viitekirjainta, kuten R tai U
+All units	Kaikki yksiköt
+Unit {0}	Yksikkö {0}
+Unit	Yksikkö
+Belongs to	Kuuluu kohteeseen
+Body style	Runkotyyli
+All body styles	Kaikki runkotyylit
+Standard	Vakio
+Alternate	Vaihtoehtoinen
+Pin number	Nastan numero
+Pin name	Nastan nimi
+Electrical type	Sähköinen tyyppi
+Body side	Rungon puoli
+Length	Pituus
+Number text size	Numeron tekstikoko
+Name text size	Nimen tekstikoko
+Show the field name	Näytä kentän nimi
+Direction	Suunta
+Horizontal	Vaaka
+Vertical	Pysty
+No fill	Ei täyttöä
+Body colour	Rungon väri
+Line colour	Viivan väri
+Own colour	Oma väri
+Fill	Täyttö
+The value of a power symbol is the name of its net	Tehonsyöttösymbolin arvo on sen netin nimi
+The drawing of this symbol comes from another one; edit that symbol instead	Tämän symbolin piirros tulee toisesta symbolista; muokkaa sen sijaan sitä
+Fields of a symbol cannot be copied	Symbolin kenttiä ei voi kopioida
+Use	Käyttö
+Pins	Nastat
+Units	Yksiköt
+Fields	Kentät
+Drawing from	Piirros kohteesta
+Datasheet	Datalehti
+Footprint filters	Footprint-suodattimet
+In the bill of materials	Osaluettelossa
+On the board	Piirilevyllä
+Exclude from simulation	Jätä pois simuloinnista
+No	Ei
+Power symbol	Tehosymboli
+Power symbol of one sheet	Yhden sivun tehonsyöttösymboli
+Show pin numbers	Näytä nastojen numerot
+Show pin names	Näytä nastojen nimet
+Pin name offset (0: over the pin)	Nastan nimen siirtymä (0: nastan päällä)
+Add a unit	Lisää yksikkö
+Remove unit {0} with its pins	Poista yksikkö {0} nastoineen
+New field: its name	Uusi kenttä: nimi
+The library already has a symbol "{0}"	Kirjastossa on jo symboli "{0}"
+There is already a field "{0}"	Kenttä "{0}" on jo olemassa
 Nothing to draw	Ei piirrettävää
 The board is larger than A0: the page is {0} x {1} mm	Piirilevy on suurempi kuin A0: sivu on {0} x {1} mm
 The board does not fit on {0} at {1}: the page is {2}	Piirilevy ei mahdu kokoon {0} mittakaavassa {1}: sivu on {2}
@@ -236,50 +463,28 @@ Differential pair	Differentiaalipari
 All copper ({0})	Kaikki kupari ({0})
 Drill hole (non-plated)	Reikä (pinnoittamaton)
 Drill hole (plated)	Reikä (pinnoitettu)
-Hole	Reikä
 oval {0}	soikea {0}
-Position	Sijainti
 Pad {0}	Padi {0}
 Net	Netti
 Pin function	Nastan toiminto
 Pin type	Nastan tyyppi
-Through-hole (plated)	Läpivienti (pinnoitettu)
-Through-hole (non-plated)	Läpivienti (pinnoittamaton)
-Edge connector	Reunaliitin
 Type	Tyyppi
-Circle	Ympyrä
-Rectangle	Suorakulmio
-Oval	Soikio
-Trapezoid	Puolisuunnikas
-Rounded rectangle	Pyöristetty suorakulmio
-Chamfered rectangle	Viistetty suorakulmio
-Custom shape	Mukautettu muoto
-Shape	Muoto
-Size	Koko
-Angle	Kulma
-Layers	Kerrokset
 Blind	Sokea
 Buried	Haudattu
 Micro	Mikro
 Through	Läpivienti
 Via	Via
-Diameter	Halkaisija
 Annular ring	Rengas
 Track	Johdin
-Layer	Kerros
-Width	Leveys
-Length	Pituus
 Net track length	Netin johdinpituus
 Start	Alku
 End	Loppu
 Arc track	Kaarijohdin
-Value	Arvo
 Library	Kirjasto
 Side	Puoli
 Back (B)	Takapuoli (B)
 Front (F)	Etupuoli (F)
 Pads	Padit
-Through-hole	Läpiladottava
 Board only	Vain piirilevy
 Not in position files	Ei sijaintitiedostoissa
 Not in BOM	Ei osaluettelossa
@@ -288,27 +493,16 @@ Courtyard not required	Courtyard ei pakollinen
 Solder mask bridges allowed	Juotosestesillat sallittu
 Virtual	Virtuaalinen
 Attributes	Ominaisuudet
-Datasheet	Datalehti
-Description	Kuvaus
 Copper zone	Kuparialue
 Copper zone: {0}	Kuparialue: {0}
 Filled area	Täytetty pinta-ala
 Outline corners	Ääriviivan kulmat
 Min. thickness	Vähimmäispaksuus
-Line	Viiva
-Arc	Kaari
-Polygon	Monikulmio
 Graphic: {0}	Grafiikka: {0}
-Thickness	Paksuus
 Center	Keskipiste
-Radius	Säde
 Corners	Kulmat
-Fill	Täyttö
 Yes	Kyllä
-No	Ei
-Text	Teksti
 Content	Sisältö
-Mirrored	Peilattu
 Font	Fontti
 Vias	Viat
 Tracks	Johtimet
@@ -316,7 +510,6 @@ Total track length	Johtimien kokonaispituus
 Copper zones	Kuparialueet
 Components	Komponentit
 Placing footprints needs a KiCad 8, 9 or 10 board	Footprintien sijoittaminen vaatii KiCad 8-, 9- tai 10-piirilevyn
-The library file is not a footprint	Kirjastotiedosto ei ole footprint
 Net {0} is not on the board	Verkkoa {0} ei ole piirilevyllä
 A board outline needs at least two points	Piirilevyn ääriviiva tarvitsee vähintään kaksi pistettä
 The board has no Edge.Cuts layer	Piirilevyllä ei ole Edge.Cuts-kerrosta
@@ -360,7 +553,6 @@ Mirror {0}	Peilaa {0}
 Only symbols and labels can be mirrored	Vain symboleja ja nimiöitä voi peilata
 Graphic shapes and images cannot be mirrored	Grafiikkamuotoja ja kuvia ei voi peilata
 Graphic shapes and images cannot be rotated	Grafiikkamuotoja ja kuvia ei voi kiertää
-Mirror	Peilaa
 The symbol has no "{0}" field	Symbolissa ei ole kenttää ”{0}”
 Change {0} of {1}	Muuta kohteen {1} kenttää {0}
 The label needs a name	Nimiö tarvitsee nimen
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	Symbolin pin tai johdon päässä ver
 Global label not connected	Yleismerkki ei ole kytketty
 Global label only appears once in the schematic	Yleismerkki esiintyy vain kerran kaaviossa
 Symbol has unplaced units	Symbolissa on sijoittamattomia yksiköitä
-Input	Tulo
-Output	Lähtö
-Bidirectional	Kaksisuuntainen
-Tri-state	Kolmitila
-Passive	Passiivinen
-Unspecified	Määrittämätön
-Power input	Tehotulo
-Power output	Tehon lähtö
-Open collector	Avoin kollektori
-Open emitter	Avoin emitteri
-Not connected	Kytkemätön
-Free	Vapaa
-Inverted	Käänteinen
-Clock	Kello
-Inverted clock	Käänteinen kello
-Input low	Matala tulo
-Clock low	Kello matala
-Output low	Lähtö matala
-Falling edge clock	Kello laskeva reuna
-Non-logic	Ei-logiikka
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Symboli {0} Piilotettu pinni {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	Symboli {0} Piilotettu pinni {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	Symboli {0} Pinni {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	Piirustusarkki
 Sheets	Arkit
 Notes and graphics	Huomautukset ja grafiikka
 Symbols	Symbolit
-Pins	Nastat
 Wires	Johtimet
 Buses	Väylät
 Pin names and numbers	Nastojen nimet ja numerot
 Symbol fields	Symbolin kentät
 Labels	Nimiöt
-File	Tiedosto
 Unknown paper size {0}	Tuntematon paperikoko {0}
 {0} could not be read: {1}	Tiedostoa {0} ei voitu lukea: {1}
 Dot	Piste
 Round	Pyöreä
 Diamond	Vinoneliö
 Symbol	Symboli
-Power symbol	Tehosymboli
-Unit	Yksikkö
 {0} of {1}	{0} / {1}
 Not on board	Ei piirilevyllä
 Excluded from simulation	Ei simulaatiossa
 Pin {0}	Nasta {0}
-Name	Nimi
 Number	Numero
-Electrical type	Sähköinen tyyppi
 Bus	Väylä
 Graphic line	Grafiikkaviiva
 Global label	Globaali nimiö
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	{0}:n johdin on tiellä eikä
 The board outline is not closed; the board in the file may be wrong.	Piirilevyn ääriviiva ei ole suljettu; tiedoston piirilevy voi olla virheellinen.
 Very detailed models written as boxes: {0}	Hyvin yksityiskohtaiset mallit, kirjoitettu laatikkoina: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	Osat ilman 3D-mallia, kirjoitettu laatikkoina, joiden korkeus on arvio: {0}
-The library has no symbol "{0}"	Kirjastossa ei ole symbolia ”{0}”
 Not a valid symbol description: {0}	Virheellinen symbolin kuvaus: {0}
-The part needs a name	Komponentti tarvitsee nimen
 The pin list is empty	Nastaluettelo on tyhjä
 Pin {0} has no number	Nastalla {0} ei ole numeroa
 Pin number {0} is used twice	Nastanumeroa {0} käytetään kahdesti
 Pin {0}: unknown type "{1}", set to unspecified	Nasta {0}: tuntematon tyyppi "{1}", asetettu määrittämättömäksi
 Pin {0}: unknown side "{1}"	Nasta {0}: tuntematon sivu "{1}"
 XML: {0} at line {1}	XML: {0} rivillä {1}
-Reference	Viite

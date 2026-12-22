@@ -589,6 +589,29 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    /// The part open in the footprint and symbol editor (kp_part), with grid dots every grid mm.
+    static func load(part: OpaquePointer, grid: Double) throws -> LoadedBoard {
+        guard let device = MetalContext.shared.device else {
+            throw NetloomError.message(String(localized: "This device does not support Metal graphics."))
+        }
+
+        var error = [CChar](repeating: 0, count: 1024)
+        let handle = error.withUnsafeMutableBufferPointer { kp_part_board(part, grid, $0.baseAddress, $0.count) }
+
+        guard let handle else {
+            let message = error.withUnsafeBufferPointer { $0.baseAddress.map { String(cString: $0) } ?? "" }
+            throw NetloomError.message(message.isEmpty ? String(localized: "The file could not be opened.") : message)
+        }
+
+        do {
+            // always the same lineage: the camera stays when the part changes
+            return try LoadedBoard(name: "", fileSize: 0, handle: handle, device: device, lineage: 1)
+        } catch {
+            kp_board_free(handle)
+            throw error
+        }
+    }
+
     /// Is this a KiCad schematic (.kicad_sch)?
     static func looksLikeSchematic(_ data: Data) -> Bool {
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Bool in

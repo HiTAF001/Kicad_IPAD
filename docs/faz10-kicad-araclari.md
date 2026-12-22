@@ -50,7 +50,14 @@ Eksik:
 5. Şemadan BOM (KiCad'in `sch export bom` eşdeğeri; fabrika çıktısında kullanılır). **S**
 6. Hiyerarşik sayfa / pin ekleme, veriyolu çizme. **M** (sonraya)
 
-### 2. Sembol Düzenleyici — kısmen var (yalnız üretici)
+### 2. Sembol Düzenleyici — ilk sürümü yapıldı (2026-12-23, `phase-library-editors`)
+
+Çekirdek `part_edit.*` + `part_symbol.cpp` (`kp_part_*`, `kpcli part`), iPad `PartEditor*.swift`,
+Android `PartEditor*.kt`: bacak, çizgi, dikdörtgen, daire, yay, çokgen, yazı; alanlar, birimler,
+De Morgan gövdesi, güç sembolü, sıralı kopya, denetim, geri al; değişmeyen her şey bayt bayt aynı.
+Kütüphaneden "Kopyasını düzenle", boş sembol, `.kicad_sym` dosyasını doğrudan açma. Oracle:
+4.037 sembol, KiCad 10'a karşı 0 fark. Açık: genel / proje `sym-lib-table` ayrımı, dosyaya yeni
+sembol ekleme ve dosyadan sembol silme, miras alan sembolün çizimini ayırma. Aşağısı eski durum.
 
 Var (Faz 9, **commit edilmemiş**): `core/src/symgen.*` datasheet verisinden sembol üretir;
 `kp_libgen_symbol`, `kp_libgen_put_symbols` (kütüphaneye yazma), `kp_libgen_put_table_row`
@@ -92,7 +99,13 @@ Eksik (öneri sırasıyla):
    (1 µm) + `kicad-cli pcb drc` temiz. **M–L**
 6. `.kicad_dru` özel kuralları, diferansiyel çift yönlendirme, 3B görünüm: sonraya. **L**
 
-### 4. Ayak İzi Düzenleyici — kısmen var (üretici + tarayıcı)
+### 4. Ayak İzi Düzenleyici — ilk sürümü yapıldı (2026-12-23, `phase-library-editors`)
+
+Çekirdek `part_edit.*` + `part_footprint.cpp`; ekranlar sembol düzenleyicisiyle ortak: pad (bütün
+türler, şekiller, delik, katmanlar, açıklıklar), çizim, yazı, 3B model yolları, üretim nitelikleri,
+sıralı kopya (pad numaraları artar), denetim. Oracle: 50 footprint'te 1.339 düzenleme, pcbnew ile aynı.
+Açık: özel (custom) pad şeklini çizerek yapma, karttaki footprint'i yerinde düzenleme, KiCad 5 dosyaları.
+Aşağısı eski durum.
 
 Var: `core/src/fpgen.*` (Faz 9, commit edilmemiş; IPC-7351B aileleri: SOIC/SSOP/TSSOP/MSOP,
 SOT-23, SOT-223, QFP, QFN/DFN, DIP, DPAK, R/C/L çip, el lehimi), `kp_footprint_preview`,

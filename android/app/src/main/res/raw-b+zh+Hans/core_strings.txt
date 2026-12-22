@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	这不是 KiCad 电路板文件（�
 Item skipped ({0}): {1}	已跳过项目（{0}）：{1}
 Unrecognized layer definition: {0}	无法识别的图层定义：{0}
 Footprint item skipped: {0}	已跳过封装项目：{0}
+The library file is not a footprint	库文件不是封装
 condition not understood near {0}	无法理解 {0} 附近的条件
 operator {0}	运算符 {0}
 number with a unit in a condition	条件中带有单位的数字
@@ -222,6 +223,232 @@ The library file is damaged.	库文件已损坏。
 Hole walls	孔壁
 Holes	孔
 Labels ({0})	标签（{0}）
+"{0}" is not a valid number here	"{0}" 在此处不是有效数字
+Text style	文字样式
+Text height	文字高度
+Text width	文字宽度
+Thickness	线宽
+Horizontal alignment	水平对齐
+Left	左
+Centre	居中
+Right	右
+Vertical alignment	垂直对齐
+Top	上
+Bottom	下
+Bold	粗体
+Italic	斜体
+Mirrored	镜像
+Line width	线宽
+Line style	线型
+Default	默认
+Solid line	实线
+Dashed	虚线
+Dotted	点线
+Dash-dot	点划线
+Dash-dot-dot	双点划线
+Position	位置
+Centre X	中心 X
+Centre Y	中心 Y
+Start X	起点 X
+Start Y	起点 Y
+Middle X	中点 X
+Middle Y	中点 Y
+Radius	半径
+End X	终点 X
+End Y	终点 Y
+Nothing that can be edited is selected	未选择任何可编辑项
+Edit properties	编辑属性
+Unknown property	未知属性
+Invalid position	无效位置
+Mirror	镜像
+The reference and the value of a part cannot be deleted; they can be hidden	元件的位号和值不能删除，但可以隐藏
+That is not a valid number of copies	副本数量无效
+Duplicate	复制
+Add pad	添加焊盘
+Add pin	添加引脚
+Grid	网格
+Footprints of KiCad 5 and older cannot be edited	无法编辑 KiCad 5 及更早版本的封装
+Line	直线
+Rectangle	矩形
+Circle	圆形
+Arc	圆弧
+Polygon	多边形
+Curve	曲线
+SMD	SMD
+Through-hole (plated)	通孔（镀铜）
+Through-hole (non-plated)	通孔（非镀铜）
+Edge connector	金手指
+As the board says	遵循电路板设置
+Thermal relief	散热连接
+Solid	全连接
+Thermal relief for through-hole pads only	仅通孔焊盘使用散热连接
+Not connected	未连接
+Layer	层
+Size	尺寸
+Hole	孔
+Layers	图层
+Clearances	间距
+Pad number	焊盘编号
+Pad type	焊盘类型
+Rounded rectangle	圆角矩形
+Oval	椭圆
+Chamfered rectangle	倒角矩形
+Trapezoid	梯形
+Custom shape	自定义形状
+Shape	形状
+Angle	角度
+Diameter	直径
+Width	宽度
+Height	高度
+Corner radius	圆角半径
+Chamfer	倒角
+Top left corner	左上角
+Top right corner	右上角
+Bottom left corner	左下角
+Bottom right corner	右下角
+Hole width	孔宽
+Hole height	孔高
+Pad offset X	焊盘偏移 X
+Pad offset Y	焊盘偏移 Y
+Front	正面
+Back	背面
+All copper layers	所有铜层
+Front and back	正面和背面
+No copper	无铜
+Other layers	其他图层
+Copper	铜
+Solder mask opening, front	正面阻焊开窗
+Solder mask opening, back	背面阻焊开窗
+Solder paste, front	正面锡膏
+Solder paste, back	背面锡膏
+Clearance	间距
+Solder mask expansion	阻焊层扩展
+Solder paste margin	锡膏边距
+Connection to copper zones	覆铜区域连接
+Purpose	用途
+None	无
+Fiducial of the board	电路板基准点
+Fiducial of the footprint	封装基准点
+Test point	测试点
+Heat sink	散热片
+Castellated	邮票孔
+Mechanical	机械
+Press-fit	压接
+A chamfered pad needs at least one cut corner	倒角焊盘至少需要一个切角
+Reference	位号
+Value	值
+Text	文字
+Visible	可见
+Filled	填充
+Unknown layer	未知图层
+Unknown item	未知项
+Fabrication	装配制造
+Name	名称
+Description	描述
+Keywords	关键字
+Component type	元件类型
+Through-hole	通孔
+Other	其他
+Exclude from position files	从贴片位置文件中排除
+Exclude from bill of materials	从物料清单中排除
+Not in the schematic	不在原理图中
+Do not populate	不贴装
+May have no courtyard	可无禁布框
+Solder mask bridges between pads allowed	允许焊盘间阻焊桥
+3D model {0}	3D 模型 {0}
+File	文件
+Offset	偏移
+Rotation	旋转
+Scale	缩放
+Remove the 3D model	移除 3D 模型
+Add a 3D model	添加 3D 模型
+3D models	3D 模型
+The part needs a name	元件需要名称
+No number	无编号
+hidden	隐藏
+Pad {0} has no hole	焊盘 {0} 没有孔
+The hole of pad {0} leaves no copper around it	焊盘 {0} 的孔周围没有剩余铜环
+A copper pad has no number, so no pin of a symbol can connect to it	有一个铜焊盘没有编号，因此没有符号引脚可以连接到它
+Pad {0} is covered by solder mask	焊盘 {0} 被阻焊层覆盖
+Pads {0} and {1} touch each other	焊盘 {0} 和 {1} 相互接触
+The component type is SMD, but the pads are through-hole	元件类型为 SMD，但焊盘是通孔
+The component type is through-hole, but the pads are SMD	元件类型为通孔，但焊盘是 SMD
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	缺少元件占位区：即 F.Courtyard 层上表示元件所需空间的轮廓
+Input	输入
+Output	输出
+Bidirectional	双向
+Tri-state	三态
+Passive	无源
+Free	自由
+Unspecified	未指定
+Power input	电源输入
+Power output	电源输出
+Open collector	集电极开路
+Open emitter	发射极开路
+Inverted	反相
+Clock	时钟
+Inverted clock	反相时钟
+Input low	低电平输入
+Clock low	低电平时钟
+Output low	低电平输出
+Falling edge clock	下降沿时钟
+Non-logic	非逻辑
+The library has no symbols	库中没有符号
+The library has no symbol "{0}"	库中没有符号“{0}”
+A pin has no number	有一个引脚没有编号
+Pin "{0}" has no number	引脚 "{0}" 没有编号
+Pin {0} is a hidden power input: it joins the net of its name without being seen	引脚 {0} 是隐藏的电源输入：它会在不可见的情况下连接到同名网络
+Two pins have the number {0}	有两个引脚的编号都是 {0}
+{0} pins are off the 1.27 mm grid, so wires may miss them	有 {0} 个引脚不在 1.27 mm 网格上，导线可能无法与其对齐
+The symbol has no reference letter, such as R or U	符号没有位号前缀字母（例如 R 或 U）
+All units	所有单元
+Unit {0}	单元 {0}
+Unit	单元
+Belongs to	属于
+Body style	主体样式
+All body styles	所有主体样式
+Standard	标准
+Alternate	备用
+Pin number	引脚编号
+Pin name	引脚名称
+Electrical type	电气类型
+Body side	主体面
+Length	长度
+Number text size	编号文字大小
+Name text size	名称文字大小
+Show the field name	显示字段名称
+Direction	方向
+Horizontal	水平
+Vertical	垂直
+No fill	无填充
+Body colour	主体颜色
+Line colour	线条颜色
+Own colour	自定义颜色
+Fill	填充
+The value of a power symbol is the name of its net	电源符号的值即为其网络名称
+The drawing of this symbol comes from another one; edit that symbol instead	此符号的图形源自另一个符号，请编辑原符号
+Fields of a symbol cannot be copied	无法复制符号的字段
+Use	用途
+Pins	引脚
+Units	单元
+Fields	字段
+Drawing from	图形源自
+Datasheet	数据手册
+Footprint filters	封装过滤器
+In the bill of materials	包含在物料清单中
+On the board	在电路板上
+Exclude from simulation	从仿真中排除
+No	否
+Power symbol	电源符号
+Power symbol of one sheet	单页电源符号
+Show pin numbers	显示引脚编号
+Show pin names	显示引脚名称
+Pin name offset (0: over the pin)	引脚名称偏移（0：在引脚上方）
+Add a unit	添加单元
+Remove unit {0} with its pins	移除单元 {0} 及其引脚
+New field: its name	新字段名称
+The library already has a symbol "{0}"	库中已存在符号 "{0}"
+There is already a field "{0}"	已存在字段 "{0}"
 Nothing to draw	没有可绘制的内容
 The board is larger than A0: the page is {0} x {1} mm	电路板大于 A0：页面为 {0} x {1} mm
 The board does not fit on {0} at {1}: the page is {2}	电路板按 {1} 放不进 {0}：页面改为 {2}
@@ -236,50 +463,28 @@ Differential pair	差分对
 All copper ({0})	所有铜层（{0}）
 Drill hole (non-plated)	钻孔（非金属化）
 Drill hole (plated)	钻孔（金属化）
-Hole	孔
 oval {0}	椭圆 {0}
-Position	位置
 Pad {0}	焊盘 {0}
 Net	网络
 Pin function	引脚功能
 Pin type	引脚类型
-Through-hole (plated)	通孔（镀铜）
-Through-hole (non-plated)	通孔（非镀铜）
-Edge connector	金手指
 Type	类型
-Circle	圆形
-Rectangle	矩形
-Oval	椭圆
-Trapezoid	梯形
-Rounded rectangle	圆角矩形
-Chamfered rectangle	倒角矩形
-Custom shape	自定义形状
-Shape	形状
-Size	尺寸
-Angle	角度
-Layers	图层
 Blind	盲孔
 Buried	埋孔
 Micro	微孔
 Through	通孔
 Via	过孔
-Diameter	直径
 Annular ring	焊环
 Track	走线
-Layer	层
-Width	宽度
-Length	长度
 Net track length	网络走线长度
 Start	起点
 End	终点
 Arc track	圆弧走线
-Value	值
 Library	库
 Side	面
 Back (B)	底面 (B)
 Front (F)	顶面 (F)
 Pads	焊盘
-Through-hole	通孔
 Board only	仅电路板
 Not in position files	不在坐标文件中
 Not in BOM	不在 BOM 中
@@ -288,27 +493,16 @@ Courtyard not required	无需禁布框
 Solder mask bridges allowed	允许阻焊桥
 Virtual	虚拟
 Attributes	属性
-Datasheet	数据手册
-Description	描述
 Copper zone	覆铜区域
 Copper zone: {0}	覆铜区域：{0}
 Filled area	填充面积
 Outline corners	轮廓顶点数
 Min. thickness	最小厚度
-Line	直线
-Arc	圆弧
-Polygon	多边形
 Graphic: {0}	图形：{0}
-Thickness	线宽
 Center	中心
-Radius	半径
 Corners	顶点数
-Fill	填充
 Yes	是
-No	否
-Text	文字
 Content	内容
-Mirrored	镜像
 Font	字体
 Vias	过孔
 Tracks	走线
@@ -316,7 +510,6 @@ Total track length	走线总长度
 Copper zones	覆铜区域
 Components	元件
 Placing footprints needs a KiCad 8, 9 or 10 board	放置封装需要 KiCad 8、9 或 10 的电路板
-The library file is not a footprint	库文件不是封装
 Net {0} is not on the board	网络 {0} 不在电路板上
 A board outline needs at least two points	板框至少需要两个点
 The board has no Edge.Cuts layer	电路板没有 Edge.Cuts 层
@@ -360,7 +553,6 @@ Mirror {0}	镜像 {0}
 Only symbols and labels can be mirrored	只能镜像符号和标签
 Graphic shapes and images cannot be mirrored	图形和图像无法镜像
 Graphic shapes and images cannot be rotated	图形和图像无法旋转
-Mirror	镜像
 The symbol has no "{0}" field	符号没有“{0}”字段
 Change {0} of {1}	更改 {1} 的 {0}
 The label needs a name	标签需要名称
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	符号引脚或导线端点超出连�
 Global label not connected	全局标签未连接
 Global label only appears once in the schematic	全局标签在原理图中仅出现一次
 Symbol has unplaced units	符号包含未放置的单元
-Input	输入
-Output	输出
-Bidirectional	双向
-Tri-state	三态
-Passive	无源
-Unspecified	未指定
-Power input	电源输入
-Power output	电源输出
-Open collector	集电极开路
-Open emitter	发射极开路
-Not connected	未连接
-Free	自由
-Inverted	反相
-Clock	时钟
-Inverted clock	反相时钟
-Input low	低电平输入
-Clock low	低电平时钟
-Output low	低电平输出
-Falling edge clock	下降沿时钟
-Non-logic	非逻辑
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	符号 {0} 隐藏引脚 {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	符号 {0} 隐藏引脚 {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	符号 {0} 引脚 {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	图框
 Sheets	图纸
 Notes and graphics	注释和图形
 Symbols	符号
-Pins	引脚
 Wires	导线
 Buses	总线
 Pin names and numbers	引脚名称和编号
 Symbol fields	符号字段
 Labels	标签
-File	文件
 Unknown paper size {0}	未知纸张尺寸 {0}
 {0} could not be read: {1}	无法读取 {0}：{1}
 Dot	圆点
 Round	圆形
 Diamond	菱形
 Symbol	符号
-Power symbol	电源符号
-Unit	单元
 {0} of {1}	{0} / {1}
 Not on board	不在 PCB 上
 Excluded from simulation	不参与仿真
 Pin {0}	引脚 {0}
-Name	名称
 Number	编号
-Electrical type	电气类型
 Bus	总线
 Graphic line	图形线
 Global label	全局标签
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	{0}的走线挡路，无法�
 The board outline is not closed; the board in the file may be wrong.	电路板外形未闭合；文件中的电路板可能不正确。
 Very detailed models written as boxes: {0}	过于精细而写为方块的模型：{0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	没有 3D 模型、以估计高度的方块写入的元件：{0}
-The library has no symbol "{0}"	库中没有符号“{0}”
 Not a valid symbol description: {0}	不是有效的符号描述：{0}
-The part needs a name	元件需要名称
 The pin list is empty	引脚列表为空
 Pin {0} has no number	引脚 {0} 没有编号
 Pin number {0} is used twice	引脚编号 {0} 重复使用
 Pin {0}: unknown type "{1}", set to unspecified	引脚 {0}：未知类型 "{1}"，已设为未指定
 Pin {0}: unknown side "{1}"	引脚 {0}：未知的边 "{1}"
 XML: {0} at line {1}	XML：第 {1} 行 {0}
-Reference	位号

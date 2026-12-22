@@ -476,6 +476,14 @@ const char* TOP_LAYERS[] = { "F.SilkS", "B.SilkS", "F.Fab", "B.Fab", "F.CrtYd", 
                              "Cmts.User", "Eco1.User", "Eco2.User", "User.1", "User.2", "User.3", "User.4", "User.5",
                              "User.6", "User.7", "User.8", "User.9" };
 
+/// KiCad gives no number to a hole without copper and to an opening in the mask or the paste.
+bool hasNumber( const Tokens& aPad )
+{
+    return aPad.str( 1 ) != "np_thru_hole"
+           && ( aPad.find( "padstack" ) || !PadLayers::Read( aPad ).copperAtoms.empty() );
+}
+
+
 std::string shapeTitle( std::string_view aHead )
 {
     return aHead == "fp_line"     ? Tr( "Line" )
@@ -640,8 +648,7 @@ void FootprintEditor::padFields( const Tokens& pad, std::vector<PartField>& aOut
     const Tokens*     at = pad.find( "at" );
     const bool        stack = pad.find( "padstack" ) != nullptr;
 
-    // (KiCad gives a hole without copper no number)
-    if( pad.str( 1 ) != "np_thru_hole" )
+    if( hasNumber( pad ) )
         aOut.push_back( Make( Type::TEXT, "number", Tr( "Pad number" ), "", pad.str( 0 ) ) );
 
 
@@ -830,7 +837,7 @@ bool FootprintEditor::setPad( Tokens& pad, const std::string& aKey, const std::s
 {
     const bool on = aValue == "1";
 
-    if( aKey == "number" && pad.str( 1 ) == "np_thru_hole" )
+    if( aKey == "number" && !hasNumber( pad ) )
         return true;
 
     if( aKey == "number" )
@@ -1176,7 +1183,7 @@ bool FootprintEditor::addItem( Tree& aTree, const std::string& aWhat, const std:
 
         for( int i : m_doc.LiveItems() )
         {
-            if( headOf( i ) == "pad" && aTree.Root( i ).str( 1 ) != "np_thru_hole" )
+            if( headOf( i ) == "pad" && hasNumber( aTree.Root( i ) ) )
                 last = i;
         }
 

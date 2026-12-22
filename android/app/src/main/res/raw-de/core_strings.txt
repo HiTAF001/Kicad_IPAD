@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	Das ist keine KiCad-Platinendatei (
 Item skipped ({0}): {1}	Objekt übersprungen ({0}): {1}
 Unrecognized layer definition: {0}	Unbekannte Lagendefinition: {0}
 Footprint item skipped: {0}	Footprint-Objekt übersprungen: {0}
+The library file is not a footprint	Die Bibliotheksdatei ist kein Footprint
 condition not understood near {0}	Bedingung nahe {0} nicht verstanden
 operator {0}	Operator {0}
 number with a unit in a condition	Zahl mit Einheit in einer Bedingung
@@ -222,6 +223,232 @@ The library file is damaged.	Die Bibliotheksdatei ist beschädigt.
 Hole walls	Bohrungswände
 Holes	Bohrungen
 Labels ({0})	Beschriftungen ({0})
+"{0}" is not a valid number here	"{0}" ist hier keine gültige Zahl
+Text style	Textstil
+Text height	Texthöhe
+Text width	Textbreite
+Thickness	Dicke
+Horizontal alignment	Horizontale Ausrichtung
+Left	Links
+Centre	Mitte
+Right	Rechts
+Vertical alignment	Vertikale Ausrichtung
+Top	Oben
+Bottom	Unten
+Bold	Fett
+Italic	Kursiv
+Mirrored	Gespiegelt
+Line width	Linienbreite
+Line style	Linienstil
+Default	Standard
+Solid line	Durchgezogen
+Dashed	Gestrichelt
+Dotted	Gepunktet
+Dash-dot	Strichpunkt
+Dash-dot-dot	Strich-Punkt-Punkt
+Position	Position
+Centre X	Mitte X
+Centre Y	Mitte Y
+Start X	Start X
+Start Y	Start Y
+Middle X	Mittelpunkt X
+Middle Y	Mittelpunkt Y
+Radius	Radius
+End X	Ende X
+End Y	Ende Y
+Nothing that can be edited is selected	Nichts Bearbeitbares ausgewählt
+Edit properties	Eigenschaften bearbeiten
+Unknown property	Unbekannte Eigenschaft
+Invalid position	Ungültige Position
+Mirror	Spiegeln
+The reference and the value of a part cannot be deleted; they can be hidden	Referenz und Wert eines Bauteils können nicht gelöscht, aber ausgeblendet werden
+That is not a valid number of copies	Das ist keine gültige Anzahl an Kopien
+Duplicate	Duplizieren
+Add pad	Pad hinzufügen
+Add pin	Pin hinzufügen
+Grid	Raster
+Footprints of KiCad 5 and older cannot be edited	Footprints aus KiCad 5 und älter können nicht bearbeitet werden
+Line	Linie
+Rectangle	Rechteck
+Circle	Kreis
+Arc	Bogen
+Polygon	Polygon
+Curve	Kurve
+SMD	SMD
+Through-hole (plated)	Durchkontaktiert
+Through-hole (non-plated)	Bohrung (nicht durchkontaktiert)
+Edge connector	Platinenstecker
+As the board says	Wie auf der Platine
+Thermal relief	Thermal-Anbindung
+Solid	Vollflächig
+Thermal relief for through-hole pads only	Thermal-Anbindung nur für durchkontaktierte Pads
+Not connected	Nicht verbunden
+Layer	Lage
+Size	Größe
+Hole	Bohrung
+Layers	Lagen
+Clearances	Abstände
+Pad number	Pad-Nummer
+Pad type	Pad-Typ
+Rounded rectangle	Abgerundetes Rechteck
+Oval	Oval
+Chamfered rectangle	Gefastes Rechteck
+Trapezoid	Trapez
+Custom shape	Benutzerdefinierte Form
+Shape	Form
+Angle	Winkel
+Diameter	Durchmesser
+Width	Breite
+Height	Höhe
+Corner radius	Eckenradius
+Chamfer	Fase
+Top left corner	Ecke oben links
+Top right corner	Ecke oben rechts
+Bottom left corner	Ecke unten links
+Bottom right corner	Ecke unten rechts
+Hole width	Bohrungsbreite
+Hole height	Bohrungshöhe
+Pad offset X	Pad-Versatz X
+Pad offset Y	Pad-Versatz Y
+Front	Vorderseite
+Back	Rückseite
+All copper layers	Alle Kupferlagen
+Front and back	Vorder- und Rückseite
+No copper	Kein Kupfer
+Other layers	Andere Lagen
+Copper	Kupfer
+Solder mask opening, front	Lötstoppmaskenöffnung, Vorderseite
+Solder mask opening, back	Lötstoppmaskenöffnung, Rückseite
+Solder paste, front	Lötpaste, Vorderseite
+Solder paste, back	Lötpaste, Rückseite
+Clearance	Abstand
+Solder mask expansion	Lötstoppmasken-Freistellung
+Solder paste margin	Lötpasten-Abstand
+Connection to copper zones	Verbindung zu Kupferflächen
+Purpose	Zweck
+None	Keine
+Fiducial of the board	Passermarke der Platine
+Fiducial of the footprint	Passermarke des Footprints
+Test point	Testpunkt
+Heat sink	Kühlkörper
+Castellated	Randmetallisierung
+Mechanical	Mechanisch
+Press-fit	Einpressen
+A chamfered pad needs at least one cut corner	Ein gefastes Pad braucht mindestens eine abgeschrägte Ecke
+Reference	Referenz
+Value	Wert
+Text	Text
+Visible	Sichtbar
+Filled	Gefüllt
+Unknown layer	Unbekannte Lage
+Unknown item	Unbekanntes Element
+Fabrication	Fertigung
+Name	Name
+Description	Beschreibung
+Keywords	Schlüsselwörter
+Component type	Bauteiltyp
+Through-hole	Bedrahtet (THT)
+Other	Sonstige
+Exclude from position files	Aus Bestückungsdateien ausschließen
+Exclude from bill of materials	Aus Stückliste ausschließen
+Not in the schematic	Nicht im Schaltplan
+Do not populate	Nicht bestücken
+May have no courtyard	Darf ohne Courtyard sein
+Solder mask bridges between pads allowed	Lötstoppstege zwischen Pads erlaubt
+3D model {0}	3D-Modell {0}
+File	Datei
+Offset	Versatz
+Rotation	Drehung
+Scale	Skalierung
+Remove the 3D model	3D-Modell entfernen
+Add a 3D model	3D-Modell hinzufügen
+3D models	3D-Modelle
+The part needs a name	Das Bauteil braucht einen Namen
+No number	Keine Nummer
+hidden	versteckt
+Pad {0} has no hole	Pad {0} hat keine Bohrung
+The hole of pad {0} leaves no copper around it	Die Bohrung von Pad {0} lässt kein Kupfer darum herum übrig
+A copper pad has no number, so no pin of a symbol can connect to it	Ein Kupfer-Pad hat keine Nummer, sodass kein Pin eines Symbols damit verbunden werden kann
+Pad {0} is covered by solder mask	Pad {0} ist von Lötstopplack bedeckt
+Pads {0} and {1} touch each other	Pads {0} und {1} berühren sich
+The component type is SMD, but the pads are through-hole	Der Bauteiltyp ist SMD, aber die Pads sind durchkontaktiert
+The component type is through-hole, but the pads are SMD	Der Bauteiltyp ist bedrahtet (THT), aber die Pads sind SMD
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	Es gibt keine Bauteilfläche: einen Umriss auf F.Courtyard, der angibt, wie viel Platz das Bauteil braucht
+Input	Eingang
+Output	Ausgang
+Bidirectional	Bidirektional
+Tri-state	Tri-State
+Passive	Passiv
+Free	Frei
+Unspecified	Nicht spezifiziert
+Power input	Spannungseingang
+Power output	Spannungsausgang
+Open collector	Open Collector
+Open emitter	Open Emitter
+Inverted	Invertiert
+Clock	Takt
+Inverted clock	Invertierter Takt
+Input low	Low-Eingang
+Clock low	Takt Low
+Output low	Ausgang Low
+Falling edge clock	Takt fallende Flanke
+Non-logic	Nicht-Logik
+The library has no symbols	Die Bibliothek enthält keine Symbole
+The library has no symbol "{0}"	Die Bibliothek enthält kein Symbol „{0}“
+A pin has no number	Ein Pin hat keine Nummer
+Pin "{0}" has no number	Pin "{0}" hat keine Nummer
+Pin {0} is a hidden power input: it joins the net of its name without being seen	Pin {0} ist ein versteckter Versorgungseingang: Er verbindet sich unsichtbar mit dem Netz seines Namens
+Two pins have the number {0}	Zwei Pins haben die Nummer {0}
+{0} pins are off the 1.27 mm grid, so wires may miss them	{0} Pins liegen nicht auf dem 1,27-mm-Raster, sodass Leitungen sie verfehlen können
+The symbol has no reference letter, such as R or U	Das Symbol hat keinen Referenzbuchstaben wie R oder U
+All units	Alle Einheiten
+Unit {0}	Einheit {0}
+Unit	Einheit
+Belongs to	Gehört zu
+Body style	Darstellungsstil
+All body styles	Alle Darstellungsstile
+Standard	Standard
+Alternate	Alternativ
+Pin number	Pin-Nummer
+Pin name	Pin-Name
+Electrical type	Elektrischer Typ
+Body side	Körperseite
+Length	Länge
+Number text size	Textgröße Nummer
+Name text size	Textgröße Name
+Show the field name	Feldnamen anzeigen
+Direction	Richtung
+Horizontal	Horizontal
+Vertical	Vertikal
+No fill	Keine Füllung
+Body colour	Körperfarbe
+Line colour	Linienfarbe
+Own colour	Eigene Farbe
+Fill	Füllung
+The value of a power symbol is the name of its net	Der Wert eines Versorgungssymbols ist der Name seines Netzes
+The drawing of this symbol comes from another one; edit that symbol instead	Die Zeichnung dieses Symbols stammt von einem anderen; bearbeite stattdessen jenes Symbol
+Fields of a symbol cannot be copied	Felder eines Symbols können nicht kopiert werden
+Use	Verwendung
+Pins	Pins
+Units	Einheiten
+Fields	Felder
+Drawing from	Zeichnung aus
+Datasheet	Datenblatt
+Footprint filters	Footprint-Filter
+In the bill of materials	In der Stückliste
+On the board	Auf der Platine
+Exclude from simulation	Aus Simulation ausschließen
+No	Nein
+Power symbol	Versorgungssymbol
+Power symbol of one sheet	Versorgungssymbol für ein Blatt
+Show pin numbers	Pin-Nummern anzeigen
+Show pin names	Pin-Namen anzeigen
+Pin name offset (0: over the pin)	Pin-Namensversatz (0: über dem Pin)
+Add a unit	Einheit hinzufügen
+Remove unit {0} with its pins	Einheit {0} mit ihren Pins entfernen
+New field: its name	Neues Feld: Name
+The library already has a symbol "{0}"	Die Bibliothek enthält bereits ein Symbol "{0}"
+There is already a field "{0}"	Es gibt bereits ein Feld "{0}"
 Nothing to draw	Nichts zu zeichnen
 The board is larger than A0: the page is {0} x {1} mm	Die Platine ist größer als A0: Die Seite ist {0} x {1} mm
 The board does not fit on {0} at {1}: the page is {2}	Die Platine passt im Maßstab {1} nicht auf {0}: Die Seite ist {2}
@@ -236,50 +463,28 @@ Differential pair	Differenzpaar
 All copper ({0})	Alle Kupferlagen ({0})
 Drill hole (non-plated)	Bohrung (nicht durchkontaktiert)
 Drill hole (plated)	Bohrung (durchkontaktiert)
-Hole	Bohrung
 oval {0}	oval {0}
-Position	Position
 Pad {0}	Pad {0}
 Net	Netz
 Pin function	Pinfunktion
 Pin type	Pintyp
-Through-hole (plated)	Durchkontaktiert
-Through-hole (non-plated)	Bohrung (nicht durchkontaktiert)
-Edge connector	Platinenstecker
 Type	Typ
-Circle	Kreis
-Rectangle	Rechteck
-Oval	Oval
-Trapezoid	Trapez
-Rounded rectangle	Abgerundetes Rechteck
-Chamfered rectangle	Gefastes Rechteck
-Custom shape	Benutzerdefinierte Form
-Shape	Form
-Size	Größe
-Angle	Winkel
-Layers	Lagen
 Blind	Blind
 Buried	Vergraben
 Micro	Micro
 Through	Durchgehend
 Via	Via
-Diameter	Durchmesser
 Annular ring	Restring
 Track	Leiterbahn
-Layer	Lage
-Width	Breite
-Length	Länge
 Net track length	Leiterbahnlänge des Netzes
 Start	Anfang
 End	Ende
 Arc track	Bogenleiterbahn
-Value	Wert
 Library	Bibliothek
 Side	Seite
 Back (B)	Unten (B)
 Front (F)	Oben (F)
 Pads	Pads
-Through-hole	Bedrahtet (THT)
 Board only	Nur Platine
 Not in position files	Nicht in Positionsdateien
 Not in BOM	Nicht in der Stückliste
@@ -288,27 +493,16 @@ Courtyard not required	Kein Courtyard erforderlich
 Solder mask bridges allowed	Lötstoppstege erlaubt
 Virtual	Virtuell
 Attributes	Attribute
-Datasheet	Datenblatt
-Description	Beschreibung
 Copper zone	Kupferfläche
 Copper zone: {0}	Kupferfläche: {0}
 Filled area	Gefüllte Fläche
 Outline corners	Konturecken
 Min. thickness	Min. Dicke
-Line	Linie
-Arc	Bogen
-Polygon	Polygon
 Graphic: {0}	Grafik: {0}
-Thickness	Dicke
 Center	Mittelpunkt
-Radius	Radius
 Corners	Ecken
-Fill	Füllung
 Yes	Ja
-No	Nein
-Text	Text
 Content	Inhalt
-Mirrored	Gespiegelt
 Font	Schrift
 Vias	Vias
 Tracks	Leiterbahnen
@@ -316,7 +510,6 @@ Total track length	Gesamte Leiterbahnlänge
 Copper zones	Kupferflächen
 Components	Bauteile
 Placing footprints needs a KiCad 8, 9 or 10 board	Zum Platzieren von Footprints ist eine Platine aus KiCad 8, 9 oder 10 nötig
-The library file is not a footprint	Die Bibliotheksdatei ist kein Footprint
 Net {0} is not on the board	Netz {0} ist nicht auf der Platine
 A board outline needs at least two points	Ein Platinenumriss braucht mindestens zwei Punkte
 The board has no Edge.Cuts layer	Die Platine hat keine Edge.Cuts-Lage
@@ -360,7 +553,6 @@ Mirror {0}	{0} spiegeln
 Only symbols and labels can be mirrored	Nur Symbole und Labels können gespiegelt werden
 Graphic shapes and images cannot be mirrored	Grafikformen und Bilder können nicht gespiegelt werden
 Graphic shapes and images cannot be rotated	Grafikformen und Bilder können nicht gedreht werden
-Mirror	Spiegeln
 The symbol has no "{0}" field	Das Symbol hat kein Feld „{0}“
 Change {0} of {1}	{0} von {1} ändern
 The label needs a name	Das Label braucht einen Namen
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	Symbolpin oder Kabelende außerhalb d
 Global label not connected	Globales Label nicht verbunden
 Global label only appears once in the schematic	Globales Label erscheint nur einmal im Schaltplan
 Symbol has unplaced units	Symbol hat nicht platzierte Einheiten
-Input	Eingang
-Output	Ausgang
-Bidirectional	Bidirektional
-Tri-state	Tri-State
-Passive	Passiv
-Unspecified	Nicht spezifiziert
-Power input	Spannungseingang
-Power output	Spannungsausgang
-Open collector	Open Collector
-Open emitter	Open Emitter
-Not connected	Nicht verbunden
-Free	Frei
-Inverted	Invertiert
-Clock	Takt
-Inverted clock	Invertierter Takt
-Input low	Low-Eingang
-Clock low	Takt Low
-Output low	Ausgang Low
-Falling edge clock	Takt fallende Flanke
-Non-logic	Nicht-Logik
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	Symbol {0} Versteckter Pin {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	Symbol {0} Versteckter Pin {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	Symbol {0} Pin {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	Zeichnungsrahmen
 Sheets	Blätter
 Notes and graphics	Notizen und Grafiken
 Symbols	Symbole
-Pins	Pins
 Wires	Leitungen
 Buses	Busse
 Pin names and numbers	Pinnamen und -nummern
 Symbol fields	Symbolfelder
 Labels	Labels
-File	Datei
 Unknown paper size {0}	Unbekanntes Papierformat {0}
 {0} could not be read: {1}	{0} konnte nicht gelesen werden: {1}
 Dot	Punkt
 Round	Rund
 Diamond	Raute
 Symbol	Symbol
-Power symbol	Versorgungssymbol
-Unit	Einheit
 {0} of {1}	{0} von {1}
 Not on board	Nicht auf der Platine
 Excluded from simulation	Von der Simulation ausgeschlossen
 Pin {0}	Pin {0}
-Name	Name
 Number	Nummer
-Electrical type	Elektrischer Typ
 Bus	Bus
 Graphic line	Grafiklinie
 Global label	Globales Label
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	Die Leiterbahn von {0} ist im
 The board outline is not closed; the board in the file may be wrong.	Der Platinenumriss ist nicht geschlossen; die Platine in der Datei kann falsch sein.
 Very detailed models written as boxes: {0}	Sehr detaillierte Modelle, als Quader geschrieben: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	Bauteile ohne 3D-Modell, als Quader mit geschätzter Höhe geschrieben: {0}
-The library has no symbol "{0}"	Die Bibliothek enthält kein Symbol „{0}“
 Not a valid symbol description: {0}	Keine gültige Symbolbeschreibung: {0}
-The part needs a name	Das Bauteil braucht einen Namen
 The pin list is empty	Die Pinliste ist leer
 Pin {0} has no number	Pin {0} hat keine Nummer
 Pin number {0} is used twice	Die Pinnummer {0} wird doppelt verwendet
 Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: unbekannter Typ "{1}", auf nicht spezifiziert gesetzt
 Pin {0}: unknown side "{1}"	Pin {0}: unbekannte Seite "{1}"
 XML: {0} at line {1}	XML: {0} in Zeile {1}
-Reference	Referenz

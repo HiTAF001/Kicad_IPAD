@@ -30,6 +30,8 @@ struct SymbolBrowserSheet: View {
     @State private var unit = 1
     @State private var angle = 0
     @State private var started = false
+    /// A copy of the symbol, open in the editor.
+    @State private var editing: PartEditRequest?
 
     private let pack = LibraryPack.symbols
     private static let maxListed = 500
@@ -80,6 +82,10 @@ struct SymbolBrowserSheet: View {
         }
         .onChange(of: search) { _ in
             refresh()
+        }
+        .fullScreenCover(item: $editing) { request in
+            PartEditorView(request: request) { dismiss() }
+                .environmentObject(store)
         }
     }
 
@@ -191,8 +197,16 @@ struct SymbolBrowserSheet: View {
                     } footer: {
                         Text("Placed in the middle of the sheet; drag it into place.")
                     }
+
+                    Section {
+                        Button {
+                            editing = PartEditRequest(kind: .symbol, text: symbol.text, name: symbol.id.name)
+                        } label: {
+                            Label("Edit a copy", systemImage: "pencil.and.outline")
+                        }
+                    }
                 }
-                .frame(maxHeight: 260)
+                .frame(maxHeight: 320)
             }
         } else if let previewError {
             Text(previewError)
@@ -206,7 +220,7 @@ struct SymbolBrowserSheet: View {
     }
 
     /// KiCad's unit names: A ... Z, then AA, AB ...
-    private static func unitName(_ unit: Int) -> String {
+    static func unitName(_ unit: Int) -> String {
         var n = unit
         var out = ""
 

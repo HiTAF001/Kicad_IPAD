@@ -6,6 +6,7 @@ This is not a KiCad board file (root: '{0}')	KiCad 보드 파일이 아닙니다
 Item skipped ({0}): {1}	항목을 건너뜀 ({0}): {1}
 Unrecognized layer definition: {0}	인식할 수 없는 레이어 정의: {0}
 Footprint item skipped: {0}	풋프린트 항목을 건너뜀: {0}
+The library file is not a footprint	라이브러리 파일이 풋프린트가 아닙니다
 condition not understood near {0}	{0} 부근의 조건을 이해할 수 없음
 operator {0}	연산자 {0}
 number with a unit in a condition	조건 내 단위가 있는 숫자
@@ -222,6 +223,232 @@ The library file is damaged.	라이브러리 파일이 손상되었습니다.
 Hole walls	홀 벽면
 Holes	홀
 Labels ({0})	레이블 ({0})
+"{0}" is not a valid number here	"{0}"은(는) 여기에 유효한 숫자가 아닙니다
+Text style	텍스트 스타일
+Text height	텍스트 높이
+Text width	텍스트 너비
+Thickness	두께
+Horizontal alignment	가로 정렬
+Left	왼쪽
+Centre	가운데
+Right	오른쪽
+Vertical alignment	세로 정렬
+Top	위
+Bottom	아래
+Bold	굵게
+Italic	기울임꼴
+Mirrored	미러링
+Line width	선 두께
+Line style	선 스타일
+Default	기본값
+Solid line	실선
+Dashed	파선
+Dotted	점선
+Dash-dot	일점쇄선
+Dash-dot-dot	이점쇄선
+Position	위치
+Centre X	중심 X
+Centre Y	중심 Y
+Start X	시작 X
+Start Y	시작 Y
+Middle X	중간점 X
+Middle Y	중간점 Y
+Radius	반지름
+End X	끝 X
+End Y	끝 Y
+Nothing that can be edited is selected	편집할 수 있는 항목이 선택되지 않았습니다
+Edit properties	속성 편집
+Unknown property	알 수 없는 속성
+Invalid position	잘못된 위치
+Mirror	대칭
+The reference and the value of a part cannot be deleted; they can be hidden	부품의 레퍼런스와 값은 삭제할 수 없으며 숨길 수만 있습니다
+That is not a valid number of copies	유효한 복사 개수가 아닙니다
+Duplicate	복제
+Add pad	패드 추가
+Add pin	핀 추가
+Grid	그리드
+Footprints of KiCad 5 and older cannot be edited	KiCad 5 이하 버전의 풋프린트는 편집할 수 없습니다
+Line	선
+Rectangle	사각형
+Circle	원
+Arc	호
+Polygon	다각형
+Curve	곡선
+SMD	SMD
+Through-hole (plated)	스루홀 (도금)
+Through-hole (non-plated)	스루홀 (비도금)
+Edge connector	에지 커넥터
+As the board says	보드 설정 따름
+Thermal relief	써멀 릴리프
+Solid	솔리드
+Thermal relief for through-hole pads only	스루홀 패드에만 써멀 릴리프
+Not connected	연결 안 됨
+Layer	레이어
+Size	크기
+Hole	홀
+Layers	레이어
+Clearances	간격
+Pad number	패드 번호
+Pad type	패드 유형
+Rounded rectangle	둥근 사각형
+Oval	타원
+Chamfered rectangle	모따기 사각형
+Trapezoid	사다리꼴
+Custom shape	사용자 지정 모양
+Shape	모양
+Angle	각도
+Diameter	지름
+Width	폭
+Height	높이
+Corner radius	모서리 반지름
+Chamfer	모따기
+Top left corner	왼쪽 위 모서리
+Top right corner	오른쪽 위 모서리
+Bottom left corner	왼쪽 아래 모서리
+Bottom right corner	오른쪽 아래 모서리
+Hole width	홀 너비
+Hole height	홀 높이
+Pad offset X	패드 오프셋 X
+Pad offset Y	패드 오프셋 Y
+Front	앞면
+Back	뒷면
+All copper layers	모든 구리 레이어
+Front and back	앞면 및 뒷면
+No copper	구리 없음
+Other layers	기타 레이어
+Copper	구리
+Solder mask opening, front	솔더 마스크 개구, 앞면
+Solder mask opening, back	솔더 마스크 개구, 뒷면
+Solder paste, front	솔더 페이스트, 앞면
+Solder paste, back	솔더 페이스트, 뒷면
+Clearance	간격
+Solder mask expansion	솔더 마스크 확장
+Solder paste margin	솔더 페이스트 여백
+Connection to copper zones	구리 영역 연결
+Purpose	용도
+None	없음
+Fiducial of the board	보드 피듀셜
+Fiducial of the footprint	풋프린트 피듀셜
+Test point	테스트 포인트
+Heat sink	방열판
+Castellated	캐스텔레이션
+Mechanical	기구
+Press-fit	프레스핏
+A chamfered pad needs at least one cut corner	모따기 패드에는 잘린 모서리가 하나 이상 필요합니다
+Reference	레퍼런스
+Value	값
+Text	텍스트
+Visible	표시
+Filled	채움
+Unknown layer	알 수 없는 레이어
+Unknown item	알 수 없는 항목
+Fabrication	제작
+Name	이름
+Description	설명
+Keywords	키워드
+Component type	부품 유형
+Through-hole	스루홀
+Other	기타
+Exclude from position files	배치 파일에서 제외
+Exclude from bill of materials	부품 목록에서 제외
+Not in the schematic	회로도에 없음
+Do not populate	실장 안 함
+May have no courtyard	코트야드 생략 가능
+Solder mask bridges between pads allowed	패드 간 솔더 마스크 브리지 허용
+3D model {0}	3D 모델 {0}
+File	파일
+Offset	오프셋
+Rotation	회전
+Scale	배율
+Remove the 3D model	3D 모델 제거
+Add a 3D model	3D 모델 추가
+3D models	3D 모델
+The part needs a name	부품 이름이 필요합니다
+No number	번호 없음
+hidden	숨김
+Pad {0} has no hole	패드 {0}에 홀이 없습니다
+The hole of pad {0} leaves no copper around it	패드 {0}의 홀 주변에 구리가 남지 않습니다
+A copper pad has no number, so no pin of a symbol can connect to it	구리 패드에 번호가 없어 심볼의 어떤 핀도 연결할 수 없습니다
+Pad {0} is covered by solder mask	패드 {0}이(가) 솔더 마스크로 덮여 있습니다
+Pads {0} and {1} touch each other	패드 {0}과(와) {1}이(가) 서로 닿아 있습니다
+The component type is SMD, but the pads are through-hole	부품 유형은 SMD이지만 패드는 스루홀입니다
+The component type is through-hole, but the pads are SMD	부품 유형은 스루홀이지만 패드는 SMD입니다
+There is no courtyard: an outline on F.Courtyard that says how much room the part needs	코트야드가 없습니다. 부품에 필요한 공간을 나타내는 F.Courtyard의 외곽선입니다
+Input	입력
+Output	출력
+Bidirectional	양방향
+Tri-state	트라이스테이트
+Passive	패시브
+Free	자유
+Unspecified	지정되지 않음
+Power input	전원 입력
+Power output	전원 출력
+Open collector	오픈 컬렉터
+Open emitter	오픈 이미터
+Inverted	반전
+Clock	클록
+Inverted clock	반전 클록
+Input low	Low 입력
+Clock low	클럭 로우
+Output low	출력 로우
+Falling edge clock	하강 에지 클럭
+Non-logic	비논리
+The library has no symbols	라이브러리에 심볼이 없습니다
+The library has no symbol "{0}"	라이브러리에 '{0}' 심볼이 없습니다
+A pin has no number	번호가 없는 핀이 있습니다
+Pin "{0}" has no number	핀 "{0}"에 번호가 없습니다
+Pin {0} is a hidden power input: it joins the net of its name without being seen	핀 {0}은(는) 숨겨진 전원 입력으로, 보이지 않은 채 자신의 이름과 같은 넷에 연결됩니다
+Two pins have the number {0}	두 핀의 번호가 {0}입니다
+{0} pins are off the 1.27 mm grid, so wires may miss them	핀 {0}개가 1.27 mm 그리드에서 벗어나 있어 와이어가 연결되지 않을 수 있습니다
+The symbol has no reference letter, such as R or U	심볼에 R 또는 U 같은 레퍼런스 문자가 없습니다
+All units	모든 유닛
+Unit {0}	유닛 {0}
+Unit	유닛
+Belongs to	소속
+Body style	바디 스타일
+All body styles	모든 바디 스타일
+Standard	표준
+Alternate	대체
+Pin number	핀 번호
+Pin name	핀 이름
+Electrical type	전기적 유형
+Body side	바디 면
+Length	길이
+Number text size	번호 텍스트 크기
+Name text size	이름 텍스트 크기
+Show the field name	필드 이름 표시
+Direction	방향
+Horizontal	가로
+Vertical	세로
+No fill	채우기 없음
+Body colour	바디 색상
+Line colour	선 색상
+Own colour	자체 색상
+Fill	채우기
+The value of a power symbol is the name of its net	전원 심볼의 값은 해당 넷의 이름입니다
+The drawing of this symbol comes from another one; edit that symbol instead	이 심볼의 도면은 다른 심볼에서 가져온 것입니다. 대신 그 심볼을 편집하세요
+Fields of a symbol cannot be copied	심볼의 필드는 복사할 수 없습니다
+Use	용도
+Pins	핀
+Units	유닛
+Fields	필드
+Drawing from	도면 원본
+Datasheet	데이터시트
+Footprint filters	풋프린트 필터
+In the bill of materials	부품 목록에 포함
+On the board	보드에 있음
+Exclude from simulation	시뮬레이션에서 제외
+No	아니요
+Power symbol	전원 심볼
+Power symbol of one sheet	단일 시트 전원 심볼
+Show pin numbers	핀 번호 표시
+Show pin names	핀 이름 표시
+Pin name offset (0: over the pin)	핀 이름 오프셋 (0: 핀 위)
+Add a unit	유닛 추가
+Remove unit {0} with its pins	유닛 {0} 및 해당 핀 제거
+New field: its name	새 필드 이름
+The library already has a symbol "{0}"	라이브러리에 "{0}" 심볼이 이미 있습니다
+There is already a field "{0}"	"{0}" 필드가 이미 있습니다
 Nothing to draw	그릴 내용이 없습니다
 The board is larger than A0: the page is {0} x {1} mm	보드가 A0보다 커서 페이지를 {0} x {1} mm로 했습니다
 The board does not fit on {0} at {1}: the page is {2}	보드가 {1} 배율로 {0}에 맞지 않아 페이지를 {2}(으)로 했습니다
@@ -236,50 +463,28 @@ Differential pair	차동 페어
 All copper ({0})	모든 구리 ({0})
 Drill hole (non-plated)	홀 (비도금)
 Drill hole (plated)	홀 (도금)
-Hole	홀
 oval {0}	타원 {0}
-Position	위치
 Pad {0}	패드 {0}
 Net	넷
 Pin function	핀 기능
 Pin type	핀 유형
-Through-hole (plated)	스루홀 (도금)
-Through-hole (non-plated)	스루홀 (비도금)
-Edge connector	에지 커넥터
 Type	유형
-Circle	원
-Rectangle	사각형
-Oval	타원
-Trapezoid	사다리꼴
-Rounded rectangle	둥근 사각형
-Chamfered rectangle	모따기 사각형
-Custom shape	사용자 지정 모양
-Shape	모양
-Size	크기
-Angle	각도
-Layers	레이어
 Blind	블라인드
 Buried	베리드
 Micro	마이크로
 Through	관통
 Via	비아
-Diameter	지름
 Annular ring	애뉼러 링
 Track	트랙
-Layer	레이어
-Width	폭
-Length	길이
 Net track length	넷 트랙 길이
 Start	시작
 End	끝
 Arc track	호 트랙
-Value	값
 Library	라이브러리
 Side	면
 Back (B)	뒷면 (B)
 Front (F)	앞면 (F)
 Pads	패드
-Through-hole	스루홀
 Board only	보드 전용
 Not in position files	위치 파일에서 제외
 Not in BOM	BOM에서 제외
@@ -288,27 +493,16 @@ Courtyard not required	코트야드 불필요
 Solder mask bridges allowed	솔더 마스크 브리지 허용
 Virtual	가상
 Attributes	속성
-Datasheet	데이터시트
-Description	설명
 Copper zone	구리 영역
 Copper zone: {0}	구리 영역: {0}
 Filled area	채운 면적
 Outline corners	외곽선 꼭짓점
 Min. thickness	최소 두께
-Line	선
-Arc	호
-Polygon	다각형
 Graphic: {0}	그래픽: {0}
-Thickness	두께
 Center	중심
-Radius	반지름
 Corners	꼭짓점
-Fill	채우기
 Yes	예
-No	아니요
-Text	텍스트
 Content	내용
-Mirrored	미러링
 Font	글꼴
 Vias	비아
 Tracks	트랙
@@ -316,7 +510,6 @@ Total track length	총 트랙 길이
 Copper zones	구리 영역
 Components	부품
 Placing footprints needs a KiCad 8, 9 or 10 board	풋프린트를 배치하려면 KiCad 8, 9 또는 10 보드가 필요합니다
-The library file is not a footprint	라이브러리 파일이 풋프린트가 아닙니다
 Net {0} is not on the board	넷 {0}이(가) 보드에 없습니다
 A board outline needs at least two points	보드 외곽선에는 최소 두 개의 점이 필요합니다
 The board has no Edge.Cuts layer	보드에 Edge.Cuts 레이어가 없습니다
@@ -360,7 +553,6 @@ Mirror {0}	{0} 대칭
 Only symbols and labels can be mirrored	심볼과 레이블만 대칭할 수 있습니다
 Graphic shapes and images cannot be mirrored	그래픽 도형과 이미지는 대칭할 수 없습니다
 Graphic shapes and images cannot be rotated	그래픽 도형과 이미지는 회전할 수 없습니다
-Mirror	대칭
 The symbol has no "{0}" field	심볼에 '{0}' 필드가 없습니다
 Change {0} of {1}	{1}의 {0} 변경
 The label needs a name	레이블에 이름이 필요합니다
@@ -400,26 +592,6 @@ Symbol pin or wire end off connection grid	심볼 핀 또는 선 끝이 연결 �
 Global label not connected	전역 레이블이 연결되지 않았습니다
 Global label only appears once in the schematic	전역 레이블은 회로도에서 한 번만 나타납니다
 Symbol has unplaced units	심볼에 배치되지 않은 유닛이 있습니다
-Input	입력
-Output	출력
-Bidirectional	양방향
-Tri-state	트라이스테이트
-Passive	패시브
-Unspecified	지정되지 않음
-Power input	전원 입력
-Power output	전원 출력
-Open collector	오픈 컬렉터
-Open emitter	오픈 이미터
-Not connected	연결 안 됨
-Free	자유
-Inverted	반전
-Clock	클록
-Inverted clock	반전 클록
-Input low	Low 입력
-Clock low	클럭 로우
-Output low	출력 로우
-Falling edge clock	하강 에지 클럭
-Non-logic	비논리
 Symbol {0} Hidden pin {1} [{2}, {3}, {4}]	심볼 {0} 숨겨진 핀 {1} [{2}, {3}, {4}]
 Symbol {0} Hidden pin {1} [{2}, {3}]	심볼 {0} 숨겨진 핀 {1} [{2}, {3}]
 Symbol {0} Pin {1} [{2}, {3}, {4}]	심볼 {0} 핀 {1} [{2}, {3}, {4}]
@@ -448,28 +620,22 @@ Drawing sheet	도면 시트
 Sheets	시트
 Notes and graphics	메모 및 그래픽
 Symbols	심볼
-Pins	핀
 Wires	와이어
 Buses	버스
 Pin names and numbers	핀 이름 및 번호
 Symbol fields	심볼 필드
 Labels	레이블
-File	파일
 Unknown paper size {0}	알 수 없는 용지 크기 {0}
 {0} could not be read: {1}	{0}을(를) 읽을 수 없습니다: {1}
 Dot	점
 Round	원형
 Diamond	마름모
 Symbol	심볼
-Power symbol	전원 심볼
-Unit	유닛
 {0} of {1}	{0} / {1}
 Not on board	보드에 없음
 Excluded from simulation	시뮬레이션 제외
 Pin {0}	핀 {0}
-Name	이름
 Number	번호
-Electrical type	전기적 유형
 Bus	버스
 Graphic line	그래픽 선
 Global label	글로벌 레이블
@@ -536,13 +702,10 @@ The track of {0} in the way cannot be pushed aside	{0} 트랙이 방해되어 �
 The board outline is not closed; the board in the file may be wrong.	보드 외곽선이 닫혀 있지 않습니다. 파일의 보드가 잘못되었을 수 있습니다.
 Very detailed models written as boxes: {0}	매우 세밀하여 상자로 기록된 모델: {0}
 Parts without a 3D model, written as boxes of a guessed height: {0}	3D 모델이 없어 추정 높이의 상자로 기록된 부품: {0}
-The library has no symbol "{0}"	라이브러리에 '{0}' 심볼이 없습니다
 Not a valid symbol description: {0}	올바른 심볼 설명이 아닙니다: {0}
-The part needs a name	부품 이름이 필요합니다
 The pin list is empty	핀 목록이 비어 있습니다
 Pin {0} has no number	핀 {0}에 번호가 없습니다
 Pin number {0} is used twice	핀 번호 {0}이(가) 두 번 쓰였습니다
 Pin {0}: unknown type "{1}", set to unspecified	핀 {0}: 알 수 없는 유형 "{1}", 지정 안 됨으로 설정했습니다
 Pin {0}: unknown side "{1}"	핀 {0}: 알 수 없는 변 "{1}"
 XML: {0} at line {1}	XML: {1}행에서 {0}
-Reference	레퍼런스

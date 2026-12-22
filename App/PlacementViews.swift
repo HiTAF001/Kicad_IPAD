@@ -160,6 +160,8 @@ private struct FootprintBrowser: View {
     @State private var angle = 0.0
     @State private var back = false
     @State private var showFolderPicker = false
+    /// A copy of the footprint, open in the editor.
+    @State private var editing: PartEditRequest?
     let onPick: ((FootprintID) -> Void)?
 
     init(library: FootprintLibrary, onPick: ((FootprintID) -> Void)? = nil) {
@@ -241,6 +243,10 @@ private struct FootprintBrowser: View {
         }
         .onChange(of: search) { _ in
             refresh()
+        }
+        .fullScreenCover(item: $editing) { request in
+            PartEditorView(request: request) { dismiss() }
+                .environmentObject(store)
         }
     }
 
@@ -380,8 +386,18 @@ private struct FootprintBrowser: View {
                             }
                         }
                     }
+
+                    if onPick == nil, let footprint {
+                        Section {
+                            Button {
+                                editing = PartEditRequest(kind: .footprint, text: footprint.text, name: "")
+                            } label: {
+                                Label("Edit a copy", systemImage: "pencil.and.outline")
+                            }
+                        }
+                    }
                 }
-                .frame(maxHeight: 300)
+                .frame(maxHeight: 340)
             }
         } else if let previewError {
             Text(previewError)
