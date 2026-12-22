@@ -168,6 +168,28 @@ struct PcbUpdate
     std::vector<MissingFootprint> missing;
 };
 
+/// A schematic symbol instance: sheet index in Schematic::sheets and symbol index in its SchScreen.
+struct SchSymbolRef
+{
+    int sheet = -1;
+    int symbol = -1;
+};
+
+/// Result of matching a schematic's components against a board's footprints: by symbol path
+/// first, then by reference designator (the same matching PlanPcbUpdate uses).
+struct SchPcbMatch
+{
+    std::vector<int>                       footprintOfComponent; ///< component index -> footprint index, -1 if none
+    std::vector<char>                      matchedByReference;   ///< component index -> 1 if matched by reference
+    std::vector<char>                      footprintUsed;        ///< footprint index -> 1 if matched or board-only
+    std::vector<std::vector<SchSymbolRef>> symbolsOfFootprint;   ///< footprint index -> all (sheet, symbol) units
+    std::vector<std::vector<int>>          footprintOfSymbol;    ///< [sheet][symbol] -> footprint index, -1 if none
+};
+
+/// Match schematic symbols and board footprints by symbol path, then by reference designator, for
+/// cross-probing: board-only footprints take part too (KiCad selects by reference).
+SchPcbMatch MatchSchematicToBoard( const Schematic& aSch, const Board& aBoard );
+
 /// Compare the schematic (with its nets built, see BuildSchematicNets) with the board.
 void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan );
 

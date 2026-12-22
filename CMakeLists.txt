@@ -520,3 +520,12 @@ add_test( NAME shove_refused
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/pad_in_way.kicad_pcb
                   ${CMAKE_BINARY_DIR}/shove_refused.kicad_pcb shove F.Cu 0.25 0.2 2 2 10 48 10 )
 set_tests_properties( shove_refused PROPERTIES PASS_REGULAR_EXPRESSION "blocked=1 .* pushed=0/0 .*commit: FAILED" )
+
+# Cross-probing: every footprint with a symbol maps both ways across the schematic hierarchy.
+add_test( NAME cross_probe
+          COMMAND kpcli cross ${NETLOOM_PIC} ${NETLOOM_PIC_SCH} --check )
+set_tests_properties( cross_probe PROPERTIES PASS_REGULAR_EXPRESSION "check ok matched=63/63 symbols=66 mismatches=0" )
+
+# 3D ray pick: straight-down rays from z = +50 mm hit >= 95 % of parts, before and after mesh release.
+add_test( NAME pick3d
+          COMMAND kpcli pick3d ${NETLOOM_PIC} --models ${NETLOOM_MODELS} --min-rate 95 )
