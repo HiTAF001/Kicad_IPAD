@@ -48,6 +48,19 @@ bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, doub
 bool FlipItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, int aDirection, std::string& aError );
 bool DeleteItems( EditTarget& t, const ItemList& aItems, std::string& aError );
 
+/// What clipboard text holds (matches KP_CLIP_NONE / BOARD / FOOTPRINT / SCHEMATIC).
+int ClipboardKind( const char* aText, size_t aLength );
+
+/// Serialize selected board items into KiCad 10 clipboard text with (aX, aY) as origin.
+bool CopyItems( const EditTarget& t, const ItemList& aItems, double aX, double aY, std::string& aOut,
+                std::string& aError );
+
+/// Paste clipboard text (KP_CLIP_BOARD or KP_CLIP_FOOTPRINT) with its origin at (aX, aY) in one
+/// undo step. Returns the number of top-level items added (0 on failure). aFirst (optional) gets
+/// the document index of the first pasted item.
+int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
+                std::string& aError );
+
 /// Flip a serialized "(footprint ...)" item about aCentre (direction: 0 = left/right, 1 = top/bottom).
 bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt& aCentre, int aDirection,
                         std::string& aOut, std::string& aError );

@@ -103,6 +103,7 @@ struct kp_doc
     kp::Document doc;
     std::string  textScratch;
     std::string  labelScratch;
+    std::string  clipScratch;
 };
 
 static void copyError( char* aDst, size_t aSize, const std::string& aMsg )
@@ -1893,6 +1894,69 @@ extern "C" int32_t kp_edit_delete_items( kp_doc* doc, const kp_board* board, con
     kp::ItemList list = boardItems( items, count );
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::DeleteItems( t, list, err ); } );
+}
+
+
+extern "C" int32_t kp_clipboard_kind( const char* text, size_t length )
+{
+    return kp::ClipboardKind( text, length );
+}
+
+
+extern "C" const char* kp_doc_copy( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count, double x,
+                                    double y, size_t* length )
+{
+    if( length )
+        *length = 0;
+
+    if( !doc || !board || !items || count <= 0 || !kp_doc_board_current( doc, board ) )
+        return nullptr;
+
+    try
+    {
+        kp::EditTarget t { doc->doc, board->board, board->docMap };
+        kp::ItemList   list = boardItems( items, count );
+        std::string    out, err;
+
+        if( !kp::CopyItems( t, list, x, y, out, err ) || out.empty() )
+            return nullptr;
+
+        doc->clipScratch = std::move( out );
+
+        if( length )
+            *length = doc->clipScratch.size();
+
+        return doc->clipScratch.c_str();
+    }
+    catch( ... )
+    {
+        return nullptr;
+    }
+}
+
+
+extern "C" int32_t kp_edit_paste( kp_doc* doc, const kp_board* board, const char* text, size_t length, double x,
+                                  double y, int32_t* first, char* error, size_t error_size )
+{
+    if( first )
+        *first = -1;
+
+    int32_t added = 0;
+    int     firstIdx = -1;
+    int32_t ok = runEdit( doc, board, error, error_size,
+                          [&]( kp::EditTarget& t, std::string& err )
+                          {
+                              added = kp::PasteItems( t, text, length, x, y, &firstIdx, err );
+                              return added > 0;
+                          } );
+
+    if( !ok )
+        return 0;
+
+    if( first )
+        *first = firstIdx;
+
+    return added;
 }
 
 

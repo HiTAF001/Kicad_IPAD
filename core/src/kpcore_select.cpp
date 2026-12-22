@@ -29,19 +29,6 @@ int32_t notYet( char* aError, size_t aErrorSize )
 
 extern "C" {
 
-int32_t kp_clipboard_kind( const char*, size_t )
-{
-    return KP_CLIP_NONE;
-}
-
-const char* kp_doc_copy( kp_doc*, const kp_board*, const kp_item*, int32_t, double, double, size_t* length )
-{
-    if( length )
-        *length = 0;
-
-    return nullptr;
-}
-
 const char* kp_sch_doc_copy( kp_sch_doc*, const kp_board*, const kp_item*, int32_t, double, double,
                              size_t* length )
 {
@@ -49,12 +36,6 @@ const char* kp_sch_doc_copy( kp_sch_doc*, const kp_board*, const kp_item*, int32
         *length = 0;
 
     return nullptr;
-}
-
-int32_t kp_edit_paste( kp_doc*, const kp_board*, const char*, size_t, double, double, int32_t*, char* error,
-                       size_t error_size )
-{
-    return notYet( error, error_size );
 }
 
 int32_t kp_sch_edit_paste( kp_sch_doc*, const kp_board*, const char*, size_t, double, double, int32_t*,

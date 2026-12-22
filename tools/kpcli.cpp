@@ -886,6 +886,15 @@ static bool parseItems( const kp_board* b, const std::string& aSpec, std::vector
 {
     aOut.clear();
 
+    if( aSpec.rfind( "since:", 0 ) == 0 )
+    {
+        int                  first = atoi( aSpec.c_str() + 6 );
+        std::vector<kp_item> hits( 100000 );
+        int                  n = kp_board_items_since( b, first, hits.data(), (int32_t) hits.size() );
+        aOut.assign( hits.begin(), hits.begin() + n );
+        return n > 0;
+    }
+
     if( aSpec.rfind( "rect:", 0 ) == 0 )
     {
         double x0, y0, x1, y1;
@@ -945,6 +954,87 @@ static bool parseItems( const kp_board* b, const std::string& aSpec, std::vector
     }
 
     return true;
+}
+
+
+static int cmdCopy( int argc, char** argv )
+{
+    if( argc < 5 )
+    {
+        fprintf( stderr, "usage: kpcli copy <board> <spec> <x> <y> <out.txt>\n" );
+        return 2;
+    }
+
+    const char* inPath = argv[0];
+    const char* spec = argv[1];
+    double      x = atof( argv[2] );
+    double      y = atof( argv[3] );
+    const char* outPath = argv[4];
+
+    std::string data;
+
+    if( !readFile( inPath, data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", inPath );
+        return 1;
+    }
+
+    char    err[512] = { 0 };
+    kp_doc* doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) );
+
+    if( !doc )
+    {
+        fprintf( stderr, "%s\n", err );
+        return 1;
+    }
+
+    kp_board* b = kp_board_load_doc( doc, err, sizeof( err ) );
+
+    if( !b )
+    {
+        fprintf( stderr, "%s\n", err );
+        kp_doc_free( doc );
+        return 1;
+    }
+
+    std::vector<kp_item> sel;
+
+    if( !parseItems( b, spec, sel ) || sel.empty() )
+    {
+        fprintf( stderr, "no items matched %s\n", spec );
+        kp_board_free( b );
+        kp_doc_free( doc );
+        return 1;
+    }
+
+    size_t      len = 0;
+    const char* clip = kp_doc_copy( doc, b, sel.data(), (int32_t) sel.size(), x, y, &len );
+
+    if( !clip || len == 0 )
+    {
+        fprintf( stderr, "copy failed\n" );
+        kp_board_free( b );
+        kp_doc_free( doc );
+        return 1;
+    }
+
+    std::ofstream out( outPath, std::ios::binary );
+
+    if( !out )
+    {
+        fprintf( stderr, "cannot write %s\n", outPath );
+        kp_board_free( b );
+        kp_doc_free( doc );
+        return 1;
+    }
+
+    out.write( clip, (std::streamsize) len );
+    out.close();
+    printf( "copied %zu items (%zu bytes, kind=%d) to %s\n", sel.size(), len, kp_clipboard_kind( clip, len ), outPath );
+
+    kp_board_free( b );
+    kp_doc_free( doc );
+    return 0;
 }
 
 
@@ -1425,6 +1515,23 @@ static int cmdEdit( int argc, char** argv )
                  && kp_edit_delete_items( doc, b, sel.data(), (int32_t) sel.size(), err, sizeof( err ) );
             printf( "deleteitems %s (%zu): %s %s\n", argv[i], sel.size(), ok ? "ok" : "FAILED", err );
             i += 1;
+        }
+        else if( op == "paste" && i + 2 < argc + 0 )
+        {
+            std::string clip;
+            int32_t     first = -1;
+            int32_t     added = 0;
+
+            if( !readFile( argv[i], clip ) )
+                snprintf( err, sizeof( err ), "cannot read %s", argv[i] );
+            else
+                added = kp_edit_paste( doc, b, clip.data(), clip.size(), atof( argv[i + 1] ), atof( argv[i + 2] ),
+                                       &first, err, sizeof( err ) );
+
+            ok = added > 0;
+            printf( "paste %s %s %s: %s (%d items, first=%d) %s\n", argv[i], argv[i + 1], argv[i + 2],
+                    ok ? "ok" : "FAILED", added, first, err );
+            i += 3;
         }
         else if( op == "undo" )
         {
@@ -4339,6 +4446,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
         return CmdCheckCamera( argv[2], load );
 
+    if( argc >= 7 && !strcmp( argv[1], "copy" ) )
+        return cmdCopy( argc - 2, argv + 2 );
+
     if( argc >= 8 && !strcmp( argv[1], "pickrect" ) )
         return cmdPickRect( argv + 2 );
 
@@ -4400,11 +4510,12 @@ int main( int argc, char** argv )
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
                      "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place FILE.kicad_mod FPID REF X Y ANGLE [--back] |\n"
                      "             placeback FILE.kicad_mod FPID REF X Y ANGLE | moveitems SPEC DX DY | rotateitems SPEC DEG |\n"
-                     "             flipitems SPEC lr|tb | deleteitems SPEC |\n"
+                     "             flipitems SPEC lr|tb | deleteitems SPEC | paste CLIP.txt X Y |\n"
                      "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
                      "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
                      "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
+                     "  kpcli copy <board> <spec> <x> <y> <out.txt>\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
