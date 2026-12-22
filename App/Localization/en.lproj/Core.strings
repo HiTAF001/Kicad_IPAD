@@ -141,6 +141,10 @@
 "Zone properties" = "Zone properties";
 "Zone outline not found" = "Zone outline not found";
 "Edit zone outline" = "Edit zone outline";
+"The board does not have layer {0}" = "The board does not have layer {0}";
+"Clipboard does not contain board items" = "Clipboard does not contain board items";
+"Could not read clipboard: {0}" = "Could not read clipboard: {0}";
+"Paste" = "Paste";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: the rotation or position offset field is not a number and was ignored.";
 "The board has no copper layers." = "The board has no copper layers.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "The board has no outline on Edge.Cuts; the fab will not know where to cut.";

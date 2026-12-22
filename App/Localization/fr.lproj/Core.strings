@@ -141,6 +141,10 @@
 "Zone properties" = "Propriétés de la zone";
 "Zone outline not found" = "Contour de la zone introuvable";
 "Edit zone outline" = "Modifier le contour de la zone";
+"The board does not have layer {0}" = "La carte n'a pas de couche {0}";
+"Clipboard does not contain board items" = "Le presse-papiers ne contient aucun élément de carte";
+"Could not read clipboard: {0}" = "Impossible de lire le presse-papiers : {0}";
+"Paste" = "Coller";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0} : le champ de décalage de rotation ou de position n'est pas un nombre et a été ignoré.";
 "The board has no copper layers." = "La carte n'a aucune couche cuivre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La carte n'a pas de contour sur Edge.Cuts ; le fabricant ne saura pas où découper.";

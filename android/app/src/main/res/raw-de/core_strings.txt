@@ -140,6 +140,10 @@ Add zone	Fläche hinzufügen
 Zone properties	Flächeneigenschaften
 Zone outline not found	Flächenkontur nicht gefunden
 Edit zone outline	Flächenkontur bearbeiten
+The board does not have layer {0}	Die Platine hat keine Lage {0}
+Clipboard does not contain board items	Die Zwischenablage enthält keine Platinenelemente
+Could not read clipboard: {0}	Zwischenablage konnte nicht gelesen werden: {0}
+Paste	Einfügen
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: Das Feld für den Dreh- oder Positionsversatz ist keine Zahl und wurde ignoriert.
 The board has no copper layers.	Die Platine hat keine Kupferlagen.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Die Platine hat keinen Umriss auf Edge.Cuts; der Hersteller weiß nicht, wo er schneiden soll.

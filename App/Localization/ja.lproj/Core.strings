@@ -141,6 +141,10 @@
 "Zone properties" = "ゾーンのプロパティ";
 "Zone outline not found" = "ゾーンの外形が見つかりません";
 "Edit zone outline" = "ゾーンの外形を編集";
+"The board does not have layer {0}" = "基板にレイヤー {0} がありません";
+"Clipboard does not contain board items" = "クリップボードに基板のアイテムがありません";
+"Could not read clipboard: {0}" = "クリップボードを読み取れませんでした: {0}";
+"Paste" = "貼り付け";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: 回転または位置オフセットのフィールドが数値ではないため無視しました。";
 "The board has no copper layers." = "基板に銅箔層がありません。";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "Edge.Cuts に基板外形がありません。製造業者が切断位置を判断できません。";

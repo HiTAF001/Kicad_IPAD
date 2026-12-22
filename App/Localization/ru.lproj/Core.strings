@@ -141,6 +141,10 @@
 "Zone properties" = "Свойства зоны";
 "Zone outline not found" = "Контур зоны не найден";
 "Edit zone outline" = "Изменить контур зоны";
+"The board does not have layer {0}" = "На плате нет слоя {0}";
+"Clipboard does not contain board items" = "В буфере обмена нет элементов платы";
+"Could not read clipboard: {0}" = "Не удалось прочитать буфер обмена: {0}";
+"Paste" = "Вставить";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: поле смещения поворота или положения не является числом и пропущено.";
 "The board has no copper layers." = "На плате нет слоёв меди.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "У платы нет контура на Edge.Cuts; производитель не будет знать, где резать.";

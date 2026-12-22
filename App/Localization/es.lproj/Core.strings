@@ -141,6 +141,10 @@
 "Zone properties" = "Propiedades de la zona";
 "Zone outline not found" = "Contorno de la zona no encontrado";
 "Edit zone outline" = "Editar contorno de la zona";
+"The board does not have layer {0}" = "La placa no tiene la capa {0}";
+"Clipboard does not contain board items" = "El portapapeles no contiene elementos de placa";
+"Could not read clipboard: {0}" = "No se pudo leer el portapapeles: {0}";
+"Paste" = "Pegar";
 "{0}: the rotation or position offset field is not a number and was ignored." = "{0}: el campo de desfase de rotación o de posición no es un número y se ha ignorado.";
 "The board has no copper layers." = "La placa no tiene capas de cobre.";
 "The board has no outline on Edge.Cuts; the fab will not know where to cut." = "La placa no tiene contorno en Edge.Cuts; el fabricante no sabrá por dónde cortar.";

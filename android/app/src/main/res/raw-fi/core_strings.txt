@@ -140,6 +140,10 @@ Add zone	Lisää alue
 Zone properties	Alueen ominaisuudet
 Zone outline not found	Alueen ääriviivaa ei löytynyt
 Edit zone outline	Muokkaa alueen ääriviivaa
+The board does not have layer {0}	Piirilevyllä ei ole kerrosta {0}
+Clipboard does not contain board items	Leikepöydällä ei ole piirilevyn kohteita
+Could not read clipboard: {0}	Leikepöytää ei voitu lukea: {0}
+Paste	Liitä
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: kierto- tai sijaintisiirtymän kenttä ei ole luku, joten se ohitettiin.
 The board has no copper layers.	Piirilevyllä ei ole kuparikerroksia.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Piirilevyllä ei ole ääriviivaa Edge.Cuts-kerroksella; valmistaja ei tiedä, mistä leikata.

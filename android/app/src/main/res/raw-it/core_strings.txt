@@ -140,6 +140,10 @@ Add zone	Aggiungi zona
 Zone properties	Proprietà della zona
 Zone outline not found	Contorno della zona non trovato
 Edit zone outline	Modifica contorno della zona
+The board does not have layer {0}	La scheda non ha il layer {0}
+Clipboard does not contain board items	Gli appunti non contengono elementi della scheda
+Could not read clipboard: {0}	Impossibile leggere gli appunti: {0}
+Paste	Incolla
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: il campo di offset di rotazione o di posizione non è un numero ed è stato ignorato.
 The board has no copper layers.	La scheda non ha strati di rame.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	La scheda non ha un contorno su Edge.Cuts; il produttore non saprà dove tagliare.
