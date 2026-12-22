@@ -177,6 +177,11 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   kutuları, aşağıda), düzenleme 274/275, çevirme 109/110 (kalan: RoyalBlue'nun eğri kenarlı bölgesinde
   KiCad yay noktalarını çevirirken yeniden yuvarlıyor, en çok 12 nm), geri al 275/275 bayt bayt.
   KiCad'in python.exe'siyle.
+- `clipboard_check.py` — kart panosu: Netloom'un kopyası pcbnew'de yüklenip kaydırılmış asıllarla ve
+  KiCad'in kendi biçimleyicisinin (`PCB_IO_KICAD_SEXPR`) metniyle, yapıştırma pcbnew'in aynı öğeleri
+  çoğaltmasıyla, KiCad'in metni Netloom'la yapıştırılınca da aynı mı (UUID'siz anahtarlar, 2 nm;
+  yapıştırma hedef kartın dışına, KiCad üst üste binen bakırda neti her yüklemede farklı atıyor).
+  2026-12-22: 20 kart, 74 dikdörtgen, hepsi aynı. KiCad'in python.exe'siyle.
 - `sch_group_check.py` — şemada toplu döndür / aynala: KiCad 10 demolarında bütün sayfa ve bağlı
   gruplar, kicad-cli netlisti önce / sonra (2026-12-22: 8 demo, 54/54).
 - `cross_check.py` — ortak seçim iki yönlü; `--kicad-cli` ile hangi footprint'in bir sembole bağlı
@@ -546,10 +551,13 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   (`kp_scene3d_pick`, parça başına kutu + üçgenler, kartın yüzü ışını durdurur), arka yüze çevirme
   (`kp::FlipItems`, `kp_edit_flip_items`: KiCad'in F'si, sol/sağ ya da üst/alt; Antigravity'nin işi,
   ctest `flip_roundtrip`) ve arka yüze yerleştirme (`kp_edit_place_footprint(..., back)`, `kpcli
-  placeback`, `place_check.py --back`). **Henüz yer tutucu** (`kpcore_select.cpp`, "not yet" döner):
-  pano (`kp_doc_copy`, `kp_sch_doc_copy`, `kp_clipboard_kind`, `kp_edit_paste`, `kp_sch_edit_paste`;
-  kart panosu Antigravity'de, dal `phase-library-paste`). Uygulamalar düğmeyi gösteriyor; yer tutucu
-  hata metni döner.
+  placeback`, `place_check.py --back`), kart panosu (`kp::CopyItems` / `PasteItems`, `kp_doc_copy`,
+  `kp_edit_paste`, `kp_clipboard_kind`; KiCad'in pano metni: `(kicad_pcb ...)` başlığı, öğeler aynen,
+  başvuru noktası orijin; yapıştırmada her öğe ve alt öğe yeni UUID, footprint adı kalır, netler adla,
+  eksik net eklenir, kartta olmayan katman reddedilir; Antigravity'nin işi, ctest `paste_roundtrip`,
+  kpcli `copy` / `edit ... paste`). **Henüz yer tutucu** (`kpcore_select.cpp`, "not yet" döner): şema
+  panosu (`kp_sch_doc_copy`, `kp_sch_edit_paste`). KiCad'in arayüzünde Netloom'un pano metnini
+  yapıştırmak elle denenmedi (oracle pcbnew'in okuyucusuyla yükler).
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler
