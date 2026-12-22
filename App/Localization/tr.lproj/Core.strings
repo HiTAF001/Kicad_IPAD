@@ -10,7 +10,7 @@
 "condition not understood near {0}" = "{0} yakınındaki koşul anlaşılamadı";
 "operator {0}" = "işleç {0}";
 "number with a unit in a condition" = "koşulda birimli sayı";
-"condition on a second item (B.)" = "ikinci öge (B.) üzerindeki koşul";
+"condition on a second item (B.)" = "ikinci öğe (B.) üzerindeki koşul";
 "property {0}" = "özellik {0}";
 "function {0}" = "işlev {0}";
 "constraint {0}" = "kısıtlama {0}";
