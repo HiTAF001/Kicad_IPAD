@@ -117,6 +117,13 @@ add_test( NAME flip_roundtrip
                   -DOUT=${CMAKE_BINARY_DIR}/flip_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/flip_roundtrip.cmake )
 
+# Board texts and graphic shapes: add, edit, undo byte for byte, refusals.
+add_test( NAME text_shape_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC}
+                  -DOUT=${CMAKE_BINARY_DIR}/text_shape_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/text_shape_roundtrip.cmake )
+
 # Board clipboard copy and paste: round-trip, undo byte for byte, net tables and missing-layer refusal.
 add_test( NAME paste_roundtrip
           COMMAND ${CMAKE_COMMAND}

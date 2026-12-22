@@ -168,6 +168,64 @@ bool SetZoneSettings( EditTarget& t, int aZone, const ZoneSettings& aSettings, s
 /// Replace the outer outline polygon of a copper zone in one undo step, keeping cutouts and clearing fills.
 bool SetZoneOutline( EditTarget& t, int aZone, const Path& aOutline, std::string& aError );
 
+/// What a text is; the names KiCad gives a footprint's fields.
+enum class TextRole : int
+{
+    BOARD = 0,     ///< free text of the board
+    REFERENCE = 1,
+    VALUE = 2,
+    FIELD = 3,     ///< another field of the footprint (Datasheet, ...)
+    FOOTPRINT = 4  ///< free text of the footprint
+};
+
+/// Properties of a board text or a footprint's text, as the file has them.
+struct TextProps
+{
+    TextRole    role = TextRole::BOARD;
+    std::string text;
+    int         layer = -1;
+    double      width = 1.0, height = 1.0; ///< of the letters, mm
+    double      thickness = 0.0;           ///< mm; 0 = KiCad's for the size: 1/8 of it, bold 1/5
+    double      angle = 0.0;               ///< degrees; of a footprint's text on the board, too
+    HAlign      hAlign = HAlign::CENTER;
+    VAlign      vAlign = VAlign::CENTER;
+    bool        bold = false;
+    bool        italic = false;
+    bool        mirror = false;
+    bool        knockout = false;
+    bool        visible = true;            ///< only a footprint's texts can be hidden
+};
+
+/// Read a text's properties from the file. False for texts that are not items of their own (text
+/// boxes, tables, dimensions).
+bool TextPropsOf( const EditTarget& t, int aText, TextProps& aOut, std::string& aError );
+
+/// Append a board text in one undo step.
+bool AddText( EditTarget& t, const Pt& aPos, const TextProps& aProps, std::string& aError );
+
+/// Patch what differs from a text's present properties, in one undo step. The role stays.
+bool SetText( EditTarget& t, int aText, const TextProps& aProps, std::string& aError );
+
+/// Editable properties of a graphic shape.
+struct ShapeProps
+{
+    int    layer = -1;
+    double width = 0.0;     ///< of the stroke, mm; 0 = none (filled shapes only)
+    bool   filled = false;  ///< rectangles, circles and polygons
+};
+
+/// Read a graphic shape's properties from the file; false for the lines of dimensions and text boxes.
+/// aFillable: whether it can be filled.
+bool ShapePropsOf( const EditTarget& t, int aShape, ShapeProps& aOut, bool& aFillable, std::string& aError );
+
+/// Append a graphic shape in one undo step. aPoints: SEGMENT start, end; RECT two corners; CIRCLE
+/// centre and a point on it; ARC start, mid, end; POLY the corners.
+bool AddShape( EditTarget& t, ShapeType aType, const std::vector<Pt>& aPoints, const ShapeProps& aProps,
+               std::string& aError );
+
+/// Patch what differs from a shape's present properties, in one undo step.
+bool SetShape( EditTarget& t, int aShape, const ShapeProps& aProps, std::string& aError );
+
 /// "(stackup ...)" in KiCad's file format: aIndent before "(stackup", aUnit per nesting level.
 std::string FormatStackup( const Stackup& aStackup, const std::string& aIndent, const std::string& aUnit );
 

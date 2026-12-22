@@ -1358,6 +1358,76 @@ int32_t kp_cross_symbols( const kp_board* pcb, const kp_board* sch, int32_t foot
 int32_t kp_scene3d_pick( const kp_scene3d* scene, double ox, double oy, double oz, double dx, double dy,
                          double dz );
 
+/* ---- Texts and graphic shapes: adding and editing ----------------------------------------- */
+
+/** How many KP_ITEM_TEXT or KP_ITEM_SHAPE items a board has (their indices are 0 .. count - 1). */
+int32_t kp_board_drawing_count( const kp_board* board, int32_t type );
+
+/** What a text is. */
+enum
+{
+    KP_TEXT_BOARD = 0,     /**< free text of the board */
+    KP_TEXT_REFERENCE = 1, /**< a footprint's fields ... */
+    KP_TEXT_VALUE = 2,
+    KP_TEXT_FIELD = 3,
+    KP_TEXT_FOOTPRINT = 4  /**< ... and free texts */
+};
+
+typedef struct
+{
+    int32_t     role;      /**< KP_TEXT_*, set by kp_doc_text_props only */
+    const char* text;      /**< UTF-8, lines separated by \n */
+    int32_t     layer;     /**< board layer index (kp_board_slot_layer) */
+    double      width;     /**< of the letters, mm */
+    double      height;    /**< mm */
+    double      thickness; /**< of the stroke, mm; 0 = KiCad's for the size (1/8 of it, bold 1/5) */
+    double      angle;     /**< degrees */
+    int32_t     h_align;   /**< -1 left, 0 centre, 1 right */
+    int32_t     v_align;   /**< -1 top, 0 centre, 1 bottom */
+    int32_t     bold;
+    int32_t     italic;
+    int32_t     mirrored;  /**< -1 = as the layer needs it: on for the back side */
+    int32_t     knockout;
+    int32_t     visible;   /**< footprint texts; board texts are always visible */
+} kp_text_props;
+
+/** Properties of a KP_ITEM_TEXT item as the file has them; text stays valid until the next call on
+ *  this doc. 0 for text boxes, tables and dimension texts, which cannot be edited this way. */
+int32_t kp_doc_text_props( kp_doc* doc, const kp_board* board, const kp_item* item, kp_text_props* out );
+/** Add a board text at (x, y) in one undo step. Any layer but the board outline and the margin. */
+int32_t kp_edit_add_text( kp_doc* doc, const kp_board* board, double x, double y, const kp_text_props* props,
+                          char* error, size_t error_size );
+/** Give a text new properties in one undo step; only what differs is written. */
+int32_t kp_edit_set_text( kp_doc* doc, const kp_board* board, const kp_item* item, const kp_text_props* props,
+                          char* error, size_t error_size );
+
+enum
+{
+    KP_SHAPE_LINE = 0,    /**< points: start, end */
+    KP_SHAPE_RECT = 1,    /**< two opposite corners */
+    KP_SHAPE_CIRCLE = 2,  /**< centre, a point on the circle */
+    KP_SHAPE_ARC = 3,     /**< start, a point in between, end */
+    KP_SHAPE_POLYGON = 4, /**< three corners or more */
+    KP_SHAPE_CURVE = 5    /**< only read, not added */
+};
+
+typedef struct
+{
+    int32_t kind;   /**< KP_SHAPE_*; ignored by kp_edit_set_shape */
+    int32_t layer;  /**< board layer index (kp_board_slot_layer) */
+    double  width;  /**< of the stroke, mm; 0 only for filled shapes (a new outline gets 0.05) */
+    int32_t filled; /**< rectangles, circles and polygons */
+} kp_shape_props;
+
+/** Properties of a KP_ITEM_SHAPE item. 0 for the lines of dimensions and text boxes. */
+int32_t kp_doc_shape_props( kp_doc* doc, const kp_board* board, const kp_item* item, kp_shape_props* out );
+/** Add a graphic shape in one undo step. xy: x0,y0,x1,y1,... in mm, see KP_SHAPE_*. */
+int32_t kp_edit_add_shape( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                           const kp_shape_props* props, char* error, size_t error_size );
+/** Give a shape another layer, stroke or fill in one undo step. */
+int32_t kp_edit_set_shape( kp_doc* doc, const kp_board* board, const kp_item* item, const kp_shape_props* props,
+                           char* error, size_t error_size );
+
 #ifdef __cplusplus
 }
 #endif

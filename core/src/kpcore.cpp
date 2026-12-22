@@ -5618,3 +5618,182 @@ extern "C" double kp_erc_ms( const kp_erc* erc )
 {
     return erc ? erc->ms : 0.0;
 }
+
+
+// ---- texts and graphic shapes ---------------------------------------------------------------
+
+extern "C" int32_t kp_board_drawing_count( const kp_board* board, int32_t type )
+{
+    if( !board || board->sch )
+        return 0;
+
+    return type == KP_ITEM_TEXT ? (int32_t) board->board.texts.size()
+                                : type == KP_ITEM_SHAPE ? (int32_t) board->board.shapes.size() : 0;
+}
+
+
+/// The core's text properties from the C struct.
+static kp::TextProps fromCTextProps( const kp::Board& aBoard, const kp_text_props& aProps )
+{
+    kp::TextProps p;
+    p.text = aProps.text ? aProps.text : "";
+    p.layer = aProps.layer;
+    p.width = aProps.width;
+    p.height = aProps.height;
+    p.thickness = aProps.thickness;
+    p.angle = aProps.angle;
+    p.hAlign = (kp::HAlign) std::clamp( aProps.h_align, -1, 1 );
+    p.vAlign = (kp::VAlign) std::clamp( aProps.v_align, -1, 1 );
+    p.bold = aProps.bold != 0;
+    p.italic = aProps.italic != 0;
+    p.mirror = aProps.mirrored > 0;
+    p.knockout = aProps.knockout != 0;
+    p.visible = aProps.visible != 0;
+
+    if( aProps.mirrored < 0 && p.layer >= 0 && p.layer < (int) aBoard.layers.size() )
+        p.mirror = aBoard.layers[(size_t) p.layer].side < 0;
+
+    return p;
+}
+
+
+extern "C" int32_t kp_doc_text_props( kp_doc* doc, const kp_board* board, const kp_item* item, kp_text_props* out )
+{
+    if( !doc || !board || !item || !out || item->type != KP_ITEM_TEXT || !kp_doc_board_current( doc, board ) )
+        return 0;
+
+    try
+    {
+        kp::EditTarget t { doc->doc, board->board, board->docMap };
+        kp::TextProps  p;
+        std::string    err;
+
+        if( !kp::TextPropsOf( t, item->index, p, err ) )
+            return 0;
+
+        doc->labelScratch = p.text;
+        *out = kp_text_props {};
+        out->role = (int32_t) p.role;
+        out->text = doc->labelScratch.c_str();
+        out->layer = p.layer;
+        out->width = p.width;
+        out->height = p.height;
+        out->thickness = p.thickness;
+        out->angle = p.angle;
+        out->h_align = (int32_t) p.hAlign;
+        out->v_align = (int32_t) p.vAlign;
+        out->bold = p.bold;
+        out->italic = p.italic;
+        out->mirrored = p.mirror;
+        out->knockout = p.knockout;
+        out->visible = p.visible;
+        return 1;
+    }
+    catch( ... )
+    {
+        return 0;
+    }
+}
+
+
+extern "C" int32_t kp_edit_add_text( kp_doc* doc, const kp_board* board, double x, double y, const kp_text_props* props,
+                                     char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        return props && kp::AddText( t, kp::Pt( x, y ), fromCTextProps( t.board, *props ), err );
+                    } );
+}
+
+
+extern "C" int32_t kp_edit_set_text( kp_doc* doc, const kp_board* board, const kp_item* item,
+                                     const kp_text_props* props, char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        return props && item && item->type == KP_ITEM_TEXT
+                               && kp::SetText( t, item->index, fromCTextProps( t.board, *props ), err );
+                    } );
+}
+
+
+extern "C" int32_t kp_doc_shape_props( kp_doc* doc, const kp_board* board, const kp_item* item, kp_shape_props* out )
+{
+    if( !doc || !board || !item || !out || item->type != KP_ITEM_SHAPE || !kp_doc_board_current( doc, board ) )
+        return 0;
+
+    try
+    {
+        kp::EditTarget t { doc->doc, board->board, board->docMap };
+        kp::ShapeProps p;
+        std::string    err;
+        bool           fillable = false;
+
+        if( !kp::ShapePropsOf( t, item->index, p, fillable, err ) )
+            return 0;
+
+        *out = kp_shape_props {};
+        out->layer = p.layer;
+        out->width = p.width;
+        out->filled = p.filled;
+
+        switch( board->board.shapes[(size_t) item->index].type )
+        {
+        case kp::ShapeType::SEGMENT: out->kind = KP_SHAPE_LINE; break;
+        case kp::ShapeType::RECT: out->kind = KP_SHAPE_RECT; break;
+        case kp::ShapeType::CIRCLE: out->kind = KP_SHAPE_CIRCLE; break;
+        case kp::ShapeType::ARC: out->kind = KP_SHAPE_ARC; break;
+        default: out->kind = fillable ? KP_SHAPE_POLYGON : KP_SHAPE_CURVE; break;
+        }
+
+        return 1;
+    }
+    catch( ... )
+    {
+        return 0;
+    }
+}
+
+
+extern "C" int32_t kp_edit_add_shape( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                                      const kp_shape_props* props, char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        std::vector<kp::Pt> pts;
+                        kp::ShapeType       type = kp::ShapeType::BEZIER; // refused
+
+                        if( !props )
+                            return false;
+
+                        for( int32_t i = 0; xy && i < point_count; ++i )
+                            pts.emplace_back( xy[2 * i], xy[2 * i + 1] );
+
+                        switch( props->kind )
+                        {
+                        case KP_SHAPE_LINE: type = kp::ShapeType::SEGMENT; break;
+                        case KP_SHAPE_RECT: type = kp::ShapeType::RECT; break;
+                        case KP_SHAPE_CIRCLE: type = kp::ShapeType::CIRCLE; break;
+                        case KP_SHAPE_ARC: type = kp::ShapeType::ARC; break;
+                        case KP_SHAPE_POLYGON: type = kp::ShapeType::POLY; break;
+                        default: break;
+                        }
+
+                        return kp::AddShape( t, type, pts, { props->layer, props->width, props->filled != 0 }, err );
+                    } );
+}
+
+
+extern "C" int32_t kp_edit_set_shape( kp_doc* doc, const kp_board* board, const kp_item* item,
+                                      const kp_shape_props* props, char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        return props && item && item->type == KP_ITEM_SHAPE
+                               && kp::SetShape( t, item->index, { props->layer, props->width, props->filled != 0 }, err );
+                    } );
+}

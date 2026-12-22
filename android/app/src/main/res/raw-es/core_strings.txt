@@ -144,6 +144,20 @@ The board does not have layer {0}	La placa no tiene la capa {0}
 Clipboard does not contain board items	El portapapeles no contiene elementos de placa
 Could not read clipboard: {0}	No se pudo leer el portapapeles: {0}
 Paste	Pegar
+The texts and graphics of a footprint cannot be edited in this KiCad version's files yet	Los textos y gráficos de una huella aún no se pueden editar en los archivos de esta versión de KiCad
+The text is empty	El texto está vacío
+Invalid text size	Tamaño de texto no válido
+Invalid layer	Capa no válida
+Text cannot be on the board outline or margin layer	El texto no puede estar en la capa del contorno de la placa ni en la del margen
+Knockout text needs a board saved by KiCad 7 or newer	El texto calado necesita una placa guardada con KiCad 7 o posterior
+Text boxes, tables and dimension texts cannot be edited yet	Los cuadros de texto, las tablas y los textos de cotas aún no se pueden editar
+Add text	Añadir texto
+Edit text	Editar texto
+This graphic cannot be edited yet	Este gráfico aún no se puede editar
+The shape is too small	La forma es demasiado pequeña
+This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape.	Esta placa se guardó con KiCad 5 o anterior. Guárdala una vez en un KiCad más reciente para añadir esta forma.
+Add shape	Añadir forma
+Edit shape	Editar forma
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: el campo de desfase de rotación o de posición no es un número y se ha ignorado.
 The board has no copper layers.	La placa no tiene capas de cobre.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	La placa no tiene contorno en Edge.Cuts; el fabricante no sabrá por dónde cortar.

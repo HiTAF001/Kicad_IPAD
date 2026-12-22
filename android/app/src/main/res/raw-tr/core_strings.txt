@@ -144,6 +144,20 @@ The board does not have layer {0}	Kartta {0} katmanı yok
 Clipboard does not contain board items	Panoda kart öğesi yok
 Could not read clipboard: {0}	Pano okunamadı: {0}
 Paste	Yapıştır
+The texts and graphics of a footprint cannot be edited in this KiCad version's files yet	Bu KiCad sürümünün dosyalarında footprint'in yazıları ve çizimleri henüz düzenlenemiyor
+The text is empty	Yazı boş
+Invalid text size	Geçersiz yazı boyutu
+Invalid layer	Geçersiz katman
+Text cannot be on the board outline or margin layer	Yazı, kart kenarı ya da kenar boşluğu katmanında olamaz
+Knockout text needs a board saved by KiCad 7 or newer	Oyma yazı için kartın KiCad 7 ya da yenisiyle kaydedilmiş olması gerekir
+Text boxes, tables and dimension texts cannot be edited yet	Yazı kutuları, tablolar ve ölçü yazıları henüz düzenlenemiyor
+Add text	Yazı ekle
+Edit text	Yazıyı düzenle
+This graphic cannot be edited yet	Bu çizim henüz düzenlenemiyor
+The shape is too small	Şekil çok küçük
+This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape.	Bu kart KiCad 5 ya da eskisiyle kaydedilmiş. Bu şekli eklemek için kartı yeni bir KiCad'de bir kez kaydet.
+Add shape	Şekil ekle
+Edit shape	Şekli düzenle
 {0}: the rotation or position offset field is not a number and was ignored.	{0}: dönüş ya da konum kaydırma alanı sayı değil, yok sayıldı.
 The board has no copper layers.	Kartta bakır katman yok.
 The board has no outline on Edge.Cuts; the fab will not know where to cut.	Kartın Edge.Cuts katmanında dış hattı yok; üretici nereden keseceğini bilemez.

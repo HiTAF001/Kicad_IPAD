@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <memory>
 #include <random>
 #include <set>
 
@@ -4832,6 +4833,865 @@ int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, dou
         *aFirst = firstIdx;
 
     return (int) rewritten.size();
+}
+
+
+// ---- texts and graphic shapes ----------------------------------------------------------------
+
+namespace
+{
+
+constexpr int FIRST_STROKE = 20211229;    ///< KiCad 7: "(stroke (width w) (type t))", before "(width w)"
+constexpr int FIRST_KNOCKOUT = 20220308;  ///< KiCad 7
+constexpr int FIRST_FILL_BOOL = 20241229; ///< KiCad 9: "(fill yes|no)", before "(fill solid|none)"
+
+/// A text or graphic shape in the file: a board item, or a child of a footprint.
+struct DrawNode
+{
+    int                       item = -1; ///< document index of the board item or footprint
+    std::unique_ptr<ItemTree> tree;
+    N                         node;
+};
+
+/// Find the file node of a parsed text or shape.
+bool openDrawing( const EditTarget& t, int aDocItem, int aDocChild, DrawNode& aOut, std::string& aError )
+{
+    aOut.item = docIndex( t, aDocItem );
+
+    if( aOut.item < 0 )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    aOut.tree = std::make_unique<ItemTree>( t.doc.Item( (size_t) aOut.item ).body );
+    aOut.node = aDocChild >= 0 ? aOut.tree->root.arg( (uint32_t) aDocChild ) : aOut.tree->root;
+
+    if( !aOut.node || !aOut.node.isList() )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    return true;
+}
+
+/// Whether an item or its footprint may be changed; says why not.
+bool drawingEditable( const EditTarget& t, const DrawNode& aNode, bool aInFootprint, std::string& aError )
+{
+    if( isLocked( aNode.tree->root ) || isLocked( aNode.node ) )
+    {
+        aError = Tr( "The item is locked. You can unlock it in KiCad." );
+        return false;
+    }
+
+    if( aInFootprint && t.board.version >= FIRST_FP_AFFINE_TRANSFORM )
+    {
+        aError = Tr( "The texts and graphics of a footprint cannot be edited in this KiCad version's files yet" );
+        return false;
+    }
+
+    return true;
+}
+
+/// The board layer a file calls aName, -1 if there is none.
+int layerNamed( const Board& b, std::string_view aName )
+{
+    for( size_t i = 0; i < b.layers.size(); ++i )
+    {
+        if( aName == b.layers[i].canonical || ( !b.layers[i].fileName.empty() && aName == b.layers[i].fileName ) )
+            return (int) i;
+    }
+
+    return -1;
+}
+
+bool validLayer( const Board& b, int aLayer )
+{
+    return aLayer >= 0 && aLayer < (int) b.layers.size();
+}
+
+/// A list node with other arguments, laid out as the node is (one per line, or all in a line).
+std::string withArguments( const std::string& aBody, N aNode, const std::vector<std::string>& aArguments )
+{
+    auto blank = []( const std::string& s )
+    { return s.find_first_not_of( " \t\r\n" ) == std::string::npos; };
+
+    size_t      end = aNode.first().end();
+    std::string sep, tail;
+
+    for( N c = aNode.arg( 0 ); c; c = c.next() )
+    {
+        if( sep.empty() && c.isList() && c.begin() > end )
+            sep = aBody.substr( end, c.begin() - end );
+
+        end = c.end();
+    }
+
+    if( aNode.end() > end + 1 )
+        tail = aBody.substr( end, aNode.end() - 1 - end );
+
+    if( sep.empty() || !blank( sep ) )
+        sep = " ";
+
+    if( !blank( tail ) || sep.find( '\n' ) == std::string::npos )
+        tail.clear();
+
+    std::string out = "(" + std::string( aNode.head() );
+
+    for( const std::string& a : aArguments )
+        out += sep + a;
+
+    return out + tail + ")";
+}
+
+/// A text's own string: "gr_text TEXT", "fp_text reference TEXT", "property NAME TEXT".
+N textValue( N aNode )
+{
+    N v = aNode.arg( aNode.head() == "gr_text" ? 0 : 1 );
+
+    if( v && v.isAtom() && !v.isString() && v.text() == "locked" ) // KiCad 5
+        v = v.next();
+
+    return v && v.isAtom() ? v : N();
+}
+
+bool isTextNode( N aNode )
+{
+    return aNode.head() == "gr_text" || aNode.head() == "fp_text" || aNode.head() == "property";
+}
+
+std::string lowerCase( std::string_view aText )
+{
+    std::string s( aText );
+
+    for( char& c : s )
+        c = (char) std::tolower( (unsigned char) c );
+
+    return s;
+}
+
+TextRole textRole( N aNode )
+{
+    if( aNode.head() == "gr_text" )
+        return TextRole::BOARD;
+
+    const std::string name = lowerCase( aNode.str( 0 ) );
+
+    if( name == "reference" )
+        return TextRole::REFERENCE;
+
+    if( name == "value" )
+        return TextRole::VALUE;
+
+    return aNode.head() == "property" ? TextRole::FIELD : TextRole::FOOTPRINT;
+}
+
+/// The stroke KiCad gives a text whose thickness is left to it.
+double automaticThickness( const TextProps& p )
+{
+    return std::min( p.width, p.height ) / ( p.bold ? 5.0 : 8.0 );
+}
+
+bool sameNumber( double a, double b )
+{
+    return std::fabs( a - b ) < 5e-7; // what the file can tell apart
+}
+
+/// "left top mirror" as the arguments of "(justify ...)", empty for a centred text.
+std::string justifyWords( const TextProps& p )
+{
+    std::string out;
+
+    if( p.hAlign != HAlign::CENTER )
+        out += p.hAlign == HAlign::LEFT ? " left" : " right";
+
+    if( p.vAlign != VAlign::CENTER )
+        out += p.vAlign == VAlign::TOP ? " top" : " bottom";
+
+    if( p.mirror )
+        out += " mirror";
+
+    return out;
+}
+
+std::string sizeText( const TextProps& p )
+{
+    return "(size " + FormatNumber( p.height ) + " " + FormatNumber( p.width ) + ")";
+}
+
+/// An "(effects ...)" node with the font and alignment of aProps; everything else in it stays.
+std::string effectsWith( const ItemTree& aTree, const ItemStyle& aStyle, N aEffects, const TextProps& aProps,
+                         bool aThickness )
+{
+    auto raw = [&]( N c ) { return aTree.body.substr( c.begin(), c.end() - c.begin() ); };
+
+    std::vector<std::string> font, late;
+    const std::string        thickness = "(thickness " + FormatNumber( aProps.thickness ) + ")";
+    N                        oldFont = aEffects.find( "font" );
+    bool                     hasThickness = false;
+
+    if( oldFont && oldFont.find( "face" ) )
+        font.push_back( raw( oldFont.find( "face" ) ) );
+
+    font.push_back( sizeText( aProps ) );
+
+    for( N c = oldFont ? oldFont.arg( 0 ) : N(); c; c = c.next() )
+    {
+        const std::string_view k = c.isList() ? c.head() : c.text();
+
+        if( k == "face" || k == "size" || k == "bold" || k == "italic" )
+            continue;
+
+        if( k == "line_spacing" )
+            font.push_back( raw( c ) );
+        else if( k == "thickness" )
+            hasThickness = true;
+        else
+            late.push_back( raw( c ) );
+    }
+
+    if( hasThickness || aThickness )
+        font.push_back( thickness );
+
+    if( aProps.bold )
+        font.push_back( aStyle.multiline ? "(bold yes)" : "bold" );
+
+    if( aProps.italic )
+        font.push_back( aStyle.multiline ? "(italic yes)" : "italic" );
+
+    font.insert( font.end(), late.begin(), late.end() );
+
+    std::vector<std::string> out;
+    const std::string        words = justifyWords( aProps );
+
+    if( oldFont )
+    {
+        out.push_back( withArguments( aTree.body, oldFont, font ) );
+    }
+    else
+    {
+        std::string f = "(font";
+
+        for( const std::string& a : font )
+            f += " " + a;
+
+        out.push_back( f + ")" );
+    }
+
+    if( !words.empty() )
+        out.push_back( "(justify" + words + ")" );
+
+    for( N c = aEffects.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isList() || ( c.head() != "font" && c.head() != "justify" ) )
+            out.push_back( raw( c ) );
+    }
+
+    return withArguments( aTree.body, aEffects, out );
+}
+
+/// Check what a dialog can get wrong in a text.
+bool validText( const Board& b, const TextProps& p, std::string& aError )
+{
+    constexpr double maxSize = 250.0; // KiCad's limit
+
+    if( p.text.find_first_not_of( " \t\r\n" ) == std::string::npos
+        && ( p.role == TextRole::BOARD || p.role == TextRole::REFERENCE || p.role == TextRole::FOOTPRINT ) )
+    {
+        aError = Tr( "The text is empty" );
+        return false;
+    }
+
+    if( !( p.width >= 0.001 && p.width <= maxSize && p.height >= 0.001 && p.height <= maxSize ) )
+    {
+        aError = Tr( "Invalid text size" );
+        return false;
+    }
+
+    if( !( p.thickness >= 0.0 && p.thickness <= maxSize ) || !std::isfinite( p.angle ) )
+    {
+        aError = Tr( "Invalid width" );
+        return false;
+    }
+
+    if( !validLayer( b, p.layer ) )
+    {
+        aError = Tr( "Invalid layer" );
+        return false;
+    }
+
+    const LayerKind kind = b.layers[(size_t) p.layer].kind;
+
+    if( kind == LayerKind::EDGE || kind == LayerKind::MARGIN )
+    {
+        aError = Tr( "Text cannot be on the board outline or margin layer" );
+        return false;
+    }
+
+    if( p.knockout && b.version < FIRST_KNOCKOUT )
+    {
+        aError = Tr( "Knockout text needs a board saved by KiCad 7 or newer" );
+        return false;
+    }
+
+    return true;
+}
+
+/// "(stroke (width w) (type default))", or "(width w)" in files older than KiCad 7.
+std::string strokeText( const Board& b, const ItemStyle& st, double aWidth )
+{
+    const std::string width = "(width " + FormatNumber( aWidth ) + ")";
+
+    if( b.version < FIRST_STROKE )
+        return width;
+
+    return st.multiline ? "(stroke\n\t\t\t" + width + "\n\t\t\t(type default)\n\t\t)"
+                        : "(stroke " + width + " (type default))";
+}
+
+std::string fillText( const Board& b, bool aFilled )
+{
+    if( b.version >= FIRST_FILL_BOOL )
+        return aFilled ? "(fill yes)" : "(fill no)";
+
+    return aFilled ? "(fill solid)" : "(fill none)";
+}
+
+bool validStroke( const Board& b, const ShapeProps& p, std::string& aError )
+{
+    if( !( p.width >= 0.0 && p.width <= 100.0 ) || ( p.width == 0.0 && !p.filled ) )
+    {
+        aError = Tr( "Invalid width" );
+        return false;
+    }
+
+    if( !validLayer( b, p.layer ) )
+    {
+        aError = Tr( "Invalid layer" );
+        return false;
+    }
+
+    return true;
+}
+
+/// Whether the corners given for a new shape make one.
+bool validPoints( ShapeType aType, const std::vector<Pt>& p )
+{
+    constexpr double tiny = 1e-4;
+    const size_t     want = aType == ShapeType::ARC ? 3 : 2;
+
+    for( const Pt& q : p )
+    {
+        if( !std::isfinite( q.x ) || !std::isfinite( q.y ) )
+            return false;
+    }
+
+    if( aType == ShapeType::POLY )
+    {
+        double area = 0.0;
+
+        for( size_t i = 0; i < p.size(); ++i )
+        {
+            const Pt &a = p[i], &c = p[( i + 1 ) % p.size()];
+            area += a.x * c.y - c.x * a.y;
+        }
+
+        return p.size() >= 3 && std::fabs( area ) > tiny * tiny;
+    }
+
+    if( p.size() != want )
+        return false;
+
+    const Pt d = p[1] - p[0];
+
+    if( aType == ShapeType::RECT )
+        return std::fabs( d.x ) > tiny && std::fabs( d.y ) > tiny;
+
+    if( aType == ShapeType::ARC )
+    {
+        const Pt e = p[2] - p[1];
+        return std::fabs( d.x * e.y - d.y * e.x ) > tiny * tiny;
+    }
+
+    return std::hypot( d.x, d.y ) > tiny;
+}
+
+/// The middle of the arc from a over b to c, which turns the way KiCad's arcs do.
+Pt arcMiddle( const Pt& a, const Pt& b, const Pt& c )
+{
+    auto       nm = []( double v ) { return std::round( v * 1e6 ) / 1e6; };
+    const Pt   p = b - a, q = c - a;
+    const double cross = 2.0 * ( p.x * q.y - p.y * q.x );
+    const double pp = p.x * p.x + p.y * p.y, qq = q.x * q.x + q.y * q.y;
+    const Pt     centre( nm( a.x + ( q.y * pp - p.y * qq ) / cross ), nm( a.y + ( p.x * qq - q.x * pp ) / cross ) );
+    double       sweep = std::atan2( c.y - centre.y, c.x - centre.x ) - std::atan2( a.y - centre.y, a.x - centre.x );
+
+    if( sweep < 0.0 )
+        sweep += 2.0 * std::acos( -1.0 );
+
+    const Pt     r = a - centre;
+    const double cs = std::cos( sweep / 2.0 ), sn = std::sin( sweep / 2.0 );
+    return Pt( nm( centre.x + r.x * cs - r.y * sn ), nm( centre.y + r.x * sn + r.y * cs ) );
+}
+
+/// Append one new board item in one undo step, on a line of its own like the last one.
+void appendItem( EditTarget& t, const std::string& aLabel, const std::string& aText )
+{
+    std::string ws = t.doc.LastItemWhitespace();
+    size_t      nl = ws.rfind( '\n' );
+    ws = nl == std::string::npos ? std::string( "\n" ) + ws : ws.substr( nl );
+
+    t.doc.Begin( aLabel );
+    t.doc.Append( aText, ws );
+    t.doc.Commit();
+}
+
+/// Replace the changed parts of a drawing's item in one undo step.
+bool commitDrawing( EditTarget& t, const DrawNode& aNode, const std::vector<Patch>& aPatches,
+                    const std::string& aLabel, std::string& aError )
+{
+    if( aPatches.empty() )
+    {
+        aError = Tr( "No change" );
+        return false;
+    }
+
+    t.doc.Begin( aLabel );
+    t.doc.Replace( aNode.item, applyPatches( aNode.tree->body, aPatches ) );
+    t.doc.Commit();
+    return true;
+}
+
+/// Read a text node; false if it is not a text of its own.
+bool readText( const Board& b, N aNode, TextProps& p )
+{
+    N value = isTextNode( aNode ) ? textValue( aNode ) : N();
+    N layer = aNode.find( "layer" ), at = aNode.find( "at" ), effects = aNode.find( "effects" );
+
+    if( !value || !layer || !at || !effects )
+        return false;
+
+    N angle = at.arg( 2 );
+    p = TextProps();
+    p.role = textRole( aNode );
+    p.text = std::string( value.text() );
+    p.layer = layerNamed( b, layer.str( 0 ) );
+    p.knockout = layer.hasAtom( "knockout" );
+    p.angle = angle && angle.isNumber() ? ParseNumber( angle.text() ) : 0.0;
+    p.visible = !( aNode.hasAtom( "hide" ) || aNode.flag( "hide" ) );
+
+    if( N font = effects.find( "font" ) )
+    {
+        if( N size = font.find( "size" ) )
+        {
+            p.height = size.num( 0, 1.0 );
+            p.width = size.num( 1, p.height );
+        }
+
+        p.bold = font.flag( "bold" );
+        p.italic = font.flag( "italic" );
+        N th = font.find( "thickness" );
+        p.thickness = th ? th.num( 0 ) : 0.0;
+    }
+
+    if( p.thickness <= 0.0 )
+        p.thickness = automaticThickness( p );
+
+    if( N j = effects.find( "justify" ) )
+    {
+        p.hAlign = j.hasAtom( "left" ) ? HAlign::LEFT : j.hasAtom( "right" ) ? HAlign::RIGHT : HAlign::CENTER;
+        p.vAlign = j.hasAtom( "top" ) ? VAlign::TOP : j.hasAtom( "bottom" ) ? VAlign::BOTTOM : VAlign::CENTER;
+        p.mirror = j.hasAtom( "mirror" );
+    }
+
+    return true;
+}
+
+} // anonymous namespace
+
+
+bool TextPropsOf( const EditTarget& t, int aText, TextProps& aOut, std::string& aError )
+{
+    if( aText < 0 || aText >= (int) t.board.texts.size() )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    const Text& text = t.board.texts[(size_t) aText];
+    DrawNode    d;
+
+    if( !openDrawing( t, text.docItem, text.docChild, d, aError ) )
+        return false;
+
+    if( !readText( t.board, d.node, aOut ) )
+    {
+        aError = Tr( "Text boxes, tables and dimension texts cannot be edited yet" );
+        return false;
+    }
+
+    return true;
+}
+
+
+bool AddText( EditTarget& t, const Pt& aPos, const TextProps& aProps, std::string& aError )
+{
+    TextProps p = aProps;
+    p.role = TextRole::BOARD;
+
+    if( !validText( t.board, p, aError ) )
+        return false;
+
+    if( p.thickness <= 0.0 )
+        p.thickness = automaticThickness( p );
+
+    const ItemStyle   st = styleOf( t.board );
+    const std::string words = justifyWords( p );
+    const double      angle = normalizeAngle( p.angle );
+    const std::string in = st.multiline ? "\n\t\t\t" : " ", deep = st.multiline ? "\n\t\t\t\t" : " ";
+    std::string       at = "(at " + FormatNumber( aPos.x ) + " " + FormatNumber( aPos.y );
+    std::string       font = "(font" + deep + sizeText( p ) + deep + "(thickness " + FormatNumber( p.thickness ) + ")";
+
+    if( st.multiline || angle != 0.0 )
+        at += " " + FormatNumber( angle );
+
+    if( p.bold )
+        font += deep + ( st.multiline ? "(bold yes)" : "bold" );
+
+    if( p.italic )
+        font += deep + ( st.multiline ? "(italic yes)" : "italic" );
+
+    font += st.multiline ? "\n\t\t\t)" : ")";
+
+    std::vector<std::string> tok { at + ")", "(layer " + layerToken( t.board, st, p.layer )
+                                                     + ( p.knockout ? " knockout)" : ")" ) };
+    const std::string        id = idToken( st );
+
+    if( !id.empty() )
+        tok.push_back( id );
+
+    tok.push_back( "(effects" + in + font + ( words.empty() ? std::string() : in + "(justify" + words + ")" )
+                   + ( st.multiline ? "\n\t\t)" : ")" ) );
+
+    appendItem( t, Tr( "Add text" ), assemble( st, ( "gr_text " + QuoteString( p.text ) ).c_str(), tok ) );
+    return true;
+}
+
+
+bool SetText( EditTarget& t, int aText, const TextProps& aProps, std::string& aError )
+{
+    TextProps now;
+
+    if( !TextPropsOf( t, aText, now, aError ) )
+        return false;
+
+    const Text& text = t.board.texts[(size_t) aText];
+    DrawNode    d;
+
+    if( !openDrawing( t, text.docItem, text.docChild, d, aError )
+        || !drawingEditable( t, d, text.docChild >= 0, aError ) )
+        return false;
+
+    TextProps p = aProps;
+    p.role = now.role;
+    p.visible = p.visible || p.role == TextRole::BOARD;
+    p.angle = std::isfinite( p.angle ) && !sameNumber( p.angle, now.angle ) ? normalizeAngle( p.angle ) : p.angle;
+
+    if( !validText( t.board, p, aError ) )
+        return false;
+
+    const bool automatic = p.thickness <= 0.0;
+
+    if( automatic )
+        p.thickness = automaticThickness( p );
+
+    const ItemStyle    st = styleOf( t.board );
+    const ItemTree&    tree = *d.tree;
+    std::vector<Patch> patches;
+    N                  layer = d.node.find( "layer" ), at = d.node.find( "at" ), effects = d.node.find( "effects" );
+
+    if( p.text != now.text )
+    {
+        N value = textValue( d.node );
+        patches.push_back( { value.begin(), value.end(), QuoteString( p.text ) } );
+
+        // KiCad 7 files may hold a reference or value twice, as a text and as a property
+        for( N c = tree.root.arg( 0 ); c && ( p.role == TextRole::REFERENCE || p.role == TextRole::VALUE );
+             c = c.next() )
+        {
+            if( c.isList() && c.begin() != d.node.begin() && isTextNode( c ) && textRole( c ) == p.role )
+            {
+                if( N v = textValue( c ) )
+                    patches.push_back( { v.begin(), v.end(), QuoteString( p.text ) } );
+            }
+        }
+    }
+
+    const bool angle = !sameNumber( p.angle, now.angle );
+    const bool thickness = !sameNumber( p.thickness, now.thickness );
+    const bool look = thickness || !sameNumber( p.width, now.width ) || !sameNumber( p.height, now.height )
+                      || p.bold != now.bold || p.italic != now.italic || p.hAlign != now.hAlign
+                      || p.vAlign != now.vAlign || p.mirror != now.mirror;
+
+    if( angle )
+    {
+        N a = at.arg( 2 );
+
+        if( a && a.isNumber() )
+            patches.push_back( { a.begin(), a.end(), FormatNumber( p.angle ) } );
+        else
+            patches.push_back( { at.arg( 1 ).end(), at.arg( 1 ).end(), " " + FormatNumber( p.angle ) } );
+    }
+
+    if( p.layer != now.layer || p.knockout != now.knockout )
+    {
+        patches.push_back( { layer.begin(), layer.end(), "(layer " + layerToken( t.board, st, p.layer )
+                                                                 + ( p.knockout ? " knockout)" : ")" ) } );
+    }
+
+    if( p.visible != now.visible )
+    {
+        N hide = d.node.find( "hide" );
+
+        for( N c = d.node.arg( 0 ); c && !hide; c = c.next() )
+        {
+            if( c.isAtom() && !c.isString() && c.text() == "hide" )
+                hide = c;
+        }
+
+        if( hide && p.visible )
+            removeChildWithWs( tree, hide, patches );
+        else if( hide )
+            patches.push_back( { hide.begin(), hide.end(), "(hide yes)" } );
+        else
+        {
+            size_t ws = layer.begin();
+
+            while( ws > 0 && std::isspace( (unsigned char) tree.body[ws - 1] ) )
+                --ws;
+
+            patches.push_back( { layer.end(), layer.end(), tree.body.substr( ws, layer.begin() - ws )
+                                                                   + ( st.multiline ? "(hide yes)" : "hide" ) } );
+        }
+    }
+
+    if( look )
+        patches.push_back( { effects.begin(), effects.end(), effectsWith( tree, st, effects, p, thickness ) } );
+
+    // the letters of an outline font, as KiCad drew them: it draws them again when they are missing
+    if( look || angle || p.text != now.text )
+    {
+        if( N cache = d.node.find( "render_cache" ) )
+            removeChildWithWs( tree, cache, patches );
+    }
+
+    return commitDrawing( t, d, patches, Tr( "Edit text" ), aError );
+}
+
+
+bool ShapePropsOf( const EditTarget& t, int aShape, ShapeProps& aOut, bool& aFillable, std::string& aError )
+{
+    if( aShape < 0 || aShape >= (int) t.board.shapes.size() )
+    {
+        aError = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    const Shape& shape = t.board.shapes[(size_t) aShape];
+    DrawNode     d;
+
+    if( !openDrawing( t, shape.docItem, shape.docChild, d, aError ) )
+        return false;
+
+    const std::string_view head = d.node.head();
+    const std::string_view kind = head.size() > 3 ? head.substr( 3 ) : std::string_view();
+    N                      layer = d.node.find( "layer" ), layers = d.node.find( "layers" );
+    N                      stroke = d.node.find( "stroke" );
+    N                      width = stroke ? stroke.find( "width" ) : d.node.find( "width" );
+
+    if( ( head.substr( 0, 3 ) != "gr_" && head.substr( 0, 3 ) != "fp_" ) || ( !layer && !layers ) || !width
+        || ( kind != "line" && kind != "rect" && kind != "circle" && kind != "arc" && kind != "poly" && kind != "curve" ) )
+    {
+        aError = Tr( "This graphic cannot be edited yet" );
+        return false;
+    }
+
+    aFillable = kind == "rect" || kind == "circle" || kind == "poly";
+    aOut.layer = layerNamed( t.board, layer ? layer.str( 0 ) : layers.str( 0 ) );
+    aOut.width = std::max( 0.0, width.num( 0 ) );
+    aOut.filled = aFillable && shape.filled;
+    return true;
+}
+
+
+bool AddShape( EditTarget& t, ShapeType aType, const std::vector<Pt>& aPoints, const ShapeProps& aProps,
+               std::string& aError )
+{
+    const Board& b = t.board;
+    ShapeProps   p = aProps;
+    const bool   fillable = aType == ShapeType::RECT || aType == ShapeType::CIRCLE || aType == ShapeType::POLY;
+    p.filled = p.filled && fillable;
+
+    if( p.width == 0.0 && validLayer( b, p.layer ) && b.layers[(size_t) p.layer].kind == LayerKind::EDGE )
+        p.width = 0.05;
+
+    if( !validStroke( b, p, aError ) )
+        return false;
+
+    if( aType == ShapeType::BEZIER || !validPoints( aType, aPoints ) )
+    {
+        aError = Tr( "The shape is too small" );
+        return false;
+    }
+
+    if( b.version < 20200000 && ( aType == ShapeType::RECT || aType == ShapeType::ARC || aType == ShapeType::POLY ) )
+    {
+        aError = Tr( "This board was saved by KiCad 5 or older. Save it once in a newer KiCad to add this shape." );
+        return false;
+    }
+
+    const ItemStyle          st = styleOf( b );
+    std::vector<std::string> tok;
+    const char*              head = "gr_line";
+
+    switch( aType )
+    {
+    case ShapeType::SEGMENT:
+        tok = { point( "start", aPoints[0] ), point( "end", aPoints[1] ) };
+        break;
+
+    case ShapeType::RECT:
+    {
+        head = "gr_rect";
+        const Pt &q = aPoints[0], &r = aPoints[1];
+        tok = { point( "start", Pt( std::min( q.x, r.x ), std::min( q.y, r.y ) ) ),
+                point( "end", Pt( std::max( q.x, r.x ), std::max( q.y, r.y ) ) ) };
+        break;
+    }
+
+    case ShapeType::CIRCLE:
+        head = "gr_circle";
+        tok = { point( "center", aPoints[0] ), point( "end", aPoints[1] ) };
+        break;
+
+    case ShapeType::ARC:
+    {
+        // KiCad keeps the ends of an arc in one sense of rotation; when it swaps them it puts the
+        // point in between to the arc's middle
+        head = "gr_arc";
+        const Pt   d = aPoints[1] - aPoints[0], e = aPoints[2] - aPoints[1];
+        const bool swap = d.x * e.y - d.y * e.x < 0.0;
+        tok = { point( "start", aPoints[swap ? 2 : 0] ),
+                point( "mid", swap ? arcMiddle( aPoints[2], aPoints[1], aPoints[0] ) : aPoints[1] ),
+                point( "end", aPoints[swap ? 0 : 2] ) };
+        break;
+    }
+
+    default:
+    {
+        head = "gr_poly";
+        std::string pts = st.multiline ? "(pts\n\t\t\t" : "(pts ";
+
+        for( size_t i = 0; i < aPoints.size(); ++i )
+            pts += ( i ? " " : "" ) + point( "xy", aPoints[i] );
+
+        tok = { pts + ( st.multiline ? "\n\t\t)" : ")" ) };
+        break;
+    }
+    }
+
+    const std::string layer = "(layer " + layerToken( b, st, p.layer ) + ")";
+    const std::string id = idToken( st );
+
+    if( b.version < FIRST_STROKE )
+        tok.push_back( layer );
+
+    tok.push_back( strokeText( b, st, p.width ) );
+
+    if( fillable && b.version >= 20200000 )
+        tok.push_back( fillText( b, p.filled ) );
+
+    if( b.version >= FIRST_STROKE )
+        tok.push_back( layer );
+
+    if( !id.empty() )
+        tok.push_back( id );
+
+    appendItem( t, Tr( "Add shape" ), assemble( st, head, tok ) );
+    return true;
+}
+
+
+bool SetShape( EditTarget& t, int aShape, const ShapeProps& aProps, std::string& aError )
+{
+    ShapeProps now;
+    bool       fillable = false;
+
+    if( !ShapePropsOf( t, aShape, now, fillable, aError ) )
+        return false;
+
+    const Board& b = t.board;
+    const Shape& shape = b.shapes[(size_t) aShape];
+    DrawNode     d;
+
+    if( !openDrawing( t, shape.docItem, shape.docChild, d, aError )
+        || !drawingEditable( t, d, shape.docChild >= 0, aError ) )
+        return false;
+
+    ShapeProps p = aProps;
+    p.filled = p.filled && fillable;
+
+    if( !validStroke( b, p, aError ) )
+        return false;
+
+    const ItemStyle    st = styleOf( b );
+    std::vector<Patch> patches;
+    N                  stroke = d.node.find( "stroke" );
+
+    if( !sameNumber( p.width, now.width ) )
+    {
+        N width = stroke ? stroke.find( "width" ) : d.node.find( "width" );
+        patches.push_back( { width.begin(), width.end(), "(width " + FormatNumber( p.width ) + ")" } );
+    }
+
+    if( p.filled != now.filled )
+    {
+        N fill = d.node.find( "fill" );
+
+        if( fill )
+        {
+            patches.push_back( { fill.begin(), fill.end(), fillText( b, p.filled ) } );
+        }
+        else
+        {
+            N after = stroke ? stroke : d.node.find( "width" );
+            patches.push_back( { after.end(), after.end(), " " + fillText( b, p.filled ) } );
+        }
+    }
+
+    if( p.layer != now.layer )
+    {
+        // copper graphics may be exposed too, on "layers": the opening moves along to an outer side
+        const Layer& L = b.layers[(size_t) p.layer];
+        N            layers = d.node.find( "layers" ), old = layers ? layers : d.node.find( "layer" );
+        const int    mask = layers && L.kind == LayerKind::COPPER && L.side != 0
+                                    ? layerNamed( b, L.side < 0 ? "B.Mask" : "F.Mask" ) : -1;
+        std::string  layer = "(layer " + layerToken( b, st, p.layer ) + ")";
+
+        if( mask >= 0 )
+            layer = "(layers " + layerToken( b, st, p.layer ) + " " + layerToken( b, st, mask ) + ")";
+
+        patches.push_back( { old.begin(), old.end(), layer } );
+
+        if( N margin = mask < 0 ? d.node.find( "solder_mask_margin" ) : N() )
+            removeChildWithWs( *d.tree, margin, patches );
+
+        if( N net = L.kind != LayerKind::COPPER ? d.node.find( "net" ) : N() )
+            removeChildWithWs( *d.tree, net, patches );
+    }
+
+    return commitDrawing( t, d, patches, Tr( "Edit shape" ), aError );
 }
 
 } // namespace kp
