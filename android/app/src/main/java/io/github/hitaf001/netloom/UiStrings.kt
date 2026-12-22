@@ -218,6 +218,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Run the design check first" -> R.string.t_run_the_design_check_first
     "Save ZIP…" -> R.string.t_save_zip
     "Done" -> R.string.t_done
+    "Layer" -> R.string.t_layer
     "Coordinates from the drill/place origin" -> R.string.t_coordinates_from_the_drill_place_origin
     "Rules: %@" -> R.string.t_rules
     "Rules: project file" -> R.string.t_rules_project_file
@@ -647,5 +648,27 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Moved to the front side" -> R.string.t_moved_to_the_front_side
     "The clipboard holds no schematic items." -> R.string.t_the_clipboard_holds_no_schematic_items
     "The clipboard holds no board items." -> R.string.t_the_clipboard_holds_no_board_items
+    "Add text" -> R.string.t_add_text
+    "Text properties" -> R.string.t_text_properties
+    "Shape properties" -> R.string.t_shape_properties
+    "Shape" -> R.string.t_shape
+    "Rectangle" -> R.string.t_rectangle
+    "Circle" -> R.string.t_circle
+    "Arc" -> R.string.t_arc
+    "Polygon" -> R.string.t_polygon
+    "Line width" -> R.string.t_line_width
+    "Filled" -> R.string.t_filled
+    "Height" -> R.string.t_height
+    "Angle" -> R.string.t_angle
+    "Automatic thickness" -> R.string.t_automatic_thickness
+    "Horizontal alignment" -> R.string.t_horizontal_alignment
+    "Vertical alignment" -> R.string.t_vertical_alignment
+    "Center" -> R.string.t_center
+    "Bold" -> R.string.t_bold
+    "Italic" -> R.string.t_italic
+    "Mirrored" -> R.string.t_mirrored
+    "Knockout" -> R.string.t_knockout
+    "Visible" -> R.string.t_visible
+    "Straight line" -> R.string.t_straight_line
     else -> null
 }

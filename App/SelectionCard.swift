@@ -170,6 +170,26 @@ struct SelectionCard: View {
                 }
                 .buttonStyle(.bordered)
             }
+
+            if store.selectedEditableTextProps != nil {
+                Button {
+                    store.openTextProperties()
+                } label: {
+                    Label("Text properties", systemImage: "textformat")
+                        .font(.callout)
+                }
+                .buttonStyle(.bordered)
+            }
+
+            if store.selectedEditableShapeProps != nil {
+                Button {
+                    store.openShapeProperties()
+                } label: {
+                    Label("Shape properties", systemImage: "square.on.circle")
+                        .font(.callout)
+                }
+                .buttonStyle(.bordered)
+            }
         }
         .padding(12)
     }

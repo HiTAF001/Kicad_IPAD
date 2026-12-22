@@ -190,6 +190,12 @@ struct ContentView: View {
                                             .transition(.move(edge: .top).combined(with: .opacity))
                                     }
 
+                                    if store.shapeDrawTool != nil {
+                                        ShapeDrawBar()
+                                            .zIndex(1)
+                                            .transition(.move(edge: .top).combined(with: .opacity))
+                                    }
+
                                     if store.zoneFillRunning {
                                         ZoneFillProgressBar()
                                             .transition(.move(edge: .top).combined(with: .opacity))
@@ -338,6 +344,8 @@ struct ContentView: View {
             }
             .sheet(item: $store.activeSheet, onDismiss: {
                 store.zoneSheetMode = nil
+                store.textSheetMode = nil
+                store.shapeSheetState = nil
                 store.clearPendingLabel()
             }) { sheet in
                 Group {
@@ -353,6 +361,11 @@ struct ContentView: View {
                             .presentationDetents([.medium, .large])
                     case .zoneProperties:
                         ZonePropertiesSheet()
+                    case .textProperties:
+                        TextPropertiesSheet()
+                    case .shapeProperties:
+                        ShapePropertiesSheet()
+                            .presentationDetents([.medium, .large])
                     case .schLabel:
                         SchematicLabelSheet()
                             .presentationDetents([.medium])

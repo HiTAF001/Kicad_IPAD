@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Ejecutar primero la comprobación</string>
     <string name="t_save_zip">Guardar ZIP…</string>
     <string name="t_done">Listo</string>
+    <string name="t_layer">Capa</string>
     <string name="t_coordinates_from_the_drill_place_origin">Coordenadas desde el origen de taladro/colocación</string>
     <string name="t_rules">Reglas: %1$s</string>
     <string name="t_rules_project_file">Reglas: archivo de proyecto</string>
@@ -641,4 +642,26 @@
     <string name="t_moved_to_the_front_side">Movido a la cara superior</string>
     <string name="t_the_clipboard_holds_no_schematic_items">El portapapeles no contiene elementos del esquema.</string>
     <string name="t_the_clipboard_holds_no_board_items">El portapapeles no contiene elementos de la placa.</string>
+    <string name="t_add_text">Añadir texto</string>
+    <string name="t_text_properties">Propiedades del texto</string>
+    <string name="t_shape_properties">Propiedades de la forma</string>
+    <string name="t_shape">Forma</string>
+    <string name="t_rectangle">Rectángulo</string>
+    <string name="t_circle">Círculo</string>
+    <string name="t_arc">Arco</string>
+    <string name="t_polygon">Polígono</string>
+    <string name="t_line_width">Ancho de línea</string>
+    <string name="t_filled">Relleno</string>
+    <string name="t_height">Altura</string>
+    <string name="t_angle">Ángulo</string>
+    <string name="t_automatic_thickness">Grosor automático</string>
+    <string name="t_horizontal_alignment">Alineación horizontal</string>
+    <string name="t_vertical_alignment">Alineación vertical</string>
+    <string name="t_center">Centro</string>
+    <string name="t_bold">Negrita</string>
+    <string name="t_italic">Cursiva</string>
+    <string name="t_mirrored">Reflejado</string>
+    <string name="t_knockout">Calado</string>
+    <string name="t_visible">Visible</string>
+    <string name="t_straight_line">Línea recta</string>
 </resources>

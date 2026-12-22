@@ -399,7 +399,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         fitBottomInsetPx = fitBottomInsetPx,
                         onRenderError = viewModel::handleRenderError,
                         zonePolygon = state.zonePreviewPoints,
-                        zoneColorArgb = state.activeCopperColorArgb,
+                        zoneColorArgb = state.previewColorArgb,
                         selectRect = state.selectRect,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -500,6 +500,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     onToggleDrawTool = viewModel::toggleDrawTool,
                                     onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
                                     onFillZones = viewModel::fillZones,
+                                    onAddText = viewModel::openAddText,
+                                    onStartShapeDraw = viewModel::startShapeDrawTool,
                                     onRotate = viewModel::rotateSelection,
                                     onFlip = viewModel::flipGroup,
                                     onDelete = viewModel::deleteSelection,
@@ -532,6 +534,19 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onDone = viewModel::finishZoneDraw,
                                     )
                                 }
+                                val shapeKind = state.shapeDrawTool
+                                if (shapeKind != null) {
+                                    ShapeDrawBar(
+                                        state = state,
+                                        kind = shapeKind,
+                                        onSelectLayer = viewModel::setShapeDrawLayer,
+                                        onSelectWidth = viewModel::setShapeDrawWidth,
+                                        onToggleFilled = viewModel::toggleShapeDrawFilled,
+                                        onUndoPoint = viewModel::undoShapePoint,
+                                        onCancel = viewModel::cancelShapeDraw,
+                                        onFinish = viewModel::finishShapeDraw,
+                                    )
+                                }
                                 if (state.zoneFillRunning) {
                                     ZoneFillProgressBar(
                                         progress = state.zoneFillProgress,
@@ -551,6 +566,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
 
                         val selection = state.selection
                         if (showSelectionCard && selection != null) {
+                            val canEditText = remember(selection, state.boardGeneration, state.editMode, state.canEdit) {
+                                viewModel.canEditSelectedText(state)
+                            }
+                            val canEditShape = remember(selection, state.boardGeneration, state.editMode, state.canEdit) {
+                                viewModel.canEditSelectedShape(state)
+                            }
                             SelectionCard(
                                 state = state,
                                 selection = selection,
@@ -562,6 +583,10 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 onShowNetOnSheet = viewModel::showNetOnSheet,
                                 onNextCandidate = viewModel::nextCandidate,
                                 onEditZoneProperties = viewModel::openZoneProperties,
+                                canEditText = canEditText,
+                                canEditShape = canEditShape,
+                                onEditTextProperties = viewModel::openTextProperties,
+                                onEditShapeProperties = viewModel::openShapeProperties,
                                 onShowInOtherView = viewModel::showInOtherView,
                                 modifier = Modifier
                                     .align(
@@ -584,7 +609,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         top = when {
                                             isWide && state.isFullScreen -> 64.dp
                                             isWide && state.editMode && (
-                                                state.drawTool || state.zoneDrawTool || state.zoneFillRunning ||
+                                                state.drawTool || state.zoneDrawTool || state.shapeDrawTool != null ||
+                                                    state.zoneFillRunning ||
                                                     state.schematicWireTool || state.schematicPlaceTool != null
                                                 ) -> 118.dp
                                             isWide && state.editMode -> 68.dp
@@ -962,6 +988,31 @@ private fun EditSheetContent(
                     mode = mode,
                     onAdd = viewModel::addZone,
                     onSave = viewModel::setZoneProperties,
+                    onDismiss = viewModel::closeEditSheet,
+                    modifier = modifier,
+                )
+            }
+        }
+        EditSheet.TEXT_PROPERTIES -> {
+            val mode = state.textSheetMode
+            if (mode != null) {
+                TextPropertiesPanel(
+                    state = state,
+                    mode = mode,
+                    onAdd = viewModel::addText,
+                    onSave = viewModel::setTextProperties,
+                    onDismiss = viewModel::closeEditSheet,
+                    modifier = modifier,
+                )
+            }
+        }
+        EditSheet.SHAPE_PROPERTIES -> {
+            val sheetState = state.shapeSheetState
+            if (sheetState != null) {
+                ShapePropertiesPanel(
+                    state = state,
+                    sheet = sheetState,
+                    onSave = viewModel::setShapeProperties,
                     onDismiss = viewModel::closeEditSheet,
                     modifier = modifier,
                 )

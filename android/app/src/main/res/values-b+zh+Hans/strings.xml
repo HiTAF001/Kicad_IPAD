@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">请先运行设计检查</string>
     <string name="t_save_zip">保存 ZIP…</string>
     <string name="t_done">完成</string>
+    <string name="t_layer">层</string>
     <string name="t_coordinates_from_the_drill_place_origin">坐标以钻孔/贴片原点为准</string>
     <string name="t_rules">规则：%1$s</string>
     <string name="t_rules_project_file">规则：项目文件</string>
@@ -641,4 +642,26 @@
     <string name="t_moved_to_the_front_side">已移至顶面</string>
     <string name="t_the_clipboard_holds_no_schematic_items">剪贴板中没有原理图项目。</string>
     <string name="t_the_clipboard_holds_no_board_items">剪贴板中没有电路板项目。</string>
+    <string name="t_add_text">添加文字</string>
+    <string name="t_text_properties">文字属性</string>
+    <string name="t_shape_properties">图形属性</string>
+    <string name="t_shape">图形</string>
+    <string name="t_rectangle">矩形</string>
+    <string name="t_circle">圆</string>
+    <string name="t_arc">圆弧</string>
+    <string name="t_polygon">多边形</string>
+    <string name="t_line_width">线宽</string>
+    <string name="t_filled">填充</string>
+    <string name="t_height">高度</string>
+    <string name="t_angle">角度</string>
+    <string name="t_automatic_thickness">自动线宽</string>
+    <string name="t_horizontal_alignment">水平对齐</string>
+    <string name="t_vertical_alignment">垂直对齐</string>
+    <string name="t_center">居中</string>
+    <string name="t_bold">粗体</string>
+    <string name="t_italic">斜体</string>
+    <string name="t_mirrored">镜像</string>
+    <string name="t_knockout">镂空</string>
+    <string name="t_visible">可见</string>
+    <string name="t_straight_line">直线</string>
 </resources>

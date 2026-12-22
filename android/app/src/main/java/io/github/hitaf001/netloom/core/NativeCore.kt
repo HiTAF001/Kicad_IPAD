@@ -1235,4 +1235,75 @@ object NativeCore {
     /** Replaces a copper zone's outer outline in one undo step. Throws [NetloomException]. */
     @JvmStatic
     external fun editSetZoneOutline(doc: Long, board: Long, zone: Int, xy: DoubleArray)
+
+    // ---- Texts and graphic shapes (jni_draw.cpp) --------------------------------------------
+
+    /** How many [ItemType.TEXT] or [ItemType.SHAPE] items the board has. */
+    @JvmStatic
+    external fun boardDrawingCount(board: Long, type: Int): Int
+
+    /**
+     * Numeric fields of `kp_text_props`, or `null` if the item cannot be edited:
+     * 0 role, 1 layer, 2 width, 3 height, 4 thickness, 5 angle, 6 h_align, 7 v_align,
+     * 8 bold, 9 italic, 10 mirrored, 11 knockout, 12 visible.
+     */
+    @JvmStatic
+    external fun docTextPropsNumbers(doc: Long, board: Long, item: IntArray): DoubleArray?
+
+    @JvmStatic
+    external fun docTextPropsText(doc: Long, board: Long, item: IntArray): String?
+
+    /**
+     * Adds a board text at ([x], [y]) in one undo step.
+     * [ints] = `[layer, h_align, v_align, bold, italic, mirrored, knockout, visible]`;
+     * [doubles] = `[width, height, thickness, angle]`.
+     */
+    @JvmStatic
+    external fun editAddText(
+        doc: Long,
+        board: Long,
+        x: Double,
+        y: Double,
+        text: String,
+        ints: IntArray,
+        doubles: DoubleArray,
+    )
+
+    /** Patches an existing text's properties in one undo step. Throws [NetloomException]. */
+    @JvmStatic
+    external fun editSetText(
+        doc: Long,
+        board: Long,
+        item: IntArray,
+        text: String,
+        ints: IntArray,
+        doubles: DoubleArray,
+    )
+
+    /** Numeric fields of `kp_shape_props`, or `null`: 0 kind, 1 layer, 2 width, 3 filled (0/1). */
+    @JvmStatic
+    external fun docShapeProps(doc: Long, board: Long, item: IntArray): DoubleArray?
+
+    /** Adds a graphic shape in one undo step. [xy] = interleaved `x, y` pairs (mm). */
+    @JvmStatic
+    external fun editAddShape(
+        doc: Long,
+        board: Long,
+        xy: DoubleArray,
+        kind: Int,
+        layer: Int,
+        width: Double,
+        filled: Boolean,
+    )
+
+    /** Patches a graphic shape's layer, line width or fill in one undo step. */
+    @JvmStatic
+    external fun editSetShape(
+        doc: Long,
+        board: Long,
+        item: IntArray,
+        layer: Int,
+        width: Double,
+        filled: Boolean,
+    )
 }

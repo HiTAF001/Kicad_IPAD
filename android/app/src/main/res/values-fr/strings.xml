@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Lancer d’abord la vérification</string>
     <string name="t_save_zip">Enregistrer le ZIP…</string>
     <string name="t_done">OK</string>
+    <string name="t_layer">Couche</string>
     <string name="t_coordinates_from_the_drill_place_origin">Coordonnées depuis l’origine perçage/placement</string>
     <string name="t_rules">Règles : %1$s</string>
     <string name="t_rules_project_file">Règles : fichier projet</string>
@@ -641,4 +642,26 @@
     <string name="t_moved_to_the_front_side">Déplacé vers la face avant</string>
     <string name="t_the_clipboard_holds_no_schematic_items">Le presse-papiers ne contient aucun élément de schéma.</string>
     <string name="t_the_clipboard_holds_no_board_items">Le presse-papiers ne contient aucun élément de carte.</string>
+    <string name="t_add_text">Ajouter un texte</string>
+    <string name="t_text_properties">Propriétés du texte</string>
+    <string name="t_shape_properties">Propriétés de la forme</string>
+    <string name="t_shape">Forme</string>
+    <string name="t_rectangle">Rectangle</string>
+    <string name="t_circle">Cercle</string>
+    <string name="t_arc">Arc</string>
+    <string name="t_polygon">Polygone</string>
+    <string name="t_line_width">Largeur de ligne</string>
+    <string name="t_filled">Rempli</string>
+    <string name="t_height">Hauteur</string>
+    <string name="t_angle">Angle</string>
+    <string name="t_automatic_thickness">Épaisseur automatique</string>
+    <string name="t_horizontal_alignment">Alignement horizontal</string>
+    <string name="t_vertical_alignment">Alignement vertical</string>
+    <string name="t_center">Centre</string>
+    <string name="t_bold">Gras</string>
+    <string name="t_italic">Italique</string>
+    <string name="t_mirrored">Miroir</string>
+    <string name="t_knockout">Évidé</string>
+    <string name="t_visible">Visible</string>
+    <string name="t_straight_line">Ligne droite</string>
 </resources>

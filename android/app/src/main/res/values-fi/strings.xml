@@ -212,6 +212,7 @@
     <string name="t_run_the_design_check_first">Suorita ensin suunnittelutarkistus</string>
     <string name="t_save_zip">Tallenna ZIP…</string>
     <string name="t_done">Valmis</string>
+    <string name="t_layer">Kerros</string>
     <string name="t_coordinates_from_the_drill_place_origin">Koordinaatit poraus-/ladontaorigosta</string>
     <string name="t_rules">Säännöt: %1$s</string>
     <string name="t_rules_project_file">Säännöt: projektitiedosto</string>
@@ -641,4 +642,26 @@
     <string name="t_moved_to_the_front_side">Siirretty etupuolelle</string>
     <string name="t_the_clipboard_holds_no_schematic_items">Leikepöydällä ei ole kaavion kohteita.</string>
     <string name="t_the_clipboard_holds_no_board_items">Leikepöydällä ei ole piirilevyn kohteita.</string>
+    <string name="t_add_text">Lisää teksti</string>
+    <string name="t_text_properties">Tekstin ominaisuudet</string>
+    <string name="t_shape_properties">Muodon ominaisuudet</string>
+    <string name="t_shape">Muoto</string>
+    <string name="t_rectangle">Suorakulmio</string>
+    <string name="t_circle">Ympyrä</string>
+    <string name="t_arc">Kaari</string>
+    <string name="t_polygon">Monikulmio</string>
+    <string name="t_line_width">Viivan leveys</string>
+    <string name="t_filled">Täytetty</string>
+    <string name="t_height">Korkeus</string>
+    <string name="t_angle">Kulma</string>
+    <string name="t_automatic_thickness">Automaattinen paksuus</string>
+    <string name="t_horizontal_alignment">Vaakatasaus</string>
+    <string name="t_vertical_alignment">Pystytasaus</string>
+    <string name="t_center">Keski</string>
+    <string name="t_bold">Lihavoitu</string>
+    <string name="t_italic">Kursivoitu</string>
+    <string name="t_mirrored">Peilattu</string>
+    <string name="t_knockout">Aukotettu</string>
+    <string name="t_visible">Näkyvä</string>
+    <string name="t_straight_line">Suora viiva</string>
 </resources>

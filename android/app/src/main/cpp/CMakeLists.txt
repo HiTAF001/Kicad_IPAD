@@ -22,6 +22,7 @@ add_library( netloom SHARED
     jni_scene.cpp
     jni_zones.cpp
     jni_select.cpp
+    jni_draw.cpp
 )
 target_compile_options( netloom PRIVATE -Wall -Wextra -Wno-unused-parameter )
 target_link_libraries( netloom PRIVATE kpcore GLESv3 EGL log android )

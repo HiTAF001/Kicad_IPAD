@@ -87,6 +87,8 @@ shoot_set() {
     shoot "${prefix}57-cross-probe" --es openSample pic_programmer --es demo crossprobe
     shoot "${prefix}58-select-3d" --es openSample pic_programmer --es demo select3d
     shoot "${prefix}59-schematic-paste" --es openSample pic_programmer_sch --es demo schpaste
+    shoot "${prefix}60-text-properties" --es openSample pic_programmer --es demo textprops
+    shoot "${prefix}61-draw-shape" --es openSample pic_programmer --es demo drawshape
 }
 
 adb logcat -c || true
