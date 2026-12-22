@@ -882,8 +882,9 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate", "erc":
-            // the symbol library, a placed symbol, fields, wire tool, label sheet, annotate sheet or ERC over a schematic in edit mode
+        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate", "erc", "schpaste":
+            // the symbol library, a placed symbol, fields, wire tool, label sheet, annotate sheet, ERC or a
+            // copied and pasted symbol over a schematic in edit mode
             symbolDemo = demo
             editMode = true
 
@@ -3022,6 +3023,33 @@ final class BoardStore: ObservableObject {
                 activeSheet = .fields
             }
 
+            return
+        }
+
+        if demo == "schpaste" {
+            // a symbol taken with a selection rectangle, copied, and pasted to the right of the sheet
+            guard let board else { return }
+
+            setSelectTool(true)
+
+            guard let fp = board.footprints.first(where: { entry in
+                      !entry.reference.hasPrefix("#")
+                          && (board.bounds(of: .symbol(Int32(entry.id)), wholeNet: false).map { $0.width >= 5 } ?? false)
+                  }),
+                  let b = board.bounds(of: .symbol(Int32(fp.id)), wholeNet: false) else { return }
+
+            let found = board.pickRect(from: SIMD2(b.minX - 5, b.minY - 5), to: SIMD2(b.maxX + 5, b.maxY + 5),
+                                       inside: true, visible: visibilityBytes(), hiddenKinds: hiddenKindMask(),
+                                       flipped: flipped)
+            setGroup(found)
+
+            guard copyGroup() else { return }
+
+            let sheet = board.bounds
+            lastTapPoint = SIMD2(sheet.maxX + 30, (sheet.minY + sheet.maxY) / 2)
+            pasteClipboard()
+            focus(on: BoardBounds(minX: sheet.minX, minY: sheet.minY, maxX: sheet.maxX + 30 + b.width, maxY: sheet.maxY),
+                  minSize: 30, reserveRight: true)
             return
         }
 
