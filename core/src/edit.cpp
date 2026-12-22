@@ -1278,6 +1278,65 @@ bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, doub
 }
 
 
+/// Flip a dimension (free, or a footprint's in board coordinates): layer, points and its text.
+static void flipDimensionNode( const Board& aBoard, const ItemTree& aTree, N aDim,
+                               const std::function<Pt( const Pt& )>& aMirror, bool aLeftRight,
+                               std::vector<Patch>& aPatches )
+{
+    if( N lay = aDim.find( "layer" ) )
+        patchLayerNode( aBoard, lay, aPatches );
+
+    if( N pts = aDim.find( "pts" ) )
+        flipPointsRec( pts, aMirror, aPatches );
+
+    // the crossbar stays on its side of the mirrored points: an aligned dimension's height changes
+    // sign, an orthogonal one's only when it is offset along the flip (horizontal: top/bottom)
+    N    type = aDim.find( "type" );
+    N    height = aDim.find( "height" );
+    bool negate = false;
+
+    if( type && height && height.arg( 0 ).isNumber() )
+    {
+        if( type.str( 0 ) == "aligned" )
+        {
+            negate = true;
+        }
+        else if( type.str( 0 ) == "orthogonal" )
+        {
+            N    o = aDim.find( "orientation" );
+            bool vertical = o && o.arg( 0 ).isNumber() && o.num( 0 ) != 0.0;
+            negate = vertical == aLeftRight;
+        }
+    }
+
+    if( negate )
+    {
+        N h = height.arg( 0 );
+        aPatches.push_back( { h.begin(), h.end(), FormatNumber( -height.num( 0 ) ) } );
+    }
+
+    if( N gt = aDim.find( "gr_text" ) )
+    {
+        bool layerChanged = false;
+
+        if( N lay = gt.find( "layer" ) )
+            layerChanged = patchLayerNode( aBoard, lay, aPatches );
+
+        if( N at = gt.find( "at" ) )
+        {
+            Pt     p = aMirror( Pt( at.num( 0 ), at.num( 1 ) ) );
+            N      a = at.arg( 2 );
+            bool   hasAngle = a && a.isNumber();
+            double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
+            double newA = aLeftRight ? -oldA : 180.0 - oldA;
+            aPatches.push_back( rewriteAtSetAngle( aTree, at, &p, newA, hasAngle ) );
+        }
+
+        patchTextEffects( aTree, gt, false, layerChanged, aPatches );
+    }
+}
+
+
 bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt& aCentre, int aDirection,
                         std::string& aOut, std::string& aError )
 {
@@ -1445,6 +1504,11 @@ bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt&
             // pre-KiCad 11 footprint zones store vertices in board coordinates
             flipZoneNode( aBoard, c, affine ? std::function<Pt( const Pt& )>( negY ) : mirror, patches );
         }
+        else if( h == "dimension" && !affine )
+        {
+            // so do its dimensions (a KiCad 11 file's are not known yet: left as they are)
+            flipDimensionNode( aBoard, tree, c, mirror, lr, patches );
+        }
     }
 
     aOut = applyPatches( tree.body, patches );
@@ -1567,31 +1631,7 @@ bool flipNonFootprintItem( EditTarget& t, int aDoc, const std::string& aLabel, c
     }
     else if( h == "dimension" )
     {
-        if( N lay = root.find( "layer" ) )
-            patchLayerNode( t.board, lay, patches );
-
-        if( N pts = root.find( "pts" ) )
-            flipPointsRec( pts, mirror, patches );
-
-        if( N gt = root.find( "gr_text" ) )
-        {
-            bool layerChanged = false;
-
-            if( N lay = gt.find( "layer" ) )
-                layerChanged = patchLayerNode( t.board, lay, patches );
-
-            if( N at = gt.find( "at" ) )
-            {
-                Pt     p = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
-                N      a = at.arg( 2 );
-                bool   hasAngle = a && a.isNumber();
-                double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
-                double newA = aLeftRight ? -oldA : 180.0 - oldA;
-                patches.push_back( rewriteAtSetAngle( tree, at, &p, newA, hasAngle ) );
-            }
-
-            patchTextEffects( tree, gt, false, layerChanged, patches );
-        }
+        flipDimensionNode( t.board, tree, root, mirror, aLeftRight, patches );
     }
     else
     {
