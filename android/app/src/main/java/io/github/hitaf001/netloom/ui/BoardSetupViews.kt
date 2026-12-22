@@ -1468,7 +1468,8 @@ private fun RuleNumberField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
-        suffix = suffix?.let { s -> { Text(s) } },
+        // not the field's own suffix: that one hides while the field is empty
+        trailingIcon = suffix?.let { s -> { Text(s, modifier = Modifier.padding(end = 12.dp)) } },
         singleLine = true,
         isError = errorText != null,
         supportingText = errorText?.let { msg -> { Text(msg) } },
