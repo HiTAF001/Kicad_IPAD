@@ -88,6 +88,11 @@ cmake --build build
 ./build/kpcli render samples/pic_programmer.kicad_pcb net.png 1600 --pick 110.49 78.867 --net
 ./build/kpcli edit samples/pic_programmer.kicad_pcb out.kicad_pcb move C1 2.54 0 rotate C2 90 \
       field C1 Value 470uF delete P101 undo                                  # edit, save, reopen
+./build/kpcli pickrect samples/pic_programmer.kicad_pcb 100 70 160 115 touch # what a drag rectangle selects
+./build/kpcli edit samples/pic_programmer.kicad_pcb out.kicad_pcb flipitems rect:100:70:160:115:touch lr
+./build/kpcli copy samples/pic_programmer.kicad_pcb fp:C1,fp:C2 100 70 clip.txt   # KiCad's clipboard text
+./build/kpcli edit samples/ecc83-pp.kicad_pcb out.kicad_pcb paste clip.txt 120 80
+./build/kpcli cross samples/pic_programmer.kicad_pcb samples/pic_programmer.kicad_sch   # board <-> schematic
 ./build/kpcli drc samples/pic_programmer.kicad_pcb                           # design rule check
 ./build/kpcli fab samples/pic_programmer.kicad_pcb out/                      # Gerber, drill, BOM, CPL, ZIP
 ./build/kpcli render out/ gerber.png 1600                                    # Gerber folder, ZIP, or single file
@@ -110,6 +115,9 @@ Validation (using KiCad 7's own Python API as reference):
 
 - **Ratsnest:** On 71 boards readable by KiCad 7, missing connection counts match KiCad's `GetUnconnectedCount()` exactly.
 - **Editing:** Random move/rotate/field changes on 40 boards; Netloom-saved files compared against the same operations via KiCad API (footprint position and angle, every pad position and angle, ref/value text position and angle): 0 differences.
+- **Several items at once** (`tools/oracle/group_edit_check.py`, KiCad 10): drag rectangles on 20 boards, Netloom's selection against KiCad's `HitTest(BOX2I)` (88/120 the same; the rest are text boxes, which KiCad takes from font metrics and Netloom from the drawn strokes, and empty texts, which KiCad selects), then move / rotate / delete / flip of that selection against pcbnew doing the same: 274 of 275 edits and 109 of 110 flips the same (the one left: KiCad re-rounds the arc points of a curved zone by up to 12 nm when it flips), undo byte for byte 275/275. Locked items are skipped as KiCad's default "Skip Locked Items". Length-tuning tracks are left out of flips: KiCad builds a flipped tuning meander differently on every load, its own file too.
+- **Clipboard** (`tools/oracle/clipboard_check.py`): copy writes KiCad's clipboard text; loaded by pcbnew it equals the shifted originals and KiCad's own formatter's text, and paste (from Netloom's or KiCad's text) equals pcbnew duplicating the same items, with fresh UUIDs and nets by name: 74 of 74 rectangles on 20 boards. Pasting Netloom's text into KiCad's own window was not tried by hand.
+- **Cross-probing** (`tools/oracle/cross_check.py`): which footprint belongs to which symbol, against the netlist `kicad-cli` exports (sheet path + UUID): 17 demos, 3907 of 4105 footprints linked, 0 differences. Schematic group rotate / mirror (`tools/oracle/sch_group_check.py`): netlist before and after the same, 54/54.
 - All edits undone → file byte-identical to original (ctest).
 - **DRC:** 267 of 274 geometric violation pairs match KiCad 7's DRC exactly; remaining differences are documented cases (no `.kicad_dru` custom rules in that measurement, behavioral differences between KiCad 7 and current KiCad). `.kicad_dru` track width / via diameter / drill rules added later: in 34 cases every violation matches KiCad 10's (`tools/oracle/dru_drc_check.py`).
   Differential pair gap and unconnected length (net class + `.kicad_dru`): on synthetic board 15 rule cases and on KiCad's paired demo boards (strict rules 3175 violations) every violation matches KiCad 10's (`tools/oracle/dp_drc_check.py`).
