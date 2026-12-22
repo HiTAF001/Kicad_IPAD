@@ -1540,6 +1540,7 @@ private fun TrackWidthDialog(
     onConfirm: (Double) -> String?,
     onDismiss: () -> Unit,
 ) {
+    val invalidNumber = tr("Enter a valid number")
     var text by remember { mutableStateOf(initialWidth?.let { formatMillimetres(it) }.orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
@@ -1565,7 +1566,7 @@ private fun TrackWidthDialog(
             TextButton(
                 onClick = {
                     val v = parseRuleNumber(text)
-                    error = if (v == null) tr("Enter a valid number") else onConfirm(v)
+                    error = if (v == null) invalidNumber else onConfirm(v)
                 },
             ) {
                 Text(tr("OK"))
@@ -1586,6 +1587,7 @@ private fun ViaSizeDialog(
     onConfirm: (PredefinedViaSize) -> String?,
     onDismiss: () -> Unit,
 ) {
+    val invalidNumber = tr("Enter a valid number")
     var diaText by remember { mutableStateOf(initial?.let { formatMillimetres(it.diameter) }.orEmpty()) }
     var drillText by remember { mutableStateOf(initial?.let { formatMillimetres(it.drill) }.orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -1628,7 +1630,7 @@ private fun ViaSizeDialog(
                     val dia = parseRuleNumber(diaText)
                     val drill = parseRuleNumber(drillText)
                     error = if (dia == null || drill == null) {
-                        tr("Enter a valid number")
+                        invalidNumber
                     } else {
                         onConfirm(PredefinedViaSize(dia, drill))
                     }
@@ -1652,6 +1654,7 @@ private fun DiffPairSizeDialog(
     onConfirm: (PredefinedDiffPairSize) -> String?,
     onDismiss: () -> Unit,
 ) {
+    val invalidNumber = tr("Enter a valid number")
     var widthText by remember { mutableStateOf(initial?.let { formatMillimetres(it.width) }.orEmpty()) }
     var gapText by remember { mutableStateOf(initial?.let { formatMillimetres(it.gap) }.orEmpty()) }
     var viaGapText by remember { mutableStateOf(initial?.let { formatMillimetres(it.viaGap) }.orEmpty()) }
@@ -1708,7 +1711,7 @@ private fun DiffPairSizeDialog(
                     val g = parseRuleNumber(gapText)
                     val vg = if (viaGapText.trim().isEmpty()) 0.0 else parseRuleNumber(viaGapText)
                     error = if (w == null || g == null || vg == null) {
-                        tr("Enter a valid number")
+                        invalidNumber
                     } else {
                         onConfirm(PredefinedDiffPairSize(w, g, vg))
                     }
