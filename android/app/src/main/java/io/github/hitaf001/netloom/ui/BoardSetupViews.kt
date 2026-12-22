@@ -254,6 +254,9 @@ fun BoardSetupPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // read here: callbacks cannot read strings
+    val invalidNumber = tr("Enter a valid number")
+    val editFailed = tr("The edit could not be made.")
     val holder = remember(board, seedPower) {
         val opened = openRules()
         ProjectRulesHolder(opened?.first, opened?.second)
@@ -320,7 +323,7 @@ fun BoardSetupPanel(
             val oldText = formatRuleValue(handle.rule(spec.key), spec.isInt)
             constraintTexts[spec.key] = oldText
             constraintLoaded[spec.key] = oldText
-            constraintErrors[spec.key] = tr("Enter a valid number")
+            constraintErrors[spec.key] = invalidNumber
             return false
         }
         return try {
@@ -336,7 +339,7 @@ fun BoardSetupPanel(
             val oldText = formatRuleValue(handle.rule(spec.key), spec.isInt)
             constraintTexts[spec.key] = oldText
             constraintLoaded[spec.key] = oldText
-            constraintErrors[spec.key] = e.message ?: tr("The edit could not be made.")
+            constraintErrors[spec.key] = e.message ?: editFailed
             false
         }
     }
@@ -366,7 +369,7 @@ fun BoardSetupPanel(
                 val oldText = formatRuleValue(handle.classValue(cls, key))
                 classTexts[key] = oldText
                 classLoaded[key] = oldText
-                classErrors[key] = tr("Enter a valid number")
+                classErrors[key] = invalidNumber
                 return false
             }
             parsed
@@ -384,7 +387,7 @@ fun BoardSetupPanel(
             val oldText = formatRuleValue(handle.classValue(cls, key))
             classTexts[key] = oldText
             classLoaded[key] = oldText
-            classErrors[key] = e.message ?: tr("The edit could not be made.")
+            classErrors[key] = e.message ?: editFailed
             false
         }
     }
@@ -413,8 +416,8 @@ fun BoardSetupPanel(
             classLoaded[diaKey] = oldDia
             classTexts[drillKey] = oldDrill
             classLoaded[drillKey] = oldDrill
-            if (newDia == null) classErrors[diaKey] = tr("Enter a valid number")
-            if (newDrill == null) classErrors[drillKey] = tr("Enter a valid number")
+            if (newDia == null) classErrors[diaKey] = invalidNumber
+            if (newDrill == null) classErrors[drillKey] = invalidNumber
             return false
         }
         return try {
@@ -437,7 +440,7 @@ fun BoardSetupPanel(
             classLoaded[diaKey] = oldDia
             classTexts[drillKey] = oldDrill
             classLoaded[drillKey] = oldDrill
-            classErrors[drillKey] = e.message ?: tr("The edit could not be made.")
+            classErrors[drillKey] = e.message ?: editFailed
             false
         }
     }
@@ -821,6 +824,8 @@ private fun NetClassesListPage(
     onExport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // read here: callbacks cannot read strings
+    val editFailed = tr("The edit could not be made.")
     var showAddDialog by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var deleteTarget by remember { mutableStateOf<Pair<Int, String>?>(null) }
@@ -845,7 +850,7 @@ private fun NetClassesListPage(
                     showAddDialog = false
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { showAddDialog = false },
@@ -866,7 +871,7 @@ private fun NetClassesListPage(
                     renameTarget = null
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { renameTarget = null },
@@ -887,7 +892,7 @@ private fun NetClassesListPage(
                                 handle.removeClass(deleting.first)
                                 onChanged()
                             } catch (e: NetloomException) {
-                                onShowError(e.message ?: tr("The edit could not be made."))
+                                onShowError(e.message ?: editFailed)
                             }
                         }
                         deleteTarget = null
@@ -1027,6 +1032,8 @@ private fun NetClassDetailPage(
     onShowError: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // read here: callbacks cannot read strings
+    val editFailed = tr("The edit could not be made.")
     val isDefault = className == "Default"
     var newPattern by rememberSaveable(className) { mutableStateOf("") }
     var patternError by remember(className) { mutableStateOf<String?>(null) }
@@ -1050,7 +1057,7 @@ private fun NetClassDetailPage(
                     showRenameDialog = false
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { showRenameDialog = false },
@@ -1072,7 +1079,7 @@ private fun NetClassDetailPage(
                                 onDeleted()
                             } catch (e: NetloomException) {
                                 showDeleteDialog = false
-                                onShowError(e.message ?: tr("The edit could not be made."))
+                                onShowError(e.message ?: editFailed)
                             }
                         }
                     },
@@ -1151,7 +1158,7 @@ private fun NetClassDetailPage(
                             patternError = null
                             onChanged()
                         } catch (e: NetloomException) {
-                            onShowError(e.message ?: tr("The edit could not be made."))
+                            onShowError(e.message ?: editFailed)
                         }
                     },
                     modifier = Modifier.size(36.dp),
@@ -1194,7 +1201,7 @@ private fun NetClassDetailPage(
                         patternError = null
                         onChanged()
                     } catch (e: NetloomException) {
-                        patternError = e.message ?: tr("The edit could not be made.")
+                        patternError = e.message ?: editFailed
                     }
                 },
                 enabled = newPattern.trim().isNotEmpty(),
@@ -1240,6 +1247,8 @@ private fun PredefinedSizesPage(
     onExport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // read here: callbacks cannot read strings
+    val editFailed = tr("The edit could not be made.")
     val tracks = remember(holder, revision) { if (holder.closed) emptyList() else handle.trackWidths() }
     val vias = remember(holder, revision) { if (holder.closed) emptyList() else handle.viaSizes() }
     val pairs = remember(holder, revision) { if (holder.closed) emptyList() else handle.diffPairSizes() }
@@ -1265,7 +1274,7 @@ private fun PredefinedSizesPage(
                     editTrackIndex = null
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { editTrackIndex = null },
@@ -1288,7 +1297,7 @@ private fun PredefinedSizesPage(
                     editViaIndex = null
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { editViaIndex = null },
@@ -1311,7 +1320,7 @@ private fun PredefinedSizesPage(
                     editPairIndex = null
                     null
                 } catch (e: NetloomException) {
-                    e.message ?: tr("The edit could not be made.")
+                    e.message ?: editFailed
                 }
             },
             onDismiss = { editPairIndex = null },
@@ -1338,7 +1347,7 @@ private fun PredefinedSizesPage(
                         handle.setTrackWidths(next)
                         onChanged()
                     } catch (e: NetloomException) {
-                        onShowError(e.message ?: tr("The edit could not be made."))
+                        onShowError(e.message ?: editFailed)
                     }
                 },
             )
@@ -1359,7 +1368,7 @@ private fun PredefinedSizesPage(
                         handle.setViaSizes(next)
                         onChanged()
                     } catch (e: NetloomException) {
-                        onShowError(e.message ?: tr("The edit could not be made."))
+                        onShowError(e.message ?: editFailed)
                     }
                 },
             )
@@ -1380,7 +1389,7 @@ private fun PredefinedSizesPage(
                         handle.setDiffPairSizes(next)
                         onChanged()
                     } catch (e: NetloomException) {
-                        onShowError(e.message ?: tr("The edit could not be made."))
+                        onShowError(e.message ?: editFailed)
                     }
                 },
             )
