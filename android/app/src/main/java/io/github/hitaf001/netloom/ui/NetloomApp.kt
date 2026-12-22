@@ -344,7 +344,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 (!state.show3D || state.selection?.item?.itemType == ItemType.FOOTPRINT)
             val showGroupCard = state.multiSelection.size >= 2 && !state.measureMode && !hasSideContent && !state.show3D
             val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
-            val showStatusBar = !state.isFullScreen && !state.show3D && (isWide || (!showSelectionCard && !hasSideContent))
+            val showStatusBar = !state.isFullScreen && !state.show3D &&
+                (isWide || (!showSelectionCard && !showGroupCard && !hasSideContent))
             val fitTopInsetPx = if (state.isFullScreen) {
                 0f
             } else {
