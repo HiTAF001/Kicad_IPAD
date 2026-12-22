@@ -588,11 +588,13 @@ struct GroupMember
     int      doc = -1;
 };
 
-/// The file items behind a selection (see MoveItems), each once.
+/// The file items behind a selection (see MoveItems), each once. Locked items are left out, as
+/// KiCad's default answer ("Skip Locked Items") when a selection holds some; only locked = error.
 bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<GroupMember>& aOut, std::string& aError )
 {
     const Board&      b = t.board;
     std::vector<char> seen( t.doc.ItemCount(), 0 );
+    int               locked = 0;
 
     for( const auto& [listedType, listedIndex] : aItems )
     {
@@ -652,8 +654,8 @@ bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<Grou
 
         if( isLocked( tree.root ) )
         {
-            aError = Tr( "The item is locked. You can unlock it in KiCad." );
-            return false;
+            ++locked;
+            continue;
         }
 
         aOut.push_back( { type, index, di } );
@@ -661,7 +663,8 @@ bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<Grou
 
     if( aOut.empty() )
     {
-        aError = Tr( "Item not found in the file" );
+        aError = locked > 0 ? Tr( "The item is locked. You can unlock it in KiCad." )
+                            : Tr( "Item not found in the file" );
         return false;
     }
 

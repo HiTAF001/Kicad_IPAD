@@ -414,6 +414,7 @@ public:
     std::vector<Zone>      zones;
     std::vector<Shape>     shapes;
     std::vector<Text>      texts;
+    std::vector<char>      lockedItems; ///< top-level file item (docItem) -> 1 if locked in KiCad
 
     std::vector<EmbeddedModel> embeddedModels;
 

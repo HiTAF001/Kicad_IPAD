@@ -11,6 +11,7 @@
 #include "i18n.h"
 #include "impedance.h"
 
+#include <unordered_map>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -1663,13 +1664,44 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
 
     if( f.kindVisible( ItemKind::TEXT ) )
     {
+        // a dimension is one item in KiCad (its text stands for it here). KiCad tests it by its
+        // bounding box: the lines and arrows with the text's box as if the text were not turned
+        std::unordered_map<int, std::vector<size_t>> dimension;
+
+        for( size_t i = 0; i < b.shapes.size(); ++i )
+        {
+            const Shape& s = b.shapes[i];
+
+            if( s.decoration && s.footprint < 0 && s.docItem >= 0 )
+                dimension[s.docItem].push_back( i );
+        }
+
         for( size_t i = 0; i < b.texts.size() && i < m.textBounds.size(); ++i )
         {
             const Text& t = b.texts[i];
-            const BBox& bb = m.textBounds[i];
+            BBox        bb = m.textBounds[i];
 
             if( t.footprint >= 0 || !f.layerVisible( t.layer ) )
                 continue;
+
+            auto dim = dimension.find( t.docItem );
+
+            if( dim != dimension.end() && bb.valid() )
+            {
+                const double turn = std::fmod( std::fabs( t.angle ), 180.0 );
+
+                if( std::fabs( turn - 90.0 ) < 1.0 )
+                {
+                    const Pt   c( ( bb.minX + bb.maxX ) / 2, ( bb.minY + bb.maxY ) / 2 );
+                    const double hw = ( bb.maxY - bb.minY ) / 2, hh = ( bb.maxX - bb.minX ) / 2;
+                    bb = BBox();
+                    bb.add( Pt( c.x - hw, c.y - hh ) );
+                    bb.add( Pt( c.x + hw, c.y + hh ) );
+                }
+
+                for( size_t k : dim->second )
+                    shapeBounds( b.shapes[k], bb );
+            }
 
             if( aInside ? boxInside( bb, r ) : boxTouches( bb, r ) )
                 add( ItemType::TEXT, (int) i, -1, 0, t.layer );
@@ -1725,26 +1757,67 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
 }
 
 
+/// Whether the file item behind a board item (its footprint for a child) is locked in KiCad.
+static bool itemLocked( const Board& b, ItemType aType, int aIndex, int aFootprint )
+{
+    int  doc = -1;
+    auto at = [&]( const auto& aList ) { return aIndex >= 0 && aIndex < (int) aList.size() ? aList[(size_t) aIndex].docItem : -1; };
+
+    if( aFootprint >= 0 )
+        doc = b.footprints[(size_t) aFootprint].docItem;
+    else if( aType == ItemType::TRACK )
+        doc = at( b.tracks );
+    else if( aType == ItemType::ARC )
+        doc = at( b.arcs );
+    else if( aType == ItemType::VIA )
+        doc = at( b.vias );
+    else if( aType == ItemType::ZONE )
+        doc = at( b.zones );
+    else if( aType == ItemType::SHAPE )
+        doc = at( b.shapes );
+    else if( aType == ItemType::TEXT )
+        doc = at( b.texts );
+
+    return doc >= 0 && doc < (int) b.lockedItems.size() && b.lockedItems[(size_t) doc];
+}
+
+
 bool SelectionCentre( const Board& b, const Mesh& m, const std::vector<std::pair<ItemType, int>>& aItems, Pt& aOut )
 {
     BBox bb;
     int  lone = -2; // -2: none yet, -1: not a lone footprint, else that footprint
 
-    for( const auto& [type, index] : aItems )
+    auto footprintOf = [&]( ItemType aType, int aIndex )
     {
         int fp = -1;
 
-        if( type == ItemType::FOOTPRINT )
-            fp = index;
-        else if( type == ItemType::PAD && index >= 0 && index < (int) b.pads.size() )
-            fp = b.pads[(size_t) index].footprint;
-        else if( type == ItemType::TEXT && index >= 0 && index < (int) b.texts.size() )
-            fp = b.texts[(size_t) index].footprint;
-        else if( type == ItemType::SHAPE && index >= 0 && index < (int) b.shapes.size() )
-            fp = b.shapes[(size_t) index].footprint;
+        if( aType == ItemType::FOOTPRINT )
+            fp = aIndex;
+        else if( aType == ItemType::PAD && aIndex >= 0 && aIndex < (int) b.pads.size() )
+            fp = b.pads[(size_t) aIndex].footprint;
+        else if( aType == ItemType::TEXT && aIndex >= 0 && aIndex < (int) b.texts.size() )
+            fp = b.texts[(size_t) aIndex].footprint;
+        else if( aType == ItemType::SHAPE && aIndex >= 0 && aIndex < (int) b.shapes.size() )
+            fp = b.shapes[(size_t) aIndex].footprint;
+        else if( aType == ItemType::ZONE && aIndex >= 0 && aIndex < (int) b.zones.size() )
+            fp = b.zones[(size_t) aIndex].footprint;
 
-        if( fp >= (int) b.footprints.size() )
-            fp = -1;
+        return fp < (int) b.footprints.size() ? fp : -1;
+    };
+
+    // locked items are left out of the edit (KiCad: "Skip Locked Items"), so out of its centre
+    // too, unless all are locked
+    bool skipLocked = false;
+
+    for( const auto& [type, index] : aItems )
+        skipLocked = skipLocked || !itemLocked( b, type, index, footprintOf( type, index ) );
+
+    for( const auto& [type, index] : aItems )
+    {
+        const int fp = footprintOf( type, index );
+
+        if( skipLocked && itemLocked( b, type, index, fp ) )
+            continue;
 
         lone = lone == -2 ? fp : ( lone == fp ? lone : -1 );
         BBox ib = fp >= 0 ? ItemBounds( b, m, ItemType::FOOTPRINT, fp ) : ItemBounds( b, m, type, index );

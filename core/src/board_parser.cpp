@@ -639,6 +639,21 @@ void BoardParser::Parse( const char* aData, size_t aLen )
     {
         ++m_curItem;
         std::string_view h = item.head();
+        m_board.lockedItems.push_back( 0 );
+
+        // "(footprint locked ...)", "(segment locked ...)" (older files) or "(locked yes)"
+        for( N c = item.arg( 0 ); c; c = c.next() )
+        {
+            if( c.isAtom() && !c.isString() && c.text() == "locked" )
+            {
+                m_board.lockedItems.back() = 1;
+            }
+            else if( c.isList() && c.head() == "locked" )
+            {
+                std::string_view v = c.str( 0 );
+                m_board.lockedItems.back() = v.empty() || v == "yes" || v == "true";
+            }
+        }
 
         try
         {
@@ -2646,7 +2661,13 @@ void BoardParser::parseDimension( N aNode, int aFootprint, const FpXform& aXf )
         if( len <= 0 )
             return;
 
-        Pt     ext( d.y / len, -d.x / len ); // perpendicular
+        // KiCad: the crossbar is height away along (-dy, dx) for an aligned dimension, along +y
+        // (horizontal) or +x (vertical) for an orthogonal one
+        Pt ext( -d.y / len, d.x / len );
+
+        if( type == "orthogonal" )
+            ext = orientation == 0 ? Pt( 0, 1 ) : Pt( 1, 0 );
+
         Pt     extVec = ext * height;
         Pt     ca = a + extVec;
         Pt     cb = b + extVec;

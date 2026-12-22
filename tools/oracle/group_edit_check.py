@@ -23,6 +23,14 @@ import re
 import subprocess
 import sys
 
+try:   # KiCad's log messages (e.g. a missing font) would open a modal window and stall LoadBoard
+    import wx
+
+    _app = wx.App( False ) if not wx.GetApp() else None
+    wx.Log.SetActiveTarget( wx.LogStderr() )
+except ImportError:
+    pass
+
 import pcbnew
 
 KPCLI = sys.argv[1]
@@ -74,7 +82,8 @@ def item_key( it ):
     if t == "PCB_SHAPE":
         return key_shape( it )
 
-    if t == "PCB_TEXT":
+    if t == "PCB_TEXT" or t.startswith( "PCB_DIM_" ):
+        # kpcli reports a dimension by its text
         p = it.GetTextPos()
         return "text %.4f %.4f" % ( mm( p.x ), mm( p.y ) )
 
@@ -83,7 +92,8 @@ def item_key( it ):
 
 def board_items( board ):
     out = list( board.GetFootprints() ) + list( board.GetTracks() ) + list( board.Zones() )
-    out += [ d for d in board.GetDrawings() if d.GetClass() in ( "PCB_SHAPE", "PCB_TEXT" ) ]
+    out += [ d for d in board.GetDrawings()
+             if d.GetClass() in ( "PCB_SHAPE", "PCB_TEXT" ) or d.GetClass().startswith( "PCB_DIM_" ) ]
     return out
 
 
@@ -135,6 +145,11 @@ def facts( path ):
             f[k] = ( nm( t.GetStart() ), nm( t.GetEnd() ) )
 
     for z in b.Zones():
+        # teardrops are made from pads and tracks (KiCad makes them again, with new uuids, when it
+        # saves), like zone fills: not compared
+        if z.IsTeardropArea():
+            continue
+
         o = z.Outline()
         f["zone " + z.m_Uuid.AsString()] = tuple( nm( o.CVertex( i ) ) for i in range( o.TotalVertices() ) )
 
@@ -185,7 +200,8 @@ def compare( expected, got ):
 
 def kicad_edit( src, dst, keys, op, value ):
     b = pcbnew.LoadBoard( src )
-    chosen = [ it for it in board_items( b ) if item_key( it ) in keys ]
+    # KiCad's default for a selection with locked items: "Skip Locked Items"
+    chosen = [ it for it in board_items( b ) if item_key( it ) in keys and not it.IsLocked() ]
 
     for it in chosen:
         if op == "move":
@@ -209,7 +225,6 @@ def boards():
 
 
 def main():
-    rnd = random.Random( 7 )
     totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "undo": 0, "undo_bad": 0 }
     pick_bad_kinds = {}
 
@@ -223,6 +238,7 @@ def main():
 
         x0, y0, w, h = mm( bb.GetX() ), mm( bb.GetY() ), mm( bb.GetWidth() ), mm( bb.GetHeight() )
         report = []
+        rnd = random.Random( name )  # each board's rectangles do not depend on the others
 
         for n in range( RECTS ):
             rw, rh = w * rnd.uniform( 0.1, 0.4 ), h * rnd.uniform( 0.1, 0.4 )
@@ -241,6 +257,8 @@ def main():
                     for k in mine ^ theirs:
                         kind = k.split()[0] + ( " extra" if k in mine else " missing" )
                         pick_bad_kinds[kind] = pick_bad_kinds.get( kind, 0 ) + 1
+                        report.append( "  rect %d %s %s: %s %s" % ( n, "in" if inside else "touch", r, k,
+                                                               "extra" if k in mine else "missing" ) )
 
             # 2. edits on Netloom's own touch selection
             sel, _ = netloom_pick( path, r, False )
@@ -270,7 +288,7 @@ def main():
 
                 if code != 0 or ( op == "rotate" and value is None ):
                     totals["edit_bad"] += 1
-                    report.append( "  rect %d %s: kpcli failed: %s" % ( n, op, out.strip().splitlines()[-1:] ) )
+                    report.append( "  rect %d %s: kpcli failed (%s): %s" % ( n, op, spec, out.strip().splitlines()[:2] ) )
                     continue
 
                 kicad_edit( path, theirs, sel, op, value )
