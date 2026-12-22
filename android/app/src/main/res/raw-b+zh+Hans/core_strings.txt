@@ -318,6 +318,9 @@ Drag {0}	拖动 {0}
 Only symbols and labels can be rotated	只能旋转符号和标签
 Mirror {0}	镜像 {0}
 Only symbols and labels can be mirrored	只能镜像符号和标签
+Graphic shapes and images cannot be mirrored	图形和图像无法镜像
+Graphic shapes and images cannot be rotated	图形和图像无法旋转
+Mirror	镜像
 The symbol has no "{0}" field	符号没有“{0}”字段
 Change {0} of {1}	更改 {1} 的 {0}
 The label needs a name	标签需要名称

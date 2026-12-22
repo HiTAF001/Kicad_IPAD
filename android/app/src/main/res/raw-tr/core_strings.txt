@@ -318,6 +318,9 @@ Drag {0}	Sürükle {0}
 Only symbols and labels can be rotated	Yalnız semboller ve etiketler döndürülebilir
 Mirror {0}	Aynala {0}
 Only symbols and labels can be mirrored	Yalnız semboller ve etiketler aynalanabilir
+Graphic shapes and images cannot be mirrored	Çizimler ve resimler aynalanamaz
+Graphic shapes and images cannot be rotated	Çizimler ve resimler döndürülemez
+Mirror	Aynala
 The symbol has no "{0}" field	Sembolde "{0}" alanı yok
 Change {0} of {1}	{1} öğesinin {0} alanını değiştir
 The label needs a name	Etiketin bir adı olmalı

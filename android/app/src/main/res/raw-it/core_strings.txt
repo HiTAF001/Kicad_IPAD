@@ -318,6 +318,9 @@ Drag {0}	Trascina {0}
 Only symbols and labels can be rotated	Si possono ruotare solo simboli ed etichette
 Mirror {0}	Specchia {0}
 Only symbols and labels can be mirrored	Si possono specchiare solo simboli ed etichette
+Graphic shapes and images cannot be mirrored	Le forme grafiche e le immagini non possono essere specchiate
+Graphic shapes and images cannot be rotated	Le forme grafiche e le immagini non possono essere ruotate
+Mirror	Specchia
 The symbol has no "{0}" field	Il simbolo non ha il campo «{0}»
 Change {0} of {1}	Modifica {0} di {1}
 The label needs a name	L’etichetta deve avere un nome

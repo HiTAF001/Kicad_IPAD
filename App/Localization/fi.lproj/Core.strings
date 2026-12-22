@@ -319,6 +319,9 @@
 "Only symbols and labels can be rotated" = "Vain symboleja ja nimiöitä voi kiertää";
 "Mirror {0}" = "Peilaa {0}";
 "Only symbols and labels can be mirrored" = "Vain symboleja ja nimiöitä voi peilata";
+"Graphic shapes and images cannot be mirrored" = "Grafiikkamuotoja ja kuvia ei voi peilata";
+"Graphic shapes and images cannot be rotated" = "Grafiikkamuotoja ja kuvia ei voi kiertää";
+"Mirror" = "Peilaa";
 "The symbol has no \"{0}\" field" = "Symbolissa ei ole kenttää ”{0}”";
 "Change {0} of {1}" = "Muuta kohteen {1} kenttää {0}";
 "The label needs a name" = "Nimiö tarvitsee nimen";

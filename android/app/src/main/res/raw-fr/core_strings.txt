@@ -318,6 +318,9 @@ Drag {0}	Glisser {0}
 Only symbols and labels can be rotated	Seuls les symboles et les étiquettes peuvent être pivotés
 Mirror {0}	Miroir {0}
 Only symbols and labels can be mirrored	Seuls les symboles et les étiquettes peuvent être mis en miroir
+Graphic shapes and images cannot be mirrored	Les formes graphiques et les images ne peuvent pas être mises en miroir
+Graphic shapes and images cannot be rotated	Les formes graphiques et les images ne peuvent pas être pivotées
+Mirror	Miroir
 The symbol has no "{0}" field	Le symbole n’a pas de champ « {0} »
 Change {0} of {1}	Modifier {0} de {1}
 The label needs a name	L’étiquette doit avoir un nom

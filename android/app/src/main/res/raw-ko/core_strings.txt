@@ -318,6 +318,9 @@ Drag {0}	{0} 드래그
 Only symbols and labels can be rotated	심볼과 레이블만 회전할 수 있습니다
 Mirror {0}	{0} 대칭
 Only symbols and labels can be mirrored	심볼과 레이블만 대칭할 수 있습니다
+Graphic shapes and images cannot be mirrored	그래픽 도형과 이미지는 대칭할 수 없습니다
+Graphic shapes and images cannot be rotated	그래픽 도형과 이미지는 회전할 수 없습니다
+Mirror	대칭
 The symbol has no "{0}" field	심볼에 '{0}' 필드가 없습니다
 Change {0} of {1}	{1}의 {0} 변경
 The label needs a name	레이블에 이름이 필요합니다

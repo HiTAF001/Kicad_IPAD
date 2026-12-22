@@ -318,6 +318,9 @@ Drag {0}	{0} をドラッグ
 Only symbols and labels can be rotated	回転できるのはシンボルとラベルだけです
 Mirror {0}	{0} をミラー
 Only symbols and labels can be mirrored	ミラーできるのはシンボルとラベルだけです
+Graphic shapes and images cannot be mirrored	図形と画像はミラーできません
+Graphic shapes and images cannot be rotated	図形と画像は回転できません
+Mirror	ミラー
 The symbol has no "{0}" field	シンボルに「{0}」フィールドがありません
 Change {0} of {1}	{1} の {0} を変更
 The label needs a name	ラベルには名前が必要です

@@ -319,6 +319,9 @@
 "Only symbols and labels can be rotated" = "Solo se pueden girar símbolos y etiquetas";
 "Mirror {0}" = "Reflejar {0}";
 "Only symbols and labels can be mirrored" = "Solo se pueden reflejar símbolos y etiquetas";
+"Graphic shapes and images cannot be mirrored" = "Las formas gráficas y las imágenes no se pueden reflejar";
+"Graphic shapes and images cannot be rotated" = "Las formas gráficas y las imágenes no se pueden girar";
+"Mirror" = "Reflejar";
 "The symbol has no \"{0}\" field" = "El símbolo no tiene el campo «{0}»";
 "Change {0} of {1}" = "Cambiar {0} de {1}";
 "The label needs a name" = "La etiqueta necesita un nombre";

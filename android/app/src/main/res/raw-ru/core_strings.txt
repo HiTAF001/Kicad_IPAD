@@ -318,6 +318,9 @@ Drag {0}	Перетащить {0}
 Only symbols and labels can be rotated	Поворачивать можно только символы и метки
 Mirror {0}	Отразить {0}
 Only symbols and labels can be mirrored	Отражать можно только символы и метки
+Graphic shapes and images cannot be mirrored	Графические фигуры и изображения нельзя отразить
+Graphic shapes and images cannot be rotated	Графические фигуры и изображения нельзя повернуть
+Mirror	Отразить
 The symbol has no "{0}" field	У символа нет поля «{0}»
 Change {0} of {1}	Изменить {0} у {1}
 The label needs a name	У метки должно быть имя
