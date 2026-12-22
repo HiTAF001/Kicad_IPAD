@@ -502,12 +502,13 @@ add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINAR
 set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=56 meshes=2 .*outline=closed" )
 
 if( NETLOOM_STEP_FOUND )
-    # STEP models inside the board and in the project's folder; one is nowhere
+    # STEP models inside the board and in the project's folder; one is nowhere, and PRJ2 also names a
+    # file of KiCad's library that does not exist
     add_test( NAME scene3d_own_models
               COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/own_models.kicad_pcb
                       ${CMAKE_BINARY_DIR}/scene3d_own.png 160 --list )
     set_tests_properties( scene3d_own_models PROPERTIES PASS_REGULAR_EXPRESSION
-                          "parts=4 boxes=1 meshes=4 triangles=44 .*outline=closed.*box.NONE1" )
+                          "parts=4 boxes=1 meshes=4 triangles=44 .drawn 56. .*outline=closed.*box.NONE1" )
     # the project's CP_Radial (a block) is another part than KiCad's; KiCad's LED stands in for a lost file
     add_test( NAME scene3d_same_name
               COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/same_name/same_name.kicad_pcb

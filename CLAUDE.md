@@ -197,6 +197,11 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   daireleri PDF'te fazla büyük basıyor (iki kart; Gerber'i bizimkiyle aynı); şemada resimler, net sınıfı
   renkleri ve özel çizim sayfası (`.kicad_wks`) Netloom'da yok. Bakırsız deliği KiCad bakır sayfasında
   dolu basar, Netloom (Gerber gibi) boş bırakır.
+- `step_check.py` — STEP çıktısı KiCad 10'unkiyle; iki dosya da OpenCASCADE (`OCP` paketi olan bir Python)
+  ile okunur. Çıplak kart: alan, merkez, atalet, kutu, geçerlilik (`--vias` via delikleriyle);
+  2026-12-23: 19 demo kartının 19'u, ikisinde de. `--parts KLASÖR` (KiCad'in 3dmodels'i): parçaların
+  kutuları referansla; ortak 822 parçanın 821'i yerinde (kalan: aynı adlı iki dosya). Kartın kopyasında
+  `.wrl` → `.step` yapılır, KiCad 10 yalnız STEP dağıtır ve VRML'de hata verir.
 - `sch_clipboard_check.py` — şema panosu, `kicad-cli` ile (şemada pcbnew yok): Netloom'un kopyası
   kaynağın başlığıyla sarılıp `sch upgrade` ile KiCad'e yükletilir, kaydırılmış asıllarla öğe öğe
   (UUID'siz) karşılaştırılır; yapıştırma (aynı sayfada boş yere ve başka bir demoya) sonrası `sch upgrade`,
@@ -614,7 +619,16 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   film, üreticiye giden dosyadan farklı olamaz. Sayfa listesi `"B.Cu,Edge.Cuts;~F.Cu"`; `~` o sayfayı
   aynalar. Uygulamada: menüde "PDF output" (`App/PdfViews.swift`, `ui/PdfViews.kt`, `core/PdfOutput.kt`,
   `cpp/jni_pdf.cpp`): katman sayfaları, montaj çizimi, evde kart yapımı için film (siyah, 1:1, delme
-  işareti, negatif, üst yüz aynalı). CI 64 ve 65. İkinci yarısı STEP çıktısı: henüz yok.
+  işareti, negatif, üst yüz aynalı). CI 64 ve 65.
+- 5. adımın ikinci yarısı, STEP (aynı dal, 2026-12-23): `step_out.*`, `kp_board_step`, `kpcli step | stepcheck`,
+  ctest `step_output`. AP214 montajı, mm, Z = 0 kartın arka yüzü. Kart birebir (düzlem + silindir);
+  birbirine ya da kenara giren delikler Clipper'la ince çokgenden kesilir, yaylar geri bulunur
+  (`withArcs`). Parçalar 3B görünümün üçgenlerinden: aynı düzlemdeki aynı renkli üçgenler tek yüz
+  (`FaceBuilder`), kapalı kabuk = katı, renkler yüz yüz, her model bir ürün, adı referans. 12000
+  yüzden fazlası ve modeli olmayan parça kutu olur, not düşülür. Sahnenin üçgenleri bırakılmamış
+  olmalı (`kp_scene3d_release_meshes` yok): uygulamalar STEP için ayrı sahne kurar. Uygulamada: menüde
+  "3D model (STEP)" (`App/StepViews.swift`, `ui/StepViews.kt`, `core/StepOutput.kt`, `cpp/jni_step.cpp`). CI 66.
+  Eksik: yuvarlak yüzeyler küçük düzlemlerden (silindir tanıma yok), dosya bu yüzden KiCad'inkinden büyük olabilir.
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler

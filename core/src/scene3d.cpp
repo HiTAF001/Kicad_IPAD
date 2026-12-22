@@ -691,7 +691,7 @@ private:
 
             for( const ModelRef& ref : fp.models )
             {
-                if( ref.hidden || ref.path.empty() )
+                if( ref.hidden || ref.path.empty() || replaced( fp, ref ) )
                     continue;
 
                 wanted = true;
@@ -735,6 +735,25 @@ private:
             Mat    flat = multiply( translation( fp.pos.x, -fp.pos.y, z ), rotation( 2, fp.angle ) );
             addInstance( box, int( f ), multiply( flat, { w, 0, 0, b.minX, 0, h, 0, -b.maxY, 0, 0, tall, 0 } ), true );
         }
+    }
+
+    /// Whether a model of KiCad's library that does not exist (any more) stands beside the project's own
+    /// file of the same name: found by its name it would be drawn twice, KiCad draws the project's.
+    bool replaced( const Footprint& fp, const ModelRef& aRef ) const
+    {
+        auto nameOf = []( const std::string& aPath )
+        {
+            const size_t from = aPath.find_last_of( "/\\" ) + 1; // npos + 1 = 0
+            return aPath.substr( from, aPath.rfind( '.' ) - from );
+        };
+
+        if( aRef.path.rfind( "${KI", 0 ) != 0 || aRef.path.rfind( "${KIPRJMOD}", 0 ) == 0
+            || ( m_models && FindLibraryModel( *m_models, aRef.path ) >= 0 ) )
+            return false;
+
+        return std::any_of( fp.models.begin(), fp.models.end(), [&]( const ModelRef& other ) {
+            return !other.hidden && other.path.rfind( "${KIPRJMOD}", 0 ) == 0 && nameOf( other.path ) == nameOf( aRef.path );
+        } );
     }
 
     /// The mesh of a model, unpacked on first use; -1 when there is none.
