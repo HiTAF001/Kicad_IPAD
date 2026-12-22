@@ -30,6 +30,7 @@
 #include "route.h"
 #include "sexpr.h"
 #include "eagle.h"
+#include "project_rules.h"
 #include "zone_fill.h"
 
 #include <algorithm>
@@ -5796,4 +5797,368 @@ extern "C" int32_t kp_edit_set_shape( kp_doc* doc, const kp_board* board, const 
                         return props && item && item->type == KP_ITEM_SHAPE
                                && kp::SetShape( t, item->index, { props->layer, props->width, props->filled != 0 }, err );
                     } );
+}
+
+
+struct kp_rules
+{
+    kp::ProjectRules rules;
+};
+
+
+extern "C" kp_rules* kp_rules_open( const char* json, size_t length )
+{
+    kp_rules* r = new( std::nothrow ) kp_rules();
+
+    if( !r )
+        return nullptr;
+
+    try
+    {
+        if( !r->rules.Open( json, length ) )
+        {
+            delete r;
+            return nullptr;
+        }
+    }
+    catch( ... )
+    {
+        delete r;
+        return nullptr;
+    }
+
+    return r;
+}
+
+
+extern "C" void kp_rules_free( kp_rules* rules )
+{
+    delete rules;
+}
+
+
+extern "C" const char* kp_rules_text( const kp_rules* rules, size_t* length )
+{
+    if( !rules )
+    {
+        if( length )
+            *length = 0;
+
+        return "";
+    }
+
+    const std::string& t = rules->rules.Text();
+
+    if( length )
+        *length = t.size();
+
+    return t.c_str();
+}
+
+
+extern "C" double kp_rules_get( const kp_rules* rules, const char* key )
+{
+    if( !rules )
+        return std::numeric_limits<double>::quiet_NaN();
+
+    return rules->rules.GetRule( key );
+}
+
+
+extern "C" int32_t kp_rules_set( kp_rules* rules, const char* key, double value, char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.SetRule( key, value, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_class_count( const kp_rules* rules )
+{
+    return rules ? rules->rules.ClassCount() : 0;
+}
+
+
+extern "C" const char* kp_rules_class_name( const kp_rules* rules, int32_t cls )
+{
+    return rules ? rules->rules.ClassName( cls ) : "";
+}
+
+
+extern "C" double kp_rules_class_get( const kp_rules* rules, int32_t cls, const char* key )
+{
+    if( !rules )
+        return std::numeric_limits<double>::quiet_NaN();
+
+    return rules->rules.GetClassValue( cls, key );
+}
+
+
+extern "C" int32_t kp_rules_class_set( kp_rules* rules, int32_t cls, const char* key, double value,
+                                       char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.SetClassValue( cls, key, value, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_class_add( kp_rules* rules, const char* name, char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.AddClass( name, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_class_rename( kp_rules* rules, int32_t cls, const char* new_name,
+                                          char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.RenameClass( cls, new_name, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_class_remove( kp_rules* rules, int32_t cls, char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.RemoveClass( cls, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_pattern_count( const kp_rules* rules )
+{
+    return rules ? rules->rules.PatternCount() : 0;
+}
+
+
+extern "C" int32_t kp_rules_pattern_get( const kp_rules* rules, int32_t index,
+                                         const char** pattern, const char** net_class )
+{
+    if( !rules )
+        return 0;
+
+    const char* pt = "";
+    const char* nc = "";
+
+    if( !rules->rules.GetPattern( index, pt, nc ) )
+        return 0;
+
+    if( pattern )
+        *pattern = pt;
+
+    if( net_class )
+        *net_class = nc;
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_pattern_add( kp_rules* rules, const char* pattern, const char* net_class,
+                                         char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.AddPattern( pattern, net_class, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_pattern_remove( kp_rules* rules, int32_t index, char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.RemovePattern( index, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_track_widths_get( const kp_rules* rules, double* out, int32_t max_count )
+{
+    if( !rules )
+        return 0;
+
+    std::vector<double> vals = rules->rules.TrackWidths();
+
+    if( out && max_count > 0 )
+    {
+        int32_t n = std::min( max_count, (int32_t) vals.size() );
+
+        for( int32_t i = 0; i < n; ++i )
+            out[i] = vals[(size_t) i];
+    }
+
+    return (int32_t) vals.size();
+}
+
+
+extern "C" int32_t kp_rules_track_widths_set( kp_rules* rules, const double* widths, int32_t count,
+                                              char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.SetTrackWidths( widths, count, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_via_sizes_get( const kp_rules* rules, double* diameters, double* drills, int32_t max_count )
+{
+    if( !rules )
+        return 0;
+
+    std::vector<kp::ViaSize> vals = rules->rules.ViaSizes();
+
+    if( max_count > 0 )
+    {
+        int32_t n = std::min( max_count, (int32_t) vals.size() );
+
+        for( int32_t i = 0; i < n; ++i )
+        {
+            if( diameters )
+                diameters[i] = vals[(size_t) i].diameter;
+
+            if( drills )
+                drills[i] = vals[(size_t) i].drill;
+        }
+    }
+
+    return (int32_t) vals.size();
+}
+
+
+extern "C" int32_t kp_rules_via_sizes_set( kp_rules* rules, const double* diameters, const double* drills,
+                                           int32_t count, char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.SetViaSizes( diameters, drills, count, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_rules_diff_pair_sizes_get( const kp_rules* rules, double* widths, double* gaps,
+                                                 double* via_gaps, int32_t max_count )
+{
+    if( !rules )
+        return 0;
+
+    std::vector<kp::DiffPairSize> vals = rules->rules.DiffPairSizes();
+
+    if( max_count > 0 )
+    {
+        int32_t n = std::min( max_count, (int32_t) vals.size() );
+
+        for( int32_t i = 0; i < n; ++i )
+        {
+            if( widths )
+                widths[i] = vals[(size_t) i].width;
+
+            if( gaps )
+                gaps[i] = vals[(size_t) i].gap;
+
+            if( via_gaps )
+                via_gaps[i] = vals[(size_t) i].viaGap;
+        }
+    }
+
+    return (int32_t) vals.size();
+}
+
+
+extern "C" int32_t kp_rules_diff_pair_sizes_set( kp_rules* rules, const double* widths, const double* gaps,
+                                                 const double* via_gaps, int32_t count,
+                                                 char* error, size_t error_size )
+{
+    if( !rules )
+        return 0;
+
+    std::string err;
+
+    if( !rules->rules.SetDiffPairSizes( widths, gaps, via_gaps, count, err ) )
+    {
+        copyError( error, error_size, err );
+        return 0;
+    }
+
+    return 1;
 }

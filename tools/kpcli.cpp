@@ -3943,6 +3943,539 @@ static int cmdZrules( int aArgc, char** aArgv )
 }
 
 
+static std::string rulesJsonEscape( const char* aStr )
+{
+    std::string out = "\"";
+
+    if( aStr )
+    {
+        for( const unsigned char* p = (const unsigned char*) aStr; *p; ++p )
+        {
+            switch( *p )
+            {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\b': out += "\\b"; break;
+            case '\f': out += "\\f"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if( *p < 0x20 )
+                {
+                    char hex[8];
+                    snprintf( hex, sizeof( hex ), "\\u%04x", (unsigned) *p );
+                    out += hex;
+                }
+                else
+                {
+                    out += (char) *p;
+                }
+
+                break;
+            }
+        }
+    }
+
+    out += '"';
+    return out;
+}
+
+
+static std::string rulesFormatNum( double aVal, bool aIsInt )
+{
+    if( aIsInt )
+        return std::to_string( (long long) std::llround( aVal ) );
+
+    if( std::fabs( aVal ) < 0.5e-6 )
+        return "0.0";
+
+    char buf[64];
+    snprintf( buf, sizeof( buf ), "%.6f", aVal );
+    std::string s( buf );
+    size_t      dot = s.find( '.' );
+
+    if( dot != std::string::npos )
+    {
+        while( s.size() > dot + 2 && s.back() == '0' )
+            s.pop_back();
+    }
+
+    return s;
+}
+
+
+static bool parseRulesNumber( const std::string& aStr, double& aOut )
+{
+    if( aStr.empty() )
+        return false;
+
+    char* e = nullptr;
+    aOut = std::strtod( aStr.c_str(), &e );
+    return e && *e == '\0';
+}
+
+
+static std::vector<std::string> splitChar( const std::string& aStr, char aDelim )
+{
+    std::vector<std::string> parts;
+    size_t                   pos = 0;
+
+    for( ;; )
+    {
+        size_t next = aStr.find( aDelim, pos );
+
+        if( next == std::string::npos )
+        {
+            parts.push_back( aStr.substr( pos ) );
+            break;
+        }
+
+        parts.push_back( aStr.substr( pos, next - pos ) );
+        pos = next + 1;
+    }
+
+    return parts;
+}
+
+
+/// kpcli rules <in.kicad_pro|none> <out.kicad_pro> [op ...]
+static int cmdRules( int aArgc, char** aArgv )
+{
+    const char* inPath = aArgv[0];
+    const char* outPath = aArgv[1];
+    std::string input;
+    kp_rules*   r = nullptr;
+
+    if( strcmp( inPath, "none" ) == 0 )
+    {
+        r = kp_rules_open( nullptr, 0 );
+    }
+    else
+    {
+        if( !readFile( inPath, input ) )
+        {
+            fprintf( stderr, "cannot read %s\n", inPath );
+            return 1;
+        }
+
+        r = kp_rules_open( input.data(), input.size() );
+    }
+
+    if( !r )
+    {
+        fprintf( stderr, "failed to open project rules\n" );
+        return 1;
+    }
+
+    auto findClass = [&]( const char* aName ) -> int32_t
+    {
+        int32_t n = kp_rules_class_count( r );
+
+        for( int32_t i = 0; i < n; ++i )
+        {
+            if( strcmp( kp_rules_class_name( r, i ), aName ) == 0 )
+                return i;
+        }
+
+        return -1;
+    };
+
+    auto fail = [&]( const char* aMsg ) -> int
+    {
+        fprintf( stderr, "%s\n", aMsg && *aMsg ? aMsg : "operation failed" );
+        kp_rules_free( r );
+        return 1;
+    };
+
+    char err[512] = { 0 };
+
+    for( int i = 2; i < aArgc; )
+    {
+        const char* op = aArgv[i++];
+        err[0] = '\0';
+
+        if( strcmp( op, "set" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "set requires KEY=VALUE" );
+
+            std::string kv = aArgv[i++];
+            size_t      eq = kv.find( '=' );
+
+            if( eq == std::string::npos )
+                return fail( "set requires KEY=VALUE" );
+
+            std::string key = kv.substr( 0, eq );
+            double      val = 0.0;
+
+            if( !parseRulesNumber( kv.substr( eq + 1 ), val ) )
+                return fail( "invalid number" );
+
+            if( !kp_rules_set( r, key.c_str(), val, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "class" ) == 0 )
+        {
+            if( i + 1 >= aArgc )
+                return fail( "class requires NAME KEY=VALUE" );
+
+            const char* name = aArgv[i++];
+            std::string kv = aArgv[i++];
+            int32_t     cls = findClass( name );
+
+            if( cls < 0 )
+                return fail( "Net class does not exist" );
+
+            size_t eq = kv.find( '=' );
+
+            if( eq == std::string::npos )
+                return fail( "class requires NAME KEY=VALUE" );
+
+            std::string key = kv.substr( 0, eq );
+            std::string raw = kv.substr( eq + 1 );
+            double      val = 0.0;
+
+            if( raw == "-" )
+            {
+                val = std::numeric_limits<double>::quiet_NaN();
+            }
+            else
+            {
+                if( !parseRulesNumber( raw, val ) )
+                    return fail( "invalid number" );
+
+                if( std::isnan( val ) )
+                    return fail( "Value must be a finite number" );
+            }
+
+            if( !kp_rules_class_set( r, cls, key.c_str(), val, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "addclass" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "addclass requires NAME" );
+
+            if( !kp_rules_class_add( r, aArgv[i++], err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "renameclass" ) == 0 )
+        {
+            if( i + 1 >= aArgc )
+                return fail( "renameclass requires OLD NEW" );
+
+            const char* oldName = aArgv[i++];
+            const char* newName = aArgv[i++];
+            int32_t     cls = findClass( oldName );
+
+            if( cls < 0 )
+                return fail( "Net class does not exist" );
+
+            if( !kp_rules_class_rename( r, cls, newName, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "removeclass" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "removeclass requires NAME" );
+
+            int32_t cls = findClass( aArgv[i++] );
+
+            if( cls < 0 )
+                return fail( "Net class does not exist" );
+
+            if( !kp_rules_class_remove( r, cls, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "addpattern" ) == 0 )
+        {
+            if( i + 1 >= aArgc )
+                return fail( "addpattern requires PATTERN NAME" );
+
+            const char* pat = aArgv[i++];
+            const char* clsName = aArgv[i++];
+
+            if( !kp_rules_pattern_add( r, pat, clsName, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "removepattern" ) == 0 )
+        {
+            if( i + 1 >= aArgc )
+                return fail( "removepattern requires PATTERN NAME" );
+
+            const char* pat = aArgv[i++];
+            const char* clsName = aArgv[i++];
+            int32_t     n = kp_rules_pattern_count( r );
+            int32_t     found = -1;
+
+            for( int32_t p = 0; p < n; ++p )
+            {
+                const char* curPat = nullptr;
+                const char* curCls = nullptr;
+
+                if( kp_rules_pattern_get( r, p, &curPat, &curCls ) && strcmp( curPat, pat ) == 0
+                    && strcmp( curCls, clsName ) == 0 )
+                {
+                    found = p;
+                    break;
+                }
+            }
+
+            if( found < 0 )
+                return fail( "Pattern does not exist" );
+
+            if( !kp_rules_pattern_remove( r, found, err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "tracks" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "tracks requires W,W,... or -" );
+
+            std::string         spec = aArgv[i++];
+            std::vector<double> ws;
+
+            if( spec != "-" )
+            {
+                for( const std::string& tok : splitChar( spec, ',' ) )
+                {
+                    double v = 0.0;
+
+                    if( !parseRulesNumber( tok, v ) )
+                        return fail( "invalid number" );
+
+                    ws.push_back( v );
+                }
+            }
+
+            if( !kp_rules_track_widths_set( r, ws.data(), (int32_t) ws.size(), err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "vias" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "vias requires D/H,D/H,... or -" );
+
+            std::string         spec = aArgv[i++];
+            std::vector<double> ds, hs;
+
+            if( spec != "-" )
+            {
+                for( const std::string& tok : splitChar( spec, ',' ) )
+                {
+                    auto   pair = splitChar( tok, '/' );
+                    double d = 0.0, h = 0.0;
+
+                    if( pair.size() != 2 || !parseRulesNumber( pair[0], d ) || !parseRulesNumber( pair[1], h ) )
+                        return fail( "invalid via size" );
+
+                    ds.push_back( d );
+                    hs.push_back( h );
+                }
+            }
+
+            if( !kp_rules_via_sizes_set( r, ds.data(), hs.data(), (int32_t) ds.size(), err, sizeof( err ) ) )
+                return fail( err );
+        }
+        else if( strcmp( op, "pairs" ) == 0 )
+        {
+            if( i >= aArgc )
+                return fail( "pairs requires W/G/VG,... or -" );
+
+            std::string         spec = aArgv[i++];
+            std::vector<double> ws, gs, vgs;
+
+            if( spec != "-" )
+            {
+                for( const std::string& tok : splitChar( spec, ',' ) )
+                {
+                    auto   tri = splitChar( tok, '/' );
+                    double w = 0.0, g = 0.0, vg = 0.0;
+
+                    if( tri.size() != 3 || !parseRulesNumber( tri[0], w ) || !parseRulesNumber( tri[1], g )
+                        || !parseRulesNumber( tri[2], vg ) )
+                        return fail( "invalid differential pair size" );
+
+                    ws.push_back( w );
+                    gs.push_back( g );
+                    vgs.push_back( vg );
+                }
+            }
+
+            if( !kp_rules_diff_pair_sizes_set( r, ws.data(), gs.data(), vgs.data(), (int32_t) ws.size(), err,
+                                               sizeof( err ) ) )
+                return fail( err );
+        }
+        else
+        {
+            return fail( "unknown rules operation" );
+        }
+    }
+
+    size_t      outLen = 0;
+    const char* outText = kp_rules_text( r, &outLen );
+    FILE*       f = fopen( outPath, "wb" );
+
+    if( !f )
+        return fail( "cannot write output file" );
+
+    if( outLen > 0 && fwrite( outText, 1, outLen, f ) != outLen )
+    {
+        fclose( f );
+        return fail( "write failed" );
+    }
+
+    fclose( f );
+
+    struct KeyInfo
+    {
+        const char* name;
+        bool        isInt;
+    };
+
+    static const KeyInfo ruleKeys[] = {
+        { "min_clearance", false },
+        { "min_connection", false },
+        { "min_copper_edge_clearance", false },
+        { "min_groove_width", false },
+        { "min_hole_clearance", false },
+        { "min_hole_to_hole", false },
+        { "min_microvia_diameter", false },
+        { "min_microvia_drill", false },
+        { "min_resolved_spokes", true },
+        { "min_silk_clearance", false },
+        { "min_text_height", false },
+        { "min_text_thickness", false },
+        { "min_through_hole_diameter", false },
+        { "min_track_width", false },
+        { "min_via_annular_width", false },
+        { "min_via_diameter", false },
+        { "solder_mask_to_copper_clearance", false },
+    };
+
+    static const KeyInfo classKeys[] = {
+        { "bus_width", true },
+        { "clearance", false },
+        { "diff_pair_gap", false },
+        { "diff_pair_via_gap", false },
+        { "diff_pair_width", false },
+        { "microvia_diameter", false },
+        { "microvia_drill", false },
+        { "track_width", false },
+        { "via_diameter", false },
+        { "via_drill", false },
+        { "wire_width", true },
+    };
+
+    std::string js = "{\"rules\": {";
+    bool        first = true;
+
+    for( const KeyInfo& k : ruleKeys )
+    {
+        double v = kp_rules_get( r, k.name );
+
+        if( std::isnan( v ) )
+            continue;
+
+        if( !first )
+            js += ", ";
+
+        first = false;
+        js += rulesJsonEscape( k.name ) + ": " + rulesFormatNum( v, k.isInt );
+    }
+
+    js += "}, \"classes\": [";
+    int32_t clsCount = kp_rules_class_count( r );
+
+    for( int32_t c = 0; c < clsCount; ++c )
+    {
+        if( c > 0 )
+            js += ", ";
+
+        js += "{\"name\": " + rulesJsonEscape( kp_rules_class_name( r, c ) );
+
+        for( const KeyInfo& k : classKeys )
+        {
+            double v = kp_rules_class_get( r, c, k.name );
+
+            if( std::isnan( v ) )
+                continue;
+
+            js += ", " + rulesJsonEscape( k.name ) + ": " + rulesFormatNum( v, k.isInt );
+        }
+
+        js += "}";
+    }
+
+    js += "], \"patterns\": [";
+    int32_t patCount = kp_rules_pattern_count( r );
+
+    for( int32_t p = 0; p < patCount; ++p )
+    {
+        const char* pat = nullptr;
+        const char* cls = nullptr;
+        kp_rules_pattern_get( r, p, &pat, &cls );
+
+        if( p > 0 )
+            js += ", ";
+
+        js += "[" + rulesJsonEscape( pat ) + ", " + rulesJsonEscape( cls ) + "]";
+    }
+
+    js += "], \"tracks\": [";
+    int32_t             twCount = kp_rules_track_widths_get( r, nullptr, 0 );
+    std::vector<double> tw( (size_t) twCount );
+
+    if( twCount > 0 )
+        kp_rules_track_widths_get( r, tw.data(), twCount );
+
+    for( int32_t j = 0; j < twCount; ++j )
+    {
+        if( j > 0 )
+            js += ", ";
+
+        js += rulesFormatNum( tw[(size_t) j], false );
+    }
+
+    js += "], \"vias\": [";
+    int32_t             vCount = kp_rules_via_sizes_get( r, nullptr, nullptr, 0 );
+    std::vector<double> vd( (size_t) vCount ), vh( (size_t) vCount );
+
+    if( vCount > 0 )
+        kp_rules_via_sizes_get( r, vd.data(), vh.data(), vCount );
+
+    for( int32_t j = 0; j < vCount; ++j )
+    {
+        if( j > 0 )
+            js += ", ";
+
+        js += "[" + rulesFormatNum( vd[(size_t) j], false ) + ", " + rulesFormatNum( vh[(size_t) j], false ) + "]";
+    }
+
+    js += "], \"pairs\": [";
+    int32_t             pCount = kp_rules_diff_pair_sizes_get( r, nullptr, nullptr, nullptr, 0 );
+    std::vector<double> pw( (size_t) pCount ), pg( (size_t) pCount ), pvg( (size_t) pCount );
+
+    if( pCount > 0 )
+        kp_rules_diff_pair_sizes_get( r, pw.data(), pg.data(), pvg.data(), pCount );
+
+    for( int32_t j = 0; j < pCount; ++j )
+    {
+        if( j > 0 )
+            js += ", ";
+
+        js += "[" + rulesFormatNum( pw[(size_t) j], false ) + ", " + rulesFormatNum( pg[(size_t) j], false ) + ", "
+              + rulesFormatNum( pvg[(size_t) j], false ) + "]";
+    }
+
+    js += "]}";
+    printf( "%s\n", js.c_str() );
+    kp_rules_free( r );
+    return 0;
+}
+
+
 static int cmdStackup( const char* aPath )
 {
     kp_board* b = load( aPath );
@@ -4880,6 +5413,9 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "zrules" ) )
         return cmdZrules( argc - 2, argv + 2 );
 
+    if( argc >= 4 && !strcmp( argv[1], "rules" ) )
+        return cmdRules( argc - 2, argv + 2 );
+
     if( argc >= 3 && !strcmp( argv[1], "zcheck" ) )
     {
         double      tol = 1.0;
@@ -4942,6 +5478,8 @@ int main( int argc, char** argv )
                      "  kpcli zrules <board> [--pro f.kicad_pro] [--dru f.kicad_dru] [--target \"class z0 zdiff gap tol%%\"]...\n"
                      "             [--out f.kicad_dru] [--expect f.kicad_dru]   (net class impedance targets as\n"
                      "             per-layer width rules)\n"
+                     "  kpcli rules <in.kicad_pro|none> <out.kicad_pro> [op ...]   (edit design rules, net classes,\n"
+                     "             patterns and size lists in place)\n"
                      "  kpcli zcheck <reference.txt> [tolerance %%] [--kinds ms,sl,...]   (zcalc against\n"
                      "             'case -> key=value' reference lines)\n"
                      "  kpcli libtable fp|sym <table|-new> NAME URI <out>                 (add / replace a library row)\n"

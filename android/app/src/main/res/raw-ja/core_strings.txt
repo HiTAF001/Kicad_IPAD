@@ -314,6 +314,20 @@ A board outline needs at least two points	基板外形には 2 点以上が必�
 The board has no Edge.Cuts layer	基板に Edge.Cuts レイヤーがありません
 The board outline is too small	基板外形が小さすぎます
 Add board outline	基板外形を追加
+Value must be a finite number	値は数値でなければなりません
+Value cannot be negative	値を負にすることはできません
+Size cannot exceed 1000 mm	サイズは 1000 mm を超えられません
+Unknown design rule	不明なデザインルールです
+Net class does not exist	ネットクラスが存在しません
+Unknown net class property	不明なネットクラスのプロパティです
+Default net class values cannot be cleared	ネットクラス Default の値は消去できません
+Drill must be smaller than diameter	ドリル径は直径より小さくなければなりません
+Net class name cannot be empty	ネットクラス名を空にすることはできません
+A net class with this name already exists	この名前のネットクラスはすでに存在します
+The Default net class cannot be renamed	ネットクラス Default の名前は変更できません
+The Default net class cannot be removed	ネットクラス Default は削除できません
+Pattern cannot be empty	パターンを空にすることはできません
+Pattern does not exist	パターンが存在しません
 Choose a copper layer to draw tracks on	配線を描く銅箔層を選んでください
 The stroke is too short	線が短すぎます
 The stroke starts and ends on the same spot	線の始点と終点が同じ位置です

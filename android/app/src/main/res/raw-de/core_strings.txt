@@ -314,6 +314,20 @@ A board outline needs at least two points	Ein Platinenumriss braucht mindestens 
 The board has no Edge.Cuts layer	Die Platine hat keine Edge.Cuts-Lage
 The board outline is too small	Der Platinenumriss ist zu klein
 Add board outline	Platinenumriss hinzufügen
+Value must be a finite number	Der Wert muss eine Zahl sein
+Value cannot be negative	Der Wert darf nicht negativ sein
+Size cannot exceed 1000 mm	Die Größe darf 1000 mm nicht überschreiten
+Unknown design rule	Unbekannte Designregel
+Net class does not exist	Die Netzklasse existiert nicht
+Unknown net class property	Unbekannte Netzklassen-Eigenschaft
+Default net class values cannot be cleared	Werte der Netzklasse Default können nicht gelöscht werden
+Drill must be smaller than diameter	Die Bohrung muss kleiner als der Durchmesser sein
+Net class name cannot be empty	Der Name der Netzklasse darf nicht leer sein
+A net class with this name already exists	Eine Netzklasse mit diesem Namen existiert bereits
+The Default net class cannot be renamed	Die Netzklasse Default kann nicht umbenannt werden
+The Default net class cannot be removed	Die Netzklasse Default kann nicht entfernt werden
+Pattern cannot be empty	Das Muster darf nicht leer sein
+Pattern does not exist	Das Muster existiert nicht
 Choose a copper layer to draw tracks on	Wählen Sie eine Kupferlage zum Zeichnen
 The stroke is too short	Der Strich ist zu kurz
 The stroke starts and ends on the same spot	Der Strich beginnt und endet an derselben Stelle

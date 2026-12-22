@@ -314,6 +314,20 @@ A board outline needs at least two points	Un contour de carte nécessite au moin
 The board has no Edge.Cuts layer	La carte n'a pas de couche Edge.Cuts
 The board outline is too small	Le contour de la carte est trop petit
 Add board outline	Ajouter le contour de la carte
+Value must be a finite number	La valeur doit être un nombre
+Value cannot be negative	La valeur ne peut pas être négative
+Size cannot exceed 1000 mm	La taille ne peut pas dépasser 1000 mm
+Unknown design rule	Règle de conception inconnue
+Net class does not exist	Cette classe de net n'existe pas
+Unknown net class property	Propriété de classe de net inconnue
+Default net class values cannot be cleared	Les valeurs de la classe de net Default ne peuvent pas être effacées
+Drill must be smaller than diameter	Le perçage doit être plus petit que le diamètre
+Net class name cannot be empty	Le nom de la classe de net ne peut pas être vide
+A net class with this name already exists	Une classe de net porte déjà ce nom
+The Default net class cannot be renamed	La classe de net Default ne peut pas être renommée
+The Default net class cannot be removed	La classe de net Default ne peut pas être supprimée
+Pattern cannot be empty	Le motif ne peut pas être vide
+Pattern does not exist	Ce motif n'existe pas
 Choose a copper layer to draw tracks on	Choisissez une couche cuivre pour tracer
 The stroke is too short	Le trait est trop court
 The stroke starts and ends on the same spot	Le trait commence et finit au même endroit

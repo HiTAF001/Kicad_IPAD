@@ -187,6 +187,10 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   mı; KiCad 5–8 biçimleri için kendi küçük kartlarını üretir (`old`). 2026-12-22: 20 kartta düzenleme
   farkı yok; eklemede yalnız ters yönde verilen yayın orta noktası ≤ 40 nm (KiCad merkezi yuvarlar).
   KiCad her yüklemede yeniden kurduğu uzunluk desenleri (`generated`) dışarıda. KiCad'in python.exe'siyle.
+- `rules_check.py` — tasarım kuralları ve net sınıfları (`kpcli rules`): KiCad 10 demolarının 17
+  projesinde rastgele düzenlemeler; yazılan `.kicad_pro` KiCad'in diziliminde harfi harfine beklenen mi,
+  pcbnew kısıtları, sınıfları ve genişlik listesini aynı okuyor mu, KiCad projeyi kaydedince korunuyor
+  mu, kabul edilmeyecek değerler reddediliyor mu; projesiz kart da. KiCad'in python.exe'siyle.
 - `sch_clipboard_check.py` — şema panosu, `kicad-cli` ile (şemada pcbnew yok): Netloom'un kopyası
   kaynağın başlığıyla sarılıp `sch upgrade` ile KiCad'e yükletilir, kaydırılmış asıllarla öğe öğe
   (UUID'siz) karşılaştırılır; yapıştırma (aynı sayfada boş yere ve başka bir demoya) sonrası `sch upgrade`,
@@ -586,7 +590,15 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   `kp_board_drawing_count`; `Text` / `Shape` `docChild` = parçanın kaçıncı çocuğu). Yalnız değişen alan
   yazılır, dosyanın sürümünün biçiminde (KiCad 5–10); dış çizgi yazılı (`render_cache`) yazının eski
   harfleri silinir. Yazı kutusu, tablo ve ölçü yazısı düzenlenmez. kpcli `drawings`, `edit ... addtext |
-  settext | addshape | setshape`, ctest `text_shape_roundtrip`. **Uygulama ekranları henüz yok.**
+  settext | addshape | setshape`, ctest `text_shape_roundtrip`. Uygulamada: düzenleme çubuğunda yazı düğmesi ve şekil menüsü, seçim
+  kartında özellik sayfaları (`App/DrawingViews.swift`, `ui/DrawingViews.kt`, `cpp/jni_draw.cpp`),
+  CI görüntüleri 60 ve 61.
+- 4. adım, tasarım kuralları (dal `phase-library-rules`, 2026-12-22; çekirdeği Antigravity yazdı):
+  `project_rules.*`, `kp_rules_*`: `.kicad_pro` metnini yerinde düzenler (kısıtlar, net sınıfları,
+  desenler, hazır genişlik / via / çift listeleri), dokunulmayan baytlar aynı kalır; proje dosyası yoksa
+  en küçük geçerlisini üretir. Hazır listelerde ilk sıra her zaman "net sınıfından" demektir. Bir sınıfın
+  çapı ile deliği birlikte değişirken sıra önemli: yeni çap eski delikten büyükse önce çap, değilse önce
+  delik. ctest `rules_edit`. **Uygulama ekranları henüz yok.**
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler
