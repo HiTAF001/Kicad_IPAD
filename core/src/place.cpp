@@ -774,6 +774,16 @@ bool FootprintItemText( const Board& aBoard, const NewFootprint& aFp, const std:
             out += text[i];
     }
 
+    if( aFp.back )
+    {
+        std::string flipped;
+
+        if( !FlipFootprintText( aBoard, out, aFp.pos, 0, flipped, aError ) )
+            return false;
+
+        out = std::move( flipped );
+    }
+
     aOut = std::move( out );
     return true;
 }

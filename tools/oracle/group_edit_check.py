@@ -7,11 +7,11 @@ Run with KiCad's python (pcbnew). For random rectangles on each board:
 1. Selection: `kpcli pickrect` (left to right = "in", right to left = "touch") against pcbnew's
    own BOARD_ITEM::HitTest( BOX2I, contained ) for footprints, tracks, arcs, vias, zones,
    board graphics and board texts. Mismatches are counted per kind.
-2. Edits on Netloom's selection (the "touch" set): `kpcli edit ... moveitems`, `rotateitems 90`
-   and `deleteitems`, against pcbnew doing the same to the same items (Move, Rotate about the
-   centre kpcli reports, Remove). Both results are loaded in pcbnew and compared at 1 nm:
-   footprints (position, orientation, side, every pad), tracks, arcs, vias, zone outlines,
-   board graphics and texts.
+2. Edits on Netloom's selection (the "touch" set): `kpcli edit ... moveitems`, `rotateitems 90`,
+   `flipitems lr`, `flipitems tb` and `deleteitems`, against pcbnew doing the same to the same
+   items (Move, Rotate, Flip about the centre kpcli reports, Remove). Both results are loaded in
+   pcbnew and compared at 2 nm: footprints (position, orientation, side, every pad), tracks,
+   arcs, vias, zone outlines and layers, board graphics and texts.
 3. Undo: the same edit followed by `undo` must give the original file byte for byte.
 
 Boards: the given ones, else samples/ and the KiCad 10 demos.
@@ -129,20 +129,21 @@ def facts( path ):
     for fp in b.GetFootprints():
         ref = fp.GetReference()
         f["fp " + ref] = ( nm( fp.GetPosition() ), round( fp.GetOrientationDegrees() * 10 ) % 3600, fp.GetLayer() )
-
-        for i, pad in enumerate( fp.Pads() ):
-            f["pad %s %d %s" % ( ref, i, pad.GetNumber() )] = ( nm( pad.GetPosition() ),
-                                                                round( pad.GetOrientationDegrees() * 10 ) % 3600 )
+        # KiCad re-sorts duplicate-numbered pads by position on flip/save, so compare as a sorted tuple
+        f["pads " + ref] = tuple( sorted(
+            ( pad.GetNumber(), nm( pad.GetPosition() ), round( pad.GetOrientationDegrees() * 10 ) % 3600,
+              pad.GetLayerSet().FmtHex() )
+            for pad in fp.Pads() ) )
 
     for t in b.GetTracks():
         k = t.GetClass() + " " + t.m_Uuid.AsString()
 
         if t.GetClass() == "PCB_VIA":
-            f[k] = nm( t.GetPosition() )
+            f[k] = ( nm( t.GetPosition() ), t.TopLayer(), t.BottomLayer() )
         elif t.GetClass() == "PCB_ARC":
-            f[k] = ( nm( t.GetStart() ), nm( t.GetMid() ), nm( t.GetEnd() ) )
+            f[k] = ( nm( t.GetStart() ), nm( t.GetMid() ), nm( t.GetEnd() ), t.GetLayer() )
         else:
-            f[k] = ( nm( t.GetStart() ), nm( t.GetEnd() ) )
+            f[k] = ( nm( t.GetStart() ), nm( t.GetEnd() ), t.GetLayer() )
 
     for z in b.Zones():
         # teardrops are made from pads and tracks (KiCad makes them again, with new uuids, when it
@@ -151,7 +152,8 @@ def facts( path ):
             continue
 
         o = z.Outline()
-        f["zone " + z.m_Uuid.AsString()] = tuple( nm( o.CVertex( i ) ) for i in range( o.TotalVertices() ) )
+        f["zone " + z.m_Uuid.AsString()] = ( z.GetLayerSet().FmtHex(),
+                                             tuple( nm( o.CVertex( i ) ) for i in range( o.TotalVertices() ) ) )
 
     # board drawings: KiCad re-sorts them when it saves, so match them by what they are, not by
     # order (files without uuids get new ones on every load)
@@ -159,7 +161,8 @@ def facts( path ):
 
     for d in b.GetDrawings():
         if d.GetClass() == "PCB_TEXT":
-            shapes.append( ( "text", d.GetText(), nm( d.GetTextPos() ), round( d.GetTextAngleDegrees() * 10 ) % 3600 ) )
+            shapes.append( ( "text", d.GetText(), d.GetLayer(), d.IsMirrored(), nm( d.GetTextPos() ),
+                             round( d.GetTextAngleDegrees() * 10 ) % 3600 ) )
         elif d.GetClass() != "PCB_SHAPE":
             continue
         elif d.GetShape() == pcbnew.SHAPE_T_POLY:
@@ -209,6 +212,12 @@ def kicad_edit( src, dst, keys, op, value ):
         elif op == "rotate":
             it.Rotate( pcbnew.VECTOR2I( pcbnew.FromMM( value[0] ), pcbnew.FromMM( value[1] ) ),
                        pcbnew.EDA_ANGLE( value[2], pcbnew.DEGREES_T ) )
+        elif op == "flip_lr":
+            it.Flip( pcbnew.VECTOR2I( pcbnew.FromMM( value[0] ), pcbnew.FromMM( value[1] ) ),
+                     pcbnew.FLIP_DIRECTION_LEFT_RIGHT )
+        elif op == "flip_tb":
+            it.Flip( pcbnew.VECTOR2I( pcbnew.FromMM( value[0] ), pcbnew.FromMM( value[1] ) ),
+                     pcbnew.FLIP_DIRECTION_TOP_BOTTOM )
         else:
             b.Delete( it )
 
@@ -225,7 +234,7 @@ def boards():
 
 
 def main():
-    totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "undo": 0, "undo_bad": 0 }
+    totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "flip": 0, "flip_bad": 0, "undo": 0, "undo_bad": 0 }
     pick_bad_kinds = {}
 
     for path in boards():
@@ -269,7 +278,7 @@ def main():
             spec = "rect:%s:%s:%s:%s:touch" % r
             dx, dy = round( rnd.uniform( -20, 20 ), 3 ), round( rnd.uniform( -20, 20 ), 3 )
 
-            for op in ( "move", "rotate", "delete" ):
+            for op in ( "move", "rotate", "flip_lr", "flip_tb", "delete" ):
                 mine = os.path.join( WORK, "%s.%d.%s.netloom.kicad_pcb" % ( name, n, op ) )
                 theirs = os.path.join( WORK, "%s.%d.%s.kicad.kicad_pcb" % ( name, n, op ) )
 
@@ -280,14 +289,26 @@ def main():
                     code, out = kpcli( "edit", path, mine, "rotateitems", spec, 90 )
                     m = re.search( r"about (-?[\d.]+) (-?[\d.]+)", out )
                     value = ( float( m.group( 1 ) ), float( m.group( 2 ) ), 90.0 ) if m else None
+                elif op in ( "flip_lr", "flip_tb" ):
+                    d = "lr" if op == "flip_lr" else "tb"
+                    code, out = kpcli( "edit", path, mine, "flipitems", spec, d )
+                    m = re.search( r"about (-?[\d.]+) (-?[\d.]+)", out )
+                    value = ( float( m.group( 1 ) ), float( m.group( 2 ) ) ) if m else None
                 else:
                     code, out = kpcli( "edit", path, mine, "deleteitems", spec )
                     value = None
 
                 totals["edit"] += 1
 
-                if code != 0 or ( op == "rotate" and value is None ):
+                if op in ( "flip_lr", "flip_tb" ):
+                    totals["flip"] += 1
+
+                if code != 0 or ( op in ( "rotate", "flip_lr", "flip_tb" ) and value is None ):
                     totals["edit_bad"] += 1
+
+                    if op in ( "flip_lr", "flip_tb" ):
+                        totals["flip_bad"] += 1
+
                     report.append( "  rect %d %s: kpcli failed (%s): %s" % ( n, op, spec, out.strip().splitlines()[:2] ) )
                     continue
 
@@ -296,11 +317,16 @@ def main():
 
                 if bad:
                     totals["edit_bad"] += 1
+
+                    if op in ( "flip_lr", "flip_tb" ):
+                        totals["flip_bad"] += 1
+
                     report.append( "  rect %d %s: %d differences, first %s" % ( n, op, len( bad ), bad[0] ) )
 
                 # 3. undo gives the file back
                 undone = os.path.join( WORK, "%s.%d.%s.undo.kicad_pcb" % ( name, n, op ) )
                 args = { "move": [ "moveitems", spec, dx, dy ], "rotate": [ "rotateitems", spec, 90 ],
+                         "flip_lr": [ "flipitems", spec, "lr" ], "flip_tb": [ "flipitems", spec, "tb" ],
                          "delete": [ "deleteitems", spec ] }[op]
                 code, out = kpcli( "edit", path, undone, *args, "undo" )
                 totals["undo"] += 1
@@ -325,6 +351,7 @@ def main():
         print( "  %s: %d" % ( k, v ) )
 
     print( "edits: %d of %d the same as pcbnew" % ( totals["edit"] - totals["edit_bad"], totals["edit"] ) )
+    print( "flips (lr+tb): %d of %d the same as pcbnew" % ( totals["flip"] - totals["flip_bad"], totals["flip"] ) )
     print( "undo: %d of %d byte for byte" % ( totals["undo"] - totals["undo_bad"], totals["undo"] ) )
 
 
