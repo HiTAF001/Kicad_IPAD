@@ -209,6 +209,8 @@ Draw track ({0})	트랙 그리기 ({0})
 Draw track	트랙 그리기
 The custom rules (.kicad_dru) could not be read ({0}).	사용자 정의 규칙(.kicad_dru)을 읽을 수 없습니다({0}).
 Custom rules not applied by Netloom: {0}.	Netloom에서 적용되지 않은 사용자 정의 규칙: {0}.
+Not a board	보드가 아닙니다
+The board has no layer {0}	보드에 {0} 레이어가 없습니다
 The schematic view is not up to date yet; wait a moment and try again	회로도 보기가 아직 업데이트되지 않았습니다. 잠시 후 다시 시도하세요
 No schematic	회로도가 없습니다
 Add {0}	{0} 추가
@@ -219,6 +221,11 @@ The library file is damaged.	라이브러리 파일이 손상되었습니다.
 Hole walls	홀 벽면
 Holes	홀
 Labels ({0})	레이블 ({0})
+Nothing to draw	그릴 내용이 없습니다
+The board is larger than A0: the page is {0} x {1} mm	보드가 A0보다 커서 페이지를 {0} x {1} mm로 했습니다
+The board does not fit on {0} at {1}: the page is {2}	보드가 {1} 배율로 {0}에 맞지 않아 페이지를 {2}(으)로 했습니다
+mirrored	좌우 반전
+negative	네거티브
 microstrip	마이크로스트립
 stripline	스트립라인
 Impedance	임피던스

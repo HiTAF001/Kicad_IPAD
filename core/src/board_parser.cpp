@@ -13,6 +13,7 @@
 #include "board.h"
 #include "i18n.h"
 #include "base64.h"
+#include "schematic.h"
 #include "sexpr.h"
 
 #include <algorithm>
@@ -412,6 +413,7 @@ private:
     void parseSetup( N aNode );
     void parseNetClass( N aNode );
     void parseTitleBlock( N aNode );
+    void parsePaper( N aNode );
     void parseFootprint( N aNode );
     void parseShape( N aNode, int aFootprint, const FpXform& aXf, std::vector<Shape>& aOut,
                      bool aPrimitive = false );
@@ -679,6 +681,8 @@ void BoardParser::Parse( const char* aData, size_t aLen )
                 parseNetClass( item );
             else if( h == "title_block" )
                 parseTitleBlock( item );
+            else if( h == "paper" || h == "page" )
+                parsePaper( item );
             else if( h == "net" )
                 parseNetDecl( item );
             else if( h == "footprint" || h == "module" )
@@ -707,7 +711,7 @@ void BoardParser::Parse( const char* aData, size_t aLen )
                 parseGenerated( item );
             else if( h == "embedded_files" )
                 parseEmbeddedFiles( item );
-            // ignored: page/paper, group, other generated items, image, table, barcode,
+            // ignored: group, other generated items, image, table, barcode,
             // embedded_fonts, net_chains, variants, point, grid_item ...
         }
         catch( const std::exception& e )
@@ -948,6 +952,33 @@ void BoardParser::parseNetClass( N aNode )
     }
 
     m_board.legacyRules.netClasses.push_back( std::move( nc ) );
+}
+
+
+void BoardParser::parsePaper( N aNode )
+{
+    std::string name( aNode.str( 0 ) );
+    double      w = 297.0, h = 210.0;
+
+    if( name == "User" )
+    {
+        w = aNode.num( 1, w );
+        h = aNode.num( 2, h );
+    }
+    else if( !PaperSize( name, w, h ) )
+    {
+        return;
+    }
+
+    if( aNode.hasAtom( "portrait" ) && w > h )
+        std::swap( w, h );
+
+    if( w <= 0 || h <= 0 )
+        return;
+
+    m_board.paper = name;
+    m_board.paperW = w;
+    m_board.paperH = h;
 }
 
 

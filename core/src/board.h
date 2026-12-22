@@ -401,6 +401,8 @@ public:
     std::string generator;
     std::string generatorVersion;
     std::map<std::string, std::string> titleBlock;
+    std::string paper = "A4";               ///< KiCad page size name
+    double      paperW = 297.0, paperH = 210.0; ///< mm, after portrait
     double      thickness = 1.6;
 
     std::vector<Layer>     layers;

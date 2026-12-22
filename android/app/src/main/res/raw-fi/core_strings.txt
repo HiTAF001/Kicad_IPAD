@@ -209,6 +209,8 @@ Draw track ({0})	Piirrä johdin ({0})
 Draw track	Piirrä johdin
 The custom rules (.kicad_dru) could not be read ({0}).	Mukautettuja sääntöjä (.kicad_dru) ei voitu lukea ({0}).
 Custom rules not applied by Netloom: {0}.	Netloomin soveltamatta jättämät mukautetut säännöt: {0}.
+Not a board	Ei piirilevy
+The board has no layer {0}	Piirilevyllä ei ole kerrosta {0}
 The schematic view is not up to date yet; wait a moment and try again	Piirikaavionäkymä ei ole vielä ajan tasalla; odota hetki ja yritä uudelleen
 No schematic	Ei piirikaaviota
 Add {0}	Lisää {0}
@@ -219,6 +221,11 @@ The library file is damaged.	Kirjastotiedosto on vioittunut.
 Hole walls	Reikien seinämät
 Holes	Reiät
 Labels ({0})	Nimiöt ({0})
+Nothing to draw	Ei piirrettävää
+The board is larger than A0: the page is {0} x {1} mm	Piirilevy on suurempi kuin A0: sivu on {0} x {1} mm
+The board does not fit on {0} at {1}: the page is {2}	Piirilevy ei mahdu kokoon {0} mittakaavassa {1}: sivu on {2}
+mirrored	peilattu
+negative	negatiivi
 microstrip	mikroliuska
 stripline	liuskajohto
 Impedance	Impedanssi

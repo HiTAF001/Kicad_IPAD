@@ -210,6 +210,8 @@
 "Draw track" = "Pist çiz";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Özel kurallar (.kicad_dru) okunamadı ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Netloom tarafından uygulanmayan özel kurallar: {0}.";
+"Not a board" = "Kart değil";
+"The board has no layer {0}" = "Kartta {0} katmanı yok";
 "The schematic view is not up to date yet; wait a moment and try again" = "Şema görünümü henüz güncel değil; biraz bekleyip tekrar dene";
 "No schematic" = "Şema yok";
 "Add {0}" = "{0} ekle";
@@ -220,6 +222,11 @@
 "Hole walls" = "Delik duvarları";
 "Holes" = "Delikler";
 "Labels ({0})" = "Etiketler ({0})";
+"Nothing to draw" = "Çizilecek bir şey yok";
+"The board is larger than A0: the page is {0} x {1} mm" = "Kart A0'dan büyük: sayfa {0} x {1} mm yapıldı";
+"The board does not fit on {0} at {1}: the page is {2}" = "Kart {1} ölçekte {0} sayfasına sığmıyor: sayfa {2} yapıldı";
+"mirrored" = "aynalı";
+"negative" = "negatif";
 "microstrip" = "mikroşerit";
 "stripline" = "şerit hat";
 "Impedance" = "Empedans";

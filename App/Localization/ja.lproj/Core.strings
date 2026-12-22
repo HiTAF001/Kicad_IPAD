@@ -210,6 +210,8 @@
 "Draw track" = "配線を描く";
 "The custom rules (.kicad_dru) could not be read ({0})." = "カスタムルール (.kicad_dru) を読み込めませんでした ({0})。";
 "Custom rules not applied by Netloom: {0}." = "Netloom で適用されなかったカスタムルール: {0}。";
+"Not a board" = "基板ではありません";
+"The board has no layer {0}" = "基板にレイヤー {0} がありません";
 "The schematic view is not up to date yet; wait a moment and try again" = "回路図の表示がまだ更新されていません。少し待ってからもう一度お試しください";
 "No schematic" = "回路図がありません";
 "Add {0}" = "{0} を追加";
@@ -220,6 +222,11 @@
 "Hole walls" = "穴の壁面";
 "Holes" = "穴";
 "Labels ({0})" = "ラベル ({0})";
+"Nothing to draw" = "描画するものがありません";
+"The board is larger than A0: the page is {0} x {1} mm" = "基板が A0 より大きいため、ページを {0} x {1} mm にしました";
+"The board does not fit on {0} at {1}: the page is {2}" = "基板は {1} では {0} に収まらないため、ページを {2} にしました";
+"mirrored" = "ミラー";
+"negative" = "ネガ";
 "microstrip" = "マイクロストリップ";
 "stripline" = "ストリップライン";
 "Impedance" = "インピーダンス";

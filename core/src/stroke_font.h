@@ -43,6 +43,14 @@ struct TextLayout
     VAlign vAlign = VAlign::CENTER;
 };
 
+/// One line of a laid out text, before the layout's mirroring and rotation about its position.
+struct TextLine
+{
+    std::u32string text;        ///< without markup
+    Pt             start;       ///< left end of the baseline
+    double         width = 0.0; ///< advance
+};
+
 class StrokeFont
 {
 public:
@@ -52,6 +60,9 @@ public:
     /// coordinates. Each polyline should be drawn with the layout thickness.
     void Layout( const std::string& aUtf8, const TextLayout& aLayout,
                  std::vector<Path>& aStrokes ) const;
+
+    /// The lines Layout draws, as text and position (searchable text in page output).
+    void Lines( const std::string& aUtf8, const TextLayout& aLayout, std::vector<TextLine>& aLines ) const;
 
     /// Size of the text block (widest line, total height) as Layout would place it, before
     /// rotation. Height is sizeY * 1.17 for the first line plus the interline for the others.
@@ -68,6 +79,10 @@ private:
         std::u32string text;
         int            style = 0; ///< bit0 overbar, bit1 subscript, bit2 superscript
     };
+
+    /// Split into lines, parse the markup and place each line's baseline start.
+    void layoutLines( const std::string& aUtf8, const TextLayout& aLayout, std::vector<std::vector<Run>>& aRuns,
+                      std::vector<Pt>& aStarts, std::vector<double>& aWidths ) const;
 
     void   parseMarkup( const std::u32string& aLine, std::vector<Run>& aRuns ) const;
     double drawRuns( const std::vector<Run>& aRuns, const Pt& aStart, const TextLayout& aL,

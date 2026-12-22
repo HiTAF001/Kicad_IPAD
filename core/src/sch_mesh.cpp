@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <deque>
 #include <functional>
 #include <map>
 
@@ -212,7 +213,51 @@ public:
         m_mesh.offsets.assign( (size_t) ItemType::COUNT, {} );
         m_pinBase = SchematicPinBase( m_sch, m_screen );
 
-        drawingSheet();
+        drawItems( true );
+        merge();
+    }
+
+    /// The sheet as lines and polygons, back to front (page output).
+    void Paint( bool aFrame, std::vector<VecPaint>& aOut )
+    {
+        m_mesh.offsets.assign( (size_t) ItemType::COUNT, {} );
+        m_pinBase = SchematicPinBase( m_sch, m_screen );
+        m_paint = true;
+        drawItems( aFrame );
+
+        std::vector<size_t> order( m_keys.size() );
+
+        for( size_t i = 0; i < order.size(); ++i )
+            order[i] = i;
+
+        std::stable_sort( order.begin(), order.end(),
+                          [&]( size_t a, size_t b )
+                          {
+                              const AccKey& ka = m_keys[a];
+                              const AccKey& kb = m_keys[b];
+
+                              if( ka.layer != kb.layer )
+                                  return LAYERS[ka.layer].sort < LAYERS[kb.layer].sort;
+
+                              return ka.sub < kb.sub;
+                          } );
+
+        for( size_t id : order )
+        {
+            VecPaint p;
+            p.color = m_keys[id].color;
+            p.background = m_keys[id].sub == S_FILL;
+            p.prims = std::move( m_lists[id] );
+            aOut.push_back( std::move( p ) );
+        }
+    }
+
+private:
+    void drawItems( bool aFrame )
+    {
+        if( aFrame )
+            drawingSheet();
+
         symbols();
         pins();
         wires();
@@ -220,10 +265,8 @@ public:
         labels();
         sheets();
         notes();
-        merge();
     }
 
-private:
     // ---- accumulators ------------------------------------------------------------------
 
     struct Pending
@@ -259,6 +302,12 @@ private:
             it = m_accIndex.emplace( key, m_accs.size() ).first;
             m_accs.emplace_back();
             m_keys.push_back( key );
+
+            if( m_paint )
+            {
+                m_lists.emplace_back();
+                m_accs.back().rec = &m_lists.back();
+            }
         }
 
         m_lastAcc = it->second;
@@ -410,6 +459,15 @@ private:
 
         for( const Path& st : strokes )
             a.polyline( st, pen, false );
+
+        if( a.rec )
+        {
+            VecPrim t;
+            t.kind = VecPrim::Kind::TEXT;
+            t.text = s;
+            t.layout = L;
+            a.rec->push_back( std::move( t ) );
+        }
     }
 
     static Pt extents( const std::string& s, const SchTextAttr& attr, double pen )
@@ -780,7 +838,7 @@ private:
             val = "/";
 
             for( const std::string& nm : names )
-                val += nm + "/";
+                val += nm.empty() ? "" : nm + "/";
         }
         else if( var == "KICAD_VERSION" )
             val = "KiCad E.D.A. " + ( m_sch.screens[0].generatorVersion.empty() ? std::string() : m_sch.screens[0].generatorVersion );
@@ -801,8 +859,9 @@ private:
         const double lw = 0.15;
         const Color& c = C_DRAWINGSHEET;
 
-        // page limits
-        draw( L_DRAWINGSHEET, S_FILL, C_PAGELIMITS, [&]( Acc& a ) { a.polyline( { Pt( 0, 0 ), Pt( W, 0 ), Pt( W, H ), Pt( 0, H ) }, 0.1, true ); } );
+        // page limits (a printed page has its own edge)
+        if( !m_paint )
+            draw( L_DRAWINGSHEET, S_FILL, C_PAGELIMITS, [&]( Acc& a ) { a.polyline( { Pt( 0, 0 ), Pt( W, 0 ), Pt( W, H ), Pt( 0, H ) }, 0.1, true ); } );
 
         draw( L_DRAWINGSHEET, S_LINE, c, [&]( Acc& a )
               {
@@ -1621,6 +1680,8 @@ private:
     size_t                m_lastAcc = 0;
     std::vector<Pending>  m_pending;
     bool                  m_recording = false;
+    bool                  m_paint = false; ///< keep primitives (m_lists, one per accumulator)
+    std::deque<VecList>   m_lists;
     std::vector<int>      m_pinBase;
 };
 
@@ -1683,6 +1744,17 @@ void BuildSchematicMesh( const Schematic& aSch, int aSheet, Mesh& aMesh )
 
     SchBuilder b( aSch, aSheet, aMesh );
     b.Build();
+}
+
+
+void PaintSchematicSheet( const Schematic& aSch, int aSheet, bool aFrame, std::vector<VecPaint>& aOut )
+{
+    if( aSheet < 0 || aSheet >= (int) aSch.sheets.size() || aSch.sheets[(size_t) aSheet].screen < 0 )
+        return;
+
+    Mesh       unused;
+    SchBuilder b( aSch, aSheet, unused );
+    b.Paint( aFrame, aOut );
 }
 
 } // namespace kp

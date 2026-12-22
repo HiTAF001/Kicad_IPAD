@@ -210,6 +210,8 @@
 "Draw track" = "Tracer une piste";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Impossible de lire les règles personnalisées (.kicad_dru) ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Règles personnalisées non appliquées par Netloom : {0}.";
+"Not a board" = "Ce n'est pas une carte";
+"The board has no layer {0}" = "La carte n'a pas de couche {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "La vue du schéma n’est pas encore à jour ; patientez un instant et réessayez";
 "No schematic" = "Aucun schéma";
 "Add {0}" = "Ajouter {0}";
@@ -220,6 +222,11 @@
 "Hole walls" = "Parois des trous";
 "Holes" = "Trous";
 "Labels ({0})" = "Étiquettes ({0})";
+"Nothing to draw" = "Rien à dessiner";
+"The board is larger than A0: the page is {0} x {1} mm" = "La carte est plus grande que A0 : la page fait {0} x {1} mm";
+"The board does not fit on {0} at {1}: the page is {2}" = "La carte ne tient pas sur {0} à l'échelle {1} : la page est en {2}";
+"mirrored" = "en miroir";
+"negative" = "négatif";
 "microstrip" = "microruban";
 "stripline" = "triplaque";
 "Impedance" = "Impédance";

@@ -333,8 +333,8 @@ double StrokeFont::drawRuns( const std::vector<Run>& aRuns, const Pt& aStart, co
 }
 
 
-void StrokeFont::Layout( const std::string& aUtf8, const TextLayout& L,
-                         std::vector<Path>& aStrokes ) const
+void StrokeFont::layoutLines( const std::string& aUtf8, const TextLayout& L, std::vector<std::vector<Run>>& runs,
+                              std::vector<Pt>& aStarts, std::vector<double>& extents ) const
 {
     if( aUtf8.empty() )
         return;
@@ -364,9 +364,9 @@ void StrokeFont::Layout( const std::string& aUtf8, const TextLayout& L,
 
     const double interline = L.sizeY * INTERLINE_PITCH * LEGACY_FACTOR * L.lineSpacing;
 
-    std::vector<std::vector<Run>> runs( lines.size() );
-    std::vector<double>           extents( lines.size() );
-    double                        height = 0.0;
+    runs.assign( lines.size(), {} );
+    extents.assign( lines.size(), 0.0 );
+    double height = 0.0;
 
     for( size_t i = 0; i < lines.size(); ++i )
     {
@@ -398,7 +398,40 @@ void StrokeFont::Layout( const std::string& aUtf8, const TextLayout& L,
         else if( L.hAlign == HAlign::RIGHT )
             lineOffset.x = -( extents[i] + offset.x );
 
-        drawRuns( runs[i], L.pos + lineOffset, L, &aStrokes );
+        aStarts.push_back( L.pos + lineOffset );
+    }
+}
+
+
+void StrokeFont::Layout( const std::string& aUtf8, const TextLayout& L, std::vector<Path>& aStrokes ) const
+{
+    std::vector<std::vector<Run>> runs;
+    std::vector<Pt>               starts;
+    std::vector<double>           widths;
+    layoutLines( aUtf8, L, runs, starts, widths );
+
+    for( size_t i = 0; i < runs.size(); ++i )
+        drawRuns( runs[i], starts[i], L, &aStrokes );
+}
+
+
+void StrokeFont::Lines( const std::string& aUtf8, const TextLayout& L, std::vector<TextLine>& aLines ) const
+{
+    std::vector<std::vector<Run>> runs;
+    std::vector<Pt>               starts;
+    std::vector<double>           widths;
+    layoutLines( aUtf8, L, runs, starts, widths );
+
+    for( size_t i = 0; i < runs.size(); ++i )
+    {
+        TextLine line;
+        line.start = starts[i];
+        line.width = widths[i];
+
+        for( const Run& r : runs[i] )
+            line.text += r.text;
+
+        aLines.push_back( std::move( line ) );
     }
 }
 

@@ -403,6 +403,11 @@ struct Mesh;
 /// Build the render mesh of one sheet (index into aSch.sheets), KiCad's default colours.
 void BuildSchematicMesh( const Schematic& aSch, int aSheet, Mesh& aMesh );
 
+/// The same drawing as lines and polygons, back to front, for page output; aFrame adds the
+/// drawing sheet (border and title block).
+struct VecPaint;
+void PaintSchematicSheet( const Schematic& aSch, int aSheet, bool aFrame, std::vector<VecPaint>& aOut );
+
 /// First flat pin index (ItemType::SCH_PIN) of every symbol of a screen; the pins of symbol
 /// s are base[s] + index in its library symbol's pin list. base.back() = total.
 std::vector<int> SchematicPinBase( const Schematic& aSch, const SchScreen& aScreen );

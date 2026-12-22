@@ -210,6 +210,8 @@
 "Draw track" = "Провести дорожку";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Не удалось прочитать пользовательские правила (.kicad_dru) ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Пользовательские правила, не примененные Netloom: {0}.";
+"Not a board" = "Это не плата";
+"The board has no layer {0}" = "На плате нет слоя {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "Вид схемы ещё не обновлён; подождите немного и повторите";
 "No schematic" = "Нет схемы";
 "Add {0}" = "Добавить {0}";
@@ -220,6 +222,11 @@
 "Hole walls" = "Стенки отверстий";
 "Holes" = "Отверстия";
 "Labels ({0})" = "Подписи ({0})";
+"Nothing to draw" = "Нечего рисовать";
+"The board is larger than A0: the page is {0} x {1} mm" = "Плата больше A0: страница {0} x {1} мм";
+"The board does not fit on {0} at {1}: the page is {2}" = "Плата не помещается на {0} в масштабе {1}: страница {2}";
+"mirrored" = "зеркально";
+"negative" = "негатив";
 "microstrip" = "микрополосковая линия";
 "stripline" = "полосковая линия";
 "Impedance" = "Импеданс";

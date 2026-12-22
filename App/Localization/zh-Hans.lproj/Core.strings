@@ -210,6 +210,8 @@
 "Draw track" = "绘制走线";
 "The custom rules (.kicad_dru) could not be read ({0})." = "无法读取自定义规则 (.kicad_dru) ({0})。";
 "Custom rules not applied by Netloom: {0}." = "Netloom 未应用的自定义规则：{0}。";
+"Not a board" = "不是电路板";
+"The board has no layer {0}" = "电路板没有 {0} 层";
 "The schematic view is not up to date yet; wait a moment and try again" = "原理图视图尚未更新；请稍候再试";
 "No schematic" = "没有原理图";
 "Add {0}" = "添加 {0}";
@@ -220,6 +222,11 @@
 "Hole walls" = "孔壁";
 "Holes" = "孔";
 "Labels ({0})" = "标签（{0}）";
+"Nothing to draw" = "没有可绘制的内容";
+"The board is larger than A0: the page is {0} x {1} mm" = "电路板大于 A0：页面为 {0} x {1} mm";
+"The board does not fit on {0} at {1}: the page is {2}" = "电路板按 {1} 放不进 {0}：页面改为 {2}";
+"mirrored" = "镜像";
+"negative" = "负片";
 "microstrip" = "微带线";
 "stripline" = "带状线";
 "Impedance" = "阻抗";

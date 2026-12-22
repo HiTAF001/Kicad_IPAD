@@ -210,6 +210,8 @@
 "Draw track" = "Draw track";
 "The custom rules (.kicad_dru) could not be read ({0})." = "The custom rules (.kicad_dru) could not be read ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Custom rules not applied by Netloom: {0}.";
+"Not a board" = "Not a board";
+"The board has no layer {0}" = "The board has no layer {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "The schematic view is not up to date yet; wait a moment and try again";
 "No schematic" = "No schematic";
 "Add {0}" = "Add {0}";
@@ -220,6 +222,11 @@
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";
+"Nothing to draw" = "Nothing to draw";
+"The board is larger than A0: the page is {0} x {1} mm" = "The board is larger than A0: the page is {0} x {1} mm";
+"The board does not fit on {0} at {1}: the page is {2}" = "The board does not fit on {0} at {1}: the page is {2}";
+"mirrored" = "mirrored";
+"negative" = "negative";
 "microstrip" = "microstrip";
 "stripline" = "stripline";
 "Impedance" = "Impedance";

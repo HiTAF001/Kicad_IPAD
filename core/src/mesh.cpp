@@ -136,60 +136,7 @@ void Builder::addShape( Acc& a, const Shape& s0, const Pt* aPadPos, double aPadA
             p = tx( p );
     }
 
-    switch( s.type )
-    {
-    case ShapeType::SEGMENT:
-        a.capsule( s.start, s.end, s.width );
-        break;
-
-    case ShapeType::ARC:
-        a.arcStroke( s.start, s.mid, s.end, s.width );
-        break;
-
-    case ShapeType::CIRCLE:
-    {
-        double r = std::hypot( s.end.x - s.start.x, s.end.y - s.start.y );
-
-        if( s.filled )
-            a.circle( s.start, r + s.width / 2 );
-        else
-            a.ring( s.start, r - s.width / 2, r + s.width / 2 );
-
-        break;
-    }
-
-    case ShapeType::RECT:
-    {
-        double x0 = std::min( s.start.x, s.end.x ), x1 = std::max( s.start.x, s.end.x );
-        double y0 = std::min( s.start.y, s.end.y ), y1 = std::max( s.start.y, s.end.y );
-        Path   outline;
-
-        if( s.radius > 0 )
-            outline = roundRectPath( ( x1 - x0 ) / 2, ( y1 - y0 ) / 2, s.radius, 0, 0 );
-        else
-            outline = { Pt( -( x1 - x0 ) / 2, -( y1 - y0 ) / 2 ), Pt( ( x1 - x0 ) / 2, -( y1 - y0 ) / 2 ),
-                        Pt( ( x1 - x0 ) / 2, ( y1 - y0 ) / 2 ), Pt( -( x1 - x0 ) / 2, ( y1 - y0 ) / 2 ) };
-
-        Pt c( ( x0 + x1 ) / 2, ( y0 + y1 ) / 2 );
-
-        for( Pt& p : outline )
-            p = p + c;
-
-        if( s.filled )
-            a.convex( outline );
-
-        a.polyline( outline, s.width, true );
-        break;
-    }
-
-    case ShapeType::POLY:
-    case ShapeType::BEZIER:
-        if( s.filled )
-            a.polygon( { s.poly } );
-
-        a.polyline( s.poly, s.width, true );
-        break;
-    }
+    DrawShape( a, s );
 }
 
 
@@ -1045,6 +992,65 @@ void Builder::Build()
 }
 
 } // anonymous namespace
+
+
+void DrawShape( Acc& a, const Shape& s )
+{
+    switch( s.type )
+    {
+    case ShapeType::SEGMENT:
+        a.capsule( s.start, s.end, s.width );
+        break;
+
+    case ShapeType::ARC:
+        a.arcStroke( s.start, s.mid, s.end, s.width );
+        break;
+
+    case ShapeType::CIRCLE:
+    {
+        double r = std::hypot( s.end.x - s.start.x, s.end.y - s.start.y );
+
+        if( s.filled )
+            a.circle( s.start, r + s.width / 2 );
+        else
+            a.ring( s.start, r - s.width / 2, r + s.width / 2 );
+
+        break;
+    }
+
+    case ShapeType::RECT:
+    {
+        double x0 = std::min( s.start.x, s.end.x ), x1 = std::max( s.start.x, s.end.x );
+        double y0 = std::min( s.start.y, s.end.y ), y1 = std::max( s.start.y, s.end.y );
+        Path   outline;
+
+        if( s.radius > 0 )
+            outline = roundRectPath( ( x1 - x0 ) / 2, ( y1 - y0 ) / 2, s.radius, 0, 0 );
+        else
+            outline = { Pt( -( x1 - x0 ) / 2, -( y1 - y0 ) / 2 ), Pt( ( x1 - x0 ) / 2, -( y1 - y0 ) / 2 ),
+                        Pt( ( x1 - x0 ) / 2, ( y1 - y0 ) / 2 ), Pt( -( x1 - x0 ) / 2, ( y1 - y0 ) / 2 ) };
+
+        Pt c( ( x0 + x1 ) / 2, ( y0 + y1 ) / 2 );
+
+        for( Pt& p : outline )
+            p = p + c;
+
+        if( s.filled )
+            a.convex( outline );
+
+        a.polyline( outline, s.width, true );
+        break;
+    }
+
+    case ShapeType::POLY:
+    case ShapeType::BEZIER:
+        if( s.filled )
+            a.polygon( { s.poly } );
+
+        a.polyline( s.poly, s.width, true );
+        break;
+    }
+}
 
 
 void BuildMesh( const Board& aBoard, Mesh& aMesh )

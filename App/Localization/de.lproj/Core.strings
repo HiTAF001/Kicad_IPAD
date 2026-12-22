@@ -210,6 +210,8 @@
 "Draw track" = "Leiterbahn zeichnen";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Die benutzerdefinierten Regeln (.kicad_dru) konnten nicht gelesen werden ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Von Netloom nicht angewendete benutzerdefinierte Regeln: {0}.";
+"Not a board" = "Keine Platine";
+"The board has no layer {0}" = "Die Platine hat keine Lage {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "Die Schaltplanansicht ist noch nicht aktuell; kurz warten und erneut versuchen";
 "No schematic" = "Kein Schaltplan";
 "Add {0}" = "{0} hinzufügen";
@@ -220,6 +222,11 @@
 "Hole walls" = "Bohrungswände";
 "Holes" = "Bohrungen";
 "Labels ({0})" = "Beschriftungen ({0})";
+"Nothing to draw" = "Nichts zu zeichnen";
+"The board is larger than A0: the page is {0} x {1} mm" = "Die Platine ist größer als A0: Die Seite ist {0} x {1} mm";
+"The board does not fit on {0} at {1}: the page is {2}" = "Die Platine passt im Maßstab {1} nicht auf {0}: Die Seite ist {2}";
+"mirrored" = "gespiegelt";
+"negative" = "negativ";
 "microstrip" = "Mikrostreifenleitung";
 "stripline" = "Streifenleitung";
 "Impedance" = "Impedanz";

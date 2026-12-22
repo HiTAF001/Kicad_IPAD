@@ -209,6 +209,8 @@ Draw track ({0})	Disegna pista ({0})
 Draw track	Disegna pista
 The custom rules (.kicad_dru) could not be read ({0}).	Impossibile leggere le regole personalizzate (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Regole personalizzate non applicate da Netloom: {0}.
+Not a board	Non è una scheda
+The board has no layer {0}	La scheda non ha lo strato {0}
 The schematic view is not up to date yet; wait a moment and try again	La vista dello schema non è ancora aggiornata; attendi un momento e riprova
 No schematic	Nessuno schema
 Add {0}	Aggiungi {0}
@@ -219,6 +221,11 @@ The library file is damaged.	Il file della libreria è danneggiato.
 Hole walls	Pareti dei fori
 Holes	Fori
 Labels ({0})	Etichette ({0})
+Nothing to draw	Niente da disegnare
+The board is larger than A0: the page is {0} x {1} mm	La scheda è più grande di A0: la pagina è {0} x {1} mm
+The board does not fit on {0} at {1}: the page is {2}	La scheda non entra in {0} in scala {1}: la pagina è {2}
+mirrored	specchiato
+negative	negativo
 microstrip	microstrip
 stripline	stripline
 Impedance	Impedenza

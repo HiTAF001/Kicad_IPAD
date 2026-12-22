@@ -22,6 +22,7 @@ add_library( kpcore STATIC
     core/src/json.cpp
     core/src/drc.cpp
     core/src/fab.cpp
+    core/src/pdf.cpp
     core/src/route.cpp
     core/src/shove.cpp
     core/src/gerber.cpp
@@ -317,6 +318,12 @@ add_test( NAME fab_presets
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/fab_presets
                   -P ${CMAKE_SOURCE_DIR}/tools/fab_presets.cmake )
+
+# PDF output: pages, true size, the file's own structure (compared with KiCad's by tools/oracle/pdf_check.py)
+add_test( NAME pdf_output
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DPCB=${NETLOOM_PIC} -DSCH=${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/pdf_output -P ${CMAKE_SOURCE_DIR}/tools/pdf_output.cmake )
 
 # Update PCB from Schematic: nothing to do on the sample; an edit is applied and then up to date.
 add_test( NAME sch2pcb_roundtrip

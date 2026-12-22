@@ -516,6 +516,38 @@ const char* kp_fab_zip_board( kp_fab* fab, size_t* length );     /**< Gerber + d
 int32_t     kp_fab_warning_count( const kp_fab* fab );
 const char* kp_fab_warning( const kp_fab* fab, int32_t index );
 
+/* ------------------------------------------------------------------------------------------
+ * PDF output: schematic sheets, or board layers true to scale. Lines, not pictures; the texts can
+ * be searched.
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_pdf kp_pdf;
+
+enum { KP_PDF_HOLES_NONE = 0, KP_PDF_HOLES_MARKS = 1, KP_PDF_HOLES_ACTUAL = 2 };
+
+typedef struct
+{
+    int32_t     color;    /**< 0 = black on white */
+    int32_t     frame;    /**< border and title block; 2 = boards: KiCad's place on the page, no border */
+    int32_t     holes;    /**< boards: KP_PDF_HOLES_* (marks = small dots for drilling by hand) */
+    int32_t     mirror;   /**< boards: left-right */
+    int32_t     negative; /**< boards: light copper on black */
+    double      scale;    /**< boards: 1 = true size, 0 = as large as the page allows */
+    const char* paper;    /**< boards without a frame: "A4", "A3", "USLetter", ...; NULL = A4 */
+    const char* title;    /**< document title, NULL = from the title block or the file name */
+    const char* date;     /**< ISO 8601 creation date, may be NULL */
+} kp_pdf_options;
+
+/** Schematic boards: the whole hierarchy, a page per sheet (sheet -1), or one sheet. */
+kp_pdf*     kp_sch_pdf( const kp_board* board, int32_t sheet, const kp_pdf_options* options, char* error,
+                        size_t error_size );
+/** Boards: pages of layer names, e.g. "B.Cu,Edge.Cuts;F.SilkS,Edge.Cuts", painted in that order. */
+kp_pdf*     kp_board_pdf( const kp_board* board, const char* base_name, const char* pages, const kp_pdf_options* options,
+                          char* error, size_t error_size );
+void        kp_pdf_free( kp_pdf* pdf );
+const char* kp_pdf_data( const kp_pdf* pdf, size_t* length );
+int32_t     kp_pdf_note_count( const kp_pdf* pdf );
+const char* kp_pdf_note( const kp_pdf* pdf, int32_t index ); /**< e.g. a larger page was needed */
+
 const char* kp_core_version( void );
 
 /* ------------------------------------------------------------------------------------------

@@ -39,6 +39,8 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
+#include <zlib.h>
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -2656,6 +2658,223 @@ static int cmdErc( int argc, char** argv )
     kp_erc_free( e );
     kp_board_free( b );
     return 0;
+}
+
+
+static int cmdPdf( int argc, char** argv )
+{
+    // pdf <board|schematic> <out.pdf> [--layers "B.Cu,Edge.Cuts;F.SilkS"] [--bw] [--no-frame|--no-frame-lines] [--mirror] [--negative]
+    //     [--holes none|marks|actual] [--scale S] [--paper A4] [--sheet N] [--date ISO]
+    kp_pdf_options o {};
+    o.color = o.frame = 1;
+    o.holes = KP_PDF_HOLES_ACTUAL;
+    o.scale = 1.0;
+    std::string layers;
+    int32_t     sheet = -1;
+
+    for( int i = 2; i < argc; ++i )
+    {
+        std::string a = argv[i];
+        const char* v = i + 1 < argc ? argv[i + 1] : nullptr;
+
+        if( a == "--bw" )
+            o.color = 0;
+        else if( a == "--no-frame" )
+            o.frame = 0;
+        else if( a == "--no-frame-lines" )
+            o.frame = 2;
+        else if( a == "--mirror" )
+            o.mirror = 1;
+        else if( a == "--negative" )
+            o.negative = 1;
+        else if( !v )
+            return fprintf( stderr, "pdf: unknown option or missing value: %s\n", a.c_str() ), 2;
+        else if( a == "--layers" )
+            layers = v, ++i;
+        else if( a == "--holes" )
+            o.holes = !strcmp( v, "none" ) ? KP_PDF_HOLES_NONE : !strcmp( v, "marks" ) ? KP_PDF_HOLES_MARKS : KP_PDF_HOLES_ACTUAL, ++i;
+        else if( a == "--scale" )
+            o.scale = atof( v ), ++i;
+        else if( a == "--paper" )
+            o.paper = v, ++i;
+        else if( a == "--date" )
+            o.date = v, ++i;
+        else if( a == "--sheet" )
+            sheet = atoi( v ), ++i;
+        else
+            return fprintf( stderr, "pdf: unknown option %s\n", a.c_str() ), 2;
+    }
+
+    kp_board* b = load( argv[0] );
+
+    if( !b )
+        return 1;
+
+    std::string base = argv[0];
+    base = base.substr( base.find_last_of( "/\\" ) + 1 );
+    base = base.substr( 0, base.rfind( '.' ) );
+
+    char    error[512] = "";
+    kp_pdf* pdf = kp_sch_sheet_count( b ) > 0 ? kp_sch_pdf( b, sheet, &o, error, sizeof( error ) )
+                                              : kp_board_pdf( b, base.c_str(), layers.c_str(), &o, error, sizeof( error ) );
+    kp_board_free( b );
+
+    if( !pdf )
+    {
+        fprintf( stderr, "pdf: %s\n", error );
+        return 1;
+    }
+
+    for( int32_t i = 0; i < kp_pdf_note_count( pdf ); ++i )
+        printf( "note: %s\n", kp_pdf_note( pdf, i ) );
+
+    size_t      n = 0;
+    const char* data = kp_pdf_data( pdf, &n );
+    FILE*       f = fopen( argv[1], "wb" );
+    bool        ok = f && fwrite( data, 1, n, f ) == n;
+
+    if( f )
+        ok = fclose( f ) == 0 && ok;
+
+    printf( "%s: %zu bytes\n", argv[1], n );
+    kp_pdf_free( pdf );
+    return ok ? 0 : 1;
+}
+
+
+/// Read back a PDF of ours: every object is where the table says, every stream inflates; prints
+/// each page's size and the box of its path points in mm (from the bottom left corner).
+static int cmdPdfCheck( const char* aPath )
+{
+    std::string d;
+
+    if( FILE* f = fopen( aPath, "rb" ) )
+    {
+        char   buf[65536];
+        size_t n;
+
+        while( ( n = fread( buf, 1, sizeof( buf ), f ) ) > 0 )
+            d.append( buf, n );
+
+        fclose( f );
+    }
+
+    auto fail = [&]( const std::string& aWhat )
+    {
+        fprintf( stderr, "pdfcheck: %s\n", aWhat.c_str() );
+        return 1;
+    };
+
+    size_t start = d.rfind( "startxref\n" );
+
+    if( d.compare( 0, 5, "%PDF-" ) != 0 || start == std::string::npos )
+        return fail( "not a PDF" );
+
+    size_t pos = (size_t) atoll( d.c_str() + start + 10 );
+    int    count = 0;
+
+    if( pos >= d.size() || sscanf( d.c_str() + pos, "xref\n0 %d\n", &count ) != 1 )
+        return fail( "no object table" );
+
+    pos = d.find( '\n', pos + 5 ) + 1;
+    std::vector<std::string> objects( 1 ), streams( 1 );
+
+    for( int i = 1; i < count; ++i )
+    {
+        size_t      at = (size_t) atoll( d.c_str() + pos + 20 * (size_t) i );
+        std::string head = std::to_string( i ) + " 0 obj\n";
+
+        if( at + head.size() > d.size() || d.compare( at, head.size(), head ) != 0 )
+            return fail( "object " + std::to_string( i ) + " is not where the table says" );
+
+        at += head.size();
+        size_t      end = d.find( "\nendobj\n", at ), body = d.find( "stream\n", at );
+        std::string text;
+
+        if( body < end )
+        {
+            size_t l = d.find( "/Length ", at );
+            size_t length = (size_t) atoll( d.c_str() + l + 8 );
+            uLongf size = (uLongf) ( 1 << 20 );
+            int    rc = Z_BUF_ERROR;
+
+            for( ; rc == Z_BUF_ERROR && size < ( 1u << 30 ); size *= 4 )
+            {
+                text.resize( size );
+                uLongf got = size;
+                rc = uncompress( reinterpret_cast<Bytef*>( &text[0] ), &got,
+                                 reinterpret_cast<const Bytef*>( d.data() + body + 7 ), (uLong) length );
+
+                if( rc == Z_OK )
+                {
+                    text.resize( got );
+                    break;
+                }
+            }
+
+            if( rc != Z_OK || d.compare( body + 7 + length, 11, "\nendstream\n" ) != 0 )
+                return fail( "stream " + std::to_string( i ) + " is broken" );
+
+            end = body;
+        }
+
+        objects.push_back( d.substr( at, end - at ) );
+        streams.push_back( std::move( text ) );
+    }
+
+    int pages = 0;
+
+    for( const std::string& o : objects )
+    {
+        double w = 0, h = 0;
+        size_t box = o.find( "/MediaBox [0 0 " ), contents = o.find( "/Contents " );
+
+        if( box == std::string::npos || contents == std::string::npos )
+            continue;
+
+        sscanf( o.c_str() + box, "/MediaBox [0 0 %lf %lf]", &w, &h );
+        const std::string&  text = streams.at( (size_t) atoi( o.c_str() + contents + 10 ) );
+        std::vector<double> stack;
+        double              x0 = 1e30, y0 = 1e30, x1 = -1e30, y1 = -1e30;
+        int                 paths = 0, texts = 0;
+
+        for( size_t k = 0; k < text.size(); )
+        {
+            size_t      e = std::min( text.find_first_of( " \n", k ), text.size() );
+            std::string t = text.substr( k, e - k );
+            k = e + 1;
+
+            if( t.empty() )
+                continue;
+
+            if( isdigit( (unsigned char) t.back() ) && t[0] != '/' )
+            {
+                stack.push_back( atof( t.c_str() ) );
+                continue;
+            }
+
+            if( t == "m" || t == "l" || t == "c" )
+            {
+                for( size_t j = stack.size() % 2; j + 1 < stack.size(); j += 2 )
+                {
+                    x0 = std::min( x0, stack[j] );
+                    x1 = std::max( x1, stack[j] );
+                    y0 = std::min( y0, stack[j + 1] );
+                    y1 = std::max( y1, stack[j + 1] );
+                }
+            }
+
+            paths += t == "S" || t == "f" || t == "f*";
+            texts += t == "Tj";
+            stack.clear();
+        }
+
+        printf( "page %d: %.2f x %.2f mm, drawing %.3f,%.3f - %.3f,%.3f, %d paths, %d texts\n", ++pages, w / 72 * 25.4,
+                h / 72 * 25.4, x0 / 1e4, y0 / 1e4, x1 / 1e4, y1 / 1e4, paths, texts );
+    }
+
+    printf( "%d pages, %d objects\n", pages, count - 1 );
+    return pages ? 0 : 1;
 }
 
 
@@ -5324,6 +5543,12 @@ int main( int argc, char** argv )
         printf( "wrote %s (%zu bytes)\n", argv[2], len );
         return 0;
     }
+
+    if( argc >= 3 && !strcmp( argv[1], "pdfcheck" ) )
+        return cmdPdfCheck( argv[2] );
+
+    if( argc >= 4 && !strcmp( argv[1], "pdf" ) )
+        return cmdPdf( argc - 2, argv + 2 );
 
     if( argc >= 4 && !strcmp( argv[1], "fab" ) )
         return cmdFab( argc - 2, argv + 2 );

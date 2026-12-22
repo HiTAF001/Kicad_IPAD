@@ -17,6 +17,8 @@
 #include "../third_party/earcut.hpp"
 
 #include <algorithm>
+#include "vec_list.h"
+
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -61,6 +63,35 @@ struct Acc
 {
     std::vector<float>    v;
     std::vector<uint32_t> i;
+    VecList*              rec = nullptr; ///< keeps the primitives here instead of triangulating them
+
+    void recordStroke( const Path& pts, double w, bool closed )
+    {
+        VecPrim p;
+        p.kind = VecPrim::Kind::STROKE;
+        p.width = w;
+        p.closed = closed;
+        p.rings.push_back( pts );
+        rec->push_back( std::move( p ) );
+    }
+
+    void recordFill( const std::vector<Path>& rings )
+    {
+        VecPrim p;
+        p.kind = VecPrim::Kind::FILL;
+        p.rings = rings;
+        rec->push_back( std::move( p ) );
+    }
+
+    void recordCircle( const Pt& c, double r, double w )
+    {
+        VecPrim p;
+        p.kind = VecPrim::Kind::CIRCLE;
+        p.centre = c;
+        p.radius = r;
+        p.width = w;
+        rec->push_back( std::move( p ) );
+    }
 
     uint32_t base() const { return (uint32_t) ( v.size() / 2 ); }
 
@@ -83,6 +114,12 @@ struct Acc
         if( pts.size() < 3 )
             return;
 
+        if( rec )
+        {
+            recordFill( { pts } );
+            return;
+        }
+
         uint32_t b = base();
 
         for( const Pt& p : pts )
@@ -96,6 +133,12 @@ struct Acc
     {
         if( r <= 0 )
             return;
+
+        if( rec )
+        {
+            recordCircle( c, r, 0.0 );
+            return;
+        }
 
         int  n = roundSegments( r );
         Path pts;
@@ -118,6 +161,12 @@ struct Acc
         if( rIn <= 0 )
         {
             circle( c, rOut );
+            return;
+        }
+
+        if( rec )
+        {
+            recordCircle( c, ( rIn + rOut ) / 2, rOut - rIn );
             return;
         }
 
@@ -157,6 +206,12 @@ struct Acc
             return;
         }
 
+        if( rec )
+        {
+            recordStroke( { a, b }, w, false );
+            return;
+        }
+
         int    half = std::max( 3, roundSegments( r ) / 2 );
         double th = std::atan2( dy, dx );
         Path   pts;
@@ -189,6 +244,12 @@ struct Acc
             return;
         }
 
+        if( rec )
+        {
+            recordStroke( pts, w, closed && pts.size() > 2 );
+            return;
+        }
+
         for( size_t k = 0; k + 1 < pts.size(); ++k )
             capsule( pts[k], pts[k + 1], w );
 
@@ -204,6 +265,12 @@ struct Acc
 
         Path center;
         ArcToPoints( center, s, m, e, 0.002 );
+
+        if( rec )
+        {
+            polyline( center, w, false );
+            return;
+        }
 
         // find circle centre from the three points
         double d = 2.0 * ( s.x * ( m.y - e.y ) + m.x * ( e.y - s.y ) + e.x * ( s.y - m.y ) );
@@ -251,6 +318,12 @@ struct Acc
     {
         if( rings.empty() || rings[0].size() < 3 )
             return;
+
+        if( rec )
+        {
+            recordFill( rings );
+            return;
+        }
 
         std::vector<Path> clean;
         clean.reserve( rings.size() );
@@ -306,7 +379,7 @@ struct Acc
      */
     void bigPolygon( const Path& ring, int depth = 0 )
     {
-        if( ring.size() <= 2500 || depth >= 24 )
+        if( rec || ring.size() <= 2500 || depth >= 24 )
         {
             polygon( { ring } );
             return;
@@ -465,6 +538,9 @@ inline Path roundRectPath( double hx, double hy, double r, uint8_t chamferCorner
 
     return out;
 }
+
+/// Draw a graphic item (board coordinates); in mesh.cpp.
+void DrawShape( Acc& a, const Shape& s );
 
 } // namespace kp
 

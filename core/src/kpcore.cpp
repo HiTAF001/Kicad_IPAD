@@ -17,6 +17,7 @@
 #include "drc.h"
 #include "custom_rules.h"
 #include "fab.h"
+#include "pdf.h"
 #include "gerber.h"
 #include "schematic.h"
 #include "sch_erc.h"
@@ -2698,6 +2699,150 @@ extern "C" int32_t kp_fab_warning_count( const kp_fab* fab ) { return fab ? (int
 extern "C" const char* kp_fab_warning( const kp_fab* fab, int32_t i )
 {
     return fab && i >= 0 && i < (int32_t) fab->warnings.size() ? fab->warnings[(size_t) i].c_str() : "";
+}
+
+
+// ---- PDF output -------------------------------------------------------------------------------
+
+struct kp_pdf
+{
+    std::string              data;
+    std::vector<std::string> notes;
+};
+
+
+namespace
+{
+
+kp::PdfOptions pdfOptions( const kp_pdf_options* aOptions )
+{
+    kp::PdfOptions o;
+    o.version = kp_core_version();
+
+    if( !aOptions )
+        return o;
+
+    o.color = aOptions->color != 0;
+    o.frame = aOptions->frame != 0;
+    o.frameLines = aOptions->frame != 2;
+    o.holes = aOptions->holes == KP_PDF_HOLES_NONE    ? kp::PdfOptions::Holes::NONE
+              : aOptions->holes == KP_PDF_HOLES_MARKS ? kp::PdfOptions::Holes::MARKS
+                                                      : kp::PdfOptions::Holes::ACTUAL;
+    o.mirror = aOptions->mirror != 0;
+    o.negative = aOptions->negative != 0;
+    o.scale = std::isfinite( aOptions->scale ) && aOptions->scale > 0 ? aOptions->scale : 0.0;
+
+    if( aOptions->paper && *aOptions->paper )
+        o.paper = aOptions->paper;
+
+    if( aOptions->title )
+        o.title = aOptions->title;
+
+    if( aOptions->date )
+        o.date = aOptions->date;
+
+    return o;
+}
+
+} // namespace
+
+
+extern "C" kp_pdf* kp_sch_pdf( const kp_board* board, int32_t sheet, const kp_pdf_options* options, char* error,
+                               size_t error_size )
+{
+    try
+    {
+        if( !board || !board->sch )
+            throw std::runtime_error( kp::Tr( "Not a schematic" ) );
+
+        kp::PdfOptions o = pdfOptions( options );
+        o.sheet = sheet;
+        std::unique_ptr<kp_pdf> pdf( new kp_pdf() );
+        pdf->data = kp::SchematicPdf( *board->sch, o );
+        return pdf.release();
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+        return nullptr;
+    }
+}
+
+
+extern "C" kp_pdf* kp_board_pdf( const kp_board* board, const char* base_name, const char* pages,
+                                 const kp_pdf_options* options, char* error, size_t error_size )
+{
+    try
+    {
+        if( !board || board->sch )
+            throw std::runtime_error( kp::Tr( "Not a board" ) );
+
+        std::vector<std::vector<int>> list( 1 );
+        std::string                   name;
+
+        for( const char* c = pages ? pages : "";; ++c )
+        {
+            if( *c && *c != ',' && *c != ';' )
+            {
+                name += *c;
+                continue;
+            }
+
+            if( !name.empty() )
+            {
+                int found = -1;
+
+                for( size_t i = 0; i < board->board.layers.size(); ++i )
+                {
+                    if( board->board.layers[i].canonical == name )
+                        found = (int) i;
+                }
+
+                if( found < 0 )
+                    throw std::runtime_error( kp::TrF( "The board has no layer {0}", { name } ) );
+
+                list.back().push_back( found );
+                name.clear();
+            }
+
+            if( *c == ';' && !list.back().empty() )
+                list.emplace_back();
+
+            if( !*c )
+                break;
+        }
+
+        if( list.back().empty() )
+            list.pop_back();
+
+        std::unique_ptr<kp_pdf> pdf( new kp_pdf() );
+        pdf->data = kp::BoardPdf( board->board, base_name && *base_name ? base_name : "board", list, pdfOptions( options ),
+                                  pdf->notes );
+        return pdf.release();
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+        return nullptr;
+    }
+}
+
+
+extern "C" void kp_pdf_free( kp_pdf* pdf ) { delete pdf; }
+
+extern "C" const char* kp_pdf_data( const kp_pdf* pdf, size_t* length )
+{
+    if( length )
+        *length = pdf ? pdf->data.size() : 0;
+
+    return pdf ? pdf->data.data() : "";
+}
+
+extern "C" int32_t kp_pdf_note_count( const kp_pdf* pdf ) { return pdf ? (int32_t) pdf->notes.size() : 0; }
+
+extern "C" const char* kp_pdf_note( const kp_pdf* pdf, int32_t i )
+{
+    return pdf && i >= 0 && i < (int32_t) pdf->notes.size() ? pdf->notes[(size_t) i].c_str() : "";
 }
 
 
