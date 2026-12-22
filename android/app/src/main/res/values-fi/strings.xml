@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Anna kelvollinen luku</string>
     <string name="t_the_project_file_could_not_be_opened">Projektitiedostoa ei voitu avata.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Projektitiedostoa muutettiin Netloomin ulkopuolella. Avaa piirilevy uudelleen muokataksesi sitä.</string>
+    <string name="t_pdf_output">PDF-tuloste</string>
+    <string name="t_all_sheets">Kaikki lehdet</string>
+    <string name="t_in_color">Värillisenä</string>
+    <string name="t_border_and_title_block">Kehys ja otsikkotaulu</string>
+    <string name="t_one_page_per_layer">Yksi sivu kerrosta kohden</string>
+    <string name="t_assembly_drawing">Kokoonpanopiirustus</string>
+    <string name="t_film_for_making_the_board_at_home">Kalvo piirilevyn tekemiseen kotona</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Juotosalueet, silkkipaino ja piirilevyn ääriviiva. Takapuoli piirretään alhaalta katsottuna.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Musta, todellisessa koossa. Tulosta ilman ”sovita sivulle” -asetusta ja tarkista yksi mitta viivaimella.</string>
+    <string name="t_mirror_the_back_layers">Peilaa takakerrokset</string>
+    <string name="t_printed_side_lies_on_the_copper">Painettu puoli tulee kuparia vasten</string>
+    <string name="t_negative_for_dry_film">Negatiivi (kuivakalvolle)</string>
+    <string name="t_scale">Mittakaava</string>
+    <string name="t_true_size_1_1">Todellinen koko (1:1)</string>
+    <string name="t_fit_the_page">Sovita sivulle</string>
+    <string name="t_drill_marks">Porausmerkit</string>
+    <string name="t_real_size">Todellinen koko</string>
+    <string name="t_choose_at_least_one_layer">Valitse vähintään yksi kerros.</string>
+    <string name="t_the_pdf_could_not_be_made">PDF-tiedostoa ei voitu luoda.</string>
+    <string name="t_previous_page">Edellinen sivu</string>
+    <string name="t_next_page">Seuraava sivu</string>
 </resources>

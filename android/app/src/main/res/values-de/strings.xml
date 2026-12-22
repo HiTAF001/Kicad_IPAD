@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Gültige Zahl eingeben</string>
     <string name="t_the_project_file_could_not_be_opened">Die Projektdatei konnte nicht geöffnet werden.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Die Projektdatei wurde außerhalb von Netloom geändert. Öffne die Platine erneut, um sie zu bearbeiten.</string>
+    <string name="t_pdf_output">PDF-Ausgabe</string>
+    <string name="t_all_sheets">Alle Blätter</string>
+    <string name="t_in_color">In Farbe</string>
+    <string name="t_border_and_title_block">Rahmen und Schriftfeld</string>
+    <string name="t_one_page_per_layer">Eine Seite je Lage</string>
+    <string name="t_assembly_drawing">Bestückungsplan</string>
+    <string name="t_film_for_making_the_board_at_home">Film zum Selbstätzen der Platine</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Pads, Bestückungsdruck und Platinenumriss. Die Rückseite ist von unten gesehen gezeichnet.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Schwarz, in Originalgröße. Ohne „An Seite anpassen“ drucken und eine Länge mit dem Lineal prüfen.</string>
+    <string name="t_mirror_the_back_layers">Hintere Lagen spiegeln</string>
+    <string name="t_printed_side_lies_on_the_copper">Druckseite liegt auf dem Kupfer</string>
+    <string name="t_negative_for_dry_film">Negativ (für Trockenfilm)</string>
+    <string name="t_scale">Maßstab</string>
+    <string name="t_true_size_1_1">Originalgröße (1:1)</string>
+    <string name="t_fit_the_page">An Seite anpassen</string>
+    <string name="t_drill_marks">Bohrmarken</string>
+    <string name="t_real_size">Echte Größe</string>
+    <string name="t_choose_at_least_one_layer">Wähle mindestens eine Lage.</string>
+    <string name="t_the_pdf_could_not_be_made">Das PDF konnte nicht erstellt werden.</string>
+    <string name="t_previous_page">Vorherige Seite</string>
+    <string name="t_next_page">Nächste Seite</string>
 </resources>

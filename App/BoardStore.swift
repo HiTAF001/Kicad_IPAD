@@ -521,6 +521,11 @@ final class BoardStore: ObservableObject {
         }
     }
     @Published var showFabExporter = false
+
+    // PDF output
+    @Published var showPdf = false
+    /// Contents the PDF sheet starts with (CI screenshots), nil = one page per layer.
+    private(set) var pdfDemoKind: PdfKind?
     @Published private(set) var fabExportFile = ExportFile(data: Data())
     @Published private(set) var fabExportType: UTType = .zip
     @Published private(set) var fabExportName = "board-fab.zip"
@@ -965,6 +970,11 @@ final class BoardStore: ObservableObject {
             showFab = true
             makeFabrication()
 
+        case "pdf", "pdfhome":
+            // the PDF sheet; films for making the board at home
+            pdfDemoKind = demo == "pdfhome" ? .home : nil
+            showPdf = true
+
         case "sheet":
             // the first sub-sheet of a schematic
             if let child = board.sheets.first(where: { $0.parent == board.sheetIndex }) {
@@ -1310,6 +1320,7 @@ final class BoardStore: ObservableObject {
         }
         fabPackage = nil
         showFab = false
+        showPdf = false
         drawTool = false
         zoneDrawTool = false
         zoneOutlinePoints = []
@@ -3291,6 +3302,11 @@ final class BoardStore: ObservableObject {
         fabExportType = .commaSeparatedText
         fabExportName = file.name
         showFabExporter = true
+    }
+
+    /// Schematics, boards and imported designs; Gerber files have no layers to choose from.
+    var canMakePdf: Bool {
+        board != nil && !isFabricationView
     }
 
     func fabExportFinished(_ result: Result<URL, Error>) {

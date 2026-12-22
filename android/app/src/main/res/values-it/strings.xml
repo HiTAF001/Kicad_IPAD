@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Inserisci un numero valido</string>
     <string name="t_the_project_file_could_not_be_opened">Impossibile aprire il file di progetto.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Il file di progetto è stato modificato fuori da Netloom. Riapri la scheda per modificarlo.</string>
+    <string name="t_pdf_output">Output PDF</string>
+    <string name="t_all_sheets">Tutti i fogli</string>
+    <string name="t_in_color">A colori</string>
+    <string name="t_border_and_title_block">Bordo e cartiglio</string>
+    <string name="t_one_page_per_layer">Una pagina per livello</string>
+    <string name="t_assembly_drawing">Disegno di assemblaggio</string>
+    <string name="t_film_for_making_the_board_at_home">Pellicola per realizzare la scheda in casa</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Piazzole, serigrafia e contorno della scheda. Il retro è disegnato visto da sotto.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Nero, a grandezza reale. Stampa senza “adatta alla pagina” e controlla una lunghezza con un righello.</string>
+    <string name="t_mirror_the_back_layers">Specchia i livelli posteriori</string>
+    <string name="t_printed_side_lies_on_the_copper">Lato stampato a contatto con il rame</string>
+    <string name="t_negative_for_dry_film">Negativo (per film secco)</string>
+    <string name="t_scale">Scala</string>
+    <string name="t_true_size_1_1">Grandezza reale (1:1)</string>
+    <string name="t_fit_the_page">Adatta alla pagina</string>
+    <string name="t_drill_marks">Segni di foratura</string>
+    <string name="t_real_size">Dimensione reale</string>
+    <string name="t_choose_at_least_one_layer">Scegli almeno un livello.</string>
+    <string name="t_the_pdf_could_not_be_made">Impossibile creare il PDF.</string>
+    <string name="t_previous_page">Pagina precedente</string>
+    <string name="t_next_page">Pagina successiva</string>
 </resources>

@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Введите корректное число</string>
     <string name="t_the_project_file_could_not_be_opened">Не удалось открыть файл проекта.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Файл проекта был изменён вне Netloom. Откройте плату снова, чтобы редактировать его.</string>
+    <string name="t_pdf_output">Вывод в PDF</string>
+    <string name="t_all_sheets">Все листы</string>
+    <string name="t_in_color">В цвете</string>
+    <string name="t_border_and_title_block">Рамка и основная надпись</string>
+    <string name="t_one_page_per_layer">По странице на слой</string>
+    <string name="t_assembly_drawing">Сборочный чертёж</string>
+    <string name="t_film_for_making_the_board_at_home">Фотошаблон для изготовления платы дома</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Площадки, шелкография и контур платы. Нижняя сторона показана при взгляде снизу.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Чёрный, в натуральную величину. Печатайте без «по размеру страницы» и проверьте одну длину линейкой.</string>
+    <string name="t_mirror_the_back_layers">Отразить нижние слои</string>
+    <string name="t_printed_side_lies_on_the_copper">Печатной стороной к меди</string>
+    <string name="t_negative_for_dry_film">Негатив (для сухого фоторезиста)</string>
+    <string name="t_scale">Масштаб</string>
+    <string name="t_true_size_1_1">Натуральная величина (1:1)</string>
+    <string name="t_fit_the_page">По размеру страницы</string>
+    <string name="t_drill_marks">Метки сверления</string>
+    <string name="t_real_size">Реальный размер</string>
+    <string name="t_choose_at_least_one_layer">Выберите хотя бы один слой.</string>
+    <string name="t_the_pdf_could_not_be_made">Не удалось создать PDF.</string>
+    <string name="t_previous_page">Предыдущая страница</string>
+    <string name="t_next_page">Следующая страница</string>
 </resources>

@@ -721,5 +721,26 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Enter a valid number" -> R.string.t_enter_a_valid_number
     "The project file could not be opened." -> R.string.t_the_project_file_could_not_be_opened
     "The project file was changed outside Netloom. Open the board again to edit it." -> R.string.t_the_project_file_was_changed_outside_netloom_ope
+    "PDF output" -> R.string.t_pdf_output
+    "All sheets" -> R.string.t_all_sheets
+    "In color" -> R.string.t_in_color
+    "Border and title block" -> R.string.t_border_and_title_block
+    "One page per layer" -> R.string.t_one_page_per_layer
+    "Assembly drawing" -> R.string.t_assembly_drawing
+    "Film for making the board at home" -> R.string.t_film_for_making_the_board_at_home
+    "Pads, silkscreen and board outline. The back is drawn as seen from below." -> R.string.t_pads_silkscreen_and_board_outline_the_back_is_dr
+    "Black, in true size. Print without “fit to page” and check one length with a ruler." -> R.string.t_black_in_true_size_print_without_fit_to_page_and
+    "Mirror the back layers" -> R.string.t_mirror_the_back_layers
+    "Printed side lies on the copper" -> R.string.t_printed_side_lies_on_the_copper
+    "Negative (for dry film)" -> R.string.t_negative_for_dry_film
+    "Scale" -> R.string.t_scale
+    "True size (1:1)" -> R.string.t_true_size_1_1
+    "Fit the page" -> R.string.t_fit_the_page
+    "Drill marks" -> R.string.t_drill_marks
+    "Real size" -> R.string.t_real_size
+    "Choose at least one layer." -> R.string.t_choose_at_least_one_layer
+    "The PDF could not be made." -> R.string.t_the_pdf_could_not_be_made
+    "Previous page" -> R.string.t_previous_page
+    "Next page" -> R.string.t_next_page
     else -> null
 }

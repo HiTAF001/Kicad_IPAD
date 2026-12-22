@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Saisissez un nombre valide</string>
     <string name="t_the_project_file_could_not_be_opened">Impossible d’ouvrir le fichier projet.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Le fichier projet a été modifié hors de Netloom. Rouvrez la carte pour le modifier.</string>
+    <string name="t_pdf_output">Sortie PDF</string>
+    <string name="t_all_sheets">Toutes les feuilles</string>
+    <string name="t_in_color">En couleur</string>
+    <string name="t_border_and_title_block">Cadre et cartouche</string>
+    <string name="t_one_page_per_layer">Une page par couche</string>
+    <string name="t_assembly_drawing">Plan de montage</string>
+    <string name="t_film_for_making_the_board_at_home">Film pour fabriquer la carte chez soi</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Pastilles, sérigraphie et contour de la carte. Le dessous est dessiné vu d’en bas.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Noir, en taille réelle. Imprimez sans « ajuster à la page » et vérifiez une longueur à la règle.</string>
+    <string name="t_mirror_the_back_layers">Inverser les couches arrière</string>
+    <string name="t_printed_side_lies_on_the_copper">Face imprimée contre le cuivre</string>
+    <string name="t_negative_for_dry_film">Négatif (pour film sec)</string>
+    <string name="t_scale">Échelle</string>
+    <string name="t_true_size_1_1">Taille réelle (1:1)</string>
+    <string name="t_fit_the_page">Ajuster à la page</string>
+    <string name="t_drill_marks">Repères de perçage</string>
+    <string name="t_real_size">Taille réelle</string>
+    <string name="t_choose_at_least_one_layer">Choisissez au moins une couche.</string>
+    <string name="t_the_pdf_could_not_be_made">Impossible de créer le PDF.</string>
+    <string name="t_previous_page">Page précédente</string>
+    <string name="t_next_page">Page suivante</string>
 </resources>

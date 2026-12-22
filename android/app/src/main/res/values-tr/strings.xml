@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">Geçerli bir sayı gir</string>
     <string name="t_the_project_file_could_not_be_opened">Proje dosyası açılamadı.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">Proje dosyası Netloom dışında değiştirildi. Düzenlemek için kartı yeniden aç.</string>
+    <string name="t_pdf_output">PDF çıktısı</string>
+    <string name="t_all_sheets">Tüm sayfalar</string>
+    <string name="t_in_color">Renkli</string>
+    <string name="t_border_and_title_block">Çerçeve ve başlık bloğu</string>
+    <string name="t_one_page_per_layer">Her katman ayrı sayfada</string>
+    <string name="t_assembly_drawing">Montaj çizimi</string>
+    <string name="t_film_for_making_the_board_at_home">Evde kart yapımı için film</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">Pad\'ler, serigrafi ve kart kenarı. Arka yüz alttan görüldüğü gibi çizilir.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">Siyah, gerçek boyutta. “Sayfaya sığdır” kapalıyken yazdır ve bir uzunluğu cetvelle kontrol et.</string>
+    <string name="t_mirror_the_back_layers">Arka katmanları aynala</string>
+    <string name="t_printed_side_lies_on_the_copper">Baskılı yüz bakıra gelir</string>
+    <string name="t_negative_for_dry_film">Negatif (kuru film için)</string>
+    <string name="t_scale">Ölçek</string>
+    <string name="t_true_size_1_1">Gerçek boyut (1:1)</string>
+    <string name="t_fit_the_page">Sayfaya sığdır</string>
+    <string name="t_drill_marks">Delme işareti</string>
+    <string name="t_real_size">Gerçek çap</string>
+    <string name="t_choose_at_least_one_layer">En az bir katman seç.</string>
+    <string name="t_the_pdf_could_not_be_made">PDF oluşturulamadı.</string>
+    <string name="t_previous_page">Önceki sayfa</string>
+    <string name="t_next_page">Sonraki sayfa</string>
 </resources>

@@ -316,6 +316,10 @@ struct ContentView: View {
                 FabView()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showPdf) {
+                PdfSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showNewBoard) {
                 NewBoardSheet()
                     .environmentObject(store)
@@ -686,6 +690,14 @@ struct ContentView: View {
                         store.showFab = true
                     } label: {
                         Label("Fabrication files", systemImage: "shippingbox")
+                    }
+                }
+
+                if store.canMakePdf {
+                    Button {
+                        store.showPdf = true
+                    } label: {
+                        Label("PDF output", systemImage: "doc.richtext")
                     }
                 }
 

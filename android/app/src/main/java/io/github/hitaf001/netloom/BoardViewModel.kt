@@ -53,6 +53,7 @@ import io.github.hitaf001.netloom.core.ObjectCategory
 import io.github.hitaf001.netloom.core.PartModels
 import io.github.hitaf001.netloom.core.PcbUpdatePlan
 import io.github.hitaf001.netloom.core.PcbUpdateReport
+import io.github.hitaf001.netloom.core.PdfKind
 import io.github.hitaf001.netloom.core.PickedItem
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.ProjectEntry
@@ -160,6 +161,7 @@ enum class ActivePanel {
     DRC,
     ERC,
     FAB,
+    PDF,
     IMPEDANCE,
     BOARD_SETUP,
 }
@@ -304,7 +306,7 @@ data class SaveAsRequest(
     val suggestedName: String,
 )
 
-/** Triggers SAF `CreateDocument` for exporting a fabrication ZIP, BOM or CPL file. */
+/** Triggers SAF `CreateDocument` for exporting a fabrication ZIP, BOM, CPL or PDF file. */
 data class FabExportRequest(
     val id: Int,
     val suggestedName: String,
@@ -444,6 +446,8 @@ data class BoardUiState(
     val fabPreset: FabPreset = FabPreset.GENERIC,
     val fabBoardGeneration: Int = -1,
     val fabExportRequest: FabExportRequest? = null,
+    /** Contents the PDF panel starts with. */
+    val pdfStartKind: PdfKind = PdfKind.LAYERS,
     val shareFileRequest: ShareFileRequest? = null,
     // Schematic editing and "Update PCB from schematic" (Phase 6)
     /** The shown schematic's files are at hand, so edit mode can turn them into a document. */
@@ -486,6 +490,8 @@ data class BoardUiState(
 
     val canEdit: Boolean get() = hasDocument && board != null && !isRebuilding && !isLoading && !isSaving && !zoneFillRunning
     val canEditStackup: Boolean get() = canEdit && !isViewOnly && board?.kind == BoardKind.PCB
+    /** Schematics, boards and imported designs; Gerber files have no layers to choose from. */
+    val canMakePdf: Boolean get() = board != null && !isFabricationView
     val canOpenBoardSetup: Boolean get() = board != null && board.kind == BoardKind.PCB && !isViewOnly && project?.isEagle != true
     val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
 
@@ -1056,6 +1062,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
         "boardsetup" -> ActivePanel.BOARD_SETUP
+        "pdf" -> ActivePanel.PDF
         else -> null
     }
 
@@ -1223,6 +1230,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             "drc" -> openPanel(ActivePanel.DRC)
 
             "fab" -> openPanel(ActivePanel.FAB)
+
+            // The PDF panel; films for making the board at home.
+            "pdf" -> openPanel(ActivePanel.PDF)
+            "pdfhome" -> {
+                _uiState.update { it.copy(pdfStartKind = PdfKind.HOME) }
+                openPanel(ActivePanel.PDF)
+            }
 
             "pcbupdate" -> planPcbUpdate()
 
@@ -1850,6 +1864,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val nextPanel = if (
                 state.activePanel == ActivePanel.DRC ||
                 state.activePanel == ActivePanel.FAB ||
+                state.activePanel == ActivePanel.PDF ||
                 state.activePanel == ActivePanel.BOARD_SETUP ||
                 (!keepLayers && state.activePanel == ActivePanel.ERC)
             ) {
@@ -2784,6 +2799,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (panel == ActivePanel.BOARD_SETUP && !state.canOpenBoardSetup) {
             return
         }
+        if (panel == ActivePanel.PDF && !state.canMakePdf) {
+            return
+        }
         if (panel == ActivePanel.ERC && !state.isSchematicView) {
             return
         }
@@ -2828,6 +2846,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (opening && panel == ActivePanel.BOARD_SETUP && !state.canOpenBoardSetup) {
+            return
+        }
+        if (opening && panel == ActivePanel.PDF && !state.canMakePdf) {
             return
         }
         if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
@@ -6654,6 +6675,28 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 ),
             )
         }
+    }
+
+    /** Saves a finished PDF via SAF `CreateDocument`. */
+    fun exportPdf(fileName: String, data: ByteArray) {
+        if (data.isEmpty()) return
+        fabExportCounter += 1
+        pendingFabExportBytes = data
+        _uiState.update {
+            it.copy(
+                fabExportRequest = FabExportRequest(
+                    id = fabExportCounter,
+                    suggestedName = fileName,
+                    mimeType = "application/pdf",
+                ),
+            )
+        }
+    }
+
+    /** Shares a finished PDF (other apps print it, too). */
+    fun sharePdf(fileName: String, data: ByteArray) {
+        if (data.isEmpty()) return
+        shareBytes(fileName = fileName, mimeType = "application/pdf", data = data)
     }
 
     fun consumeFabExportRequest() {

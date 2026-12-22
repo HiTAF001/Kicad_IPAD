@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">올바른 숫자를 입력하세요</string>
     <string name="t_the_project_file_could_not_be_opened">프로젝트 파일을 열 수 없습니다.</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">프로젝트 파일이 Netloom 외부에서 변경되었습니다. 편집하려면 보드를 다시 여세요.</string>
+    <string name="t_pdf_output">PDF 출력</string>
+    <string name="t_all_sheets">모든 시트</string>
+    <string name="t_in_color">컬러</string>
+    <string name="t_border_and_title_block">테두리와 표제란</string>
+    <string name="t_one_page_per_layer">레이어마다 한 페이지</string>
+    <string name="t_assembly_drawing">조립도</string>
+    <string name="t_film_for_making_the_board_at_home">집에서 보드를 만들기 위한 필름</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">패드, 실크스크린, 보드 외곽선. 뒷면은 아래에서 본 모습으로 그려집니다.</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">검은색, 실제 크기. “페이지에 맞춤” 없이 인쇄하고 자로 한 곳의 길이를 확인하세요.</string>
+    <string name="t_mirror_the_back_layers">뒷면 레이어 좌우 반전</string>
+    <string name="t_printed_side_lies_on_the_copper">인쇄면이 구리에 닿음</string>
+    <string name="t_negative_for_dry_film">네거티브(드라이 필름용)</string>
+    <string name="t_scale">배율</string>
+    <string name="t_true_size_1_1">실제 크기(1:1)</string>
+    <string name="t_fit_the_page">페이지에 맞춤</string>
+    <string name="t_drill_marks">드릴 표시</string>
+    <string name="t_real_size">실제 크기</string>
+    <string name="t_choose_at_least_one_layer">레이어를 하나 이상 선택하세요.</string>
+    <string name="t_the_pdf_could_not_be_made">PDF를 만들 수 없습니다.</string>
+    <string name="t_previous_page">이전 페이지</string>
+    <string name="t_next_page">다음 페이지</string>
 </resources>

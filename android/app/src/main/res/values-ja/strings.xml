@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">有効な数値を入力してください</string>
     <string name="t_the_project_file_could_not_be_opened">プロジェクトファイルを開けませんでした。</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">プロジェクトファイルが Netloom の外部で変更されました。編集するには基板を開き直してください。</string>
+    <string name="t_pdf_output">PDF 出力</string>
+    <string name="t_all_sheets">すべてのシート</string>
+    <string name="t_in_color">カラー</string>
+    <string name="t_border_and_title_block">図枠と表題欄</string>
+    <string name="t_one_page_per_layer">レイヤーごとに 1 ページ</string>
+    <string name="t_assembly_drawing">組立図</string>
+    <string name="t_film_for_making_the_board_at_home">自宅での基板製作用フィルム</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">パッド、シルクスクリーン、基板外形。裏面は下から見た向きで描かれます。</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">黒、実寸。「用紙に合わせる」をオフにして印刷し、1 か所の長さを定規で確認してください。</string>
+    <string name="t_mirror_the_back_layers">裏面レイヤーを左右反転</string>
+    <string name="t_printed_side_lies_on_the_copper">印刷面を銅に当てる</string>
+    <string name="t_negative_for_dry_film">ネガ（ドライフィルム用）</string>
+    <string name="t_scale">縮尺</string>
+    <string name="t_true_size_1_1">実寸 (1:1)</string>
+    <string name="t_fit_the_page">用紙に合わせる</string>
+    <string name="t_drill_marks">穴あけ位置の印</string>
+    <string name="t_real_size">実際の大きさ</string>
+    <string name="t_choose_at_least_one_layer">レイヤーを 1 つ以上選んでください。</string>
+    <string name="t_the_pdf_could_not_be_made">PDF を作成できませんでした。</string>
+    <string name="t_previous_page">前のページ</string>
+    <string name="t_next_page">次のページ</string>
 </resources>

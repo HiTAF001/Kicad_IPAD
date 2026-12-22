@@ -1976,6 +1976,87 @@ extension LoadedBoard {
 }
 
 
+// MARK: - PDF output
+
+extension LoadedBoard {
+    /// Layers that can get a page of their own, in the order of the layer list.
+    var pdfLayerSlots: [LayerSlot] {
+        boardLayerSlots.filter { $0.hasContent || $0.kind == .copper || $0.kind == .edge }
+    }
+
+    /// "B.Cu,Edge.Cuts;~F.Cu,Edge.Cuts": a page per ';', '~' mirrors it (kp_board_pdf).
+    func pdfPages(_ settings: PdfSettings) -> String {
+        let all = boardLayerSlots
+        let edge = all.filter { $0.kind == .edge }.map(\.name)
+
+        switch settings.kind {
+        case .layers:
+            return pdfLayerSlots.filter { settings.layers.contains($0.boardLayer) }.map { slot in
+                (settings.mirrorBack && slot.side < 0 ? "~" : "")
+                    + (slot.kind == .edge ? [slot.name] : [slot.name] + edge).joined(separator: ",")
+            }.joined(separator: ";")
+
+        case .assembly:
+            return [1, -1].compactMap { side -> String? in
+                let names = [LayerKind.mask, .silk].flatMap { kind in
+                    all.filter { $0.kind == kind && $0.side == side }.map(\.name)
+                }
+                return names.isEmpty ? nil : (side < 0 ? "~" : "") + (names + edge).joined(separator: ",")
+            }.joined(separator: ";")
+
+        case .home:
+            return pdfLayerSlots.filter { settings.layers.contains($0.boardLayer) }.map { slot in
+                ((slot.side >= 0) == settings.printOnCopper ? "~" : "") + ([slot.name] + edge).joined(separator: ",")
+            }.joined(separator: ";")
+        }
+    }
+
+    /// Writes the PDF (any thread; the board must stay alive meanwhile).
+    func makePdf(baseName: String, settings: PdfSettings) throws -> PdfOutput {
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = TimeZone.current
+        formatter.formatOptions = [.withInternetDateTime]
+        let date = formatter.string(from: Date())
+        let home = !isSchematic && settings.kind == .home
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+
+        let pdf: OpaquePointer? = date.withCString { d in
+            settings.paper.rawValue.withCString { p in
+                var options = kp_pdf_options()
+                options.color = settings.color && !home ? 1 : 0
+                options.frame = settings.frame && !home ? 1 : 0
+                options.holes = Int32(settings.holes.rawValue)
+                options.negative = home && settings.negative ? 1 : 0
+                options.scale = home || settings.trueSize ? 1 : 0
+                options.paper = p
+                options.date = d
+
+                return errorBuffer.withUnsafeMutableBufferPointer { error -> OpaquePointer? in
+                    if isSchematic {
+                        return kp_sch_pdf(handle, settings.currentSheetOnly ? Int32(sheetIndex) : -1, &options,
+                                          error.baseAddress, errorSize)
+                    }
+
+                    return kp_board_pdf(handle, baseName, pdfPages(settings), &options, error.baseAddress, errorSize)
+                }
+            }
+        }
+
+        guard let pdf else {
+            let message = String(cString: errorBuffer)
+            throw NetloomError.message(message.isEmpty ? String(localized: "The PDF could not be made.") : message)
+        }
+
+        defer { kp_pdf_free(pdf) }
+
+        var length = 0
+        let bytes = kp_pdf_data(pdf, &length)
+        let notes = (0..<kp_pdf_note_count(pdf)).map { String(cString: kp_pdf_note(pdf, $0)) }
+        return PdfOutput(data: bytes.map { Data(bytes: $0, count: length) } ?? Data(), notes: notes)
+    }
+}
+
 // MARK: - YH0 stackup
 
 /// One layer of the board stack, top to bottom (kp_board_stackup_layer).

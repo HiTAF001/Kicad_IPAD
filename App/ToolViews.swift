@@ -6,10 +6,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A fabrication zip or a BOM / placement CSV written with the file exporter.
+/// A fabrication zip, a BOM / placement CSV or a PDF written with the file exporter.
 struct ExportFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText] }
-    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText] }
+    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf] }
+    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf] }
 
     var data: Data
 

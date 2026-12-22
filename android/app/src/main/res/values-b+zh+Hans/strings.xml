@@ -715,4 +715,25 @@
     <string name="t_enter_a_valid_number">请输入有效数字</string>
     <string name="t_the_project_file_could_not_be_opened">无法打开项目文件。</string>
     <string name="t_the_project_file_was_changed_outside_netloom_ope">项目文件已在 Netloom 外部被修改。请重新打开电路板以进行编辑。</string>
+    <string name="t_pdf_output">PDF 输出</string>
+    <string name="t_all_sheets">所有图纸</string>
+    <string name="t_in_color">彩色</string>
+    <string name="t_border_and_title_block">图框和标题栏</string>
+    <string name="t_one_page_per_layer">每层一页</string>
+    <string name="t_assembly_drawing">装配图</string>
+    <string name="t_film_for_making_the_board_at_home">自制电路板用菲林</string>
+    <string name="t_pads_silkscreen_and_board_outline_the_back_is_dr">焊盘、丝印和板框。背面按从下方看的方向绘制。</string>
+    <string name="t_black_in_true_size_print_without_fit_to_page_and">黑色，实际尺寸。打印时关闭“适合页面”，并用尺子核对一处长度。</string>
+    <string name="t_mirror_the_back_layers">镜像背面图层</string>
+    <string name="t_printed_side_lies_on_the_copper">打印面贴铜箔</string>
+    <string name="t_negative_for_dry_film">负片（用于干膜）</string>
+    <string name="t_scale">比例</string>
+    <string name="t_true_size_1_1">实际尺寸 (1:1)</string>
+    <string name="t_fit_the_page">适合页面</string>
+    <string name="t_drill_marks">钻孔标记</string>
+    <string name="t_real_size">实际大小</string>
+    <string name="t_choose_at_least_one_layer">请至少选择一个图层。</string>
+    <string name="t_the_pdf_could_not_be_made">无法创建 PDF。</string>
+    <string name="t_previous_page">上一页</string>
+    <string name="t_next_page">下一页</string>
 </resources>

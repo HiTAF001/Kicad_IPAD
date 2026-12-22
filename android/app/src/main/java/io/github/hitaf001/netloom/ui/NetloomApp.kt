@@ -164,6 +164,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
         viewModel.finishFabExport(uri)
     }
 
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf"),
+    ) { uri ->
+        viewModel.finishFabExport(uri)
+    }
+
     val exportCsvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
@@ -201,10 +207,10 @@ fun NetloomApp(viewModel: BoardViewModel) {
         val req = state.fabExportRequest ?: return@LaunchedEffect
         viewModel.consumeFabExportRequest()
         try {
-            if (req.mimeType == "application/zip") {
-                exportZipLauncher.launch(req.suggestedName)
-            } else {
-                exportCsvLauncher.launch(req.suggestedName)
+            when (req.mimeType) {
+                "application/zip" -> exportZipLauncher.launch(req.suggestedName)
+                "application/pdf" -> exportPdfLauncher.launch(req.suggestedName)
+                else -> exportCsvLauncher.launch(req.suggestedName)
             }
         } catch (_: Exception) {
             viewModel.finishFabExport(null)
@@ -808,7 +814,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 // does not stay anchored too low and push content under the navigation bar.
                                 if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
-                                    panel == ActivePanel.BOARD_SETUP
+                                    panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1155,6 +1161,15 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.PDF -> PdfPanel(
+            state = state,
+            startKind = state.pdfStartKind,
+            onSave = viewModel::exportPdf,
+            onShare = viewModel::sharePdf,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
         ActivePanel.BOARD_SETUP -> BoardSetupPanel(
             board = state.board,
             page = state.boardSetupPage,
@@ -1440,6 +1455,21 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Impedance,
                                 contentDescription = impedanceLabel,
                                 tint = if (state.activePanel == ActivePanel.IMPEDANCE) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canMakePdf) {
+                        val pdfLabel = tr("PDF output")
+                        NamedIconButton(name = pdfLabel, onClick = { onOpenPanel(ActivePanel.PDF) }) {
+                            Icon(
+                                imageVector = NetloomIcons.Document,
+                                contentDescription = pdfLabel,
+                                tint = if (state.activePanel == ActivePanel.PDF) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -1898,6 +1928,19 @@ private fun NetloomTopBar(
                                     onOpenPanel(ActivePanel.IMPEDANCE)
                                 },
                             )
+
+                            if (state.canMakePdf) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("PDF output")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.Document, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.PDF)
+                                    },
+                                )
+                            }
 
                             if (state.canOpenBoardSetup) {
                                 DropdownMenuItem(

@@ -540,6 +540,33 @@ object NativeCore {
     @JvmStatic
     external fun fabWarnings(fab: Long): Array<String>
 
+    // ---- PDF output (jni_pdf.cpp) -----------------------------------------------------------
+
+    /**
+     * Writes a PDF: boards need [pages] ("B.Cu,Edge.Cuts;~F.Cu"), schematics pass null and a [sheet]
+     * (-1 = all). [flags]: color, frame, holes, negative. [scale] 0 = fit the page. Throws on errors.
+     */
+    @JvmStatic
+    external fun pdfMake(
+        board: Long,
+        baseName: String,
+        sheet: Int,
+        pages: String?,
+        flags: IntArray,
+        scale: Double,
+        paper: String,
+        date: String,
+    ): Long
+
+    @JvmStatic
+    external fun pdfFree(pdf: Long)
+
+    @JvmStatic
+    external fun pdfData(pdf: Long): ByteArray
+
+    @JvmStatic
+    external fun pdfNotes(pdf: Long): Array<String>
+
     // ---- Schematic document & edits (jni_edit.cpp) ------------------------------------------
 
     /**
