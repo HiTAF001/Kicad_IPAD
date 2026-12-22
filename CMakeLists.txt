@@ -118,6 +118,15 @@ add_test( NAME flip_roundtrip
                   -DOUT=${CMAKE_BINARY_DIR}/flip_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/flip_roundtrip.cmake )
 
+# Board clipboard copy and paste: round-trip, undo byte for byte, net tables and missing-layer refusal.
+add_test( NAME paste_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC}
+                  -DIN9=${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb
+                  -DFP=${CMAKE_SOURCE_DIR}/samples/netloom_test.kicad_mod
+                  -DOUT=${CMAKE_BINARY_DIR}/paste_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/paste_roundtrip.cmake )
+
 # Schematic edits on the sample hierarchy: undo gives back the files byte for byte, redo the edits.
 set( NETLOOM_PIC_SCH ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch )
 add_test( NAME sch_edit_undo_roundtrip

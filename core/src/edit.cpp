@@ -18,6 +18,7 @@
 #include <functional>
 #include <map>
 #include <random>
+#include <set>
 
 namespace kp
 {
@@ -1055,7 +1056,8 @@ struct GroupMember
 
 /// The file items behind a selection (see MoveItems), each once. Locked items are left out, as
 /// KiCad's default answer ("Skip Locked Items") when a selection holds some; only locked = error.
-bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<GroupMember>& aOut, std::string& aError )
+bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<GroupMember>& aOut, std::string& aError,
+                   bool aSkipLocked = true )
 {
     const Board&      b = t.board;
     std::vector<char> seen( t.doc.ItemCount(), 0 );
@@ -1117,7 +1119,7 @@ bool groupMembers( const EditTarget& t, const ItemList& aItems, std::vector<Grou
         seen[(size_t) di] = 1;
         ItemTree tree( t.doc.Item( (size_t) di ).body );
 
-        if( isLocked( tree.root ) )
+        if( aSkipLocked && isLocked( tree.root ) )
         {
             ++locked;
             continue;
@@ -3729,6 +3731,1107 @@ bool SetZoneOutline( EditTarget& t, int aZone, const Path& aOutline, std::string
     t.doc.Replace( di, applyPatches( tree.body, patches ) );
     t.doc.Commit();
     return true;
+}
+
+
+namespace
+{
+
+constexpr int kClipNone = 0;
+constexpr int kClipBoard = 1;
+constexpr int kClipFootprint = 2;
+constexpr int kClipSchematic = 3;
+
+std::string normalizeNewlines( const std::string& aText, const std::string& aNewline )
+{
+    if( aNewline == "\n" && aText.find( '\r' ) == std::string::npos )
+        return aText;
+
+    std::string out;
+    out.reserve( aText.size() + aText.size() / 32 );
+
+    for( size_t i = 0; i < aText.size(); ++i )
+    {
+        if( aText[i] == '\r' )
+        {
+            out += aNewline;
+
+            if( i + 1 < aText.size() && aText[i + 1] == '\n' )
+                ++i;
+        }
+        else if( aText[i] == '\n' )
+        {
+            out += aNewline;
+        }
+        else
+        {
+            out += aText[i];
+        }
+    }
+
+    return out;
+}
+
+std::string docNewline( const Document& aDoc )
+{
+    return aDoc.LastItemWhitespace().find( '\r' ) != std::string::npos ? "\r\n" : "\n";
+}
+
+void removeChildWithWs( const ItemTree& aTree, N aChild, std::vector<Patch>& aPatches )
+{
+    size_t a = aChild.begin();
+
+    while( a > 0 && ( aTree.body[a - 1] == ' ' || aTree.body[a - 1] == '\t' || aTree.body[a - 1] == '\n'
+                      || aTree.body[a - 1] == '\r' ) )
+        --a;
+
+    aPatches.push_back( { a, aChild.end(), std::string() } );
+}
+
+/// Shift every board-frame coordinate of a top-level item by (aDx, aDy).
+void shiftItemTree( const ItemTree& aTree, int aVersion, double aDx, double aDy, bool aInsertMissingAt,
+                    std::vector<Patch>& aPatches )
+{
+    std::string_view head = aTree.root.head();
+    auto             shift = [&]( const Pt& p ) { return Pt( p.x + aDx, p.y + aDy ); };
+
+    if( head == "footprint" || head == "module" )
+    {
+        N at = aTree.root.find( "at" );
+        N tr = aTree.root.find( "transform" );
+
+        if( at )
+        {
+            Pt np( at.num( 0 ) + aDx, at.num( 1 ) + aDy );
+            aPatches.push_back( rewriteAt( aTree, at, &np, nullptr ) );
+        }
+        else if( aInsertMissingAt && !tr )
+        {
+            N           layer = aTree.root.find( "layer" );
+            N           anchor = layer ? layer : ( aTree.root.arg( 0 ) ? aTree.root.arg( 0 ) : aTree.root.first() );
+            std::string ind = childIndentOf( aTree, aTree.root );
+            aPatches.push_back( { anchor.end(), anchor.end(),
+                                  ind + "(at " + FormatNumber( aDx ) + " " + FormatNumber( aDy ) + ")" } );
+        }
+
+        if( tr )
+        {
+            if( N tl = tr.find( "translate" ) )
+            {
+                aPatches.push_back( { tl.begin(), tl.end(),
+                                      "(translate " + FormatNumber( tl.num( 0 ) + aDx ) + " "
+                                              + FormatNumber( tl.num( 1 ) + aDy ) + ")" } );
+            }
+        }
+
+        // Pre-KiCad 11 files store footprint zones and dimensions in board coordinates.
+        if( aVersion < FIRST_FP_AFFINE_TRANSFORM )
+        {
+            aTree.root.each( "zone", [&]( N z ) { mapPoints( aTree, z, shift, 0.0, aPatches ); } );
+            aTree.root.each( "dimension", [&]( N d ) { mapPoints( aTree, d, shift, 0.0, aPatches ); } );
+        }
+    }
+    else
+    {
+        mapPoints( aTree, aTree.root, shift, 0.0, aPatches );
+    }
+}
+
+void collectNetCodes( N aNode, std::set<int>& aCodes )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        if( c.head() == "net" )
+        {
+            N a0 = c.arg( 0 );
+
+            if( a0 && a0.isNumber() )
+            {
+                int code = (int) c.num( 0, 0 );
+
+                if( code > 0 )
+                    aCodes.insert( code );
+            }
+        }
+        else
+        {
+            collectNetCodes( c, aCodes );
+        }
+    }
+}
+
+bool isPasteableBoardItem( std::string_view aHead )
+{
+    return aHead == "footprint" || aHead == "module" || aHead == "segment" || aHead == "arc" || aHead == "via"
+           || aHead == "zone" || aHead == "gr_line" || aHead == "gr_rect" || aHead == "gr_circle" || aHead == "gr_arc"
+           || aHead == "gr_poly" || aHead == "gr_curve" || aHead == "gr_bbox" || aHead == "gr_vector"
+           || aHead == "gr_text" || aHead == "gr_text_box" || aHead == "dimension" || aHead == "target"
+           || aHead == "image" || aHead == "table" || aHead == "group";
+}
+
+bool isFootprintSubItemWithId( N aChild )
+{
+    std::string_view h = aChild.head();
+
+    if( h == "property" )
+        return (bool) aChild.find( "layer" ) || (bool) aChild.find( "at" );
+
+    return h == "fp_text" || h == "fp_text_box" || h == "fp_line" || h == "fp_arc" || h == "fp_rect"
+           || h == "fp_circle" || h == "fp_poly" || h == "fp_curve" || h == "pad" || h == "zone"
+           || h == "dimension" || h == "group";
+}
+
+/// Resolve the net name referenced by a "(net ...)" node of aOwner.
+std::string resolveNetName( N aOwner, N aNetNode, const std::unordered_map<int, std::string>& aClipNets )
+{
+    if( aNetNode )
+    {
+        N a0 = aNetNode.arg( 0 );
+
+        if( !a0 )
+            return {};
+
+        if( !a0.isNumber() )
+            return std::string( a0.text() );
+
+        if( N a1 = aNetNode.arg( 1 ) )
+            return std::string( a1.text() );
+
+        int code = (int) aNetNode.num( 0, 0 );
+
+        if( code <= 0 )
+            return {};
+
+        auto it = aClipNets.find( code );
+
+        if( it != aClipNets.end() )
+            return it->second;
+    }
+
+    if( aOwner.head() == "zone" )
+    {
+        if( N nn = aOwner.find( "net_name" ); nn && nn.arg( 0 ) )
+            return std::string( nn.str( 0 ) );
+    }
+
+    return {};
+}
+
+void collectItemNetNames( N aItem, const std::unordered_map<int, std::string>& aClipNets,
+                          std::vector<std::string>& aOrder, std::set<std::string>& aSeen )
+{
+    auto add = [&]( const std::string& name )
+    {
+        if( !name.empty() && aSeen.insert( name ).second )
+            aOrder.push_back( name );
+    };
+
+    std::string_view h = aItem.head();
+
+    if( h == "footprint" || h == "module" )
+    {
+        for( N c = aItem.arg( 1 ); c; c = c.next() )
+        {
+            if( !c.isList() )
+                continue;
+
+            if( c.head() == "pad" || c.head() == "zone" )
+            {
+                N net = c.find( "net" );
+
+                if( net || c.head() == "zone" )
+                    add( resolveNetName( c, net, aClipNets ) );
+            }
+        }
+    }
+    else
+    {
+        N net = aItem.find( "net" );
+
+        if( net || h == "zone" )
+            add( resolveNetName( aItem, net, aClipNets ) );
+    }
+}
+
+/// Check that a layer name or wildcard exists on aBoard and return its file name on aBoard.
+bool mapLayerForTarget( const Board& aBoard, const std::unordered_map<std::string, std::string>& aClipLayers,
+                        const std::string& aName, std::string& aMapped, std::string& aError )
+{
+    auto        cit = aClipLayers.find( aName );
+    std::string canon = cit != aClipLayers.end() ? cit->second : aName;
+
+    if( canon == "*.Cu" )
+    {
+        if( aBoard.copperStack.empty() )
+        {
+            aError = TrF( "The board does not have layer {0}", { canon } );
+            return false;
+        }
+
+        aMapped = canon;
+        return true;
+    }
+
+    if( canon == "F&B.Cu" )
+    {
+        if( !aBoard.layerByName.count( "F.Cu" ) || !aBoard.layerByName.count( "B.Cu" ) )
+        {
+            aError = TrF( "The board does not have layer {0}", { canon } );
+            return false;
+        }
+
+        aMapped = canon;
+        return true;
+    }
+
+    if( canon.size() > 2 && ( canon.compare( 0, 2, "*." ) == 0 || canon.compare( 0, 4, "F&B." ) == 0 ) )
+    {
+        std::string suffix = canon.substr( canon[0] == '*' ? 2 : 4 );
+
+        if( !aBoard.layerByName.count( "F." + suffix ) && !aBoard.layerByName.count( "B." + suffix ) )
+        {
+            aError = TrF( "The board does not have layer {0}", { canon } );
+            return false;
+        }
+
+        aMapped = canon;
+        return true;
+    }
+
+    auto it = aBoard.layerByName.find( canon );
+
+    if( it == aBoard.layerByName.end() )
+    {
+        aError = TrF( "The board does not have layer {0}", { canon } );
+        return false;
+    }
+
+    const Layer& L = aBoard.layers[(size_t) it->second];
+    aMapped = L.fileName.empty() ? L.canonical : L.fileName;
+    return true;
+}
+
+/// Validate every layer reference inside aNode and patch names if the target board aliases them.
+bool validateAndPatchLayers( const Board& aBoard, const ItemStyle& aStyle,
+                             const std::unordered_map<std::string, std::string>& aClipLayers, const ItemTree& aTree,
+                             N aNode, bool aInPadstack, std::vector<Patch>& aPatches, std::string& aError )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "layer" )
+        {
+            N a0 = c.arg( 0 );
+
+            if( a0 && a0.isAtom() )
+            {
+                std::string raw( a0.text() );
+
+                if( !( aInPadstack && ( raw == "front" || raw == "inner" || raw == "back" ) ) )
+                {
+                    std::string mapped;
+
+                    if( !mapLayerForTarget( aBoard, aClipLayers, raw, mapped, aError ) )
+                        return false;
+
+                    if( mapped != raw )
+                    {
+                        std::string tok = ( aStyle.quoteLayers || a0.isString() || needsQuotes( mapped ) )
+                                                  ? QuoteString( mapped )
+                                                  : mapped;
+                        aPatches.push_back( { a0.begin(), a0.end(), tok } );
+                    }
+                }
+            }
+
+            if( aInPadstack )
+            {
+                if( !validateAndPatchLayers( aBoard, aStyle, aClipLayers, aTree, c, true, aPatches, aError ) )
+                    return false;
+            }
+        }
+        else if( h == "layers" )
+        {
+            for( N a = c.arg( 0 ); a; a = a.next() )
+            {
+                if( !a.isAtom() )
+                    continue;
+
+                std::string raw( a.text() );
+                std::string mapped;
+
+                if( !mapLayerForTarget( aBoard, aClipLayers, raw, mapped, aError ) )
+                    return false;
+
+                if( mapped != raw )
+                {
+                    std::string tok = ( aStyle.quoteLayers || a.isString() || needsQuotes( mapped ) )
+                                              ? QuoteString( mapped )
+                                              : mapped;
+                    aPatches.push_back( { a.begin(), a.end(), tok } );
+                }
+            }
+        }
+        else if( h == "zone_layer_connections" )
+        {
+            // Cached zone fill connections: drop layers the target board lacks instead of failing.
+            std::vector<std::string> kept;
+            bool                     changed = false;
+
+            for( N a = c.arg( 0 ); a; a = a.next() )
+            {
+                if( !a.isAtom() )
+                    continue;
+
+                std::string raw( a.text() );
+                std::string mapped, ignored;
+
+                if( mapLayerForTarget( aBoard, aClipLayers, raw, mapped, ignored ) )
+                {
+                    kept.push_back( mapped );
+
+                    if( mapped != raw )
+                        changed = true;
+                }
+                else
+                {
+                    changed = true;
+                }
+            }
+
+            if( changed )
+            {
+                if( kept.empty() )
+                {
+                    removeChildWithWs( aTree, c, aPatches );
+                }
+                else
+                {
+                    std::string rep = "(zone_layer_connections";
+
+                    for( const std::string& l : kept )
+                        rep += " " + QuoteString( l );
+
+                    rep += ")";
+                    aPatches.push_back( { c.begin(), c.end(), rep } );
+                }
+            }
+        }
+        else
+        {
+            if( !validateAndPatchLayers( aBoard, aStyle, aClipLayers, aTree, c, aInPadstack || h == "padstack",
+                                         aPatches, aError ) )
+                return false;
+        }
+    }
+
+    return true;
+}
+
+std::string formatIdNode( const ItemStyle& aStyle, const std::string& aUuid )
+{
+    if( aStyle.uuid )
+        return "(uuid " + QuoteString( aUuid ) + ")";
+
+    return "(tstamp " + aUuid + ")";
+}
+
+/// Regenerate every "(uuid ...)" and "(tstamp ...)" inside aNode, recording old -> new.
+void regenerateUuidsRec( N aNode, const ItemStyle& aStyle,
+                         std::unordered_map<std::string, std::string>& aOldToNew, std::vector<Patch>& aPatches )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "uuid" || h == "tstamp" )
+        {
+            std::string oldId( c.str( 0 ) );
+            std::string fresh = newUuid();
+
+            if( !oldId.empty() )
+                aOldToNew[oldId] = fresh;
+
+            aPatches.push_back( { c.begin(), c.end(), formatIdNode( aStyle, fresh ) } );
+        }
+        else
+        {
+            regenerateUuidsRec( c, aStyle, aOldToNew, aPatches );
+        }
+    }
+}
+
+/// Insert a fresh UUID on aNode if it has none and the target version uses UUIDs/tstamps.
+void ensureOwnUuid( const ItemTree& aTree, N aNode, const ItemStyle& aStyle, std::vector<Patch>& aPatches )
+{
+    if( !aStyle.uuid && !aStyle.tstamp )
+        return;
+
+    if( aNode.find( "uuid" ) || aNode.find( "tstamp" ) )
+        return;
+
+    N last;
+
+    for( N c = aNode.first(); c; c = c.next() )
+        last = c;
+
+    if( !last )
+        return;
+
+    std::string ind = childIndentOf( aTree, aNode );
+    aPatches.push_back( { last.end(), last.end(), ind + formatIdNode( aStyle, newUuid() ) } );
+}
+
+/// Rewrite "(net ...)" (and "(net_name ...)" on zones) of aOwner to match the target board.
+void rewriteOwnerNet( const ItemTree& aTree, N aOwner, int aTargetVersion, const ItemStyle& aStyle,
+                      const std::unordered_map<int, std::string>& aClipNets,
+                      const std::unordered_map<std::string, int>& aCodeOf, std::vector<Patch>& aPatches )
+{
+    const bool isPad = aOwner.head() == "pad";
+    const bool isZone = aOwner.head() == "zone";
+    N          netNode = aOwner.find( "net" );
+    N          netNameNode = isZone ? aOwner.find( "net_name" ) : N();
+
+    if( !netNode && !netNameNode )
+        return;
+
+    std::string netName = resolveNetName( aOwner, netNode, aClipNets );
+
+    if( aStyle.netNames )
+    {
+        std::string want = "(net " + QuoteString( netName ) + ")";
+
+        if( netNode )
+        {
+            if( aTree.body.compare( netNode.begin(), netNode.end() - netNode.begin(), want ) != 0 )
+                aPatches.push_back( { netNode.begin(), netNode.end(), want } );
+
+            if( netNameNode )
+                removeChildWithWs( aTree, netNameNode, aPatches );
+        }
+        else if( netNameNode )
+        {
+            aPatches.push_back( { netNameNode.begin(), netNameNode.end(), want } );
+        }
+    }
+    else
+    {
+        int code = 0;
+
+        if( !netName.empty() )
+        {
+            auto it = aCodeOf.find( netName );
+
+            if( it != aCodeOf.end() )
+                code = it->second;
+        }
+
+        std::string qName = ( aTargetVersion >= 20200000 || needsQuotes( netName ) ) ? QuoteString( netName ) : netName;
+
+        if( isPad )
+        {
+            std::string want = "(net " + std::to_string( code ) + " " + qName + ")";
+
+            if( aTree.body.compare( netNode.begin(), netNode.end() - netNode.begin(), want ) != 0 )
+                aPatches.push_back( { netNode.begin(), netNode.end(), want } );
+        }
+        else if( isZone )
+        {
+            std::string wantNet = "(net " + std::to_string( code ) + ")";
+            std::string wantName = "(net_name " + qName + ")";
+
+            if( netNode )
+            {
+                if( netNameNode )
+                {
+                    if( aTree.body.compare( netNode.begin(), netNode.end() - netNode.begin(), wantNet ) != 0 )
+                        aPatches.push_back( { netNode.begin(), netNode.end(), wantNet } );
+
+                    if( aTree.body.compare( netNameNode.begin(), netNameNode.end() - netNameNode.begin(), wantName )
+                        != 0 )
+                        aPatches.push_back( { netNameNode.begin(), netNameNode.end(), wantName } );
+                }
+                else
+                {
+                    std::string ind = childIndentOf( aTree, aOwner );
+                    aPatches.push_back( { netNode.begin(), netNode.end(), wantNet + ind + wantName } );
+                }
+            }
+            else if( netNameNode )
+            {
+                std::string ind = childIndentOf( aTree, aOwner );
+                aPatches.push_back( { netNameNode.begin(), netNameNode.end(), wantNet + ind + wantName } );
+            }
+        }
+        else if( netNode )
+        {
+            std::string want = "(net " + std::to_string( code ) + ")";
+
+            if( aTree.body.compare( netNode.begin(), netNode.end() - netNode.begin(), want ) != 0 )
+                aPatches.push_back( { netNode.begin(), netNode.end(), want } );
+        }
+    }
+}
+
+void remapGroupMembersRec( N aNode, const std::unordered_map<std::string, std::string>& aOldToNew,
+                           std::vector<Patch>& aPatches )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        if( c.head() == "members" )
+        {
+            for( N m = c.arg( 0 ); m; m = m.next() )
+            {
+                if( !m.isAtom() )
+                    continue;
+
+                auto it = aOldToNew.find( std::string( m.text() ) );
+
+                if( it != aOldToNew.end() )
+                    aPatches.push_back( { m.begin(), m.end(), m.isString() ? QuoteString( it->second ) : it->second } );
+            }
+        }
+        else
+        {
+            remapGroupMembersRec( c, aOldToNew, aPatches );
+        }
+    }
+}
+
+void parseClipLayers( N aLayersNode, int aClipVersion, std::unordered_map<std::string, std::string>& aOut )
+{
+    // Legacy KiCad 4/5 files may give copper layers custom file names.
+    static const char* legacyIds[] = {
+        "F.Cu",    "In1.Cu",  "In2.Cu",  "In3.Cu",  "In4.Cu",  "In5.Cu",  "In6.Cu",  "In7.Cu",  "In8.Cu",  "In9.Cu",
+        "In10.Cu", "In11.Cu", "In12.Cu", "In13.Cu", "In14.Cu", "In15.Cu", "In16.Cu", "In17.Cu", "In18.Cu", "In19.Cu",
+        "In20.Cu", "In21.Cu", "In22.Cu", "In23.Cu", "In24.Cu", "In25.Cu", "In26.Cu", "In27.Cu", "In28.Cu", "In29.Cu",
+        "In30.Cu", "B.Cu",    "B.Adhes", "F.Adhes", "B.Paste", "F.Paste", "B.SilkS", "F.SilkS", "B.Mask",  "F.Mask",
+        "Dwgs.User", "Cmts.User", "Eco1.User", "Eco2.User", "Edge.Cuts", "Margin", "B.CrtYd", "F.CrtYd", "B.Fab",
+        "F.Fab",
+    };
+
+    for( N c = aLayersNode.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isList() || c.size() < 2 )
+            continue;
+
+        int         id = (int) ParseNumber( c.child( 0 ).text(), -1 );
+        std::string name( c.child( 1 ).text() );
+        Layer       L;
+
+        if( DescribeLayer( name, L ) )
+        {
+            aOut[name] = L.canonical;
+        }
+        else if( aClipVersion < 20240401 && id >= 0 && id < (int) ( sizeof( legacyIds ) / sizeof( legacyIds[0] ) ) )
+        {
+            aOut[name] = legacyIds[id];
+        }
+    }
+}
+
+} // anonymous namespace
+
+
+int ClipboardKind( const char* aText, size_t aLength )
+{
+    if( !aText || aLength == 0 )
+        return kClipNone;
+
+    size_t i = 0;
+
+    if( aLength >= 3 && (unsigned char) aText[0] == 0xEF && (unsigned char) aText[1] == 0xBB
+        && (unsigned char) aText[2] == 0xBF )
+        i = 3;
+
+    while( i < aLength && std::isspace( (unsigned char) aText[i] ) )
+        ++i;
+
+    if( i >= aLength || aText[i] != '(' )
+        return kClipNone;
+
+    ++i;
+
+    while( i < aLength && std::isspace( (unsigned char) aText[i] ) )
+        ++i;
+
+    size_t start = i;
+
+    while( i < aLength && !std::isspace( (unsigned char) aText[i] ) && aText[i] != '(' && aText[i] != ')' )
+        ++i;
+
+    if( i == start )
+        return kClipNone;
+
+    std::string_view head( aText + start, i - start );
+
+    if( head == "kicad_pcb" )
+        return kClipBoard;
+
+    if( head == "footprint" || head == "module" )
+        return kClipFootprint;
+
+    if( head == "kicad_sch" || head == "lib_symbols" || head == "symbol" || head == "wire" || head == "bus"
+        || head == "bus_entry" || head == "junction" || head == "no_connect" || head == "label"
+        || head == "global_label" || head == "hierarchical_label" || head == "sheet" || head == "rule_area"
+        || head == "netclass_flag" || head == "bus_alias" || head == "text" || head == "text_box" || head == "polyline"
+        || head == "rectangle" || head == "circle" || head == "arc" || head == "bezier" || head == "image"
+        || head == "table" )
+        return kClipSchematic;
+
+    return kClipNone;
+}
+
+
+bool CopyItems( const EditTarget& t, const ItemList& aItems, double aX, double aY, std::string& aOut,
+                std::string& aError )
+{
+    std::vector<GroupMember> members;
+
+    if( !groupMembers( t, aItems, members, aError, /*aSkipLocked=*/false ) )
+        return false;
+
+    // Order copied items by their order in the file for deterministic output.
+    std::vector<int> live = t.doc.LiveItems();
+    std::vector<int> orderOf( t.doc.ItemCount(), -1 );
+
+    for( size_t pos = 0; pos < live.size(); ++pos )
+        orderOf[(size_t) live[pos]] = (int) pos;
+
+    std::sort( members.begin(), members.end(),
+               [&]( const GroupMember& a, const GroupMember& b )
+               { return orderOf[(size_t) a.doc] < orderOf[(size_t) b.doc]; } );
+
+    const int                ver = t.board.version > 0 ? t.board.version : 20260206;
+    std::vector<std::string> bodies;
+    bodies.reserve( members.size() );
+    std::set<int> usedNetCodes;
+
+    for( const GroupMember& m : members )
+    {
+        ItemTree           tree( t.doc.Item( (size_t) m.doc ).body );
+        std::vector<Patch> patches;
+        shiftItemTree( tree, t.board.version, -aX, -aY, false, patches );
+
+        if( t.board.netTable )
+            collectNetCodes( tree.root, usedNetCodes );
+
+        bodies.push_back( normalizeNewlines( applyPatches( tree.body, patches ), "\n" ) );
+    }
+
+    std::string out = "(kicad_pcb\n\t(version " + std::to_string( ver )
+                      + ")\n\t(generator \"pcbnew\")\n\t(generator_version \"10.0\")\n";
+
+    // Include the layer table when the board has more than 2 copper layers (so wildcards like
+    // "*.Cu" on zones keep every inner copper layer when loaded standalone) or non-canonical names.
+    bool needLayerTable = t.board.copperStack.size() > 2;
+
+    for( const Layer& L : t.board.layers )
+    {
+        if( !L.fileName.empty() && L.fileName != L.canonical )
+        {
+            needLayerTable = true;
+            break;
+        }
+    }
+
+    if( needLayerTable )
+    {
+        for( int idx : live )
+        {
+            const std::string& body = t.doc.Item( (size_t) idx ).body;
+
+            if( body.size() >= 8 && body.compare( 0, 7, "(layers" ) == 0 && std::isspace( (unsigned char) body[7] ) )
+            {
+                out += "\t" + normalizeNewlines( body, "\n" ) + "\n";
+                break;
+            }
+        }
+    }
+
+    if( t.board.netTable )
+    {
+        out += "\t(net 0 \"\")\n";
+
+        for( int code : usedNetCodes )
+        {
+            auto it = t.board.netByNumber.find( code );
+
+            if( it == t.board.netByNumber.end() || it->second < 0 || it->second >= (int) t.board.nets.size() )
+                continue;
+
+            const std::string& name = t.board.nets[(size_t) it->second];
+            std::string        q = ( ver >= 20200000 || needsQuotes( name ) ) ? QuoteString( name ) : name;
+            out += "\t(net " + std::to_string( code ) + " " + q + ")\n";
+        }
+    }
+
+    for( const std::string& body : bodies )
+        out += "\t" + body + "\n";
+
+    out += ")\n";
+    aOut = std::move( out );
+    return true;
+}
+
+
+int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
+                std::string& aError )
+{
+    const int kind = ClipboardKind( aText, aLength );
+
+    if( kind != kClipBoard && kind != kClipFootprint )
+    {
+        aError = Tr( "Clipboard does not contain board items" );
+        return 0;
+    }
+
+    // Skip optional UTF-8 BOM before handing to SReader.
+    if( aLength >= 3 && (unsigned char) aText[0] == 0xEF && (unsigned char) aText[1] == 0xBB
+        && (unsigned char) aText[2] == 0xBF )
+    {
+        aText += 3;
+        aLength -= 3;
+    }
+
+    int                                          clipVersion = 20260206;
+    std::unordered_map<int, std::string>         clipNets;
+    std::unordered_map<std::string, std::string> clipLayers;
+    std::vector<std::string>                     rawItems;
+    const bool                                   fromFootprint = ( kind == kClipFootprint );
+
+    try
+    {
+        if( kind == kClipBoard )
+        {
+            SReader r( aText, aLength );
+            r.OpenRoot();
+            size_t start = 0, end = 0;
+
+            while( r.SkipTopLevel( start, end ) )
+            {
+                std::string body( aText + start, end - start );
+                ItemTree    tree( body );
+
+                if( !tree.root || !tree.root.isList() )
+                    continue;
+
+                std::string_view h = tree.root.head();
+
+                if( h == "version" )
+                {
+                    clipVersion = (int) tree.root.num( 0, clipVersion );
+                }
+                else if( h == "net" )
+                {
+                    if( tree.root.arg( 0 ) && tree.root.arg( 0 ).isNumber() )
+                        clipNets[(int) tree.root.num( 0 )] = std::string( tree.root.str( 1 ) );
+                }
+                else if( h == "layers" )
+                {
+                    parseClipLayers( tree.root, clipVersion, clipLayers );
+                }
+                else if( isPasteableBoardItem( h ) )
+                {
+                    rawItems.push_back( std::move( body ) );
+                }
+            }
+        }
+        else
+        {
+            SPool   pool;
+            SReader r( aText, aLength );
+            N       root = r.ParseAll( pool );
+
+            if( !root || !root.isList() || ( root.head() != "footprint" && root.head() != "module" ) )
+            {
+                aError = Tr( "Clipboard does not contain board items" );
+                return 0;
+            }
+
+            if( N v = root.find( "version" ) )
+                clipVersion = (int) v.num( 0, clipVersion );
+
+            rawItems.emplace_back( aText + root.begin(), root.end() - root.begin() );
+        }
+    }
+    catch( const ParseError& e )
+    {
+        aError = TrF( "Could not read clipboard: {0}", { e.what() } );
+        return 0;
+    }
+
+    if( rawItems.empty() )
+    {
+        aError = Tr( "Clipboard does not contain board items" );
+        return 0;
+    }
+
+    const ItemStyle targetStyle = styleOf( t.board );
+    const int       targetVer = t.board.version > 0 ? t.board.version : 20260206;
+
+    // Collect target board net codes when the target file uses a top-level net table.
+    std::unordered_map<std::string, int> codeOf;
+    codeOf[""] = 0;
+    int         lastNetDecl = -1;
+    int         maxCode = 0;
+    std::string netWs;
+
+    if( !targetStyle.netNames )
+    {
+        for( size_t n = 1; n < t.board.nets.size(); ++n )
+        {
+            if( n < t.board.netCode.size() && t.board.netCode[n] >= 0 )
+            {
+                codeOf[t.board.nets[n]] = t.board.netCode[n];
+                maxCode = std::max( maxCode, t.board.netCode[n] );
+            }
+        }
+
+        for( int idx : t.doc.LiveItems() )
+        {
+            const std::string& body = t.doc.Item( (size_t) idx ).body;
+
+            if( body.size() < 6 || body.compare( 0, 4, "(net" ) != 0 || !std::isspace( (unsigned char) body[4] ) )
+                continue;
+
+            ItemTree tree( body );
+            int      c = (int) tree.root.num( 0, -1 );
+
+            if( c >= 0 )
+            {
+                codeOf[std::string( tree.root.str( 1 ) )] = c;
+                maxCode = std::max( maxCode, c );
+                lastNetDecl = idx;
+                netWs = t.doc.Item( (size_t) idx ).ws;
+            }
+        }
+    }
+
+    // First pass: validate layers and collect referenced net names before modifying anything.
+    std::vector<std::string> referencedNets;
+    std::set<std::string>    seenNets;
+
+    for( const std::string& raw : rawItems )
+    {
+        ItemTree           tree( raw );
+        std::vector<Patch> dummy;
+
+        if( !validateAndPatchLayers( t.board, targetStyle, clipLayers, tree, tree.root, false, dummy, aError ) )
+            return 0;
+
+        collectItemNetNames( tree.root, clipNets, referencedNets, seenNets );
+    }
+
+    std::vector<std::pair<int, std::string>> addedNets;
+
+    if( !targetStyle.netNames )
+    {
+        for( const std::string& name : referencedNets )
+        {
+            if( !codeOf.count( name ) )
+            {
+                int code = ++maxCode;
+                codeOf[name] = code;
+                addedNets.emplace_back( code, name );
+            }
+        }
+    }
+
+    // Second pass: shift coordinates, regenerate UUIDs, rewrite nets and layers.
+    std::unordered_map<std::string, std::string> oldToNewUuid;
+    std::vector<std::string>                     rewritten;
+    rewritten.reserve( rawItems.size() );
+
+    for( const std::string& raw : rawItems )
+    {
+        ItemTree           tree( raw );
+        std::vector<Patch> patches;
+        std::string_view   head = tree.root.head();
+        const bool         isFp = ( head == "footprint" || head == "module" );
+
+        if( isFp )
+        {
+            if( head == "module" && targetVer >= 20200000 )
+            {
+                N h = tree.root.first();
+                patches.push_back( { h.begin(), h.end(), "footprint" } );
+            }
+
+            // Library footprint header tokens do not belong inside a board's footprint item.
+            for( N c = tree.root.arg( 1 ); c; c = c.next() )
+            {
+                if( !c.isList() )
+                    continue;
+
+                std::string_view ch = c.head();
+
+                if( ch == "version" || ch == "generator" || ch == "generator_version" )
+                    removeChildWithWs( tree, c, patches );
+            }
+        }
+
+        if( !validateAndPatchLayers( t.board, targetStyle, clipLayers, tree, tree.root, false, patches, aError ) )
+            return 0;
+
+        shiftItemTree( tree, clipVersion, aX, aY, fromFootprint, patches );
+        regenerateUuidsRec( tree.root, targetStyle, oldToNewUuid, patches );
+        ensureOwnUuid( tree, tree.root, targetStyle, patches );
+
+        if( isFp )
+        {
+            for( N c = tree.root.arg( 1 ); c; c = c.next() )
+            {
+                if( !c.isList() )
+                    continue;
+
+                if( isFootprintSubItemWithId( c ) )
+                    ensureOwnUuid( tree, c, targetStyle, patches );
+
+                if( c.head() == "pad" || c.head() == "zone" )
+                    rewriteOwnerNet( tree, c, targetVer, targetStyle, clipNets, codeOf, patches );
+
+                if( c.head() == "zone" && targetStyle.filledAreasThickness && clipVersion >= 20250210
+                    && !c.find( "filled_areas_thickness" ) )
+                {
+                    N anchor = c.find( "min_thickness" );
+
+                    if( !anchor )
+                        anchor = c.find( "hatch" );
+
+                    if( !anchor )
+                        anchor = c.find( "layer" );
+
+                    if( !anchor )
+                        anchor = c.find( "layers" );
+
+                    if( anchor )
+                        patches.push_back( { anchor.end(), anchor.end(),
+                                             childIndentOf( tree, c ) + "(filled_areas_thickness no)" } );
+                }
+            }
+        }
+        else
+        {
+            rewriteOwnerNet( tree, tree.root, targetVer, targetStyle, clipNets, codeOf, patches );
+
+            if( head == "zone" && targetStyle.filledAreasThickness && clipVersion >= 20250210
+                && !tree.root.find( "filled_areas_thickness" ) )
+            {
+                N anchor = tree.root.find( "min_thickness" );
+
+                if( !anchor )
+                    anchor = tree.root.find( "hatch" );
+
+                if( !anchor )
+                    anchor = tree.root.find( "layer" );
+
+                if( !anchor )
+                    anchor = tree.root.find( "layers" );
+
+                if( anchor )
+                    patches.push_back( { anchor.end(), anchor.end(),
+                                         childIndentOf( tree, tree.root ) + "(filled_areas_thickness no)" } );
+            }
+        }
+
+        rewritten.push_back( applyPatches( tree.body, patches ) );
+    }
+
+    // Third pass: remap any "(members ...)" UUIDs in pasted groups, and adapt newlines/indent.
+    const std::string nl = docNewline( t.doc );
+
+    for( std::string& body : rewritten )
+    {
+        if( !oldToNewUuid.empty() && body.find( "members" ) != std::string::npos )
+        {
+            ItemTree           tree( body );
+            std::vector<Patch> patches;
+            remapGroupMembersRec( tree.root, oldToNewUuid, patches );
+
+            if( !patches.empty() )
+                body = applyPatches( tree.body, patches );
+        }
+
+        body = normalizeNewlines( body, nl );
+
+        if( fromFootprint )
+        {
+            std::string indented;
+            indented.reserve( body.size() + body.size() / 16 );
+
+            for( size_t i = 0; i < body.size(); ++i )
+            {
+                indented += body[i];
+
+                if( body[i] == '\n' )
+                    indented += '\t';
+            }
+
+            body = std::move( indented );
+        }
+    }
+
+    t.doc.Begin( Tr( "Paste" ) );
+
+    if( !targetStyle.netNames && !addedNets.empty() )
+    {
+        int         anchor = lastNetDecl;
+        std::string ws = netWs.empty() ? nl + "\t" : netWs;
+
+        if( anchor < 0 )
+        {
+            // Target board has no net table yet: place declarations right after the board header.
+            for( int idx : t.doc.LiveItems() )
+            {
+                const std::string& b = t.doc.Item( (size_t) idx ).body;
+
+                if( b.compare( 0, 8, "(version" ) == 0 || b.compare( 0, 10, "(generator" ) == 0
+                    || b.compare( 0, 8, "(general" ) == 0 || b.compare( 0, 6, "(paper" ) == 0
+                    || b.compare( 0, 5, "(page" ) == 0 || b.compare( 0, 12, "(title_block" ) == 0
+                    || b.compare( 0, 7, "(layers" ) == 0 || b.compare( 0, 6, "(setup" ) == 0 )
+                    anchor = idx;
+            }
+
+            anchor = t.doc.InsertAfter( anchor, "(net 0 \"\")", ws );
+        }
+
+        for( const auto& [code, name] : addedNets )
+        {
+            std::string q = ( targetVer >= 20200000 || needsQuotes( name ) ) ? QuoteString( name ) : name;
+            anchor = t.doc.InsertAfter( anchor, "(net " + std::to_string( code ) + " " + q + ")", ws );
+        }
+    }
+
+    int firstIdx = -1;
+
+    for( const std::string& body : rewritten )
+    {
+        int idx = t.doc.Append( body, nl + "\t" );
+
+        if( firstIdx < 0 )
+            firstIdx = idx;
+    }
+
+    t.doc.Commit();
+
+    if( aFirst )
+        *aFirst = firstIdx;
+
+    return (int) rewritten.size();
 }
 
 } // namespace kp
