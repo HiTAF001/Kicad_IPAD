@@ -342,6 +342,9 @@
 "Add no-connect flag" = "Bağlantısız işareti ekle";
 "Add junction" = "Bağlantı noktası ekle";
 "Annotate symbols: {0}" = "Sembolleri numaralandır: {0}";
+"Clipboard does not contain schematic items" = "Panoda şema öğesi yok";
+"Sub-sheet file not available: {0}" = "Alt sayfa dosyası yok: {0}";
+"Sheet {0} includes itself" = "{0} sayfası kendini içeriyor";
 "Pin not connected" = "Pin bağlı değil";
 "A pin with a \"no connection\" flag is connected" = "Bağlantısız işareti olan bir pin bağlı";
 "Unconnected \"no connection\" flag" = "Hiçbir şeye değmeyen bağlantısız işareti";
@@ -418,9 +421,7 @@
 "Labels" = "Etiketler";
 "File" = "Dosya";
 "Unknown paper size {0}" = "Bilinmeyen kâğıt boyutu {0}";
-"Sheet {0} includes itself" = "{0} sayfası kendini içeriyor";
 "{0} could not be read: {1}" = "{0} okunamadı: {1}";
-"Sub-sheet file not available: {0}" = "Alt sayfa dosyası yok: {0}";
 "Dot" = "Nokta";
 "Round" = "Yuvarlak";
 "Diamond" = "Elmas";

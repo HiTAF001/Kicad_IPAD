@@ -342,6 +342,9 @@
 "Add no-connect flag" = "Nicht-verbunden-Markierung hinzufügen";
 "Add junction" = "Verbindungspunkt hinzufügen";
 "Annotate symbols: {0}" = "Symbole annotieren: {0}";
+"Clipboard does not contain schematic items" = "Die Zwischenablage enthält keine Schaltplanelemente";
+"Sub-sheet file not available: {0}" = "Datei des Unterblatts nicht verfügbar: {0}";
+"Sheet {0} includes itself" = "Blatt {0} enthält sich selbst";
 "Pin not connected" = "Pin nicht verbunden";
 "A pin with a \"no connection\" flag is connected" = "Ein Pin mit einem \"Kein Anschluss\"-Flag ist verbunden";
 "Unconnected \"no connection\" flag" = "Nicht verbundenes \"Kein Anschluss\"-Flag";
@@ -418,9 +421,7 @@
 "Labels" = "Labels";
 "File" = "Datei";
 "Unknown paper size {0}" = "Unbekanntes Papierformat {0}";
-"Sheet {0} includes itself" = "Blatt {0} enthält sich selbst";
 "{0} could not be read: {1}" = "{0} konnte nicht gelesen werden: {1}";
-"Sub-sheet file not available: {0}" = "Datei des Unterblatts nicht verfügbar: {0}";
 "Dot" = "Punkt";
 "Round" = "Rund";
 "Diamond" = "Raute";

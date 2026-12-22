@@ -4386,10 +4386,10 @@ int ClipboardKind( const char* aText, size_t aLength )
 
     if( head == "kicad_sch" || head == "lib_symbols" || head == "symbol" || head == "wire" || head == "bus"
         || head == "bus_entry" || head == "junction" || head == "no_connect" || head == "label"
-        || head == "global_label" || head == "hierarchical_label" || head == "sheet" || head == "rule_area"
-        || head == "netclass_flag" || head == "bus_alias" || head == "text" || head == "text_box" || head == "polyline"
-        || head == "rectangle" || head == "circle" || head == "arc" || head == "bezier" || head == "image"
-        || head == "table" )
+        || head == "global_label" || head == "hierarchical_label" || head == "directive_label" || head == "sheet"
+        || head == "rule_area" || head == "netclass_flag" || head == "bus_alias" || head == "text"
+        || head == "text_box" || head == "polyline" || head == "rectangle" || head == "circle" || head == "arc"
+        || head == "bezier" || head == "image" || head == "table" || head == "group" )
         return kClipSchematic;
 
     return kClipNone;

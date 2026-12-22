@@ -342,6 +342,9 @@
 "Add no-connect flag" = "添加不连接标志";
 "Add junction" = "添加节点";
 "Annotate symbols: {0}" = "标注符号：{0}";
+"Clipboard does not contain schematic items" = "剪贴板中没有原理图项目";
+"Sub-sheet file not available: {0}" = "子图纸文件不可用：{0}";
+"Sheet {0} includes itself" = "图纸 {0} 包含自身";
 "Pin not connected" = "引脚未连接";
 "A pin with a \"no connection\" flag is connected" = "带有“无连接”标志的引脚已连接";
 "Unconnected \"no connection\" flag" = "未连接的“无连接”标志";
@@ -418,9 +421,7 @@
 "Labels" = "标签";
 "File" = "文件";
 "Unknown paper size {0}" = "未知纸张尺寸 {0}";
-"Sheet {0} includes itself" = "图纸 {0} 包含自身";
 "{0} could not be read: {1}" = "无法读取 {0}：{1}";
-"Sub-sheet file not available: {0}" = "子图纸文件不可用：{0}";
 "Dot" = "圆点";
 "Round" = "圆形";
 "Diamond" = "菱形";

@@ -341,6 +341,9 @@ The symbol has no such unit	심볼에 해당 유닛이 없습니다
 Add no-connect flag	미연결 플래그 추가
 Add junction	접합점 추가
 Annotate symbols: {0}	심볼 주석 지정: {0}
+Clipboard does not contain schematic items	클립보드에 회로도 항목이 없습니다
+Sub-sheet file not available: {0}	하위 시트 파일 없음: {0}
+Sheet {0} includes itself	시트 {0}이(가) 자기 자신을 포함합니다
 Pin not connected	연결되지 않은 핀
 A pin with a "no connection" flag is connected	"연결 없음" 플래그가 있는 핀이 연결됨
 Unconnected "no connection" flag	연결되지 않은 "연결 없음" 플래그
@@ -417,9 +420,7 @@ Symbol fields	심볼 필드
 Labels	레이블
 File	파일
 Unknown paper size {0}	알 수 없는 용지 크기 {0}
-Sheet {0} includes itself	시트 {0}이(가) 자기 자신을 포함합니다
 {0} could not be read: {1}	{0}을(를) 읽을 수 없습니다: {1}
-Sub-sheet file not available: {0}	하위 시트 파일 없음: {0}
 Dot	점
 Round	원형
 Diamond	마름모

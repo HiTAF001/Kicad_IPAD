@@ -342,6 +342,9 @@
 "Add no-connect flag" = "Add no-connect flag";
 "Add junction" = "Add junction";
 "Annotate symbols: {0}" = "Annotate symbols: {0}";
+"Clipboard does not contain schematic items" = "Clipboard does not contain schematic items";
+"Sub-sheet file not available: {0}" = "Sub-sheet file not available: {0}";
+"Sheet {0} includes itself" = "Sheet {0} includes itself";
 "Pin not connected" = "Pin not connected";
 "A pin with a \"no connection\" flag is connected" = "A pin with a \"no connection\" flag is connected";
 "Unconnected \"no connection\" flag" = "Unconnected \"no connection\" flag";
@@ -418,9 +421,7 @@
 "Labels" = "Labels";
 "File" = "File";
 "Unknown paper size {0}" = "Unknown paper size {0}";
-"Sheet {0} includes itself" = "Sheet {0} includes itself";
 "{0} could not be read: {1}" = "{0} could not be read: {1}";
-"Sub-sheet file not available: {0}" = "Sub-sheet file not available: {0}";
 "Dot" = "Dot";
 "Round" = "Round";
 "Diamond" = "Diamond";

@@ -21,6 +21,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <map>
 #include <memory>
 #include <random>
@@ -1316,7 +1317,7 @@ void writeGeo( Ctx& c, const Geo& g )
 
     for( const GSeg& s : g.segs )
     {
-        if( s.item < 0 && alive( s ) )
+        if( s.item == -1 && alive( s ) )
             c.insert( wireText( c.style, s.bus, s.a, s.b ) );
     }
 
@@ -1336,7 +1337,7 @@ void writeGeo( Ctx& c, const Geo& g )
 
             c.replace( j.item, tree.body, p );
         }
-        else if( j.item < 0 && !j.dead )
+        else if( j.item == -1 && !j.dead )
         {
             c.insert( junctionText( c.style, j.p ) );
         }
@@ -4285,7 +4286,2078 @@ double median( std::vector<double> v )
     return v[v.size() / 2];
 }
 
+// ---- schematic clipboard (KiCad 10 copy / paste) ---------------------------------------------
+
+std::string normalizeLF( std::string aText )
+{
+    std::string out;
+    out.reserve( aText.size() );
+
+    for( size_t i = 0; i < aText.size(); ++i )
+    {
+        if( aText[i] == '\r' )
+        {
+            if( i + 1 < aText.size() && aText[i + 1] == '\n' )
+                ++i;
+
+            out.push_back( '\n' );
+        }
+        else
+        {
+            out.push_back( aText[i] );
+        }
+    }
+
+    return out;
+}
+
+
+/// Convert legacy "~" empty placeholders (pre-20250318 files) to "" so clipboard text is
+/// KiCad 10 native and parses identically across KiCad 6..10 target files.
+void stripTildeEmpty( N aNode, bool aLibSymbol, std::vector<Patch>& aPatches )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "property" )
+        {
+            if( N val = c.arg( 1 ); val && val.isAtom() && val.text() == "~" )
+                setString( aPatches, val, std::string() );
+
+            continue;
+        }
+
+        if( !aLibSymbol && ( h == "value" || h == "footprint" ) )
+        {
+            if( N val = c.arg( 0 ); val && val.isAtom() && val.text() == "~" )
+                setString( aPatches, val, std::string() );
+
+            continue;
+        }
+
+        if( aLibSymbol && h == "pin" )
+        {
+            for( N k = c.first().next(); k; k = k.next() )
+            {
+                if( k.isList() && ( k.head() == "name" || k.head() == "number" ) )
+                {
+                    if( N val = k.arg( 0 ); val && val.isAtom() && val.text() == "~" )
+                        setString( aPatches, val, std::string() );
+                }
+            }
+
+            continue;
+        }
+
+        stripTildeEmpty( c, aLibSymbol, aPatches );
+    }
+}
+
+
+/// KiCad 7+ sheet path ("/<root-uuid>" or "/<root-uuid>/<sheet-uuid>...").
+std::string sheetPath7( const Schematic& aSch, const SheetNode& aNode )
+{
+    const std::string rootUuid = aSch.screens.empty() ? std::string() : aSch.screens[0].uuid;
+    return "/" + rootUuid + ( aNode.path == "/" ? std::string() : aNode.path );
+}
+
+
+/// Project name of a schematic: taken from an existing symbol's (instances (project ...)) on
+/// the current or another sheet, else the root file's stem.
+std::string schematicProjectName( const Ctx& c )
+{
+    auto fromScreen = [&]( const SchScreen& sc ) -> std::string
+    {
+        if( sc.file < 0 || sc.file >= (int) c.t.doc.FileCount() || !c.t.doc.FileEditable( (size_t) sc.file ) )
+            return std::string();
+
+        const std::vector<int> live = c.t.doc.Doc( (size_t) sc.file ).LiveItems();
+
+        for( const SchSymbol& s : sc.symbols )
+        {
+            if( s.item < 0 || s.item >= (int) live.size() || s.instances.empty() )
+                continue;
+
+            ItemTree tree( c.t.doc.Doc( (size_t) sc.file ).Item( (size_t) live[(size_t) s.item] ).body );
+
+            if( N inst = tree.root.find( "instances" ) )
+            {
+                if( N proj = inst.find( "project" ) )
+                    return std::string( proj.str( 0 ) );
+            }
+        }
+
+        for( const SchSheet& sh : sc.sheets )
+        {
+            if( sh.item < 0 || sh.item >= (int) live.size() || sh.pages.empty() )
+                continue;
+
+            ItemTree tree( c.t.doc.Doc( (size_t) sc.file ).Item( (size_t) live[(size_t) sh.item] ).body );
+
+            if( N inst = tree.root.find( "instances" ) )
+            {
+                if( N proj = inst.find( "project" ) )
+                    return std::string( proj.str( 0 ) );
+            }
+        }
+
+        return std::string();
+    };
+
+    if( std::string p = fromScreen( *c.sc ); !p.empty() )
+        return p;
+
+    for( const SchScreen& sc : c.sch.screens )
+    {
+        if( &sc == c.sc )
+            continue;
+
+        if( std::string p = fromScreen( sc ); !p.empty() )
+            return p;
+    }
+
+    const int         rootFile = c.sch.screens.empty() ? -1 : c.sch.screens[0].file;
+    const std::string rf = rootFile >= 0 ? c.t.doc.FileName( (size_t) rootFile ) : std::string();
+    return projectName( nullptr, rf );
+}
+
+
+/// Replace every (uuid ...) node at any depth inside a pasted item (skipped inside instances).
+void replaceAllUuids( N aNode, const Style& aStyle, std::vector<Patch>& aPatches, std::string* aTopOld = nullptr,
+                      std::string* aTopNew = nullptr, bool aTopLevel = true )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "instances" )
+            continue;
+
+        if( h == "uuid" )
+        {
+            if( N u = c.arg( 0 ); u && u.isAtom() )
+            {
+                const std::string fresh = newUuid();
+
+                if( aTopLevel && aTopOld && aTopOld->empty() )
+                {
+                    *aTopOld = std::string( u.text() );
+
+                    if( aTopNew )
+                        *aTopNew = fresh;
+                }
+
+                aPatches.push_back( { u.begin(), u.end(), aStyle.multiline ? QuoteString( fresh ) : fresh } );
+            }
+
+            continue;
+        }
+
+        replaceAllUuids( c, aStyle, aPatches, nullptr, nullptr, false );
+    }
+}
+
+
+bool isPasteableSchItem( std::string_view h )
+{
+    return h == "symbol" || h == "wire" || h == "bus" || h == "bus_entry" || h == "junction" || h == "no_connect"
+           || h == "label" || h == "global_label" || h == "hierarchical_label" || h == "directive_label"
+           || h == "netclass_flag" || h == "text" || h == "text_box" || h == "polyline" || h == "rectangle"
+           || h == "circle" || h == "arc" || h == "bezier" || h == "rule_area" || h == "image" || h == "table"
+           || h == "sheet" || h == "group";
+}
+
+
+bool sameLibSymbol( const LibSymbol& a, const LibSymbol& b )
+{
+    return SameSymbolShape( a, b ) && a.bodyStyleCount == b.bodyStyleCount && a.showPinNames == b.showPinNames
+           && a.showPinNumbers == b.showPinNumbers
+           && a.duplicatePinNumbersAreJumpers == b.duplicatePinNumbersAreJumpers
+           && a.jumperPinGroups == b.jumperPinGroups && iu( a.pinNameOffset ) == iu( b.pinNameOffset );
+}
+
+
+/// Insert a raw "(symbol "NAME" ...)" body into "(lib_symbols ...)" sorted by name.
+std::string withLibSymbolRaw( const std::string& aLibSymbols, const std::string& aName, const std::string& aBody,
+                              int aLevel )
+{
+    const ItemTree    tree( aLibSymbols );
+    const std::string text = "\n" + std::string( (size_t) aLevel + 1, '\t' ) + aBody;
+    size_t            at = tree.root.first().end();
+    bool              any = false;
+
+    for( N k = tree.root.first().next(); k; k = k.next() )
+    {
+        any = true;
+
+        if( k.head() == "symbol" && std::string( k.str( 0 ) ) < aName )
+            at = k.end();
+    }
+
+    return aLibSymbols.substr( 0, at ) + text + ( any ? "" : "\n" + std::string( (size_t) aLevel, '\t' ) )
+           + aLibSymbols.substr( at );
+}
+
+
+/// Format a symbol's (instances ...) block for a list of (path, reference, unit, variants).
+struct InstEntry
+{
+    std::string              path;
+    std::string              reference;
+    int                      unit = 1;
+    std::vector<std::string> variants;
+};
+
+std::string formatSymbolInstances( const Style& aStyle, const std::string& aProject,
+                                   const std::vector<InstEntry>& aEntries )
+{
+    if( !aStyle.multiline )
+    {
+        std::string s = "(instances (project " + QuoteString( aProject );
+
+        for( const InstEntry& e : aEntries )
+        {
+            s += " (path " + QuoteString( e.path ) + " (reference " + QuoteString( e.reference ) + ") (unit "
+                 + std::to_string( e.unit ) + ")";
+
+            for( const std::string& v : e.variants )
+                s += " " + v;
+
+            s += ")";
+        }
+
+        s += "))";
+        return s;
+    }
+
+    std::string s = "(instances\n" + aStyle.in( 2 ) + "(project " + QuoteString( aProject );
+
+    for( const InstEntry& e : aEntries )
+    {
+        s += "\n" + aStyle.in( 3 ) + "(path " + QuoteString( e.path ) + "\n" + aStyle.in( 4 ) + "(reference "
+             + QuoteString( e.reference ) + ")\n" + aStyle.in( 4 ) + "(unit " + std::to_string( e.unit ) + ")";
+
+        for( const std::string& v : e.variants )
+            s += "\n" + aStyle.in( 4 ) + v;
+
+        s += "\n" + aStyle.in( 3 ) + ")";
+    }
+
+    s += "\n" + aStyle.in( 2 ) + ")\n" + aStyle.in( 1 ) + ")";
+    return s;
+}
+
+
+std::string formatSheetInstances( const Style& aStyle, const std::string& aProject,
+                                  const std::vector<std::pair<std::string, std::string>>& aPaths )
+{
+    if( !aStyle.multiline )
+    {
+        std::string s = "(instances (project " + QuoteString( aProject );
+
+        for( const auto& [path, page] : aPaths )
+            s += " (path " + QuoteString( path ) + " (page " + QuoteString( page ) + "))";
+
+        s += "))";
+        return s;
+    }
+
+    std::string s = "(instances\n" + aStyle.in( 2 ) + "(project " + QuoteString( aProject );
+
+    for( const auto& [path, page] : aPaths )
+    {
+        s += "\n" + aStyle.in( 3 ) + "(path " + QuoteString( path ) + "\n" + aStyle.in( 4 ) + "(page "
+             + QuoteString( page ) + ")\n" + aStyle.in( 3 ) + ")";
+    }
+
+    s += "\n" + aStyle.in( 2 ) + ")\n" + aStyle.in( 1 ) + ")";
+    return s;
+}
+
+
+/// Canonical library ID from a symbol's S-expression (strips a matching "_N" suffix from lib_id
+/// when lib_name is set).
+std::string canonicalLibIdFromTree( N aRoot )
+{
+    N idNode = aRoot.find( "lib_id" );
+
+    if( !idNode )
+        return std::string();
+
+    std::string libId( idNode.str( 0 ) );
+    N           nameNode = aRoot.find( "lib_name" );
+
+    if( !nameNode )
+        return libId;
+
+    const std::string libName( nameNode.str( 0 ) );
+    const size_t      colon = libId.find( ':' );
+    const std::string part = colon == std::string::npos ? libId : libId.substr( colon + 1 );
+
+    if( part == libName )
+    {
+        size_t under = libId.rfind( '_' );
+
+        if( under != std::string::npos && under + 1 < libId.size()
+            && libId.find_first_not_of( "0123456789", under + 1 ) == std::string::npos )
+        {
+            libId.resize( under );
+        }
+    }
+
+    return libId;
+}
+
+
+/// Existing symbol occupancy for one reference number (mirrors KiCad's REFDES_TRACKER).
+struct RefSlot
+{
+    std::string libId;
+    std::string value;
+    int         unit = 1;
+};
+
+using RefTracker = std::map<std::string, std::map<long, std::vector<RefSlot>>>;
+
+/// Smallest number >= aMinNum free for a single-unit symbol or compatible with all aReqUnits.
+long findUnusedRefNumber( const RefTracker& aTracker, const std::string& aPrefix, long aMinNum, bool aMultiUnit,
+                          const std::string& aLibId, const std::string& aValue, const std::set<int>& aReqUnits )
+{
+    long       cand = std::max<long>( 1, aMinNum );
+    const auto pit = aTracker.find( aPrefix );
+
+    if( pit == aTracker.end() )
+        return cand;
+
+    const auto& byNum = pit->second;
+
+    for( ;; ++cand )
+    {
+        auto it = byNum.find( cand );
+
+        if( it == byNum.end() )
+            return cand;
+
+        if( !aMultiUnit || aReqUnits.empty() )
+            continue;
+
+        bool ok = true;
+
+        for( const RefSlot& slot : it->second )
+        {
+            if( slot.libId != aLibId || slot.value != aValue || aReqUnits.count( slot.unit ) )
+            {
+                ok = false;
+                break;
+            }
+        }
+
+        if( ok )
+            return cand;
+    }
+}
+
+
+/// Resolve a sub-sheet filename relative to aParentFile inside aDoc (-1 if missing).
+int findSubSheetFile( const SchDocument& aDoc, const std::string& aParentFile, const std::string& aSheetFile )
+{
+    auto norm = []( std::string p )
+    {
+        std::replace( p.begin(), p.end(), '\\', '/' );
+        std::vector<std::string> parts;
+        size_t                   s = 0;
+
+        while( s <= p.size() )
+        {
+            size_t      e = p.find( '/', s );
+            std::string part = p.substr( s, e == std::string::npos ? std::string::npos : e - s );
+
+            if( part == ".." && !parts.empty() && parts.back() != ".." )
+                parts.pop_back();
+            else if( !part.empty() && part != "." )
+                parts.push_back( part );
+
+            if( e == std::string::npos )
+                break;
+
+            s = e + 1;
+        }
+
+        std::string out;
+
+        for( size_t i = 0; i < parts.size(); ++i )
+        {
+            if( i )
+                out.push_back( '/' );
+
+            out += parts[i];
+        }
+
+        return out;
+    };
+
+    auto lowerBase = []( const std::string& p )
+    {
+        size_t      sl = p.find_last_of( "/\\" );
+        std::string b = sl == std::string::npos ? p : p.substr( sl + 1 );
+
+        for( char& ch : b )
+            ch = (char) std::tolower( (unsigned char) ch );
+
+        return b;
+    };
+
+    size_t            sl = aParentFile.find_last_of( "/\\" );
+    const std::string dir = sl == std::string::npos ? std::string() : aParentFile.substr( 0, sl + 1 );
+    const std::string wantPath = norm( dir + aSheetFile );
+
+    for( size_t i = 0; i < aDoc.FileCount(); ++i )
+    {
+        if( norm( aDoc.FileName( i ) ) == wantPath )
+            return (int) i;
+    }
+
+    const std::string wantBase = lowerBase( aSheetFile );
+
+    for( size_t i = 0; i < aDoc.FileCount(); ++i )
+    {
+        if( lowerBase( aDoc.FileName( i ) ) == wantBase )
+            return (int) i;
+    }
+
+    return -1;
+}
+
+
+/// Collect all file indices reachable from aFile (including aFile) for recursion checks.
+void collectDescendantFiles( const SchDocument& aDoc, const Schematic& aSch, int aFile, std::set<int>& aVisited )
+{
+    if( aFile < 0 || aFile >= (int) aDoc.FileCount() || !aVisited.insert( aFile ).second )
+        return;
+
+    for( const SchScreen& sc : aSch.screens )
+    {
+        if( sc.file != aFile )
+            continue;
+
+        for( const SchSheet& sh : sc.sheets )
+        {
+            int child = findSubSheetFile( aDoc, sc.fileName, sh.file );
+
+            if( child >= 0 )
+                collectDescendantFiles( aDoc, aSch, child, aVisited );
+        }
+
+        return;
+    }
+
+    if( !aDoc.FileEditable( (size_t) aFile ) )
+        return;
+
+    SchScreen tmp;
+    tmp.fileName = aDoc.FileName( (size_t) aFile );
+    const std::string txt = aDoc.FileText( (size_t) aFile );
+
+    try
+    {
+        ParseSchematicFile( tmp, txt.data(), txt.size() );
+    }
+    catch( ... )
+    {
+        return;
+    }
+
+    for( const SchSheet& sh : tmp.sheets )
+    {
+        int child = findSubSheetFile( aDoc, tmp.fileName, sh.file );
+
+        if( child >= 0 )
+            collectDescendantFiles( aDoc, aSch, child, aVisited );
+    }
+}
+
+
+/// Allocate the lowest positive integer page number not yet in aUsedPages.
+std::string nextFreePage( std::set<std::string>& aUsedPages )
+{
+    for( int p = 1;; ++p )
+    {
+        std::string s = std::to_string( p );
+
+        if( aUsedPages.insert( s ).second )
+            return s;
+    }
+}
+
+
+/// Append a new (path ...) entry inside a symbol or sheet's (instances ...) block.
+void appendInstancePath( const ItemTree& aTree, const Style& aStyle, const std::string& aProject,
+                         const std::string& aPathBlock, bool aIsSymbol, const InstEntry* aSymEntry,
+                         const std::pair<std::string, std::string>* aSheetEntry, std::vector<Patch>& aPatches )
+{
+    N inst = aTree.root.find( "instances" );
+
+    if( inst )
+    {
+        N matchProj;
+        inst.each( "project",
+                   [&]( N proj )
+                   {
+                       if( !matchProj && proj.str( 0 ) == aProject )
+                           matchProj = proj;
+                   } );
+
+        if( matchProj )
+        {
+            size_t      at = matchProj.end() - 1;
+            std::string ins = aStyle.multiline ? ( "\n" + aStyle.in( 3 ) + aPathBlock + "\n" + aStyle.in( 2 ) )
+                                               : ( " " + aPathBlock );
+
+            // If closing paren already has leading indentation on its own line, insert before that whitespace.
+            if( aStyle.multiline )
+            {
+                size_t ws = wsStart( aTree.body, at );
+                at = ws;
+                ins = "\n" + aStyle.in( 3 ) + aPathBlock;
+            }
+
+            aPatches.push_back( { at, at, ins } );
+            return;
+        }
+
+        // Insert a new (project ...) inside (instances ...).
+        std::string projBlock;
+
+        if( aStyle.multiline )
+            projBlock = "\n" + aStyle.in( 2 ) + "(project " + QuoteString( aProject ) + "\n" + aStyle.in( 3 )
+                        + aPathBlock + "\n" + aStyle.in( 2 ) + ")";
+        else
+            projBlock = " (project " + QuoteString( aProject ) + " " + aPathBlock + ")";
+
+        size_t at = aStyle.multiline ? wsStart( aTree.body, inst.end() - 1 ) : inst.end() - 1;
+        aPatches.push_back( { at, at, projBlock } );
+        return;
+    }
+
+    // No (instances ...) yet: add one before the closing parenthesis.
+    std::string block;
+
+    if( aIsSymbol && aSymEntry )
+        block = formatSymbolInstances( aStyle, aProject, { *aSymEntry } );
+    else if( !aIsSymbol && aSheetEntry )
+        block = formatSheetInstances( aStyle, aProject, { *aSheetEntry } );
+
+    size_t      at = aStyle.multiline ? wsStart( aTree.body, aTree.root.end() - 1 ) : aTree.root.end() - 1;
+    std::string prefix = aStyle.multiline ? ( "\n" + aStyle.in( 1 ) ) : " ";
+    aPatches.push_back( { at, at, prefix + block } );
+}
+
 } // anonymous namespace
+
+
+bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, double aX, double aY, std::string& aOut,
+                   std::string& aError )
+{
+    aOut.clear();
+    Ctx c( t );
+
+    if( !c.Init( aError ) )
+        return false;
+
+    Sel sel;
+
+    if( !resolve( c, aItems, sel, /*aPinIsOwner=*/true, aError ) || sel.empty() )
+        return false;
+
+    const Pt origin( roundIU( std::round( aX / SCH_GRID ) * SCH_GRID ),
+                     roundIU( std::round( aY / SCH_GRID ) * SCH_GRID ) );
+    const Pt delta( -origin.x, -origin.y );
+
+    // Collect distinct file-item ordinals in file order, plus symbol index for symbol items.
+    std::map<int, int> ordinalToSymbol; // parse ordinal -> symbol index (-1 if not a symbol)
+
+    auto addOrdinal = [&]( int aOrd, int aSymIdx )
+    {
+        if( aOrd < 0 || c.docItem( aOrd ) < 0 )
+            return;
+
+        auto it = ordinalToSymbol.find( aOrd );
+
+        if( it == ordinalToSymbol.end() )
+            ordinalToSymbol[aOrd] = aSymIdx;
+    };
+
+    for( int s : sel.symbols )
+        addOrdinal( c.sc->symbols[(size_t) s].item, s );
+
+    for( int i : sel.lines )
+        addOrdinal( c.sc->lines[(size_t) i].item, -1 );
+
+    for( int i : sel.junctions )
+        addOrdinal( c.sc->junctions[(size_t) i].item, -1 );
+
+    for( int i : sel.labels )
+        addOrdinal( c.sc->labels[(size_t) i].item, -1 );
+
+    for( int i : sel.sheets )
+        addOrdinal( c.sc->sheets[(size_t) i].item, -1 );
+
+    for( int i : sel.texts )
+        addOrdinal( c.sc->texts[(size_t) i].item, -1 );
+
+    for( int i : sel.graphics )
+        addOrdinal( c.sc->graphics[(size_t) i].item, -1 );
+
+    for( int i : sel.images )
+        addOrdinal( c.sc->images[(size_t) i].item, -1 );
+
+    for( int i : sel.noConnects )
+        addOrdinal( c.sc->noConnects[(size_t) i].item, -1 );
+
+    for( int i : sel.entries )
+        addOrdinal( c.sc->busEntries[(size_t) i].item, -1 );
+
+    if( ordinalToSymbol.empty() )
+        return false;
+
+    // Collect needed library symbol keys (lib_name if present, else lib_id).
+    std::set<std::string> neededLibs;
+
+    for( int s : sel.symbols )
+        neededLibs.insert( c.sc->symbols[(size_t) s].libId );
+
+    const std::string p7 = sheetPath7( c.sch, *c.node );
+    const std::string p6 = c.node->path == "/" ? std::string() : c.node->path;
+    const std::string projName = schematicProjectName( c );
+    const bool        legacyTilde = c.sc->version > 0 && c.sc->version < SCH_EMPTY_TEXT;
+
+    std::string out;
+
+    // Emit (lib_symbols ...) first, as KiCad 10 does.
+    if( !neededLibs.empty() )
+    {
+        const int li = findItem( t.doc, c.file, "lib_symbols" );
+
+        if( li >= 0 )
+        {
+            const ItemTree           libTree( c.body( li ) );
+            std::vector<std::string> copiedLibs;
+
+            for( N k = libTree.root.first().next(); k; k = k.next() )
+            {
+                if( !k.isList() || k.head() != "symbol" )
+                    continue;
+
+                const std::string symName( k.str( 0 ) );
+
+                if( !neededLibs.count( symName ) )
+                    continue;
+
+                std::string raw = libTree.body.substr( k.begin(), k.end() - k.begin() );
+
+                if( legacyTilde )
+                {
+                    ItemTree           st( raw );
+                    std::vector<Patch> patches;
+                    stripTildeEmpty( st.root, true, patches );
+                    raw = applyPatches( st.body, patches );
+                }
+
+                copiedLibs.push_back( normalizeLF( std::move( raw ) ) );
+            }
+
+            if( !copiedLibs.empty() )
+            {
+                out += "(lib_symbols\n";
+
+                for( const std::string& ls : copiedLibs )
+                    out += "\t" + ls + "\n";
+
+                out += ")\n";
+            }
+        }
+    }
+
+    // Emit each copied item in file order, shifted by (-gx, -gy).
+    for( const auto& [ord, symIdx] : ordinalToSymbol )
+    {
+        const int          di = c.docItem( ord );
+        const ItemTree     tree( c.body( di ) );
+        std::vector<Patch> patches;
+
+        translateNodes( tree.root, delta, patches );
+
+        if( legacyTilde )
+            stripTildeEmpty( tree.root, false, patches );
+
+        if( symIdx >= 0 )
+        {
+            const SchSymbol& sym = c.sc->symbols[(size_t) symIdx];
+            std::string      activeRef = c.sch.Reference( *c.node, sym );
+            int              activeUnit = c.sch.Unit( *c.node, sym );
+
+            // When a shared sub-sheet is opened standalone (no instance matches p7/p6),
+            // match KiCad's ordinal fallback: use the first instance's reference and unit.
+            bool hasPathMatch = false;
+
+            for( const SymbolInstance& in : sym.instances )
+            {
+                if( in.path == p7 || in.path == p6 || ( p6.empty() && in.path == "/" ) )
+                {
+                    hasPathMatch = true;
+                    break;
+                }
+            }
+
+            if( !hasPathMatch && !sym.instances.empty() )
+            {
+                if( !sym.instances[0].reference.empty() )
+                    activeRef = sym.instances[0].reference;
+
+                activeUnit = std::max( 1, sym.instances[0].unit );
+            }
+
+            // Match KiCad's clipboard copy: Reference, Value/Footprint overrides (KiCad 6), unit,
+            // and instances relative to the open sheet path ("/").
+            tree.root.each( "property",
+                            [&]( N prop )
+                            {
+                                std::string_view pname = prop.str( 0 );
+
+                                if( pname == "Reference" )
+                                    setString( patches, prop.arg( 1 ), activeRef );
+                                else if( pname == "Value" || pname == "Footprint" )
+                                {
+                                    for( const SchField& f : sym.fields )
+                                    {
+                                        if( f.name == pname )
+                                        {
+                                            const std::string fv = c.sch.FieldValue( *c.node, sym, f );
+
+                                            if( fv != f.value )
+                                                setString( patches, prop.arg( 1 ), fv );
+
+                                            break;
+                                        }
+                                    }
+                                }
+                            } );
+
+            if( N u = tree.root.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
+                && (int) u.num( 0 ) != activeUnit )
+            {
+                patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( activeUnit ) } );
+            }
+
+            if( N inst = tree.root.find( "instances" ) )
+            {
+                // Count total path nodes and look for the open sheet's instance.
+                std::vector<N> allPaths;
+                N              matchedPath;
+                int            projCount = 0;
+
+                inst.each( "project",
+                           [&]( N proj )
+                           {
+                               ++projCount;
+                               proj.each( "path",
+                                          [&]( N path )
+                                          {
+                                              allPaths.push_back( path );
+                                              std::string_view v = path.str( 0 );
+
+                                              if( !matchedPath
+                                                  && ( v == p7 || v == p6 || ( p6.empty() && v == "/" ) ) )
+                                              {
+                                                  matchedPath = path;
+                                              }
+                                          } );
+                           } );
+
+                if( projCount == 1 && allPaths.size() == 1 && matchedPath )
+                {
+                    // Single instance matching the open sheet: patch path in place to "/" (lossless).
+                    setString( patches, matchedPath.arg( 0 ), "/" );
+
+                    if( N r = matchedPath.find( "reference" ) )
+                        setString( patches, r.arg( 0 ), activeRef );
+
+                    if( N u = matchedPath.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
+                        && (int) u.num( 0 ) != activeUnit )
+                    {
+                        patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( activeUnit ) } );
+                    }
+                }
+                else
+                {
+                    // Multiple instances or shared sheet: write a clean "/" instance for the open sheet,
+                    // keeping any variant overrides from the matched instance.
+                    InstEntry e;
+                    e.path = "/";
+                    e.reference = activeRef;
+                    e.unit = activeUnit;
+
+                    if( matchedPath )
+                    {
+                        matchedPath.each( "variant",
+                                          [&]( N v )
+                                          { e.variants.push_back( tree.body.substr( v.begin(), v.end() - v.begin() ) ); } );
+                    }
+
+                    patches.push_back(
+                            { inst.begin(), inst.end(), formatSymbolInstances( c.style, projName, { e } ) } );
+                }
+            }
+        }
+
+        out += normalizeLF( applyPatches( tree.body, patches ) );
+        out += "\n";
+    }
+
+    aOut = std::move( out );
+    return !aOut.empty();
+}
+
+
+int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
+                   std::string& aError )
+{
+    if( aFirst )
+        *aFirst = -1;
+
+    if( ClipboardKind( aText, aLength ) != 3 ) // KP_CLIP_SCHEMATIC
+    {
+        aError = Tr( "Clipboard does not contain schematic items" );
+        return 0;
+    }
+
+    Ctx c( t );
+
+    if( !c.Init( aError ) )
+        return 0;
+
+    // Skip optional UTF-8 BOM.
+    if( aLength >= 3 && (unsigned char) aText[0] == 0xEF && (unsigned char) aText[1] == 0xBB
+        && (unsigned char) aText[2] == 0xBF )
+    {
+        aText += 3;
+        aLength -= 3;
+    }
+
+    // Parse top-level S-expressions (wrapped in "(kicad_sch ...)" if bare KiCad clipboard text).
+    size_t i = 0;
+
+    while( i < aLength && std::isspace( (unsigned char) aText[i] ) )
+        ++i;
+
+    bool wrapped = false;
+
+    if( i < aLength && aText[i] == '(' )
+    {
+        size_t j = i + 1;
+
+        while( j < aLength && std::isspace( (unsigned char) aText[j] ) )
+            ++j;
+
+        size_t s = j;
+
+        while( j < aLength && !std::isspace( (unsigned char) aText[j] ) && aText[j] != '(' && aText[j] != ')' )
+            ++j;
+
+        wrapped = ( std::string_view( aText + s, j - s ) == "kicad_sch" );
+    }
+
+    std::string buf;
+
+    if( wrapped )
+        buf.assign( aText, aLength );
+    else
+        buf = "(kicad_sch\n" + std::string( aText, aLength ) + "\n)";
+
+    int                                clipVersion = c.sc->version > 0 ? c.sc->version : 20260101;
+    std::map<std::string, std::string> clipLibRaw;
+    std::vector<std::string>           rawItems;
+
+    try
+    {
+        SReader r( buf.data(), buf.size() );
+        r.OpenRoot();
+        size_t start = 0, end = 0;
+
+        while( r.SkipTopLevel( start, end ) )
+        {
+            std::string body( buf.data() + start, end - start );
+            ItemTree    tree( body );
+
+            if( !tree.root || !tree.root.isList() )
+                continue;
+
+            std::string_view h = tree.root.head();
+
+            if( h == "version" )
+            {
+                clipVersion = (int) tree.root.num( 0, clipVersion );
+            }
+            else if( h == "lib_symbols" )
+            {
+                for( N k = tree.root.first().next(); k; k = k.next() )
+                {
+                    if( k.isList() && k.head() == "symbol" )
+                        clipLibRaw[std::string( k.str( 0 ) )] = tree.body.substr( k.begin(), k.end() - k.begin() );
+                }
+            }
+            else if( isPasteableSchItem( h ) )
+            {
+                rawItems.push_back( normalizeLF( std::move( body ) ) );
+            }
+        }
+    }
+    catch( const ParseError& e )
+    {
+        aError = TrF( "Could not read clipboard: {0}", { e.what() } );
+        return 0;
+    }
+
+    if( rawItems.empty() )
+    {
+        aError = Tr( "Clipboard does not contain schematic items" );
+        return 0;
+    }
+
+    // If clipboard contains sheets, validate every sheet before mutating anything.
+    std::set<int> ancestorFiles;
+
+    for( int cur = t.sheet; cur >= 0 && cur < (int) c.sch.sheets.size(); cur = c.sch.sheets[(size_t) cur].parent )
+    {
+        int scIdx = c.sch.sheets[(size_t) cur].screen;
+
+        if( scIdx >= 0 && scIdx < (int) c.sch.screens.size() && c.sch.screens[(size_t) scIdx].file >= 0 )
+            ancestorFiles.insert( c.sch.screens[(size_t) scIdx].file );
+    }
+
+    struct PastedSheetInfo
+    {
+        size_t      rawIndex = 0;
+        std::string sheetFile;
+        int         subFile = -1;
+        std::string newName;
+        std::string newUuid;
+        std::vector<std::pair<std::string, std::string>> pageInstances; // (parentPath7, page)
+    };
+
+    std::vector<PastedSheetInfo> pastedSheets;
+    std::set<std::string>        existingSheetNames;
+
+    for( const SchSheet& sh : c.sc->sheets )
+        existingSheetNames.insert( sh.name );
+
+    for( size_t idx = 0; idx < rawItems.size(); ++idx )
+    {
+        if( headOf( rawItems[idx] ) != "sheet" )
+            continue;
+
+        if( c.sc->version > 0 && c.sc->version < 20220914 )
+        {
+            aError = Tr( "This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." );
+            return 0;
+        }
+
+        ItemTree    tree( rawItems[idx] );
+        std::string sheetFile, sheetName;
+
+        tree.root.each( "property",
+                        [&]( N prop )
+                        {
+                            std::string_view k = prop.str( 0 );
+
+                            if( k == "Sheetfile" || k == "Sheet file" )
+                                sheetFile = std::string( prop.str( 1 ) );
+                            else if( k == "Sheetname" || k == "Sheet name" )
+                                sheetName = std::string( prop.str( 1 ) );
+                        } );
+
+        const int subFile = findSubSheetFile( t.doc, c.sc->fileName, sheetFile );
+
+        if( subFile < 0 || !t.doc.FileEditable( (size_t) subFile ) )
+        {
+            aError = TrF( "Sub-sheet file not available: {0}", { sheetFile } );
+            return 0;
+        }
+
+        std::set<int> descendants;
+        collectDescendantFiles( t.doc, c.sch, subFile, descendants );
+
+        for( int df : descendants )
+        {
+            if( ancestorFiles.count( df ) )
+            {
+                aError = TrF( "Sheet {0} includes itself", { sheetFile } );
+                return 0;
+            }
+        }
+
+        // Make sheet name unique on the destination screen (KiCad rule: strip trailing digits,
+        // increment from max(0, trailingNum) + 1).
+        std::string base = sheetName;
+        std::string numStr;
+
+        while( !base.empty() && std::isdigit( (unsigned char) base.back() ) )
+        {
+            numStr.insert( numStr.begin(), base.back() );
+            base.pop_back();
+        }
+
+        long        uniq = ( numStr.empty() ? 0 : std::strtol( numStr.c_str(), nullptr, 10 ) ) + 1;
+        std::string cand = sheetName;
+
+        while( cand.empty() || existingSheetNames.count( cand ) )
+            cand = base + std::to_string( uniq++ );
+
+        existingSheetNames.insert( cand );
+
+        PastedSheetInfo psi;
+        psi.rawIndex = idx;
+        psi.sheetFile = sheetFile;
+        psi.subFile = subFile;
+        psi.newName = cand;
+        pastedSheets.push_back( std::move( psi ) );
+    }
+
+    int addedCount = 0;
+    int firstDocItem = -1;
+
+    const bool ok = runEdit( t, aError, [&]()
+    {
+        const Pt origin( roundIU( std::round( aX / SCH_GRID ) * SCH_GRID ),
+                         roundIU( std::round( aY / SCH_GRID ) * SCH_GRID ) );
+        const std::string projName = schematicProjectName( c );
+
+        // All sheet instances in the hierarchy that share the open sheet's file.
+        std::vector<const SheetNode*> sheetPaths;
+
+        for( const SheetNode& node : c.sch.sheets )
+        {
+            if( node.screen == c.node->screen )
+                sheetPaths.push_back( &node );
+        }
+
+        if( sheetPaths.empty() )
+            sheetPaths.push_back( c.node );
+
+        // Build occupancy map of all existing symbol references across the whole schematic.
+        RefTracker                      refTracker;
+        std::map<int, std::vector<int>> liveByFile;
+
+        auto liveForFile = [&]( int aFile ) -> const std::vector<int>&
+        {
+            static const std::vector<int> empty;
+
+            if( aFile < 0 || aFile >= (int) t.doc.FileCount() || !t.doc.FileEditable( (size_t) aFile ) )
+                return empty;
+
+            auto it = liveByFile.find( aFile );
+
+            if( it == liveByFile.end() )
+                it = liveByFile.emplace( aFile, t.doc.Doc( (size_t) aFile ).LiveItems() ).first;
+
+            return it->second;
+        };
+
+        for( const SheetNode& node : c.sch.sheets )
+        {
+            if( node.screen < 0 || node.screen >= (int) c.sch.screens.size() )
+                continue;
+
+            const SchScreen& sc = c.sch.screens[(size_t) node.screen];
+
+            for( const SchSymbol& sym : sc.symbols )
+            {
+                const std::string libId = canonicalLibId( t.doc, sc, sym, liveForFile( sc.file ) );
+                const std::string val = symbolValue( c.sch, node, sym );
+                const std::string ref = c.sch.Reference( node, sym );
+                std::string       prefix;
+                long              numVal = -1;
+                splitReference( ref, prefix, numVal );
+
+                if( numVal >= 0 )
+                    refTracker[prefix][numVal].push_back( { libId, val, c.sch.Unit( node, sym ) } );
+            }
+        }
+
+        // Also reserve every reference recorded in any symbol's (instances ...) table (covers
+        // shared sub-sheets opened standalone without their parent hierarchy).
+        for( const SchScreen& sc : c.sch.screens )
+        {
+            for( const SchSymbol& sym : sc.symbols )
+            {
+                if( sym.instances.empty() )
+                    continue;
+
+                const std::string libId = canonicalLibId( t.doc, sc, sym, liveForFile( sc.file ) );
+                std::string       val;
+
+                for( const SchField& f : sym.fields )
+                {
+                    if( f.name == "Value" )
+                    {
+                        val = f.value;
+                        break;
+                    }
+                }
+
+                for( const SymbolInstance& inst : sym.instances )
+                {
+                    std::string prefix;
+                    long        numVal = -1;
+                    splitReference( inst.reference, prefix, numVal );
+
+                    if( numVal >= 0 )
+                        refTracker[prefix][numVal].push_back( { libId, val, std::max( 1, inst.unit ) } );
+                }
+            }
+        }
+
+        // Destination library symbols (existing + any added during this paste).
+        std::map<std::string, LibSymbol>                 destLibMap = c.sc->libSymbols;
+        std::vector<std::pair<std::string, std::string>> newLibEntries; // (name, raw body)
+
+        // Pre-parse clipboard symbols so we can resolve library symbols and run multi-unit
+        // duplicate-reannotation across all pasted symbols together.
+        struct PastedSymInfo
+        {
+            size_t                   rawIndex = 0;
+            std::string              origLibId;
+            std::string              origLibName;
+            std::string              chosenLibKey;
+            std::string              canonLibId;
+            std::string              value;
+            std::string              origRef;
+            std::string              prefix;
+            long                     origNum = -1;
+            int                      unit = 1;
+            int                      bodyStyle = 1;
+            bool                     multiUnit = false;
+            Pt                       pos;
+            SymTransform             transform;
+            std::vector<std::string> variants;
+            std::vector<std::string> assignedRefs; // one per sheetPaths[] entry
+        };
+
+        std::vector<PastedSymInfo> pastedSyms;
+        std::map<size_t, size_t>   rawToSym;
+
+        for( size_t idx = 0; idx < rawItems.size(); ++idx )
+        {
+            if( headOf( rawItems[idx] ) != "symbol" )
+                continue;
+
+            ItemTree      tree( rawItems[idx] );
+            PastedSymInfo ps;
+            ps.rawIndex = idx;
+
+            if( N n = tree.root.find( "lib_id" ) )
+                ps.origLibId = std::string( n.str( 0 ) );
+
+            if( N n = tree.root.find( "lib_name" ) )
+                ps.origLibName = std::string( n.str( 0 ) );
+            else
+                ps.origLibName = ps.origLibId;
+
+            ps.canonLibId = canonicalLibIdFromTree( tree.root );
+
+            if( N u = tree.root.find( "unit" ) )
+                ps.unit = std::max( 1, (int) u.num( 0, 1 ) );
+
+            if( N bs = tree.root.find( "body_style" ) )
+                ps.bodyStyle = std::max( 1, (int) bs.num( 0, 1 ) );
+            else if( N cv = tree.root.find( "convert" ) )
+                ps.bodyStyle = std::max( 1, (int) cv.num( 0, 1 ) );
+
+            if( N at = tree.root.find( "at" ) )
+            {
+                ps.pos = Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y );
+
+                switch( ( (int) std::lround( at.num( 2 ) ) % 360 + 360 ) % 360 )
+                {
+                case 90:  ps.transform = { 0, 1, -1, 0 }; break;
+                case 180: ps.transform = { -1, 0, 0, -1 }; break;
+                case 270: ps.transform = { 0, -1, 1, 0 }; break;
+                default:  ps.transform = { 1, 0, 0, 1 }; break;
+                }
+            }
+
+            if( N mir = tree.root.find( "mirror" ) )
+            {
+                for( N m = mir.first().next(); m; m = m.next() )
+                {
+                    int tx1 = 1, ty2 = 1;
+
+                    if( m.text() == "x" )
+                        ty2 = -1;
+                    else if( m.text() == "y" )
+                        tx1 = -1;
+                    else
+                        continue;
+
+                    SymTransform& tr = ps.transform;
+                    tr = { tx1 * tr.x1, tx1 * tr.y1, ty2 * tr.x2, ty2 * tr.y2 };
+                }
+            }
+
+            tree.root.each( "property",
+                            [&]( N prop )
+                            {
+                                std::string_view k = prop.str( 0 );
+
+                                if( k == "Reference" )
+                                    ps.origRef = std::string( prop.str( 1 ) );
+                                else if( k == "Value" )
+                                    ps.value = std::string( prop.str( 1 ) );
+                            } );
+
+            // Prefer the clipboard's "/" instance for reference, unit, and variants (KiCad rule).
+            if( N inst = tree.root.find( "instances" ) )
+            {
+                N matched;
+                inst.each( "project",
+                           [&]( N proj )
+                           {
+                               proj.each( "path",
+                                          [&]( N path )
+                                          {
+                                              if( !matched && path.str( 0 ) == "/" )
+                                                  matched = path;
+                                          } );
+                           } );
+
+                if( matched )
+                {
+                    if( N r = matched.find( "reference" ) )
+                        ps.origRef = std::string( r.str( 0 ) );
+
+                    if( N u = matched.find( "unit" ) )
+                        ps.unit = std::max( 1, (int) u.num( 0, ps.unit ) );
+
+                    matched.each( "variant",
+                                  [&]( N v )
+                                  { ps.variants.push_back( tree.body.substr( v.begin(), v.end() - v.begin() ) ); } );
+                }
+            }
+
+            // Resolve library symbol (ChoosePasteLibSymbol + SCH_SCREEN::Append rename rule).
+            const size_t      colon = ps.origLibId.find( ':' );
+            const std::string itemName = colon == std::string::npos ? ps.origLibId : ps.origLibId.substr( colon + 1 );
+
+            auto clipIt = clipLibRaw.find( ps.origLibName );
+
+            if( clipIt == clipLibRaw.end() && ps.origLibName != ps.origLibId )
+                clipIt = clipLibRaw.find( ps.origLibId );
+
+            if( clipIt != clipLibRaw.end() )
+            {
+                Tokens          libTok = Tokens::Parse( clipIt->second );
+                const LibSymbol clipShape = ParseLibSymbol( libTok, clipVersion );
+
+                auto destIt = destLibMap.find( ps.origLibName );
+
+                if( destIt == destLibMap.end() )
+                {
+                    ps.chosenLibKey = ps.origLibName;
+                    std::string bodyToAdd = clipIt->second;
+
+                    if( libTok.str( 0 ) != ps.chosenLibKey )
+                    {
+                        RenameSymbol( libTok, ps.chosenLibKey );
+                        bodyToAdd = FormatTokens( libTok, 2 );
+                    }
+
+                    destLibMap[ps.chosenLibKey] = clipShape;
+                    newLibEntries.push_back( { ps.chosenLibKey, bodyToAdd } );
+                }
+                else if( sameLibSymbol( destIt->second, clipShape ) )
+                {
+                    ps.chosenLibKey = ps.origLibName;
+                }
+                else
+                {
+                    // Same name, different content: check lib_id and "<itemName>_<N>" matches first.
+                    std::string matchedKey;
+                    std::vector<std::string> candidates;
+
+                    if( destLibMap.count( ps.origLibId ) )
+                        candidates.push_back( ps.origLibId );
+
+                    const std::string pref = itemName + "_";
+
+                    for( const auto& [k, _] : destLibMap )
+                    {
+                        if( k.size() > pref.size() && k.compare( 0, pref.size(), pref ) == 0
+                            && k.find_first_not_of( "0123456789", pref.size() ) == std::string::npos )
+                        {
+                            candidates.push_back( k );
+                        }
+                    }
+
+                    for( const std::string& cand : candidates )
+                    {
+                        if( sameLibSymbol( destLibMap[cand], clipShape ) )
+                        {
+                            matchedKey = cand;
+                            break;
+                        }
+                    }
+
+                    if( !matchedKey.empty() )
+                    {
+                        ps.chosenLibKey = matchedKey;
+                    }
+                    else
+                    {
+                        int cnt = 1;
+                        std::string newKey;
+
+                        do
+                        {
+                            newKey = itemName + "_" + std::to_string( cnt++ );
+                        }
+                        while( destLibMap.count( newKey ) );
+
+                        ps.chosenLibKey = newKey;
+                        RenameSymbol( libTok, newKey );
+                        destLibMap[newKey] = clipShape;
+                        newLibEntries.push_back( { newKey, FormatTokens( libTok, 2 ) } );
+                    }
+                }
+            }
+            else
+            {
+                // Fallback to destination cache if clipboard omitted lib_symbols.
+                if( destLibMap.count( ps.origLibName ) )
+                    ps.chosenLibKey = ps.origLibName;
+                else
+                    ps.chosenLibKey = ps.origLibId;
+            }
+
+            auto dit = destLibMap.find( ps.chosenLibKey );
+            const int unitCount = dit != destLibMap.end() ? dit->second.unitCount : 1;
+            ps.multiUnit = unitCount > 1 || ps.unit > 1;
+
+            splitReference( ps.origRef, ps.prefix, ps.origNum );
+
+            if( ps.prefix.empty() )
+                ps.prefix = "U";
+
+            ps.assignedRefs.resize( sheetPaths.size() );
+            rawToSym[idx] = pastedSyms.size();
+            pastedSyms.push_back( std::move( ps ) );
+        }
+
+        // Annotate pasted symbols for every path of the destination screen (KiCad's
+        // PASTE_MODE::UNIQUE_ANNOTATIONS -> ReannotateDuplicates with aStartAtCurrent = true).
+        for( size_t pi = 0; pi < sheetPaths.size(); ++pi )
+        {
+            std::vector<bool> done( pastedSyms.size(), false );
+
+            for( size_t si = 0; si < pastedSyms.size(); ++si )
+            {
+                if( done[si] )
+                    continue;
+
+                PastedSymInfo& ps = pastedSyms[si];
+                const long     minNum = ps.origNum > 0 ? ps.origNum : 1;
+
+                if( !ps.multiUnit )
+                {
+                    const long n = findUnusedRefNumber( refTracker, ps.prefix, minNum, false, ps.canonLibId, ps.value,
+                                                        {} );
+                    ps.assignedRefs[pi] = ( ps.origNum > 0 && n == ps.origNum ) ? ps.origRef
+                                                                                : formatReference( ps.prefix, n );
+                    refTracker[ps.prefix][n].push_back( { ps.canonLibId, ps.value, ps.unit } );
+                    done[si] = true;
+                    continue;
+                }
+
+                // Multi-unit: group pasted units sharing the same annotated original reference,
+                // library id, and value (distinct units only).
+                std::vector<size_t> group = { si };
+                std::set<int>       reqUnits = { ps.unit };
+
+                if( ps.origNum > 0 )
+                {
+                    for( size_t sj = si + 1; sj < pastedSyms.size(); ++sj )
+                    {
+                        if( done[sj] )
+                            continue;
+
+                        const PastedSymInfo& other = pastedSyms[sj];
+
+                        if( other.multiUnit && other.origRef == ps.origRef && other.canonLibId == ps.canonLibId
+                            && other.value == ps.value && !reqUnits.count( other.unit ) )
+                        {
+                            group.push_back( sj );
+                            reqUnits.insert( other.unit );
+                        }
+                    }
+                }
+
+                const long n = findUnusedRefNumber( refTracker, ps.prefix, minNum, true, ps.canonLibId, ps.value,
+                                                    reqUnits );
+
+                for( size_t idx : group )
+                {
+                    PastedSymInfo& m = pastedSyms[idx];
+                    m.assignedRefs[pi] = ( m.origNum > 0 && n == m.origNum ) ? m.origRef
+                                                                             : formatReference( m.prefix, n );
+                    refTracker[m.prefix][n].push_back( { m.canonLibId, m.value, m.unit } );
+                    done[idx] = true;
+                }
+            }
+        }
+
+        // ---- build transformed text for every pasted item, refresh UUIDs, collect geometry
+        std::vector<std::string>          finalBodies( rawItems.size() );
+        std::map<std::string, std::string> uuidMap; // old top-level UUID -> new UUID
+
+        Geo             g = buildGeo( c );
+        const size_t    origSegCount = g.segs.size();
+        const size_t    origAnchorCount = g.anchors.size();
+        std::vector<Pt> pastedPts;
+
+        auto ptTouchesExistingWire = [&]( const Pt& p ) -> bool
+        {
+            for( size_t k = 0; k < origSegCount; ++k )
+            {
+                if( same( p, g.segs[k].a ) || same( p, g.segs[k].b ) || inside( p, g.segs[k].a, g.segs[k].b ) )
+                    return true;
+            }
+
+            return false;
+        };
+
+        // Pass 1: all non-group items (so uuidMap is filled before groups remap member UUIDs).
+        for( size_t idx = 0; idx < rawItems.size(); ++idx )
+        {
+            const std::string h = headOf( rawItems[idx] );
+
+            if( h == "group" )
+                continue;
+
+            const ItemTree     tree( rawItems[idx] );
+            std::vector<Patch> patches;
+            std::string        oldU, newU;
+
+            translateNodes( tree.root, origin, patches );
+            replaceAllUuids( tree.root, c.style, patches, &oldU, &newU );
+
+            if( !oldU.empty() && !newU.empty() )
+                uuidMap[oldU] = newU;
+
+            if( h == "symbol" )
+            {
+                const PastedSymInfo& ps = pastedSyms[rawToSym[idx]];
+
+                // Update (lib_name ...) when the resolved library symbol differs from lib_id.
+                N libNameNode = tree.root.find( "lib_name" );
+                N libIdNode = tree.root.find( "lib_id" );
+
+                if( ps.chosenLibKey == ps.origLibId )
+                {
+                    if( libNameNode )
+                        removeNode( patches, tree, libNameNode );
+                }
+                else
+                {
+                    if( libNameNode )
+                    {
+                        setString( patches, libNameNode.arg( 0 ), ps.chosenLibKey );
+                    }
+                    else if( libIdNode )
+                    {
+                        const std::string sep = c.style.multiline ? ( "\n" + c.style.in( 1 ) ) : " ";
+                        patches.push_back( { libIdNode.begin(), libIdNode.begin(),
+                                             "(lib_name " + QuoteString( ps.chosenLibKey ) + ")" + sep } );
+                    }
+                }
+
+                // Patch top-level Reference property and unit to ordinal sheet's assignment.
+                tree.root.each( "property",
+                                [&]( N prop )
+                                {
+                                    if( prop.str( 0 ) == "Reference" )
+                                        setString( patches, prop.arg( 1 ), ps.assignedRefs[0] );
+                                } );
+
+                if( N u = tree.root.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
+                    && (int) u.num( 0 ) != ps.unit )
+                {
+                    patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( ps.unit ) } );
+                }
+
+                // Patch or rebuild (instances ...) for every path of the destination screen.
+                std::vector<InstEntry> entries;
+                entries.reserve( sheetPaths.size() );
+
+                for( size_t pi = 0; pi < sheetPaths.size(); ++pi )
+                    entries.push_back( { sheetPath7( c.sch, *sheetPaths[pi] ), ps.assignedRefs[pi], ps.unit,
+                                         ps.variants } );
+
+                N inst = tree.root.find( "instances" );
+
+                if( inst )
+                {
+                    std::vector<N> projs, paths;
+                    inst.each( "project",
+                               [&]( N proj )
+                               {
+                                   projs.push_back( proj );
+                                   proj.each( "path", [&]( N path ) { paths.push_back( path ); } );
+                               } );
+
+                    if( entries.size() == 1 && projs.size() == 1 && paths.size() == 1 )
+                    {
+                        // Single instance: patch in place to preserve exact formatting.
+                        setString( patches, projs[0].arg( 0 ), projName );
+                        setString( patches, paths[0].arg( 0 ), entries[0].path );
+
+                        if( N r = paths[0].find( "reference" ) )
+                            setString( patches, r.arg( 0 ), entries[0].reference );
+
+                        if( N u = paths[0].find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
+                            && (int) u.num( 0 ) != entries[0].unit )
+                        {
+                            patches.push_back(
+                                    { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( entries[0].unit ) } );
+                        }
+                    }
+                    else
+                    {
+                        patches.push_back(
+                                { inst.begin(), inst.end(), formatSymbolInstances( c.style, projName, entries ) } );
+                    }
+                }
+                else if( c.sc->version >= 20220914 )
+                {
+                    const size_t      at = c.style.multiline ? wsStart( tree.body, tree.root.end() - 1 )
+                                                             : tree.root.end() - 1;
+                    const std::string pref = c.style.multiline ? ( "\n" + c.style.in( 1 ) ) : " ";
+                    patches.push_back( { at, at, pref + formatSymbolInstances( c.style, projName, entries ) } );
+                }
+
+                // Add pasted symbol pin tips to geometry for junction detection.
+                auto dit = destLibMap.find( ps.chosenLibKey );
+
+                if( dit != destLibMap.end() )
+                {
+                    const LibSymbol& lib = dit->second;
+                    const int        ownerId = (int) c.sc->symbols.size() + (int) rawToSym[idx];
+
+                    for( const LibPin& pin : lib.pins )
+                    {
+                        if( pin.unit != 0 && ps.unit != 0 && pin.unit != ps.unit )
+                            continue;
+
+                        if( lib.bodyStyleCount > 1 && pin.bodyStyle != 0 && pin.bodyStyle != ps.bodyStyle )
+                            continue;
+
+                        const Pt tip = roundIU( ps.pos + ps.transform.apply( pin.pos ) );
+                        g.anchors.push_back( { tip, GAnchor::PIN, ownerId } );
+
+                        if( ptTouchesExistingWire( tip ) )
+                            pastedPts.push_back( tip );
+                    }
+                }
+            }
+            else if( h == "wire" || h == "bus" )
+            {
+                const bool      isBus = ( h == "bus" );
+                std::vector<Pt> pts;
+
+                if( N pn = tree.root.find( "pts" ) )
+                {
+                    pn.each( "xy", [&]( N q ) { pts.push_back( roundIU( Pt( q.num( 0 ) + origin.x, q.num( 1 ) + origin.y ) ) ); } );
+                }
+
+                for( size_t k = 0; k + 1 < pts.size(); ++k )
+                {
+                    GSeg s;
+                    s.a = s.a0 = pts[k];
+                    s.b = s.b0 = pts[k + 1];
+                    s.bus = isBus;
+                    s.item = -2; // pasted item: context only, do not re-insert in writeGeo
+                    s.multi = true;
+                    g.segs.push_back( s );
+
+                    if( ptTouchesExistingWire( pts[k] ) )
+                        pastedPts.push_back( pts[k] );
+
+                    if( ptTouchesExistingWire( pts[k + 1] ) )
+                        pastedPts.push_back( pts[k + 1] );
+
+                    // Any existing connection point landing on this pasted wire.
+                    for( size_t ai = 0; ai < origAnchorCount; ++ai )
+                    {
+                        if( inside( g.anchors[ai].p, pts[k], pts[k + 1] ) )
+                            pastedPts.push_back( g.anchors[ai].p );
+                    }
+
+                    for( size_t si = 0; si < origSegCount; ++si )
+                    {
+                        if( inside( g.segs[si].a, pts[k], pts[k + 1] ) )
+                            pastedPts.push_back( g.segs[si].a );
+
+                        if( inside( g.segs[si].b, pts[k], pts[k + 1] ) )
+                            pastedPts.push_back( g.segs[si].b );
+                    }
+                }
+            }
+            else if( h == "junction" )
+            {
+                if( N at = tree.root.find( "at" ) )
+                {
+                    const Pt p = roundIU( Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y ) );
+                    GJunction j;
+                    j.p = j.p0 = p;
+                    j.item = -2;
+                    j.keep = true;
+                    g.juncs.push_back( j );
+
+                    if( ptTouchesExistingWire( p ) )
+                        pastedPts.push_back( p );
+                }
+            }
+            else if( h == "label" || h == "global_label" || h == "hierarchical_label" )
+            {
+                if( N at = tree.root.find( "at" ) )
+                {
+                    const Pt          p = roundIU( Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y ) );
+                    const std::string txt( tree.root.str( 0 ) );
+                    GAnchor::Kind     ak = h != "label" ? GAnchor::PORT_LABEL
+                                           : isBusLabel( txt ) ? GAnchor::BUS_LABEL
+                                                               : GAnchor::LABEL;
+                    g.anchors.push_back( { p, ak, (int) c.sc->labels.size() + (int) idx } );
+
+                    if( ptTouchesExistingWire( p ) )
+                        pastedPts.push_back( p );
+                }
+            }
+            else if( h == "bus_entry" )
+            {
+                if( N at = tree.root.find( "at" ) )
+                {
+                    const Pt p = roundIU( Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y ) );
+                    Pt       sz( 2.54, 2.54 );
+
+                    if( N sn = tree.root.find( "size" ) )
+                        sz = Pt( sn.num( 0 ), sn.num( 1 ) );
+
+                    const Pt p2 = roundIU( p + sz );
+                    g.anchors.push_back( { p, GAnchor::ENTRY, (int) c.sc->busEntries.size() + (int) idx } );
+                    g.anchors.push_back( { p2, GAnchor::ENTRY, (int) c.sc->busEntries.size() + (int) idx } );
+
+                    if( ptTouchesExistingWire( p ) )
+                        pastedPts.push_back( p );
+
+                    if( ptTouchesExistingWire( p2 ) )
+                        pastedPts.push_back( p2 );
+                }
+            }
+            else if( h == "no_connect" )
+            {
+                if( N at = tree.root.find( "at" ) )
+                {
+                    const Pt p = roundIU( Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y ) );
+                    g.anchors.push_back( { p, GAnchor::NO_CONNECT, (int) c.sc->noConnects.size() + (int) idx } );
+                }
+            }
+            else if( h == "sheet" )
+            {
+                for( PastedSheetInfo& psi : pastedSheets )
+                {
+                    if( psi.rawIndex != idx )
+                        continue;
+
+                    psi.newUuid = newU.empty() ? newUuid() : newU;
+
+                    tree.root.each( "property",
+                                    [&]( N prop )
+                                    {
+                                        std::string_view k = prop.str( 0 );
+
+                                        if( k == "Sheetname" || k == "Sheet name" )
+                                            setString( patches, prop.arg( 1 ), psi.newName );
+                                    } );
+
+                    tree.root.each( "pin",
+                                    [&]( N pin )
+                                    {
+                                        if( N at = pin.find( "at" ) )
+                                        {
+                                            const Pt p = roundIU( Pt( at.num( 0 ) + origin.x, at.num( 1 ) + origin.y ) );
+                                            g.anchors.push_back(
+                                                    { p, GAnchor::SHEET_PIN, (int) c.sc->sheets.size() + (int) idx } );
+
+                                            if( ptTouchesExistingWire( p ) )
+                                                pastedPts.push_back( p );
+                                        }
+                                    } );
+
+                    // Sheet instances are filled once page numbers are allocated below.
+                    break;
+                }
+            }
+
+            finalBodies[idx] = applyPatches( tree.body, patches );
+        }
+
+        // Handle pasted sheets: allocate page numbers and add symbol/subsheet instances to sub-sheet files.
+        std::set<std::string> usedPages;
+
+        for( const SheetNode& node : c.sch.sheets )
+        {
+            if( !node.page.empty() )
+                usedPages.insert( node.page );
+        }
+
+        struct SubFileEdit
+        {
+            int         file = -1;
+            int         docItem = -1;
+            bool        isSymbol = true;
+            InstEntry   symEntry;
+            std::string sheetPath;
+            std::string sheetPage;
+        };
+
+        std::vector<SubFileEdit> subFileEdits;
+
+        // Recursively populate new instances for a pasted sub-sheet and its descendants.
+        std::function<void( int, const std::string& )> populateSubSheet =
+                [&]( int aFile, const std::string& aSheetPath7 )
+        {
+            if( aFile < 0 || aFile >= (int) t.doc.FileCount() || !t.doc.FileEditable( (size_t) aFile ) )
+                return;
+
+            const SchScreen* scPtr = nullptr;
+            SchScreen        parsedTmp;
+
+            for( const SchScreen& sc : c.sch.screens )
+            {
+                if( sc.file == aFile )
+                {
+                    scPtr = &sc;
+                    break;
+                }
+            }
+
+            if( !scPtr )
+            {
+                parsedTmp.file = aFile;
+                parsedTmp.fileName = t.doc.FileName( (size_t) aFile );
+                const std::string txt = t.doc.FileText( (size_t) aFile );
+                ParseSchematicFile( parsedTmp, txt.data(), txt.size() );
+                scPtr = &parsedTmp;
+            }
+
+            const std::vector<int>& live = liveForFile( aFile );
+
+            // Annotate symbols in this sub-sheet under aSheetPath7.
+            struct SubSym
+            {
+                int         docItem = -1;
+                std::string origRef;
+                std::string prefix;
+                long        origNum = -1;
+                std::string libId;
+                std::string value;
+                int         unit = 1;
+                bool        multiUnit = false;
+            };
+
+            std::vector<SubSym> syms;
+
+            for( const SchSymbol& sym : scPtr->symbols )
+            {
+                if( sym.item < 0 || sym.item >= (int) live.size() )
+                    continue;
+
+                SubSym ss;
+                ss.docItem = live[(size_t) sym.item];
+                const LibSymbol* lib = c.sch.Lib( *scPtr, sym );
+                ss.unit = sym.unit;
+
+                if( !sym.instances.empty() )
+                {
+                    ss.origRef = sym.instances.front().reference;
+                    ss.unit = sym.instances.front().unit;
+                }
+                else
+                {
+                    for( const SchField& f : sym.fields )
+                    {
+                        if( f.name == "Reference" )
+                            ss.origRef = f.value;
+                    }
+                }
+
+                for( const SchField& f : sym.fields )
+                {
+                    if( f.name == "Value" )
+                        ss.value = f.value;
+                }
+
+                splitReference( ss.origRef, ss.prefix, ss.origNum );
+
+                if( ss.prefix.empty() )
+                    ss.prefix = "U";
+
+                ss.multiUnit = ( lib && lib->unitCount > 1 ) || ss.unit > 1;
+                ss.libId = canonicalLibId( t.doc, *scPtr, sym, live );
+                syms.push_back( std::move( ss ) );
+            }
+
+            std::vector<bool> done( syms.size(), false );
+
+            for( size_t si = 0; si < syms.size(); ++si )
+            {
+                if( done[si] )
+                    continue;
+
+                const SubSym& ss = syms[si];
+                const long    minNum = ss.origNum > 0 ? ss.origNum : 1;
+
+                if( !ss.multiUnit )
+                {
+                    const long        n = findUnusedRefNumber( refTracker, ss.prefix, minNum, false, ss.libId,
+                                                               ss.value, {} );
+                    const std::string ref = ( ss.origNum > 0 && n == ss.origNum ) ? ss.origRef
+                                                                                  : formatReference( ss.prefix, n );
+                    refTracker[ss.prefix][n].push_back( { ss.libId, ss.value, ss.unit } );
+                    subFileEdits.push_back( { aFile, ss.docItem, true, { aSheetPath7, ref, ss.unit, {} }, {}, {} } );
+                    done[si] = true;
+                    continue;
+                }
+
+                std::vector<size_t> group = { si };
+                std::set<int>       reqUnits = { ss.unit };
+
+                if( ss.origNum > 0 )
+                {
+                    for( size_t sj = si + 1; sj < syms.size(); ++sj )
+                    {
+                        if( done[sj] )
+                            continue;
+
+                        if( syms[sj].multiUnit && syms[sj].origRef == ss.origRef && syms[sj].libId == ss.libId
+                            && syms[sj].value == ss.value && !reqUnits.count( syms[sj].unit ) )
+                        {
+                            group.push_back( sj );
+                            reqUnits.insert( syms[sj].unit );
+                        }
+                    }
+                }
+
+                const long n = findUnusedRefNumber( refTracker, ss.prefix, minNum, true, ss.libId, ss.value, reqUnits );
+
+                for( size_t idx : group )
+                {
+                    const SubSym&     m = syms[idx];
+                    const std::string ref = ( m.origNum > 0 && n == m.origNum ) ? m.origRef
+                                                                                : formatReference( m.prefix, n );
+                    refTracker[m.prefix][n].push_back( { m.libId, m.value, m.unit } );
+                    subFileEdits.push_back( { aFile, m.docItem, true, { aSheetPath7, ref, m.unit, {} }, {}, {} } );
+                    done[idx] = true;
+                }
+            }
+
+            // Recurse into sub-sub-sheets.
+            for( const SchSheet& sh : scPtr->sheets )
+            {
+                if( sh.item < 0 || sh.item >= (int) live.size() )
+                    continue;
+
+                const std::string page = nextFreePage( usedPages );
+                subFileEdits.push_back( { aFile, live[(size_t) sh.item], false, {}, aSheetPath7, page } );
+                const int childFile = findSubSheetFile( t.doc, scPtr->fileName, sh.file );
+
+                if( childFile >= 0 )
+                    populateSubSheet( childFile, aSheetPath7 + "/" + sh.uuid );
+            }
+        };
+
+        for( PastedSheetInfo& psi : pastedSheets )
+        {
+            for( const SheetNode* parent : sheetPaths )
+            {
+                const std::string parentPath = sheetPath7( c.sch, *parent );
+                const std::string page = nextFreePage( usedPages );
+                psi.pageInstances.push_back( { parentPath, page } );
+                populateSubSheet( psi.subFile, parentPath + "/" + psi.newUuid );
+            }
+
+            // Patch (instances ...) on the pasted sheet body.
+            const ItemTree     st( finalBodies[psi.rawIndex] );
+            std::vector<Patch> sp;
+            const std::string  instBlock = formatSheetInstances( c.style, projName, psi.pageInstances );
+
+            if( N inst = st.root.find( "instances" ) )
+            {
+                sp.push_back( { inst.begin(), inst.end(), instBlock } );
+            }
+            else
+            {
+                const size_t      at = c.style.multiline ? wsStart( st.body, st.root.end() - 1 ) : st.root.end() - 1;
+                const std::string pref = c.style.multiline ? ( "\n" + c.style.in( 1 ) ) : " ";
+                sp.push_back( { at, at, pref + instBlock } );
+            }
+
+            finalBodies[psi.rawIndex] = applyPatches( st.body, sp );
+        }
+
+        // Pass 2: groups (remap member UUIDs to the fresh UUIDs of pasted items).
+        for( size_t idx = 0; idx < rawItems.size(); ++idx )
+        {
+            if( headOf( rawItems[idx] ) != "group" )
+                continue;
+
+            const ItemTree     tree( rawItems[idx] );
+            std::vector<Patch> patches;
+            replaceAllUuids( tree.root, c.style, patches );
+
+            if( N mem = tree.root.find( "members" ) )
+            {
+                for( N m = mem.first().next(); m; m = m.next() )
+                {
+                    if( !m.isAtom() )
+                        continue;
+
+                    auto it = uuidMap.find( std::string( m.text() ) );
+
+                    if( it != uuidMap.end() )
+                        patches.push_back( { m.begin(), m.end(), c.style.multiline ? QuoteString( it->second ) : it->second } );
+                }
+            }
+
+            finalBodies[idx] = applyPatches( tree.body, patches );
+        }
+
+        // ---- apply all edits in one undo step
+        c.begin( Tr( "Paste" ) );
+
+        // 1. Add missing / renamed library symbols to (lib_symbols ...).
+        if( !newLibEntries.empty() )
+        {
+            int li = findItem( t.doc, c.file, "lib_symbols" );
+
+            if( li < 0 )
+            {
+                std::string libSec = "(lib_symbols\n" + c.style.indent + ")";
+                c.insert( libSec );
+                li = findItem( t.doc, c.file, "lib_symbols" );
+            }
+
+            if( li >= 0 )
+            {
+                std::string body = t.doc.Doc( (size_t) c.file ).Item( (size_t) li ).body;
+
+                for( const auto& [name, rawLib] : newLibEntries )
+                    body = withLibSymbolRaw( body, name, rawLib, 1 );
+
+                t.doc.Edit( c.file ).Replace( li, body );
+            }
+        }
+
+        // 2. Split existing wires and add junctions BEFORE recording firstDocItem so
+        //    kp_board_items_since returns only the pasted items.
+        if( !pastedPts.empty() )
+        {
+            fixJunctions( g, pastedPts, true, false );
+            writeGeo( c, g );
+        }
+
+        // 3. Insert all pasted top-level items contiguously before the closing tail sections
+        //    (sheet_instances, symbol_instances, embedded_fonts, embedded_files) so clipboard
+        //    order is preserved and all pasted items have document indices >= firstDocItem.
+        const Document&   docNow = t.doc.Doc( (size_t) c.file );
+        int               firstTail = -1;
+
+        for( int li : docNow.LiveItems() )
+        {
+            std::string h = headOf( docNow.Item( (size_t) li ).body );
+
+            if( h == "sheet_instances" || h == "symbol_instances" || h == "embedded_fonts" || h == "embedded_files" )
+            {
+                firstTail = li;
+                break;
+            }
+        }
+
+        const std::string ws = "\n" + c.style.indent;
+        Document&         editDoc = t.doc.Edit( c.file );
+        firstDocItem = (int) docNow.ItemCount();
+
+        for( const std::string& body : finalBodies )
+        {
+            if( firstTail >= 0 )
+                editDoc.InsertBefore( firstTail, body, ws );
+            else
+                editDoc.Append( body, ws );
+
+            ++addedCount;
+        }
+
+        // 4. Add sub-sheet symbol / sheet instances for any pasted sheets.
+        for( const SubFileEdit& se : subFileEdits )
+        {
+            const std::string& oldBody = t.doc.Doc( (size_t) se.file ).Item( (size_t) se.docItem ).body;
+            const ItemTree     tree( oldBody );
+            std::vector<Patch> patches;
+
+            if( se.isSymbol )
+            {
+                std::string pathBlock = c.style.multiline
+                                                ? ( "(path " + QuoteString( se.symEntry.path ) + "\n" + c.style.in( 4 )
+                                                    + "(reference " + QuoteString( se.symEntry.reference ) + ")\n"
+                                                    + c.style.in( 4 ) + "(unit " + std::to_string( se.symEntry.unit )
+                                                    + ")\n" + c.style.in( 3 ) + ")" )
+                                                : ( "(path " + QuoteString( se.symEntry.path ) + " (reference "
+                                                    + QuoteString( se.symEntry.reference ) + ") (unit "
+                                                    + std::to_string( se.symEntry.unit ) + "))" );
+                appendInstancePath( tree, c.style, projName, pathBlock, true, &se.symEntry, nullptr, patches );
+            }
+            else
+            {
+                std::pair<std::string, std::string> shPair { se.sheetPath, se.sheetPage };
+                std::string pathBlock = c.style.multiline
+                                                ? ( "(path " + QuoteString( se.sheetPath ) + "\n" + c.style.in( 4 )
+                                                    + "(page " + QuoteString( se.sheetPage ) + ")\n" + c.style.in( 3 )
+                                                    + ")" )
+                                                : ( "(path " + QuoteString( se.sheetPath ) + " (page "
+                                                    + QuoteString( se.sheetPage ) + "))" );
+                appendInstancePath( tree, c.style, projName, pathBlock, false, nullptr, &shPair, patches );
+            }
+
+            c.replace( se.docItem, tree.body, patches, se.file );
+        }
+
+        c.commit();
+        return addedCount > 0;
+    } );
+
+    if( !ok )
+        return 0;
+
+    if( aFirst )
+        *aFirst = firstDocItem;
+
+    return addedCount;
+}
 
 
 SchRoute SchSnapPoint( const Schematic& aSch, int aSheet, const Pt& aPoint, double aGrid, double aSnapRadius )

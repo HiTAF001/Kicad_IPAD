@@ -64,6 +64,19 @@ bool SchMirrorItem( SchEditTarget& t, const SchItemRef& aItem, bool aMirrorX, st
 /// bounding box (KiCad's M on a selection).
 bool SchMirrorItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, bool aMirrorX, std::string& aError );
 
+/// Copy schematic items of the open sheet as KiCad 10 clipboard text (no header, optional
+/// lib_symbols, items shifted by (-aX, -aY) after rounding to the 1.27 mm grid). A pin stands
+/// for its symbol and a sheet pin for its sheet.
+bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, double aX, double aY, std::string& aOut,
+                   std::string& aError );
+
+/// Paste schematic clipboard text (from Netloom or KiCad) with its origin at (aX, aY) rounded to
+/// the 1.27 mm grid, as KiCad's plain Paste with automatic annotation. Returns the number of
+/// top-level items added (0 on failure, message in aError); aFirst (may be null) receives the
+/// document index of the first pasted item, for kp_board_items_since.
+int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
+                   std::string& aError );
+
 bool SchDeleteItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, std::string& aError );
 
 /// Set an existing field of a symbol. "Reference" sets the reference of the symbol on this

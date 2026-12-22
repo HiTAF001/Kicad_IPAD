@@ -1334,9 +1334,10 @@ const char* kp_sch_doc_copy( kp_sch_doc* doc, const kp_board* board, const kp_it
  */
 int32_t kp_edit_paste( kp_doc* doc, const kp_board* board, const char* text, size_t length, double x, double y,
                        int32_t* first, char* error, size_t error_size );
-/** Paste schematic items into the open sheet, as KiCad with automatic annotation (its
- *  default): symbols keep references that are free in the schematic and get the next free
- *  number when theirs is taken; library symbols the sheet lacks are added. */
+/** Paste schematic items into the open sheet, as KiCad's plain Paste with automatic annotation
+ *  (its default): symbols keep references that are free in the schematic and get the next free
+ *  number at or above theirs (or from 1 when unannotated) when taken; library symbols the sheet
+ *  lacks are added (renamed when a same-named symbol differs). */
 int32_t kp_sch_edit_paste( kp_sch_doc* doc, const kp_board* board, const char* text, size_t length, double x,
                            double y, int32_t* first, char* error, size_t error_size );
 /** The board items made from document items at or after position first (the pasted ones, to

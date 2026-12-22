@@ -32,7 +32,6 @@ add_library( kpcore STATIC
     core/src/sch_pick.cpp
     core/src/i18n.cpp
     core/src/kpcore.cpp
-    core/src/kpcore_select.cpp
     core/src/sch_document.cpp
     core/src/sch_edit.cpp
     core/src/sym_library.cpp
@@ -139,6 +138,14 @@ add_test( NAME sch_group_roundtrip
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH} -DOUT=${CMAKE_BINARY_DIR}/sch_group_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_group_roundtrip.cmake )
+
+# Schematic clipboard copy and paste: same sheet and sub-sheet round-trips, undo byte for byte.
+add_test( NAME sch_paste_roundtrip
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH}
+                  -DSUB=${CMAKE_SOURCE_DIR}/samples/pic_sockets.kicad_sch
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_paste_roundtrip
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_paste_roundtrip.cmake )
 
 # Schematic edits keep the netlist (drag) or change it (move, rotate, delete, ...), as in KiCad.
 add_test( NAME sch_edit_nets

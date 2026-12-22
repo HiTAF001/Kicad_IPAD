@@ -1216,8 +1216,73 @@ extern "C" int32_t kp_board_selection_centre( const kp_board* board, const kp_it
 
 extern "C" int32_t kp_board_items_since( const kp_board* board, int32_t first, kp_item* out, int32_t max_out )
 {
-    if( !board || board->sch || first < 0 )
+    if( !board || first < 0 )
         return 0;
+
+    if( board->sch )
+    {
+        if( board->sheet < 0 || board->sheet >= (int) board->sch->sheets.size() )
+            return 0;
+
+        const kp::SheetNode& node = board->sch->sheets[(size_t) board->sheet];
+
+        if( node.screen < 0 || node.screen >= (int) board->sch->screens.size() )
+            return 0;
+
+        const kp::SchScreen& sc = board->sch->screens[(size_t) node.screen];
+        int32_t              n = 0;
+
+        auto takeSch = [&]( kp::ItemType aType, int aIndex, int aParse )
+        {
+            if( aParse < 0 || aParse >= (int) board->docMap.size() || board->docMap[(size_t) aParse] < first )
+                return;
+
+            if( out && n < max_out )
+            {
+                out[n].type = (int32_t) aType;
+                out[n].index = (int32_t) aIndex;
+                out[n].footprint = -1;
+                out[n].net = kp::SchItemNet( *board->sch, board->sheet, aType, aIndex ) + 1;
+                out[n].layer = -1;
+            }
+
+            ++n;
+        };
+
+        for( size_t i = 0; i < sc.symbols.size(); ++i )
+            takeSch( kp::ItemType::SCH_SYMBOL, (int) i, sc.symbols[i].item );
+
+        for( size_t i = 0; i < sc.lines.size(); ++i )
+            takeSch( kp::ItemType::SCH_WIRE, (int) i, sc.lines[i].item );
+
+        for( size_t i = 0; i < sc.junctions.size(); ++i )
+            takeSch( kp::ItemType::SCH_JUNCTION, (int) i, sc.junctions[i].item );
+
+        for( size_t i = 0; i < sc.labels.size(); ++i )
+            takeSch( kp::ItemType::SCH_LABEL, (int) i, sc.labels[i].item );
+
+        for( size_t i = 0; i < sc.sheets.size(); ++i )
+            takeSch( kp::ItemType::SCH_SHEET, (int) i, sc.sheets[i].item );
+
+        int noteIdx = 0;
+
+        for( size_t i = 0; i < sc.texts.size(); ++i, ++noteIdx )
+            takeSch( kp::ItemType::SCH_NOTE, noteIdx, sc.texts[i].item );
+
+        for( size_t i = 0; i < sc.graphics.size(); ++i, ++noteIdx )
+            takeSch( kp::ItemType::SCH_NOTE, noteIdx, sc.graphics[i].item );
+
+        for( size_t i = 0; i < sc.images.size(); ++i, ++noteIdx )
+            takeSch( kp::ItemType::SCH_NOTE, noteIdx, sc.images[i].item );
+
+        for( size_t i = 0; i < sc.noConnects.size(); ++i, ++noteIdx )
+            takeSch( kp::ItemType::SCH_NOTE, noteIdx, sc.noConnects[i].item );
+
+        for( size_t i = 0; i < sc.busEntries.size(); ++i, ++noteIdx )
+            takeSch( kp::ItemType::SCH_NOTE, noteIdx, sc.busEntries[i].item );
+
+        return n;
+    }
 
     const kp::Board& b = board->board;
     int32_t          n = 0;
@@ -2657,6 +2722,7 @@ struct kp_sch_doc
     kp::SchDocument doc;
     std::string     textScratch;
     std::string     labelScratch;
+    std::string     clipScratch;
 };
 
 
@@ -2734,6 +2800,19 @@ extern "C" kp_board* kp_sch_doc_board( kp_sch_doc* doc, int32_t sheet, char* err
     {
         b->docOwner = doc;
         b->docState = doc->doc.StateId();
+
+        if( b->sheet >= 0 && b->sheet < (int) sch->sheets.size() )
+        {
+            const int scIdx = sch->sheets[(size_t) b->sheet].screen;
+
+            if( scIdx >= 0 && scIdx < (int) sch->screens.size() )
+            {
+                const int file = sch->screens[(size_t) scIdx].file;
+
+                if( file >= 0 && file < (int) doc->doc.FileCount() && doc->doc.FileEditable( (size_t) file ) )
+                    b->docMap = doc->doc.Doc( (size_t) file ).LiveItems();
+            }
+        }
     }
 
     return b;
@@ -2910,6 +2989,62 @@ extern "C" int32_t kp_sch_edit_mirror_items( kp_sch_doc* doc, const kp_board* bo
     return runSchEdit( doc, board, error, error_size,
                        [&]( kp::SchEditTarget& t, std::string& err )
                        { return kp::SchMirrorItems( t, schItems( items, count ), mirror_x != 0, err ); } );
+}
+
+
+extern "C" const char* kp_sch_doc_copy( kp_sch_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                        double x, double y, size_t* length )
+{
+    if( length )
+        *length = 0;
+
+    if( !doc || !board || !items || count <= 0 || !kp_sch_doc_board_current( doc, board ) )
+        return nullptr;
+
+    try
+    {
+        kp::SchEditTarget t { doc->doc, *board->sch, board->sheet };
+        std::string       out, err;
+
+        if( !kp::SchCopyItems( t, schItems( items, count ), x, y, out, err ) || out.empty() )
+            return nullptr;
+
+        doc->clipScratch = std::move( out );
+
+        if( length )
+            *length = doc->clipScratch.size();
+
+        return doc->clipScratch.c_str();
+    }
+    catch( ... )
+    {
+        return nullptr;
+    }
+}
+
+
+extern "C" int32_t kp_sch_edit_paste( kp_sch_doc* doc, const kp_board* board, const char* text, size_t length,
+                                      double x, double y, int32_t* first, char* error, size_t error_size )
+{
+    if( first )
+        *first = -1;
+
+    int32_t added = 0;
+    int     firstIdx = -1;
+    int32_t ok = runSchEdit( doc, board, error, error_size,
+                             [&]( kp::SchEditTarget& t, std::string& err )
+                             {
+                                 added = kp::SchPasteItems( t, text, length, x, y, &firstIdx, err );
+                                 return added > 0;
+                             } );
+
+    if( !ok )
+        return 0;
+
+    if( first )
+        *first = firstIdx;
+
+    return added;
 }
 
 

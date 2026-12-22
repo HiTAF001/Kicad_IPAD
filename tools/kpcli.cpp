@@ -2563,42 +2563,26 @@ static int cmdSheets( const char* aPath )
 }
 
 
-/*
- * Schematic edits through kp_sch_doc, as the app makes them:
- *   kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops...
- *   ops: move ITEM DX DY | drag ITEM DX DY | rotate ITEM | mirror ITEM x|y | delete ITEM |
- *        field REF NAME VALUE | labeltext ITEM TEXT | label X Y TEXT [global|hier] [ANGLE] |
- *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
- *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] | annotate [x|y] [reset] |
- *        route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) | sheet N | undo | redo |
- *        save DIR (all files as they are now, to outdir/DIR)
- *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
- *        picked there) with KIND symbol, pin, wire, junction, label, sheet, note, sheetpin;
- *        several items joined with "+".
- * Changed files (all schematic files with --all) are written to outdir under their relative
- * names; the edited project must load again.
- */
-static int cmdSchEdit( int argc, char** argv )
+static kp_sch_doc* loadSchDoc( const char* aRootPath, char* aErr, size_t aErrSize )
 {
     namespace fs = std::filesystem;
     std::error_code ec;
-    fs::path        root = fs::absolute( argv[0], ec );
+    fs::path        root = fs::absolute( aRootPath, ec );
     fs::path        dir = root.parent_path();
-    fs::path        outDir = argv[1];
     kp_fab_input*   in = kp_fab_input_new();
     std::string     data;
-    bool            all = false;
-    int             sheet = 0;
 
     if( !readFile( root.string().c_str(), data ) )
     {
-        fprintf( stderr, "cannot read %s\n", argv[0] );
-        return 1;
+        snprintf( aErr, aErrSize, "cannot read %s", aRootPath );
+        kp_fab_input_free( in );
+        return nullptr;
     }
 
     kp_fab_input_add( in, root.filename().string().c_str(), data.data(), data.size() );
 
-    for( auto it = fs::recursive_directory_iterator( dir, ec ); it != fs::recursive_directory_iterator(); it.increment( ec ) )
+    for( auto it = fs::recursive_directory_iterator( dir, ec ); it != fs::recursive_directory_iterator();
+         it.increment( ec ) )
     {
         if( ec || it.depth() > 3 )
             continue;
@@ -2612,9 +2596,218 @@ static int cmdSchEdit( int argc, char** argv )
             kp_fab_input_add( in, fs::relative( p, dir, ec ).generic_string().c_str(), data.data(), data.size() );
     }
 
-    char        err[512] = { 0 };
-    kp_sch_doc* doc = kp_sch_doc_create( in, 0, err, sizeof( err ) );
+    kp_sch_doc* doc = kp_sch_doc_create( in, 0, aErr, aErrSize );
     kp_fab_input_free( in );
+    return doc;
+}
+
+
+static bool parseSchItemsSpec( kp_board* b, const std::string& aSpec, std::vector<kp_item>& aOut )
+{
+    aOut.clear();
+
+    if( aSpec.rfind( "since:", 0 ) == 0 )
+    {
+        const int            first = atoi( aSpec.c_str() + 6 );
+        const int32_t        total = kp_board_items_since( b, first, nullptr, 0 );
+        std::vector<kp_item> hits( (size_t) std::max<int32_t>( 0, total ) );
+
+        if( total > 0 )
+            kp_board_items_since( b, first, hits.data(), total );
+
+        aOut = std::move( hits );
+        return !aOut.empty();
+    }
+
+    if( aSpec.rfind( "rect:", 0 ) == 0 )
+    {
+        double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        char   mode[16] = {};
+
+        if( sscanf( aSpec.c_str() + 5, "%lf:%lf:%lf:%lf:%15s", &x0, &y0, &x1, &y1, mode ) != 5 )
+            return false;
+
+        const bool           inside = ( !strcmp( mode, "inside" ) || !strcmp( mode, "in" ) );
+        const int32_t        total = kp_sch_pick_rect_impl( b, x0, y0, x1, y1, inside ? 1 : 0, nullptr, 0, 0, 0,
+                                                            nullptr, 0 );
+        std::vector<kp_item> hits( (size_t) std::max<int32_t>( 0, total ) );
+
+        if( total > 0 )
+            kp_sch_pick_rect_impl( b, x0, y0, x1, y1, inside ? 1 : 0, nullptr, 0, 0, 0, hits.data(), total );
+
+        aOut = std::move( hits );
+        return !aOut.empty();
+    }
+
+    static const std::pair<const char*, int> kinds[] = {
+        { "symbol", KP_ITEM_SCH_SYMBOL },     { "pin", KP_ITEM_SCH_PIN },       { "wire", KP_ITEM_SCH_WIRE },
+        { "junction", KP_ITEM_SCH_JUNCTION }, { "label", KP_ITEM_SCH_LABEL },   { "sheet", KP_ITEM_SCH_SHEET },
+        { "note", KP_ITEM_SCH_NOTE },         { "sheetpin", KP_ITEM_SCH_SHEET_PIN }
+    };
+
+    size_t start = 0;
+
+    while( start <= aSpec.size() )
+    {
+        size_t      plus = aSpec.find( '+', start );
+        std::string one = aSpec.substr( start, plus == std::string::npos ? std::string::npos : plus - start );
+        start = plus == std::string::npos ? aSpec.size() + 1 : plus + 1;
+        size_t      sep = one.find_first_of( ":@" );
+        int         type = 0;
+
+        for( const auto& k : kinds )
+        {
+            if( sep != std::string::npos && one.compare( 0, sep, k.first ) == 0 && strlen( k.first ) == sep )
+                type = k.second;
+        }
+
+        if( type && one[sep] == ':' )
+        {
+            aOut.push_back( { type, atoi( one.c_str() + sep + 1 ), -1, 0, -1 } );
+            continue;
+        }
+
+        if( type && one[sep] == '@' )
+        {
+            double  x = 0, y = 0;
+            kp_item hits[32];
+            sscanf( one.c_str() + sep + 1, "%lf,%lf", &x, &y );
+            int  n = kp_board_pick( b, x, y, 0.05, nullptr, 0, 0, 0, hits, 32 );
+            bool found = false;
+
+            for( int k = 0; k < n && !found; ++k )
+            {
+                if( hits[k].type == type )
+                {
+                    aOut.push_back( hits[k] );
+                    found = true;
+                }
+            }
+
+            if( !found )
+                return false;
+
+            continue;
+        }
+
+        int match = -1;
+
+        for( int f = 0; f < kp_board_footprint_count( b ); ++f )
+        {
+            if( one == kp_board_footprint_ref( b, f ) )
+                match = f;
+        }
+
+        if( match < 0 )
+            return false;
+
+        aOut.push_back( { KP_ITEM_SCH_SYMBOL, match, -1, 0, -1 } );
+    }
+
+    return !aOut.empty();
+}
+
+
+/// kpcli schcopy <root.kicad_sch> <sheet> <spec> <x> <y> <out.txt>
+static int cmdSchCopy( int argc, char** argv )
+{
+    if( argc < 6 )
+    {
+        fprintf( stderr, "usage: kpcli schcopy <root.kicad_sch> <sheet> <spec> <x> <y> <out.txt>\n" );
+        return 2;
+    }
+
+    const char* rootPath = argv[0];
+    const int   sheet = atoi( argv[1] );
+    const char* spec = argv[2];
+    const double x = atof( argv[3] );
+    const double y = atof( argv[4] );
+    const char* outPath = argv[5];
+
+    char        err[512] = { 0 };
+    kp_sch_doc* doc = loadSchDoc( rootPath, err, sizeof( err ) );
+
+    if( !doc )
+    {
+        fprintf( stderr, "%s: %s\n", rootPath, err );
+        return 1;
+    }
+
+    kp_board* b = kp_sch_doc_board( doc, sheet, err, sizeof( err ) );
+
+    if( !b )
+    {
+        fprintf( stderr, "%s: sheet %d: %s\n", rootPath, sheet, err );
+        kp_sch_doc_free( doc );
+        return 1;
+    }
+
+    std::vector<kp_item> sel;
+
+    if( !parseSchItemsSpec( b, spec, sel ) || sel.empty() )
+    {
+        fprintf( stderr, "no items matched %s\n", spec );
+        kp_board_free( b );
+        kp_sch_doc_free( doc );
+        return 1;
+    }
+
+    size_t      len = 0;
+    const char* clip = kp_sch_doc_copy( doc, b, sel.data(), (int32_t) sel.size(), x, y, &len );
+
+    if( !clip || len == 0 )
+    {
+        fprintf( stderr, "copy failed\n" );
+        kp_board_free( b );
+        kp_sch_doc_free( doc );
+        return 1;
+    }
+
+    std::ofstream out( outPath, std::ios::binary );
+
+    if( !out )
+    {
+        fprintf( stderr, "cannot write %s\n", outPath );
+        kp_board_free( b );
+        kp_sch_doc_free( doc );
+        return 1;
+    }
+
+    out.write( clip, (std::streamsize) len );
+    out.close();
+    printf( "copied %zu items (%zu bytes, kind=%d) to %s\n", sel.size(), len, kp_clipboard_kind( clip, len ), outPath );
+
+    kp_board_free( b );
+    kp_sch_doc_free( doc );
+    return 0;
+}
+
+
+/*
+ * Schematic edits through kp_sch_doc, as the app makes them:
+ *   kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops...
+ *   ops: move ITEM DX DY | drag ITEM DX DY | rotate ITEM | mirror ITEM x|y | delete ITEM |
+ *        field REF NAME VALUE | labeltext ITEM TEXT | label X Y TEXT [global|hier] [ANGLE] |
+ *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
+ *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] | annotate [x|y] [reset] |
+ *        paste CLIP.txt X Y | route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) |
+ *        sheet N | undo | redo | save DIR (all files as they are now, to outdir/DIR)
+ *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
+ *        picked there) with KIND symbol, pin, wire, junction, label, sheet, note, sheetpin;
+ *        several items joined with "+".
+ * Changed files (all schematic files with --all) are written to outdir under their relative
+ * names; the edited project must load again.
+ */
+static int cmdSchEdit( int argc, char** argv )
+{
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path        outDir = argv[1];
+    bool            all = false;
+    int             sheet = 0;
+
+    char        err[512] = { 0 };
+    kp_sch_doc* doc = loadSchDoc( argv[0], err, sizeof( err ) );
 
     if( !doc )
     {
@@ -2637,6 +2830,7 @@ static int cmdSchEdit( int argc, char** argv )
     if( !b )
     {
         fprintf( stderr, "%s\n", err );
+        kp_sch_doc_free( doc );
         return 1;
     }
 
@@ -2647,75 +2841,9 @@ static int cmdSchEdit( int argc, char** argv )
         return e && e != s && *e == 0;
     };
 
-    static const std::pair<const char*, int> kinds[] = {
-        { "symbol", KP_ITEM_SCH_SYMBOL }, { "pin", KP_ITEM_SCH_PIN },     { "wire", KP_ITEM_SCH_WIRE },
-        { "junction", KP_ITEM_SCH_JUNCTION }, { "label", KP_ITEM_SCH_LABEL }, { "sheet", KP_ITEM_SCH_SHEET },
-        { "note", KP_ITEM_SCH_NOTE },     { "sheetpin", KP_ITEM_SCH_SHEET_PIN }
-    };
-
-    // "R1", "wire:3", "label@12.7,25.4", joined with '+'
     auto items = [&]( const std::string& aSpec, std::vector<kp_item>& aOut )
     {
-        size_t start = 0;
-
-        while( start <= aSpec.size() )
-        {
-            size_t      plus = aSpec.find( '+', start );
-            std::string one = aSpec.substr( start, plus == std::string::npos ? std::string::npos : plus - start );
-            start = plus == std::string::npos ? aSpec.size() + 1 : plus + 1;
-            size_t      sep = one.find_first_of( ":@" );
-            int         type = 0;
-
-            for( const auto& k : kinds )
-            {
-                if( sep != std::string::npos && one.compare( 0, sep, k.first ) == 0 && strlen( k.first ) == sep )
-                    type = k.second;
-            }
-
-            if( type && one[sep] == ':' )
-            {
-                aOut.push_back( { type, atoi( one.c_str() + sep + 1 ), -1, 0, -1 } );
-                continue;
-            }
-
-            if( type && one[sep] == '@' )
-            {
-                double  x = 0, y = 0;
-                kp_item hits[32];
-                sscanf( one.c_str() + sep + 1, "%lf,%lf", &x, &y );
-                int  n = kp_board_pick( b, x, y, 0.05, nullptr, 0, 0, 0, hits, 32 );
-                bool found = false;
-
-                for( int k = 0; k < n && !found; ++k )
-                {
-                    if( hits[k].type == type )
-                    {
-                        aOut.push_back( hits[k] );
-                        found = true;
-                    }
-                }
-
-                if( !found )
-                    return false;
-
-                continue;
-            }
-
-            int match = -1;
-
-            for( int f = 0; f < kp_board_footprint_count( b ); ++f )
-            {
-                if( one == kp_board_footprint_ref( b, f ) )
-                    match = f;
-            }
-
-            if( match < 0 )
-                return false;
-
-            aOut.push_back( { KP_ITEM_SCH_SYMBOL, match, -1, 0, -1 } );
-        }
-
-        return !aOut.empty();
+        return parseSchItemsSpec( b, aSpec, aOut );
     };
 
     // the schematic files to a folder under their relative names: all of them or the changed ones
@@ -2933,6 +3061,56 @@ static int cmdSchEdit( int argc, char** argv )
             int32_t changed = 0;
             ok = kp_sch_edit_annotate( doc, b, order, reset, &changed, err, sizeof( err ) );
             desc += " (" + std::to_string( changed ) + " changed)";
+        }
+        else if( op == "paste" && need( 3 ) )
+        {
+            std::string clip;
+            int32_t     first = -1;
+            int32_t     added = 0;
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 1] + " " + argv[i + 2];
+
+            if( !readFile( argv[i], clip ) )
+                snprintf( err, sizeof( err ), "cannot read %s", argv[i] );
+            else
+                added = kp_sch_edit_paste( doc, b, clip.data(), clip.size(), atof( argv[i + 1] ), atof( argv[i + 2] ),
+                                           &first, err, sizeof( err ) );
+
+            ok = added > 0;
+            desc += " (" + std::to_string( added ) + " items, first=" + std::to_string( first ) + ")";
+            i += 3;
+
+            if( ok )
+                desc += std::string( " [" ) + kp_sch_doc_undo_label( doc ) + "]";
+
+            printf( "%s: %s %s\n", desc.c_str(), ok ? "ok" : "FAILED", err );
+            failures += !ok;
+
+            kp_board* nb = kp_sch_doc_board( doc, sheet, err, sizeof( err ) );
+
+            if( !nb )
+            {
+                fprintf( stderr, "rebuild failed: %s\n", err );
+                return 1;
+            }
+
+            kp_board_free( b );
+            b = nb;
+
+            if( ok && first >= 0 )
+            {
+                const int32_t        total = kp_board_items_since( b, first, nullptr, 0 );
+                std::vector<kp_item> pasted( (size_t) std::max<int32_t>( 0, total ) );
+
+                if( total > 0 )
+                    kp_board_items_since( b, first, pasted.data(), total );
+
+                printf( "pasted %d item(s) since %d:\n", total, first );
+
+                for( int32_t k = 0; k < total; ++k )
+                    printItem( b, pasted[(size_t) k] );
+            }
+
+            continue;
         }
         else if( op == "sheet" && need( 1 ) )
         {
@@ -4449,6 +4627,9 @@ int main( int argc, char** argv )
     if( argc >= 7 && !strcmp( argv[1], "copy" ) )
         return cmdCopy( argc - 2, argv + 2 );
 
+    if( argc >= 8 && !strcmp( argv[1], "schcopy" ) )
+        return cmdSchCopy( argc - 2, argv + 2 );
+
     if( argc >= 8 && !strcmp( argv[1], "pickrect" ) )
         return cmdPickRect( argv + 2 );
 
@@ -4516,11 +4697,12 @@ int main( int argc, char** argv )
                      "             undo | redo)\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli copy <board> <spec> <x> <y> <out.txt>\n"
+                     "  kpcli schcopy <root.kicad_sch> <sheet> <spec> <x> <y> <out.txt>\n"
                      "  kpcli convert <in.brd|in.sch> <outdir>  (Eagle board / schematic as KiCad 10 files)\n"
                      "  kpcli fab <board> <outdir> [--aux] [--preset generic|jlcpcb|pcbway]\n"
                      "  kpcli schedit <root.kicad_sch> <outdir> [--all] [--sheet N] ops... (move ITEM DX DY | drag ITEM DX DY |\n"
                      "             rotate ITEM | mirror ITEM x|y | rotateitems N TYPE IDX ... | mirroritems x|y N TYPE IDX ... |\n"
-                     "             delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT |\n"
+                     "             delete ITEM | field REF NAME VALUE | labeltext ITEM TEXT | paste CLIP.txt X Y |\n"
                      "             label X Y TEXT [global|hier] [ANGLE] | wire X1 Y1 X2 Y2 ... | route X0 Y0 X1 Y1 ... |\n"
                      "             junction X Y | noconnect X Y | sheet N | undo | redo | save DIR)\n"
                      "  kpcli sch2pcb <root.kicad_sch> <board.kicad_pcb> [out.kicad_pcb] [--fp-dir DIR]  (plan of Update PCB from Schematic;\n"
