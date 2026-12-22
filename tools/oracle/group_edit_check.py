@@ -127,10 +127,21 @@ def kicad_pick( board, r, inside ):
     return out
 
 
+# per file: keys of tracks inside a length-tuning pattern (a PCB_GENERATOR group)
+TUNING_KEYS = {}
+
+
+def in_tuning_pattern( item ):
+    g = item.GetParentGroup()
+
+    return bool( g ) and hasattr( g, "AsEdaItem" ) and g.AsEdaItem().GetClass() == "PCB_GENERATOR"
+
+
 def facts( path ):
     """What the comparison looks at, in nm and tenths of a degree."""
     b = pcbnew.LoadBoard( path )
     f = {}
+    tuning = TUNING_KEYS.setdefault( path, set() )
 
     for fp in b.GetFootprints():
         # the uuid too: several footprints may share a reference (stitching vias, logos)
@@ -151,6 +162,9 @@ def facts( path ):
 
     for t in b.GetTracks():
         k = t.GetClass() + " " + t.m_Uuid.AsString()
+
+        if in_tuning_pattern( t ):
+            tuning.add( k )
 
         if t.GetClass() == "PCB_VIA":
             f[k] = ( nm( t.GetPosition() ), t.TopLayer(), t.BottomLayer() )
@@ -249,7 +263,8 @@ def boards():
 
 
 def main():
-    totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "flip": 0, "flip_bad": 0, "undo": 0, "undo_bad": 0 }
+    totals = { "pick": 0, "pick_bad": 0, "edit": 0, "edit_bad": 0, "flip": 0, "flip_bad": 0, "undo": 0, "undo_bad": 0,
+               "tuning_left_out": 0 }
     pick_bad_kinds = {}
 
     for path in boards():
@@ -331,6 +346,21 @@ def main():
                 bad = compare( facts( theirs ), facts( mine ) )
 
                 if bad:
+                    # KiCad changes a few items when it saves, untouched ones too (CM5: the pads of
+                    # five footprints, the same after a plain load + save): give Netloom's file the
+                    # same load + save before comparing
+                    saved = mine.replace( ".netloom.kicad_pcb", ".netloom.saved.kicad_pcb" )
+                    pcbnew.SaveBoard( saved, pcbnew.LoadBoard( mine ) )
+                    bad = compare( facts( theirs ), facts( saved ) )
+
+                if bad and op in ( "flip_lr", "flip_tb" ):
+                    # KiCad 10 rebuilds a flipped length-tuning meander differently on every load,
+                    # its own flipped file too (vme-wren): no reference for those tracks
+                    left = [ k for k in bad if k[0] not in TUNING_KEYS.get( theirs, set() ) ]
+                    totals["tuning_left_out"] += len( bad ) - len( left )
+                    bad = left
+
+                if bad:
                     totals["edit_bad"] += 1
 
                     if op in ( "flip_lr", "flip_tb" ):
@@ -353,7 +383,11 @@ def main():
 
         print( "%s: %s" % ( name, "ok" if not report else "%d problem(s)" % len( report ) ) )
 
-        for line in report[:6]:
+        # edit and undo problems first: there are many more selection lines
+        edits = [ l for l in report if " in (" not in l and " touch (" not in l ]
+        picks = [ l for l in report if l not in edits ]
+
+        for line in edits + picks[:6]:
             print( line )
 
         sys.stdout.flush()
@@ -368,6 +402,10 @@ def main():
     print( "edits: %d of %d the same as pcbnew" % ( totals["edit"] - totals["edit_bad"], totals["edit"] ) )
     print( "flips (lr+tb): %d of %d the same as pcbnew" % ( totals["flip"] - totals["flip_bad"], totals["flip"] ) )
     print( "undo: %d of %d byte for byte" % ( totals["undo"] - totals["undo_bad"], totals["undo"] ) )
+
+    if totals["tuning_left_out"]:
+        print( "left out of flips: %d differences on length-tuning tracks (KiCad reloads them differently "
+               "each time)" % totals["tuning_left_out"] )
 
 
 main()
