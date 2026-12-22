@@ -33,6 +33,8 @@
 #include "copper_poly.h"
 #include "libpack.h"
 #include "sym_library.h"
+#include "document.h"
+#include "json.h"
 #include "model_pack.h"
 #include "render3d.h"
 
@@ -69,6 +71,7 @@ static bool readFile( const char* aPath, std::string& aOut )
 
 
 static int g_sheet = 0; // schematic sheet to open (--sheet N)
+static kp_board* g_board = nullptr; // drawn by cmdRender instead of a file
 
 /// A schematic and every .kicad_sch file below its folder (candidates for its sub-sheets).
 static kp_board* loadSchematic( const char* aPath )
@@ -625,7 +628,7 @@ static int cmdRender( int argc, char** argv )
             width = atoi( argv[i] );
     }
 
-    kp_board* b = load( path );
+    kp_board* b = g_board ? g_board : load( path );
 
     if( !b )
         return 1;
@@ -715,7 +718,7 @@ static int cmdRender( int argc, char** argv )
     {
         bool isLabel = g.kind >= KP_KIND_LABEL0 && g.kind <= KP_KIND_LABEL4;
 
-        if( !slotShown( g.slot ) || ( isLabel && ( !labels || zoom < g.min_zoom ) ) )
+        if( !slotShown( g.slot ) || zoom < g.min_zoom || ( isLabel && !labels ) )
             continue;
 
         R.fill( V, I, g.index_start, g.index_count, (uint8_t) ( g.slot % 255 + 1 ), g.r, g.g, g.b, g.a );
@@ -5494,6 +5497,556 @@ static int cmdLibpack( int argc, char** argv )
 }
 
 
+// ---- footprint and symbol editor ----------------------------------------------------------
+
+static bool isSymbolFile( const std::string& aPath )
+{
+    return std::filesystem::path( aPath ).extension() == ".kicad_sym";
+}
+
+
+static std::vector<kp_item> partEntries( kp_part* aPart, bool aPrint )
+{
+    std::vector<kp_item> items;
+    const std::string    json = kp_part_entries_json( aPart );
+    kp::JValue           list;
+    std::string          error;
+
+    if( !kp::ParseJson( json.data(), json.size(), list, error ) )
+    {
+        fprintf( stderr, "entries: %s\n", error.c_str() );
+        return items;
+    }
+
+    for( const kp::JValue& e : list.arr )
+    {
+        items.push_back( { (int32_t) e.Get( "type" )->Num( 0 ), (int32_t) e.Get( "index" )->Num( 0 ), -1, 0, -1 } );
+
+        if( aPrint )
+            printf( "%3zu  %d:%d  %s | %s\n", items.size() - 1, items.back().type, items.back().index,
+                    e.Get( "title" )->s.c_str(), e.Get( "detail" )->s.c_str() );
+    }
+
+    return items;
+}
+
+
+/// "-" nothing, "all", "pads" (also pins), "shapes", "reference" or numbers of the list: "0,3-5".
+static std::vector<kp_item> partSelection( kp_part* aPart, const std::string& aText )
+{
+    const std::vector<kp_item> all = partEntries( aPart, false );
+    std::vector<kp_item>       out;
+
+    if( aText == "all" )
+        return all;
+
+    if( aText == "pads" || aText == "shapes" || aText == "reference" )
+    {
+        for( const kp_item& i : all )
+        {
+            const bool pad = i.type == KP_ITEM_PAD || i.type == KP_ITEM_SCH_PIN;
+
+            if( aText == "pads" ? pad : i.type == ( aText == "shapes" ? KP_ITEM_SHAPE : KP_ITEM_TEXT ) )
+                out.push_back( i );
+
+            if( aText == "reference" && !out.empty() )
+                break; // KiCad writes it first
+        }
+
+        return out;
+    }
+
+    std::stringstream parts( aText );
+    std::string       part;
+
+    while( aText != "-" && std::getline( parts, part, ',' ) )
+    {
+        const size_t dash = part.find( '-' );
+        const size_t first = (size_t) atoi( part.c_str() );
+        const size_t last = dash == std::string::npos ? first : (size_t) atoi( part.c_str() + dash + 1 );
+
+        for( size_t i = first; i <= last && i < all.size(); ++i )
+            out.push_back( all[i] );
+    }
+
+    return out;
+}
+
+
+/// Every item of a part: changing a field and setting it back, moving there and back, turning and
+/// mirroring until it is where it was must not change the file. Returns the number of differences.
+static int partSweep( kp_part* aPart, const std::string& aWhat, bool aVerbose )
+{
+    size_t               length = 0;
+    const char*          text = kp_part_text( aPart, &length );
+    const std::string    before( text, length );
+    std::vector<kp_item> all = partEntries( aPart, false );
+    char                 err[512] = { 0 };
+    int                  bad = 0;
+
+    auto tell = [&]( const std::string& aHow )
+    {
+        ++bad;
+
+        if( bad > 3 && !aVerbose )
+            return;
+
+        const std::string after( kp_part_text( aPart, &length ), length );
+        size_t            at = 0;
+
+        while( at < before.size() && at < after.size() && before[at] == after[at] )
+            ++at;
+
+        const size_t from = at > 60 ? at - 60 : 0;
+        printf( "%s: %s: %s\n  was: ...%s\n  now: ...%s\n", aWhat.c_str(), aHow.c_str(), err,
+                kp::CompactTokens( kp::Tokens::Atom( before.substr( from, 120 ) ) ).c_str(), after.substr( from, 120 ).c_str() );
+    };
+
+    auto same = [&]()
+    {
+        const char* now = kp_part_text( aPart, &length );
+
+        if( length == before.size() && memcmp( now, before.data(), length ) == 0 )
+            return true;
+
+        // (footprint generators have a layout of their own and write what is off, too)
+        auto plain = []( const std::string& aText )
+        {
+            std::string out = kp::CompactTokens( kp::Tokens::Parse( aText ) );
+
+            for( const auto& [from, to] : { std::make_pair( " -90)", " 270)" ), std::make_pair( " -0", " 0" ) } )
+            {
+                for( size_t at = out.find( from ); at != std::string::npos; at = out.find( from, at + 1 ) )
+                {
+                    if( from[2] != '0' || at + 3 >= out.size() || out[at + 3] != '.' )
+                        out.replace( at, strlen( from ), to );
+                }
+            }
+
+            for( const char* off : { "(hide no)", "(bold no)", "(italic no)", "(tags \"\")", "(descr \"\")" } )
+            {
+                for( size_t at = out.find( off ); at != std::string::npos; at = out.find( off, at ) )
+                    out.erase( at > 0 && out[at - 1] == ' ' ? at - 1 : at, strlen( off ) + ( at > 0 && out[at - 1] == ' ' ? 1 : 0 ) );
+            }
+
+            return out;
+        };
+
+        return plain( std::string( now, length ) ) == plain( before );
+    };
+
+    auto back = [&]()
+    {
+        while( kp_part_undo( aPart ) )
+        {
+        }
+
+        if( !same() )
+            tell( "undo" );
+    };
+
+    // -1: the part itself
+    for( int i = -1; i < (int) all.size(); ++i )
+    {
+        const kp_item*    item = i < 0 ? nullptr : &all[(size_t) i];
+        const int         count = i < 0 ? 0 : 1;
+        const std::string json = kp_part_fields_json( aPart, item, count );
+        kp::JValue        fields;
+        std::string       error;
+
+        if( !kp::ParseJson( json.data(), json.size(), fields, error ) || fields.arr.empty() )
+        {
+            tell( "fields of item " + std::to_string( i ) + " " + error );
+            continue;
+        }
+
+        bool derived = false;
+
+        for( const kp::JValue& f : fields.arr )
+        {
+            const std::string key = f.Get( "key" )->s, type = f.Get( "type" )->s, value = f.Get( "value" )->s;
+            derived = derived || key == "extends";
+
+            // (what comes from the parent is the symbol's own once it was set)
+            if( derived && key.compare( 0, 6, "field." ) == 0 )
+                continue;
+
+            // (a choice may take other settings with it: a pad's type its layers and its hole)
+            // (bold sets the thickness as well, a corner has more digits in the file)
+            if( type == "action" || type == "choice" || key == "field_add" || key == "extends" || key == "bold" || key == "corner" )
+                continue;
+
+            std::string other = type == "flag" ? value == "1" ? "0" : "1" : value + "x";
+
+            if( type == "number" )
+                other = value.empty() || atof( value.c_str() ) < 1.0 ? "1.5" : "0.75";
+
+            err[0] = 0;
+            const bool changed = kp_part_set( aPart, item, count, key.c_str(), other.c_str(), err, sizeof( err ) ) != 0;
+
+            if( !changed || same() )
+                tell( "set " + key + " = " + other + " of item " + std::to_string( i ) + ": no change" );
+
+            if( !kp_part_set( aPart, item, count, key.c_str(), value.c_str(), err, sizeof( err ) ) || !same() )
+                tell( "set " + key + " = " + value + " of item " + std::to_string( i ) );
+
+            back();
+        }
+    }
+
+    const int n = (int) all.size();
+
+    if( n )
+    {
+        auto both = [&]( const char* aHow, const std::function<bool()>& aStep, int aTimes )
+        {
+            err[0] = 0;
+            bool ok = true;
+
+            for( int k = 0; k < aTimes; ++k )
+                ok = ok && aStep();
+
+            if( !ok || !same() )
+                tell( aHow );
+
+            back();
+        };
+
+        double way = 1.27;
+        both( "move", [&]() { way = -way; return kp_part_move( aPart, all.data(), n, way, 2 * way, err, sizeof( err ) ) == 1; }, 2 );
+        both( "rotate", [&]() { return kp_part_rotate( aPart, all.data(), n, 0, 0, 90, err, sizeof( err ) ) == 1; }, 4 );
+        both( "mirror", [&]() { return kp_part_mirror( aPart, all.data(), n, 0, 0, 1, err, sizeof( err ) ) == 1; }, 2 );
+        both( "flip", [&]() { return kp_part_mirror( aPart, all.data(), n, 0, 0, 0, err, sizeof( err ) ) == 1; }, 2 );
+    }
+
+    return bad;
+}
+
+
+/// The library with only aName and the symbols it is derived from: a sweep of thousands of edits is
+/// slow on megabytes of text.
+static std::string smallLibrary( const std::string& aText, const std::string& aName )
+{
+    std::map<std::string, std::string> bodies;
+    kp::Document                       doc;
+    doc.Load( aText.data(), aText.size() );
+
+    auto nameOf = []( const std::string& aBody, const char* aList )
+    {
+        const std::string head = std::string( "(" ) + aList + " \"";
+        const size_t      at = aBody.find( head );
+        const size_t      end = at == std::string::npos ? at : aBody.find( '"', at + head.size() );
+        return end == std::string::npos ? std::string() : aBody.substr( at + head.size(), end - at - head.size() );
+    };
+
+    std::string out = "(kicad_symbol_lib", chain;
+
+    for( size_t i = 0; i < doc.ItemCount(); ++i )
+    {
+        const std::string& body = doc.Item( i ).body;
+
+        if( body.compare( 0, 7, "(symbol" ) == 0 )
+            bodies[nameOf( body, "symbol" )] = body;
+        else
+            out += "\n\t" + body;
+    }
+
+    for( std::string name = aName; bodies.count( name ); )
+    {
+        const std::string body = bodies[name];
+        chain = "\n\t" + body + chain;
+        bodies.erase( name );
+        name = nameOf( body.substr( 0, 300 ), "extends" );
+    }
+
+    return out + chain + "\n)\n";
+}
+
+
+/// kpcli partsweep <file or folder> [--every N] [-v]
+static int cmdPartSweep( int argc, char** argv )
+{
+    namespace fs = std::filesystem;
+    std::vector<fs::path> files;
+    int                   every = 1, parts = 0, bad = 0, refused = 0;
+    bool                  verbose = false;
+
+    for( int i = 2; i < argc; ++i )
+    {
+        if( !strcmp( argv[i], "--every" ) && i + 1 < argc )
+            every = std::max( 1, atoi( argv[++i] ) );
+        else if( !strcmp( argv[i], "-v" ) )
+            verbose = true;
+    }
+
+    if( fs::is_directory( argv[1] ) )
+    {
+        for( const auto& e : fs::recursive_directory_iterator( argv[1] ) )
+        {
+            if( e.path().extension() == ".kicad_mod" || e.path().extension() == ".kicad_sym" )
+                files.push_back( e.path() );
+        }
+
+        std::sort( files.begin(), files.end() );
+    }
+    else
+    {
+        files.push_back( argv[1] );
+    }
+
+    int number = 0;
+
+    for( const fs::path& path : files )
+    {
+        std::string              text;
+        char                     err[512] = { 0 };
+        std::vector<std::string> names = { "" };
+        const bool               symbols = isSymbolFile( path.string() );
+        readFile( path.string().c_str(), text );
+        text.erase( std::remove( text.begin(), text.end(), '\r' ), text.end() );
+
+        const std::string whole = text;
+
+        if( symbols )
+        {
+            kp_symlib* lib = kp_symlib_open( text.data(), text.size(), err, sizeof( err ) );
+            names.clear();
+
+            for( int32_t i = 0; i < kp_symlib_count( lib ); ++i )
+                names.push_back( kp_symlib_name( lib, i ) );
+
+            kp_symlib_free( lib );
+        }
+
+        for( const std::string& name : names )
+        {
+            if( number++ % every )
+                continue;
+
+            if( symbols )
+                text = smallLibrary( whole, name );
+
+            kp_part* part = kp_part_open( symbols ? KP_PART_SYMBOL : KP_PART_FOOTPRINT, text.data(), text.size(), name.c_str(),
+                                          err, sizeof( err ) );
+            const std::string what = path.filename().string() + ( name.empty() ? "" : " " + name );
+
+            if( !part )
+            {
+                printf( "%s: %s\n", what.c_str(), err );
+                ++refused;
+                continue;
+            }
+
+            size_t      length = 0;
+            const char* same = kp_part_text( part, &length );
+
+            if( length != text.size() || memcmp( same, text.data(), length ) != 0 )
+            {
+                printf( "%s: the text is not the file's\n", what.c_str() );
+                ++bad;
+            }
+
+            const int found = partSweep( part, what, verbose );
+            bad += found > 0;
+            ++parts;
+            kp_part_free( part );
+        }
+    }
+
+    printf( "%d parts, %d with differences, %d not opened\n", parts, bad, refused );
+    return bad || refused ? 1 : 0;
+}
+
+
+/// The part editor: kpcli part <file | --new footprint|symbol NAME> [--name SYMBOL] OPERATION...
+///   list | check | text | fields SEL | set SEL KEY VALUE | move SEL DX DY | snap SEL GRID DX DY |
+///   rotate SEL DEGREES | mirror SEL h|v (turn, flip: about the origin) | delete SEL |
+///   dup SEL COLUMNS ROWS DX DY |
+///   add WHAT "X Y X Y ..." TEXT | unit U STYLE | undo | redo | png FILE WIDTH GRID | out FILE
+/// SEL: see partSelection. A refused operation ends with status 1; "!" in front expects that.
+static int cmdPart( int argc, char** argv )
+{
+    char        err[512] = { 0 };
+    std::string text, name;
+    kp_part*    part = nullptr;
+    int         i = 2;
+
+    if( !strcmp( argv[1], "--new" ) && argc > 3 )
+    {
+        part = kp_part_new( !strcmp( argv[2], "symbol" ) ? KP_PART_SYMBOL : KP_PART_FOOTPRINT, argv[3], err, sizeof( err ) );
+        i = 4;
+    }
+    else if( readFile( argv[1], text ) )
+    {
+        if( argc > 3 && !strcmp( argv[2], "--name" ) )
+        {
+            name = argv[3];
+            i = 4;
+        }
+
+        part = kp_part_open( isSymbolFile( argv[1] ) ? KP_PART_SYMBOL : KP_PART_FOOTPRINT, text.data(), text.size(),
+                             name.c_str(), err, sizeof( err ) );
+    }
+
+    if( !part )
+    {
+        fprintf( stderr, "%s\n", err[0] ? err : "cannot read the file" );
+        return 1;
+    }
+
+    auto next = [&]() -> const char* { return i < argc ? argv[i++] : ""; };
+    int  rc = 0;
+
+    while( i < argc && !rc )
+    {
+        std::string op = next();
+        const bool  refuse = op[0] == '!';
+        int         done = 1;
+        err[0] = 0;
+
+        if( refuse )
+            op.erase( 0, 1 );
+
+        if( op == "list" )
+        {
+            printf( "%s, unit %d of %d, body style %d of %d\n", kp_part_name( part ), kp_part_unit( part ),
+                    kp_part_unit_count( part ), kp_part_body_style( part ), kp_part_body_style_count( part ) );
+            partEntries( part, true );
+        }
+        else if( op == "check" || op == "fields" )
+        {
+            std::vector<kp_item> items;
+
+            if( op == "fields" )
+                items = partSelection( part, next() );
+
+            const std::string json = op == "check" ? kp_part_check_json( part )
+                                                   : kp_part_fields_json( part, items.data(), (int32_t) items.size() );
+            kp::JValue        list;
+            std::string       error;
+            done = kp::ParseJson( json.data(), json.size(), list, error );
+
+            for( const kp::JValue& e : list.arr )
+            {
+                if( op == "check" )
+                    printf( "- %s (%zu)\n", e.Get( "text" )->s.c_str(), e.Get( "items" )->arr.size() );
+                else
+                    printf( "%s = %s%s  [%s] %s\n", e.Get( "key" )->s.c_str(), e.Get( "value" )->s.c_str(),
+                            e.Get( "mixed" )->b ? " (mixed)" : "", e.Get( "group" )->s.c_str(), e.Get( "label" )->s.c_str() );
+            }
+        }
+        else if( op == "text" )
+        {
+            size_t      length = 0;
+            const char* t = kp_part_text( part, &length );
+            fwrite( t, 1, length, stdout );
+        }
+        else if( op == "undo" )
+        {
+            done = kp_part_undo( part );
+        }
+        else if( op == "redo" )
+        {
+            done = kp_part_redo( part );
+        }
+        else if( op == "unit" )
+        {
+            const int unit = atoi( next() );
+            kp_part_set_view( part, unit, atoi( next() ) );
+            done = kp_part_unit( part ) == unit;
+        }
+        else if( op == "out" )
+        {
+            size_t        length = 0;
+            const char*   t = kp_part_text( part, &length );
+            std::ofstream f( next(), std::ios::binary );
+            f.write( t, (std::streamsize) length );
+            done = f.good();
+        }
+        else if( op == "png" )
+        {
+            char*  args[] = { argv[1], (char*) next(), (char*) next() };
+            g_board = kp_part_board( part, atof( next() ), err, sizeof( err ) );
+            done = g_board && cmdRender( 3, args ) == 0;
+            g_board = nullptr;
+        }
+        else if( op == "add" )
+        {
+            const std::string   what = next();
+            std::stringstream   numbers( next() );
+            std::vector<double> xy;
+            double              v = 0;
+            kp_item             made;
+
+            while( numbers >> v )
+                xy.push_back( v );
+
+            done = kp_part_add( part, what.c_str(), xy.data(), (int32_t) xy.size() / 2, next(), &made, err, sizeof( err ) );
+        }
+        else
+        {
+            const std::string          chosen = next();
+            const std::vector<kp_item> items = partSelection( part, chosen );
+            const kp_item*             p = items.data();
+            const int32_t              n = (int32_t) items.size();
+
+            if( !n && chosen != "-" )
+            {
+                snprintf( err, sizeof( err ), "nothing is selected" );
+                done = 0;
+            }
+            else if( op == "set" )
+            {
+                const char* key = next();
+                done = kp_part_set( part, p, n, key, next(), err, sizeof( err ) );
+            }
+            else if( op == "move" || op == "snap" )
+            {
+                const double grid = op == "snap" ? atof( next() ) : 0.0;
+                double       dx = atof( next() );
+                double       dy = atof( next() );
+                kp_part_snap( part, p, n, grid, &dx, &dy );
+                done = kp_part_move( part, p, n, dx, dy, err, sizeof( err ) );
+            }
+            else if( op == "rotate" || op == "mirror" || op == "turn" || op == "flip" )
+            {
+                double x = 0, y = 0;
+
+                if( op == "rotate" || op == "mirror" )
+                    kp_part_centre( part, p, n, 0.0, &x, &y );
+
+                done = op == "rotate" || op == "turn" ? kp_part_rotate( part, p, n, x, y, atoi( next() ), err, sizeof( err ) )
+                                      : kp_part_mirror( part, p, n, x, y, !strcmp( next(), "h" ), err, sizeof( err ) );
+            }
+            else if( op == "delete" )
+            {
+                done = kp_part_delete( part, p, n, err, sizeof( err ) );
+            }
+            else if( op == "dup" )
+            {
+                const int    columns = atoi( next() ), rows = atoi( next() );
+                const double dx = atof( next() ), dy = atof( next() );
+                done = kp_part_duplicate( part, p, n, columns, rows, dx, dy, nullptr, 0, err, sizeof( err ) );
+            }
+            else
+            {
+                snprintf( err, sizeof( err ), "unknown operation" );
+                done = 0;
+            }
+        }
+
+        if( ( done == 0 ) != refuse )
+        {
+            fprintf( stderr, "%s: %s\n", op.c_str(), refuse ? "was not refused" : err[0] ? err : "failed" );
+            rc = 1;
+        }
+    }
+
+    kp_part_free( part );
+    return rc;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -5504,6 +6057,12 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 3 && !strcmp( argv[1], "part" ) )
+        return cmdPart( argc - 1, argv + 1 );
+
+    if( argc >= 3 && !strcmp( argv[1], "partsweep" ) )
+        return cmdPartSweep( argc - 1, argv + 1 );
 
     if( argc >= 3 && !strcmp( argv[1], "symbols" ) )
         return cmdSymbols( argc - 1, argv + 1 );

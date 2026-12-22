@@ -67,6 +67,9 @@ std::string MakeZip( const std::vector<FabFile>& aFiles, const std::string& aDat
 /// CRC-32 (zip polynomial).
 uint32_t Crc32( const void* aData, size_t aLen, uint32_t aCrc = 0 );
 
+/// R2 before R10: compares runs of digits by value.
+bool NaturalLess( const std::string& a, const std::string& b );
+
 } // namespace kp
 
 #endif

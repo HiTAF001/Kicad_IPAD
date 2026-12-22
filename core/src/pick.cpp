@@ -634,7 +634,7 @@ void Pick( const Board& b, const Mesh& m, const Pt& p, double tol, const PickFil
             if( p.x < bb.minX - tol || p.x > bb.maxX + tol || p.y < bb.minY - tol || p.y > bb.maxY + tol )
                 continue;
 
-            if( t.footprint >= 0 )
+            if( t.footprint >= 0 && !b.footprintFile )
             {
                 addFootprintHit( t.footprint, t.layer, 2 );
                 continue;
@@ -661,7 +661,7 @@ void Pick( const Board& b, const Mesh& m, const Pt& p, double tol, const PickFil
             if( s.clear || !f.layerVisible( s.layer ) || !shapeHit( s, p, tol ) )
                 continue;
 
-            if( s.footprint >= 0 )
+            if( s.footprint >= 0 && !b.footprintFile )
             {
                 addFootprintHit( s.footprint, s.layer, 2 );
                 continue;
@@ -699,7 +699,7 @@ void Pick( const Board& b, const Mesh& m, const Pt& p, double tol, const PickFil
             }
         }
 
-        for( size_t i = 0; i < b.footprints.size(); ++i )
+        for( size_t i = 0; i < b.footprints.size() && !b.footprintFile; ++i )
         {
             const Footprint& F = b.footprints[i];
 
@@ -1597,7 +1597,7 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
             }
         }
 
-        for( size_t i = 0; i < b.footprints.size(); ++i )
+        for( size_t i = 0; i < b.footprints.size() && !b.footprintFile; ++i )
         {
             const Footprint& F = b.footprints[i];
 
@@ -1612,6 +1612,24 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
 
             if( aInside ? boxInside( bb, r ) : areaTouches( corners, r ) )
                 add( ItemType::FOOTPRINT, (int) i, (int) i, 0, F.layer );
+        }
+    }
+
+    // the pads of a footprint's own file
+    if( b.footprintFile && f.kindVisible( ItemKind::PAD ) )
+    {
+        for( size_t i = 0; i < b.pads.size(); ++i )
+        {
+            const Pad& pad = b.pads[i];
+            bool       shown = false;
+
+            for( int l : pad.layers )
+                shown = shown || f.layerVisible( l );
+
+            const BBox bb = ItemBounds( b, m, ItemType::PAD, (int) i );
+
+            if( shown && bb.valid() && ( aInside ? boxInside( bb, r ) : boxTouches( bb, r ) ) )
+                add( ItemType::PAD, (int) i, pad.footprint, pad.net, pad.layers.empty() ? -1 : pad.layers[0] );
         }
     }
 
@@ -1681,7 +1699,7 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
             const Text& t = b.texts[i];
             BBox        bb = m.textBounds[i];
 
-            if( t.footprint >= 0 || !f.layerVisible( t.layer ) )
+            if( ( t.footprint >= 0 && !b.footprintFile ) || !f.layerVisible( t.layer ) )
                 continue;
 
             auto dim = dimension.find( t.docItem );
@@ -1714,7 +1732,7 @@ void PickRect( const Board& b, const Mesh& m, const BBox& r, bool aInside, const
         {
             const Shape& s = b.shapes[i];
 
-            if( s.footprint >= 0 || s.decoration || s.clear || !f.layerVisible( s.layer ) )
+            if( ( s.footprint >= 0 && !b.footprintFile ) || s.decoration || s.clear || !f.layerVisible( s.layer ) )
                 continue;
 
             BBox bb;

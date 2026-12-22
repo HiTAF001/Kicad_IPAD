@@ -13,6 +13,7 @@
 #include "board.h"
 #include "i18n.h"
 #include "base64.h"
+#include "place.h"
 #include "schematic.h"
 #include "sexpr.h"
 
@@ -406,6 +407,7 @@ public:
     }
 
     void Parse( const char* aData, size_t aLen );
+    void ParseFootprintFile( const char* aData, size_t aLen );
 
 private:
     void parseLayers( N aNode );
@@ -1585,7 +1587,8 @@ void BoardParser::parseText( N aNode, int aFootprint, const FpXform& aXf, bool a
 
     (void) aFpField;
 
-    if( !t.visible )
+    // (the footprint editor lists hidden texts, too)
+    if( !t.visible && !m_board.footprintFile )
         return;
 
     finishTextGeometry( t, m_version );
@@ -1764,6 +1767,9 @@ void BoardParser::parseFootprint( N aNode )
 
         if( k == "at" )
         {
+            if( m_board.footprintFile )
+                continue; // a library footprint sits at the origin
+
             fp.pos = xy( c );
             fp.angle = c.num( 2, 0.0 );
         }
@@ -1833,7 +1839,7 @@ void BoardParser::parseFootprint( N aNode )
     int idx = (int) m_board.footprints.size() - 1;
 
     // pass 2: children
-    int child = -1;
+    int child = -1, listed = -1;
 
     for( N c = aNode.arg( 0 ); c; c = c.next() )
     {
@@ -1842,8 +1848,10 @@ void BoardParser::parseFootprint( N aNode )
         if( !c.isList() )
             continue;
 
+        ++listed;
         std::string_view k = c.head();
         const size_t     firstText = m_board.texts.size(), firstShape = m_board.shapes.size();
+        const size_t     firstPad = m_board.pads.size(), firstZone = m_board.zones.size();
 
         try
         {
@@ -1878,6 +1886,21 @@ void BoardParser::parseFootprint( N aNode )
 
         for( size_t i = firstShape; i < m_board.shapes.size(); ++i )
             m_board.shapes[i].docChild = child;
+
+        if( m_board.footprintFile )
+        {
+            // the lists of the file are the items of the document
+            auto own = [&]( auto& aList, size_t aFirst )
+            {
+                for( size_t i = aFirst; i < aList.size(); ++i )
+                    aList[i].docItem = listed;
+            };
+
+            own( m_board.texts, firstText );
+            own( m_board.shapes, firstShape );
+            own( m_board.pads, firstPad );
+            own( m_board.zones, firstZone );
+        }
     }
 }
 
@@ -3270,6 +3293,57 @@ void FinishLayerStack( Board& b )
         b.layers[copper[k]].copperOrder = (int) k;
 
     b.copperStack = copper;
+}
+
+
+void BoardParser::ParseFootprintFile( const char* aData, size_t aLen )
+{
+    SReader check( aData, aLen );
+    std::string_view root = check.OpenRoot(); // says what is wrong with other files
+
+    if( root != "footprint" && root != "module" )
+        throw ParseError( Tr( "The library file is not a footprint" ), 0 );
+
+    if( aLen >= 3 && std::memcmp( aData, "\xEF\xBB\xBF", 3 ) == 0 )
+    {
+        aData += 3;
+        aLen -= 3;
+    }
+
+    SPool   pool;
+    SReader reader( aData, aLen );
+    N       footprint = reader.ParseAll( pool );
+    N       version = footprint.find( "version" );
+    m_version = version ? (int) version.num( 0 ) : 0;
+    m_board.version = m_version;
+    m_board.footprintFile = true;
+    parseFootprint( footprint );
+}
+
+
+void LoadFootprintFile( Board& aBoard, const char* aData, size_t aLen )
+{
+    // as many copper layers as the footprint speaks of
+    const std::string_view text( aData, aLen );
+    int                    inner = 0;
+
+    for( size_t at = text.find( "\"In" ); at != std::string_view::npos; at = text.find( "\"In", at + 3 ) )
+    {
+        size_t end = at + 3;
+        int    number = 0;
+
+        while( end < text.size() && text[end] >= '0' && text[end] <= '9' && number < 100 )
+            number = number * 10 + ( text[end++] - '0' );
+
+        if( text.substr( end, 4 ) == ".Cu\"" )
+            inner = std::max( inner, number );
+    }
+
+    const std::string blank = NewBoardText( std::min( inner, 30 ) + 2 );
+    LoadBoard( aBoard, blank.data(), blank.size() );
+    BoardParser parser( aBoard );
+    parser.ParseFootprintFile( aData, aLen );
+    aBoard.Finalize();
 }
 
 

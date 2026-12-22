@@ -518,6 +518,21 @@ bool SReader::SkipTopLevel( size_t& aStart, size_t& aEnd )
             return false;
         }
 
+        if( *m_p == '"' )
+        {
+            // the name of a footprint, which may hold parentheses
+            ++m_p;
+
+            while( m_p < m_end && *m_p != '"' )
+                m_p += ( *m_p == '\\' && m_p + 1 < m_end ) ? 2 : 1;
+
+            if( m_p >= m_end )
+                fail( "Unclosed quote" );
+
+            ++m_p;
+            continue;
+        }
+
         if( *m_p != '(' )
         {
             // stray atom at top level: skip it

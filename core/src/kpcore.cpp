@@ -6380,3 +6380,381 @@ extern "C" int32_t kp_rules_diff_pair_sizes_set( kp_rules* rules, const double* 
 
     return 1;
 }
+
+
+// ---- footprint and symbol editor ----------------------------------------------------------
+
+#include "part_edit.h"
+
+struct kp_part
+{
+    std::unique_ptr<kp::PartEditor> editor;
+    std::string                     text, name, scratch, undo, redo;
+};
+
+namespace
+{
+
+kp::PartEditor::Items partItems( const kp_item* aItems, int32_t aCount )
+{
+    kp::PartEditor::Items out;
+
+    for( int32_t i = 0; aItems && i < aCount; ++i )
+        out.push_back( { (kp::ItemType) aItems[i].type, aItems[i].index } );
+
+    return out;
+}
+
+
+int32_t partItemsOut( const kp::PartEditor::Items& aItems, kp_item* aOut, int32_t aMax )
+{
+    for( int32_t i = 0; aOut && i < aMax && i < (int32_t) aItems.size(); ++i )
+        aOut[i] = { (int32_t) aItems[(size_t) i].first, aItems[(size_t) i].second, -1, 0, -1 };
+
+    return (int32_t) aItems.size();
+}
+
+
+/// Run an edit; exceptions become a message.
+int32_t partCall( kp_part* aPart, char* aError, size_t aErrorSize, const std::function<int32_t( std::string& )>& aEdit )
+{
+    if( !aPart )
+        return 0;
+
+    std::string error;
+
+    try
+    {
+        const int32_t done = aEdit( error );
+
+        if( !done )
+            copyError( aError, aErrorSize, error );
+
+        return done;
+    }
+    catch( const std::exception& e )
+    {
+        copyError( aError, aErrorSize, kp::TrF( "Error: {0}", { e.what() } ) );
+        return 0;
+    }
+}
+
+
+const char* partJson( kp_part* aPart, const std::function<std::string()>& aMake )
+{
+    if( !aPart )
+        return "[]";
+
+    try
+    {
+        aPart->scratch = aMake();
+    }
+    catch( const std::exception& )
+    {
+        aPart->scratch = "[]";
+    }
+
+    return aPart->scratch.c_str();
+}
+
+} // namespace
+
+
+extern "C" kp_part* kp_part_open( int32_t kind, const char* text, size_t length, const char* name, char* error,
+                                  size_t error_size )
+{
+    try
+    {
+        if( !text || !length )
+            throw std::runtime_error( kp::Tr( "The file is empty" ) );
+
+        auto part = std::make_unique<kp_part>();
+        part->editor = kp::PartEditor::Open( kind == KP_PART_SYMBOL ? kp::PartKind::SYMBOL : kp::PartKind::FOOTPRINT,
+                                             std::string( text, length ), name ? name : "" );
+        return part.release();
+    }
+    catch( const kp::ParseError& e )
+    {
+        copyError( error, error_size, kp::TrF( "The file could not be read: {0}", { e.what() } ) );
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+    }
+
+    return nullptr;
+}
+
+
+extern "C" kp_part* kp_part_new( int32_t kind, const char* name, char* error, size_t error_size )
+{
+    const std::string text = kp::PartEditor::NewText( kind == KP_PART_SYMBOL ? kp::PartKind::SYMBOL : kp::PartKind::FOOTPRINT,
+                                                      name ? name : "" );
+    return kp_part_open( kind, text.data(), text.size(), "", error, error_size );
+}
+
+
+extern "C" void kp_part_free( kp_part* part )
+{
+    delete part;
+}
+
+
+extern "C" int32_t kp_part_kind( const kp_part* part )
+{
+    return part && part->editor->Kind() == kp::PartKind::SYMBOL ? KP_PART_SYMBOL : KP_PART_FOOTPRINT;
+}
+
+
+extern "C" const char* kp_part_name( kp_part* part )
+{
+    if( !part )
+        return "";
+
+    part->name = part->editor->Name();
+    return part->name.c_str();
+}
+
+
+extern "C" const char* kp_part_text( kp_part* part, size_t* length )
+{
+    if( part )
+        part->text = part->editor->Text();
+
+    if( length )
+        *length = part ? part->text.size() : 0;
+
+    return part ? part->text.c_str() : "";
+}
+
+
+extern "C" int32_t kp_part_modified( const kp_part* part )
+{
+    return part && part->editor->Modified() ? 1 : 0;
+}
+
+
+extern "C" void kp_part_mark_saved( kp_part* part )
+{
+    if( part )
+        part->editor->MarkSaved();
+}
+
+
+extern "C" int32_t kp_part_undo( kp_part* part )
+{
+    return part && part->editor->Undo() ? 1 : 0;
+}
+
+
+extern "C" int32_t kp_part_redo( kp_part* part )
+{
+    return part && part->editor->Redo() ? 1 : 0;
+}
+
+
+extern "C" const char* kp_part_undo_label( kp_part* part )
+{
+    if( !part || !part->editor->Doc().CanUndo() )
+        return nullptr;
+
+    part->undo = part->editor->Doc().UndoLabel();
+    return part->undo.c_str();
+}
+
+
+extern "C" const char* kp_part_redo_label( kp_part* part )
+{
+    if( !part || !part->editor->Doc().CanRedo() )
+        return nullptr;
+
+    part->redo = part->editor->Doc().RedoLabel();
+    return part->redo.c_str();
+}
+
+
+extern "C" int32_t kp_part_unit_count( kp_part* part )
+{
+    return part ? part->editor->UnitCount() : 1;
+}
+
+
+extern "C" int32_t kp_part_body_style_count( kp_part* part )
+{
+    return part ? part->editor->BodyStyleCount() : 1;
+}
+
+
+extern "C" int32_t kp_part_unit( const kp_part* part )
+{
+    return part ? part->editor->Unit() : 1;
+}
+
+
+extern "C" int32_t kp_part_body_style( const kp_part* part )
+{
+    return part ? part->editor->BodyStyle() : 1;
+}
+
+
+extern "C" void kp_part_set_view( kp_part* part, int32_t unit, int32_t body_style )
+{
+    if( part )
+        part->editor->SetView( unit, body_style );
+}
+
+
+extern "C" kp_board* kp_part_board( kp_part* part, double grid, char* error, size_t error_size )
+{
+    if( !part )
+        return nullptr;
+
+    kp_board* board = buildWith( [&]( kp_board& b ) { part->editor->Show( b.board, b.sch ); }, false, error, error_size );
+
+    if( board )
+        kp::AddPartGrid( board->mesh, grid );
+
+    return board;
+}
+
+
+extern "C" int32_t kp_part_has( kp_part* part, int32_t type, int32_t index )
+{
+    return part && part->editor->Has( (kp::ItemType) type, index ) ? 1 : 0;
+}
+
+
+extern "C" const char* kp_part_entries_json( kp_part* part )
+{
+    return partJson( part, [&]() { return kp::PartEntriesJson( part->editor->Entries() ); } );
+}
+
+
+extern "C" const char* kp_part_check_json( kp_part* part )
+{
+    return partJson( part, [&]() { return kp::PartProblemsJson( part->editor->Check() ); } );
+}
+
+
+extern "C" const char* kp_part_fields_json( kp_part* part, const kp_item* items, int32_t count )
+{
+    return partJson( part, [&]() { return kp::PartFieldsJson( part->editor->Fields( partItems( items, count ) ) ); } );
+}
+
+
+extern "C" int32_t kp_part_set( kp_part* part, const kp_item* items, int32_t count, const char* key, const char* value,
+                                char* error, size_t error_size )
+{
+    return partCall( part, error, error_size,
+                     [&]( std::string& err ) -> int32_t
+                     {
+                         bool       renumbered = false;
+                         const bool ok = part->editor->Set( partItems( items, count ), key ? key : "", value ? value : "",
+                                                            renumbered, err );
+                         return !ok ? 0 : renumbered ? 2 : 1;
+                     } );
+}
+
+
+extern "C" int32_t kp_part_move( kp_part* part, const kp_item* items, int32_t count, double dx, double dy, char* error,
+                                 size_t error_size )
+{
+    return partCall( part, error, error_size,
+                     [&]( std::string& err ) { return part->editor->Move( partItems( items, count ), dx, dy, err ) ? 1 : 0; } );
+}
+
+
+extern "C" int32_t kp_part_rotate( kp_part* part, const kp_item* items, int32_t count, double x, double y,
+                                   int32_t degrees, char* error, size_t error_size )
+{
+    return partCall( part, error, error_size, [&]( std::string& err )
+                     { return part->editor->Rotate( partItems( items, count ), kp::Pt( x, y ), degrees, err ) ? 1 : 0; } );
+}
+
+
+extern "C" int32_t kp_part_mirror( kp_part* part, const kp_item* items, int32_t count, double x, double y,
+                                   int32_t left_right, char* error, size_t error_size )
+{
+    return partCall( part, error, error_size, [&]( std::string& err )
+                     { return part->editor->Mirror( partItems( items, count ), kp::Pt( x, y ), left_right != 0, err ) ? 1 : 0; } );
+}
+
+
+extern "C" int32_t kp_part_delete( kp_part* part, const kp_item* items, int32_t count, char* error, size_t error_size )
+{
+    return partCall( part, error, error_size,
+                     [&]( std::string& err ) { return part->editor->Delete( partItems( items, count ), err ) ? 1 : 0; } );
+}
+
+
+extern "C" int32_t kp_part_duplicate( kp_part* part, const kp_item* items, int32_t count, int32_t columns, int32_t rows,
+                                      double dx, double dy, kp_item* out, int32_t max_out, char* error, size_t error_size )
+{
+    return partCall( part, error, error_size,
+                     [&]( std::string& err ) -> int32_t
+                     {
+                         kp::PartEditor::Items copies;
+
+                         if( !part->editor->Duplicate( partItems( items, count ), columns, rows, dx, dy, copies, err ) )
+                             return 0;
+
+                         return partItemsOut( copies, out, max_out );
+                     } );
+}
+
+
+extern "C" int32_t kp_part_add( kp_part* part, const char* what, const double* xy, int32_t points, const char* text,
+                                kp_item* out, char* error, size_t error_size )
+{
+    return partCall( part, error, error_size,
+                     [&]( std::string& err ) -> int32_t
+                     {
+                         std::vector<kp::Pt>   pts;
+                         kp::PartEditor::Items added;
+
+                         for( int32_t i = 0; xy && i < points; ++i )
+                             pts.push_back( kp::Pt( xy[2 * i], xy[2 * i + 1] ) );
+
+                         if( !part->editor->Add( what ? what : "", pts, text ? text : "", added, err ) )
+                             return 0;
+
+                         partItemsOut( added, out, 1 );
+                         return 1;
+                     } );
+}
+
+
+extern "C" void kp_part_snap( kp_part* part, const kp_item* items, int32_t count, double grid, double* dx, double* dy )
+{
+    if( !part || !dx || !dy )
+        return;
+
+    try
+    {
+        const kp::Pt d = part->editor->SnapDelta( partItems( items, count ), kp::Pt( *dx, *dy ), grid );
+        *dx = d.x;
+        *dy = d.y;
+    }
+    catch( const std::exception& )
+    {
+    }
+}
+
+
+extern "C" void kp_part_centre( kp_part* part, const kp_item* items, int32_t count, double grid, double* x, double* y )
+{
+    if( !part || !x || !y )
+        return;
+
+    *x = *y = 0.0;
+
+    try
+    {
+        const kp::Pt c = part->editor->Centre( partItems( items, count ), grid );
+        *x = c.x;
+        *y = c.y;
+    }
+    catch( const std::exception& )
+    {
+    }
+}

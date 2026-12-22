@@ -54,6 +54,9 @@ add_library( kpcore STATIC
     core/src/eagle_sch.cpp
     core/src/fpgen.cpp
     core/src/symgen.cpp
+    core/src/part_edit.cpp
+    core/src/part_footprint.cpp
+    core/src/part_symbol.cpp
     core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
@@ -586,3 +589,21 @@ add_test( NAME rules_edit
                   -DIN=${CMAKE_SOURCE_DIR}/samples/rules_test.kicad_pro
                   -DOUT=${CMAKE_BINARY_DIR}/rules_edit
                   -P ${CMAKE_SOURCE_DIR}/tools/rules_edit.cmake )
+
+# Footprint and symbol editor: every item of the sample parts (fields, moves, turns, undo), parts drawn
+# from an empty file, and edits that must be refused.
+add_test( NAME part_sweep COMMAND kpcli partsweep ${CMAKE_SOURCE_DIR}/samples/calc/parts )
+add_test( NAME part_sweep_derived COMMAND kpcli partsweep ${CMAKE_SOURCE_DIR}/samples/calc/sym/Parts.kicad_sym )
+add_test( NAME part_sweep_library COMMAND kpcli partsweep ${CMAKE_SOURCE_DIR}/samples/testlib )
+add_test( NAME part_draw
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DSAMPLES=${CMAKE_SOURCE_DIR}/samples/calc/parts
+                  -DOUT=${CMAKE_BINARY_DIR}/part_edit -P ${CMAKE_SOURCE_DIR}/tools/part_edit.cmake )
+add_test( NAME part_refuse
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod
+                  !set 0 size.x 0  !set 0 size.x abc  !set 0 nothing 1  !set shapes layer Nowhere  !add line "0 0" F.Fab
+                  !add rect "0 0 1 1" Nowhere  !unit 2 1  !delete reference  !undo )
+add_test( NAME part_check
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod set 0-1 number 9 set 0 at.y -1.9
+                  set 2 number 77 set 2 hole.x 1.7 check )
+set_tests_properties( part_check PROPERTIES PASS_REGULAR_EXPRESSION "leaves no copper around it .*touch each other" )

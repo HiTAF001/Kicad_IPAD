@@ -30,6 +30,44 @@
 namespace kp
 {
 
+bool NaturalLess( const std::string& a, const std::string& b )
+{
+    size_t i = 0, j = 0;
+
+    while( i < a.size() && j < b.size() )
+    {
+        if( isdigit( (unsigned char) a[i] ) && isdigit( (unsigned char) b[j] ) )
+        {
+            size_t i2 = i, j2 = j;
+
+            while( i2 < a.size() && isdigit( (unsigned char) a[i2] ) )
+                ++i2;
+
+            while( j2 < b.size() && isdigit( (unsigned char) b[j2] ) )
+                ++j2;
+
+            long long va = std::atoll( a.substr( i, i2 - i ).c_str() ), vb = std::atoll( b.substr( j, j2 - j ).c_str() );
+
+            if( va != vb )
+                return va < vb;
+
+            i = i2;
+            j = j2;
+        }
+        else
+        {
+            if( a[i] != b[j] )
+                return a[i] < b[j];
+
+            ++i;
+            ++j;
+        }
+    }
+
+    return a.size() - i < b.size() - j;
+}
+
+
 namespace
 {
 
@@ -1216,44 +1254,6 @@ std::string csv( const std::string& v )
     return out + "\"";
 }
 
-/// R2 before R10: compare runs of digits by value.
-bool naturalLess( const std::string& a, const std::string& b )
-{
-    size_t i = 0, j = 0;
-
-    while( i < a.size() && j < b.size() )
-    {
-        if( isdigit( (unsigned char) a[i] ) && isdigit( (unsigned char) b[j] ) )
-        {
-            size_t i2 = i, j2 = j;
-
-            while( i2 < a.size() && isdigit( (unsigned char) a[i2] ) )
-                ++i2;
-
-            while( j2 < b.size() && isdigit( (unsigned char) b[j2] ) )
-                ++j2;
-
-            long long va = std::atoll( a.substr( i, i2 - i ).c_str() ), vb = std::atoll( b.substr( j, j2 - j ).c_str() );
-
-            if( va != vb )
-                return va < vb;
-
-            i = i2;
-            j = j2;
-        }
-        else
-        {
-            if( a[i] != b[j] )
-                return a[i] < b[j];
-
-            ++i;
-            ++j;
-        }
-    }
-
-    return a.size() - i < b.size() - j;
-}
-
 std::string packageName( const Footprint& f )
 {
     size_t c = f.libId.find( ':' );
@@ -1323,11 +1323,11 @@ std::string bomCsv( const Board& b )
 
     for( auto& [k, g] : groups )
     {
-        std::sort( g.refs.begin(), g.refs.end(), naturalLess );
+        std::sort( g.refs.begin(), g.refs.end(), NaturalLess );
         order.push_back( &g );
     }
 
-    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return naturalLess( a->refs[0], b->refs[0] ); } );
+    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return NaturalLess( a->refs[0], b->refs[0] ); } );
 
     std::string out = "\"Reference\",\"Value\",\"Footprint\",\"Qty\",\"DNP\"";
 
@@ -1374,7 +1374,7 @@ std::string positionsCsv( const Board& b, const FabOptions& o, int& aCount )
         list.push_back( &f );
     }
 
-    std::sort( list.begin(), list.end(), []( const Footprint* a, const Footprint* b ) { return naturalLess( a->reference, b->reference ); } );
+    std::sort( list.begin(), list.end(), []( const Footprint* a, const Footprint* b ) { return NaturalLess( a->reference, b->reference ); } );
 
     std::string out = "Ref,Val,Package,PosX,PosY,Rot,Side\n";
 
@@ -1509,7 +1509,7 @@ std::vector<const Footprint*> assembledList( const Board& b, bool aPlacement )
     }
 
     std::stable_sort( list.begin(), list.end(),
-                      []( const Footprint* a, const Footprint* b ) { return naturalLess( a->reference, b->reference ); } );
+                      []( const Footprint* a, const Footprint* b ) { return NaturalLess( a->reference, b->reference ); } );
     return list;
 }
 
@@ -1551,7 +1551,7 @@ std::string jlcBomCsv( const Board& b, int& aMissing )
     for( const auto& [k, g] : groups )
         order.push_back( &g );
 
-    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return naturalLess( a->refs[0], b->refs[0] ); } );
+    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return NaturalLess( a->refs[0], b->refs[0] ); } );
 
     std::string out = "Comment,Designator,Footprint,LCSC Part #\n";
     aMissing = 0;
@@ -1683,7 +1683,7 @@ std::string pcbwayBomCsv( const Board& b )
     for( const auto& [k, g] : groups )
         order.push_back( &g );
 
-    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return naturalLess( a->refs[0], b->refs[0] ); } );
+    std::sort( order.begin(), order.end(), []( const Group* a, const Group* b ) { return NaturalLess( a->refs[0], b->refs[0] ); } );
 
     std::string out = "Line#,Quantity,Reference Designator,Part Number,Part Description,Package,Type,"
                       "Manufacturers Name,Manufacturers Part Number,Distributors Part Number\n";

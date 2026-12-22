@@ -213,7 +213,7 @@ public:
         m_mesh.offsets.assign( (size_t) ItemType::COUNT, {} );
         m_pinBase = SchematicPinBase( m_sch, m_screen );
 
-        drawItems( true );
+        drawItems( m_sch.drawingSheet );
         merge();
     }
 

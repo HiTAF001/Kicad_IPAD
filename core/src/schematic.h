@@ -86,7 +86,8 @@ struct SchGraphic
     double      textAngle = 0.0;
     SchTextAttr attr;
     double      margins[4] = { 0, 0, 0, 0 }; ///< TEXTBOX: left, top, right, bottom
-    int         item = -1; ///< sheet graphics: top-level item of the file (see SchSymbol::item)
+    int         item = -1; ///< sheet graphics: top-level item of the file (see SchSymbol::item);
+                           ///< library graphics: as LibPin::item
 };
 
 enum class PinType : uint8_t
@@ -115,6 +116,7 @@ struct LibPin
     bool        visible = true;
     int         unit = 0;
     int         bodyStyle = 0;
+    int         item = -1; ///< n-th drawing item (pin, graphic) of its library symbol, in file order
 };
 
 struct LibSymbol
@@ -349,6 +351,8 @@ struct Schematic
     std::vector<SheetNode> sheets; ///< sheets[0] = root
     std::vector<std::string> warnings;
     std::vector<std::string> missingFiles; ///< sub-sheet files that were not provided
+
+    bool drawingSheet = true; ///< draw the border and title block of the page
 
     std::vector<SchNet>    nets;     ///< filled by BuildSchematicNets
     std::vector<SheetNets> sheetNets; ///< per sheets[] entry

@@ -1568,6 +1568,90 @@ int32_t     kp_rules_diff_pair_sizes_set( kp_rules* rules, const double* widths,
                                           const double* via_gaps, int32_t count,
                                           char* error, size_t error_size );
 
+/* ------------------------------------------------------------------------------------------
+ * Footprint and symbol editor (week plan step 6): one part of a library, open for changes. The
+ * apps draw kp_part_board, pick on it with kp_board_pick / kp_board_pick_rect, and hand the items
+ * back: pads, texts and shapes of a footprint; KP_ITEM_SCH_PIN and KP_ITEM_SCH_SYMBOL (a graphic,
+ * text or field) of a symbol. Everything that is not edited stays byte for byte. Every edit is
+ * one undo step and returns 0 with a message on failure. After an edit the board is built anew;
+ * items keep their numbers unless something was added, deleted or moved to another unit.
+ * ------------------------------------------------------------------------------------------ */
+
+typedef struct kp_part kp_part;
+
+enum
+{
+    KP_PART_FOOTPRINT = 0,
+    KP_PART_SYMBOL = 1
+};
+
+/** Open a .kicad_mod file, or the symbol name of a .kicad_sym file (NULL or "": the first one). */
+kp_part*    kp_part_open( int32_t kind, const char* text, size_t length, const char* name, char* error,
+                          size_t error_size );
+/** A new, empty footprint, or a library with one new symbol. */
+kp_part*    kp_part_new( int32_t kind, const char* name, char* error, size_t error_size );
+void        kp_part_free( kp_part* part );
+int32_t     kp_part_kind( const kp_part* part );
+const char* kp_part_name( kp_part* part );
+/** The whole file (for a symbol its library), valid until the next call or kp_part_free. */
+const char* kp_part_text( kp_part* part, size_t* length );
+int32_t     kp_part_modified( const kp_part* part );
+void        kp_part_mark_saved( kp_part* part );
+int32_t     kp_part_undo( kp_part* part );
+int32_t     kp_part_redo( kp_part* part );
+/** What undo / redo would undo, NULL if there is nothing. */
+const char* kp_part_undo_label( kp_part* part );
+const char* kp_part_redo_label( kp_part* part );
+
+/** Units (gates) and body styles of a symbol; 1 for footprints. Both count from 1. */
+int32_t     kp_part_unit_count( kp_part* part );
+int32_t     kp_part_body_style_count( kp_part* part );
+int32_t     kp_part_unit( const kp_part* part );
+int32_t     kp_part_body_style( const kp_part* part );
+void        kp_part_set_view( kp_part* part, int32_t unit, int32_t body_style );
+
+/** The part as it is now, to draw and pick on, with grid dots every grid mm (0 = none) and the axes
+ *  through its origin. The caller frees it with kp_board_free. */
+kp_board*   kp_part_board( kp_part* part, double grid, char* error, size_t error_size );
+/** 1 if the item can be edited (what a derived symbol takes from its parent cannot). */
+int32_t     kp_part_has( kp_part* part, int32_t type, int32_t index );
+
+/** Lists as JSON, valid until the next call of any of the three:
+ *  entries: [{"type","index","title","detail"}], every item, hidden ones too;
+ *  check: [{"text","items":[{"type","index"}]}], what KiCad or a manufacturer would stumble over;
+ *  fields: [{"key","label","group","type","value","unit","mixed","choices":[{"value","label"}]}], what
+ *  all of the items have in common; no items: the part's own. type: text, long_text, number, choice,
+ *  flag ("1" / "0"), action (a button: set it to "1"). */
+const char* kp_part_entries_json( kp_part* part );
+const char* kp_part_check_json( kp_part* part );
+const char* kp_part_fields_json( kp_part* part, const kp_item* items, int32_t count );
+
+/** Change one field of all the items (none: of the part). 1 = done, 2 = done and the items have new
+ *  numbers (drop the selection), 0 = refused. */
+int32_t     kp_part_set( kp_part* part, const kp_item* items, int32_t count, const char* key, const char* value,
+                         char* error, size_t error_size );
+int32_t     kp_part_move( kp_part* part, const kp_item* items, int32_t count, double dx, double dy, char* error,
+                          size_t error_size );
+/** Counter-clockwise about (x, y), a multiple of 90 degrees. */
+int32_t     kp_part_rotate( kp_part* part, const kp_item* items, int32_t count, double x, double y, int32_t degrees,
+                            char* error, size_t error_size );
+int32_t     kp_part_mirror( kp_part* part, const kp_item* items, int32_t count, double x, double y,
+                            int32_t left_right, char* error, size_t error_size );
+int32_t     kp_part_delete( kp_part* part, const kp_item* items, int32_t count, char* error, size_t error_size );
+/** Copies in columns x rows places dx, dy apart, the items at the first one; pad and pin numbers count
+ *  on. Returns the number of new items, writes at most max_out of them. */
+int32_t     kp_part_duplicate( kp_part* part, const kp_item* items, int32_t count, int32_t columns, int32_t rows,
+                               double dx, double dy, kp_item* out, int32_t max_out, char* error, size_t error_size );
+/** what: "pad", "pin", "text" (1 point), "line", "rect", "circle" (2: centre and a point on it), "arc" (3:
+ *  start, middle, end), "poly" (3 or more). text: the text; a pad's or pin's number, NULL = the
+ *  next one; the layer of a footprint's shape, NULL = F.SilkS. out: the new item. */
+int32_t     kp_part_add( kp_part* part, const char* what, const double* xy, int32_t points, const char* text,
+                         kp_item* out, char* error, size_t error_size );
+/** Change a movement so that the first item ends on the grid. */
+void        kp_part_snap( kp_part* part, const kp_item* items, int32_t count, double grid, double* dx, double* dy );
+/** The point a selection turns about: an item's own anchor, else the middle, on the grid. */
+void        kp_part_centre( kp_part* part, const kp_item* items, int32_t count, double grid, double* x, double* y );
+
 #ifdef __cplusplus
 }
 #endif

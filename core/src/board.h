@@ -422,6 +422,8 @@ public:
     std::vector<Shape>     shapes;
     std::vector<Text>      texts;
     std::vector<char>      lockedItems; ///< top-level file item (docItem) -> 1 if locked in KiCad
+    bool                   footprintFile = false; ///< one footprint's own file: its pads, texts and
+                                                  ///< graphics are items of their own (LoadFootprintFile)
 
     std::vector<EmbeddedModel> embeddedModels;
 
@@ -472,6 +474,10 @@ void FinishLayerStack( Board& aBoard );
 
 /// Parse a .kicad_pcb (KiCad 4 .. 11) from memory. Throws kp::ParseError on fatal errors.
 void LoadBoard( Board& aBoard, const char* aData, size_t aLen );
+
+/// Parse a .kicad_mod file as an empty board that holds only the footprint, at the origin. docItem
+/// of its pads, texts, graphics and zones is the n-th list in the file. Throws kp::ParseError.
+void LoadFootprintFile( Board& aBoard, const char* aData, size_t aLen );
 
 /// Approximate an arc through three points as a polyline (including both ends).
 void ArcToPoints( Path& aOut, const Pt& aStart, const Pt& aMid, const Pt& aEnd, double aMaxErr );

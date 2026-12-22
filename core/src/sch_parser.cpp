@@ -502,6 +502,7 @@ private:
     void libSymbol( const N& n )
     {
         LibSymbol L;
+        int       items = 0;
         L.id = S( n.str( 0 ) );
 
         size_t esc;
@@ -589,25 +590,26 @@ private:
                     if( d.head() == "unit_name" )
                         L.unitNames[unit] = S( d.str( 0 ) );
                     else
-                        libItem( L, d, unit, style );
+                        libItem( L, d, unit, style, items++ );
                 }
             }
             else
             {
-                libItem( L, c, 0, 0 );
+                libItem( L, c, 0, 0, items++ );
             }
         }
 
         m_s.libSymbols[L.id] = std::move( L );
     }
 
-    void libItem( LibSymbol& L, const N& d, int unit, int style )
+    void libItem( LibSymbol& L, const N& d, int unit, int style, int item )
     {
         std::string_view k = d.head();
 
         if( k == "pin" )
         {
             LibPin p;
+            p.item = item;
             p.unit = unit;
             p.bodyStyle = style;
             p.type = pinType( d.str( 0 ) );
@@ -660,6 +662,10 @@ private:
         if( !graphic( g, d, true ) )
             return;
 
+        // (text boxes start over with a graphic of their own)
+        g.unit = unit;
+        g.bodyStyle = style;
+        g.item = item;
         L.graphics.push_back( std::move( g ) );
     }
 

@@ -279,7 +279,9 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
 
 ### Uygulama hazır olduktan sonraki büyük işler (Fatih'in kararları, 2026-12-22)
 
-Önce hafta planı ve uygulamanın yayına hazır olması; aşağıdakilere ondan önce başlanmaz.
+Önce hafta planı ve uygulamanın yayına hazır olması; aşağıdakilere ondan önce başlanmaz. İstisna:
+**anten tasarımı** 2026-12-23'te Fatih'in isteğiyle hafta planına 7. adım olarak girdi (sembol ve
+ayak izi düzenleyicisinden sonra).
 
 1. **Devre benzetimi — kesin yapılacak, ilk sırada.** KiCad'in Simulator'ı; bu belgenin ilk hâlinde
    unutulmuştu. KiCad'de olduğu için ücretsiz çekirdekte kalır.
@@ -297,7 +299,9 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    çözücü hazır). Bulunan açık kaynak örnek padne (KiCad'e yönelik, Python) GPL-3.0: gömülmez,
    kodu kopyalanmaz, sonuç karşılaştırması için çalıştırılabilir. Fatih'in bildiği başka bir yazılım
    var, adını söyleyecek.
-3. **RF: anten ve filtre tasarımı.** Kendi Rust alan çözücümüz; openEMS (GPL) yalnız karşılaştırma için.
+3. **RF: anten ve filtre tasarımı** (anten: hafta planının 7. adımı). Alan çözücü: KarpelesLab'in `ems`
+   kitaplığı (MIT, saf Rust); openEMS (GPL) yalnız karşılaştırma için. 2026-12-22 denemesi: yama anten,
+   saplama ve alçak geçiren filtrede iki program aynı sonucu verdi, `ems` 2,5–3,3 kat hızlı.
 
 Yapılmayacak: şemadaki işlemcide kod çalıştırma (Arduino / Pico; Fatih: "çok riskli"), kamerayla
 kartın üstüne bindirme (Fatih: "gerek yok").
