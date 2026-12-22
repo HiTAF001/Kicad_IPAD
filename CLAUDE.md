@@ -165,6 +165,16 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   0,02 mm'ye kadar konum farkı yuvarlama sayılır. `--relative` değiştirilmiş kopyada yalnız özgün
   projede olmayan farkları, `--dump` bütün farkları JSON satırları olarak yazar.
 - `apply_review.py` — tarayıcıda toplanan çeviri düzeltmelerini TSV'ye uygular.
+- `group_edit_check.py` — kartta dikdörtgen seçim (`kpcli pickrect`) KiCad'in `HitTest(BOX2I)`'iyle,
+  toplu taşı / döndür / sil (`kpcli edit ... moveitems|rotateitems|deleteitems`) pcbnew'in
+  Move / Rotate / Delete'iyle (2 nm; çizimler içeriğe göre, damla bölgeleri hariç), geri al bayt bayt.
+  Her kartın dikdörtgenleri kendi adıyla tohumlanır; argüman olarak kart verilebilir. Son tam koşu: bkz.
+  "Çoklu seçim" bölümü. KiCad'in python.exe'siyle.
+- `sch_group_check.py` — şemada toplu döndür / aynala: KiCad 10 demolarında bütün sayfa ve bağlı
+  gruplar, kicad-cli netlisti önce / sonra (2026-12-22: 8 demo, 54/54).
+- `cross_check.py` — ortak seçim iki yönlü; `--kicad-cli` ile hangi footprint'in bir sembole bağlı
+  olduğu KiCad'in netlistiyle (sayfa yolu + uuid) ve pcbnew'in okuduğu `(path ...)` ile (2026-12-22:
+  17 demo, 3907/4105 bağlı, 0 fark).
 Bulut oturumunda KiCad 7 (`kicad-cli`, `pcbnew` Python) ve KiCad deposu kurulmuştu; yerelde
 gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi çıktısı) dayanmalı.
 
@@ -500,6 +510,43 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   uuid'leri tutunca uygular (konumu bakmaz); bu yüzden oracle'da `project_rules` fikstürü 1 fark
   verir.
 
+### Çoklu seçim, arka yüz, pano, ortak seçim (`phase-library`, 2026-12-22, hafta planı 3. adım)
+
+- C API (`kpcore.h`, "several items at once" bloğu; `kpcore_select.cpp`): `kp_board_pick_rect`
+  (KiCad 10: soldan sağa çizilen dikdörtgen yalnız tamamen içindekileri, sağdan sola dokunduklarını
+  alır), `kp_board_selection_centre`, `kp_edit_move|rotate|flip|delete_items` (kartta birden çok öğe
+  seçim kutusunun ortası etrafında döner/çevrilir, tek footprint kendi konumu etrafında; çevirme
+  varsayılanı KiCad gibi sol-sağ), `kp_edit_place_footprint(..., back)`, `kp_sch_edit_rotate|mirror_items`
+  (şemada ortaya en yakın yarım ızgara noktası, 0,635 mm), pano: `kp_doc_copy` / `kp_sch_doc_copy`
+  (KiCad'in pano s-ifadesi; KiCad'e yapıştırılabilir), `kp_clipboard_kind`, `kp_edit_paste` /
+  `kp_sch_edit_paste` (kartta referanslar korunur, şemada KiCad'in UNIQUE_ANNOTATIONS'ı),
+  `kp_board_items_since`; ortak seçim `kp_cross_footprint` / `kp_cross_symbols`, 3B'de
+  `kp_scene3d_pick` (`kp_instance3d.footprint`).
+- Uygulamalar (iki uygulama aynı): düzenleme çubuğunda "Birden çok öğe seç" (sürükleme dikdörtgen
+  çizer: içini alan mavi düz, dokunanı alan yeşil kesikli; dokunuş öğe ekler/çıkarır; grubu sürüklemek
+  taşır), Kopyala / Yapıştır (iPad `UIPasteboard`, Android `ClipboardManager`; yapıştırılanlar son
+  dokunulan noktaya gelir ve seçili olur), grupta döndür / diğer yüze çevir / aynala / sil, grup
+  kartı (tür başına sayı, Odakla, Kopyala, Kes, diğer görünümde göster). Seçim kartında "Kartta göster"
+  / "Şemada göster"; kart ↔ şema geçişinde seçili parça öbür görünümde de seçilir (`applyCrossProbe`,
+  görünüm yüklendikten sonra); 3B'de seçili footprint'in parçaları turuncu, parçaya dokunmak seçer
+  (iPad: örnek başına renk tamponu `buffer(3)`, Metal derinliği 0..1 ile ters izdüşüm). Footprint
+  eklerken "Arka yüz" anahtarı. Demolar `multiselect`, `crossprobe`, `select3d`; CI 56–58.
+- Çekirdekte durum (2026-12-22): kartta toplu taşı / döndür / sil ve dikdörtgen seçim (`edit.cpp`
+  `MoveItems/RotateItems/DeleteItems`, `pick.cpp` `PickRect/SelectionCentre`; kilitli öğeler KiCad'in
+  varsayılanı "Skip Locked Items" gibi atlanır, ölçü KiCad'in kutusuyla seçilir), şemada toplu döndür /
+  aynala ve dikdörtgen (`sch_edit.cpp`, `sch_pick.cpp`, Antigravity'nin işi), ortak seçim
+  (`MatchSchematicToBoard`, "yalnız kartta" footprint'ler de, KiCad referansla seçer), 3B seçim
+  (`kp_scene3d_pick`, parça başına kutu + üçgenler, kartın yüzü ışını durdurur). **Henüz yer tutucu**
+  (`kpcore_select.cpp`, "not yet" döner): `kp_edit_flip_items`, `kp_edit_place_footprint(back)`
+  (Antigravity, dal `phase-library-flip`), pano (`kp_doc_copy`, `kp_sch_doc_copy`, `kp_clipboard_kind`,
+  `kp_edit_paste`, `kp_sch_edit_paste`). Uygulamalar bu düğmeleri gösteriyor; yer tutucu hata metni döner.
+- Bu sırada bulunan eski hata: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
+  `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
+  kutusuyla aynı.
+- Bilinen fark: dikdörtgen seçimde yazı kutusu çizilen harflerden, KiCad'inki yazı tipi ölçüsünden
+  (üstten hizalı yazıda ~0,2 × boy yukarıdan başlar; boş yazı da küçük bir kutudur ve seçilir). Yalnız
+  dikdörtgenin kenarı yazıya ~0,3 mm'den yakınsa fark eder.
+
 ## Bilinen eksikler
 
 - Eagle (2026-11-30'dan beri main'de, ücretsiz, yalnız görüntüleme): bakır dökümleri doldurulmuyor (hava
@@ -516,7 +563,8 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
   kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor.
-- Footprint yalnız ön yüze yerleştirilir; KiCad 11 (affine) kartlarına yerleştirme yok.
+- Footprint yalnız ön yüze yerleştirilir (arka yüz `phase-library-flip`'te); KiCad 11 (affine)
+  kartlarına yerleştirme yok.
 - KiCad birçok listede (via, bölge, footprint, effects, 3B model ...) çocuğun `(`'ını isteğe bağlı
   okur; Netloom bunu yalnız `teardrops` içinde yapar (`sexpr.cpp` `OpensImplicitList`; KiCad 10'un
   `RoyalBlue54L-Feather` demosundaki `(curved_edges no)filter_ratio 0.9)`, ctest `parse_teardrop_paren`).

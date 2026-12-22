@@ -280,6 +280,13 @@ const Footprint* footprintOf( const EditTarget& t, int aFp, std::string& err )
 } // anonymous namespace
 
 
+namespace
+{
+void mapPoints( const ItemTree& aTree, N aNode, const std::function<Pt( const Pt& )>& aMap, double aTurn,
+                std::vector<Patch>& aPatches );
+} // anonymous namespace
+
+
 bool MoveFootprint( EditTarget& t, int aFp, double dx, double dy, std::string& err )
 {
     const Footprint* fp = footprintOf( t, aFp, err );
@@ -328,7 +335,7 @@ bool MoveFootprint( EditTarget& t, int aFp, double dx, double dy, std::string& e
         return false;
     }
 
-    // footprint zones are stored in board coordinates in pre-KiCad 11 files
+    // footprint zones and dimensions are stored in board coordinates in pre-KiCad 11 files
     if( t.board.version < FIRST_FP_AFFINE_TRANSFORM )
     {
         tree.root.each( "zone",
@@ -344,6 +351,9 @@ bool MoveFootprint( EditTarget& t, int aFp, double dx, double dy, std::string& e
                                                              + FormatNumber( xy.num( 1 ) + dy ) + ")" } );
                             }
                         } );
+
+        auto shift = [&]( const Pt& p ) { return Pt( p.x + dx, p.y + dy ); };
+        tree.root.each( "dimension", [&]( N dim ) { mapPoints( tree, dim, shift, 0.0, patches ); } );
     }
 
     t.doc.Begin( TrF( "Move {0}", { fp->reference } ) );
@@ -454,6 +464,10 @@ bool RotateFootprint( EditTarget& t, int aFp, double deg, std::string& err )
                                                      "(xy " + FormatNumber( p.x ) + " " + FormatNumber( p.y ) + ")" } );
                             }
                         } );
+
+        // dimensions too, their text turning with them as a free dimension's does
+        auto turn = [&]( const Pt& p ) { return RotatePt( p, fp->pos, deg ); };
+        tree.root.each( "dimension", [&]( N dim ) { mapPoints( tree, dim, turn, deg, patches ); } );
     }
 
     t.doc.Begin( TrF( "Rotate {0}", { fp->reference } ) );

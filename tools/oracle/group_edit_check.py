@@ -52,12 +52,17 @@ def nm( p ):
 
 
 def key_shape( s ):
+    """As kpcli pickrect: start and end (rectangle corners), a polygon's first point, in nm."""
     if s.GetShape() == pcbnew.SHAPE_T_POLY and s.GetPolyShape().OutlineCount() > 0:
         p = s.GetPolyShape().Outline( 0 ).CPoint( 0 )
-    else:
-        p = s.GetStart()
+        return "shape %d %d" % ( p.x, p.y )
 
-    return "shape %.4f %.4f" % ( mm( p.x ), mm( p.y ) )
+    a, c = s.GetStart(), s.GetEnd()
+
+    if s.GetShape() == pcbnew.SHAPE_T_RECTANGLE:
+        return "shape %d %d %d %d" % ( min( a.x, c.x ), min( a.y, c.y ), max( a.x, c.x ), max( a.y, c.y ) )
+
+    return "shape %d %d %d %d" % ( a.x, a.y, c.x, c.y )
 
 
 def item_key( it ):
@@ -65,7 +70,8 @@ def item_key( it ):
     t = it.GetClass()
 
     if t == "FOOTPRINT":
-        return "footprint " + it.GetReference()
+        p = it.GetPosition()
+        return "footprint %s %d %d" % ( it.GetReference(), p.x, p.y )
 
     if t == "PCB_TRACK":
         return "track " + it.m_Uuid.AsString()
@@ -85,7 +91,7 @@ def item_key( it ):
     if t == "PCB_TEXT" or t.startswith( "PCB_DIM_" ):
         # kpcli reports a dimension by its text
         p = it.GetTextPos()
-        return "text %.4f %.4f" % ( mm( p.x ), mm( p.y ) )
+        return "text %d %d" % ( p.x, p.y )
 
     return None
 
@@ -127,8 +133,15 @@ def facts( path ):
     f = {}
 
     for fp in b.GetFootprints():
-        ref = fp.GetReference()
+        # the uuid too: several footprints may share a reference (stitching vias, logos)
+        ref = fp.GetReference() + " " + fp.m_Uuid.AsString()
         f["fp " + ref] = ( nm( fp.GetPosition() ), round( fp.GetOrientationDegrees() * 10 ) % 3600, fp.GetLayer() )
+
+        # a footprint's dimensions are kept in board coordinates in the file: they must follow the footprint
+        for d in fp.GraphicalItems():
+            if d.GetClass().startswith( "PCB_DIM_" ):
+                f["fpdim %s %s" % ( ref, d.m_Uuid.AsString() )] = ( nm( d.GetStart() ), nm( d.GetEnd() ),
+                                                                   nm( d.GetTextPos() ) )
 
         for i, pad in enumerate( fp.Pads() ):
             f["pad %s %d %s" % ( ref, i, pad.GetNumber() )] = ( nm( pad.GetPosition() ),
@@ -173,7 +186,8 @@ def facts( path ):
         else:
             shapes.append( ( "shape", d.GetLayer(), d.GetShape(), nm( d.GetStart() ), nm( d.GetEnd() ) ) )
 
-    f["drawings"] = tuple( sorted( shapes, key=repr ) )
+    # exact copies once: KiCad drops them when it saves (vme-wren: 1525 drawings -> 1523)
+    f["drawings"] = tuple( sorted( set( shapes ), key=repr ) )
     return f
 
 

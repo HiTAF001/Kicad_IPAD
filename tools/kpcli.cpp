@@ -285,6 +285,13 @@ static void printItem( kp_board* b, const kp_item& it )
 
 /// kpcli pickrect <board> x0 y0 x1 y1 in|touch: the drag selection, one line per item with a key
 /// an oracle can match (footprint reference, uuid, or the item's first point).
+/// mm -> nm as KiCad stores it (file values have at most 6 decimals), for exact keys.
+static long long nmOf( double aMM )
+{
+    return std::llround( aMM * 1e6 );
+}
+
+
 static int cmdPickRect( char** argv )
 {
     if( std::string( argv[0] ).find( ".kicad_sch" ) != std::string::npos )
@@ -314,19 +321,33 @@ static int cmdPickRect( char** argv )
 
         switch( it.type )
         {
-        case KP_ITEM_FOOTPRINT: printf( "footprint %s\n", board.footprints[k].reference.c_str() ); break;
+        case KP_ITEM_FOOTPRINT:
+            printf( "footprint %s %lld %lld\n", board.footprints[k].reference.c_str(), nmOf( board.footprints[k].pos.x ),
+                    nmOf( board.footprints[k].pos.y ) );
+            break;
         case KP_ITEM_TRACK: printf( "track %s\n", board.tracks[k].uuid.c_str() ); break;
         case KP_ITEM_ARC: printf( "arc %s\n", board.arcs[k].uuid.c_str() ); break;
         case KP_ITEM_VIA: printf( "via %s\n", board.vias[k].uuid.c_str() ); break;
         case KP_ITEM_ZONE: printf( "zone %s\n", board.zones[k].uuid.c_str() ); break;
         case KP_ITEM_SHAPE:
         {
+            // start and end (corners of a rectangle), first point of a polygon: two edges of an
+            // outline often start at the same point
             const kp::Shape& sh = board.shapes[k];
-            const kp::Pt     p = sh.type == kp::ShapeType::POLY && !sh.poly.empty() ? sh.poly[0] : sh.start;
-            printf( "shape %.4f %.4f\n", p.x, p.y );
+
+            if( sh.type == kp::ShapeType::POLY && !sh.poly.empty() )
+                printf( "shape %lld %lld\n", nmOf( sh.poly[0].x ), nmOf( sh.poly[0].y ) );
+            else if( sh.type == kp::ShapeType::RECT )
+                printf( "shape %lld %lld %lld %lld\n", nmOf( std::min( sh.start.x, sh.end.x ) ),
+                        nmOf( std::min( sh.start.y, sh.end.y ) ), nmOf( std::max( sh.start.x, sh.end.x ) ),
+                        nmOf( std::max( sh.start.y, sh.end.y ) ) );
+            else
+                printf( "shape %lld %lld %lld %lld\n", nmOf( sh.start.x ), nmOf( sh.start.y ), nmOf( sh.end.x ),
+                        nmOf( sh.end.y ) );
+
             break;
         }
-        case KP_ITEM_TEXT: printf( "text %.4f %.4f\n", board.texts[k].pos.x, board.texts[k].pos.y ); break;
+        case KP_ITEM_TEXT: printf( "text %lld %lld\n", nmOf( board.texts[k].pos.x ), nmOf( board.texts[k].pos.y ) ); break;
         default: printf( "other %d %d\n", it.type, it.index ); break;
         }
     }

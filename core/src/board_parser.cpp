@@ -1823,7 +1823,10 @@ void BoardParser::parseFootprint( N aNode )
             else if( k == "zone" )
                 parseZone( c, idx, xf );
             else if( k == "dimension" )
-                parseDimension( c, idx, xf );
+            {
+                // like footprint zones, pre-KiCad 11 files keep a footprint's dimensions in board coordinates
+                parseDimension( c, idx, m_version >= FIRST_FP_AFFINE_TRANSFORM ? xf : FpXform() );
+            }
             else if( k == "model" )
                 m_board.footprints[(size_t) idx].models.push_back( parseModel( c ) );
             else if( k == "embedded_files" )
@@ -2591,7 +2594,13 @@ void BoardParser::parseDimension( N aNode, int aFootprint, const FpXform& aXf )
 
     // dimension text
     if( N gt = aNode.find( "gr_text" ) )
-        parseText( gt, -1, FpXform() );
+    {
+        // a footprint's dimension text belongs to the footprint (not a free text)
+        parseText( gt, aFootprint, aXf );
+
+        if( aFootprint >= 0 )
+            m_board.texts.back().keepUpright = false;
+    }
 
     auto line = [&]( Pt a, Pt b )
     {
