@@ -8,8 +8,8 @@ import UniformTypeIdentifiers
 
 /// A fabrication zip, a BOM / placement CSV or a PDF written with the file exporter.
 struct ExportFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf] }
-    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf] }
+    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf, .stepModel] }
+    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf, .stepModel] }
 
     var data: Data
 

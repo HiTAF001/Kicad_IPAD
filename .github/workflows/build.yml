@@ -336,6 +336,7 @@ jobs:
           shoot 63-net-classes -NetloomOpenSample pic_programmer -NetloomDemo netclasses
           shoot 64-pdf-schematic -NetloomOpenSample pic_programmer_sch -NetloomDemo pdf
           shoot 65-pdf-film -NetloomOpenSample pic_programmer -NetloomDemo pdfhome
+          shoot 66-step -NetloomOpenSample pic_programmer -NetloomDemo step
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log.txt 2>&1 || true
           ls -la shots
 

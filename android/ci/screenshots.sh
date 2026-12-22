@@ -93,6 +93,7 @@ shoot_set() {
     shoot "${prefix}63-net-classes" --es openSample pic_programmer --es demo netclasses
     shoot "${prefix}64-pdf-schematic" --es openSample pic_programmer_sch --es demo pdf
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
+    shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
 }
 
 adb logcat -c || true

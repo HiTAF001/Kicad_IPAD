@@ -783,6 +783,16 @@ object NetloomIcons {
         }
     }
 
+    val Mechanical: ImageVector by lazy {
+        // An open box with a board in it
+        strokeIcon("Mechanical") {
+            moveTo(3f, 10f); lineTo(3f, 16f); lineTo(12f, 20.5f); lineTo(21f, 16f); lineTo(21f, 10f)
+            moveTo(12f, 14.5f); lineTo(12f, 20.5f)
+            moveTo(3f, 10f); lineTo(12f, 14.5f); lineTo(21f, 10f); lineTo(12f, 5.5f); close()
+            moveTo(8f, 10f); lineTo(12f, 12f); lineTo(16f, 10f); lineTo(12f, 8f); close()
+        }
+    }
+
     val Document: ImageVector by lazy {
         strokeIcon("Document") {
             moveTo(6f, 3.5f); lineTo(14f, 3.5f); lineTo(18.5f, 8f); lineTo(18.5f, 20.5f)

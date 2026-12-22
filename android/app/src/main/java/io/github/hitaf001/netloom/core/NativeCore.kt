@@ -567,6 +567,24 @@ object NativeCore {
     @JvmStatic
     external fun pdfNotes(pdf: Long): Array<String>
 
+    // ---- STEP output (jni_step.cpp) ---------------------------------------------------------
+
+    /**
+     * The board as a STEP file. [scene] ([sceneBuild]) gives its parts, 0 = none. [flags]: parts, origin,
+     * via holes (KP_STEP_*). Slow. Throws on errors.
+     */
+    @JvmStatic
+    external fun stepMake(board: Long, scene: Long, baseName: String, flags: IntArray, date: String): Long
+
+    @JvmStatic
+    external fun stepFree(step: Long)
+
+    @JvmStatic
+    external fun stepData(step: Long): ByteArray
+
+    @JvmStatic
+    external fun stepNotes(step: Long): Array<String>
+
     // ---- Schematic document & edits (jni_edit.cpp) ------------------------------------------
 
     /**

@@ -152,6 +152,9 @@ fun gridTitle(step: Double, offLabel: String): String {
     return "${formatMillimetres(step)} mm"
 }
 
+/** Few systems know model/step: they would add an ending of their own. */
+const val STEP_MIME_TYPE: String = "application/octet-stream"
+
 /** Side sheet (wide) or modal bottom sheet (narrow) panels. */
 enum class ActivePanel {
     LAYERS,
@@ -162,6 +165,7 @@ enum class ActivePanel {
     ERC,
     FAB,
     PDF,
+    STEP,
     IMPEDANCE,
     BOARD_SETUP,
 }
@@ -492,6 +496,7 @@ data class BoardUiState(
     val canEditStackup: Boolean get() = canEdit && !isViewOnly && board?.kind == BoardKind.PCB
     /** Schematics, boards and imported designs; Gerber files have no layers to choose from. */
     val canMakePdf: Boolean get() = board != null && !isFabricationView
+    val canMakeStep: Boolean get() = canMakePdf && !isSchematicView
     val canOpenBoardSetup: Boolean get() = board != null && board.kind == BoardKind.PCB && !isViewOnly && project?.isEagle != true
     val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
 
@@ -1063,6 +1068,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "impedance" -> ActivePanel.IMPEDANCE
         "boardsetup" -> ActivePanel.BOARD_SETUP
         "pdf" -> ActivePanel.PDF
+        "step" -> ActivePanel.STEP
         else -> null
     }
 
@@ -1237,6 +1243,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(pdfStartKind = PdfKind.HOME) }
                 openPanel(ActivePanel.PDF)
             }
+
+            "step" -> openPanel(ActivePanel.STEP)
 
             "pcbupdate" -> planPcbUpdate()
 
@@ -1865,6 +1873,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 state.activePanel == ActivePanel.DRC ||
                 state.activePanel == ActivePanel.FAB ||
                 state.activePanel == ActivePanel.PDF ||
+                state.activePanel == ActivePanel.STEP ||
                 state.activePanel == ActivePanel.BOARD_SETUP ||
                 (!keepLayers && state.activePanel == ActivePanel.ERC)
             ) {
@@ -2802,6 +2811,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (panel == ActivePanel.PDF && !state.canMakePdf) {
             return
         }
+        if (panel == ActivePanel.STEP && !state.canMakeStep) {
+            return
+        }
         if (panel == ActivePanel.ERC && !state.isSchematicView) {
             return
         }
@@ -2849,6 +2861,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (opening && panel == ActivePanel.PDF && !state.canMakePdf) {
+            return
+        }
+        if (opening && panel == ActivePanel.STEP && !state.canMakeStep) {
             return
         }
         if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
@@ -6678,7 +6693,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Saves a finished PDF via SAF `CreateDocument`. */
-    fun exportPdf(fileName: String, data: ByteArray) {
+    fun exportPdf(fileName: String, data: ByteArray) = exportOutput(fileName, "application/pdf", data)
+
+    /** Saves a finished STEP file via SAF `CreateDocument`. */
+    fun exportStep(fileName: String, data: ByteArray) = exportOutput(fileName, STEP_MIME_TYPE, data)
+
+    private fun exportOutput(fileName: String, mimeType: String, data: ByteArray) {
         if (data.isEmpty()) return
         fabExportCounter += 1
         pendingFabExportBytes = data
@@ -6687,7 +6707,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 fabExportRequest = FabExportRequest(
                     id = fabExportCounter,
                     suggestedName = fileName,
-                    mimeType = "application/pdf",
+                    mimeType = mimeType,
                 ),
             )
         }
@@ -6697,6 +6717,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun sharePdf(fileName: String, data: ByteArray) {
         if (data.isEmpty()) return
         shareBytes(fileName = fileName, mimeType = "application/pdf", data = data)
+    }
+
+    fun shareStep(fileName: String, data: ByteArray) {
+        if (data.isEmpty()) return
+        shareBytes(fileName = fileName, mimeType = STEP_MIME_TYPE, data = data)
     }
 
     fun consumeFabExportRequest() {

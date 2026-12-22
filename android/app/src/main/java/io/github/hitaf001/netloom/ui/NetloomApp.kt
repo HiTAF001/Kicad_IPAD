@@ -89,6 +89,7 @@ import io.github.hitaf001.netloom.BoardViewModel
 import io.github.hitaf001.netloom.EditSheet
 import io.github.hitaf001.netloom.ImpedancePage
 import io.github.hitaf001.netloom.PlacementSheet
+import io.github.hitaf001.netloom.STEP_MIME_TYPE
 import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.canvas.BoardCanvas
 import io.github.hitaf001.netloom.core.BoardKind
@@ -170,6 +171,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
         viewModel.finishFabExport(uri)
     }
 
+    val exportStepLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(STEP_MIME_TYPE),
+    ) { uri ->
+        viewModel.finishFabExport(uri)
+    }
+
     val exportCsvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
@@ -210,6 +217,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
             when (req.mimeType) {
                 "application/zip" -> exportZipLauncher.launch(req.suggestedName)
                 "application/pdf" -> exportPdfLauncher.launch(req.suggestedName)
+                STEP_MIME_TYPE -> exportStepLauncher.launch(req.suggestedName)
                 else -> exportCsvLauncher.launch(req.suggestedName)
             }
         } catch (_: Exception) {
@@ -814,7 +822,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 // does not stay anchored too low and push content under the navigation bar.
                                 if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
-                                    panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF
+                                    panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF ||
+                                    panel == ActivePanel.STEP
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1170,6 +1179,15 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.STEP -> StepPanel(
+            state = state,
+            buildScene = viewModel::buildScene,
+            onSave = viewModel::exportStep,
+            onShare = viewModel::shareStep,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
         ActivePanel.BOARD_SETUP -> BoardSetupPanel(
             board = state.board,
             page = state.boardSetupPage,
@@ -1470,6 +1488,21 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Document,
                                 contentDescription = pdfLabel,
                                 tint = if (state.activePanel == ActivePanel.PDF) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canMakeStep) {
+                        val stepLabel = tr("3D model (STEP)")
+                        NamedIconButton(name = stepLabel, onClick = { onOpenPanel(ActivePanel.STEP) }) {
+                            Icon(
+                                imageVector = NetloomIcons.Mechanical,
+                                contentDescription = stepLabel,
+                                tint = if (state.activePanel == ActivePanel.STEP) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -1938,6 +1971,19 @@ private fun NetloomTopBar(
                                     onClick = {
                                         showOverflowMenu = false
                                         onOpenPanel(ActivePanel.PDF)
+                                    },
+                                )
+                            }
+
+                            if (state.canMakeStep) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("3D model (STEP)")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.Mechanical, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.STEP)
                                     },
                                 )
                             }

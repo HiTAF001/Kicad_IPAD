@@ -320,6 +320,10 @@ struct ContentView: View {
                 PdfSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showStep) {
+                StepSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showNewBoard) {
                 NewBoardSheet()
                     .environmentObject(store)
@@ -698,6 +702,14 @@ struct ContentView: View {
                         store.showPdf = true
                     } label: {
                         Label("PDF output", systemImage: "doc.richtext")
+                    }
+                }
+
+                if store.canMakeStep {
+                    Button {
+                        store.showStep = true
+                    } label: {
+                        Label("3D model (STEP)", systemImage: "cube.transparent")
                     }
                 }
 

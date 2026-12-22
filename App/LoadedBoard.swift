@@ -2055,6 +2055,40 @@ extension LoadedBoard {
         let notes = (0..<kp_pdf_note_count(pdf)).map { String(cString: kp_pdf_note(pdf, $0)) }
         return PdfOutput(data: bytes.map { Data(bytes: $0, count: length) } ?? Data(), notes: notes)
     }
+
+    /// The board as a STEP file (any thread). scene: this board in 3D for its parts, nil = none.
+    func makeStep(baseName: String, settings: StepSettings, scene: StepScene?) throws -> StepOutput {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        let errorSize = 1024
+        var errorBuffer = [CChar](repeating: 0, count: errorSize)
+
+        let step: OpaquePointer? = formatter.string(from: Date()).withCString { date in
+            var options = kp_step_options()
+            options.parts = Int32(settings.parts.rawValue)
+            options.origin = Int32(settings.origin.rawValue)
+            options.via_holes = settings.viaHoles ? 1 : 0
+            options.date = date
+
+            return errorBuffer.withUnsafeMutableBufferPointer { error in
+                kp_board_step(handle, settings.parts == .none ? nil : scene?.handle, baseName, &options,
+                              error.baseAddress, errorSize)
+            }
+        }
+
+        guard let step else {
+            let message = String(cString: errorBuffer)
+            throw NetloomError.message(message.isEmpty ? String(localized: "The STEP file could not be made.") : message)
+        }
+
+        defer { kp_step_free(step) }
+
+        var length = 0
+        let bytes = kp_step_data(step, &length)
+        let notes = (0..<kp_step_note_count(step)).map { String(cString: kp_step_note(step, $0)) }
+        return StepOutput(data: bytes.map { Data(bytes: $0, count: length) } ?? Data(), notes: notes)
+    }
 }
 
 // MARK: - YH0 stackup

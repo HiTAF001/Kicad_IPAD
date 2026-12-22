@@ -183,17 +183,17 @@ fun PdfPanel(
 
             if (schematic) {
                 if (board.sheets.size > 1) {
-                    PdfPicker(
+                    OutputPicker(
                         label = tr("Sheets"),
                         current = settings.currentSheetOnly,
                         choices = listOf(false to tr("All sheets"), true to tr("This sheet")),
                         onPick = { settings = settings.copy(currentSheetOnly = it) },
                     )
                 }
-                PdfSwitch(tr("In color"), settings.color) { settings = settings.copy(color = it) }
-                PdfSwitch(tr("Border and title block"), settings.frame) { settings = settings.copy(frame = it) }
+                OutputSwitch(tr("In color"), settings.color) { settings = settings.copy(color = it) }
+                OutputSwitch(tr("Border and title block"), settings.frame) { settings = settings.copy(frame = it) }
             } else {
-                PdfPicker(
+                OutputPicker(
                     label = tr("Contents"),
                     current = settings.kind,
                     choices = listOf(
@@ -271,17 +271,17 @@ private fun PdfBoardOptions(settings: PdfSettings, onChange: (PdfSettings) -> Un
     }
 
     if (settings.kind == PdfKind.HOME) {
-        PdfSwitch(tr("Printed side lies on the copper"), settings.printOnCopper) {
+        OutputSwitch(tr("Printed side lies on the copper"), settings.printOnCopper) {
             onChange(settings.copy(printOnCopper = it))
         }
-        PdfSwitch(tr("Negative (for dry film)"), settings.negative) { onChange(settings.copy(negative = it)) }
+        OutputSwitch(tr("Negative (for dry film)"), settings.negative) { onChange(settings.copy(negative = it)) }
     } else {
-        PdfSwitch(tr("In color"), settings.color) { onChange(settings.copy(color = it)) }
-        PdfSwitch(tr("Border and title block"), settings.frame) { onChange(settings.copy(frame = it)) }
+        OutputSwitch(tr("In color"), settings.color) { onChange(settings.copy(color = it)) }
+        OutputSwitch(tr("Border and title block"), settings.frame) { onChange(settings.copy(frame = it)) }
         if (settings.kind == PdfKind.LAYERS) {
-            PdfSwitch(tr("Mirror the back layers"), settings.mirrorBack) { onChange(settings.copy(mirrorBack = it)) }
+            OutputSwitch(tr("Mirror the back layers"), settings.mirrorBack) { onChange(settings.copy(mirrorBack = it)) }
         }
-        PdfPicker(
+        OutputPicker(
             label = tr("Scale"),
             current = settings.trueSize,
             choices = listOf(true to tr("True size (1:1)"), false to tr("Fit the page")),
@@ -290,7 +290,7 @@ private fun PdfBoardOptions(settings: PdfSettings, onChange: (PdfSettings) -> Un
     }
 
     if (settings.kind != PdfKind.ASSEMBLY) {
-        PdfPicker(
+        OutputPicker(
             label = tr("Holes"),
             current = settings.holes,
             choices = listOf(
@@ -303,7 +303,7 @@ private fun PdfBoardOptions(settings: PdfSettings, onChange: (PdfSettings) -> Un
     }
 
     if (settings.kind == PdfKind.HOME || !settings.frame) {
-        PdfPicker(
+        OutputPicker(
             label = tr("Paper"),
             current = settings.paper,
             choices = PdfPaper.entries.map { it to it.title },
@@ -314,69 +314,66 @@ private fun PdfBoardOptions(settings: PdfSettings, onChange: (PdfSettings) -> Un
 
 @Composable
 private fun PdfPreview(shown: PreviewPage?, running: Boolean, error: String?, onPage: (Int) -> Unit) {
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(280.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (shown != null) {
-            Image(
-                bitmap = shown.bitmap.asImageBitmap(),
-                contentDescription = tr("PDF output"),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(10.dp)
-                    .alpha(if (running) 0.4f else 1f),
-            )
-
-            if (shown.count > 1) {
-                Row(
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(250.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (shown != null) {
+                Image(
+                    bitmap = shown.bitmap.asImageBitmap(),
+                    contentDescription = tr("PDF output"),
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 6.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                            MaterialTheme.shapes.large,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val previous = tr("Previous page")
-                    val next = tr("Next page")
-                    NamedIconButton(name = previous, onClick = { onPage((shown.index - 1).coerceAtLeast(0)) }) {
-                        Icon(NetloomIcons.ChevronLeft, contentDescription = previous, modifier = Modifier.size(20.dp))
-                    }
-                    Text(
-                        text = "${shown.index + 1} / ${shown.count}",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    NamedIconButton(
-                        name = next,
-                        onClick = { onPage((shown.index + 1).coerceAtMost(shown.count - 1)) },
-                    ) {
-                        Icon(NetloomIcons.ChevronRight, contentDescription = next, modifier = Modifier.size(20.dp))
-                    }
-                }
+                        .fillMaxSize()
+                        .padding(10.dp)
+                        .alpha(if (running) 0.4f else 1f),
+                )
+            } else if (error != null) {
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(24.dp),
+                )
             }
-        } else if (error != null) {
-            Text(
-                text = error,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(24.dp),
-            )
+
+            if (running) {
+                CircularProgressIndicator()
+            }
         }
 
-        if (running) {
-            CircularProgressIndicator()
+        if (shown != null && shown.count > 1) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val previous = tr("Previous page")
+                val next = tr("Next page")
+                NamedIconButton(name = previous, onClick = { onPage((shown.index - 1).coerceAtLeast(0)) }) {
+                    Icon(NetloomIcons.ChevronLeft, contentDescription = previous, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    text = "${shown.index + 1} / ${shown.count}",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                NamedIconButton(
+                    name = next,
+                    onClick = { onPage((shown.index + 1).coerceAtMost(shown.count - 1)) },
+                ) {
+                    Icon(NetloomIcons.ChevronRight, contentDescription = next, modifier = Modifier.size(20.dp))
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun PdfSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun OutputSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -417,7 +414,7 @@ private fun PdfLayerRow(title: String, chosen: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun <T> PdfPicker(label: String, current: T, choices: List<Pair<T, String>>, onPick: (T) -> Unit) {
+internal fun <T> OutputPicker(label: String, current: T, choices: List<Pair<T, String>>, onPick: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Row(

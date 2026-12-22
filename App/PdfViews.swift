@@ -157,11 +157,13 @@ struct PdfSheet: View {
                     Button("Done") { dismiss() }
                 }
 
-                ToolbarItemGroup(placement: .confirmationAction) {
+                ToolbarItem(placement: .primaryAction) {
                     if let shareURL, !running {
                         ShareLink(item: shareURL)
                     }
+                }
 
+                ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { showExporter = true }
                         .disabled(output == nil || running)
                 }
