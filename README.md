@@ -97,6 +97,7 @@ Install onto your iPad using Windows or macOS via one of the following methods:
 - **Editing:** Tap the pencil icon in the top right. In edit mode, tapping a pad selects its footprint. The top bar provides undo/redo, rotate, delete, reference/value, track width, via size, grid spacing, and save.
 - **Routing:** Tap the pencil-tip icon on the edit bar. Apple Pencil draws tracks while fingers pan (or one finger draws, two fingers pan). Tracks snap to 45° on release.
 - **DRC & Exports:** Tap the shield icon to run the Design Rule Checker; tap the box icon to generate fabrication exports (Gerber, Drill, BOM, CPL).
+- **PDF:** The menu's **PDF output** makes schematic PDFs with bookmarks, layer pages, assembly drawings, and true-size films for making a board at home.
 - **Opening Files:** Use the **Open** button to select files via Files, iCloud Drive, OneDrive, or AirDrop. You can also share a `.kicad_pcb` directly to Netloom.
 - **Gerber & Eagle:** Open full Gerber sets by selecting multiple files, a folder, or a ZIP. For Eagle, select individual `.brd` / `.sch` files, or open their containing folder to link them.
 - **Schematics:** Select the **project folder** to load all hierarchical sheets and the matching PCB simultaneously, enabling the **Board / Schematic** toolbar toggle. Use the sheet stack icon to browse sheets, or tap sheet pins and hierarchical labels to traverse nets across sheets.

@@ -191,6 +191,12 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   projesinde rastgele düzenlemeler; yazılan `.kicad_pro` KiCad'in diziliminde harfi harfine beklenen mi,
   pcbnew kısıtları, sınıfları ve genişlik listesini aynı okuyor mu, KiCad projeyi kaydedince korunuyor
   mu, kabul edilmeyecek değerler reddediliyor mu; projesiz kart da. KiCad'in python.exe'siyle.
+- `pdf_check.py` — PDF çıktısı KiCad 10'un PDF'iyle (400 dpi, 1 piksel pay; pypdfium2 + numpy olan bir
+  Python'la, yazılar KiCad'in python.exe'siyle silinir, çünkü KiCad PDF'te başka bir yazı tipi kullanır).
+  2026-12-22: 17 demo kartının 15'i, 35 demo şemasının 32'si aynı. Kalanlar: KiCad çapı çizgisinden ince
+  daireleri PDF'te fazla büyük basıyor (iki kart; Gerber'i bizimkiyle aynı); şemada resimler, net sınıfı
+  renkleri ve özel çizim sayfası (`.kicad_wks`) Netloom'da yok. Bakırsız deliği KiCad bakır sayfasında
+  dolu basar, Netloom (Gerber gibi) boş bırakır.
 - `sch_clipboard_check.py` — şema panosu, `kicad-cli` ile (şemada pcbnew yok): Netloom'un kopyası
   kaynağın başlığıyla sarılıp `sch upgrade` ile KiCad'e yükletilir, kaydırılmış asıllarla öğe öğe
   (UUID'siz) karşılaştırılır; yapıştırma (aynı sayfada boş yere ve başka bir demoya) sonrası `sch upgrade`,
@@ -598,7 +604,17 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   desenler, hazır genişlik / via / çift listeleri), dokunulmayan baytlar aynı kalır; proje dosyası yoksa
   en küçük geçerlisini üretir. Hazır listelerde ilk sıra her zaman "net sınıfından" demektir. Bir sınıfın
   çapı ile deliği birlikte değişirken sıra önemli: yeni çap eski delikten büyükse önce çap, değilse önce
-  delik. ctest `rules_edit`. **Uygulama ekranları henüz yok.**
+  delik. ctest `rules_edit`. Uygulamada: menüde "Board setup" (`App/BoardSetupViews.swift`,
+  `ui/BoardSetupViews.kt`, `cpp/jni_rules.cpp`); proje klasörden açıldıysa `.kicad_pro`'ya yazar, tek
+  dosyada dışa aktarır. CI görüntüleri 62 ve 63.
+- 5. adımın ilk yarısı, PDF (aynı dal, 2026-12-22): `pdf.*`, `vec_list.h`, `kp_sch_pdf`, `kp_board_pdf`,
+  `kpcli pdf | pdfcheck`, ctest `pdf_output`. Çizgi olarak yazılır (resim değil), gerçek ölçekte, yazılar
+  aranabilir (Type 3, boş harfler); şemada yer imleri ve alt sayfa bağlantıları. Şema ekrandakiyle aynı
+  kodla çizilir (`Acc::rec`), kart katmanları kendi Gerber'inden (`GerberForLayer` → `LoadFabFiles`):
+  film, üreticiye giden dosyadan farklı olamaz. Sayfa listesi `"B.Cu,Edge.Cuts;~F.Cu"`; `~` o sayfayı
+  aynalar. Uygulamada: menüde "PDF output" (`App/PdfViews.swift`, `ui/PdfViews.kt`, `core/PdfOutput.kt`,
+  `cpp/jni_pdf.cpp`): katman sayfaları, montaj çizimi, evde kart yapımı için film (siyah, 1:1, delme
+  işareti, negatif, üst yüz aynalı). CI 64 ve 65. İkinci yarısı STEP çıktısı: henüz yok.
 - Bu sırada bulunan eski hatalar: aligned ölçünün çizgisi noktaların ters tarafına çiziliyordu (KiCad
   `(-dy, dx)` yönünde öteler; orthogonal +y / +x). KiCad 10 demolarındaki 37 ölçünün 37'si artık KiCad'in
   kutusuyla aynı. Footprint'in içindeki ölçüler (KiCad 11 öncesi dosyada kart koordinatında, bölgeler
@@ -617,6 +633,7 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
 
 - KiCad 5 `.sch` (eski biçim) desteklenmiyor; şema KiCad 6–10.
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).
+- Şemada net sınıfı renkleri (`schematic_color`) ve özel çizim sayfası (`.kicad_wks`) uygulanmıyor.
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
 - `.kicad_dru`'dan iz genişliği / via çapı / delik kuralları ile çift aralığı / bağlanmamış uzunluk
