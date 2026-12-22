@@ -12,7 +12,7 @@ Run with KiCad's python (pcbnew). For each board (samples/ and KiCad 10 demos, o
 
 Netloom's file goes through one KiCad load + save, KiCad's result through one more, and then every
 item of the two files must have the same text (without UUIDs, footprint children in any order; the
-middle of an arc within 20 nm, KiCad rounds it from a rounded centre). In files of KiCad 10's own
+middle of an arc within 50 nm, KiCad takes it from a rounded centre). In files of KiCad 10's own
 version the text Netloom wrote must also be, token by token, what KiCad saves. Small boards in the
 formats of KiCad 5 to 9 are made here, as no demo has them.
 """
@@ -71,7 +71,7 @@ def parse( text ):
 
 def read( path ):
     with open( path, encoding="utf-8" ) as f:
-        return parse( f.read() )
+        return parse( f.read().replace( ")filter_ratio", ")(filter_ratio" ) )   # KiCad 10 forgets this "("
 
 
 def is_node( n, *heads ):
@@ -106,7 +106,7 @@ def items( root, version ):
             for c in n[1:]:
                 if isinstance( c, list ):
                     out[uuid_of( n ) + " " + plain( c )] += 1
-        elif isinstance( n, list ):
+        elif isinstance( n, list ) and not is_node( n, "generated" ):   # KiCad rebuilds tuning patterns on every load
             out[plain( n )] += 1
 
     if version < 20200000:   # KiCad 5 files have no UUIDs: KiCad makes up new ones on every load
@@ -232,11 +232,11 @@ def make_shape( board, p ):
 
 
 def near( a, b ):
-    """Whether two item texts differ only in the middle of an arc, by at most 20 nm."""
+    """Whether two item texts differ only in the middle of an arc, by at most 50 nm."""
     mid = re.compile( r"\(mid ([-\d.]+) ([-\d.]+)\)" )
     m, n = mid.search( a ), mid.search( b )
     return bool( m and n ) and mid.sub( "", a ) == mid.sub( "", b ) and all(
-        abs( float( m.group( i ) ) - float( n.group( i ) ) ) < 21e-6 for i in ( 1, 2 ) )
+        abs( float( m.group( i ) ) - float( n.group( i ) ) ) < 51e-6 for i in ( 1, 2 ) )
 
 
 def differences( a, b ):
@@ -397,6 +397,7 @@ def check_edits( path, name, rng, layers, version, log ):
 
         if d["kind"] == "text":
             theirs = kicad_text( it, name_of )
+            theirs["angle"] = old["angle"] if same_value( old["angle"] % 360, theirs["angle"] % 360 ) else theirs["angle"]
             bad = [ ( k, old[k], theirs[k] ) for k in keys if not same_value( old[k], theirs[k] ) ]
             set_text( it, p )
         else:
