@@ -665,4 +665,5 @@
     <string name="t_knockout">Knockout</string>
     <string name="t_visible">Visible</string>
     <string name="t_straight_line">Straight line</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Tap to set the points of the shape</string>
 </resources>

@@ -175,7 +175,7 @@ struct SelectionCard: View {
                 Button {
                     store.openTextProperties()
                 } label: {
-                    Label("Text properties", systemImage: "textformat")
+                    Label("Text properties", systemImage: "slider.horizontal.3")
                         .font(.callout)
                 }
                 .buttonStyle(.bordered)
@@ -185,7 +185,7 @@ struct SelectionCard: View {
                 Button {
                     store.openShapeProperties()
                 } label: {
-                    Label("Shape properties", systemImage: "square.on.circle")
+                    Label("Shape properties", systemImage: "slider.horizontal.3")
                         .font(.callout)
                 }
                 .buttonStyle(.bordered)

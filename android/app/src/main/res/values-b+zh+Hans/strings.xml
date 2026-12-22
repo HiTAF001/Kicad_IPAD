@@ -664,4 +664,5 @@
     <string name="t_knockout">镂空</string>
     <string name="t_visible">可见</string>
     <string name="t_straight_line">直线</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">点按以放置形状的点</string>
 </resources>

@@ -664,4 +664,5 @@
     <string name="t_knockout">Ausgespart</string>
     <string name="t_visible">Sichtbar</string>
     <string name="t_straight_line">Gerade Linie</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Tippe, um die Punkte der Form zu setzen</string>
 </resources>

@@ -2118,6 +2118,21 @@ private fun StatusBar(
                     )
                 }
 
+                state.editMode && state.shapeDrawTool != null -> {
+                    Icon(
+                        imageVector = NetloomIcons.Graphic,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = tr("Tap to set the points of the shape"),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+
                 state.editMode && state.editFootprint != null -> {
                     Icon(
                         imageVector = NetloomIcons.GestureDrag,

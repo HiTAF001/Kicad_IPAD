@@ -664,4 +664,5 @@
     <string name="t_knockout">抜き文字</string>
     <string name="t_visible">表示</string>
     <string name="t_straight_line">直線</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">タップして図形の点を置きます</string>
 </resources>

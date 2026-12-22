@@ -670,5 +670,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Knockout" -> R.string.t_knockout
     "Visible" -> R.string.t_visible
     "Straight line" -> R.string.t_straight_line
+    "Tap to set the points of the shape" -> R.string.t_tap_to_set_the_points_of_the_shape
     else -> null
 }

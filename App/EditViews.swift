@@ -115,11 +115,11 @@ struct EditBar: View {
                     store.openZoneProperties()
                 }
             } else if store.selectedEditableTextProps != nil {
-                barButton(String(localized: "Text properties"), "textformat", enabled: true) {
+                barButton(String(localized: "Text properties"), "slider.horizontal.3", enabled: true) {
                     store.openTextProperties()
                 }
             } else if store.selectedEditableShapeProps != nil {
-                barButton(String(localized: "Shape properties"), "square.on.circle", enabled: true) {
+                barButton(String(localized: "Shape properties"), "slider.horizontal.3", enabled: true) {
                     store.openShapeProperties()
                 }
             }

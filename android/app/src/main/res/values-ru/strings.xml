@@ -664,4 +664,5 @@
     <string name="t_knockout">Выворотка</string>
     <string name="t_visible">Видимый</string>
     <string name="t_straight_line">Прямая линия</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Касайтесь, чтобы поставить точки фигуры</string>
 </resources>

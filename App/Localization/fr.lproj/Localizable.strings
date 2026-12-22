@@ -114,6 +114,7 @@
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";
 "Tap corners of the zone" = "Touchez les sommets de la zone";
 "Draw from a pin or wire end" = "Tracez depuis une broche ou une extrémité de fil";
+"Tap to set the points of the shape" = "Touchez pour placer les points de la forme";
 "Drag the footprint to move it · %@" = "Faites glisser l’empreinte pour la déplacer · %@";
 "Editing: select a footprint, track, via, zone or text" = "Édition : sélectionnez une empreinte, une piste, un via, une zone ou un texte";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Des fichiers de sous-feuilles manquent : ouvrez le dossier du projet pour voir toutes les feuilles";

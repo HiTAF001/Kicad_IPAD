@@ -114,6 +114,7 @@
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 파일이 다른 앱이나 다른 기기에서 변경되었습니다(예: iCloud Drive 또는 OneDrive를 통해).";
 "Tap corners of the zone" = "영역의 모서리를 탭하세요";
 "Draw from a pin or wire end" = "핀이나 와이어 끝에서 그리세요";
+"Tap to set the points of the shape" = "탭하여 도형의 점을 놓으세요";
 "Drag the footprint to move it · %@" = "풋프린트를 끌어서 이동 · %@";
 "Editing: select a footprint, track, via, zone or text" = "편집: 풋프린트, 트랙, 비아, 영역 또는 텍스트를 선택하세요";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "일부 하위 시트 파일이 없습니다. 모든 시트를 보려면 프로젝트 폴더를 여세요";

@@ -798,6 +798,9 @@ struct ContentView: View {
                     store.schPlaceTool = nil
                 }
                 .font(.body)
+            } else if store.editMode && store.shapeDrawTool != nil {
+                Image(systemName: "square.on.circle")
+                Text("Tap to set the points of the shape")
             } else if store.editMode && store.isSchematicView {
                 Image(systemName: "hand.draw")
                 Text(store.schematicEditItem != nil

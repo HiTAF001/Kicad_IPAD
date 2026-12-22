@@ -664,4 +664,5 @@
     <string name="t_knockout">넉아웃</string>
     <string name="t_visible">표시</string>
     <string name="t_straight_line">직선</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">탭하여 도형의 점을 놓으세요</string>
 </resources>

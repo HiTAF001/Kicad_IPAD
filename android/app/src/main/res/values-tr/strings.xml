@@ -664,4 +664,5 @@
     <string name="t_knockout">Oyma</string>
     <string name="t_visible">Görünür</string>
     <string name="t_straight_line">Çizgi</string>
+    <string name="t_tap_to_set_the_points_of_the_shape">Şeklin noktalarını dokunarak koy</string>
 </resources>

@@ -114,6 +114,7 @@
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";
 "Tap corners of the zone" = "点击区域拐角";
 "Draw from a pin or wire end" = "从引脚或导线端点开始绘制";
+"Tap to set the points of the shape" = "点按以放置形状的点";
 "Drag the footprint to move it · %@" = "拖动封装以移动 · %@";
 "Editing: select a footprint, track, via, zone or text" = "编辑：选择封装、走线、过孔、区域或文字";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "缺少部分子图纸文件：打开项目文件夹以查看所有图纸";

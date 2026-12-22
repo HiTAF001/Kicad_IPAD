@@ -114,6 +114,7 @@
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
 "Tap corners of the zone" = "Bölgenin köşelerine dokun";
 "Draw from a pin or wire end" = "Pinden ya da tel ucundan çiz";
+"Tap to set the points of the shape" = "Şeklin noktalarını dokunarak koy";
 "Drag the footprint to move it · %@" = "Footprint'i sürükleyerek taşı · %@";
 "Editing: select a footprint, track, via, zone or text" = "Düzenleme: footprint, pist, via, bölge ya da yazı seç";
 "Some sub-sheet files are missing: open the project folder to see every sheet" = "Bazı alt sayfa dosyaları eksik: tüm sayfaları görmek için proje klasörünü aç";
