@@ -176,6 +176,457 @@ Patch rewriteAt( const ItemTree& t, N at, const Pt* aNewPos, const double* aDelt
     return { at.begin(), at.end(), text };
 }
 
+/// Patch an "(at x y [angle] [extra...])" node to a specific position and angle.
+Patch rewriteAtSetAngle( const ItemTree& t, N at, const Pt* aNewPos, double aNewAngle, bool aKeepZero )
+{
+    double      x = aNewPos ? aNewPos->x : at.num( 0 );
+    double      y = aNewPos ? aNewPos->y : at.num( 1 );
+    N           a = at.arg( 2 );
+    bool        hasAngle = a && a.isNumber();
+    std::string extra;
+
+    for( N c = hasAngle ? a.next() : at.arg( 2 ); c; c = c.next() )
+        extra += " " + std::string( t.body, c.begin(), c.end() - c.begin() );
+
+    double      na = normalizeAngle( aNewAngle );
+    std::string angleText = ( na != 0.0 || aKeepZero ) ? FormatNumber( na ) : std::string();
+    std::string text = atText( "at", x, y, angleText );
+    text.insert( text.size() - 1, extra );
+    return { at.begin(), at.end(), text };
+}
+
+Pt mirrorPt( const Pt& p, const Pt& aCentre, bool aLeftRight )
+{
+    return aLeftRight ? Pt( 2.0 * aCentre.x - p.x, p.y ) : Pt( p.x, 2.0 * aCentre.y - p.y );
+}
+
+/// Opposite side layer name (F.Cu <-> B.Cu, In1.Cu <-> In(n-2).Cu, F.SilkS <-> B.SilkS ...).
+std::string flipLayerName( const Board& aBoard, std::string_view aName )
+{
+    if( aName.find( '*' ) != std::string_view::npos || aName.find( '&' ) != std::string_view::npos )
+        return std::string( aName );
+
+    int idx = aBoard.LayerIndex( std::string( aName ) );
+
+    if( idx >= 0 && idx < (int) aBoard.layers.size() )
+    {
+        const Layer& L = aBoard.layers[(size_t) idx];
+
+        if( L.kind == LayerKind::COPPER && L.copperOrder >= 0 )
+        {
+            const int n = (int) aBoard.copperStack.size();
+
+            if( n > 0 && L.copperOrder < n )
+            {
+                const Layer& opp = aBoard.layers[(size_t) aBoard.copperStack[(size_t) ( n - 1 - L.copperOrder )]];
+                return opp.fileName.empty() ? opp.canonical : opp.fileName;
+            }
+
+            return std::string( aName );
+        }
+
+        if( L.side != 0 )
+        {
+            for( const Layer& opp : aBoard.layers )
+            {
+                if( opp.kind == L.kind && opp.side == -L.side )
+                    return opp.fileName.empty() ? opp.canonical : opp.fileName;
+            }
+        }
+
+        return std::string( aName );
+    }
+
+    if( aName.size() >= 2 && aName[1] == '.' )
+    {
+        if( aName[0] == 'F' )
+            return "B" + std::string( aName.substr( 1 ) );
+
+        if( aName[0] == 'B' )
+            return "F" + std::string( aName.substr( 1 ) );
+    }
+
+    return std::string( aName );
+}
+
+std::string formatLayerToken( N aTok, const std::string& aName )
+{
+    if( aTok.isString() || aName.find( ' ' ) != std::string::npos )
+        return QuoteString( aName );
+
+    return aName;
+}
+
+/// Flip layer name(s) inside "(layer ...)", "(layers ...)" or "(zone_layer_connections ...)".
+/// Returns true if any layer name changed.
+bool patchLayerNode( const Board& aBoard, N aNode, std::vector<Patch>& aPatches )
+{
+    bool changed = false;
+
+    for( N c = aNode.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isAtom() )
+            continue;
+
+        std::string_view oldName = c.text();
+        std::string      newName = flipLayerName( aBoard, oldName );
+
+        if( newName != oldName )
+        {
+            aPatches.push_back( { c.begin(), c.end(), formatLayerToken( c, newName ) } );
+            changed = true;
+        }
+    }
+
+    return changed;
+}
+
+/// Flip a via's "(layers A B)" keeping the upper copper layer first (through vias stay unchanged).
+void patchViaLayers( const Board& aBoard, N aLayers, std::vector<Patch>& aPatches )
+{
+    std::vector<N>           toks;
+    std::vector<std::string> names;
+
+    for( N c = aLayers.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isAtom() )
+            continue;
+
+        toks.push_back( c );
+        names.push_back( flipLayerName( aBoard, c.text() ) );
+    }
+
+    if( toks.size() == 2 )
+    {
+        int ia = aBoard.LayerIndex( names[0] );
+        int ib = aBoard.LayerIndex( names[1] );
+
+        if( ia >= 0 && ib >= 0 && aBoard.layers[(size_t) ia].copperOrder >= 0
+            && aBoard.layers[(size_t) ib].copperOrder >= 0
+            && aBoard.layers[(size_t) ia].copperOrder > aBoard.layers[(size_t) ib].copperOrder )
+        {
+            std::swap( names[0], names[1] );
+        }
+    }
+
+    for( size_t i = 0; i < toks.size(); ++i )
+    {
+        if( names[i] != toks[i].text() )
+            aPatches.push_back( { toks[i].begin(), toks[i].end(), formatLayerToken( toks[i], names[i] ) } );
+    }
+}
+
+/// Whitespace preceding the last list child of aParent, or " " if none.
+std::string childIndentOf( const ItemTree& aTree, N aParent )
+{
+    N last;
+
+    for( N c = aParent.first(); c; c = c.next() )
+    {
+        if( c.isList() )
+            last = c;
+    }
+
+    if( !last )
+        return " ";
+
+    size_t b = last.begin();
+    size_t a = b;
+
+    while( a > 0 && ( aTree.body[a - 1] == ' ' || aTree.body[a - 1] == '\t' || aTree.body[a - 1] == '\n'
+                      || aTree.body[a - 1] == '\r' ) )
+        --a;
+
+    std::string ws = aTree.body.substr( a, b - a );
+    return ws.empty() ? " " : ws;
+}
+
+/// Remove aNode along with its preceding whitespace.
+void removeNodeWithSpace( const ItemTree& aTree, N aNode, std::vector<Patch>& aPatches )
+{
+    size_t a = aNode.begin();
+
+    while( a > 0 && ( aTree.body[a - 1] == ' ' || aTree.body[a - 1] == '\t' || aTree.body[a - 1] == '\n'
+                      || aTree.body[a - 1] == '\r' ) )
+        --a;
+
+    aPatches.push_back( { a, aNode.end(), std::string() } );
+}
+
+/// Flip text justification (left<->right, top<->bottom) and/or toggle "mirror" inside "(effects ...)".
+void patchTextEffects( const ItemTree& aTree, N aText, bool aFlipJustify, bool aToggleMirror,
+                       std::vector<Patch>& aPatches )
+{
+    if( !aFlipJustify && !aToggleMirror )
+        return;
+
+    N eff = aText.find( "effects" );
+    N just = eff ? eff.find( "justify" ) : N();
+
+    if( just )
+    {
+        bool                     hasMirror = false;
+        std::vector<std::string> words;
+
+        for( N c = just.arg( 0 ); c; c = c.next() )
+        {
+            std::string w( c.text() );
+
+            if( w == "mirror" )
+            {
+                hasMirror = true;
+                continue;
+            }
+
+            if( aFlipJustify )
+            {
+                if( w == "left" )        w = "right";
+                else if( w == "right" )  w = "left";
+                else if( w == "top" )    w = "bottom";
+                else if( w == "bottom" ) w = "top";
+            }
+
+            words.push_back( std::move( w ) );
+        }
+
+        bool wantMirror = aToggleMirror ? !hasMirror : hasMirror;
+
+        if( wantMirror )
+            words.push_back( "mirror" );
+
+        if( words.empty() )
+        {
+            removeNodeWithSpace( aTree, just, aPatches );
+        }
+        else
+        {
+            std::string text = "(justify";
+
+            for( const std::string& w : words )
+                text += " " + w;
+
+            text += ")";
+
+            if( text != std::string_view( aTree.body.data() + just.begin(), just.end() - just.begin() ) )
+                aPatches.push_back( { just.begin(), just.end(), std::move( text ) } );
+        }
+    }
+    else if( aToggleMirror )
+    {
+        if( eff )
+        {
+            N last;
+
+            for( N c = eff.first(); c; c = c.next() )
+                last = c;
+
+            std::string ind = childIndentOf( aTree, eff );
+            aPatches.push_back( { last.end(), last.end(), ind + "(justify mirror)" } );
+        }
+        else if( aText.end() > aText.begin() )
+        {
+            size_t pos = aText.end() - 1;
+            aPatches.push_back( { pos, pos, " (effects (justify mirror))" } );
+        }
+    }
+}
+
+/// Patch a "(gr_arc ...)" or "(fp_arc ...)" node under a point reflection (swaps start and end).
+void flipArcNode( N aArc, const std::function<Pt( const Pt& )>& aMap, std::vector<Patch>& aPatches )
+{
+    N st = aArc.find( "start" );
+    N mid = aArc.find( "mid" );
+    N en = aArc.find( "end" );
+
+    if( st && mid && en )
+    {
+        Pt pStart = aMap( Pt( en.num( 0 ), en.num( 1 ) ) );
+        Pt pMid = aMap( Pt( mid.num( 0 ), mid.num( 1 ) ) );
+        Pt pEnd = aMap( Pt( st.num( 0 ), st.num( 1 ) ) );
+        aPatches.push_back( { st.arg( 0 ).begin(), st.arg( 1 ).end(),
+                              FormatNumber( pStart.x ) + " " + FormatNumber( pStart.y ) } );
+        aPatches.push_back( { mid.arg( 0 ).begin(), mid.arg( 1 ).end(),
+                              FormatNumber( pMid.x ) + " " + FormatNumber( pMid.y ) } );
+        aPatches.push_back( { en.arg( 0 ).begin(), en.arg( 1 ).end(),
+                              FormatNumber( pEnd.x ) + " " + FormatNumber( pEnd.y ) } );
+        return;
+    }
+
+    // legacy KiCad 4/5 arc: (start cx cy) (end ex ey) (angle sweep)
+    for( N p : { st, en } )
+    {
+        if( p && p.arg( 0 ).isNumber() && p.arg( 1 ).isNumber() )
+        {
+            Pt mp = aMap( Pt( p.num( 0 ), p.num( 1 ) ) );
+            aPatches.push_back( { p.arg( 0 ).begin(), p.arg( 1 ).end(),
+                                  FormatNumber( mp.x ) + " " + FormatNumber( mp.y ) } );
+        }
+    }
+
+    if( N ang = aArc.find( "angle" ) )
+    {
+        if( ang.arg( 0 ).isNumber() )
+            aPatches.push_back( { ang.arg( 0 ).begin(), ang.arg( 0 ).end(), FormatNumber( -ang.num( 0 ) ) } );
+    }
+}
+
+/// Recursively map geometry point nodes (start, end, mid, center, xy) under a reflection.
+void flipPointsRec( N aNode, const std::function<Pt( const Pt& )>& aMap, std::vector<Patch>& aPatches )
+{
+    for( N c = aNode.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "gr_arc" || h == "fp_arc" )
+        {
+            flipArcNode( c, aMap, aPatches );
+        }
+        else if( h == "start" || h == "end" || h == "mid" || h == "center" || h == "xy" )
+        {
+            N ax = c.arg( 0 ), ay = c.arg( 1 );
+
+            if( ax.isNumber() && ay.isNumber() )
+            {
+                Pt p = aMap( Pt( c.num( 0 ), c.num( 1 ) ) );
+                aPatches.push_back( { ax.begin(), ay.end(), FormatNumber( p.x ) + " " + FormatNumber( p.y ) } );
+            }
+        }
+        else if( h != "render_cache" )
+        {
+            flipPointsRec( c, aMap, aPatches );
+        }
+    }
+}
+
+/// Patch or insert/remove "(angle ...)" inside a text box node.
+void patchTextBoxAngle( const ItemTree& aTree, N aBox, double aNewAngle, std::vector<Patch>& aPatches )
+{
+    double na = normalizeAngle( aNewAngle );
+    N      ang = aBox.find( "angle" );
+
+    if( ang )
+    {
+        if( na == 0.0 )
+            removeNodeWithSpace( aTree, ang, aPatches );
+        else
+            aPatches.push_back( { ang.begin(), ang.end(), "(angle " + FormatNumber( na ) + ")" } );
+    }
+    else if( na != 0.0 )
+    {
+        N anchor = aBox.find( "margins" );
+
+        if( !anchor )
+            anchor = aBox.find( "end" );
+
+        if( !anchor )
+            anchor = aBox.find( "pts" );
+
+        if( !anchor )
+            anchor = aBox.arg( 0 );
+
+        if( anchor )
+        {
+            std::string ind = childIndentOf( aTree, aBox );
+            aPatches.push_back( { anchor.end(), anchor.end(), ind + "(angle " + FormatNumber( na ) + ")" } );
+        }
+    }
+}
+
+/// Swap top/bottom chamfered corners on a pad (Y mirror in pad-local frame).
+void patchPadChamfer( N aChamfer, std::vector<Patch>& aPatches )
+{
+    for( N c = aChamfer.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isAtom() )
+            continue;
+
+        std::string_view w = c.text();
+        const char*      rep = nullptr;
+
+        if( w == "top_left" )          rep = "bottom_left";
+        else if( w == "bottom_left" )  rep = "top_left";
+        else if( w == "top_right" )    rep = "bottom_right";
+        else if( w == "bottom_right" ) rep = "top_right";
+
+        if( rep )
+            aPatches.push_back( { c.begin(), c.end(), rep } );
+    }
+}
+
+/// Mirror pad-local geometry (drill offset, rect_delta, chamfer, custom primitives) across Y.
+void flipPadGeomNodes( N aContainer, std::vector<Patch>& aPatches )
+{
+    auto negY = []( const Pt& p ) { return Pt( p.x, -p.y ); };
+
+    for( N c = aContainer.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "drill" )
+        {
+            if( N off = c.find( "offset" ) )
+            {
+                N ax = off.arg( 0 ), ay = off.arg( 1 );
+
+                if( ax.isNumber() && ay.isNumber() )
+                {
+                    aPatches.push_back( { ax.begin(), ay.end(),
+                                          FormatNumber( off.num( 0 ) ) + " " + FormatNumber( -off.num( 1 ) ) } );
+                }
+            }
+        }
+        else if( h == "offset" || h == "rect_delta" )
+        {
+            N ax = c.arg( 0 ), ay = c.arg( 1 );
+
+            if( ax.isNumber() && ay.isNumber() )
+            {
+                aPatches.push_back( { ax.begin(), ay.end(),
+                                      FormatNumber( c.num( 0 ) ) + " " + FormatNumber( -c.num( 1 ) ) } );
+            }
+        }
+        else if( h == "chamfer" )
+        {
+            patchPadChamfer( c, aPatches );
+        }
+        else if( h == "primitives" )
+        {
+            flipPointsRec( c, negY, aPatches );
+        }
+    }
+}
+
+/// Flip a zone's layer/layers (including filled_polygon / fill_segments) and mirror its points.
+void flipZoneNode( const Board& aBoard, N aZone, const std::function<Pt( const Pt& )>& aMap,
+                   std::vector<Patch>& aPatches )
+{
+    for( N c = aZone.first(); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "layer" || h == "layers" )
+        {
+            patchLayerNode( aBoard, c, aPatches );
+        }
+        else if( h == "polygon" || h == "filled_polygon" || h == "fill_segments" )
+        {
+            if( N lay = c.find( "layer" ) )
+                patchLayerNode( aBoard, lay, aPatches );
+
+            flipPointsRec( c, aMap, aPatches );
+        }
+    }
+}
+
 /// Collect all (xy x y) nodes below aNode.
 void collectXY( N aNode, std::vector<N>& aOut )
 {
@@ -813,6 +1264,401 @@ bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, doub
         else
         {
             ok = mapItem( t, m.doc, Tr( "Rotate" ), turn, aDegrees, aError );
+        }
+
+        if( !ok )
+        {
+            t.doc.Cancel();
+            return false;
+        }
+    }
+
+    t.doc.EndGroup();
+    return true;
+}
+
+
+bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt& aCentre, int aDirection,
+                        std::string& aOut, std::string& aError )
+{
+    ItemTree tree( aBody );
+
+    if( !tree.root.isList() || ( tree.root.head() != "footprint" && tree.root.head() != "module" ) )
+    {
+        aError = Tr( "Footprint not found in the file" );
+        return false;
+    }
+
+    const bool         lr = ( aDirection == 0 );
+    const bool         affine = aBoard.version >= FIRST_FP_AFFINE_TRANSFORM;
+    auto               mirror = [&]( const Pt& p ) { return mirrorPt( p, aCentre, lr ); };
+    auto               negY = []( const Pt& p ) { return Pt( p.x, -p.y ); };
+    std::vector<Patch> patches;
+
+    double oldFpAngle = 0.0;
+    double newFpAngle = 0.0;
+
+    if( N at = tree.root.find( "at" ) )
+    {
+        N a = at.arg( 2 );
+        oldFpAngle = ( a && a.isNumber() ) ? ParseNumber( a.text() ) : 0.0;
+        newFpAngle = normalizeAngle( lr ? 180.0 - oldFpAngle : -oldFpAngle );
+        Pt newPos = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
+        patches.push_back( rewriteAtSetAngle( tree, at, &newPos, newFpAngle, false ) );
+    }
+    else if( N tr = tree.root.find( "transform" ) )
+    {
+        if( N tl = tr.find( "translate" ) )
+        {
+            Pt newPos = mirror( Pt( tl.num( 0 ), tl.num( 1 ) ) );
+            patches.push_back( { tl.begin(), tl.end(),
+                                 "(translate " + FormatNumber( newPos.x ) + " " + FormatNumber( newPos.y ) + ")" } );
+        }
+
+        if( N ro = tr.find( "rotate" ) )
+        {
+            oldFpAngle = ro.num( 0 );
+            newFpAngle = normalizeAngle( lr ? 180.0 - oldFpAngle : -oldFpAngle );
+            patches.push_back( { ro.begin(), ro.end(), "(rotate " + FormatNumber( newFpAngle ) + ")" } );
+        }
+        else
+        {
+            newFpAngle = lr ? 180.0 : 0.0;
+
+            if( newFpAngle != 0.0 )
+            {
+                size_t pos = tr.first().end();
+                patches.push_back( { pos, pos, " (rotate " + FormatNumber( newFpAngle ) + ")" } );
+            }
+        }
+    }
+    else
+    {
+        aError = Tr( "Footprint position not found" );
+        return false;
+    }
+
+    if( N lay = tree.root.find( "layer" ) )
+        patchLayerNode( aBoard, lay, patches );
+
+    for( N c = tree.root.arg( 0 ); c; c = c.next() )
+    {
+        if( !c.isList() )
+            continue;
+
+        std::string_view h = c.head();
+
+        if( h == "property" || h == "fp_text" )
+        {
+            bool layerChanged = false;
+
+            if( N lay = c.find( "layer" ) )
+                layerChanged = patchLayerNode( aBoard, lay, patches );
+
+            bool flipJ = false;
+
+            if( N tat = c.find( "at" ) )
+            {
+                Pt     newLocal( tat.num( 0 ), -tat.num( 1 ) );
+                N      a = tat.arg( 2 );
+                bool   hasAngle = a && a.isNumber();
+                double stored = hasAngle ? ParseNumber( a.text() ) : 0.0;
+                double boardOld = affine ? normalizeAngle( stored + oldFpAngle ) : stored;
+                double boardNew = normalizeAngle( lr ? -boardOld : 180.0 - boardOld );
+
+                if( lr && textKeepsUpright( c ) && boardNew >= 180.0 - 1e-9 )
+                {
+                    boardNew = normalizeAngle( boardNew + 180.0 );
+                    flipJ = true;
+                }
+
+                double finalA = affine ? normalizeAngle( boardNew - newFpAngle ) : boardNew;
+                patches.push_back( rewriteAtSetAngle( tree, tat, &newLocal, finalA, hasAngle ) );
+            }
+
+            patchTextEffects( tree, c, flipJ, layerChanged, patches );
+        }
+        else if( h == "fp_text_box" )
+        {
+            bool layerChanged = false;
+
+            if( N lay = c.find( "layer" ) )
+                layerChanged = patchLayerNode( aBoard, lay, patches );
+
+            flipPointsRec( c, negY, patches );
+            N      ang = c.find( "angle" );
+            double oldA = ang ? ang.num( 0 ) : 0.0;
+            patchTextBoxAngle( tree, c, 180.0 - oldA, patches );
+            patchTextEffects( tree, c, false, layerChanged, patches );
+        }
+        else if( h == "fp_arc" )
+        {
+            if( N lay = c.find( "layer" ) )
+                patchLayerNode( aBoard, lay, patches );
+
+            if( N lays = c.find( "layers" ) )
+                patchLayerNode( aBoard, lays, patches );
+
+            flipArcNode( c, negY, patches );
+        }
+        else if( h == "fp_line" || h == "fp_rect" || h == "fp_circle" || h == "fp_poly" || h == "fp_curve" )
+        {
+            if( N lay = c.find( "layer" ) )
+                patchLayerNode( aBoard, lay, patches );
+
+            if( N lays = c.find( "layers" ) )
+                patchLayerNode( aBoard, lays, patches );
+
+            flipPointsRec( c, negY, patches );
+        }
+        else if( h == "pad" )
+        {
+            if( N pat = c.find( "at" ) )
+            {
+                Pt     newLocal( pat.num( 0 ), -pat.num( 1 ) );
+                N      a = pat.arg( 2 );
+                double oldA = ( a && a.isNumber() ) ? ParseNumber( a.text() ) : 0.0;
+                double newA = lr ? 180.0 - oldA : -oldA;
+                patches.push_back( rewriteAtSetAngle( tree, pat, &newLocal, newA, false ) );
+            }
+
+            if( N lays = c.find( "layers" ) )
+                patchLayerNode( aBoard, lays, patches );
+
+            if( N zlc = c.find( "zone_layer_connections" ) )
+                patchLayerNode( aBoard, zlc, patches );
+
+            flipPadGeomNodes( c, patches );
+
+            if( N ps = c.find( "padstack" ) )
+            {
+                ps.each( "layer",
+                         [&]( N lc )
+                         {
+                             patchLayerNode( aBoard, lc, patches );
+                             flipPadGeomNodes( lc, patches );
+                         } );
+            }
+        }
+        else if( h == "zone" )
+        {
+            // pre-KiCad 11 footprint zones store vertices in board coordinates
+            flipZoneNode( aBoard, c, affine ? std::function<Pt( const Pt& )>( negY ) : mirror, patches );
+        }
+    }
+
+    aOut = applyPatches( tree.body, patches );
+    return true;
+}
+
+
+namespace
+{
+
+/// Flip one top-level board item that is not a footprint (track, arc, via, graphic, text, zone).
+bool flipNonFootprintItem( EditTarget& t, int aDoc, const std::string& aLabel, const Pt& aCentre, bool aLeftRight,
+                           std::string& aError )
+{
+    ItemTree           tree( t.doc.Item( (size_t) aDoc ).body );
+    N                  root = tree.root;
+    std::string_view   h = root.head();
+    auto               mirror = [&]( const Pt& p ) { return mirrorPt( p, aCentre, aLeftRight ); };
+    std::vector<Patch> patches;
+
+    if( h == "segment" || h == "arc" )
+    {
+        if( N lay = root.find( "layer" ) )
+            patchLayerNode( t.board, lay, patches );
+
+        // track/arc start, mid, end are mirrored in place (KiCad keeps PCB_ARC endpoint order)
+        for( N c = root.first(); c; c = c.next() )
+        {
+            if( !c.isList() )
+                continue;
+
+            std::string_view k = c.head();
+
+            if( k == "start" || k == "mid" || k == "end" )
+            {
+                N ax = c.arg( 0 ), ay = c.arg( 1 );
+
+                if( ax.isNumber() && ay.isNumber() )
+                {
+                    Pt p = mirror( Pt( c.num( 0 ), c.num( 1 ) ) );
+                    patches.push_back( { ax.begin(), ay.end(), FormatNumber( p.x ) + " " + FormatNumber( p.y ) } );
+                }
+            }
+        }
+    }
+    else if( h == "via" )
+    {
+        if( N at = root.find( "at" ) )
+        {
+            Pt p = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
+            patches.push_back( rewriteAt( tree, at, &p, nullptr ) );
+        }
+
+        if( N lays = root.find( "layers" ) )
+            patchViaLayers( t.board, lays, patches );
+
+        if( N zlc = root.find( "zone_layer_connections" ) )
+            patchLayerNode( t.board, zlc, patches );
+
+        if( N ps = root.find( "padstack" ) )
+        {
+            ps.each( "layer", [&]( N lc ) { patchLayerNode( t.board, lc, patches ); } );
+        }
+    }
+    else if( h == "gr_text" )
+    {
+        bool layerChanged = false;
+
+        if( N lay = root.find( "layer" ) )
+            layerChanged = patchLayerNode( t.board, lay, patches );
+
+        if( N at = root.find( "at" ) )
+        {
+            Pt     p = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
+            N      a = at.arg( 2 );
+            bool   hasAngle = a && a.isNumber();
+            double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
+            double newA = aLeftRight ? -oldA : 180.0 - oldA;
+            patches.push_back( rewriteAtSetAngle( tree, at, &p, newA, hasAngle ) );
+        }
+
+        patchTextEffects( tree, root, false, layerChanged, patches );
+    }
+    else if( h == "gr_text_box" )
+    {
+        bool layerChanged = false;
+
+        if( N lay = root.find( "layer" ) )
+            layerChanged = patchLayerNode( t.board, lay, patches );
+
+        flipPointsRec( root, mirror, patches );
+        N      ang = root.find( "angle" );
+        double oldA = ang ? ang.num( 0 ) : 0.0;
+        patchTextBoxAngle( tree, root, aLeftRight ? -oldA : 180.0 - oldA, patches );
+        patchTextEffects( tree, root, false, layerChanged, patches );
+    }
+    else if( h == "gr_arc" )
+    {
+        if( N lay = root.find( "layer" ) )
+            patchLayerNode( t.board, lay, patches );
+
+        if( N lays = root.find( "layers" ) )
+            patchLayerNode( t.board, lays, patches );
+
+        flipArcNode( root, mirror, patches );
+    }
+    else if( h == "gr_line" || h == "gr_rect" || h == "gr_circle" || h == "gr_poly" || h == "gr_curve" )
+    {
+        if( N lay = root.find( "layer" ) )
+            patchLayerNode( t.board, lay, patches );
+
+        if( N lays = root.find( "layers" ) )
+            patchLayerNode( t.board, lays, patches );
+
+        flipPointsRec( root, mirror, patches );
+    }
+    else if( h == "zone" )
+    {
+        flipZoneNode( t.board, root, mirror, patches );
+    }
+    else if( h == "dimension" )
+    {
+        if( N lay = root.find( "layer" ) )
+            patchLayerNode( t.board, lay, patches );
+
+        if( N pts = root.find( "pts" ) )
+            flipPointsRec( pts, mirror, patches );
+
+        if( N gt = root.find( "gr_text" ) )
+        {
+            bool layerChanged = false;
+
+            if( N lay = gt.find( "layer" ) )
+                layerChanged = patchLayerNode( t.board, lay, patches );
+
+            if( N at = gt.find( "at" ) )
+            {
+                Pt     p = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
+                N      a = at.arg( 2 );
+                bool   hasAngle = a && a.isNumber();
+                double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
+                double newA = aLeftRight ? -oldA : 180.0 - oldA;
+                patches.push_back( rewriteAtSetAngle( tree, at, &p, newA, hasAngle ) );
+            }
+
+            patchTextEffects( tree, gt, false, layerChanged, patches );
+        }
+    }
+    else
+    {
+        if( N lay = root.find( "layer" ) )
+            patchLayerNode( t.board, lay, patches );
+
+        flipPointsRec( root, mirror, patches );
+    }
+
+    if( patches.empty() )
+        return true;
+
+    t.doc.Begin( aLabel );
+    t.doc.Replace( aDoc, applyPatches( tree.body, patches ) );
+    t.doc.Commit();
+    return true;
+}
+
+} // anonymous namespace
+
+
+bool FlipItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, int aDirection, std::string& aError )
+{
+    std::vector<GroupMember> members;
+
+    if( !groupMembers( t, aItems, members, aError ) )
+        return false;
+
+    const bool        lr = ( aDirection == 0 );
+    const std::string label = "Flip";
+
+    if( members.size() == 1 && members[0].type == ItemType::FOOTPRINT )
+    {
+        const Footprint& fp = t.board.footprints[(size_t) members[0].index];
+        std::string      out;
+
+        if( !FlipFootprintText( t.board, t.doc.Item( (size_t) members[0].doc ).body, aCentre, aDirection, out,
+                                aError ) )
+            return false;
+
+        t.doc.Begin( fp.reference.empty() ? label : ( "Flip " + fp.reference ) );
+        t.doc.Replace( members[0].doc, std::move( out ) );
+        t.doc.Commit();
+        return true;
+    }
+
+    t.doc.BeginGroup( label );
+
+    for( const GroupMember& m : members )
+    {
+        bool ok = true;
+
+        if( m.type == ItemType::FOOTPRINT )
+        {
+            std::string out;
+            ok = FlipFootprintText( t.board, t.doc.Item( (size_t) m.doc ).body, aCentre, aDirection, out, aError );
+
+            if( ok )
+            {
+                t.doc.Begin( label );
+                t.doc.Replace( m.doc, std::move( out ) );
+                t.doc.Commit();
+            }
+        }
+        else
+        {
+            ok = flipNonFootprintItem( t, m.doc, label, aCentre, lr, aError );
         }
 
         if( !ok )

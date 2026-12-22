@@ -1081,17 +1081,38 @@ static int cmdEdit( int argc, char** argv )
             ok = kp_edit_add_outline( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
             printf( "outline %d points: %s %s\n", n, ok ? "ok" : "FAILED", err );
         }
-        else if( op == "place" && i + 5 < argc + 0 )
+        else if( ( op == "place" || op == "placeback" ) && i + 5 < argc + 0 )
         {
-            // place FILE.kicad_mod FPID REF X Y ANGLE
-            std::string lib;
-            ok = readFile( argv[i], lib )
-                 && kp_edit_add_footprint( doc, b, lib.data(), lib.size(), argv[i + 1], atof( argv[i + 3] ),
-                                           atof( argv[i + 4] ), atof( argv[i + 5] ), argv[i + 2], nullptr, err,
-                                           sizeof( err ) );
-            printf( "place %s %s at %s,%s %s: %s %s\n", argv[i + 1], argv[i + 2], argv[i + 3], argv[i + 4],
-                    argv[i + 5], ok ? "ok" : "FAILED", err );
+            // place [--back] FILE.kicad_mod FPID REF X Y ANGLE [--back]
+            // placeback FILE.kicad_mod FPID REF X Y ANGLE
+            int32_t back = ( op == "placeback" ) ? 1 : 0;
+
+            if( !strcmp( argv[i], "--back" ) && i + 6 < argc + 0 )
+            {
+                back = 1;
+                ++i;
+            }
+
+            const char* file = argv[i];
+            const char* fpid = argv[i + 1];
+            const char* ref = argv[i + 2];
+            const char* sx = argv[i + 3];
+            const char* sy = argv[i + 4];
+            const char* sang = argv[i + 5];
             i += 6;
+
+            if( i < argc && !strcmp( argv[i], "--back" ) )
+            {
+                back = 1;
+                ++i;
+            }
+
+            std::string lib;
+            ok = readFile( file, lib )
+                 && kp_edit_place_footprint( doc, b, lib.data(), lib.size(), fpid, atof( sx ), atof( sy ),
+                                             atof( sang ), back, ref, nullptr, err, sizeof( err ) );
+            printf( "%s %s %s at %s,%s %s%s: %s %s\n", op.c_str(), fpid, ref, sx, sy, sang,
+                    back && op == "place" ? " --back" : "", ok ? "ok" : "FAILED", err );
         }
         else if( op == "addvia" && i + 4 < argc + 0 )
         {
@@ -1380,6 +1401,20 @@ static int cmdEdit( int argc, char** argv )
                  && kp_edit_rotate_items( doc, b, sel.data(), (int32_t) sel.size(), cx, cy, atof( argv[i + 1] ), err,
                                           sizeof( err ) );
             printf( "rotateitems %s (%zu) %s about %.6f %.6f: %s %s\n", argv[i], sel.size(), argv[i + 1], cx, cy,
+                    ok ? "ok" : "FAILED", err );
+            i += 2;
+        }
+        else if( op == "flipitems" && i + 1 < argc + 0 )
+        {
+            // about the selection centre, as the app flips a selection
+            std::vector<kp_item> sel;
+            double               cx = 0, cy = 0;
+            std::string          dirArg = argv[i + 1];
+            int32_t              dir = dirArg == "tb" ? KP_FLIP_TOP_BOTTOM : ( dirArg == "lr" ? KP_FLIP_LEFT_RIGHT : -1 );
+            ok = dir >= 0 && parseItems( b, argv[i], sel )
+                 && kp_board_selection_centre( b, sel.data(), (int32_t) sel.size(), &cx, &cy )
+                 && kp_edit_flip_items( doc, b, sel.data(), (int32_t) sel.size(), cx, cy, dir, err, sizeof( err ) );
+            printf( "flipitems %s (%zu) %s about %.6f %.6f: %s %s\n", argv[i], sel.size(), argv[i + 1], cx, cy,
                     ok ? "ok" : "FAILED", err );
             i += 2;
         }
@@ -4363,7 +4398,9 @@ int main( int argc, char** argv )
                      "  kpcli pick3d <file> [--models <pack>] [--min-rate PCT]  (3D ray pick hit rate across footprints)\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"
                      "             width TRACK W | via VIA SIZE DRILL | del KIND INDEX | track X1 Y1 X2 Y2 W LAYER NET |\n"
-                     "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place LIB.kicad_mod FPID REF X Y ANGLE |\n"
+                     "             addvia X Y SIZE DRILL NET | outline N X0 Y0 ... | place FILE.kicad_mod FPID REF X Y ANGLE [--back] |\n"
+                     "             placeback FILE.kicad_mod FPID REF X Y ANGLE | moveitems SPEC DX DY | rotateitems SPEC DEG |\n"
+                     "             flipitems SPEC lr|tb | deleteitems SPEC |\n"
                      "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
                      "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
                      "             undo | redo)\n"

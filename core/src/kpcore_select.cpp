@@ -29,18 +29,6 @@ int32_t notYet( char* aError, size_t aErrorSize )
 
 extern "C" {
 
-int32_t kp_edit_flip_items( kp_doc*, const kp_board*, const kp_item*, int32_t, double, double, int32_t,
-                            char* error, size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
-int32_t kp_edit_place_footprint( kp_doc*, const kp_board*, const char*, size_t, const char*, double, double,
-                                 double, int32_t, const char*, const char*, char* error, size_t error_size )
-{
-    return notYet( error, error_size );
-}
-
 int32_t kp_clipboard_kind( const char*, size_t )
 {
     return KP_CLIP_NONE;

@@ -1877,6 +1877,16 @@ extern "C" int32_t kp_edit_rotate_items( kp_doc* doc, const kp_board* board, con
 }
 
 
+extern "C" int32_t kp_edit_flip_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
+                                       double cx, double cy, int32_t direction, char* error, size_t error_size )
+{
+    kp::ItemList list = boardItems( items, count );
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    { return kp::FlipItems( t, list, kp::Pt( cx, cy ), direction, err ); } );
+}
+
+
 extern "C" int32_t kp_edit_delete_items( kp_doc* doc, const kp_board* board, const kp_item* items, int32_t count,
                                          char* error, size_t error_size )
 {
@@ -3186,21 +3196,31 @@ extern "C" int32_t kp_edit_add_outline( kp_doc* doc, const kp_board* board, cons
 }
 
 
-extern "C" int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
-                                          const char* fpid, double x, double y, double angle, const char* reference,
-                                          const char* value, char* error, size_t error_size )
+extern "C" int32_t kp_edit_place_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
+                                            const char* fpid, double x, double y, double angle, int32_t back,
+                                            const char* reference, const char* value, char* error, size_t error_size )
 {
     kp::NewFootprint f;
     f.libText.assign( lib_text ? lib_text : "", lib_text ? lib_length : 0 );
     f.fpid = fpid ? fpid : "";
     f.pos = kp::Pt( x, y );
     f.angle = angle;
+    f.back = back != 0;
     f.reference = reference ? reference : "";
     f.value = value ? value : "";
     std::string label = kp::TrF( "Add {0}", { f.reference.empty() ? f.fpid : f.reference } );
 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::AddFootprints( t, { f }, label, err ); } );
+}
+
+
+extern "C" int32_t kp_edit_add_footprint( kp_doc* doc, const kp_board* board, const char* lib_text, size_t lib_length,
+                                          const char* fpid, double x, double y, double angle, const char* reference,
+                                          const char* value, char* error, size_t error_size )
+{
+    return kp_edit_place_footprint( doc, board, lib_text, lib_length, fpid, x, y, angle, 0, reference, value, error,
+                                    error_size );
 }
 
 

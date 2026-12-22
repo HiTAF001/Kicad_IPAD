@@ -44,7 +44,13 @@ using ItemList = std::vector<std::pair<ItemType, int>>;
 bool MoveItems( EditTarget& t, const ItemList& aItems, double aDx, double aDy, std::string& aError );
 /// Counter-clockwise on screen by aDegrees about aCentre; footprints also turn about their anchor.
 bool RotateItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, double aDegrees, std::string& aError );
+/// Flip items to the other side about aCentre (direction: 0 = left/right, 1 = top/bottom).
+bool FlipItems( EditTarget& t, const ItemList& aItems, const Pt& aCentre, int aDirection, std::string& aError );
 bool DeleteItems( EditTarget& t, const ItemList& aItems, std::string& aError );
+
+/// Flip a serialized "(footprint ...)" item about aCentre (direction: 0 = left/right, 1 = top/bottom).
+bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt& aCentre, int aDirection,
+                        std::string& aOut, std::string& aError );
 /// Several fields in one undo step (e.g. reference and value).
 bool SetFootprintFields( EditTarget& t, int aFp, const std::vector<std::pair<std::string, std::string>>& aFields,
                          std::string& err );

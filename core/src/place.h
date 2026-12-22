@@ -58,6 +58,7 @@ struct NewFootprint
     std::string fpid;                  ///< "Lib:Name" written to the board; empty = the name in the file
     Pt          pos;
     double      angle = 0.0;           ///< degrees, counterclockwise as in KiCad
+    bool        back = false;          ///< true: place flipped left/right about pos (back side)
     std::string reference, value;      ///< empty = keep the library's
     std::vector<std::pair<std::string, std::string>> fields; ///< set or added (hidden on F.Fab)
     std::string path, sheetName, sheetFile;                   ///< symbol association, empty = none
