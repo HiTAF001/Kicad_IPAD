@@ -73,6 +73,19 @@ enum ProjectArchive {
         }
     }
 
+    /// The empty board that a project with only its schematic still needs, named as KiCad looks for it.
+    static func newBoard(for files: [File]) -> File? {
+        try? withInput(files) { input -> File? in
+            let made = kp_project_new_board(input)
+            defer { kp_fab_input_free(made) }
+
+            var length = 0
+            guard let content = kp_fab_input_data(made, 0, &length), length > 0 else { return nil }
+
+            return (name: String(cString: kp_fab_input_name(made, 0)), data: Data(bytes: content, count: length))
+        }
+    }
+
     static func pack(_ files: [File]) throws -> Data {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")

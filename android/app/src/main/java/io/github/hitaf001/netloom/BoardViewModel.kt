@@ -609,9 +609,15 @@ data class BoardUiState(
             return !symbol.reference.startsWith("#") && board.symbolField(item.index, "Footprint").isBlank()
         }
 
-    /** The project has both files, and one of them is on screen. */
+    /**
+     * The project has its schematic, and that or the board is on screen. A board that is still missing is
+     * added by then.
+     */
     val canUpdatePcb: Boolean
-        get() = canUpdateFromSchematic || (canSwitchView && isSchematicView && project?.isEagle == false)
+        get() = canUpdateFromSchematic || (
+            isSchematicView && project?.hasSchematic == true && !project.isEagle && board != null &&
+                !isLoading && !isRebuilding && !isSaving
+            )
 
     /** What comes next while nothing is on the sheet or on the board yet; out of the way of a tool in use. */
     val showsBlankHint: Boolean
@@ -2596,8 +2602,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 hasDocument = view.document != null || view.schDocument != null,
                 docState = view.docState,
                 hasParkedUnsavedEdits = parkedView?.docState?.modified == true,
-                canSaveInPlace = canWriteBack(view),
-                parkedCanSaveInPlace = parkedView?.let { canWriteBack(it) } == true,
+                canSaveInPlace = canWriteBack(view, project),
+                parkedCanSaveInPlace = parkedView?.let { canWriteBack(it, project) } == true,
                 hasSchematicSource = schematicSource != null,
                 pcbUpdateShown = false,
                 pcbUpdateRunning = false,
@@ -2657,11 +2663,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Whether "Save" can write [view] over the file or files it was opened from. */
-    private fun canWriteBack(view: ParkedView): Boolean = when {
+    private fun canWriteBack(view: ParkedView, project: ProjectFiles?): Boolean = when {
         view.schDocument != null -> schematicSource?.writable == true
-        view.document != null -> view.fileUri != null && view.fileWritable
+        view.document != null -> if (view.fileUri != null) view.fileWritable else addedBoard(project) != null
         else -> false
     }
+
+    /** A board that was added to the project here: it has no file in the project folder yet. */
+    private fun addedBoard(project: ProjectFiles?): String? =
+        project?.takeIf { projectFolderUri != null && !it.isEagle }?.board?.name?.takeIf { projectFileUris[it] == null }
 
     // ---- Project view switching (Board <-> Schematic) ---------------------------------------
 
@@ -6171,6 +6181,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (!state.canUpdatePcb) return
         when {
             board.isSchematic -> {
+                val project = state.project
+                if (project != null && !project.hasBoard) {
+                    // it gets its file with the first save
+                    _uiState.update { it.copy(project = project.copy(board = ProjectArchive.newBoard(project.schematicFiles))) }
+                }
                 updatePcbAfterSwitch = true
                 switchView()
             }
@@ -8255,7 +8270,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (state.isRebuilding || state.isSaving || state.isLoading) return
 
-        if (uri == null || !writable) {
+        val folder = projectFolderUri
+        val tree = projectTreeUri ?: folder
+        val root = if (projectTreeUri != null) folder else folder?.let(SafTree::root)
+        val added = if (uri == null && tree != null && root != null) addedBoard(state.project) else null
+        if (added == null && (uri == null || !writable)) {
             requestSaveAs(isParked)
             return
         }
@@ -8285,11 +8304,41 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
+            // another file may have got the name of a board that was added here
+            val there = if (added == null) {
+                null
+            } else {
+                withContext(Dispatchers.IO) { runCatching { FileWriter.find(app, tree!!, root!!, added) }.getOrNull() }
+            }
+            if (!overwrite && there != null) {
+                _uiState.update { it.copy(isSaving = false) }
+                announceExternalChange(listOf(there), emptyMap(), whileSaving = true)
+                return@launch
+            }
+
+            var place = uri ?: there
             val writeOutcome = withContext(Dispatchers.IO) {
-                runCatching { writeToProject { FileWriter.write(app, uri, bytes) } }
+                runCatching {
+                    writeToProject {
+                        val target = place ?: FileWriter.create(app, tree!!, root!!, added!!)
+                        place = target
+                        FileWriter.write(app, target, bytes)
+                        target
+                    }
+                }
             }
 
             _uiState.update { it.copy(isSaving = false) }
+            place?.takeIf { added != null }?.let { target ->
+                projectFileUris = projectFileUris + (added!! to target)
+                val p = parkedView
+                if (isParked && p != null && p.document === doc) {
+                    parkedView = p.withState(p.docState, uri = target, writable = true)
+                } else if (!isParked && document === doc) {
+                    fileUri = target
+                    fileWritable = true
+                }
+            }
 
             writeOutcome.onSuccess {
                 doc.markSaved()
@@ -8305,7 +8354,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update { it.copy(docState = nextDocState) }
                     watch(watchList())
                 }
-                showToast(app.tr("Saved: %@", savedName(uri)))
+                place?.let { showToast(app.tr("Saved: %@", savedName(it))) }
                 resumePendingAfterSaveIfReady()
             }.onFailure { error ->
                 if (error is WriteAccessDeniedException) {

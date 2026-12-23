@@ -58,6 +58,34 @@ final class ProjectFileTests: NetloomTests {
         picture("restored-reopened")
     }
 
+    /// A project that has only its schematic: the board is made from it, saved into the project, and there
+    /// when the project is opened again.
+    func testBoardFromSchematicOnly() {
+        open("schematic-only.netloom", ["-NetloomNoBoard", "YES"])
+        XCTAssertFalse(button("Board").exists, "there is a board already")
+        openMenu("Update PCB from schematic")
+        let update = app.navigationBars["Update PCB from schematic"].firstMatch
+        let next = update.buttons["Continue"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 30), "it does not ask for the board's size")
+        next.tap()
+        let apply = update.buttons["Update PCB"].firstMatch
+        XCTAssertTrue(apply.waitForExistence(timeout: 60), "the parts are not found")
+        sleep(3)
+        picture("schematic-only-changes")
+        apply.tap()
+        XCTAssertTrue(unsaved.waitForExistence(timeout: 60), "nothing is put on the board")
+        sleep(3)
+        picture("schematic-only-board")
+        saveInPlace("schematic-only")
+        app.terminate()
+
+        // work goes on where it ended: on the board, which is not empty any more
+        open("schematic-only.netloom")
+        picture("schematic-only-reopened")
+        XCTAssertTrue(button("Schematic").waitForExistence(timeout: 20), "the board is not in the project")
+        XCTAssertFalse(unsaved.exists)
+    }
+
     /// The sheet that makes one file, or a KiCad folder, of what is open.
     func testMakeOne() {
         launch()

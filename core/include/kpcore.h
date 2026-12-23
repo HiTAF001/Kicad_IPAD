@@ -200,6 +200,9 @@ const char*   kp_project_pack( kp_fab_input* files, const char* date, size_t* le
  * two copper layers. What a file name cannot hold is taken out of the name; fallback stands in for an empty
  * one. Free with kp_fab_input_free. */
 kp_fab_input* kp_project_new( const char* name, const char* fallback );
+/** The empty board that a project with only its schematic still needs, as one file: it goes beside the
+ * .kicad_pro, or the root sheet, with its name. Free with kp_fab_input_free. */
+kp_fab_input* kp_project_new_board( const kp_fab_input* files );
 /** What KiCad would miss in these files (sheets, libraries, models, names), one line each; "" when
  * nothing. Lives as long as files. */
 const char*   kp_project_check( kp_fab_input* files );

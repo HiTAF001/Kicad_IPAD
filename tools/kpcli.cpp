@@ -3543,6 +3543,39 @@ static int cmdNewProjectTest( const char* aSymbols, const char* aFootprint )
         kp_fab_input_free( files );
     }
 
+    // the board that a project with only its schematic still needs
+    static const char* sheet_text = "(kicad_sch (version 20260101) (generator \"x\") (paper \"A4\") (lib_symbols))";
+    static const char* root_text = "(kicad_sch (version 20260101) (generator \"x\") (paper \"A4\") (lib_symbols)"
+                                   " (sheet (property \"Sheetfile\" \"a.kicad_sch\")))";
+    static const std::vector<std::vector<std::string>> projects = {
+        { "lamp.kicad_pcb", "a.kicad_sch", "lamp.kicad_sch" }, { "p/lamp.kicad_pcb", "p/a.kicad_sch", "p/lamp.kicad_sch" },
+        { "p/lamp.kicad_pcb", "old/x.kicad_pro", "p/lamp.kicad_pro", "a.kicad_sch", "p/lamp.kicad_sch" },
+        { "Desk v1.2.kicad_pcb", "Desk v1.2.kicad_pro", "a.kicad_sch", "lamp.kicad_sch" }, { "Project.kicad_pcb" } };
+
+    for( const std::vector<std::string>& project : projects )
+    {
+        kp_fab_input* have = kp_fab_input_new();
+
+        for( size_t i = 1; i < project.size(); ++i )
+        {
+            const std::string text = project[i].find( ".kicad_pro" ) != std::string::npos    ? "{}"
+                                     : project[i].find( "lamp.kicad_sch" ) != std::string::npos ? root_text
+                                                                                                 : sheet_text;
+            kp_fab_input_add( have, project[i].c_str(), text.data(), text.size() );
+        }
+
+        size_t            size = 0;
+        kp_fab_input*     made = kp_project_new_board( have );
+        const std::string name = kp_fab_input_name( made, 0 );
+        const char*       text = kp_fab_input_data( made, 0, &size );
+        kp_board*         board = kp_board_load( text, size, err, sizeof( err ) );
+        check( name == project[0], "the missing board [" + name + "] instead of [" + project[0] + "]" );
+        check( board && kp_board_is_blank( board ), "the missing board is empty" );
+        kp_board_free( board );
+        kp_fab_input_free( made );
+        kp_fab_input_free( have );
+    }
+
     kp_fab_input* files = kp_project_new( "Lamp", "" );
     check( kp_fab_input_count( files ) == 3 && !*kp_project_check( files ), "three files that KiCad misses nothing in" );
 

@@ -29,6 +29,9 @@ object ProjectArchive {
     /** The files of a project from scratch: settings, an empty schematic and an empty board. */
     fun newProject(name: String, fallback: String): List<NamedFile> = named(NativeCore.projectNew(name, fallback))
 
+    /** The empty board that a project with only its schematic still needs, named as KiCad looks for it. */
+    fun newBoard(files: List<NamedFile>): NamedFile = named(NativeCore.projectNewBoard(names(files), datas(files))).first()
+
     private fun named(flat: Array<Any>): List<NamedFile> =
         List(flat.size / 2) { i -> NamedFile(name = flat[i * 2] as String, data = flat[i * 2 + 1] as ByteArray) }
 

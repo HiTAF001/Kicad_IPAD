@@ -30,6 +30,10 @@ std::string ProjectFileName( const std::string& aTyped, const std::string& aFall
 /// <name>.kicad_pro, <name>.kicad_sch and <name>.kicad_pcb; aName comes from ProjectFileName.
 std::vector<FabInput> NewProjectFiles( const std::string& aName );
 
+/// An empty board for a project that has only its schematic, with the name KiCad looks for: that of the
+/// .kicad_pro, else that of the root sheet aFiles[aRoot], in the same folder.
+FabInput NewBoardFile( const std::vector<FabInput>& aFiles, int aRoot );
+
 /// Nothing has been put on the board, or on any sheet, yet.
 bool IsBlank( const Board& aBoard );
 bool IsBlank( const Schematic& aSchematic );

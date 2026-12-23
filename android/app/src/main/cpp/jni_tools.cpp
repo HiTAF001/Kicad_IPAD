@@ -731,6 +731,14 @@ JNI_FN( jobjectArray, projectNew )( JNIEnv* aEnv, jclass, jstring aName, jstring
 }
 
 
+/** The empty board that a project with only its schematic still needs. */
+JNI_FN( jobjectArray, projectNewBoard )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas )
+{
+    FileSet files( aEnv, aNames, aDatas, true );
+    return toJFiles( aEnv, kp_project_new_board( files.get() ) );
+}
+
+
 JNI_FN( jbyteArray, projectPack )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas, jstring aDate )
 {
     FileSet           files( aEnv, aNames, aDatas, true );

@@ -536,6 +536,28 @@ def project_folder():
     note("the new file is a schematic", bad=not new.startswith("(kicad_sch"))
     note("the other sheet is as it was", bad=adb("shell", "cat", f"{FOLDER}/pic_sockets.kicad_sch") != before)
 
+    # the folder has no board yet: it is made from the schematic, and gets its file there as well
+    menu("Update PCB from schematic", "Copper layers")
+
+    if not tap("Continue", "Changes to make:*"):
+        return
+
+    if not tap("Update PCB", "Undo: Update PCB*", "put the parts on the board"):
+        return
+
+    time.sleep(2)
+    picture("folder-board")
+
+    if tap("Save (unsaved changes)", "Save as…", "the save menu"):
+        press(named("Save"))
+        note("the board is saved in place", bad=not wait("Saved: pic_programmer.kicad_pcb", 15))
+
+    time.sleep(2)
+    files = adb("shell", "ls", FOLDER).decode().split()
+    board = adb("shell", "cat", f"{FOLDER}/pic_programmer.kicad_pcb").decode("utf-8", "replace")
+    parts = board.count("(footprint ")
+    note(f"files: {' '.join(files)}; {parts} parts on the board", bad=not board.startswith("(kicad_pcb") or parts < 20)
+
 
 def search(field, text):
     """Types into a search field; the keyboard may not push the buttons of the window off the screen."""

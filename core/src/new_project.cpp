@@ -163,6 +163,41 @@ std::vector<FabInput> NewProjectFiles( const std::string& aName )
 }
 
 
+FabInput NewBoardFile( const std::vector<FabInput>& aFiles, int aRoot )
+{
+    auto stem = []( const std::string& aPath )
+    {
+        const size_t slash = aPath.find_last_of( "/\\" ), from = slash == std::string::npos ? 0 : slash + 1;
+        const size_t dot = aPath.rfind( '.' );
+        return aPath.substr( from, dot == std::string::npos || dot < from ? std::string::npos : dot - from );
+    };
+
+    std::string  like = aRoot >= 0 && aRoot < (int) aFiles.size() ? aFiles[(size_t) aRoot].name : std::string();
+    const auto   root = stem( like );
+    const size_t none = std::string::npos;
+    size_t       best = none;
+
+    // the project file of the root sheet, else the one nearest the top
+    for( const FabInput& f : aFiles )
+    {
+        if( f.name.size() <= 10 || f.name.compare( f.name.size() - 10, 10, ".kicad_pro" ) != 0 )
+            continue;
+
+        const size_t depth = stem( f.name ) == root ? 0 : 1 + (size_t) std::count( f.name.begin(), f.name.end(), '/' );
+
+        if( best == none || depth < best )
+        {
+            best = depth;
+            like = f.name;
+        }
+    }
+
+    const size_t slash = like.find_last_of( "/\\" );
+    const std::string folder = slash == none ? std::string() : like.substr( 0, slash + 1 ), name = stem( like );
+    return { folder + ( name.empty() ? "Project" : name ) + ".kicad_pcb", NewBoardText( 2 ) };
+}
+
+
 bool IsBlank( const Board& aBoard )
 {
     const BoardStats s = aBoard.Stats();

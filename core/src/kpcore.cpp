@@ -371,6 +371,14 @@ extern "C" kp_fab_input* kp_project_new( const char* name, const char* fallback 
 }
 
 
+extern "C" kp_fab_input* kp_project_new_board( const kp_fab_input* files )
+{
+    auto out = std::make_unique<kp_fab_input>();
+    out->files = { kp::NewBoardFile( files ? files->files : std::vector<kp::FabInput>(), kp_sch_guess_root( files ) ) };
+    return out.release();
+}
+
+
 extern "C" const char* kp_project_pack( kp_fab_input* files, const char* date, size_t* length, char* error, size_t error_size )
 {
     std::string text;

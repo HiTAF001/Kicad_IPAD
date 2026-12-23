@@ -906,7 +906,8 @@ final class BoardStore: ObservableObject {
     }
 
     /// -NetloomProjectFile <name>.netloom|<name>.zip (touch tests): the PIC programmer as a project in
-    /// one file in the app's Documents, made when it is not there yet, and opened.
+    /// one file in the app's Documents, made when it is not there yet, and opened. -NetloomNoBoard YES: only
+    /// its schematic.
     private func openDemoProjectFile(_ name: String) {
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent((name as NSString).lastPathComponent)
@@ -918,7 +919,10 @@ final class BoardStore: ObservableObject {
         if !FileManager.default.fileExists(atPath: url.path) {
             var files: [ProjectArchive.File] = [(name: "pic_programmer/pic_programmer.kicad_pro", data: Data("{}\n".utf8))]
 
-            for (part, ext) in [("pic_programmer", "kicad_pcb"), ("pic_programmer", "kicad_sch"), ("pic_sockets", "kicad_sch")] {
+            let noBoard = UserDefaults.standard.bool(forKey: "NetloomNoBoard")
+
+            for (part, ext) in [("pic_programmer", "kicad_pcb"), ("pic_programmer", "kicad_sch"), ("pic_sockets", "kicad_sch")]
+            where !(noBoard && ext == "kicad_pcb") {
                 guard let source = Bundle.main.url(forResource: part, withExtension: ext),
                       let data = try? Data(contentsOf: source) else { return }
 
@@ -4857,9 +4861,11 @@ final class BoardStore: ObservableObject {
         project?.hasSchematic == true && document != nil && board?.isSchematic == false
     }
 
-    /// The project has both files, and one of them is on screen.
+    /// The project has its schematic, and that or the board is on screen. A board that is still missing is
+    /// added by then.
     var canUpdatePcb: Bool {
-        canUpdateFromSchematic || (canSwitchView && isSchematicView && project?.isEagle == false)
+        canUpdateFromSchematic
+            || (isSchematicView && project?.hasSchematic == true && project?.isEagle == false && !isLoading && !isRebuilding)
     }
 
     /// "Update PCB from schematic" from either view. A board that nothing is on yet gets its layers and its
@@ -4868,6 +4874,11 @@ final class BoardStore: ObservableObject {
         guard canUpdatePcb, let board else { return }
 
         if board.isSchematic {
+            if let files = project?.schematicFiles, project?.hasBoard == false {
+                // it gets its file with the first save
+                project?.board = ProjectArchive.newBoard(for: files)
+            }
+
             updatePcbAfterSwitch = true
             switchView()
         } else if board.isBlank {
@@ -5159,6 +5170,12 @@ final class BoardStore: ObservableObject {
             let fresh = (0..<schDocument.fileCount).filter { schDocument.isFileModified($0) }
                 .map { folder.appendingPathComponent(schDocument.fileName($0)) }.filter { watchedFiles[$0] == nil }
             changed += Self.modificationDates(of: fresh, in: folder).keys
+        }
+
+        // likewise a board that was added here
+        if container == nil, let folder = projectFolderURL, document != nil, let fileURL, watchedFiles[fileURL] == nil,
+           let board = project?.board, fileURL == folder.appendingPathComponent(board.name) {
+            changed += Self.modificationDates(of: [fileURL], in: folder).keys
         }
 
         guard !changed.isEmpty else { return false }

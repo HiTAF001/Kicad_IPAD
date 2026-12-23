@@ -1627,6 +1627,10 @@ object NativeCore {
     @JvmStatic
     external fun projectNew(name: String, fallback: String): Array<Any>
 
+    /** Path and content of the empty board that a project with only its schematic still needs. */
+    @JvmStatic
+    external fun projectNewBoard(names: Array<String>, datas: Array<ByteArray>): Array<Any>
+
     /** The files as one `.netloom` file; [date] is `YYYY-MM-DDThh:mm:ss`. Throws [NetloomException]. */
     @JvmStatic
     external fun projectPack(names: Array<String>, datas: Array<ByteArray>, date: String): ByteArray
