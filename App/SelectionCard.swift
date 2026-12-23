@@ -161,6 +161,10 @@ struct SelectionCard: View {
                 ShowInOtherViewButton()
             }
 
+            if store.schematicRenameItem != nil || store.schematicBus != nil {
+                SchematicItemButtons()
+            }
+
             if store.selectedEditableZone != nil && store.canEdit {
                 Button {
                     store.openZoneProperties()

@@ -285,8 +285,8 @@ struct SchematicEditBar: View {
 
             NamedIconButton(String(localized: "Draw wire"),
                             systemImage: "pencil.line",
-                            isActive: store.schWireTool) {
-                store.schWireTool.toggle()
+                            isActive: store.schWireTool && !store.schDrawsBus) {
+                store.toggleWireTool(bus: false)
             }
             .disabled(!store.canEdit && !store.schWireTool)
 
@@ -296,6 +296,18 @@ struct SchematicEditBar: View {
                     store.showSymbols = true
                 } label: {
                     Label("Add symbol", systemImage: "plus.square.on.square")
+                }
+
+                Button {
+                    store.toggleWireTool(bus: true)
+                } label: {
+                    Label("Draw bus", systemImage: "cable.connector")
+                }
+
+                Button {
+                    store.schPlaceTool = .sheet
+                } label: {
+                    Label("Add sheet", systemImage: "rectangle.stack.badge.plus")
                 }
 
                 Button {
@@ -317,11 +329,11 @@ struct SchematicEditBar: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .foregroundStyle(store.canEdit ? (store.schPlaceTool != nil ? Color.accentColor : Color.primary)
+                    .foregroundStyle(store.canEdit ? (store.schPlaceTool != nil || store.schDrawsBus ? Color.accentColor : Color.primary)
                                                    : Color(uiColor: .tertiaryLabel))
                     .frame(width: 44, height: 44)
                     .background {
-                        if store.schPlaceTool != nil && store.canEdit {
+                        if (store.schPlaceTool != nil || store.schDrawsBus) && store.canEdit {
                             Circle()
                                 .fill(Color.accentColor.opacity(0.16))
                                 .padding(4)

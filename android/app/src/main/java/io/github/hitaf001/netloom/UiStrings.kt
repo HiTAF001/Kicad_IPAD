@@ -844,5 +844,19 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Spacing" -> R.string.t_spacing
     "Remove meanders" -> R.string.t_remove_meanders
     "Enter the wanted length of the net" -> R.string.t_enter_the_wanted_length_of_the_net
+    "Draw bus" -> R.string.t_draw_bus
+    "Draw where the bus goes" -> R.string.t_draw_where_the_bus_goes
+    "Add sheet" -> R.string.t_add_sheet
+    "Tap where the sheet goes" -> R.string.t_tap_where_the_sheet_goes
+    "Sheet name" -> R.string.t_sheet_name
+    "New file" -> R.string.t_new_file
+    "A file can be on several sheets: a change in it shows on all of them." -> R.string.t_a_file_can_be_on_several_sheets_a_change_in_it_s
+    "The bus has no name yet. Put a label such as D[0..7] on it first." -> R.string.t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_
+    "Take nets out" -> R.string.t_take_nets_out
+    "Above" -> R.string.t_above
+    "Below" -> R.string.t_below
+    "Select all" -> R.string.t_select_all
+    "Import pins (%lld)" -> R.string.t_import_pins
+    "Pins added: %lld" -> R.string.t_pins_added
     else -> null
 }

@@ -187,6 +187,7 @@
 "Saved %@" = "%@ gesichert";
 "All symbols already have a number" = "Alle Symbole haben bereits eine Nummer";
 "References changed: %lld" = "Geänderte Referenzen: %lld";
+"Pins added: %lld" = "Hinzugefügte Pins: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Speichern fehlgeschlagen: %@. Mit „Speichern unter“ an anderem Ort sichern.";
 "New board" = "Neue Platine";
 "The schematic could not be compared with the board." = "Der Schaltplan konnte nicht mit der Platine verglichen werden.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ wurde nach dem Öffnen in einer anderen App oder auf einem anderen Gerät geändert. Speichern hier würde diese Version ersetzen.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ wurde in einer anderen App oder auf einem anderen Gerät geändert, zum Beispiel über iCloud Drive oder OneDrive.";
 "Tap corners of the zone" = "Ecken der Fläche antippen";
+"Draw where the bus goes" = "Zeichne, wo der Bus verlaufen soll";
 "Draw from a pin or wire end" = "Von einem Pin oder Leitungsende aus zeichnen";
 "Tap to set the points of the shape" = "Tippe, um die Punkte der Form zu setzen";
 "Drag the footprint to move it · %@" = "Footprint zum Verschieben ziehen · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Raster: %@";
 "Updating the board" = "Platine wird aktualisiert";
 "Add symbol" = "Symbol hinzufügen";
+"Draw bus" = "Bus zeichnen";
+"Add sheet" = "Blatt hinzufügen";
 "Add label" = "Label hinzufügen";
 "Add no-connect flag" = "Nicht-verbunden-Markierung setzen";
 "Add junction" = "Verbindungspunkt hinzufügen";
@@ -552,6 +556,11 @@
 "Junction" = "Verbindungspunkt";
 "Sheet pin" = "Blatt-Pin";
 "Bus entry" = "Buseinführung";
+"Input" = "Eingang";
+"Output" = "Ausgang";
+"Bidirectional" = "Bidirektional";
+"Tri-state" = "Tri-State";
+"Passive" = "Passiv";
 "The PDF could not be made." = "Das PDF konnte nicht erstellt werden.";
 "The STEP file could not be made." = "Die STEP-Datei konnte nicht erstellt werden.";
 "Locations" = "Orte";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Handlöten (längere Pads)";
 "Centre lead cut (the tab takes its number)" = "Mittlerer Anschluss abgetrennt (die Kühlfahne erhält seine Nummer)";
 "Exposed pad" = "Freiliegendes Pad";
-"Input" = "Eingang";
-"Output" = "Ausgang";
-"Bidirectional" = "Bidirektional";
-"Tri-state" = "Tri-State";
-"Passive" = "Passiv";
 "Power input" = "Versorgungseingang";
 "Power output" = "Versorgungsausgang";
 "Open collector" = "Open Collector";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Im Schaltplan zeigen";
 "Reset measurement" = "Messung zurücksetzen";
 "Close measurement" = "Messung schließen";
+"New file" = "Neue Datei";
+"A file can be on several sheets: a change in it shows on all of them." = "Eine Datei kann auf mehreren Blättern liegen: Eine Änderung darin erscheint auf allen.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "Der Bus hat noch keinen Namen. Setze zuerst ein Label wie D[0..7] darauf.";
+"Import pins (%lld)" = "Pins importieren (%lld)";
+"Take nets out" = "Netze herausführen";
+"Direction" = "Richtung";
+"Select all" = "Alle auswählen";
+"Sheet name" = "Blattname";
+"Above" = "Darüber";
+"Below" = "Darunter";
 "Open a board to edit its stackup." = "Öffne eine Platine, um ihren Lagenaufbau zu bearbeiten.";
 "Sublayer %lld of %lld" = "Unterlage %lld von %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Die Platinendicke folgt der Summe des Lagenaufbaus, wie im Lagenaufbau-Dialog von KiCad. In der Datei ändert sich nur der Lagenaufbau; Rückgängig nimmt die ganze Änderung zurück.";

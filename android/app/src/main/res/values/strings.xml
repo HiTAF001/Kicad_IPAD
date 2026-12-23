@@ -839,4 +839,18 @@
     <string name="t_spacing">Spacing</string>
     <string name="t_remove_meanders">Remove meanders</string>
     <string name="t_enter_the_wanted_length_of_the_net">Enter the wanted length of the net</string>
+    <string name="t_draw_bus">Draw bus</string>
+    <string name="t_draw_where_the_bus_goes">Draw where the bus goes</string>
+    <string name="t_add_sheet">Add sheet</string>
+    <string name="t_tap_where_the_sheet_goes">Tap where the sheet goes</string>
+    <string name="t_sheet_name">Sheet name</string>
+    <string name="t_new_file">New file</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">A file can be on several sheets: a change in it shows on all of them.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">The bus has no name yet. Put a label such as D[0..7] on it first.</string>
+    <string name="t_take_nets_out">Take nets out</string>
+    <string name="t_above">Above</string>
+    <string name="t_below">Below</string>
+    <string name="t_select_all">Select all</string>
+    <string name="t_import_pins">Import pins (%1$d)</string>
+    <string name="t_pins_added">Pins added: %1$d</string>
 </resources>

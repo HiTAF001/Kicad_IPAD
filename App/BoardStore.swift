@@ -150,6 +150,7 @@ struct Toast: Identifiable, Equatable {
 /// Sheets of the edit mode.
 enum EditSheet: String, Identifiable {
     case fields, trackWidth, via, zoneProperties, textProperties, shapeProperties, schLabel
+    case schSheet, schRename, schBusNets
 
     var id: String { rawValue }
 }
@@ -171,9 +172,11 @@ enum SchematicPlaceTool: Equatable {
     case label
     case noConnect
     case junction
+    case sheet
 
     var hint: LocalizedStringKey {
         switch self {
+        case .sheet: return "Tap where the sheet goes"
         case .label: return "Tap where the label goes"
         case .noConnect: return "Tap the pin to leave unconnected"
         case .junction: return "Tap where the junction goes"
@@ -185,6 +188,7 @@ enum SchematicPlaceTool: Equatable {
         case .label: return "tag"
         case .noConnect: return "xmark"
         case .junction: return "circle.fill"
+        case .sheet: return "rectangle.stack.badge.plus"
         }
     }
 }
@@ -600,6 +604,7 @@ final class BoardStore: ObservableObject {
     private var symbolDemo: String?
     /// schematic edits that follow the current one, each after the rebuild of the one before
     private var pendingSchematicEdits: [(LoadedBoard, SchematicDocument) throws -> Void] = []
+    private var demoTapAfterEdits: SIMD2<Double>?
     @Published var showSchematicExporter = false
     private(set) var schematicExport = SaveJob(files: [])
 
@@ -650,12 +655,15 @@ final class BoardStore: ObservableObject {
                 }
             } else {
                 pendingSchWire = nil
+                schDrawsBus = false
             }
 
             schWireHint = nil
             demoStroke = nil
         }
     }
+    /// The wire tool draws a bus.
+    @Published private(set) var schDrawsBus = false
     @Published private(set) var schWireHint: String?
     @Published private(set) var pendingSchWire: SchematicWirePreview?
     @Published var schPlaceTool: SchematicPlaceTool? = nil {
@@ -710,6 +718,7 @@ final class BoardStore: ObservableObject {
     private(set) var lastLabelKind: SchematicLabelKind = .local
     private(set) var lastLabelAngle = 0
     private var pendingLabelPoint: SIMD2<Double>?
+    private var pendingSheetPoint: SIMD2<Double>?
     private(set) var pendingLabelInitialText = ""
     @Published var annotateSheetShown = false {
         didSet {
@@ -1035,7 +1044,8 @@ final class BoardStore: ObservableObject {
         case "pcbupdate":
             planPcbUpdate()
 
-        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate", "erc", "schpaste":
+        case "symbols", "placesymbol", "symbolfields", "schwire", "schlabel", "annotate", "erc", "schpaste",
+             "schsheet", "schbus":
             // the symbol library, a placed symbol, fields, wire tool, label sheet, annotate sheet, ERC or a
             // copied and pasted symbol over a schematic in edit mode
             symbolDemo = demo
@@ -2485,6 +2495,10 @@ final class BoardStore: ObservableObject {
             if !pendingSchematicEdits.isEmpty {
                 let next = pendingSchematicEdits.removeFirst()
                 performSchematic(reselect, next)
+            } else if let point = demoTapAfterEdits {
+                demoTapAfterEdits = nil
+                handleTap(at: point, tolerance: 0.5)
+                focusOnSelection()
             }
 
         case .failure(let error):
@@ -3842,7 +3856,8 @@ final class BoardStore: ObservableObject {
             return (projectFolderURL, true)
         }
 
-        if let schematicFileURL {
+        // sheets added to a single file need a folder: "Save as" asks for one
+        if let schematicFileURL, (schDocument?.fileCount ?? 1) <= 1 {
             return (schematicFileURL, false)
         }
 
@@ -4031,6 +4046,36 @@ final class BoardStore: ObservableObject {
             pendingLabelPoint = board.schSnap(mid, grid: 1.27, snapRadius: 2.54)?.point ?? mid
             pendingLabelInitialText = "SDA"
             activeSheet = .schLabel
+            return
+        }
+
+        if demo == "schsheet" {
+            pendingSheetPoint = SIMD2(25.4, 25.4)
+            focusAfterRebuild = true
+            addSchematicSheet(name: "Amplifier", file: nil)
+            return
+        }
+
+        if demo == "schbus" {
+            let from = SIMD2(25.4, 27.94)
+            let bus = PickedItem(type: ItemType.schWire.rawValue, index: 0)
+
+            func line(_ board: LoadedBoard) -> Int32 {
+                board.pick(at: from + SIMD2(1.27, 0), tolerance: 0.5, visible: visibilityBytes(), hiddenKinds: 0, flipped: false)
+                    .first { $0.itemType == .schWire }?.index ?? bus.index
+            }
+
+            if performSchematic(.none, { board, doc in try board.schAddBus([from, from + SIMD2(35.56, 0)], in: doc) }) {
+                pendingSchematicEdits = [
+                    { board, doc in try board.schAddLabel(at: from, text: "D[0..7]", kind: .local, angle: 0, in: doc) },
+                    { board, doc in
+                        try board.schUnfoldBus(line(board), at: from + SIMD2(2.54, 0), nets: (0..<6).map { "D\($0)" },
+                                               toLeft: false, up: false, in: doc)
+                    },
+                ]
+                demoTapAfterEdits = from + SIMD2(33.02, 0)
+            }
+
             return
         }
 
@@ -4267,7 +4312,7 @@ final class BoardStore: ObservableObject {
     var schematicWireToolConfig: SchematicWireToolConfig? {
         guard schWireTool, let board, board.isSchematic, schDocument != nil else { return nil }
 
-        let color = board.slots.first(where: { $0.name == "Sch.Wires" })?.color
+        let color = board.slots.first(where: { $0.name == (schDrawsBus ? "Sch.Buses" : "Sch.Wires") })?.color
             ?? SIMD4<Float>(0, 150.0 / 255.0, 0, 1)
         return SchematicWireToolConfig(color: color, allowFinger: fingerDrawing)
     }
@@ -4290,9 +4335,133 @@ final class BoardStore: ObservableObject {
 
         guard schWireTool, let preview, preview.canCommit else { return }
 
-        if performSchematic(.none, { board, doc in try board.schAddWire(preview.points, in: doc) }) {
+        let bus = schDrawsBus
+
+        if performSchematic(.none, { board, doc in
+            if bus {
+                try board.schAddBus(preview.points, in: doc)
+            } else {
+                try board.schAddWire(preview.points, in: doc)
+            }
+        }) {
             pendingSchWire = preview
         }
+    }
+
+    /// The wire tool for wires or for buses; asked again for the same, it goes away.
+    func toggleWireTool(bus: Bool) {
+        if schWireTool && schDrawsBus == bus {
+            schWireTool = false
+            return
+        }
+
+        schWireTool = true
+        schDrawsBus = bus && schWireTool
+        schWireHint = nil
+    }
+
+    // MARK: - Sub-sheets, buses and labels
+
+    /// Files a new sheet can show again: the project's, without the root and the open sheet's own.
+    var schematicSheetFiles: [String] {
+        guard let schDocument, let board, board.isSchematic, let root = board.sheets.first else { return [] }
+
+        let own = board.sheetIndex < board.sheets.count ? board.sheets[board.sheetIndex].file : root.file
+        return (0..<schDocument.fileCount).map { schDocument.fileName($0) }.filter { $0 != root.file && $0 != own }.sorted()
+    }
+
+    func addSchematicSheet(name: String, file: String?) {
+        guard let board, let at = pendingSheetPoint else { return }
+
+        let index = (board.sheets.filter { $0.parent == board.sheetIndex }.map { $0.sheetItem }.max() ?? -1) + 1
+        let sheet = PickedItem(type: ItemType.schSheet.rawValue, index: Int32(index))
+        pendingSheetPoint = nil
+
+        // KiCad's own box is as large as the user draws it; this one has room for seven pins on a side
+        if performSchematic(.item(sheet), { board, doc in
+            try board.schAddSheet(at: at, size: SIMD2(30.48, 20.32), name: name, file: file, in: doc)
+        }) {
+            schPlaceTool = nil
+        }
+    }
+
+    /// The selected sheet box or label, whose name can change.
+    var schematicRenameItem: (item: PickedItem, name: String)? {
+        guard editMode, canEdit, let board, let item = schematicEditItem else { return nil }
+
+        switch item.itemType {
+        case .schSheet:
+            return board.childSheet(forSheetItem: Int(item.index)).map { (item, board.sheets[$0].name) }
+        case .schLabel:
+            return (item, board.schLabelText(item.index))
+        default:
+            return nil
+        }
+    }
+
+    func renameSchematicItem(_ item: PickedItem, to name: String) {
+        performSchematic(.item(item)) { board, doc in
+            if item.itemType == .schSheet {
+                try board.schSetSheetName(item.index, name: name, in: doc)
+            } else {
+                try board.schSetLabelText(item.index, text: name, in: doc)
+            }
+        }
+    }
+
+    /// The selected sheet box and how many labels inside have no pin on it.
+    var schematicMissingPins: (sheet: PickedItem, count: Int)? {
+        guard editMode, canEdit, let board, let item = schematicEditItem, item.itemType == .schSheet else { return nil }
+
+        let count = board.schMissingSheetPins(item.index)
+        return count > 0 ? (item, count) : nil
+    }
+
+    func importSheetPins() {
+        guard let sheet = schematicMissingPins?.sheet else { return }
+
+        var added = 0
+
+        if performSchematic(.item(sheet), { board, doc in added = try board.schImportSheetPins(sheet.index, in: doc) }) {
+            showToast(String(localized: "Pins added: \(Int(added))"), offersUndo: true)
+        }
+    }
+
+    /// The selected bus with its nets, and whether it lies flat.
+    var schematicBus: (item: PickedItem, nets: [String], isFlat: Bool)? {
+        guard editMode, canEdit, let board, let item = schematicEditItem, item.itemType == .schWire,
+              let nets = board.schBusNets(item.index), let box = board.bounds(of: item, wholeNet: false) else { return nil }
+
+        return (item, nets, box.width >= box.height)
+    }
+
+    /// near: above or to the left of the bus.
+    func takeOutOfBus(_ nets: [String], near: Bool) {
+        guard let board, let bus = schematicBus, let box = board.bounds(of: bus.item, wholeNet: false) else { return }
+
+        var at = SIMD2(box.midX, box.midY)
+
+        if let tap = lastTapPoint, tap.x > box.minX - 3, tap.x < box.maxX + 3, tap.y > box.minY - 3, tap.y < box.maxY + 3 {
+            at = tap
+        }
+
+        performSchematic(.item(bus.item)) { board, doc in
+            try board.schUnfoldBus(bus.item.index, at: at, nets: nets, toLeft: !bus.isFlat && near, up: bus.isFlat && near, in: doc)
+        }
+    }
+
+    /// The selected label and the direction it has; nil for local labels.
+    var schematicLabelShape: (item: PickedItem, shape: SchematicLabelShape)? {
+        guard editMode, canEdit, let board, let item = schematicEditItem, item.itemType == .schLabel,
+              let shape = board.schLabelShape(item.index) else { return nil }
+
+        return (item, shape)
+    }
+
+    func setSchematicLabelShape(_ shape: SchematicLabelShape) {
+        guard let label = schematicLabelShape, label.shape != shape else { return }
+
+        performSchematic(.item(label.item)) { board, doc in try board.schSetLabelShape(label.item.index, shape, in: doc) }
     }
 
     private func handleSchematicPlaceTap(at point: SIMD2<Double>, tolerance: Double, tool: SchematicPlaceTool) {
@@ -4315,6 +4484,9 @@ final class BoardStore: ObservableObject {
             pendingLabelPoint = snapped
             pendingLabelInitialText = ""
             activeSheet = .schLabel
+        case .sheet:
+            pendingSheetPoint = SIMD2((point.x / 1.27).rounded() * 1.27, (point.y / 1.27).rounded() * 1.27)
+            activeSheet = .schSheet
         }
     }
 
@@ -4695,6 +4867,11 @@ final class BoardStore: ObservableObject {
                 names.append(board.name)
             }
 
+            // sheets added here
+            if let sch = schDocument ?? parkedView?.schDocument {
+                names += (0..<sch.fileCount).map { sch.fileName($0) }.filter { !names.contains($0) }
+            }
+
             return names.map { folder.appendingPathComponent($0) }
         }
 
@@ -4756,7 +4933,14 @@ final class BoardStore: ObservableObject {
         guard !watchedFiles.isEmpty else { return false }
 
         let now = Self.modificationDates(of: Array(watchedFiles.keys), in: projectFolderURL)
-        let changed = Self.changed(known: watchedFiles, now: now)
+        var changed = Self.changed(known: watchedFiles, now: now)
+
+        // a new sheet whose name another app has given to a file meanwhile
+        if container == nil, let folder = projectFolderURL, let schDocument {
+            let fresh = (0..<schDocument.fileCount).filter { schDocument.isFileModified($0) }
+                .map { folder.appendingPathComponent(schDocument.fileName($0)) }.filter { watchedFiles[$0] == nil }
+            changed += Self.modificationDates(of: fresh, in: folder).keys
+        }
 
         guard !changed.isEmpty else { return false }
 

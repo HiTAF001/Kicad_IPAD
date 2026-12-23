@@ -227,6 +227,44 @@ final class ScreenTests: NetloomTests {
         tap(button("Finish editing"), "Finish editing", brings: button("Edit"))
     }
 
+    /// A sub-sheet with a file of its own, placed with a finger, and nets taken out of a bus.
+    func testSheetsAndBuses() {
+        launch("pic_programmer_sch", ["-NetloomDemo", "schedit"])
+        XCTAssertTrue(begins("Undo:").waitForExistence(timeout: 30), "no edit was made")
+
+        if tap(button("Add"), "Add", brings: button("Add sheet")) {
+            button("Add sheet").tap()
+            XCTAssertTrue(app.staticTexts["Tap where the sheet goes"].waitForExistence(timeout: 5), "no hint for the sheet")
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+            let field = app.textFields["Sheet name"].firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 10), "a tap asks for no name")
+            field.tap()
+            field.typeText("Amplifier")
+
+            if tap(bar("Add sheet").buttons["Add"].firstMatch, "Add the sheet", brings: button("Open sheet")) {
+                tap(button("Rename"), "Rename", brings: bar("Rename"))
+                close("Rename")
+                tap(button("Open sheet"), "Open sheet", brings: button("Parent sheet"))
+            }
+        }
+
+        launch("pic_programmer_sch", ["-NetloomDemo", "schbus"])
+
+        if tap(button("Take nets out"), "Take nets out", brings: bar("Take nets out")) {
+            button("D7").tap()
+            tap(bar("Take nets out").buttons["Add"].firstMatch, "Take D7 out", brings: begins("Undo: Take D7"))
+        }
+
+        if tap(button("Add"), "Add again", brings: button("Draw bus")) {
+            button("Draw bus").tap()
+            XCTAssertTrue(app.staticTexts["Draw where the bus goes"].waitForExistence(timeout: 5), "no hint for the bus")
+            picture("Draw bus")
+            button("Close").tap()
+            inside("buses", ["Start screen", "More", "Save", "Finish editing"])
+        }
+    }
+
     // MARK: Looking
 
     /// What is under the finger gets selected; pinching and measuring work.

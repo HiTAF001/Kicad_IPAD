@@ -486,7 +486,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         isWide = isWide,
                                         onUndo = viewModel::undo,
                                         onRedo = viewModel::redo,
-                                        onToggleWireTool = viewModel::toggleSchematicWireTool,
+                                        onToggleWireTool = { viewModel.toggleSchematicWireTool(bus = it) },
                                         onSelectPlaceTool = viewModel::setSchematicPlaceTool,
                                         onAnnotate = viewModel::showAnnotateSheet,
                                         onRotate = viewModel::rotateSchematicSelection,
@@ -623,6 +623,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 onEditTextProperties = viewModel::openTextProperties,
                                 onEditShapeProperties = viewModel::openShapeProperties,
                                 onShowInOtherView = viewModel::showInOtherView,
+                                extraActions = { SchematicItemButtons(state, viewModel, it) },
                                 modifier = Modifier
                                     .align(
                                         when {
@@ -891,6 +892,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                 onDismiss = viewModel::dismissSchematicLabel,
             )
         }
+        SchematicItemDialogs(state, viewModel)
         if (state.annotateSheetShown) {
             AnnotateDialog(
                 initialOrder = state.lastAnnotateOrder,
@@ -2334,12 +2336,12 @@ private fun StatusBar(
 
                 state.schematicWireTool -> {
                     Icon(
-                        imageVector = NetloomIcons.DrawTrack,
+                        imageVector = if (state.schematicDrawsBus) NetloomIcons.Bus else NetloomIcons.DrawTrack,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = tr("Draw wire"),
+                        text = if (state.schematicDrawsBus) tr("Draw bus") else tr("Draw wire"),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -2354,6 +2356,7 @@ private fun StatusBar(
                             SchematicPlaceTool.LABEL -> NetloomIcons.LabelTag
                             SchematicPlaceTool.NO_CONNECT -> NetloomIcons.NoConnect
                             SchematicPlaceTool.JUNCTION -> NetloomIcons.Junction
+                            SchematicPlaceTool.SHEET -> NetloomIcons.Sheets
                         },
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
@@ -2363,6 +2366,7 @@ private fun StatusBar(
                             SchematicPlaceTool.LABEL -> tr("Add label")
                             SchematicPlaceTool.NO_CONNECT -> tr("Add no-connect flag")
                             SchematicPlaceTool.JUNCTION -> tr("Add junction")
+                            SchematicPlaceTool.SHEET -> tr("Add sheet")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,

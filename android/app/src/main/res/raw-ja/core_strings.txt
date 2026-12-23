@@ -609,7 +609,9 @@ Sub-sheet file not available: {0}	サブシートのファイルがありませ�
 Sheet {0} includes itself	シート {0} が自分自身を含んでいます
 Add bus entry	バスエントリーを追加
 Select a bus	バスを選択してください
+There is room for {0} more nets on this side of the bus	バスのこちら側の空き: {0} ネット分
 Take {0} out of the bus	バスから {0} を取り出す
+Take {0} nets out of the bus	バスから {0} ネットを取り出す
 The sheet needs a name	シートには名前が必要です
 Add sheet {0}	シート {0} を追加
 There is already a sheet named {0} here	ここには {0} という名前のシートが既にあります

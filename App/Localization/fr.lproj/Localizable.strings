@@ -187,6 +187,7 @@
 "Saved %@" = "%@ enregistré";
 "All symbols already have a number" = "Tous les symboles ont déjà un numéro";
 "References changed: %lld" = "Références modifiées : %lld";
+"Pins added: %lld" = "Broches ajoutées : %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Échec de l’enregistrement : %@. Utilisez « Enregistrer sous » pour l’enregistrer ailleurs.";
 "New board" = "Nouvelle carte";
 "The schematic could not be compared with the board." = "Impossible de comparer le schéma avec la carte.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ a été modifié dans une autre app ou sur un autre appareil après son ouverture. Enregistrer ici remplacerait cette version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";
 "Tap corners of the zone" = "Touchez les sommets de la zone";
+"Draw where the bus goes" = "Tracez le trajet du bus";
 "Draw from a pin or wire end" = "Tracez depuis une broche ou une extrémité de fil";
 "Tap to set the points of the shape" = "Touchez pour placer les points de la forme";
 "Drag the footprint to move it · %@" = "Faites glisser l’empreinte pour la déplacer · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Grille : %@";
 "Updating the board" = "Mise à jour de la carte";
 "Add symbol" = "Ajouter un symbole";
+"Draw bus" = "Tracer un bus";
+"Add sheet" = "Ajouter une feuille";
 "Add label" = "Ajouter une étiquette";
 "Add no-connect flag" = "Ajouter un symbole de non-connexion";
 "Add junction" = "Ajouter une jonction";
@@ -552,6 +556,11 @@
 "Junction" = "Jonction";
 "Sheet pin" = "Broche de feuille";
 "Bus entry" = "Entrée de bus";
+"Input" = "Entrée";
+"Output" = "Sortie";
+"Bidirectional" = "Bidirectionnelle";
+"Tri-state" = "Trois états";
+"Passive" = "Passive";
 "The PDF could not be made." = "Impossible de créer le PDF.";
 "The STEP file could not be made." = "Impossible de créer le fichier STEP.";
 "Locations" = "Emplacements";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Soudure manuelle (pastilles plus longues)";
 "Centre lead cut (the tab takes its number)" = "Broche centrale coupée (la languette prend son numéro)";
 "Exposed pad" = "Pastille thermique";
-"Input" = "Entrée";
-"Output" = "Sortie";
-"Bidirectional" = "Bidirectionnelle";
-"Tri-state" = "Trois états";
-"Passive" = "Passive";
 "Power input" = "Entrée d’alimentation";
 "Power output" = "Sortie d’alimentation";
 "Open collector" = "Collecteur ouvert";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Afficher dans le schéma";
 "Reset measurement" = "Réinitialiser la mesure";
 "Close measurement" = "Fermer la mesure";
+"New file" = "Nouveau fichier";
+"A file can be on several sheets: a change in it shows on all of them." = "Un fichier peut servir à plusieurs feuilles : une modification apparaît sur toutes.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "Le bus n'a pas encore de nom. Placez d'abord dessus une étiquette comme D[0..7].";
+"Import pins (%lld)" = "Importer les broches (%lld)";
+"Take nets out" = "Sortir des nets";
+"Direction" = "Direction";
+"Select all" = "Tout sélectionner";
+"Sheet name" = "Nom de la feuille";
+"Above" = "Au-dessus";
+"Below" = "Au-dessous";
 "Open a board to edit its stackup." = "Ouvrez une carte pour modifier son empilement.";
 "Sublayer %lld of %lld" = "Sous-couche %lld sur %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "L'épaisseur de la carte suit le total de l'empilement, comme dans la fenêtre d'empilement de KiCad. Seul l'empilement change dans le fichier ; Annuler revient sur toute la modification.";

@@ -1110,6 +1110,123 @@ JNI_FN( void, schEditAddLabel )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard,
 }
 
 
+JNI_FN( void, schEditAddBus )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jdoubleArray aXy )
+{
+    kp_sch_doc*               doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board*           b = boardPtr( aBoard );
+    const std::vector<double> xy = fromJDoubleArray( aEnv, aXy );
+    const int32_t             points = static_cast<int32_t>( xy.size() / 2 );
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_sch_edit_add_bus( doc, b, xy.data(), points, aErr, aSize ) : 0; } );
+}
+
+
+JNI_FN( jobjectArray, schBusNets )( JNIEnv* aEnv, jclass, jlong aBoard, jint aLine )
+{
+    const kp_board* b = boardPtr( aBoard );
+    const int32_t   count = b ? kp_sch_bus_net_count( b, aLine ) : -1;
+
+    if( count < 0 )
+        return nullptr;
+
+    std::vector<std::string> names;
+
+    for( int32_t i = 0; i < count; ++i )
+        names.emplace_back( kp_sch_bus_net( b, aLine, i ) );
+
+    return toJStringArray( aEnv, names );
+}
+
+
+JNI_FN( void, schEditUnfoldBus )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aLine, jdouble aX, jdouble aY,
+                                  jstring aNets, jint aSideX, jint aSideY )
+{
+    kp_sch_doc*       doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board*   b = boardPtr( aBoard );
+    const std::string nets = fromJString( aEnv, aNets );
+
+    edit( aEnv,
+          [&]( char* aErr, size_t aSize )
+          {
+              return doc && b ? kp_sch_edit_unfold_bus( doc, b, aLine, aX, aY, nets.c_str(), aSideX, aSideY, aErr, aSize )
+                              : 0;
+          } );
+}
+
+
+JNI_FN( void, schEditAddSheet )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jdouble aX, jdouble aY, jdouble aWidth,
+                                 jdouble aHeight, jstring aName, jstring aFile )
+{
+    kp_sch_doc*       doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board*   b = boardPtr( aBoard );
+    const std::string name = fromJString( aEnv, aName );
+    const std::string file = fromJString( aEnv, aFile );
+
+    edit( aEnv,
+          [&]( char* aErr, size_t aSize )
+          {
+              return doc && b ? kp_sch_edit_add_sheet( doc, b, aX, aY, aWidth, aHeight, name.c_str(), file.c_str(), aErr,
+                                                       aSize )
+                              : 0;
+          } );
+}
+
+
+JNI_FN( void, schEditSetSheetName )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aSheet, jstring aName )
+{
+    kp_sch_doc*       doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board*   b = boardPtr( aBoard );
+    const std::string name = fromJString( aEnv, aName );
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_sch_edit_set_sheet_name( doc, b, aSheet, name.c_str(), aErr, aSize ) : 0; } );
+}
+
+
+JNI_FN( jint, schSheetMissingPins )( JNIEnv*, jclass, jlong aBoard, jint aSheet )
+{
+    const kp_board* b = boardPtr( aBoard );
+    return b ? kp_sch_sheet_missing_pins( b, aSheet ) : 0;
+}
+
+
+JNI_FN( jint, schEditImportSheetPins )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aSheet )
+{
+    kp_sch_doc*     doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+    int32_t         added = 0;
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_sch_edit_import_sheet_pins( doc, b, aSheet, &added, aErr, aSize ) : 0; } );
+    return added;
+}
+
+
+JNI_FN( jstring, schLabelText )( JNIEnv* aEnv, jclass, jlong aBoard, jint aLabel )
+{
+    const kp_board* b = boardPtr( aBoard );
+    return toJString( aEnv, b ? kp_sch_label_text( b, aLabel ) : "" );
+}
+
+
+JNI_FN( jint, schLabelShape )( JNIEnv*, jclass, jlong aBoard, jint aLabel )
+{
+    const kp_board* b = boardPtr( aBoard );
+    return b ? kp_sch_label_shape( b, aLabel ) : -1;
+}
+
+
+JNI_FN( void, schEditSetLabelShape )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aLabel, jint aShape )
+{
+    kp_sch_doc*     doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_sch_edit_set_label_shape( doc, b, aLabel, aShape, aErr, aSize ) : 0; } );
+}
+
+
 /** Places a library symbol; returns the reference it got. */
 JNI_FN( jstring, schEditAddSymbol )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jstring aLibrary, jbyteArray aSymbol,
                                      jint aUnit, jdouble aX, jdouble aY, jint aAngle, jstring aReference )

@@ -654,7 +654,7 @@ fun SchematicEditBar(
     isWide: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onToggleWireTool: () -> Unit,
+    onToggleWireTool: (bus: Boolean) -> Unit,
     onSelectPlaceTool: (SchematicPlaceTool) -> Unit,
     onAnnotate: () -> Unit,
     onRotate: () -> Unit,
@@ -732,9 +732,10 @@ fun SchematicEditBar(
 
                 // Draw wire toggle
                 val drawWireLabel = tr("Draw wire")
+                val drawsWire = state.schematicWireTool && !state.schematicDrawsBus
                 NamedIconButton(
                     name = drawWireLabel,
-                    onClick = onToggleWireTool,
+                    onClick = { onToggleWireTool(false) },
                     enabled = state.canEdit || state.schematicWireTool,
                     modifier = Modifier.size(width = buttonWidth, height = buttonHeight),
                 ) {
@@ -743,7 +744,7 @@ fun SchematicEditBar(
                             .size(if (isWide) 34.dp else 28.dp)
                             .clip(CircleShape)
                             .background(
-                                if (state.schematicWireTool) {
+                                if (drawsWire) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else {
                                     Color.Transparent
@@ -754,7 +755,7 @@ fun SchematicEditBar(
                         Icon(
                             imageVector = NetloomIcons.DrawTrack,
                             contentDescription = drawWireLabel,
-                            tint = if (state.schematicWireTool) {
+                            tint = if (drawsWire) {
                                 MaterialTheme.colorScheme.primary
                             } else if (state.canEdit) {
                                 MaterialTheme.colorScheme.onSurface
@@ -766,9 +767,10 @@ fun SchematicEditBar(
                     }
                 }
 
-                // Add menu: symbol, label, no-connect flag, junction
+                // Add menu: symbol, bus, sheet, label, no-connect flag, junction
                 val addLabel = tr("Add")
-                val placeActive = state.schematicPlaceTool != null
+                val drawsBus = state.schematicWireTool && state.schematicDrawsBus
+                val placeActive = state.schematicPlaceTool != null || drawsBus
                 Box {
                     NamedIconButton(
                         name = addLabel,
@@ -818,6 +820,18 @@ fun SchematicEditBar(
                                 onAddSymbol()
                             },
                         )
+                        AddMenuItem(tr("Draw bus"), NetloomIcons.Bus, checked = drawsBus) {
+                            showAddMenu = false
+                            onToggleWireTool(true)
+                        }
+                        AddMenuItem(
+                            text = tr("Add sheet"),
+                            icon = NetloomIcons.Sheets,
+                            checked = state.schematicPlaceTool == SchematicPlaceTool.SHEET,
+                        ) {
+                            showAddMenu = false
+                            onSelectPlaceTool(SchematicPlaceTool.SHEET)
+                        }
                         DropdownMenuItem(
                             text = { Text(tr("Add label")) },
                             leadingIcon = {
@@ -988,6 +1002,27 @@ fun SchematicEditBar(
     }
 }
 
+@Composable
+private fun AddMenuItem(text: String, icon: ImageVector, checked: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        trailingIcon = if (checked) {
+            {
+                Icon(
+                    imageVector = NetloomIcons.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            null
+        },
+        onClick = onClick,
+    )
+}
+
 /**
  * Floating hint pill under [SchematicEditBar] while drawing schematic wires or placing
  * labels, no-connect flags or junctions.
@@ -1004,13 +1039,16 @@ fun SchematicToolBar(
     if (!isWire && placeTool == null) return
 
     val icon = when {
-        isWire -> NetloomIcons.DrawTrack
+        isWire -> if (state.schematicDrawsBus) NetloomIcons.Bus else NetloomIcons.DrawTrack
+        placeTool == SchematicPlaceTool.SHEET -> NetloomIcons.Sheets
         placeTool == SchematicPlaceTool.LABEL -> NetloomIcons.LabelTag
         placeTool == SchematicPlaceTool.NO_CONNECT -> NetloomIcons.NoConnect
         else -> NetloomIcons.Junction
     }
     val text = when {
-        isWire -> state.schematicWireHint ?: tr("Draw from a pin or wire end")
+        isWire -> state.schematicWireHint
+            ?: if (state.schematicDrawsBus) tr("Draw where the bus goes") else tr("Draw from a pin or wire end")
+        placeTool == SchematicPlaceTool.SHEET -> tr("Tap where the sheet goes")
         placeTool == SchematicPlaceTool.LABEL -> tr("Tap where the label goes")
         placeTool == SchematicPlaceTool.NO_CONNECT -> tr("Tap the pin to leave unconnected")
         else -> tr("Tap where the junction goes")

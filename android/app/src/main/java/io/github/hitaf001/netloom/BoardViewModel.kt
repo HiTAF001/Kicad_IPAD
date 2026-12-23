@@ -81,6 +81,7 @@ import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.core.SchematicAnchor
 import io.github.hitaf001.netloom.core.SchematicDocument
 import io.github.hitaf001.netloom.core.SchematicEdit
+import io.github.hitaf001.netloom.core.SchematicItemInfo
 import io.github.hitaf001.netloom.core.SchematicSymbolEntry
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.Selection
@@ -252,6 +253,7 @@ enum class SchematicPlaceTool {
     LABEL,
     NO_CONNECT,
     JUNCTION,
+    SHEET,
 }
 
 /** Pending schematic label placement waiting for the user's text, kind and direction. */
@@ -259,6 +261,14 @@ data class PendingSchematicLabel(
     val point: PointD,
     val initialText: String = "",
 )
+
+/** A question about a sub-sheet, a label or a bus (ui/SheetViews.kt). */
+sealed interface SchematicDialog {
+    /** Name and file of a sheet at [at]; [files]: what other sheets of the project show. */
+    data class NewSheet(val at: PointD, val files: List<String>) : SchematicDialog
+    data class Rename(val info: SchematicItemInfo) : SchematicDialog
+    data class BusNets(val info: SchematicItemInfo) : SchematicDialog
+}
 
 /** Linked project folders, discovered projects and recent items, matching `LocationStore`. */
 data class LocationsUiState(
@@ -437,6 +447,9 @@ data class BoardUiState(
     val schematicWireHint: String? = null,
     val schematicPlaceTool: SchematicPlaceTool? = null,
     val pendingSchematicLabel: PendingSchematicLabel? = null,
+    /** The wire tool draws a bus. */
+    val schematicDrawsBus: Boolean = false,
+    val schematicDialog: SchematicDialog? = null,
     val lastLabelKind: Int = LabelKind.LOCAL,
     val lastLabelAngle: Int = 0,
     val annotateSheetShown: Boolean = false,
@@ -700,7 +713,8 @@ data class BoardUiState(
         get() {
             val b = board ?: return null
             if (schematicWireTool && isSchematicView && hasDocument) {
-                val wireColor = b.slots.firstOrNull { it.name == "Sch.Wires" }?.colorArgb ?: 0xFF009600.toInt()
+                val slotName = if (schematicDrawsBus) "Sch.Buses" else "Sch.Wires"
+                val wireColor = b.slots.firstOrNull { it.name == slotName }?.colorArgb ?: 0xFF009600.toInt()
                 return RouteToolConfig(
                     settings = routeSettings,
                     colorArgb = wireColor,
@@ -992,6 +1006,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     /** CI screenshots: "schwire", "schlabel" or "annotate" once the schematic can be edited. */
     private var schematicToolDemo: String? = null
+    private var demoTapAfterEdits: PointD? = null
 
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
     var impedanceLine: String? = null
@@ -1389,7 +1404,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (demo == "newboard") {
                 runNewBoardDemo()
                 return
-            } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate" || demo == "schpaste") {
+            } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate" || demo == "schpaste" ||
+                demo == "schsheet" || demo == "schbus"
+            ) {
                 val sample = samples.firstOrNull { it.id == "pic_programmer_sch" }
                 if (sample != null) {
                     pendingDemo = demo
@@ -1659,7 +1676,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             // Schematic wire preview, label dialog, annotate dialog or ERC over pic_programmer in edit mode.
-            "schwire", "schlabel", "annotate", "erc", "schpaste" -> {
+            "schwire", "schlabel", "annotate", "erc", "schpaste", "schsheet", "schbus" -> {
                 if (schDocument != null) {
                     setEditMode(true)
                     runSchematicToolDemo(demo)
@@ -2517,6 +2534,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                schematicDialog = null,
                 annotateSheetShown = false,
                 zoneFillRunning = false,
                 zoneFillProgress = 0f,
@@ -2695,6 +2713,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     measureMode = false,
                     activeEditSheet = null,
                     zoneSheetMode = null,
@@ -3666,6 +3685,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                     demoStroke = null,
                     activePanel = null,
@@ -3882,6 +3902,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                schematicDialog = null,
                 annotateSheetShown = false,
                 demoStroke = null,
             )
@@ -3985,6 +4006,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                 )
             } else {
@@ -4087,6 +4109,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                 )
             }
@@ -4284,6 +4307,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val nextEdit = pendingSchematicEdits.removeFirstOrNull()
             if (nextEdit != null) {
                 performSchematic(reselect, nextEdit)
+            } else {
+                demoTapAfterEdits?.let { point ->
+                    demoTapAfterEdits = null
+                    handleTap(point, 0.5)
+                    focusOnSelection()
+                }
             }
         }.onFailure { error ->
             pendingEditSheet = null
@@ -4657,6 +4686,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                     selection = null,
                     multiSelection = emptyList(),
@@ -4986,6 +5016,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                schematicDialog = null,
                 annotateSheetShown = false,
                 selection = null,
                 highlightWholeNet = false,
@@ -5348,13 +5379,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Schematic wire & placement tools ---------------------------------------------------
 
-    fun toggleSchematicWireTool() {
-        setSchematicWireTool(!_uiState.value.schematicWireTool)
+    fun toggleSchematicWireTool(bus: Boolean = false) {
+        val state = _uiState.value
+        setSchematicWireTool(!(state.schematicWireTool && state.schematicDrawsBus == bus), bus)
     }
 
-    fun setSchematicWireTool(enabled: Boolean) {
+    fun setSchematicWireTool(enabled: Boolean, bus: Boolean = false) {
         val state = _uiState.value
-        if (enabled == state.schematicWireTool) return
+        if (enabled == state.schematicWireTool && (!enabled || bus == state.schematicDrawsBus)) return
         if (enabled && (!state.isSchematicView || schDocument == null)) return
 
         _uiState.update { s ->
@@ -5378,9 +5410,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     textSheetMode = null,
                     shapeSheetState = null,
                     schematicWireTool = true,
+                    schematicDrawsBus = bus,
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
@@ -5437,8 +5471,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             xy[i * 2] = preview.points[i].x
             xy[i * 2 + 1] = preview.points[i].y
         }
+        val bus = _uiState.value.schematicDrawsBus
         return performSchematic(Reselect.None) { board, doc ->
-            SchematicEdit.addWire(doc, board, xy)
+            if (bus) SchematicEdit.addBus(doc, board, xy) else SchematicEdit.addWire(doc, board, xy)
         }
     }
 
@@ -5491,6 +5526,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = tool,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                     selection = null,
                     highlightWholeNet = false,
@@ -5501,6 +5537,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 s.copy(
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                 )
             }
         }
@@ -5531,6 +5568,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     SchematicEdit.addJunction(doc, b, target.x, target.y)
                 }
             }
+            SchematicPlaceTool.SHEET -> askForNewSheet(board, target)
         }
     }
 
@@ -5554,6 +5592,80 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(pendingSchematicLabel = null) }
     }
 
+    private fun askForNewSheet(board: LoadedBoard, at: PointD) {
+        val doc = schDocument ?: return
+        val root = board.sheets.firstOrNull()?.file
+        val own = board.sheets.getOrNull(board.sheetIndex)?.file
+        val files = (0 until doc.fileCount).map { doc.fileName(it) }.filter { it != root && it != own }.sorted()
+        _uiState.update { it.copy(schematicDialog = SchematicDialog.NewSheet(at, files)) }
+    }
+
+    /** [file]: one of the project's, null for a new one. The new sheet box gets selected. */
+    fun addSchematicSheet(at: PointD, name: String, file: String?) {
+        dismissSchematicDialog()
+        val board = _uiState.value.board ?: return
+        val index = (board.sheets.filter { it.parent == board.sheetIndex }.maxOfOrNull { it.sheetItem } ?: -1) + 1
+        val sheet = PickedItem(type = ItemType.SCH_SHEET.raw, index = index)
+
+        // KiCad's own box is as large as the user draws it; this one has room for seven pins on a side
+        val added = performSchematic(Reselect.Item(sheet)) { b, doc ->
+            SchematicEdit.addSheet(doc, b, at, width = 30.48, height = 20.32, name = name, file = file)
+        }
+        if (added) setSchematicPlaceTool(null)
+    }
+
+    fun openSchematicDialog(dialog: SchematicDialog) {
+        if (_uiState.value.canEdit && schDocument != null) _uiState.update { it.copy(schematicDialog = dialog) }
+    }
+
+    fun dismissSchematicDialog() {
+        _uiState.update { if (it.schematicDialog != null) it.copy(schematicDialog = null) else it }
+    }
+
+    fun renameSchematicItem(item: PickedItem, name: String) {
+        dismissSchematicDialog()
+        performSchematic(Reselect.Item(item)) { board, doc ->
+            if (item.itemType == ItemType.SCH_SHEET) {
+                SchematicEdit.setSheetName(doc, board, item.index, name)
+            } else {
+                SchematicEdit.setLabelText(doc, board, item.index, name)
+            }
+        }
+    }
+
+    fun importSheetPins(sheet: PickedItem) {
+        var added = 0
+        val done = performSchematic(Reselect.Item(sheet)) { board, doc ->
+            added = SchematicEdit.importSheetPins(doc, board, sheet.index)
+        }
+        if (done) showToast(app.tr("Pins added: %lld", added), offersUndo = true)
+    }
+
+    fun setSchematicLabelShape(label: PickedItem, shape: Int) {
+        performSchematic(Reselect.Item(label)) { board, doc ->
+            SchematicEdit.setLabelShape(doc, board, label.index, shape)
+        }
+    }
+
+    /** [near]: above or to the left of the bus. */
+    fun takeOutOfBus(info: SchematicItemInfo, nets: List<String>, near: Boolean) {
+        dismissSchematicDialog()
+        val board = _uiState.value.board ?: return
+        val box = board.boundsOf(info.item, wholeNet = false) ?: return
+        val tap = lastTapPoint?.takeIf {
+            it.x > box.minX - 3 && it.x < box.maxX + 3 && it.y > box.minY - 3 && it.y < box.maxY + 3
+        }
+        val at = tap ?: PointD(box.midX, box.midY)
+
+        performSchematic(Reselect.Item(info.item)) { b, doc ->
+            SchematicEdit.unfoldBus(
+                doc, b, info.item.index, at, nets,
+                toLeft = !info.busIsFlat && near,
+                up = info.busIsFlat && near,
+            )
+        }
+    }
+
     fun showAnnotateSheet() {
         val state = _uiState.value
         if (!state.isSchematicView || schDocument == null) return
@@ -5564,6 +5676,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 schematicWireHint = null,
                 schematicPlaceTool = null,
                 pendingSchematicLabel = null,
+                schematicDialog = null,
                 demoStroke = null,
                 annotateSheetShown = true,
             )
@@ -5746,6 +5859,42 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             "annotate" -> {
                 showAnnotateSheet()
+            }
+
+            // A sub-sheet with a file of its own above the drawing.
+            "schsheet" -> {
+                focusAfterRebuild = true
+                addSchematicSheet(PointD(25.4, 25.4), "Amplifier", null)
+            }
+
+            // A bus with its label and six of its nets taken out.
+            "schbus" -> {
+                val from = PointD(25.4, 27.94)
+                fun line(b: LoadedBoard): Int = b.pick(
+                    point = PointD(from.x + 1.27, from.y),
+                    tolerance = 0.5,
+                    visible = visibilityBytes(b, _uiState.value.visibleSlots),
+                    hiddenKinds = 0,
+                    flipped = false,
+                ).firstOrNull { it.itemType == ItemType.SCH_WIRE }?.index ?: 0
+
+                val drawn = performSchematic(Reselect.None) { b, doc ->
+                    SchematicEdit.addBus(doc, b, doubleArrayOf(from.x, from.y, from.x + 35.56, from.y))
+                }
+                if (drawn) {
+                    pendingSchematicEdits.clear()
+                    pendingSchematicEdits.add { b, doc ->
+                        SchematicEdit.addLabel(doc, b, from.x, from.y, "D[0..7]", LabelKind.LOCAL, 0)
+                    }
+                    pendingSchematicEdits.add { b, doc ->
+                        SchematicEdit.unfoldBus(
+                            doc, b, line(b), PointD(from.x + 2.54, from.y), (0 until 6).map { "D$it" },
+                            toLeft = false,
+                            up = false,
+                        )
+                    }
+                    demoTapAfterEdits = PointD(from.x + 33.02, from.y)
+                }
             }
 
             // A symbol taken with a selection rectangle, copied, and pasted to the right of the sheet.
@@ -6723,6 +6872,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicWireHint = null,
                     schematicPlaceTool = null,
                     pendingSchematicLabel = null,
+                    schematicDialog = null,
                     annotateSheetShown = false,
                     selection = null,
                     multiSelection = emptyList(),
@@ -7693,9 +7843,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         // Every changed file's text is in memory before the first one is written.
         val files = (0 until doc.fileCount).filter { doc.isFileModified(it) }
-        val targets = files.map { source.uris[doc.fileName(it)] }
+        val names = files.map { doc.fileName(it) }
         val texts = files.map { doc.fileText(it) }
-        if (!source.writable || targets.any { it == null } || texts.any { it.isEmpty() }) {
+
+        // a sheet that was added here gets its file in the project folder
+        val folder = projectFolderUri
+        val tree = projectTreeUri ?: folder
+        val root = if (projectTreeUri != null) folder else folder?.let(SafTree::root)
+        val fresh = names.filter { source.uris[it] == null }
+        if (!source.writable || (fresh.isNotEmpty() && (tree == null || root == null)) || texts.any { it.isEmpty() }) {
             requestSaveAs(isParked)
             return
         }
@@ -7714,12 +7870,31 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
+            // another file may have got the name of a new sheet meanwhile
+            val there = HashMap<String, Uri>()
+            if (tree != null && root != null) {
+                withContext(Dispatchers.IO) {
+                    for (name in fresh) {
+                        runCatching { FileWriter.find(app, tree, root, name) }.getOrNull()?.let { there[name] = it }
+                    }
+                }
+            }
+            if (!overwrite && there.isNotEmpty()) {
+                _uiState.update { it.copy(isSaving = false) }
+                announceExternalChange(there.values.toList(), emptyMap(), whileSaving = true)
+                return@launch
+            }
+
             val written = ArrayList<Int>()
+            val places = LinkedHashMap<String, Uri>()
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
                     writeToProject {
                         for (i in files.indices) {
-                            FileWriter.write(app, targets[i]!!, texts[i])
+                            val target = source.uris[names[i]] ?: there[names[i]]
+                                ?: FileWriter.create(app, tree!!, root!!, names[i])
+                            places[names[i]] = target
+                            FileWriter.write(app, target, texts[i])
                             // one that is only in the working folder is not saved yet
                             if (container == null) written.add(files[i])
                         }
@@ -7732,13 +7907,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 doc.markSaved(file)
             }
             val denied = outcome.exceptionOrNull() is WriteAccessDeniedException
-            if (denied) {
-                schematicSource = SchematicSource(source.files, source.uris, writable = false)
+            if (denied || fresh.isNotEmpty()) {
+                schematicSource = SchematicSource(source.files, source.uris + places, writable = !denied)
             }
             schematicSaved(doc, isParked)
 
             outcome.onSuccess {
-                val name = (container?.uri ?: targets.singleOrNull())?.let { FileReader.displayName(app, it) }
+                val name = (container?.uri ?: places.values.singleOrNull())?.let { FileReader.displayName(app, it) }
                     ?: _uiState.value.documentName
                 showToast(app.tr("Saved: %@", name))
                 resumePendingAfterSaveIfReady()

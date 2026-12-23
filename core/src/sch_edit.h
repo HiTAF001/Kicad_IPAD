@@ -122,9 +122,10 @@ bool SchAddBusEntry( SchEditTarget& t, const Pt& aPos, const Pt& aSize, std::str
 /// The nets a bus line carries, by the labels and sheet pins on it (none: it has no name on this sheet).
 std::vector<std::string> SchBusNets( const Schematic& aSch, int aSheet, int aLine );
 
-/// Take one net out of a bus (KiCad's Unfold from Bus): an entry at the place of the bus nearest to aPos, a
-/// short wire and its label. aSide: signs of the directions the entry goes to.
-bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::string& aNet, const Pt& aSide,
+/// Take nets out of a bus (KiCad's Unfold from Bus), side by side: for each an entry at a free place of the
+/// bus near aPos, a short wire and its label. aSide: signs of the directions the entries go to; the wires of
+/// a horizontal bus go up or down, those of a vertical one to the left or right.
+bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::vector<std::string>& aNets, const Pt& aSide,
                    std::string& aError );
 
 // ---- sub-sheets

@@ -72,6 +72,7 @@ fun SelectionCard(
     onEditShapeProperties: () -> Unit = {},
     modifier: Modifier = Modifier,
     onShowInOtherView: () -> Unit = {},
+    extraActions: @Composable (PaddingValues) -> Unit = {},
 ) {
     val hasNet = selection.item.net > 0
     val isNetOnly = selection.item.itemType == ItemType.NOTHING
@@ -255,6 +256,8 @@ fun SelectionCard(
                         Text(tr("Shape properties"))
                     }
                 }
+
+                extraActions(buttonPadding)
 
                 if (sheetTarget != null) {
                     Button(

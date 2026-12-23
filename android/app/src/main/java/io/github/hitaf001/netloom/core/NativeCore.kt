@@ -884,6 +884,61 @@ object NativeCore {
     @JvmStatic
     external fun schEditAddWire(doc: Long, board: Long, xy: DoubleArray)
 
+    /** Adds a bus polyline from interleaved `x, y` pairs (mm). */
+    @JvmStatic
+    external fun schEditAddBus(doc: Long, board: Long, xy: DoubleArray)
+
+    /** The nets a bus carries (empty: it has no name on this sheet); null when the line is no bus. */
+    @JvmStatic
+    external fun schBusNets(board: Long, line: Int): Array<String>?
+
+    /** Takes [nets] (one per line) out of a bus near (x, y); negative sides: to the left / upwards. */
+    @JvmStatic
+    external fun schEditUnfoldBus(
+        doc: Long,
+        board: Long,
+        line: Int,
+        x: Double,
+        y: Double,
+        nets: String,
+        sideX: Int,
+        sideY: Int,
+    )
+
+    /** Adds a sub-sheet with its corner at (x, y) mm; [file] "" = a new one named after the sheet. */
+    @JvmStatic
+    external fun schEditAddSheet(
+        doc: Long,
+        board: Long,
+        x: Double,
+        y: Double,
+        width: Double,
+        height: Double,
+        name: String,
+        file: String,
+    )
+
+    @JvmStatic
+    external fun schEditSetSheetName(doc: Long, board: Long, sheet: Int, name: String)
+
+    /** Hierarchical labels inside a sub-sheet that have no pin on its box yet. */
+    @JvmStatic
+    external fun schSheetMissingPins(board: Long, sheet: Int): Int
+
+    /** Gives each of them a pin; returns how many. */
+    @JvmStatic
+    external fun schEditImportSheetPins(doc: Long, board: Long, sheet: Int): Int
+
+    @JvmStatic
+    external fun schLabelText(board: Long, label: Int): String
+
+    /** Direction of a global or hierarchical label: 0 input, 1 output, 2 bidirectional, 3 tri-state, 4 passive; -1 = none. */
+    @JvmStatic
+    external fun schLabelShape(board: Long, label: Int): Int
+
+    @JvmStatic
+    external fun schEditSetLabelShape(doc: Long, board: Long, label: Int, shape: Int)
+
     /** Adds a label (`kind`: 0 local, 1 global, 2 hierarchical; `angle`: 0, 90, 180, 270). */
     @JvmStatic
     external fun schEditAddLabel(

@@ -187,6 +187,7 @@
 "Saved %@" = "%@ tallennettu";
 "All symbols already have a number" = "Kaikilla symboleilla on jo numero";
 "References changed: %lld" = "Muutetut viitteet: %lld";
+"Pins added: %lld" = "Lisättyjä nastoja: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Tallennus epäonnistui: %@. Tallenna muualle valitsemalla ”Tallenna nimellä”.";
 "New board" = "Uusi piirilevy";
 "The schematic could not be compared with the board." = "Piirikaaviota ei voitu verrata piirilevyyn.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ on muutettu toisessa apissa tai toisella laitteella sen avaamisen jälkeen. Tallentaminen tässä korvaisi sen version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ on muutettu toisessa apissa tai toisella laitteella, esimerkiksi iCloud Driven tai OneDriven kautta.";
 "Tap corners of the zone" = "Napauta alueen kulmia";
+"Draw where the bus goes" = "Piirrä väylän reitti";
 "Draw from a pin or wire end" = "Piirrä nastasta tai johtimen päästä";
 "Tap to set the points of the shape" = "Aseta muodon pisteet napauttamalla";
 "Drag the footprint to move it · %@" = "Siirrä footprintiä vetämällä · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Ruudukko: %@";
 "Updating the board" = "Päivitetään piirilevyä";
 "Add symbol" = "Lisää symboli";
+"Draw bus" = "Piirrä väylä";
+"Add sheet" = "Lisää lehti";
 "Add label" = "Lisää nimiö";
 "Add no-connect flag" = "Lisää kytkemätön-merkki";
 "Add junction" = "Lisää liitoskohta";
@@ -552,6 +556,11 @@
 "Junction" = "Liitoskohta";
 "Sheet pin" = "Arkin nasta";
 "Bus entry" = "Väylän liitäntä";
+"Input" = "Tulo";
+"Output" = "Lähtö";
+"Bidirectional" = "Kaksisuuntainen";
+"Tri-state" = "Kolmitila";
+"Passive" = "Passiivinen";
 "The PDF could not be made." = "PDF-tiedostoa ei voitu luoda.";
 "The STEP file could not be made." = "STEP-tiedostoa ei voitu luoda.";
 "Locations" = "Sijainnit";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Käsijuotto (pidemmät padit)";
 "Centre lead cut (the tab takes its number)" = "Keskiliitin katkaistu (kieleke saa sen numeron)";
 "Exposed pad" = "Lämpöpadi";
-"Input" = "Tulo";
-"Output" = "Lähtö";
-"Bidirectional" = "Kaksisuuntainen";
-"Tri-state" = "Kolmitila";
-"Passive" = "Passiivinen";
 "Power input" = "Tehotulo";
 "Power output" = "Teholähtö";
 "Open collector" = "Avoin kollektori";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Näytä piirikaaviossa";
 "Reset measurement" = "Nollaa mittaus";
 "Close measurement" = "Sulje mittaus";
+"New file" = "Uusi tiedosto";
+"A file can be on several sheets: a change in it shows on all of them." = "Sama tiedosto voi olla usealla lehdellä: muutos näkyy niillä kaikilla.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "Väylällä ei ole vielä nimeä. Lisää ensin sen päälle nimiö, esim. D[0..7].";
+"Import pins (%lld)" = "Tuo nastat (%lld)";
+"Take nets out" = "Ota nettejä ulos";
+"Direction" = "Suunta";
+"Select all" = "Valitse kaikki";
+"Sheet name" = "Lehden nimi";
+"Above" = "Yläpuolella";
+"Below" = "Alapuolella";
 "Open a board to edit its stackup." = "Avaa piirilevy muokataksesi sen kerrosrakennetta.";
 "Sublayer %lld of %lld" = "Alikerros %lld/%lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Piirilevyn paksuus seuraa kerrosrakenteen kokonaispaksuutta kuten KiCadin kerrosrakenneikkunassa. Tiedostossa muuttuu vain kerrosrakenne; Kumoa peruu koko muutoksen.";

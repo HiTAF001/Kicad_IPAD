@@ -87,6 +87,10 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `sch_drag_sweep.py` — her sayfadaki her sembolü 4 yönde sürükler; KiCad'e göre kopan bağlantı
   sayar (2026-11-08, KiCad 10: 500 drag, 0 kopan; düzeltme öncesi 484'ün 196'sı kopuyordu).
 - `sch_compare.py` — şema çizimini `kicad-cli sch export svg` ile piksel maskesi olarak karşılaştırır.
+- `sch_sheet_check.py` — alt sayfa ve veriyolu (`kpcli schedit ... addsheet|sheetpins|bus|unfold`): rastgele
+  şemalarda netler `kicad-cli` netlistiyle aynı mı, ERC'de boşta uç var mı, KiCad kaydedince korunuyor mu,
+  geri alma bayt bayt mı (2026-12-23: 60/60). Yeni sayfanın dosyası kaydederken proje klasöründe oluşur;
+  tek dosya açıkken "Farklı kaydet" bir klasör ister.
 - `tune_check.py` — uzunluk ayarı (`kpcli edit ... tune|untune`): KiCad 10 net uzunluğunu 1 µm'ye kadar aynı buluyor mu,
   DRC'de yeni ihlal var mı, `generated` deseni KiCad kaydında duruyor mu; `--patterns` KiCad'in kendi desenlerini yeniden
   ayarlar (2026-12-23: 5 kart, hepsi tamam). KiCad'in python.exe'siyle.

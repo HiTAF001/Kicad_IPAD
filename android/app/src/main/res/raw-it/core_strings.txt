@@ -609,7 +609,9 @@ Sub-sheet file not available: {0}	File del sottofoglio non disponibile: {0}
 Sheet {0} includes itself	Il foglio {0} include se stesso
 Add bus entry	Aggiungi ingresso bus
 Select a bus	Seleziona un bus
+There is room for {0} more nets on this side of the bus	Posti liberi su questo lato del bus: {0}
 Take {0} out of the bus	Estrai {0} dal bus
+Take {0} nets out of the bus	Estrai {0} net dal bus
 The sheet needs a name	Il foglio deve avere un nome
 Add sheet {0}	Aggiungi foglio {0}
 There is already a sheet named {0} here	Qui c’è già un foglio di nome {0}

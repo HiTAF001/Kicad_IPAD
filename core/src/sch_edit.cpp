@@ -6598,6 +6598,42 @@ std::string freeSheetFile( const SchDocument& aDoc, const std::string& aName )
 }
 
 
+/// A file of the project as a sheet in aParent names it: from the folder of aParent.
+std::string pathFrom( const std::string& aParent, const std::string& aFile )
+{
+    auto split = []( const std::string& p )
+    {
+        std::vector<std::string> parts( 1 );
+
+        for( char ch : p )
+        {
+            if( ch == '/' || ch == '\\' )
+                parts.emplace_back();
+            else
+                parts.back() += ch;
+        }
+
+        return parts;
+    };
+
+    const std::vector<std::string> from = split( aParent ), to = split( aFile );
+    size_t                         same = 0;
+
+    while( same + 1 < from.size() && same + 1 < to.size() && from[same] == to[same] )
+        ++same;
+
+    std::string out;
+
+    for( size_t i = same + 1; i < from.size(); ++i )
+        out += "../";
+
+    for( size_t i = same; i < to.size(); ++i )
+        out += ( i > same ? "/" : "" ) + to[i];
+
+    return out;
+}
+
+
 /// The hierarchical labels of a sheet's file that the sheet has no pin for, one per name, from top to
 /// bottom.
 std::vector<const SchLabel*> labelsWithoutPin( const Schematic& aSch, int aNode, int aSheet )
@@ -6734,7 +6770,7 @@ std::vector<std::string> SchBusNets( const Schematic& aSch, int aSheet, int aLin
 }
 
 
-bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::string& aNet, const Pt& aSide,
+bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::vector<std::string>& aNets, const Pt& aSide,
                    std::string& err )
 {
     Ctx c( t );
@@ -6744,49 +6780,112 @@ bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::strin
 
     const SchLine& l = c.sc->lines[(size_t) aLine];
 
-    if( l.kind != SchLine::BUS || aNet.empty() )
+    if( l.kind != SchLine::BUS || aNets.empty() )
     {
         err = Tr( "Select a bus" );
         return false;
     }
 
-    // the place on the bus nearest to the point, on the grid
     const Pt     d = l.b - l.a;
-    const double len2 = d.x * d.x + d.y * d.y;
-    double       s = len2 > 0.0 ? ( ( aPos.x - l.a.x ) * d.x + ( aPos.y - l.a.y ) * d.y ) / len2 : 0.0;
-    s = std::min( 1.0, std::max( 0.0, s ) );
-    Pt p( l.a.x + s * d.x, l.a.y + s * d.y );
-
-    if( horizontal( l.a, l.b ) )
-        p.x = std::min( std::max( l.a.x, l.b.x ), std::max( std::min( l.a.x, l.b.x ), gridSnap( p.x, SCH_GRID ) ) );
-    else if( vertical( l.a, l.b ) )
-        p.y = std::min( std::max( l.a.y, l.b.y ), std::max( std::min( l.a.y, l.b.y ), gridSnap( p.y, SCH_GRID ) ) );
-
-    p = roundIU( p );
-
+    const bool   flat = std::fabs( d.x ) >= std::fabs( d.y ); // the wires leave a flat bus upwards or downwards
+    const double lo = flat ? std::min( l.a.x, l.b.x ) : std::min( l.a.y, l.b.y );
+    const double hi = flat ? std::max( l.a.x, l.b.x ) : std::max( l.a.y, l.b.y );
+    const double step = 2.0 * SCH_GRID;
     const double sx = aSide.x < 0.0 ? -1.0 : 1.0, sy = aSide.y < 0.0 ? -1.0 : 1.0;
-    const Pt     size( sx * 2.0 * SCH_GRID, sy * 2.0 * SCH_GRID );
-    const Pt     from = roundIU( p + size );
+
+    // the place on the bus at a coordinate along it
+    auto onBus = [&]( double u )
+    {
+        const double s = flat ? ( u - l.a.x ) / d.x : ( u - l.a.y ) / d.y;
+        return roundIU( flat ? Pt( u, l.a.y + s * d.y ) : Pt( l.a.x + s * d.x, u ) );
+    };
+
+    // where entries leave the bus on this side already
+    std::vector<double> taken;
+
+    for( const SchBusEntry& e : c.sc->busEntries )
+    {
+        for( const bool other : { false, true } )
+        {
+            const Pt     p = other ? e.pos + e.size : e.pos;
+            const Pt     to = other ? Pt( -e.size.x, -e.size.y ) : e.size;
+            const double u = flat ? p.x : p.y;
+
+            if( u > lo - 0.01 && u < hi + 0.01 && std::hypot( onBus( u ).x - p.x, onBus( u ).y - p.y ) < 0.01
+                && ( flat ? to.y * sy : to.x * sx ) > 0.0 )
+                taken.push_back( u );
+        }
+    }
+
+    // free places on the grid, the nearest ones to the point first
+    const double        want = std::min( hi, std::max( lo, flat ? aPos.x : aPos.y ) );
+    std::vector<double> at;
+
+    for( const double sign : { 1.0, -1.0 } )
+    {
+        for( double u = gridSnap( want, SCH_GRID ) + ( sign < 0.0 ? -SCH_GRID : 0.0 );
+             at.size() < aNets.size() && u > lo - 0.01 && u < hi + 0.01; u += sign * SCH_GRID )
+        {
+            bool open = true;
+
+            for( const std::vector<double>* list : { &taken, &at } )
+            {
+                for( double v : *list )
+                    open = open && std::fabs( u - v ) > step - 0.01;
+            }
+
+            if( open )
+                at.push_back( u );
+        }
+    }
+
+    // a bus off the grid, or shorter than a grid step
+    if( at.empty() && taken.empty() )
+        at.push_back( want );
+
+    if( at.size() < aNets.size() )
+    {
+        err = TrF( "There is room for {0} more nets on this side of the bus", { std::to_string( at.size() ) } );
+        return false;
+    }
+
+    std::sort( at.begin(), at.end() );
+
     const double textSize = usualLabelSize( *c.sc );
-    const double run = std::ceil( std::max( 2.0, (double) aNet.size() * textSize / SCH_GRID ) + 1.0 ) * SCH_GRID;
-    const Pt     to = roundIU( Pt( from.x + sx * run, from.y ) );
+    const Pt     size( sx * step, sy * step );
+    size_t       longest = 0;
+
+    for( const std::string& n : aNets )
+        longest = std::max( longest, n.size() );
+
+    const double run = std::ceil( std::max( 2.0, (double) longest * textSize / SCH_GRID ) + 1.0 ) * SCH_GRID;
+    const int    angle = flat ? ( sy < 0.0 ? 90 : 270 ) : ( sx < 0.0 ? 180 : 0 );
 
     return runEdit( t, err, [&]()
     {
-        c.begin( TrF( "Take {0} out of the bus", { aNet } ) );
-        Geo g = buildGeo( c );
-        c.insert( busEntryText( c.style, p, size ) );
-        c.insert( labelText( c.style, SchLabelKind::LOCAL, aNet, from, sx < 0.0 ? 180 : 0, textSize ) );
-        g.anchors.push_back( { p, GAnchor::ENTRY, -1 } );
-        g.anchors.push_back( { from, GAnchor::ENTRY, -1 } );
-        g.anchors.push_back( { from, GAnchor::LABEL, -1 } );
+        c.begin( aNets.size() == 1 ? TrF( "Take {0} out of the bus", { aNets[0] } )
+                                   : TrF( "Take {0} nets out of the bus", { std::to_string( aNets.size() ) } ) );
+        Geo             g = buildGeo( c );
+        std::vector<Pt> touched;
 
-        std::vector<Pt> touched { p, from, to };
-        pointsOn( g, from, to, touched );
-        GSeg w;
-        w.a = from;
-        w.b = to;
-        g.segs.push_back( w );
+        for( size_t i = 0; i < aNets.size(); ++i )
+        {
+            const Pt p = onBus( at[i] );
+            const Pt from = roundIU( p + size );
+            const Pt to = roundIU( flat ? Pt( from.x, from.y + sy * run ) : Pt( from.x + sx * run, from.y ) );
+            c.insert( busEntryText( c.style, p, size ) );
+            c.insert( labelText( c.style, SchLabelKind::LOCAL, aNets[i], from, angle, textSize ) );
+            g.anchors.push_back( { p, GAnchor::ENTRY, -1 } );
+            g.anchors.push_back( { from, GAnchor::ENTRY, -1 } );
+            g.anchors.push_back( { from, GAnchor::LABEL, -1 } );
+            touched.insert( touched.end(), { p, from, to } );
+            pointsOn( g, from, to, touched );
+            GSeg w;
+            w.a = from;
+            w.b = to;
+            g.segs.push_back( w );
+        }
+
         fixJunctions( g, touched, true, false );
         writeGeo( c, g );
         c.commit();
@@ -6830,6 +6929,10 @@ bool SchAddSheet( SchEditTarget& t, const NewSheet& aSheet, std::string& err, st
                                            + ")\n\t(generator \"netloom\")\n\t(generator_version \"0.11\")\n\t(uuid \"" + newUuid()
                                            + "\")\n\t(paper " + QuoteString( c.sc->paper.empty() ? "A4" : c.sc->paper )
                                            + ")\n\t(lib_symbols)\n)\n" );
+    }
+    else
+    {
+        file = pathFrom( t.doc.FileName( (size_t) c.file ), file );
     }
 
     auto field = [&]( const char* aKey, const std::string& aValue, double aY, const char* aJustify )

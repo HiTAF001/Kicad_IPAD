@@ -187,6 +187,7 @@
 "Saved %@" = "%@ kaydedildi";
 "All symbols already have a number" = "Bütün sembollerin zaten numarası var";
 "References changed: %lld" = "Değişen referans: %lld";
+"Pins added: %lld" = "Eklenen pin: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Kaydedilemedi: %@. \"Farklı kaydet\" ile başka bir yere kaydedebilirsin.";
 "New board" = "Yeni kart";
 "The schematic could not be compared with the board." = "Şema kartla karşılaştırılamadı.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";
 "Tap corners of the zone" = "Bölgenin köşelerine dokun";
+"Draw where the bus goes" = "Veriyolunun geçeceği yeri çiz";
 "Draw from a pin or wire end" = "Pinden ya da tel ucundan çiz";
 "Tap to set the points of the shape" = "Şeklin noktalarını dokunarak koy";
 "Drag the footprint to move it · %@" = "Footprint'i sürükleyerek taşı · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Izgara: %@";
 "Updating the board" = "Kart güncelleniyor";
 "Add symbol" = "Sembol ekle";
+"Draw bus" = "Veriyolu çiz";
+"Add sheet" = "Sayfa ekle";
 "Add label" = "Etiket ekle";
 "Add no-connect flag" = "Bağlantısız işareti koy";
 "Add junction" = "Bağlantı noktası ekle";
@@ -552,6 +556,11 @@
 "Junction" = "Bağlantı noktası";
 "Sheet pin" = "Sayfa pini";
 "Bus entry" = "Veriyolu girişi";
+"Input" = "Giriş";
+"Output" = "Çıkış";
+"Bidirectional" = "Çift yönlü";
+"Tri-state" = "Üç durumlu";
+"Passive" = "Pasif";
 "The PDF could not be made." = "PDF oluşturulamadı.";
 "The STEP file could not be made." = "STEP dosyası oluşturulamadı.";
 "Locations" = "Konumlar";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Elle lehim (uzun padler)";
 "Centre lead cut (the tab takes its number)" = "Orta bacak kesik (numarasını tab alır)";
 "Exposed pad" = "Termal pad";
-"Input" = "Giriş";
-"Output" = "Çıkış";
-"Bidirectional" = "Çift yönlü";
-"Tri-state" = "Üç durumlu";
-"Passive" = "Pasif";
 "Power input" = "Güç girişi";
 "Power output" = "Güç çıkışı";
 "Open collector" = "Açık kolektör";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Şemada göster";
 "Reset measurement" = "Ölçümü sıfırla";
 "Close measurement" = "Ölçümü kapat";
+"New file" = "Yeni dosya";
+"A file can be on several sheets: a change in it shows on all of them." = "Bir dosya birden çok sayfada olabilir: içindeki değişiklik hepsinde görünür.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "Veriyolunun henüz adı yok. Önce üstüne D[0..7] gibi bir etiket koy.";
+"Import pins (%lld)" = "Pinleri al (%lld)";
+"Take nets out" = "Net çıkar";
+"Direction" = "Yön";
+"Select all" = "Tümünü seç";
+"Sheet name" = "Sayfa adı";
+"Above" = "Üstte";
+"Below" = "Altta";
 "Open a board to edit its stackup." = "Katman yığınını düzenlemek için bir kart aç.";
 "Sublayer %lld of %lld" = "Alt katman %lld / %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Kart kalınlığı, KiCad'in katman yığını penceresinde olduğu gibi yığının toplamını izler. Dosyada yalnız katman yığını değişir; Geri Al değişikliğin tamamını geri alır.";

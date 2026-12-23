@@ -609,7 +609,9 @@ Sub-sheet file not available: {0}	子图纸文件不可用：{0}
 Sheet {0} includes itself	图纸 {0} 包含自身
 Add bus entry	添加总线入口
 Select a bus	请选择总线
+There is room for {0} more nets on this side of the bus	总线这一侧还能放 {0} 个网络
 Take {0} out of the bus	从总线引出 {0}
+Take {0} nets out of the bus	从总线引出 {0} 个网络
 The sheet needs a name	图纸需要名称
 Add sheet {0}	添加图纸 {0}
 There is already a sheet named {0} here	此处已有名为 {0} 的图纸

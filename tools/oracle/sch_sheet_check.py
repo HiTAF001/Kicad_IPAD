@@ -54,6 +54,30 @@ def resistor(args, x, y):
     return ["symbol", args.device, "R", x + 3 * G, y, 90, "noconnect", x + 6 * G, y]
 
 
+def take_out(args, x, y, names, upright, sx, sy, together):
+    """The nets of a bus from (x, y) on (rightwards, or downwards when `upright`), each with a resistor."""
+    ops = []
+    run = (max(2, max(len(n) for n in names)) + 1) * G
+
+    if together:
+        ops += ["unfold", f"wire@{x},{y}", x, y, ",".join(names), sx, sy]
+
+    for k, name in enumerate(names):
+        px, py = (x, y + 2 * G * k) if upright else (x + 2 * G * k, y)
+
+        if not together:
+            ops += ["unfold", f"wire@{px},{py}", px, py, name, sx, sy]
+
+        if upright:
+            ex, ey = px + sx * (2 * G + run), py + sy * 2 * G
+            ops += ["symbol", args.device, "R", ex + sx * 3 * G, ey, 90, "noconnect", ex + sx * 6 * G, ey]
+        else:
+            ex, ey = px + sx * 2 * G, py + sy * (2 * G + run)
+            ops += ["symbol", args.device, "R", ex, ey + sy * 3 * G, 0, "noconnect", ex, ey + sy * 6 * G]
+
+    return ops
+
+
 def nets_of_kicad(args, root, out):
     code, text = run([args.kicad_cli, "sch", "export", "netlist", "--format", "kicadxml", "-o", out, root])
 
@@ -130,11 +154,12 @@ def check(args, number):
             y += 10.16
 
         if bus:
-            inner += ["label", 50.8, y, f"D[0..{bus - 1}]", "hier", 180, "bus", 50.8, y, 50.8 + 12 * G * (bus + 1), y]
-
-            for k in range(bus):
-                x = 50.8 + 12 * G * (k + 1) - 4 * G
-                inner += ["unfold", f"wire@{x},{y}", x, y, f"D{k}", 1, 1] + resistor(args, x + 5 * G, y + 2 * G)
+            y += 25.4
+            upright = rng.random() < 0.5
+            end = (50.8, y + 2 * G * (bus + 1)) if upright else (50.8 + 2 * G * (bus + 1), y)
+            inner += ["label", 50.8, y, f"D[0..{bus - 1}]", "hier", 180, "bus", 50.8, y, *end]
+            inner += take_out(args, 50.8 + (0 if upright else 2 * G), y + (2 * G if upright else 0), [f"D{k}" for k in range(bus)],
+                              upright, rng.choice([1, -1]) if not upright else 1, rng.choice([1, -1]), rng.random() < 0.5)
 
         ops += inner + ["sheet", 0]
 
@@ -186,9 +211,8 @@ def check(args, number):
             if not single:
                 ops += ["label", x + away * 2 * G, y, f"{member}[0..{bus - 1}]", 180 if angle == 180 else 0]
 
-            for k in range(bus):
-                at = min(far, x + 5 * G) + 12 * G * k + (G if away < 0 else 0)
-                ops += ["unfold", f"wire@{at},{y}", at, y, f"{member}{k}", 1, 1] + resistor(args, at + 5 * G + (0 if single else 2 * G), y + 2 * G)
+            ops += take_out(args, min(far, x + 5 * G) + (G if away < 0 else 0), y, [f"{member}{k}" for k in range(bus)],
+                            False, 1, 1, rng.random() < 0.5)
         elif angle == 180:
             ops += ["wire", x, y, x - 10 * G, y] + ["symbol", args.device, "R", x - 13 * G, y, 90, "noconnect", x - 16 * G, y]
         else:

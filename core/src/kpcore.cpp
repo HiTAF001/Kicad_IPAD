@@ -3666,8 +3666,24 @@ static std::vector<std::string>& busNets( const kp_board* aBoard, int32_t aWire 
 }
 
 
+/// The drawn content of the open sheet, or nullptr.
+static const kp::SchScreen* openScreen( const kp_board* board )
+{
+    if( !board || !board->sch || board->sheet < 0 || board->sheet >= (int) board->sch->sheets.size() )
+        return nullptr;
+
+    const int screen = board->sch->sheets[(size_t) board->sheet].screen;
+    return screen < 0 ? nullptr : &board->sch->screens[(size_t) screen];
+}
+
+
 extern "C" int32_t kp_sch_bus_net_count( const kp_board* board, int32_t wire )
 {
+    const kp::SchScreen* sc = openScreen( board );
+
+    if( !sc || wire < 0 || wire >= (int32_t) sc->lines.size() || sc->lines[(size_t) wire].kind != kp::SchLine::BUS )
+        return -1;
+
     return (int32_t) busNets( board, wire ).size();
 }
 
@@ -3680,13 +3696,24 @@ extern "C" const char* kp_sch_bus_net( const kp_board* board, int32_t wire, int3
 
 
 extern "C" int32_t kp_sch_edit_unfold_bus( kp_sch_doc* doc, const kp_board* board, int32_t wire, double x, double y,
-                                           const char* net, int32_t side_x, int32_t side_y, char* error,
+                                           const char* nets, int32_t side_x, int32_t side_y, char* error,
                                            size_t error_size )
 {
+    std::vector<std::string> names( 1 );
+
+    for( const char* p = nets ? nets : ""; *p; ++p )
+    {
+        if( *p == '\n' )
+            names.emplace_back();
+        else
+            names.back() += *p;
+    }
+
+    names.erase( std::remove( names.begin(), names.end(), std::string() ), names.end() );
     return runSchEdit( doc, board, error, error_size,
                        [&]( kp::SchEditTarget& t, std::string& err )
                        {
-                           return kp::SchUnfoldBus( t, wire, kp::Pt( x, y ), net ? net : "",
+                           return kp::SchUnfoldBus( t, wire, kp::Pt( x, y ), names,
                                                     kp::Pt( side_x < 0 ? -1 : 1, side_y < 0 ? -1 : 1 ), err );
                        } );
 }
@@ -3732,17 +3759,21 @@ extern "C" int32_t kp_sch_edit_import_sheet_pins( kp_sch_doc* doc, const kp_boar
 }
 
 
+extern "C" const char* kp_sch_label_text( const kp_board* board, int32_t label )
+{
+    const kp::SchScreen* sc = openScreen( board );
+    return sc && label >= 0 && label < (int32_t) sc->labels.size() ? sc->labels[(size_t) label].text.c_str() : "";
+}
+
+
 extern "C" int32_t kp_sch_label_shape( const kp_board* board, int32_t label )
 {
-    if( !board || !board->sch || board->sheet < 0 || board->sheet >= (int) board->sch->sheets.size() )
+    const kp::SchScreen* sc = openScreen( board );
+
+    if( !sc || label < 0 || label >= (int32_t) sc->labels.size() )
         return -1;
 
-    const int screen = board->sch->sheets[(size_t) board->sheet].screen;
-
-    if( screen < 0 || label < 0 || label >= (int32_t) board->sch->screens[(size_t) screen].labels.size() )
-        return -1;
-
-    const kp::SchLabel& L = board->sch->screens[(size_t) screen].labels[(size_t) label];
+    const kp::SchLabel& L = sc->labels[(size_t) label];
 
     if( L.kind != kp::SchLabel::GLOBAL && L.kind != kp::SchLabel::HIERARCHICAL )
         return -1;

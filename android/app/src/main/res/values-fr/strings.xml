@@ -838,4 +838,18 @@
     <string name="t_spacing">Espacement</string>
     <string name="t_remove_meanders">Retirer les méandres</string>
     <string name="t_enter_the_wanted_length_of_the_net">Saisis la longueur voulue du net</string>
+    <string name="t_draw_bus">Tracer un bus</string>
+    <string name="t_draw_where_the_bus_goes">Tracez le trajet du bus</string>
+    <string name="t_add_sheet">Ajouter une feuille</string>
+    <string name="t_tap_where_the_sheet_goes">Touchez l\'endroit où placer la feuille</string>
+    <string name="t_sheet_name">Nom de la feuille</string>
+    <string name="t_new_file">Nouveau fichier</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">Un fichier peut servir à plusieurs feuilles : une modification apparaît sur toutes.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">Le bus n\'a pas encore de nom. Placez d\'abord dessus une étiquette comme D[0..7].</string>
+    <string name="t_take_nets_out">Sortir des nets</string>
+    <string name="t_above">Au-dessus</string>
+    <string name="t_below">Au-dessous</string>
+    <string name="t_select_all">Tout sélectionner</string>
+    <string name="t_import_pins">Importer les broches (%1$d)</string>
+    <string name="t_pins_added">Broches ajoutées : %1$d</string>
 </resources>

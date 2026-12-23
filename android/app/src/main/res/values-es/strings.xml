@@ -838,4 +838,18 @@
     <string name="t_spacing">Separación</string>
     <string name="t_remove_meanders">Quitar meandros</string>
     <string name="t_enter_the_wanted_length_of_the_net">Escribe la longitud deseada de la red</string>
+    <string name="t_draw_bus">Dibujar bus</string>
+    <string name="t_draw_where_the_bus_goes">Dibuja por donde pasa el bus</string>
+    <string name="t_add_sheet">Añadir hoja</string>
+    <string name="t_tap_where_the_sheet_goes">Toca donde va la hoja</string>
+    <string name="t_sheet_name">Nombre de la hoja</string>
+    <string name="t_new_file">Archivo nuevo</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">Un archivo puede estar en varias hojas: un cambio en él se ve en todas.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">El bus aún no tiene nombre. Pon antes una etiqueta como D[0..7] sobre él.</string>
+    <string name="t_take_nets_out">Sacar redes</string>
+    <string name="t_above">Arriba</string>
+    <string name="t_below">Abajo</string>
+    <string name="t_select_all">Seleccionar todo</string>
+    <string name="t_import_pins">Importar pines (%1$d)</string>
+    <string name="t_pins_added">Pines añadidos: %1$d</string>
 </resources>

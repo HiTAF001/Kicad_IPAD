@@ -747,14 +747,15 @@ int32_t kp_sch_edit_add_bus( kp_sch_doc* doc, const kp_board* board, const doubl
 /** The slanted piece between a bus and a wire; (dx, dy) leads from (x, y) to its other end. */
 int32_t kp_sch_edit_add_bus_entry( kp_sch_doc* doc, const kp_board* board, double x, double y, double dx, double dy,
                                    char* error, size_t error_size );
-/** Nets carried by a bus (a KP_ITEM_SCH_WIRE): the number of names, 0 when it has no name on this sheet. */
+/** Nets carried by a bus (a KP_ITEM_SCH_WIRE): the number of names, 0 when it has no name on this sheet,
+ *  -1 when the line is no bus. */
 int32_t     kp_sch_bus_net_count( const kp_board* board, int32_t wire );
 /** Valid until the next call. */
 const char* kp_sch_bus_net( const kp_board* board, int32_t wire, int32_t index );
-/** Take one net out of a bus: entry, short wire and label at the place of the bus nearest to (x, y).
- *  side_x, side_y: < 0 = the entry goes left / up. */
+/** Take nets out of a bus, side by side: entry, short wire and label at free places of the bus near (x, y).
+ *  nets: one per line; side_x, side_y: < 0 = the entries go left / up. One undo step. */
 int32_t kp_sch_edit_unfold_bus( kp_sch_doc* doc, const kp_board* board, int32_t wire, double x, double y,
-                                const char* net, int32_t side_x, int32_t side_y, char* error, size_t error_size );
+                                const char* nets, int32_t side_x, int32_t side_y, char* error, size_t error_size );
 
 /** Add a sub-sheet (files of KiCad 8 and later). file: a file of the project to use again; NULL or empty = a
  *  new, empty one named after the sheet: it joins the document's files, and undo takes it out again. */
@@ -767,6 +768,8 @@ int32_t kp_sch_sheet_missing_pins( const kp_board* board, int32_t sheet );
 /** Give each of them a pin; added (may be NULL) receives how many. */
 int32_t kp_sch_edit_import_sheet_pins( kp_sch_doc* doc, const kp_board* board, int32_t sheet, int32_t* added,
                                        char* error, size_t error_size );
+/** Text of a label; valid until the next call. */
+const char* kp_sch_label_text( const kp_board* board, int32_t label );
 /** Direction of a global or hierarchical label: 0 input, 1 output, 2 bidirectional, 3 tri-state, 4 passive. */
 int32_t kp_sch_label_shape( const kp_board* board, int32_t label ); /**< -1 = it has none */
 int32_t kp_sch_edit_set_label_shape( kp_sch_doc* doc, const kp_board* board, int32_t label, int32_t shape,

@@ -94,6 +94,8 @@ shoot_set() {
     shoot "${prefix}64-pdf-schematic" --es openSample pic_programmer_sch --es demo pdf
     shoot "${prefix}78-bom" --es openSample pic_programmer_sch --es demo bom
     shoot "${prefix}79-tune-length" --es openSample pic_programmer --es demo tune
+    shoot "${prefix}81-add-sheet" --es openSample pic_programmer_sch --es demo schsheet
+    shoot "${prefix}82-bus" --es openSample pic_programmer_sch --es demo schbus
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
     shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
     shoot "${prefix}67-footprint-editor" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo select

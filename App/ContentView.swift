@@ -430,6 +430,18 @@ struct ContentView: View {
                         SchematicLabelSheet()
                             .presentationDetents([.medium])
                             .opaquePresentation()
+                    case .schSheet:
+                        NewSheetSheet()
+                            .presentationDetents([.medium])
+                            .opaquePresentation()
+                    case .schRename:
+                        RenameSchematicItemSheet()
+                            .presentationDetents([.medium])
+                            .opaquePresentation()
+                    case .schBusNets:
+                        BusNetsSheet()
+                            .presentationDetents([.medium, .large])
+                            .opaquePresentation()
                     }
                 }
                 .environmentObject(store)
@@ -945,20 +957,20 @@ struct ContentView: View {
                 Image(systemName: "pencil.line")
                 if let hint = store.schWireHint {
                     Text(verbatim: hint)
+                } else if store.schDrawsBus {
+                    Text("Draw where the bus goes")
                 } else {
                     Text("Draw from a pin or wire end")
+                }
+
+                // the bar has no button of its own that ends the bus
+                if store.schDrawsBus {
+                    closeToolButton { store.schWireTool = false }
                 }
             } else if let placeTool = store.schPlaceTool {
                 Image(systemName: placeTool.systemImage)
                 Text(placeTool.hint)
-                NamedIconButton(String(localized: "Close"),
-                                systemImage: "xmark.circle.fill",
-                                tint: Color(uiColor: .tertiaryLabel),
-                                bubbleAlignment: .trailing,
-                                bubbleEdge: .top) {
-                    store.schPlaceTool = nil
-                }
-                .font(.body)
+                closeToolButton { store.schPlaceTool = nil }
             } else if store.editMode && store.shapeDrawTool != nil {
                 Image(systemName: "square.on.circle")
                 Text("Tap to set the points of the shape")
@@ -993,8 +1005,8 @@ struct ContentView: View {
         }
         .font(.footnote)
         .padding(.leading, 12)
-        .padding(.trailing, store.schPlaceTool != nil ? 4 : 12)
-        .padding(.vertical, store.schPlaceTool != nil ? 0 : 6)
+        .padding(.trailing, store.schPlaceTool != nil || store.schDrawsBus ? 4 : 12)
+        .padding(.vertical, store.schPlaceTool != nil || store.schDrawsBus ? 0 : 6)
         .floatingBarSurface()
         .background(
             GeometryReader { proxy in
@@ -1003,6 +1015,16 @@ struct ContentView: View {
             }
         )
         .padding(12)
+    }
+
+    private func closeToolButton(_ action: @escaping () -> Void) -> some View {
+        NamedIconButton(String(localized: "Close"),
+                        systemImage: "xmark.circle.fill",
+                        tint: Color(uiColor: .tertiaryLabel),
+                        bubbleAlignment: .trailing,
+                        bubbleEdge: .top,
+                        action: action)
+            .font(.body)
     }
 
     private var loadingOverlay: some View {

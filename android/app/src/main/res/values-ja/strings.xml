@@ -838,4 +838,18 @@
     <string name="t_spacing">間隔</string>
     <string name="t_remove_meanders">蛇行を削除</string>
     <string name="t_enter_the_wanted_length_of_the_net">ネットの希望の長さを入力</string>
+    <string name="t_draw_bus">バスを描く</string>
+    <string name="t_draw_where_the_bus_goes">バスを通す場所を描いてください</string>
+    <string name="t_add_sheet">シートを追加</string>
+    <string name="t_tap_where_the_sheet_goes">シートを置く場所をタップ</string>
+    <string name="t_sheet_name">シート名</string>
+    <string name="t_new_file">新しいファイル</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">1つのファイルを複数のシートで使えます。変更はすべてのシートに反映されます。</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">バスにまだ名前がありません。先に D[0..7] のようなラベルを付けてください。</string>
+    <string name="t_take_nets_out">ネットを取り出す</string>
+    <string name="t_above">上側</string>
+    <string name="t_below">下側</string>
+    <string name="t_select_all">すべて選択</string>
+    <string name="t_import_pins">ピンをインポート (%1$d)</string>
+    <string name="t_pins_added">追加したピン: %1$d</string>
 </resources>

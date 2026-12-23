@@ -838,4 +838,18 @@
     <string name="t_spacing">Spaziatura</string>
     <string name="t_remove_meanders">Rimuovi meandri</string>
     <string name="t_enter_the_wanted_length_of_the_net">Inserisci la lunghezza desiderata della net</string>
+    <string name="t_draw_bus">Disegna bus</string>
+    <string name="t_draw_where_the_bus_goes">Disegna dove passa il bus</string>
+    <string name="t_add_sheet">Aggiungi foglio</string>
+    <string name="t_tap_where_the_sheet_goes">Tocca dove va il foglio</string>
+    <string name="t_sheet_name">Nome del foglio</string>
+    <string name="t_new_file">Nuovo file</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">Un file può stare su più fogli: una modifica si vede su tutti.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">Il bus non ha ancora un nome. Metti prima un\'etichetta come D[0..7].</string>
+    <string name="t_take_nets_out">Estrai net</string>
+    <string name="t_above">Sopra</string>
+    <string name="t_below">Sotto</string>
+    <string name="t_select_all">Seleziona tutto</string>
+    <string name="t_import_pins">Importa pin (%1$d)</string>
+    <string name="t_pins_added">Pin aggiunti: %1$d</string>
 </resources>

@@ -49,7 +49,10 @@ Eksik:
 4. ERC (elektriksel kurallar). **M**
 5. ~~Şemadan BOM~~ (2026-12-23): `sch_bom.*`, `kp_sch_bom`, `kpcli bom`, uygulamalarda "Malzeme listesi".
    Oracle `bom_compare.py`: KiCad 10 `sch export bom` ile 177 listenin 174'ü aynı, kalan 3'ü bilinen fark.
-6. Hiyerarşik sayfa / pin ekleme, veriyolu çizme. **M** (sonraya)
+6. ~~Hiyerarşik sayfa / pin ekleme, veriyolu çizme~~ (2026-12-23): `kp_sch_edit_add_sheet`,
+   `import_sheet_pins`, `add_bus`, `unfold_bus`; `kpcli schedit`; uygulamalarda "Ekle" menüsü ve seçim
+   kartı (`SheetViews`). Oracle `sch_sheet_check.py`, ctest `sch_sheet_bus`. Açık: sayfa kutusunun
+   boyutunu ve pin yerlerini sürükleyerek değiştirmek, veriyolu takma adları (bus alias) düzenleme.
 
 ### 2. Sembol Düzenleyici — ilk sürümü yapıldı (2026-12-23, `phase-library-editors`)
 
@@ -306,7 +309,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
-4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), alt sayfa ve veri yolu,
+4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), ~~alt sayfa ve veriyolu~~ (2026-12-23),
    çizim sayfası, hesap araçları, resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)

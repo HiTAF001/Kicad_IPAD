@@ -187,6 +187,7 @@
 "Saved %@" = "%@ salvato";
 "All symbols already have a number" = "Tutti i simboli hanno già un numero";
 "References changed: %lld" = "Riferimenti modificati: %lld";
+"Pins added: %lld" = "Pin aggiunti: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Impossibile salvare: %@. Usa «Salva con nome» per salvarlo altrove.";
 "New board" = "Nuova scheda";
 "The schematic could not be compared with the board." = "Impossibile confrontare lo schema con la scheda.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ è stato modificato in un’altra app o su un altro dispositivo dopo l’apertura. Salvare qui sostituirebbe quella versione.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ è stato modificato in un’altra app o su un altro dispositivo, ad esempio tramite iCloud Drive o OneDrive.";
 "Tap corners of the zone" = "Tocca gli angoli della zona";
+"Draw where the bus goes" = "Disegna dove passa il bus";
 "Draw from a pin or wire end" = "Disegna da un pin o dall'estremità di un filo";
 "Tap to set the points of the shape" = "Tocca per posizionare i punti della forma";
 "Drag the footprint to move it · %@" = "Trascina il footprint per spostarlo · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Griglia: %@";
 "Updating the board" = "Aggiornamento della scheda";
 "Add symbol" = "Aggiungi simbolo";
+"Draw bus" = "Disegna bus";
+"Add sheet" = "Aggiungi foglio";
 "Add label" = "Aggiungi etichetta";
 "Add no-connect flag" = "Aggiungi simbolo di non connessione";
 "Add junction" = "Aggiungi giunzione";
@@ -552,6 +556,11 @@
 "Junction" = "Giunzione";
 "Sheet pin" = "Pin del foglio";
 "Bus entry" = "Ingresso bus";
+"Input" = "Ingresso";
+"Output" = "Uscita";
+"Bidirectional" = "Bidirezionale";
+"Tri-state" = "Tri-state";
+"Passive" = "Passivo";
 "The PDF could not be made." = "Impossibile creare il PDF.";
 "The STEP file could not be made." = "Impossibile creare il file STEP.";
 "Locations" = "Posizioni";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Saldatura a mano (piazzole più lunghe)";
 "Centre lead cut (the tab takes its number)" = "Terminale centrale tagliato (la linguetta prende il suo numero)";
 "Exposed pad" = "Piazzola esposta";
-"Input" = "Ingresso";
-"Output" = "Uscita";
-"Bidirectional" = "Bidirezionale";
-"Tri-state" = "Tri-state";
-"Passive" = "Passivo";
 "Power input" = "Ingresso di alimentazione";
 "Power output" = "Uscita di alimentazione";
 "Open collector" = "Collettore aperto";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Mostra nello schema";
 "Reset measurement" = "Azzera misura";
 "Close measurement" = "Chiudi misura";
+"New file" = "Nuovo file";
+"A file can be on several sheets: a change in it shows on all of them." = "Un file può stare su più fogli: una modifica si vede su tutti.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "Il bus non ha ancora un nome. Metti prima un'etichetta come D[0..7].";
+"Import pins (%lld)" = "Importa pin (%lld)";
+"Take nets out" = "Estrai net";
+"Direction" = "Direzione";
+"Select all" = "Seleziona tutto";
+"Sheet name" = "Nome del foglio";
+"Above" = "Sopra";
+"Below" = "Sotto";
 "Open a board to edit its stackup." = "Apri una scheda per modificarne lo stackup.";
 "Sublayer %lld of %lld" = "Sottostrato %lld di %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "Lo spessore della scheda segue il totale dello stackup, come nella finestra stackup di KiCad. Nel file cambia solo lo stackup; Annulla ripristina tutta la modifica.";

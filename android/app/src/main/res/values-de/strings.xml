@@ -838,4 +838,18 @@
     <string name="t_spacing">Abstand</string>
     <string name="t_remove_meanders">Mäander entfernen</string>
     <string name="t_enter_the_wanted_length_of_the_net">Gib die gewünschte Länge des Netzes ein</string>
+    <string name="t_draw_bus">Bus zeichnen</string>
+    <string name="t_draw_where_the_bus_goes">Zeichne, wo der Bus verlaufen soll</string>
+    <string name="t_add_sheet">Blatt hinzufügen</string>
+    <string name="t_tap_where_the_sheet_goes">Tippe auf die Stelle für das Blatt</string>
+    <string name="t_sheet_name">Blattname</string>
+    <string name="t_new_file">Neue Datei</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">Eine Datei kann auf mehreren Blättern liegen: Eine Änderung darin erscheint auf allen.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">Der Bus hat noch keinen Namen. Setze zuerst ein Label wie D[0..7] darauf.</string>
+    <string name="t_take_nets_out">Netze herausführen</string>
+    <string name="t_above">Darüber</string>
+    <string name="t_below">Darunter</string>
+    <string name="t_select_all">Alle auswählen</string>
+    <string name="t_import_pins">Pins importieren (%1$d)</string>
+    <string name="t_pins_added">Hinzugefügte Pins: %1$d</string>
 </resources>

@@ -838,4 +838,18 @@
     <string name="t_spacing">간격</string>
     <string name="t_remove_meanders">굴곡 제거</string>
     <string name="t_enter_the_wanted_length_of_the_net">원하는 넷 길이를 입력하세요</string>
+    <string name="t_draw_bus">버스 그리기</string>
+    <string name="t_draw_where_the_bus_goes">버스가 지나갈 곳을 그리세요</string>
+    <string name="t_add_sheet">시트 추가</string>
+    <string name="t_tap_where_the_sheet_goes">시트를 놓을 곳을 탭하세요</string>
+    <string name="t_sheet_name">시트 이름</string>
+    <string name="t_new_file">새 파일</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">한 파일을 여러 시트에서 쓸 수 있으며, 변경 사항은 모든 시트에 나타납니다.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">버스에 아직 이름이 없습니다. 먼저 D[0..7] 같은 레이블을 붙이세요.</string>
+    <string name="t_take_nets_out">넷 꺼내기</string>
+    <string name="t_above">위쪽</string>
+    <string name="t_below">아래쪽</string>
+    <string name="t_select_all">모두 선택</string>
+    <string name="t_import_pins">핀 가져오기 (%1$d)</string>
+    <string name="t_pins_added">추가된 핀: %1$d</string>
 </resources>

@@ -610,7 +610,9 @@
 "Sheet {0} includes itself" = "Blatt {0} enthält sich selbst";
 "Add bus entry" = "Buseingang hinzufügen";
 "Select a bus" = "Wähle einen Bus";
+"There is room for {0} more nets on this side of the bus" = "Freie Plätze auf dieser Seite des Busses: {0}";
 "Take {0} out of the bus" = "{0} aus dem Bus herausführen";
+"Take {0} nets out of the bus" = "{0} Netze aus dem Bus herausführen";
 "The sheet needs a name" = "Das Blatt braucht einen Namen";
 "Add sheet {0}" = "Blatt {0} hinzufügen";
 "There is already a sheet named {0} here" = "Hier gibt es schon ein Blatt namens {0}";

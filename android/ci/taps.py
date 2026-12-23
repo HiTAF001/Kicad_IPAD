@@ -346,6 +346,107 @@ def tune_length():
     tap("Undo: Tune length*", "Redo: Tune length*", "undo the meanders")
 
 
+def type_text(text):
+    adb("shell", "input", "text", text)
+    time.sleep(0.5)
+
+
+def add_sheet(name):
+    """A sub-sheet with a file of its own, placed with a finger."""
+    if not (tap("Add", "Add sheet") and tap("Add sheet", "Tap where the sheet goes")):
+        return False
+
+    adb("shell", "input", "tap", "500", "1000")
+
+    if not wait("Sheet name"):
+        note("a tap asks for no name", bad=True)
+        return False
+
+    type_text(name)
+    return tap("Add", "Open sheet", "add the sheet")
+
+
+def sheets_and_buses():
+    start("sheet", *sample("pic_programmer_sch", "--es", "demo", "schedit"), until="Finish editing")
+
+    if add_sheet("Amplifier"):
+        picture("sheet")
+
+        if tap("Rename", "Cancel"):
+            type_text("2")
+            tap("Save", "Undo: Rename sheet*", "save the new name")
+
+        tap("Open sheet", "Parent sheet")
+        inside("in the new sheet")
+        picture("sheet-inside")
+        tap("Parent sheet", "Finish editing")
+
+    start("bus", *sample("pic_programmer_sch", "--es", "demo", "schbus"), until="Take nets out")
+    picture("bus")
+
+    if tap("Take nets out", "Select all"):
+        tap("D7", "Add", "choose a net")
+        tap("Add", "Undo: Take D7*", "take it out")
+        picture("bus-out")
+
+    if tap("Add", "Draw bus") and tap("Draw bus", "Draw where the bus goes"):
+        tap("Close", "Finish editing", "stop the bus")
+
+
+FOLDER = "/sdcard/Documents/sheettest"
+
+
+def project_folder():
+    """A sheet that is added in a project folder gets its file there, with the root that names it."""
+    adb("shell", "rm", "-rf", FOLDER)
+    adb("shell", "mkdir", "-p", FOLDER)
+    samples = pathlib.Path(__file__).resolve().parents[2] / "samples"
+
+    for name in ("pic_programmer.kicad_sch", "pic_sockets.kicad_sch"):
+        adb("push", str(samples / name), f"{FOLDER}/{name}")
+
+    before = adb("shell", "cat", f"{FOLDER}/pic_sockets.kicad_sch")
+    start("folder", until="Open files")
+    tap("Open the project folder", "Show roots")
+    picture("folder-system")
+
+    # the system's own window: Documents, the folder, "Use this folder", "Allow"
+    if not named("Documents"):
+        tap("Show roots", "Downloads")
+        phone = next((e for e in screen() if e.name.startswith(("Android SDK", "sdk_", "Internal", "Pixel"))), None)
+
+        if phone:
+            press(phone)
+            time.sleep(2)
+
+    picture("folder-roots")
+
+    if not (tap("Documents", "sheettest") and tap("sheettest", "pic_sockets.kicad_sch")
+            and tap("Use this folder*", "Allow*") and tap("Allow*", "Edit")):
+        picture("folder-stops")
+        return
+
+    tap("Edit", "Finish editing")
+
+    if not add_sheet("Power"):
+        picture("folder-stops")
+        return
+
+    if tap("Save (unsaved changes)", "Save as…", "the save menu"):
+        press(named("Save"))
+        note("saved in place", bad=not wait("Saved:*", 15))
+
+    time.sleep(2)
+    picture("folder-saved")
+    files = adb("shell", "ls", FOLDER).decode().split()
+    note(f"files: {' '.join(files)}", bad="Power.kicad_sch" not in files)
+    root = adb("shell", "cat", f"{FOLDER}/pic_programmer.kicad_sch").decode("utf-8", "replace")
+    note("the root names the new file", bad='"Power.kicad_sch"' not in root)
+    new = adb("shell", "cat", f"{FOLDER}/Power.kicad_sch").decode("utf-8", "replace")
+    note("the new file is a schematic", bad=not new.startswith("(kicad_sch"))
+    note("the other sheet is as it was", bad=adb("shell", "cat", f"{FOLDER}/pic_sockets.kicad_sch") != before)
+
+
 def schematic_tools():
     start("schematic tools", *sample("pic_programmer_sch", "--es", "demo", "schedit"), until="Finish editing")
     inside("editing")
@@ -431,7 +532,8 @@ def main():
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, parts, recovery):
+    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, sheets_and_buses, project_folder,
+                 parts, recovery):
         try:
             part()
         except Exception as error:  # the other parts still have something to say

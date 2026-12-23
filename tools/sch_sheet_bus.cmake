@@ -20,12 +20,12 @@ endfunction()
 # the box has room for one pin: it grows for the second
 set( MAKE addsheet 200.66 27.94 25.4 5.08 "Amp" -
           sheet 1 label 50.8 50.8 IN hier 180 wire 50.8 50.8 63.5 50.8 symbol ${PARTS} Part 63.5 54.61 0 1 R901
-          label 50.8 60.96 "D[0..1]" hier 180 bus 50.8 60.96 76.2 60.96 unfold wire@62.23,60.96 62.23 60.96 D1 1 1
-          symbol ${PARTS} Part 68.58 67.31 0 1 R902
+          label 50.8 60.96 "D[0..1]" hier 180 bus 50.8 60.96 76.2 60.96 unfold wire@62.23,60.96 62.23 60.96 D0,D1 1 1
+          symbol ${PARTS} Part 67.31 71.12 0 1 R902
           sheet 0 sheetpins sheet:0
           wire 200.66 30.48 187.96 30.48 symbol ${PARTS} Part 187.96 26.67 0 1 R911
           bus 200.66 33.02 165.1 33.02 unfold wire@171.45,33.02 171.45 33.02 D1 1 1
-          symbol ${PARTS} Part 177.8 39.37 0 1 R912 )
+          symbol ${PARTS} Part 173.99 43.18 0 1 R912 )
 run( log schedit ${ROOT} ${OUT}/made --all ${MAKE} )
 
 if( NOT EXISTS ${OUT}/made/Amp.kicad_sch OR NOT log MATCHES "sheetpins sheet:0 2/2" OR NOT log MATCHES "D1 of D0 D1" )

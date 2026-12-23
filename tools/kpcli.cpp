@@ -3579,7 +3579,7 @@ static int cmdSchCopy( int argc, char** argv )
  *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
  *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] | annotate [x|y] [reset] |
  *        paste CLIP.txt X Y | route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) |
- *        bus X1 Y1 X2 Y2 ... | busentry X Y DX DY | unfold ITEM X Y NET SIDEX SIDEY |
+ *        bus X1 Y1 X2 Y2 ... | busentry X Y DX DY | unfold ITEM X Y NET[,NET ...] SIDEX SIDEY |
  *        addsheet X Y W H NAME [FILE|-] | sheetname ITEM NAME | sheetpins ITEM | labelshape ITEM 0..4 |
  *        sheet N | undo | redo | save DIR (all files as they are now, to outdir/DIR)
  *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
@@ -3758,7 +3758,9 @@ static int cmdSchEdit( int argc, char** argv )
                 for( int32_t k = 0; k < kp_sch_bus_net_count( b, sel[0].index ); ++k )
                     desc += std::string( " " ) + kp_sch_bus_net( b, sel[0].index, k );
 
-                ok = kp_sch_edit_unfold_bus( doc, b, sel[0].index, atof( argv[i + 1] ), atof( argv[i + 2] ), argv[i + 3],
+                std::string nets = argv[i + 3];
+                std::replace( nets.begin(), nets.end(), ',', '\n' );
+                ok = kp_sch_edit_unfold_bus( doc, b, sel[0].index, atof( argv[i + 1] ), atof( argv[i + 2] ), nets.c_str(),
                                              atoi( argv[i + 4] ), atoi( argv[i + 5] ), err, sizeof( err ) );
             }
 

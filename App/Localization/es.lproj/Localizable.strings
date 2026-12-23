@@ -187,6 +187,7 @@
 "Saved %@" = "%@ guardado";
 "All symbols already have a number" = "Todos los símbolos ya tienen número";
 "References changed: %lld" = "Referencias cambiadas: %lld";
+"Pins added: %lld" = "Pines añadidos: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "No se pudo guardar: %@. Usa «Guardar como» para guardarlo en otro lugar.";
 "New board" = "Nueva placa";
 "The schematic could not be compared with the board." = "No se pudo comparar el esquema con la placa.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ se cambió en otra app o en otro dispositivo después de abrirlo. Guardar aquí reemplazaría esa versión.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ se cambió en otra app o en otro dispositivo, por ejemplo a través de iCloud Drive u OneDrive.";
 "Tap corners of the zone" = "Toca las esquinas de la zona";
+"Draw where the bus goes" = "Dibuja por donde pasa el bus";
 "Draw from a pin or wire end" = "Dibuja desde un pin o el extremo de un cable";
 "Tap to set the points of the shape" = "Toca para colocar los puntos de la forma";
 "Drag the footprint to move it · %@" = "Arrastra la huella para moverla · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Cuadrícula: %@";
 "Updating the board" = "Actualizando la placa";
 "Add symbol" = "Añadir símbolo";
+"Draw bus" = "Dibujar bus";
+"Add sheet" = "Añadir hoja";
 "Add label" = "Añadir etiqueta";
 "Add no-connect flag" = "Añadir indicador de no conexión";
 "Add junction" = "Añadir unión";
@@ -552,6 +556,11 @@
 "Junction" = "Unión";
 "Sheet pin" = "Pin de hoja";
 "Bus entry" = "Entrada de bus";
+"Input" = "Entrada";
+"Output" = "Salida";
+"Bidirectional" = "Bidireccional";
+"Tri-state" = "Triestado";
+"Passive" = "Pasivo";
 "The PDF could not be made." = "No se pudo crear el PDF.";
 "The STEP file could not be made." = "No se pudo crear el archivo STEP.";
 "Locations" = "Ubicaciones";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Soldadura manual (pads más largos)";
 "Centre lead cut (the tab takes its number)" = "Terminal central cortado (la lengüeta toma su número)";
 "Exposed pad" = "Pad expuesto";
-"Input" = "Entrada";
-"Output" = "Salida";
-"Bidirectional" = "Bidireccional";
-"Tri-state" = "Triestado";
-"Passive" = "Pasivo";
 "Power input" = "Entrada de alimentación";
 "Power output" = "Salida de alimentación";
 "Open collector" = "Colector abierto";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Mostrar en el esquema";
 "Reset measurement" = "Restablecer medición";
 "Close measurement" = "Cerrar medición";
+"New file" = "Archivo nuevo";
+"A file can be on several sheets: a change in it shows on all of them." = "Un archivo puede estar en varias hojas: un cambio en él se ve en todas.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "El bus aún no tiene nombre. Pon antes una etiqueta como D[0..7] sobre él.";
+"Import pins (%lld)" = "Importar pines (%lld)";
+"Take nets out" = "Sacar redes";
+"Direction" = "Dirección";
+"Select all" = "Seleccionar todo";
+"Sheet name" = "Nombre de la hoja";
+"Above" = "Arriba";
+"Below" = "Abajo";
 "Open a board to edit its stackup." = "Abre una placa para editar su apilamiento.";
 "Sublayer %lld of %lld" = "Subcapa %lld de %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "El grosor de la placa sigue el total del apilamiento, como en el diálogo de apilamiento de KiCad. Solo cambia el apilamiento del archivo; Deshacer revierte todo el cambio.";

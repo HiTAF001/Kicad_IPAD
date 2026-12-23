@@ -392,6 +392,16 @@ object NetloomIcons {
         }
     }
 
+    val Bus: ImageVector by lazy {
+        strokeIcon("Bus") {
+            moveTo(3.5f, 6f); lineTo(20.5f, 6f)
+            moveTo(3.5f, 8f); lineTo(20.5f, 8f)
+            moveTo(5f, 8f); lineTo(8f, 11f); lineTo(8f, 19f)
+            moveTo(10f, 8f); lineTo(13f, 11f); lineTo(13f, 19f)
+            moveTo(15f, 8f); lineTo(18f, 11f); lineTo(18f, 19f)
+        }
+    }
+
     val Ratsnest: ImageVector by lazy {
         strokeIcon("Ratsnest") {
             moveTo(4.5f, 19.5f); lineTo(9f, 15f)

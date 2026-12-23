@@ -610,7 +610,9 @@
 "Sheet {0} includes itself" = "Sheet {0} includes itself";
 "Add bus entry" = "Add bus entry";
 "Select a bus" = "Select a bus";
+"There is room for {0} more nets on this side of the bus" = "There is room for {0} more nets on this side of the bus";
 "Take {0} out of the bus" = "Take {0} out of the bus";
+"Take {0} nets out of the bus" = "Take {0} nets out of the bus";
 "The sheet needs a name" = "The sheet needs a name";
 "Add sheet {0}" = "Add sheet {0}";
 "There is already a sheet named {0} here" = "There is already a sheet named {0} here";

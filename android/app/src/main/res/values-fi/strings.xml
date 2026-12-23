@@ -838,4 +838,18 @@
     <string name="t_spacing">Väli</string>
     <string name="t_remove_meanders">Poista mutkat</string>
     <string name="t_enter_the_wanted_length_of_the_net">Anna verkon haluttu pituus</string>
+    <string name="t_draw_bus">Piirrä väylä</string>
+    <string name="t_draw_where_the_bus_goes">Piirrä väylän reitti</string>
+    <string name="t_add_sheet">Lisää lehti</string>
+    <string name="t_tap_where_the_sheet_goes">Napauta kohtaa, johon lehti tulee</string>
+    <string name="t_sheet_name">Lehden nimi</string>
+    <string name="t_new_file">Uusi tiedosto</string>
+    <string name="t_a_file_can_be_on_several_sheets_a_change_in_it_s">Sama tiedosto voi olla usealla lehdellä: muutos näkyy niillä kaikilla.</string>
+    <string name="t_the_bus_has_no_name_yet_put_a_label_such_as_d_0_">Väylällä ei ole vielä nimeä. Lisää ensin sen päälle nimiö, esim. D[0..7].</string>
+    <string name="t_take_nets_out">Ota nettejä ulos</string>
+    <string name="t_above">Yläpuolella</string>
+    <string name="t_below">Alapuolella</string>
+    <string name="t_select_all">Valitse kaikki</string>
+    <string name="t_import_pins">Tuo nastat (%1$d)</string>
+    <string name="t_pins_added">Lisättyjä nastoja: %1$d</string>
 </resources>

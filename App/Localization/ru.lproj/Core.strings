@@ -610,7 +610,9 @@
 "Sheet {0} includes itself" = "Лист {0} включает сам себя";
 "Add bus entry" = "Добавить вход шины";
 "Select a bus" = "Выберите шину";
+"There is room for {0} more nets on this side of the bus" = "Свободных мест на этой стороне шины: {0}";
 "Take {0} out of the bus" = "Вывести {0} из шины";
+"Take {0} nets out of the bus" = "Вывести из шины цепей: {0}";
 "The sheet needs a name" = "Листу нужно имя";
 "Add sheet {0}" = "Добавить лист {0}";
 "There is already a sheet named {0} here" = "Здесь уже есть лист с именем {0}";

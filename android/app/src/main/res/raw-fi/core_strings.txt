@@ -609,7 +609,9 @@ Sub-sheet file not available: {0}	Aliarkin tiedostoa ei ole saatavilla: {0}
 Sheet {0} includes itself	Arkki {0} sisältää itsensä
 Add bus entry	Lisää väyläliitäntä
 Select a bus	Valitse väylä
+There is room for {0} more nets on this side of the bus	Vapaita paikkoja väylän tällä puolella: {0}
 Take {0} out of the bus	Ota {0} ulos väylästä
+Take {0} nets out of the bus	Ota {0} nettiä ulos väylästä
 The sheet needs a name	Lehti tarvitsee nimen
 Add sheet {0}	Lisää lehti {0}
 There is already a sheet named {0} here	Täällä on jo lehti nimeltä {0}

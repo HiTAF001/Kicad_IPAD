@@ -340,6 +340,8 @@ jobs:
           shoot 64-pdf-schematic -NetloomOpenSample pic_programmer_sch -NetloomDemo pdf
           shoot 78-bom -NetloomOpenSample pic_programmer_sch -NetloomDemo bom
           shoot 79-tune-length -NetloomOpenSample pic_programmer -NetloomDemo tune
+          shoot 81-add-sheet -NetloomOpenSample pic_programmer_sch -NetloomDemo schsheet
+          shoot 82-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
           shoot 65-pdf-film -NetloomOpenSample pic_programmer -NetloomDemo pdfhome
           shoot 66-step -NetloomOpenSample pic_programmer -NetloomDemo step
           shoot 67-footprint-editor -NetloomFootprint "Package_DIP:DIP-8_W7.62mm" -NetloomPartDemo select
@@ -369,6 +371,7 @@ jobs:
           # an edit, the end of the app without saving, and the start after it
           shoot 76-iphone-edit -NetloomOpenSample pic_programmer -NetloomDemo edit
           shoot 80-iphone-tune -NetloomOpenSample pic_programmer -NetloomDemo tune
+          shoot 83-iphone-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
           shoot 77-iphone-unsaved-work
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log-iphone.txt 2>&1 || true
           ls -la shots

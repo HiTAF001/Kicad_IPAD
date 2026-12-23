@@ -1396,6 +1396,84 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    func schAddBus(_ points: [SIMD2<Double>], in document: SchematicDocument) throws {
+        let xy = points.flatMap { [$0.x, $0.y] }
+
+        try schEdit(document) { doc, board, err, size in
+            xy.withUnsafeBufferPointer { p in
+                kp_sch_edit_add_bus(doc, board, p.baseAddress, Int32(points.count), err, size)
+            }
+        }
+    }
+
+    /// The nets a bus carries (empty: it has no name on this sheet); nil when the line is no bus.
+    func schBusNets(_ line: Int32) -> [String]? {
+        let count = kp_sch_bus_net_count(handle, line)
+
+        guard count >= 0 else { return nil }
+
+        return (0..<count).map { kp_sch_bus_net(handle, line, $0).map { String(cString: $0) } ?? "" }
+    }
+
+    /// Takes nets out of a bus near `position`; toLeft and up: the side the entries go to.
+    func schUnfoldBus(_ line: Int32, at position: SIMD2<Double>, nets: [String], toLeft: Bool, up: Bool,
+                      in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            nets.joined(separator: "\n").withCString { n in
+                kp_sch_edit_unfold_bus(doc, board, line, position.x, position.y, n, toLeft ? -1 : 1, up ? -1 : 1, err, size)
+            }
+        }
+    }
+
+    /// Adds a sub-sheet with its corner at `position`; file: one of the project's, nil for a new one.
+    func schAddSheet(at position: SIMD2<Double>, size box: SIMD2<Double>, name: String, file: String?,
+                     in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            name.withCString { n in
+                (file ?? "").withCString { f in
+                    kp_sch_edit_add_sheet(doc, board, position.x, position.y, box.x, box.y, n, f, err, size)
+                }
+            }
+        }
+    }
+
+    func schSetSheetName(_ sheet: Int32, name: String, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            name.withCString { kp_sch_edit_set_sheet_name(doc, board, sheet, $0, err, size) }
+        }
+    }
+
+    /// Hierarchical labels inside a sub-sheet that have no pin on its box yet.
+    func schMissingSheetPins(_ sheet: Int32) -> Int { Int(kp_sch_sheet_missing_pins(handle, sheet)) }
+
+    /// Gives each of them a pin; returns how many.
+    func schImportSheetPins(_ sheet: Int32, in document: SchematicDocument) throws -> Int {
+        var added: Int32 = 0
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_import_sheet_pins(doc, board, sheet, &added, err, size)
+        }
+        return Int(added)
+    }
+
+    func schLabelText(_ label: Int32) -> String { kp_sch_label_text(handle, label).map { String(cString: $0) } ?? "" }
+
+    func schSetLabelText(_ label: Int32, text: String, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            text.withCString { kp_sch_edit_set_label_text(doc, board, label, $0, err, size) }
+        }
+    }
+
+    /// Direction of a global or hierarchical label; nil: it has none.
+    func schLabelShape(_ label: Int32) -> SchematicLabelShape? {
+        SchematicLabelShape(rawValue: Int(kp_sch_label_shape(handle, label)))
+    }
+
+    func schSetLabelShape(_ label: Int32, _ shape: SchematicLabelShape, in document: SchematicDocument) throws {
+        try schEdit(document) { doc, board, err, size in
+            kp_sch_edit_set_label_shape(doc, board, label, Int32(shape.rawValue), err, size)
+        }
+    }
+
     /// Numbers symbols across all sheets (order: 0 = by X, 1 = by Y). Returns how many references changed.
     func schAnnotate(order: Int, reset: Bool, in document: SchematicDocument) throws -> Int {
         var changed: Int32 = 0
@@ -1620,6 +1698,23 @@ enum SchematicLabelKind: Int, Equatable {
     case local = 0
     case global = 1
     case hierarchical = 2
+}
+
+/// Directions of global and hierarchical labels (kp_sch_label_shape).
+enum SchematicLabelShape: Int, CaseIterable, Identifiable {
+    case input = 0, output, bidirectional, triState, passive
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .input: return String(localized: "Input")
+        case .output: return String(localized: "Output")
+        case .bidirectional: return String(localized: "Bidirectional")
+        case .triState: return String(localized: "Tri-state")
+        case .passive: return String(localized: "Passive")
+        }
+    }
 }
 
 /// Orthogonal wire built from a pencil stroke on a schematic sheet, ready to show and to commit.

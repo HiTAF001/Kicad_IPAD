@@ -187,6 +187,7 @@
 "Saved %@" = "%@ を保存しました";
 "All symbols already have a number" = "すべてのシンボルに番号が付いています";
 "References changed: %lld" = "変更した参照記号: %lld";
+"Pins added: %lld" = "追加したピン: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "保存できませんでした: %@。「別名で保存」で別の場所に保存できます。";
 "New board" = "新しい基板";
 "The schematic could not be compared with the board." = "回路図を基板と比較できませんでした。";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";
 "Tap corners of the zone" = "ゾーンの角をタップ";
+"Draw where the bus goes" = "バスを通す場所を描いてください";
 "Draw from a pin or wire end" = "ピンまたはワイヤーの端から描く";
 "Tap to set the points of the shape" = "タップして図形の点を置きます";
 "Drag the footprint to move it · %@" = "フットプリントをドラッグして移動 · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "グリッド: %@";
 "Updating the board" = "基板を更新中";
 "Add symbol" = "シンボルを追加";
+"Draw bus" = "バスを描く";
+"Add sheet" = "シートを追加";
 "Add label" = "ラベルを追加";
 "Add no-connect flag" = "未接続フラグを追加";
 "Add junction" = "ジャンクションを追加";
@@ -552,6 +556,11 @@
 "Junction" = "ジャンクション";
 "Sheet pin" = "シートピン";
 "Bus entry" = "バスエントリー";
+"Input" = "入力";
+"Output" = "出力";
+"Bidirectional" = "双方向";
+"Tri-state" = "トライステート";
+"Passive" = "パッシブ";
 "The PDF could not be made." = "PDF を作成できませんでした。";
 "The STEP file could not be made." = "STEPファイルを作成できませんでした。";
 "Locations" = "場所";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "手はんだ (長いパッド)";
 "Centre lead cut (the tab takes its number)" = "中央リードなし (タブがその番号になります)";
 "Exposed pad" = "露出パッド";
-"Input" = "入力";
-"Output" = "出力";
-"Bidirectional" = "双方向";
-"Tri-state" = "トライステート";
-"Passive" = "パッシブ";
 "Power input" = "電源入力";
 "Power output" = "電源出力";
 "Open collector" = "オープンコレクタ";
@@ -816,6 +820,16 @@
 "Show in schematic" = "回路図で表示";
 "Reset measurement" = "測定をリセット";
 "Close measurement" = "測定を閉じる";
+"New file" = "新しいファイル";
+"A file can be on several sheets: a change in it shows on all of them." = "1つのファイルを複数のシートで使えます。変更はすべてのシートに反映されます。";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "バスにまだ名前がありません。先に D[0..7] のようなラベルを付けてください。";
+"Import pins (%lld)" = "ピンをインポート (%lld)";
+"Take nets out" = "ネットを取り出す";
+"Direction" = "向き";
+"Select all" = "すべて選択";
+"Sheet name" = "シート名";
+"Above" = "上側";
+"Below" = "下側";
 "Open a board to edit its stackup." = "スタックアップを編集するには基板を開いてください。";
 "Sublayer %lld of %lld" = "サブレイヤー %lld / %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "基板の厚さは KiCad のスタックアップダイアログと同じくスタックの合計に従います。ファイルで変わるのはスタックアップだけで、取り消すと変更全体が元に戻ります。";

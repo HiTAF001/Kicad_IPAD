@@ -454,6 +454,88 @@ object SchematicEdit {
         }
     }
 
+    /** Adds a bus polyline from interleaved `x, y` pairs (mm). */
+    fun addBus(doc: SchematicDocument, board: LoadedBoard, xy: DoubleArray) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditAddBus(dh, bh, xy) }
+    }
+
+    /** Takes nets out of a bus side by side, near [at]; [toLeft] and [up]: the side the entries go to. */
+    fun unfoldBus(
+        doc: SchematicDocument,
+        board: LoadedBoard,
+        line: Int,
+        at: PointD,
+        nets: List<String>,
+        toLeft: Boolean,
+        up: Boolean,
+    ) {
+        runEdit(doc, board) { dh, bh ->
+            NativeCore.schEditUnfoldBus(
+                dh, bh, line, at.x, at.y, nets.joinToString("\n"), if (toLeft) -1 else 1, if (up) -1 else 1,
+            )
+        }
+    }
+
+    /** Adds a sub-sheet of [width] x [height] mm; [file]: one of the project's, null for a new one. */
+    fun addSheet(
+        doc: SchematicDocument,
+        board: LoadedBoard,
+        at: PointD,
+        width: Double,
+        height: Double,
+        name: String,
+        file: String?,
+    ) {
+        runEdit(doc, board) { dh, bh ->
+            NativeCore.schEditAddSheet(dh, bh, at.x, at.y, width, height, name, file.orEmpty())
+        }
+    }
+
+    fun setSheetName(doc: SchematicDocument, board: LoadedBoard, sheet: Int, name: String) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditSetSheetName(dh, bh, sheet, name) }
+    }
+
+    /** A pin for every hierarchical label inside the sheet that has none; returns how many. */
+    fun importSheetPins(doc: SchematicDocument, board: LoadedBoard, sheet: Int): Int {
+        var added = 0
+        runEdit(doc, board) { dh, bh -> added = NativeCore.schEditImportSheetPins(dh, bh, sheet) }
+        return added
+    }
+
+    fun setLabelShape(doc: SchematicDocument, board: LoadedBoard, label: Int, shape: Int) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditSetLabelShape(dh, bh, label, shape) }
+    }
+
+    /** What the selection card can do with [item] beyond moving it; null for other items. */
+    fun itemInfo(board: LoadedBoard, item: PickedItem): SchematicItemInfo? = when (item.itemType) {
+        ItemType.SCH_SHEET -> board.childSheet(item.index)?.let { child ->
+            SchematicItemInfo(
+                item = item,
+                name = board.sheets.getOrNull(child)?.name.orEmpty(),
+                missingPins = board.withHandleOrNull { NativeCore.schSheetMissingPins(it, item.index) } ?: 0,
+            )
+        }
+
+        ItemType.SCH_LABEL -> board.withHandleOrNull { h ->
+            SchematicItemInfo(
+                item = item,
+                name = NativeCore.schLabelText(h, item.index),
+                labelShape = NativeCore.schLabelShape(h, item.index).takeIf { it >= 0 },
+            )
+        }
+
+        ItemType.SCH_WIRE -> board.withHandleOrNull { NativeCore.schBusNets(it, item.index) }?.let { nets ->
+            val box = board.boundsOf(item, wholeNet = false)
+            SchematicItemInfo(
+                item = item,
+                busNets = nets.toList(),
+                busIsFlat = box == null || box.maxX - box.minX >= box.maxY - box.minY,
+            )
+        }
+
+        else -> null
+    }
+
     /**
      * Adds a label.
      * [kind]: 0 local, 1 global, 2 hierarchical.
@@ -535,6 +617,20 @@ object SchematicEdit {
         )
     }
 }
+
+/** A selected sheet, label or bus, for the buttons of the selection card. */
+data class SchematicItemInfo(
+    val item: PickedItem,
+    /** The name of a sheet or the text of a label. */
+    val name: String? = null,
+    /** Hierarchical labels inside the sheet without a pin on its box. */
+    val missingPins: Int = 0,
+    /** Direction of a global or hierarchical label (0..4). */
+    val labelShape: Int? = null,
+    /** The nets of a bus; empty when it has no name, null when it is none. */
+    val busNets: List<String>? = null,
+    val busIsFlat: Boolean = true,
+)
 
 /** Label kinds for [SchematicEdit.addLabel]. */
 object LabelKind {

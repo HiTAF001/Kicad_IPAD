@@ -5,6 +5,7 @@ package io.github.hitaf001.netloom.core
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
 import java.io.ByteArrayInputStream
@@ -468,6 +469,44 @@ object FileWriter {
                 out.flush()
             }
         }
+    }
+
+    /** The directory of the file [name] (`/` between directories) below [folder], a document of [treeUri]. */
+    private fun directoryOf(context: Context, treeUri: Uri, folder: Uri, name: String): Uri? {
+        var dir = folder
+        for (part in name.split('/').dropLast(1)) {
+            if (part.isEmpty() || part == ".") continue
+            if (part == "..") return null
+            dir = SafTree.children(context, treeUri, dir).firstOrNull { it.isFolder && it.name == part }?.uri ?: return null
+        }
+        return dir
+    }
+
+    /** The file [name] (`/` between directories) in a project folder, null when there is none. */
+    fun find(context: Context, treeUri: Uri, folder: Uri, name: String): Uri? {
+        val dir = directoryOf(context, treeUri, folder, name) ?: return null
+        val last = name.substringAfterLast('/')
+        return SafTree.children(context, treeUri, dir).firstOrNull { !it.isFolder && it.name.equals(last, ignoreCase = true) }?.uri
+    }
+
+    /** A new, empty file [name] in a project folder, where [find] has none; its directory is there. */
+    fun create(context: Context, treeUri: Uri, folder: Uri, name: String): Uri {
+        val failed = context.tr("The file could not be written.")
+        val dir = directoryOf(context, treeUri, folder, name) ?: throw IOException(failed)
+        val last = name.substringAfterLast('/')
+
+        if (SafTree.isLocal(dir)) {
+            val file = File(dir.path ?: throw IOException(failed), last)
+            file.createNewFile()
+            return Uri.fromFile(file)
+        }
+        return try {
+            DocumentsContract.createDocument(context.contentResolver, dir, "application/octet-stream", last)
+        } catch (e: SecurityException) {
+            throw WriteAccessDeniedException(failed, e)
+        } catch (e: UnsupportedOperationException) {
+            throw WriteAccessDeniedException(failed, e)
+        } ?: throw IOException(failed)
     }
 
     /**

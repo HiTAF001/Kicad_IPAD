@@ -610,7 +610,9 @@
 "Sheet {0} includes itself" = "{0} sayfası kendini içeriyor";
 "Add bus entry" = "Veriyolu girişi ekle";
 "Select a bus" = "Bir veriyolu seç";
+"There is room for {0} more nets on this side of the bus" = "Veriyolunun bu yanında {0} net için daha yer var";
 "Take {0} out of the bus" = "{0} netini veriyolundan çıkar";
+"Take {0} nets out of the bus" = "Veriyolundan {0} net çıkar";
 "The sheet needs a name" = "Sayfaya bir ad gerekli";
 "Add sheet {0}" = "{0} sayfasını ekle";
 "There is already a sheet named {0} here" = "Burada {0} adlı bir sayfa zaten var";

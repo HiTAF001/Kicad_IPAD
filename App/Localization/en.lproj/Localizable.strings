@@ -187,6 +187,7 @@
 "Saved %@" = "Saved %@";
 "All symbols already have a number" = "All symbols already have a number";
 "References changed: %lld" = "References changed: %lld";
+"Pins added: %lld" = "Pins added: %lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "Could not save: %@. Use \"Save as\" to save it somewhere else.";
 "New board" = "New board";
 "The schematic could not be compared with the board." = "The schematic could not be compared with the board.";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";
 "Tap corners of the zone" = "Tap corners of the zone";
+"Draw where the bus goes" = "Draw where the bus goes";
 "Draw from a pin or wire end" = "Draw from a pin or wire end";
 "Tap to set the points of the shape" = "Tap to set the points of the shape";
 "Drag the footprint to move it · %@" = "Drag the footprint to move it · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "Grid: %@";
 "Updating the board" = "Updating the board";
 "Add symbol" = "Add symbol";
+"Draw bus" = "Draw bus";
+"Add sheet" = "Add sheet";
 "Add label" = "Add label";
 "Add no-connect flag" = "Add no-connect flag";
 "Add junction" = "Add junction";
@@ -552,6 +556,11 @@
 "Junction" = "Junction";
 "Sheet pin" = "Sheet pin";
 "Bus entry" = "Bus entry";
+"Input" = "Input";
+"Output" = "Output";
+"Bidirectional" = "Bidirectional";
+"Tri-state" = "Tri-state";
+"Passive" = "Passive";
 "The PDF could not be made." = "The PDF could not be made.";
 "The STEP file could not be made." = "The STEP file could not be made.";
 "Locations" = "Locations";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "Hand soldering (longer pads)";
 "Centre lead cut (the tab takes its number)" = "Centre lead cut (the tab takes its number)";
 "Exposed pad" = "Exposed pad";
-"Input" = "Input";
-"Output" = "Output";
-"Bidirectional" = "Bidirectional";
-"Tri-state" = "Tri-state";
-"Passive" = "Passive";
 "Power input" = "Power input";
 "Power output" = "Power output";
 "Open collector" = "Open collector";
@@ -816,6 +820,16 @@
 "Show in schematic" = "Show in schematic";
 "Reset measurement" = "Reset measurement";
 "Close measurement" = "Close measurement";
+"New file" = "New file";
+"A file can be on several sheets: a change in it shows on all of them." = "A file can be on several sheets: a change in it shows on all of them.";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "The bus has no name yet. Put a label such as D[0..7] on it first.";
+"Import pins (%lld)" = "Import pins (%lld)";
+"Take nets out" = "Take nets out";
+"Direction" = "Direction";
+"Select all" = "Select all";
+"Sheet name" = "Sheet name";
+"Above" = "Above";
+"Below" = "Below";
 "Open a board to edit its stackup." = "Open a board to edit its stackup.";
 "Sublayer %lld of %lld" = "Sublayer %lld of %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back.";

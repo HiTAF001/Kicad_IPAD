@@ -187,6 +187,7 @@
 "Saved %@" = "已保存 %@";
 "All symbols already have a number" = "所有符号都已有编号";
 "References changed: %lld" = "已更改位号：%lld";
+"Pins added: %lld" = "已添加引脚：%lld";
 "Could not save: %@. Use \"Save as\" to save it somewhere else." = "无法保存：%@。请使用“另存为”保存到其他位置。";
 "New board" = "新建电路板";
 "The schematic could not be compared with the board." = "无法将原理图与电路板进行比较。";
@@ -212,6 +213,7 @@
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 在打开后已在其他应用或其他设备上被更改。在此保存将替换那个版本。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";
 "Tap corners of the zone" = "点击区域拐角";
+"Draw where the bus goes" = "画出总线经过的位置";
 "Draw from a pin or wire end" = "从引脚或导线端点开始绘制";
 "Tap to set the points of the shape" = "点按以放置形状的点";
 "Drag the footprint to move it · %@" = "拖动封装以移动 · %@";
@@ -399,6 +401,8 @@
 "Grid: %@" = "网格：%@";
 "Updating the board" = "正在更新电路板";
 "Add symbol" = "添加符号";
+"Draw bus" = "绘制总线";
+"Add sheet" = "添加图纸";
 "Add label" = "添加标签";
 "Add no-connect flag" = "添加不连接标志";
 "Add junction" = "添加结点";
@@ -552,6 +556,11 @@
 "Junction" = "节点";
 "Sheet pin" = "图纸引脚";
 "Bus entry" = "总线入口";
+"Input" = "输入";
+"Output" = "输出";
+"Bidirectional" = "双向";
+"Tri-state" = "三态";
+"Passive" = "无源";
 "The PDF could not be made." = "无法创建 PDF。";
 "The STEP file could not be made." = "无法创建 STEP 文件。";
 "Locations" = "位置";
@@ -674,11 +683,6 @@
 "Hand soldering (longer pads)" = "手工焊接（加长焊盘）";
 "Centre lead cut (the tab takes its number)" = "中间引脚已剪掉（散热片使用其编号）";
 "Exposed pad" = "裸露焊盘";
-"Input" = "输入";
-"Output" = "输出";
-"Bidirectional" = "双向";
-"Tri-state" = "三态";
-"Passive" = "无源";
 "Power input" = "电源输入";
 "Power output" = "电源输出";
 "Open collector" = "集电极开路";
@@ -816,6 +820,16 @@
 "Show in schematic" = "在原理图中显示";
 "Reset measurement" = "重置测量";
 "Close measurement" = "关闭测量";
+"New file" = "新文件";
+"A file can be on several sheets: a change in it shows on all of them." = "一个文件可用于多张图纸：其中的更改会显示在所有图纸上。";
+"The bus has no name yet. Put a label such as D[0..7] on it first." = "总线还没有名称。请先在上面放置类似 D[0..7] 的标签。";
+"Import pins (%lld)" = "导入引脚 (%lld)";
+"Take nets out" = "引出网络";
+"Direction" = "方向";
+"Select all" = "全选";
+"Sheet name" = "图纸名称";
+"Above" = "上方";
+"Below" = "下方";
 "Open a board to edit its stackup." = "打开电路板以编辑其层叠。";
 "Sublayer %lld of %lld" = "子层 %lld / %lld";
 "The board thickness follows the stack total, as in KiCad's stackup dialog. Only the stackup in the file changes; Undo takes the whole change back." = "与 KiCad 的层叠对话框一样，板厚跟随层叠总厚度。文件中只有层叠会改变；撤销会撤回整个更改。";
