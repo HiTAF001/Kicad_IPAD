@@ -247,6 +247,7 @@ Draw track ({0})	绘制走线（{0}）
 Draw track	绘制走线
 The custom rules (.kicad_dru) could not be read ({0}).	无法读取自定义规则 (.kicad_dru) ({0})。
 Custom rules not applied by Netloom: {0}.	Netloom 未应用的自定义规则：{0}。
+Tune length ({0})	调整长度 ({0})
 Not a board	不是电路板
 The board has no layer {0}	电路板没有 {0} 层
 The schematic view is not up to date yet; wait a moment and try again	原理图视图尚未更新；请稍候再试
@@ -741,4 +742,12 @@ Pin {0} has no number	引脚 {0} 没有编号
 Pin number {0} is used twice	引脚编号 {0} 重复使用
 Pin {0}: unknown type "{1}", set to unspecified	引脚 {0}：未知类型 "{1}"，已设为未指定
 Pin {0}: unknown side "{1}"	引脚 {0}：未知的边 "{1}"
+Only straight tracks can be tuned	只能调整直线走线
+This track has no net	此走线没有网络
+Length patterns of differential pairs can only be changed in KiCad	差分对的长度图案只能在 KiCad 中更改
+The tracks of this length pattern were changed by hand; change it in KiCad	此长度图案的走线已被手动更改；请在 KiCad 中更改
+The net is already {0} mm long without a pattern	网络不带图案时已有 {0} mm 长
+There is no room for meanders on this line	这条线上没有蛇形走线的空间
+There is room for {0} mm only	空间只够 {0} mm
+This line has no length pattern	这条线没有长度图案
 XML: {0} at line {1}	XML：第 {1} 行 {0}

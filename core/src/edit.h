@@ -80,6 +80,14 @@ struct NewTrack
     int    net = 0;
 };
 
+struct NewArc
+{
+    Pt     start, mid, end;
+    double width = 0.25;
+    int    layer = -1;
+    int    net = 0;
+};
+
 struct NewVia
 {
     Pt     pos;

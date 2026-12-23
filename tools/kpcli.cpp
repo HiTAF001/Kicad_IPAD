@@ -1280,7 +1280,8 @@ static int cmdEdit( int argc, char** argv )
 
     kp_stats s0;
     kp_board_stats( b, &s0 );
-    int failures = 0;
+    int             failures = 0;
+    kp_tune_options tune = {};
 
     for( int i = 2; i < argc; )
     {
@@ -1323,6 +1324,65 @@ static int cmdEdit( int argc, char** argv )
             ok = kp_edit_set_track_width( doc, b, &it, atof( argv[i + 1] ), err, sizeof( err ) );
             printf( "width #%s %s: %s %s\n", argv[i], argv[i + 1], ok ? "ok" : "FAILED", err );
             i += 2;
+        }
+        else if( op == "tuneopt" && i + 4 < argc + 0 )
+        {
+            // tuneopt MIN MAX SPACING PERCENT SIDE (for the tune ops that follow)
+            tune = { 0, atof( argv[i] ), atof( argv[i + 1] ), atof( argv[i + 2] ), atoi( argv[i + 3] ), atoi( argv[i + 4] ) };
+            ok = 1;
+            i += 5;
+        }
+        else if( ( op == "tune" && i + 1 < argc + 0 ) || ( op == "untune" && i < argc ) )
+        {
+            // tune ITEM LENGTH | +MORE: meanders on the line of a track (ITEM = its index, or a and the
+            // index of an arc of a pattern); untune ITEM: the plain line again
+            const bool  arc = argv[i][0] == 'a';
+            const char* what = argv[i];
+            std::string pro, path = inPath;
+            auto        t0 = std::chrono::steady_clock::now();
+
+            if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
+                readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
+
+            kp_tuner* t = kp_tuner_create( b, arc ? KP_ITEM_ARC : KP_ITEM_TRACK, atoi( argv[i] + ( arc ? 1 : 0 ) ),
+                                           pro.data(), pro.size(), err, sizeof( err ) );
+            kp_tune_info info = {};
+
+            if( t )
+            {
+                auto            t1 = std::chrono::steady_clock::now();
+                kp_tune_options o;
+                kp_tuner_defaults( t, &o );
+
+                if( tune.spacing > 0 )
+                    o = tune;
+
+                if( op == "tune" )
+                {
+                    kp_tuner_plan( t, &o, &info ); // for the lengths as they are
+                    o.target = argv[i + 1][0] == '+' ? info.length_straight + atof( argv[i + 1] + 1 ) : atof( argv[i + 1] );
+                    kp_tuner_plan( t, &o, &info );
+                }
+                else
+                {
+                    kp_tuner_straighten( t, &info );
+                }
+
+                auto   t2 = std::chrono::steady_clock::now();
+                size_t points = 0;
+                kp_tuner_path( t, &points );
+                ok = kp_edit_apply_tune( doc, b, t, err, sizeof( err ) );
+                printf( "%s %s net=%s: %.4f -> %.4f mm (straight %.4f, wanted %.4f) reached=%d bumps=%d points=%zu "
+                        "[%.0f + %.1f ms] msg='%s'\n",
+                        op.c_str(), what, kp_board_net_name( b, info.net ), info.length_now, info.length_new,
+                        info.length_straight, o.target, info.reached, info.bumps, points / 2,
+                        std::chrono::duration<double, std::milli>( t1 - t0 ).count(),
+                        std::chrono::duration<double, std::milli>( t2 - t1 ).count(), kp_tuner_message( t ) );
+                kp_tuner_free( t );
+            }
+
+            printf( "%s %s: %s %s\n", op.c_str(), what, ok ? "ok" : "FAILED", err );
+            i += op == "tune" ? 2 : 1;
         }
         else if( op == "del" && i + 1 < argc + 0 )
         {

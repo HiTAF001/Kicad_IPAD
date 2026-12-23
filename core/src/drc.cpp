@@ -688,7 +688,156 @@ public:
         lap( "outline" );
     }
 
+    // ---- one new track (TrackCheck) -------------------------------------------------------
+
+    void Prepare( const BBox& aArea, const std::vector<std::pair<ItemType, int>>& aSkip )
+    {
+        m_idx.Build( m_b, false, true, DRC_ARC_ERR, true );
+        DiffPairNets( m_b, m_dpPartner );
+        collectHoles();
+        m_reach = std::max( maxClearance(), m_r.minHoleClearance );
+
+        for( const auto& [type, index] : aSkip )
+            m_skip.insert( itemKey( type, index ) );
+
+        auto outside = [&]( const BBox& b )
+        {
+            return b.maxX < aArea.minX || b.minX > aArea.maxX || b.maxY < aArea.minY || b.minY > aArea.maxY;
+        };
+
+        edgePrims( m_edges );
+        m_edges.erase( std::remove_if( m_edges.begin(), m_edges.end(), [&]( const Prim& p ) { return outside( p.box ); } ),
+                       m_edges.end() );
+
+        m_holes.erase( std::remove_if( m_holes.begin(), m_holes.end(),
+                                       [&]( const Hole& h )
+                                       {
+                                           BBox b;
+                                           b.add( h.a, h.r );
+                                           b.add( h.b, h.r );
+                                           return outside( b );
+                                       } ),
+                       m_holes.end() );
+
+        for( const Zone& z : m_b.zones )
+        {
+            if( !z.keepout || !z.keepoutTracks || z.outline.size() < 3 )
+                continue;
+
+            Prim p;
+            p.kind = Prim::POLYGON;
+            p.poly = z.outline;
+            p.Finish();
+
+            if( !outside( p.box ) )
+                m_keepouts.push_back( { p, z.layers } );
+        }
+    }
+
+    bool TrackClear( const CuShape& A ) const
+    {
+        std::vector<int> near;
+        m_idx.Query( A.layer, grown( A.box, m_reach ), near );
+
+        for( int id : near )
+        {
+            const CuShape& B = m_idx.Shapes()[(size_t) id];
+
+            if( m_skip.count( itemKey( B.type, B.index ) ) )
+                continue;
+
+            double required = requiredClearance( A, B );
+            double d = ShapeDistanceTo( A, B, required );
+
+            if( d <= 0 || d < required - 1e-6 )
+                return false;
+        }
+
+        auto closer = [&]( const Prim& p, double aGap )
+        {
+            for( const Prim& q : A.prims )
+            {
+                double gx = std::max( { 0.0, p.box.minX - q.box.maxX, q.box.minX - p.box.maxX } );
+                double gy = std::max( { 0.0, p.box.minY - q.box.maxY, q.box.minY - p.box.maxY } );
+
+                if( std::max( gx, gy ) <= aGap )
+                {
+                    double d = PrimDistance( p, q );
+
+                    if( d <= 0 || d < aGap - 1e-6 )
+                        return true;
+                }
+            }
+
+            return false;
+        };
+
+        const int order = m_b.layers[(size_t) A.layer].copperOrder;
+
+        for( const Hole& h : m_holes )
+        {
+            if( ( h.net > 0 && h.net == A.net ) || order < h.orderA || order > h.orderB )
+                continue;
+
+            Prim p;
+            p.kind = std::hypot( h.b.x - h.a.x, h.b.y - h.a.y ) < 1e-9 ? Prim::POINT : Prim::SEGMENT;
+            p.a = h.a;
+            p.b = h.b;
+            p.r = h.r;
+            p.Finish();
+
+            CuShape s;
+            s.type = h.type;
+            s.index = h.index;
+            double own = overrideOf( s );
+
+            if( closer( p, std::max( own, m_r.minHoleClearance ) ) )
+                return false;
+        }
+
+        for( const Prim& e : m_edges )
+        {
+            if( closer( e, std::max( 0.0, m_r.copperEdgeClearance ) ) )
+                return false;
+        }
+
+        for( const auto& [area, layers] : m_keepouts )
+        {
+            if( std::find( layers.begin(), layers.end(), A.layer ) != layers.end() && closer( area, 0.0 ) )
+                return false;
+        }
+
+        return true;
+    }
+
+    bool TrackTouches( const CuShape& A, double aTolerance ) const
+    {
+        std::vector<int> near;
+        m_idx.Query( A.layer, grown( A.box, aTolerance ), near );
+
+        for( int id : near )
+        {
+            const CuShape& B = m_idx.Shapes()[(size_t) id];
+
+            if( B.net == A.net && !m_skip.count( itemKey( B.type, B.index ) ) && ShapeDistance( A, B ) <= aTolerance )
+                return true;
+        }
+
+        return false;
+    }
+
 private:
+    static uint64_t itemKey( ItemType t, int i ) { return ( (uint64_t) t << 32 ) | (uint32_t) i; }
+
+    static BBox grown( BBox b, double r )
+    {
+        b.minX -= r;
+        b.minY -= r;
+        b.maxX += r;
+        b.maxY += r;
+        return b;
+    }
+
     bool wants( DrcCode c ) const { return m_r.severity[(int) c] != Severity::IGNORE; }
 
     DrcItem& add( DrcCode c, const Pt& pos, int layer = -1 )
@@ -2338,9 +2487,56 @@ private:
     std::vector<std::vector<int>> m_shapesByFp;
     mutable std::unordered_set<std::string> m_boardNets;   ///< for custom rules' inDiffPair
     std::vector<int>      m_dpPartner;   ///< per net: the other net of its pair (0 = none)
+
+    // for TrackCheck
+    double                                         m_reach = 0;
+    std::unordered_set<uint64_t>                   m_skip;
+    std::vector<Prim>                              m_edges;
+    std::vector<std::pair<Prim, std::vector<int>>> m_keepouts;
 };
 
 } // anonymous namespace
+
+
+struct TrackCheck::Impl
+{
+    Connectivity         none;
+    std::vector<DrcItem> unused;
+    Checker              checker;
+
+    Impl( const Board& aBoard, const DesignRules& aRules ) :
+            checker( aBoard, aRules, none, unused )
+    {
+    }
+};
+
+
+TrackCheck::TrackCheck( const Board& aBoard, const DesignRules& aRules, const BBox& aArea, double aReach,
+                        const std::vector<std::pair<ItemType, int>>& aSkip ) :
+        m_impl( new Impl( aBoard, aRules ) )
+{
+    BBox area = aArea;
+    area.minX -= aReach;
+    area.minY -= aReach;
+    area.maxX += aReach;
+    area.maxY += aReach;
+    m_impl->checker.Prepare( area, aSkip );
+}
+
+
+TrackCheck::~TrackCheck() = default;
+
+
+bool TrackCheck::Clear( const CuShape& aTrack ) const
+{
+    return m_impl->checker.TrackClear( aTrack );
+}
+
+
+bool TrackCheck::Touches( const CuShape& aTrack, double aTolerance ) const
+{
+    return m_impl->checker.TrackTouches( aTrack, aTolerance );
+}
 
 
 void RunDrc( const Board& aBoard, const DesignRules& aRules, const Connectivity& aConn, std::vector<DrcItem>& aOut )

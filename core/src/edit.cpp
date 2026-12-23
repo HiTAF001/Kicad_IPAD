@@ -9,6 +9,7 @@
 #include "edit.h"
 #include "i18n.h"
 #include "sexpr.h"
+#include "tune.h"
 #include "zone_fill.h"
 
 #include <algorithm>
@@ -2168,6 +2169,135 @@ bool AddItems( EditTarget& t, const std::vector<NewTrack>& aTracks, const std::v
 std::string NewUuid()
 {
     return newUuid();
+}
+
+
+bool ApplyTune( EditTarget& t, const TuneResult& R, const std::string& aLabel, std::string& err )
+{
+    const Board&     b = t.board;
+    std::vector<int> gone;
+
+    if( !R.ok )
+    {
+        err = R.message;
+        return false;
+    }
+
+    for( int i : R.oldTracks )
+        gone.push_back( docIndex( t, b.tracks[(size_t) i].docItem ) );
+
+    for( int i : R.oldArcs )
+        gone.push_back( docIndex( t, b.arcs[(size_t) i].docItem ) );
+
+    if( R.oldPattern >= 0 )
+        gone.push_back( docIndex( t, b.tuningPatterns[(size_t) R.oldPattern].docItem ) );
+
+    for( int di : gone )
+    {
+        if( di < 0 )
+        {
+            err = Tr( "Item not found in the file" );
+            return false;
+        }
+
+        if( isLocked( ItemTree( t.doc.Item( (size_t) di ).body ).root ) )
+        {
+            err = Tr( "The item is locked. You can unlock it in KiCad." );
+            return false;
+        }
+    }
+
+    const ItemStyle st = styleOf( b );
+    const bool      pattern = st.multiline && R.bumps > 0; // KiCad 8 and later
+    std::string     ws = t.doc.LastItemWhitespace();
+    size_t          nl = ws.rfind( '\n' );
+    ws = nl == std::string::npos ? std::string( "\n" ) + ws : ws.substr( nl );
+
+    std::vector<std::string> ids;
+
+    auto add = [&]( const char* aHead, std::vector<std::string> aTokens, double aWidth )
+    {
+        aTokens.push_back( "(width " + FormatNumber( aWidth ) + ")" );
+        aTokens.push_back( "(layer " + layerToken( b, st, R.layer ) + ")" );
+        aTokens.push_back( netToken( b, st, R.net ) );
+
+        if( st.uuid )
+        {
+            ids.push_back( newUuid() );
+            aTokens.push_back( "(uuid " + QuoteString( ids.back() ) + ")" );
+        }
+        else if( std::string id = idToken( st ); !id.empty() )
+        {
+            aTokens.push_back( id );
+        }
+
+        t.doc.Append( assemble( st, aHead, aTokens ), ws );
+    };
+
+    t.doc.Begin( aLabel );
+
+    for( int di : gone )
+        t.doc.Remove( di );
+
+    for( const NewTrack& s : R.tracks )
+        add( "segment", { point( "start", s.start ), point( "end", s.end ) }, s.width );
+
+    for( const NewArc& a : R.arcs )
+        add( "arc", { point( "start", a.start ), point( "mid", a.mid ), point( "end", a.end ) }, a.width );
+
+    if( pattern )
+    {
+        const TuneOptions& o = R.options;
+        const char*        in = "\n\t\t\t";
+        std::string        line = "(base_line" + std::string( in ) + "(pts" + in + "\t";
+        std::string        members = "(members";
+
+        for( size_t i = 0; i < R.baseLine.size(); ++i )
+            line += ( i ? " " : "" ) + point( "xy", R.baseLine[i] );
+
+        line += std::string( in ) + ")\n\t\t)";
+
+        for( size_t i = 0; i < ids.size(); ++i )
+            members += ( i && i % 2 == 0 ? in : " " ) + QuoteString( ids[i] );
+
+        const std::string length = FormatNumber( R.target );
+        char              shown[64];
+        snprintf( shown, sizeof( shown ), "%.4f mm (%s)", R.lengthNew, R.reached ? "tuned" : "too short" );
+
+        t.doc.Append( assemble( st, "generated",
+                { "(uuid " + QuoteString( newUuid() ) + ")",
+                  "(type tuning_pattern)",
+                  "(name \"Tuning Pattern\")",
+                  "(layer " + layerToken( b, st, R.layer ) + ")",
+                  line,
+                  "(corner_radius_percent " + std::to_string( o.cornerPercent ) + ")",
+                  "(end" + std::string( in ) + point( "xy", R.baseLine.back() ) + "\n\t\t)",
+                  std::string( "(initial_side " ) + ( R.leftFirst ? "\"left\")" : "\"right\")" ),
+                  "(last_diff_pair_gap 0.18)",
+                  "(last_netname " + QuoteString( b.nets[(size_t) R.net] ) + ")",
+                  std::string( "(last_status " ) + ( R.reached ? "\"tuned\")" : "\"too_short\")" ),
+                  "(last_track_width " + FormatNumber( R.width ) + ")",
+                  "(last_tuning " + QuoteString( shown ) + ")",
+                  "(max_amplitude " + FormatNumber( o.maxAmplitude ) + ")",
+                  "(min_amplitude " + FormatNumber( o.minAmplitude ) + ")",
+                  "(min_spacing " + FormatNumber( o.spacing ) + ")",
+                  "(origin" + std::string( in ) + point( "xy", R.baseLine.front() ) + "\n\t\t)",
+                  "(override_custom_rules no)",
+                  "(rounded yes)",
+                  std::string( "(single_sided " ) + ( o.side ? "yes)" : "no)" ),
+                  "(target_length " + length + ")",
+                  "(target_length_max " + FormatNumber( R.target + 0.1 ) + ")",
+                  "(target_length_min " + FormatNumber( std::max( 0.0, R.target - 0.1 ) ) + ")",
+                  "(target_skew 0)",
+                  "(target_skew_max 0.1)",
+                  "(target_skew_min -0.1)",
+                  "(tuning_mode \"single\")",
+                  members + in + ")" } ),
+                ws );
+    }
+
+    t.doc.Commit();
+    return true;
 }
 
 

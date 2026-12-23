@@ -24,6 +24,7 @@ add_library( kpcore STATIC
     core/src/fab.cpp
     core/src/pdf.cpp
     core/src/route.cpp
+    core/src/tune.cpp
     core/src/shove.cpp
     core/src/gerber.cpp
     core/src/sch_parser.cpp
@@ -600,6 +601,17 @@ add_test( NAME shove_refused
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/pad_in_way.kicad_pcb
                   ${CMAKE_BINARY_DIR}/shove_refused.kicad_pcb shove F.Cu 0.25 0.2 2 2 10 48 10 )
 set_tests_properties( shove_refused PROPERTIES PASS_REGULAR_EXPRESSION "blocked=1 .* pushed=0/0 .*commit: FAILED" )
+
+# Length tuning (checked against KiCad 10 by tools/oracle/tune_check.py): meanders, the plain line again
+# through the pattern read back, and as far as there is room.
+add_test( NAME tune_meander
+          COMMAND kpcli edit ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/tune_meander.kicad_pcb tune 40 +5 untune a0 )
+set_tests_properties( tune_meander PROPERTIES
+                      PASS_REGULAR_EXPRESSION "37.3100 -> 42.3100 .*reached=1.*tune 40: ok.*42.3100 -> 37.3100 .*untune a0: ok" )
+add_test( NAME tune_no_room
+          COMMAND kpcli edit ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/tune_no_room.kicad_pcb tune 40 +5 tune 100 +12 tune 0 +5 )
+set_tests_properties( tune_no_room PROPERTIES
+                      PASS_REGULAR_EXPRESSION "-> 297.8783 .*reached=0.*tune 100: ok.*tune 0: FAILED There is no room" )
 
 # Cross-probing: every footprint with a symbol maps both ways across the schematic hierarchy.
 add_test( NAME cross_probe

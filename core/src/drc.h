@@ -21,6 +21,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace kp
@@ -144,6 +145,27 @@ struct DrcItem
 /// Run all checks. Items are sorted: errors first, then by kind and position.
 void RunDrc( const Board& aBoard, const DesignRules& aRules, const Connectivity& aConn,
              std::vector<DrcItem>& aOut );
+
+/// Where new tracks may run: the clearance, hole and board edge checks of RunDrc for copper that
+/// is not on the board yet, and rule areas that keep tracks out. Zone fills do not count (they are
+/// filled anew), other copper of the same net does.
+class TrackCheck
+{
+public:
+    /// aArea grown by aReach: where the shapes to check will be. aSkip: items that will go.
+    TrackCheck( const Board& aBoard, const DesignRules& aRules, const BBox& aArea, double aReach,
+                const std::vector<std::pair<ItemType, int>>& aSkip );
+    ~TrackCheck();
+
+    bool Clear( const CuShape& aTrack ) const;
+
+    /// Does other copper of the track's net come closer to it than aTolerance?
+    bool Touches( const CuShape& aTrack, double aTolerance ) const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> m_impl;
+};
 
 /// One line describing the violation (translated), e.g.
 /// "Clearance 0.150 mm (rule 0.200 mm): track GND / pad 3 of U1".

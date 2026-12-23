@@ -247,6 +247,7 @@ Draw track ({0})	Disegna pista ({0})
 Draw track	Disegna pista
 The custom rules (.kicad_dru) could not be read ({0}).	Impossibile leggere le regole personalizzate (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Regole personalizzate non applicate da Netloom: {0}.
+Tune length ({0})	Regola lunghezza ({0})
 Not a board	Non è una scheda
 The board has no layer {0}	La scheda non ha lo strato {0}
 The schematic view is not up to date yet; wait a moment and try again	La vista dello schema non è ancora aggiornata; attendi un momento e riprova
@@ -741,4 +742,12 @@ Pin {0} has no number	Il pin {0} non ha un numero
 Pin number {0} is used twice	Il numero di pin {0} è usato due volte
 Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: tipo "{1}" sconosciuto, impostato su non specificato
 Pin {0}: unknown side "{1}"	Pin {0}: lato "{1}" sconosciuto
+Only straight tracks can be tuned	Si possono regolare solo piste diritte
+This track has no net	Questa pista non ha una net
+Length patterns of differential pairs can only be changed in KiCad	I pattern di lunghezza delle coppie differenziali si possono modificare solo in KiCad
+The tracks of this length pattern were changed by hand; change it in KiCad	Le piste di questo pattern di lunghezza sono state modificate a mano; modificalo in KiCad
+The net is already {0} mm long without a pattern	La net è già lunga {0} mm senza pattern
+There is no room for meanders on this line	Non c’è spazio per meandri su questa linea
+There is room for {0} mm only	C’è spazio solo per {0} mm
+This line has no length pattern	Questa linea non ha un pattern di lunghezza
 XML: {0} at line {1}	XML: {0} alla riga {1}

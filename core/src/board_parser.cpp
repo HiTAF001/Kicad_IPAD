@@ -2511,6 +2511,9 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
 
             if( N cu = c.find( "copperpour" ) )
                 z.keepoutCopper = cu.str( 0 ) != "allowed";
+
+            if( N tr = c.find( "tracks" ) )
+                z.keepoutTracks = tr.str( 0 ) != "allowed";
         }
         else if( k == "priority" )
             z.priority = (int) c.num( 0, 0 );
@@ -2786,8 +2789,7 @@ void BoardParser::parseDimension( N aNode, int aFootprint, const FpXform& aXf )
 }
 
 
-// KiCad 8+ (generated (type tuning_pattern) ... (members "uuid" ...)): a length tuning pattern;
-// only which tracks belong to it is kept.
+// KiCad 8+ (generated (type tuning_pattern) ... (members "uuid" ...)): a length tuning pattern.
 void BoardParser::parseGenerated( N aNode )
 {
     N type = aNode.find( "type" );
@@ -2795,14 +2797,49 @@ void BoardParser::parseGenerated( N aNode )
     if( !type || type.str( 0 ) != "tuning_pattern" )
         return;
 
+    TuningPattern t;
+    t.docItem = m_curItem;
+
     if( N members = aNode.find( "members" ) )
     {
         for( N m = members.arg( 0 ); m; m = m.next() )
         {
             if( m.isAtom() )
-                m_tuningMembers.insert( std::string( m.text() ) );
+                t.members.push_back( std::string( m.text() ) );
         }
     }
+
+    m_tuningMembers.insert( t.members.begin(), t.members.end() );
+
+    if( N l = aNode.find( "layer" ) )
+        t.layer = layerRef( l.str( 0 ) );
+
+    if( N line = aNode.find( "base_line" ) )
+    {
+        if( N pts = line.find( "pts" ) )
+            points( pts, t.baseLine );
+    }
+
+    auto number = [&]( const char* aKey, double aDefault )
+    {
+        N n = aNode.find( aKey );
+        return n ? n.num( 0, aDefault ) : aDefault;
+    };
+
+    auto word = [&]( const char* aKey )
+    {
+        N n = aNode.find( aKey );
+        return n ? std::string( n.str( 0 ) ) : std::string();
+    };
+
+    t.mode = word( "tuning_mode" );
+    t.minAmplitude = number( "min_amplitude", t.minAmplitude );
+    t.maxAmplitude = number( "max_amplitude", t.maxAmplitude );
+    t.spacing = number( "min_spacing", t.spacing );
+    t.cornerPercent = (int) number( "corner_radius_percent", t.cornerPercent );
+    t.singleSided = word( "single_sided" ) == "yes";
+    t.left = word( "initial_side" ) == "left";
+    m_board.tuningPatterns.push_back( std::move( t ) );
 }
 
 

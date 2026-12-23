@@ -248,6 +248,7 @@
 "Draw track" = "Draw track";
 "The custom rules (.kicad_dru) could not be read ({0})." = "The custom rules (.kicad_dru) could not be read ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Custom rules not applied by Netloom: {0}.";
+"Tune length ({0})" = "Tune length ({0})";
 "Not a board" = "Not a board";
 "The board has no layer {0}" = "The board has no layer {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "The schematic view is not up to date yet; wait a moment and try again";
@@ -742,4 +743,12 @@
 "Pin number {0} is used twice" = "Pin number {0} is used twice";
 "Pin {0}: unknown type \"{1}\", set to unspecified" = "Pin {0}: unknown type \"{1}\", set to unspecified";
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: unknown side \"{1}\"";
+"Only straight tracks can be tuned" = "Only straight tracks can be tuned";
+"This track has no net" = "This track has no net";
+"Length patterns of differential pairs can only be changed in KiCad" = "Length patterns of differential pairs can only be changed in KiCad";
+"The tracks of this length pattern were changed by hand; change it in KiCad" = "The tracks of this length pattern were changed by hand; change it in KiCad";
+"The net is already {0} mm long without a pattern" = "The net is already {0} mm long without a pattern";
+"There is no room for meanders on this line" = "There is no room for meanders on this line";
+"There is room for {0} mm only" = "There is room for {0} mm only";
+"This line has no length pattern" = "This line has no length pattern";
 "XML: {0} at line {1}" = "XML: {0} at line {1}";

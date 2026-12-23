@@ -248,6 +248,7 @@
 "Draw track" = "Провести дорожку";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Не удалось прочитать пользовательские правила (.kicad_dru) ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Пользовательские правила, не примененные Netloom: {0}.";
+"Tune length ({0})" = "Настроить длину ({0})";
 "Not a board" = "Это не плата";
 "The board has no layer {0}" = "На плате нет слоя {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "Вид схемы ещё не обновлён; подождите немного и повторите";
@@ -742,4 +743,12 @@
 "Pin number {0} is used twice" = "Номер вывода {0} используется дважды";
 "Pin {0}: unknown type \"{1}\", set to unspecified" = "Вывод {0}: неизвестный тип \"{1}\", задан как неуказанный";
 "Pin {0}: unknown side \"{1}\"" = "Вывод {0}: неизвестная сторона \"{1}\"";
+"Only straight tracks can be tuned" = "Настраивать можно только прямые дорожки";
+"This track has no net" = "У этой дорожки нет цепи";
+"Length patterns of differential pairs can only be changed in KiCad" = "Узоры длины дифференциальных пар можно изменить только в KiCad";
+"The tracks of this length pattern were changed by hand; change it in KiCad" = "Дорожки этого узора длины изменены вручную; измените его в KiCad";
+"The net is already {0} mm long without a pattern" = "Цепь уже имеет длину {0} мм без узора";
+"There is no room for meanders on this line" = "На этой линии нет места для изгибов";
+"There is room for {0} mm only" = "Места хватает только на {0} мм";
+"This line has no length pattern" = "У этой линии нет узора длины";
 "XML: {0} at line {1}" = "XML: {0} в строке {1}";

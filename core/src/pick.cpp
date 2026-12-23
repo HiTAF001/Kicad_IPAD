@@ -10,6 +10,7 @@
 #include "custom_rules.h"
 #include "i18n.h"
 #include "impedance.h"
+#include "tune.h"
 
 #include <unordered_map>
 #include <algorithm>
@@ -264,9 +265,7 @@ std::string deg( double a )
 
 double arcLength( const ArcTrack& a )
 {
-    Path p;
-    ArcToPoints( p, a.start, a.mid, a.end, 0.0005 );
-    return pathLength( p );
+    return ArcTrackLength( a.start, a.mid, a.end );
 }
 
 struct Info
@@ -394,25 +393,6 @@ std::string layerList( const Board& b, const std::vector<int>& ls )
     }
 
     return out;
-}
-
-double netTrackLength( const Board& b, int net )
-{
-    double len = 0;
-
-    for( const Track& t : b.tracks )
-    {
-        if( t.net == net )
-            len += std::hypot( t.end.x - t.start.x, t.end.y - t.start.y );
-    }
-
-    for( const ArcTrack& a : b.arcs )
-    {
-        if( a.net == net )
-            len += arcLength( a );
-    }
-
-    return len;
 }
 
 void viaSpan( const Board& b, const Via& v, int& oa, int& ob )
@@ -938,7 +918,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         addLineImpedance( info, b, t.layer, t.width, std::hypot( t.end.x - t.start.x, t.end.y - t.start.y ) );
 
         if( t.net > 0 )
-            info.add( "Net track length", mm( netTrackLength( b, t.net ) ) );
+            info.add( "Net track length", mm( NetTrackLength( b, t.net ) ) );
 
         info.add( "Start", xy( t.start ) );
         info.add( "End", xy( t.end ) );
@@ -960,7 +940,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         addLineImpedance( info, b, a.layer, a.width, arcLength( a ) );
 
         if( a.net > 0 )
-            info.add( "Net track length", mm( netTrackLength( b, a.net ) ) );
+            info.add( "Net track length", mm( NetTrackLength( b, a.net ) ) );
 
         info.add( "Start", xy( a.start ) );
         info.add( "End", xy( a.end ) );
@@ -1170,7 +1150,7 @@ std::string NetInfo( const Board& b, int net )
     info.add( "Pads", std::to_string( pads ) );
     info.add( "Vias", std::to_string( vias ) );
     info.add( "Tracks", std::to_string( tracks ) );
-    info.add( "Total track length", mm( netTrackLength( b, net ) ) );
+    info.add( "Total track length", mm( NetTrackLength( b, net ) ) );
 
     if( zones )
         info.add( "Copper zones", std::to_string( zones ) );

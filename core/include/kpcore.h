@@ -458,6 +458,52 @@ int32_t      kp_edit_add_route( kp_doc* doc, const kp_board* board, const kp_rou
                                 size_t error_size );
 
 /* ------------------------------------------------------------------------------------------
+ * Length tuning: meanders on a line until its net has the wanted length (KiCad's tuning pattern).
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_tuner kp_tuner;
+
+typedef struct
+{
+    double  target;         /**< length of the net's tracks and arcs afterwards, mm */
+    double  min_amplitude;  /**< height of a bump over the line, mm */
+    double  max_amplitude;
+    double  spacing;        /**< between neighbouring legs, middle to middle, mm */
+    int32_t corner_percent; /**< corner radius, 100 = half the spacing */
+    int32_t side;           /**< 0 = both sides in turn, 1 = right of the line, -1 = left */
+} kp_tune_options;
+
+typedef struct
+{
+    int32_t ok;          /**< there is something to write */
+    int32_t reached;     /**< the net gets exactly the wanted length */
+    int32_t net;
+    int32_t has_pattern; /**< the item belongs to a pattern, which is made anew */
+    int32_t bumps;
+    double  length_now;
+    double  length_straight; /**< without the pattern */
+    double  length_new;
+} kp_tune_info;
+
+/** Tuner for a track (or a track or arc of a tuning pattern); rules as in kp_board_drc_rules, for the
+ *  clearances. NULL with the reason in error if the item cannot be tuned. The board must outlive it. */
+kp_tuner*    kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index, const char* project_json,
+                              size_t project_length, char* error, size_t error_size );
+void         kp_tuner_free( kp_tuner* tuner );
+void         kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out ); /**< target = the length now */
+/** Plan meanders; the result stays in the tuner until the next plan. */
+void         kp_tuner_plan( kp_tuner* tuner, const kp_tune_options* options, kp_tune_info* out );
+/** Plan the plain line in place of the pattern. */
+void         kp_tuner_straighten( kp_tuner* tuner, kp_tune_info* out );
+const char*  kp_tuner_message( const kp_tuner* tuner );               /**< what is wrong with the plan, "" = nothing */
+const float* kp_tuner_path( const kp_tuner* tuner, size_t* count );   /**< x,y per point of the planned line */
+const float* kp_tuner_line( const kp_tuner* tuner, size_t* count );   /**< x,y per point of the plain line there */
+double       kp_tuner_width( const kp_tuner* tuner );
+int32_t      kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const kp_tuner* tuner, char* error,
+                                 size_t error_size );
+/** Length of a net's tracks and arcs, mm. */
+double       kp_board_net_track_length( const kp_board* board, int32_t net );
+
+/* ------------------------------------------------------------------------------------------
  * Design rule check.
  * ------------------------------------------------------------------------------------------ */
 typedef struct kp_drc kp_drc;

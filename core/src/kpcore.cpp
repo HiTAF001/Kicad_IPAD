@@ -33,6 +33,7 @@
 #include "edit.h"
 #include "geom.h"
 #include "route.h"
+#include "tune.h"
 #include "sexpr.h"
 #include "eagle.h"
 #include "project_rules.h"
@@ -2527,6 +2528,165 @@ extern "C" kp_drc* kp_board_drc_rules( const kp_board* board, const char* projec
                                        const char* dru, size_t dru_length, int32_t all )
 {
     return runDrc( board, project_json, project_length, all != 0, dru, dru_length );
+}
+
+
+struct kp_tuner
+{
+    const kp_board*            board = nullptr;
+    uint64_t                   boardState = 0;
+    kp::DesignRules            rules;
+    std::unique_ptr<kp::Tuner> tuner;
+    kp::TuneResult             result;
+    std::vector<float>         path, line;
+};
+
+
+extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index,
+                                      const char* project_json, size_t project_length, char* error, size_t error_size )
+{
+    if( !board )
+        return nullptr;
+
+    try
+    {
+        std::unique_ptr<kp_tuner> t( new kp_tuner() );
+        std::string               note;
+        t->board = board;
+        t->boardState = board->docState;
+        t->rules = designRules( board, project_json, project_length, nullptr, 0, note );
+        t->tuner.reset( new kp::Tuner( board->board, t->rules, (kp::ItemType) item_type, item_index ) );
+
+        if( t->tuner->Error().empty() )
+            return t.release();
+
+        copyError( error, error_size, t->tuner->Error() );
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, e.what() );
+    }
+
+    return nullptr;
+}
+
+
+extern "C" void kp_tuner_free( kp_tuner* tuner )
+{
+    delete tuner;
+}
+
+
+extern "C" void kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out )
+{
+    if( !tuner || !out )
+        return;
+
+    kp::TuneOptions o = tuner->tuner->Defaults();
+    *out = { o.target, o.minAmplitude, o.maxAmplitude, o.spacing, o.cornerPercent, o.side };
+}
+
+
+static void keepPlan( kp_tuner* tuner, kp::TuneResult aResult, kp_tune_info* out )
+{
+    tuner->result = std::move( aResult );
+    tuner->path.clear();
+    tuner->line.clear();
+
+    for( const kp::Pt& p : tuner->result.path )
+        tuner->path.insert( tuner->path.end(), { (float) p.x, (float) p.y } );
+
+    for( const kp::Pt& p : tuner->result.baseLine )
+        tuner->line.insert( tuner->line.end(), { (float) p.x, (float) p.y } );
+
+    if( out )
+    {
+        const kp::TuneResult& r = tuner->result;
+        *out = { r.ok, r.reached, r.net, tuner->tuner->HasPattern(), r.bumps, r.lengthNow, tuner->tuner->LengthStraight(), r.lengthNew };
+    }
+}
+
+
+extern "C" void kp_tuner_plan( kp_tuner* tuner, const kp_tune_options* options, kp_tune_info* out )
+{
+    if( !tuner || !options )
+        return;
+
+    kp::TuneOptions o;
+    o.target = options->target;
+    o.minAmplitude = options->min_amplitude;
+    o.maxAmplitude = options->max_amplitude;
+    o.spacing = options->spacing;
+    o.cornerPercent = options->corner_percent;
+    o.side = options->side;
+    keepPlan( tuner, tuner->tuner->Plan( o ), out );
+}
+
+
+extern "C" void kp_tuner_straighten( kp_tuner* tuner, kp_tune_info* out )
+{
+    if( tuner )
+        keepPlan( tuner, tuner->tuner->Straighten(), out );
+}
+
+
+extern "C" const char* kp_tuner_message( const kp_tuner* tuner )
+{
+    return tuner ? tuner->result.message.c_str() : "";
+}
+
+
+extern "C" const float* kp_tuner_path( const kp_tuner* tuner, size_t* count )
+{
+    if( count )
+        *count = tuner ? tuner->path.size() : 0;
+
+    return tuner ? tuner->path.data() : nullptr;
+}
+
+
+extern "C" const float* kp_tuner_line( const kp_tuner* tuner, size_t* count )
+{
+    if( count )
+        *count = tuner ? tuner->line.size() : 0;
+
+    return tuner ? tuner->line.data() : nullptr;
+}
+
+
+extern "C" double kp_tuner_width( const kp_tuner* tuner )
+{
+    return tuner ? tuner->result.width : 0.0;
+}
+
+
+extern "C" int32_t kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const kp_tuner* tuner, char* error,
+                                       size_t error_size )
+{
+    if( !tuner || !tuner->result.ok )
+    {
+        copyError( error, error_size, tuner ? tuner->result.message : std::string() );
+        return 0;
+    }
+
+    if( tuner->board != board || tuner->boardState != board->docState )
+    {
+        copyError( error, error_size, kp::Tr( "The board view is not up to date yet; wait a moment and try again" ) );
+        return 0;
+    }
+
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        const std::string net = kp::DisplayNetName( board->board.nets[(size_t) tuner->result.net] );
+                        return kp::ApplyTune( t, tuner->result, kp::TrF( "Tune length ({0})", { net } ), err );
+                    } );
+}
+
+
+extern "C" double kp_board_net_track_length( const kp_board* board, int32_t net )
+{
+    return board ? kp::NetTrackLength( board->board, net ) : 0.0;
 }
 
 

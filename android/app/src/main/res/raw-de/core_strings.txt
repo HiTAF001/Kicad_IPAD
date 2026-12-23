@@ -247,6 +247,7 @@ Draw track ({0})	Leiterbahn zeichnen ({0})
 Draw track	Leiterbahn zeichnen
 The custom rules (.kicad_dru) could not be read ({0}).	Die benutzerdefinierten Regeln (.kicad_dru) konnten nicht gelesen werden ({0}).
 Custom rules not applied by Netloom: {0}.	Von Netloom nicht angewendete benutzerdefinierte Regeln: {0}.
+Tune length ({0})	Länge anpassen ({0})
 Not a board	Keine Platine
 The board has no layer {0}	Die Platine hat keine Lage {0}
 The schematic view is not up to date yet; wait a moment and try again	Die Schaltplanansicht ist noch nicht aktuell; kurz warten und erneut versuchen
@@ -741,4 +742,12 @@ Pin {0} has no number	Pin {0} hat keine Nummer
 Pin number {0} is used twice	Die Pinnummer {0} wird doppelt verwendet
 Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: unbekannter Typ "{1}", auf nicht spezifiziert gesetzt
 Pin {0}: unknown side "{1}"	Pin {0}: unbekannte Seite "{1}"
+Only straight tracks can be tuned	Nur gerade Leiterbahnen können angepasst werden
+This track has no net	Diese Leiterbahn hat kein Netz
+Length patterns of differential pairs can only be changed in KiCad	Längenmuster von Differenzpaaren lassen sich nur in KiCad ändern
+The tracks of this length pattern were changed by hand; change it in KiCad	Die Leiterbahnen dieses Längenmusters wurden von Hand geändert; ändere es in KiCad
+The net is already {0} mm long without a pattern	Das Netz ist ohne Muster bereits {0} mm lang
+There is no room for meanders on this line	Auf dieser Linie ist kein Platz für Mäander
+There is room for {0} mm only	Der Platz reicht nur für {0} mm
+This line has no length pattern	Diese Linie hat kein Längenmuster
 XML: {0} at line {1}	XML: {0} in Zeile {1}

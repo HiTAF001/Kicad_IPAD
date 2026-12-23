@@ -248,6 +248,7 @@
 "Draw track" = "Pist çiz";
 "The custom rules (.kicad_dru) could not be read ({0})." = "Özel kurallar (.kicad_dru) okunamadı ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Netloom tarafından uygulanmayan özel kurallar: {0}.";
+"Tune length ({0})" = "Uzunluğu ayarla ({0})";
 "Not a board" = "Kart değil";
 "The board has no layer {0}" = "Kartta {0} katmanı yok";
 "The schematic view is not up to date yet; wait a moment and try again" = "Şema görünümü henüz güncel değil; biraz bekleyip tekrar dene";
@@ -742,4 +743,12 @@
 "Pin number {0} is used twice" = "{0} pin numarası iki kez kullanılmış";
 "Pin {0}: unknown type \"{1}\", set to unspecified" = "Pin {0}: bilinmeyen tür \"{1}\", belirtilmemiş yapıldı";
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: bilinmeyen kenar \"{1}\"";
+"Only straight tracks can be tuned" = "Yalnız düz pistlerin uzunluğu ayarlanabilir";
+"This track has no net" = "Bu pistin neti yok";
+"Length patterns of differential pairs can only be changed in KiCad" = "Diferansiyel çiftlerin uzunluk desenleri yalnız KiCad'de değiştirilebilir";
+"The tracks of this length pattern were changed by hand; change it in KiCad" = "Bu uzunluk deseninin pistleri elle değiştirilmiş; KiCad'de değiştir";
+"The net is already {0} mm long without a pattern" = "Net desensiz hâliyle zaten {0} mm uzunluğunda";
+"There is no room for meanders on this line" = "Bu hatta kıvrım için yer yok";
+"There is room for {0} mm only" = "Yer yalnız {0} mm'ye yetiyor";
+"This line has no length pattern" = "Bu hatta uzunluk deseni yok";
 "XML: {0} at line {1}" = "XML: {1}. satırda {0}";

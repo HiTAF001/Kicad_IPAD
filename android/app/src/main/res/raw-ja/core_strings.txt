@@ -247,6 +247,7 @@ Draw track ({0})	配線を描く ({0})
 Draw track	配線を描く
 The custom rules (.kicad_dru) could not be read ({0}).	カスタムルール (.kicad_dru) を読み込めませんでした ({0})。
 Custom rules not applied by Netloom: {0}.	Netloom で適用されなかったカスタムルール: {0}。
+Tune length ({0})	長さを調整 ({0})
 Not a board	基板ではありません
 The board has no layer {0}	基板にレイヤー {0} がありません
 The schematic view is not up to date yet; wait a moment and try again	回路図の表示がまだ更新されていません。少し待ってからもう一度お試しください
@@ -741,4 +742,12 @@ Pin {0} has no number	ピン {0} に番号がありません
 Pin number {0} is used twice	ピン番号 {0} が 2 回使われています
 Pin {0}: unknown type "{1}", set to unspecified	ピン {0}: 不明なタイプ "{1}"、未指定にしました
 Pin {0}: unknown side "{1}"	ピン {0}: 不明な辺 "{1}"
+Only straight tracks can be tuned	調整できるのは直線の配線だけです
+This track has no net	この配線にはネットがありません
+Length patterns of differential pairs can only be changed in KiCad	差動ペアの長さパターンは KiCad でのみ変更できます
+The tracks of this length pattern were changed by hand; change it in KiCad	この長さパターンの配線は手で変更されています。KiCad で変更してください
+The net is already {0} mm long without a pattern	ネットはパターンなしですでに {0} mm です
+There is no room for meanders on this line	この線には蛇行の余地がありません
+There is room for {0} mm only	余地は {0} mm までです
+This line has no length pattern	この線には長さパターンがありません
 XML: {0} at line {1}	XML: {1} 行目で {0}

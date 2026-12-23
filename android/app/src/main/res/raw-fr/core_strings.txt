@@ -247,6 +247,7 @@ Draw track ({0})	Tracer une piste ({0})
 Draw track	Tracer une piste
 The custom rules (.kicad_dru) could not be read ({0}).	Impossible de lire les règles personnalisées (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Règles personnalisées non appliquées par Netloom : {0}.
+Tune length ({0})	Ajuster la longueur ({0})
 Not a board	Ce n'est pas une carte
 The board has no layer {0}	La carte n'a pas de couche {0}
 The schematic view is not up to date yet; wait a moment and try again	La vue du schéma n’est pas encore à jour ; patientez un instant et réessayez
@@ -741,4 +742,12 @@ Pin {0} has no number	La broche {0} n'a pas de numéro
 Pin number {0} is used twice	Le numéro de broche {0} est utilisé deux fois
 Pin {0}: unknown type "{1}", set to unspecified	Broche {0} : type "{1}" inconnu, défini comme non spécifié
 Pin {0}: unknown side "{1}"	Broche {0} : côté "{1}" inconnu
+Only straight tracks can be tuned	Seules les pistes droites peuvent être ajustées
+This track has no net	Cette piste n’a pas de net
+Length patterns of differential pairs can only be changed in KiCad	Les motifs de longueur des paires différentielles ne se modifient que dans KiCad
+The tracks of this length pattern were changed by hand; change it in KiCad	Les pistes de ce motif de longueur ont été modifiées à la main ; modifie-le dans KiCad
+The net is already {0} mm long without a pattern	Le net fait déjà {0} mm sans motif
+There is no room for meanders on this line	Pas de place pour des méandres sur cette ligne
+There is room for {0} mm only	Il n’y a de place que pour {0} mm
+This line has no length pattern	Cette ligne n’a pas de motif de longueur
 XML: {0} at line {1}	XML : {0} à la ligne {1}

@@ -248,6 +248,7 @@
 "Draw track" = "Dibujar pista";
 "The custom rules (.kicad_dru) could not be read ({0})." = "No se pudieron leer las reglas personalizadas (.kicad_dru) ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Reglas personalizadas no aplicadas por Netloom: {0}.";
+"Tune length ({0})" = "Ajustar longitud ({0})";
 "Not a board" = "No es una placa";
 "The board has no layer {0}" = "La placa no tiene la capa {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "La vista del esquema aún no está actualizada; espera un momento e inténtalo de nuevo";
@@ -742,4 +743,12 @@
 "Pin number {0} is used twice" = "El número de pin {0} se usa dos veces";
 "Pin {0}: unknown type \"{1}\", set to unspecified" = "Pin {0}: tipo \"{1}\" desconocido, se usa sin especificar";
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: lado \"{1}\" desconocido";
+"Only straight tracks can be tuned" = "Solo se pueden ajustar pistas rectas";
+"This track has no net" = "Esta pista no tiene red";
+"Length patterns of differential pairs can only be changed in KiCad" = "Los patrones de longitud de pares diferenciales solo se pueden cambiar en KiCad";
+"The tracks of this length pattern were changed by hand; change it in KiCad" = "Las pistas de este patrón de longitud se cambiaron a mano; cámbialo en KiCad";
+"The net is already {0} mm long without a pattern" = "La red ya mide {0} mm sin patrón";
+"There is no room for meanders on this line" = "No hay espacio para meandros en esta línea";
+"There is room for {0} mm only" = "Solo hay espacio para {0} mm";
+"This line has no length pattern" = "Esta línea no tiene patrón de longitud";
 "XML: {0} at line {1}" = "XML: {0} en la línea {1}";

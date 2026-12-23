@@ -295,6 +295,7 @@ struct Zone
     std::vector<int>      layers;
     bool                  keepout = false;
     bool                  keepoutCopper = false; ///< rule area that keeps zone fills out
+    bool                  keepoutTracks = false; ///< rule area that keeps tracks out
     std::string           name;
     std::string           uuid;
     Path                  outline;
@@ -322,6 +323,21 @@ struct Zone
     bool                  strokeFill = false; ///< legacy zones: fill outlines drawn with min width
     double                localClearance = -1.0; ///< zone clearance, -1 = none
     int         docItem = -1; ///< index of the top-level file item this came from
+};
+
+/// A KiCad length tuning pattern (KiCad 8 and later, "generated"): the tracks and arcs that
+/// replace a plain line.
+struct TuningPattern
+{
+    Path                     baseLine;    ///< the plain line
+    int                      layer = -1;
+    std::string              mode;        ///< "single", "diff_pair" or "diff_pair_skew"
+    std::vector<std::string> members;     ///< uuids
+    double                   minAmplitude = 0.2, maxAmplitude = 1.0, spacing = 0.6;
+    int                      cornerPercent = 80;
+    bool                     singleSided = false;
+    bool                     left = false; ///< the side it begins on
+    int                      docItem = -1; ///< index of the top-level file item this came from
 };
 
 /// A 3D model of a footprint, as the file refers to it.
@@ -417,6 +433,7 @@ public:
     std::vector<Pad>       pads;
     std::vector<Track>     tracks;
     std::vector<ArcTrack>  arcs;
+    std::vector<TuningPattern> tuningPatterns;
     std::vector<Via>       vias;
     std::vector<Zone>      zones;
     std::vector<Shape>     shapes;

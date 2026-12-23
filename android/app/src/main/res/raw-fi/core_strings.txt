@@ -247,6 +247,7 @@ Draw track ({0})	Piirrä johdin ({0})
 Draw track	Piirrä johdin
 The custom rules (.kicad_dru) could not be read ({0}).	Mukautettuja sääntöjä (.kicad_dru) ei voitu lukea ({0}).
 Custom rules not applied by Netloom: {0}.	Netloomin soveltamatta jättämät mukautetut säännöt: {0}.
+Tune length ({0})	Säädä pituutta ({0})
 Not a board	Ei piirilevy
 The board has no layer {0}	Piirilevyllä ei ole kerrosta {0}
 The schematic view is not up to date yet; wait a moment and try again	Piirikaavionäkymä ei ole vielä ajan tasalla; odota hetki ja yritä uudelleen
@@ -741,4 +742,12 @@ Pin {0} has no number	Nastalla {0} ei ole numeroa
 Pin number {0} is used twice	Nastanumeroa {0} käytetään kahdesti
 Pin {0}: unknown type "{1}", set to unspecified	Nasta {0}: tuntematon tyyppi "{1}", asetettu määrittämättömäksi
 Pin {0}: unknown side "{1}"	Nasta {0}: tuntematon sivu "{1}"
+Only straight tracks can be tuned	Vain suoria johtimia voi säätää
+This track has no net	Tällä johtimella ei ole verkkoa
+Length patterns of differential pairs can only be changed in KiCad	Differentiaaliparien pituuskuvioita voi muuttaa vain KiCadissa
+The tracks of this length pattern were changed by hand; change it in KiCad	Tämän pituuskuvion johtimia on muutettu käsin; muuta sitä KiCadissa
+The net is already {0} mm long without a pattern	Verkko on jo {0} mm pitkä ilman kuviota
+There is no room for meanders on this line	Tällä linjalla ei ole tilaa mutkille
+There is room for {0} mm only	Tilaa on vain {0} mm:lle
+This line has no length pattern	Tällä linjalla ei ole pituuskuviota
 XML: {0} at line {1}	XML: {0} rivillä {1}
