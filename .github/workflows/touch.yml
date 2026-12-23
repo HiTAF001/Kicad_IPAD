@@ -17,26 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  touch:
-    name: Taps (${{ matrix.device }}, iOS 27, ${{ matrix.part }})
+  # once for all: it takes ten minutes, and there are few of these Macs
+  build:
+    name: Build for iOS 27
     runs-on: xcode-27
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        device: [iPhone 17, iPad]
-        part: [bars, screens, files]
-        include:
-          - device: iPhone 17
-            short: iphone
-          - device: iPad
-            short: ipad
-          - part: bars
-            classes: TouchTests RecoveryTests
-          - part: screens
-            classes: ScreenTests
-          - part: files
-            classes: SaveTests ProjectFileTests
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -51,22 +36,12 @@ jobs:
           # the models of the sample boards are enough here
           mkdir -p library-packs && cp samples/calc/models.nlpack library-packs/
 
-      # the simulator takes minutes to start the first time
-      - name: Start the simulator
-        env:
-          DEVICE: ${{ matrix.device }}
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, os, sys
-          d = json.load(sys.stdin)["devices"]
-          name = os.environ["DEVICE"]
-          found = [x for rt, devs in d.items() if rt.endswith("iOS-27-2") for x in devs if x["name"].startswith(name)]
-          print(([x for x in found if x["name"] == name] or found)[0]["udid"])')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-
       - name: Build
         run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print([x for rt, devs in d.items() if rt.endswith("iOS-27-2") for x in devs][0]["udid"])')
           xcodegen generate
           set +e
           xcodebuild build-for-testing -project Netloom.xcodeproj -scheme NetloomTouch \
@@ -83,18 +58,76 @@ jobs:
 
       # The released app is built with the iOS 26 SDK, and iOS treats an app by the SDK it was built with:
       # that number is written into the binary.
-      - name: Tap
+      - name: Mark and pack
         run: |
           APP=$(find dd/Build/Products -maxdepth 2 -name Netloom.app | head -1)
-          RUN=$(find dd/Build/Products -maxdepth 1 -name '*.xctestrun' | head -1)
-          xcrun simctl bootstatus "$UDID" -b
-          # the telephone dark, the tablet light: both are looked at
-          [ "${{ matrix.short }}" = iphone ] && xcrun simctl ui "$UDID" appearance dark
           xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
           codesign -f -s - "$APP"
           xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
+          tar -C dd/Build -czf products.tgz Products
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: touch-products
+          path: products.tgz
+          compression-level: 0
+          retention-days: 3
+
+  touch:
+    name: Taps (${{ matrix.device }}, iOS 27, ${{ matrix.part }})
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # a job that finds no Mac within a quarter of an hour is cancelled
+      max-parallel: 2
+      matrix:
+        device: [iPhone 17, iPad]
+        part: [bars, screens, files]
+        include:
+          - device: iPhone 17
+            short: iphone
+          - device: iPad
+            short: ipad
+          - part: bars
+            classes: TouchTests RecoveryTests
+          - part: screens
+            classes: ScreenTests
+          - part: files
+            classes: SaveTests ProjectFileTests
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: touch-products
+
+      - name: Tools
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          tar -xzf products.tgz
+
+      # the simulator takes minutes to start the first time
+      - name: Start the simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          d = json.load(sys.stdin)["devices"]
+          name = os.environ["DEVICE"]
+          found = [x for rt, devs in d.items() if rt.endswith("iOS-27-2") for x in devs if x["name"].startswith(name)]
+          print(([x for x in found if x["name"] == name] or found)[0]["udid"])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+
+      - name: Tap
+        run: |
+          RUN=$(find Products -maxdepth 1 -name '*.xctestrun' | head -1)
+          xcrun simctl bootstatus "$UDID" -b
+          # the telephone dark, the tablet light: both are looked at
+          [ "${{ matrix.short }}" = iphone ] && xcrun simctl ui "$UDID" appearance dark
           failed=0
           only=()
           for c in ${{ matrix.classes }}; do only+=("-only-testing:NetloomTouchTests/$c"); done
