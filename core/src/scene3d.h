@@ -53,6 +53,8 @@ struct Instance3D
     int                   mesh = 0;       ///< index into Scene3D::meshes
     int                   footprint = -1; ///< board footprint, -1 = the board itself
     bool                  translucent = false;
+    bool                  box = false;       ///< in place of a missing model
+    bool                  clearPart = false; ///< the clear faces of the instance before it, see Scene3D::clear
     std::array<float, 12> matrix { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 }; ///< 3 rows of 4, mesh -> world
 };
 
@@ -62,6 +64,7 @@ struct Scene3D
     std::vector<uint32_t>    flatIndices;
     std::vector<FacePass>    front, back;
     std::vector<Model3D>     meshes;
+    std::vector<int>         clear; ///< per mesh: the mesh of the clear faces taken out of it, -1 = none
     std::vector<Instance3D>  instances;
     float                    min[3] = { 0, 0, 0 }, max[3] = { 0, 0, 0 };
     double                   thickness = 1.6;
@@ -86,6 +89,9 @@ int32_t FindLibraryModel( const LibPack& aModels, const std::string& aPath );
 /// The item of aModels that may stand in for a path whose file is not at hand, -1 = none: the same
 /// name is enough. A model of the project goes first, its part may be another one of that name.
 int32_t FindModel( const LibPack& aModels, const std::string& aPath );
+
+/// A mesh with its clear faces in it again.
+Model3D WholeMesh( const Scene3D& aScene, int aMesh );
 
 } // namespace kp
 

@@ -502,9 +502,11 @@ add_test( NAME camera3d COMMAND kpcli check3d ${NETLOOM_PIC} )
 add_test( NAME scene3d_sample
           COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d.png 160 --models ${NETLOOM_MODELS} )
 set_tests_properties( scene3d_sample PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=0 meshes=20 .*outline=closed" )
+# the glass of the valve (U1) is an instance of its own, drawn last
 add_test( NAME scene3d_sample2 COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb
-                                       ${CMAKE_BINARY_DIR}/scene3d2.png 160 --models ${NETLOOM_MODELS} )
-set_tests_properties( scene3d_sample2 PROPERTIES PASS_REGULAR_EXPRESSION "boxes=0 .*outline=closed" )
+                                       ${CMAKE_BINARY_DIR}/scene3d2.png 160 --models ${NETLOOM_MODELS} --list )
+set_tests_properties( scene3d_sample2 PROPERTIES PASS_REGULAR_EXPRESSION
+                      "instance.12.0.0.[^\n]*U1.*instance.12.1.0.[^\n]*U1.*boxes=0 .*outline=closed" )
 # without the library pack only the two models of the project itself (samples/libs) are there
 add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d_boxes.png 160 )
 set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=54 meshes=4 .*outline=closed" )

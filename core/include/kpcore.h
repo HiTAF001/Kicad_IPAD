@@ -1114,7 +1114,7 @@ typedef struct
 {
     int32_t mesh;
     int32_t footprint;   /**< board footprint, -1 = the board's edge and hole walls */
-    int32_t translucent; /**< a box in place of a missing model */
+    int32_t translucent; /**< a box in place of a missing model, or the clear faces of a model */
     float   matrix[12];  /**< 3 rows of 4, mesh -> world */
 } kp_instance3d;
 

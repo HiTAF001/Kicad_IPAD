@@ -1980,13 +1980,12 @@ std::string BoardStep( const Board& b, const Scene3D* aScene, const StepOptions&
     {
         const Instance3D& part = aScene->instances[i];
 
-        if( part.footprint < 0 || part.mesh < 0 || aScene->meshes[(size_t) part.mesh].indices.empty() )
+        if( part.footprint < 0 || part.mesh < 0 || part.clearPart || aScene->meshes[(size_t) part.mesh].indices.empty() )
             continue;
 
         // a turn and a scale: the file can only place things, the scale goes into the shape
-        const float*   m = part.matrix.data();
-        Vec3           axis[3], scale;
-        const Model3D& mesh = aScene->meshes[(size_t) part.mesh];
+        const float* m = part.matrix.data();
+        Vec3         axis[3], scale;
 
         for( size_t k = 0; k < 3; ++k )
         {
@@ -2010,7 +2009,7 @@ std::string BoardStep( const Board& b, const Scene3D* aScene, const StepOptions&
         const Footprint& fp = b.footprints[(size_t) part.footprint];
         auto [it, added] = products.try_emplace( { part.mesh, std::llround( scale[0] * 1e4 ), std::llround( scale[1] * 1e4 ),
                                                    std::llround( scale[2] * 1e4 ) } );
-        guessed += part.translucent;
+        guessed += part.box;
 
         if( added )
         {
@@ -2019,6 +2018,7 @@ std::string BoardStep( const Board& b, const Scene3D* aScene, const StepOptions&
             Triangles                       triangles;
             size_t                          faces = 0;
             const std::string               name = fp.libId.substr( fp.libId.find( ':' ) + 1 );
+            const Model3D                   mesh = WholeMesh( *aScene, part.mesh );
 
             if( aOptions.parts == StepOptions::Parts::MODELS )
             {

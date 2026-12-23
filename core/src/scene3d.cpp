@@ -266,6 +266,7 @@ public:
         face( false );
         solids();
         parts();
+        splitClear();
         bounds();
     }
 
@@ -707,7 +708,7 @@ private:
                     m = multiply( m, rotation( axis, -ref.rotate[axis] ) );
 
                 m = multiply( m, { ref.scale[0], 0, 0, 0, 0, ref.scale[1], 0, 0, 0, 0, ref.scale[2], 0 } );
-                addInstance( mesh, int( f ), m, false );
+                addInstance( mesh, int( f ), m );
                 shown = true;
             }
 
@@ -733,7 +734,8 @@ private:
             // and it hovers a little: its lower face would flicker in the plane of the board's
             double z = fp.back ? -tall - BOX_GAP : m_thickness + BOX_GAP;
             Mat    flat = multiply( translation( fp.pos.x, -fp.pos.y, z ), rotation( 2, fp.angle ) );
-            addInstance( box, int( f ), multiply( flat, { w, 0, 0, b.minX, 0, h, 0, -b.maxY, 0, 0, tall, 0 } ), true );
+            addInstance( box, int( f ), multiply( flat, { w, 0, 0, b.minX, 0, h, 0, -b.maxY, 0, 0, tall, 0 } ) );
+            m_out.instances.back().translucent = m_out.instances.back().box = true;
         }
     }
 
@@ -814,12 +816,90 @@ private:
         return out;
     }
 
-    void addInstance( int aMesh, int aFootprint, const Mat& aMatrix, bool aTranslucent )
+    /// Clear faces of the models (the glass of a valve) get a mesh of their own: they are drawn last, blended.
+    void splitClear()
+    {
+        const size_t meshes = m_out.meshes.size(), instances = m_out.instances.size();
+        m_out.clear.assign( meshes, -1 );
+        std::vector<bool> all( meshes, false );
+
+        for( const Instance3D& i : m_out.instances )
+            all[size_t( i.mesh )] = i.box;
+
+        for( size_t k = 0; k < meshes; ++k )
+        {
+            Model3D& mesh = m_out.meshes[k];
+
+            if( all[k] || std::none_of( mesh.vertices.begin(), mesh.vertices.end(),
+                                        []( const Vertex3& v ) { return v.color[3] < 255; } ) )
+                continue;
+
+            Model3D parts[2];
+
+            for( int clear : { 0, 1 } )
+            {
+                std::vector<uint32_t> moved( mesh.vertices.size(), UINT32_MAX );
+
+                for( size_t n = 0; n + 2 < mesh.indices.size(); n += 3 )
+                {
+                    const uint8_t alpha = mesh.vertices[mesh.indices[n]].color[3];
+
+                    // (what is not to be seen at all is left out)
+                    if( alpha == 0 || ( alpha < 255 ) != ( clear == 1 ) )
+                        continue;
+
+                    for( size_t q = n; q < n + 3; ++q )
+                    {
+                        uint32_t& to = moved[mesh.indices[q]];
+
+                        if( to == UINT32_MAX )
+                        {
+                            to = uint32_t( parts[clear].vertices.size() );
+                            parts[clear].vertices.push_back( mesh.vertices[mesh.indices[q]] );
+                        }
+
+                        parts[clear].indices.push_back( to );
+                    }
+                }
+
+                UpdateBounds( parts[clear] );
+            }
+
+            all[k] = parts[0].indices.empty();
+            mesh = std::move( parts[all[k] ? 1 : 0] );
+
+            if( !all[k] && !parts[1].indices.empty() )
+            {
+                m_out.clear[k] = int( m_out.meshes.size() );
+                m_out.meshes.push_back( std::move( parts[1] ) );
+            }
+        }
+
+        m_out.clear.resize( m_out.meshes.size(), -1 );
+        std::vector<Instance3D> split;
+        split.reserve( instances );
+
+        for( Instance3D& i : m_out.instances )
+        {
+            i.translucent = all[size_t( i.mesh )];
+            split.push_back( i );
+
+            if( const int clear = m_out.clear[size_t( i.mesh )]; clear >= 0 )
+            {
+                split.push_back( i );
+                split.back().mesh = clear;
+                split.back().translucent = split.back().clearPart = true;
+            }
+        }
+
+        m_out.instances = std::move( split );
+    }
+
+    void addInstance( int aMesh, int aFootprint, const Mat& aMatrix )
     {
         Instance3D i;
         i.mesh = aMesh;
         i.footprint = aFootprint;
-        i.translucent = aTranslucent;
 
         for( size_t k = 0; k < 12; ++k )
             i.matrix[k] = float( aMatrix[k] );
@@ -969,6 +1049,26 @@ void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModel
 {
     aOut = Scene3D();
     Builder( aBoard, aMesh, aModels, aOwn, aOut ).Build();
+}
+
+
+Model3D WholeMesh( const Scene3D& aScene, int aMesh )
+{
+    Model3D   out = aScene.meshes[size_t( aMesh )];
+    const int clear = size_t( aMesh ) < aScene.clear.size() ? aScene.clear[size_t( aMesh )] : -1;
+
+    if( clear < 0 )
+        return out;
+
+    const Model3D& more = aScene.meshes[size_t( clear )];
+    const uint32_t base = uint32_t( out.vertices.size() );
+    out.vertices.insert( out.vertices.end(), more.vertices.begin(), more.vertices.end() );
+
+    for( uint32_t k : more.indices )
+        out.indices.push_back( base + k );
+
+    UpdateBounds( out );
+    return out;
 }
 
 } // namespace kp
