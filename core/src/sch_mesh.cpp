@@ -1661,12 +1661,9 @@ private:
         m_mesh.bounds.add( Pt( 0, 0 ) );
         m_mesh.bounds.add( Pt( m_screen.paperW, m_screen.paperH ) );
 
+        // content outside the page widens the view (rare)
         for( size_t i = 0; i + 1 < m_mesh.vertices.size(); i += 2 )
-        {
-            // content outside the page widens the view (rare); sample sparsely
-            if( ( i / 2 ) % 7 == 0 )
-                m_mesh.bounds.add( Pt( m_mesh.vertices[i], m_mesh.vertices[i + 1] ) );
-        }
+            m_mesh.bounds.add( Pt( m_mesh.vertices[i], m_mesh.vertices[i + 1] ) );
     }
 
     const Schematic& m_sch;

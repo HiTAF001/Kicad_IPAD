@@ -40,6 +40,7 @@ using Run = std::pair<uint32_t, uint32_t>; ///< first index, count
 constexpr uint8_t S_HOLE = 1;
 constexpr uint8_t S_OPENING = 2;
 constexpr uint8_t S_BOARD = 4;
+constexpr uint8_t S_COPPER = 8;
 
 
 Rgb rgb( int r, int g, int b )
@@ -538,8 +539,8 @@ private:
         if( add( m_face, mask, S_BOARD, S_HOLE, S_BOARD ) )
             passes.back().depthWrite = true;
 
-        Run copper = copyLayer( side + "Cu" );
-        add( copper, mix( mix( mask, white, 0.06f ), m_bare, 0.16f ), S_BOARD, S_BOARD | S_HOLE, 0 );
+        add( copyLayer( side + "Cu" ), mix( mix( mask, white, 0.06f ), m_bare, 0.16f ), S_BOARD | S_COPPER,
+             S_BOARD | S_HOLE, S_COPPER );
 
         // openings in the mask: laminate, and copper where there is some
         Run openings = copyLayer( side + "Mask" );
@@ -557,7 +558,7 @@ private:
         openings.second += append( vias ).second;
 
         if( add( openings, rgb( 170, 152, 100 ), S_BOARD | S_OPENING, S_BOARD | S_HOLE, S_OPENING ) )
-            add( copper, m_bare, S_BOARD | S_OPENING, S_BOARD | S_HOLE | S_OPENING, 0 );
+            add( openings, m_bare, S_BOARD | S_COPPER, S_BOARD | S_HOLE | S_COPPER, 0 );
 
         // fabs keep silkscreen off the openings
         add( copyLayer( side + "SilkS" ), m_silkColor[aFront ? 0 : 1], S_BOARD, S_BOARD | S_HOLE | S_OPENING, 0 );

@@ -232,7 +232,35 @@ struct Acc
         convex( pts );
     }
 
-    /// Polyline drawn with round joints (capsule per segment).
+    /// Fills the circle around aCentre from the vertex aFirst (at aFrom) to the vertex aLast (at
+    /// aFrom + aSweep). aBase, on the circle too, is where the triangles meet; none is needed there
+    /// when it is aLast.
+    void roundFan( const Pt& aCentre, double aR, double aFrom, double aSweep, int aHalf, uint32_t aBase,
+                   uint32_t aFirst, uint32_t aLast )
+    {
+        int      n = std::max( 1, (int) std::ceil( std::fabs( aSweep ) * aHalf / PI - 1e-9 ) );
+        uint32_t at = aFirst;
+
+        for( int k = 1; k <= n; ++k )
+        {
+            uint32_t next = aLast;
+
+            if( k < n )
+            {
+                double a = aFrom + aSweep * k / n;
+                next = base();
+                vert( Pt( aCentre.x + aR * std::cos( a ), aCentre.y + aR * std::sin( a ) ) );
+            }
+
+            if( next != aBase )
+                tri( aBase, at, next );
+
+            at = next;
+        }
+    }
+
+    /// Polyline drawn with round joints and ends. The same area as one capsule per segment, without the
+    /// two half circles that would lie on top of each other at every joint.
     void polyline( const Path& pts, double w, bool closed )
     {
         if( pts.empty() || w <= 0 )
@@ -250,11 +278,77 @@ struct Acc
             return;
         }
 
-        for( size_t k = 0; k + 1 < pts.size(); ++k )
-            capsule( pts[k], pts[k + 1], w );
+        closed = closed && pts.size() > 2;
 
-        if( closed && pts.size() > 2 )
-            capsule( pts.back(), pts.front(), w );
+        Path line;
+        line.reserve( pts.size() );
+
+        for( const Pt& p : pts )
+        {
+            if( line.empty() || std::hypot( p.x - line.back().x, p.y - line.back().y ) >= 1e-9 )
+                line.push_back( p );
+        }
+
+        while( closed && line.size() > 1
+               && std::hypot( line[0].x - line.back().x, line[0].y - line.back().y ) < 1e-9 )
+        {
+            line.pop_back();
+        }
+
+        if( line.size() == 1 )
+        {
+            circle( line[0], w / 2 );
+            return;
+        }
+
+        const double r = w / 2;
+        const int    half = std::max( 3, roundSegments( r ) / 2 );
+        const size_t count = closed && line.size() > 2 ? line.size() : line.size() - 1;
+        uint32_t     first = base();
+
+        // a quad per segment: left and right of its start, left and right of its end
+        std::vector<double> heading( count );
+
+        for( size_t k = 0; k < count; ++k )
+        {
+            const Pt &a = line[k], &b = line[( k + 1 ) % line.size()];
+            double    len = std::hypot( b.x - a.x, b.y - a.y );
+            Pt        n( -( b.y - a.y ) / len * r, ( b.x - a.x ) / len * r );
+            uint32_t  at = base();
+
+            heading[k] = std::atan2( b.y - a.y, b.x - a.x );
+            vert( a + n );
+            vert( a - n );
+            vert( b + n );
+            vert( b - n );
+            tri( at, at + 1, at + 3 );
+            tri( at, at + 3, at + 2 );
+        }
+
+        for( size_t k = 0; k < count; ++k )
+        {
+            if( k + 1 == count && count < line.size() )
+                break; // the end of an open line
+
+            size_t   next = ( k + 1 ) % count;
+            uint32_t from = first + uint32_t( k ) * 4 + 2, to = first + uint32_t( next ) * 4;
+            double   turn = std::remainder( heading[next] - heading[k], 2 * PI );
+
+            if( std::fabs( turn ) < 1e-6 )
+                continue;
+
+            // the gap opens on the outer side; the triangles meet at the inner corner
+            uint32_t outer = turn > 0 ? 1 : 0;
+            roundFan( line[( k + 1 ) % line.size()], r, heading[k] + ( turn > 0 ? -PI / 2 : PI / 2 ), turn, half,
+                      from + 1 - outer, from + outer, to + outer );
+        }
+
+        if( count < line.size() )
+        {
+            uint32_t last = first + uint32_t( count - 1 ) * 4;
+            roundFan( line.front(), r, heading.front() + PI / 2, PI, half, first + 1, first, first + 1 );
+            roundFan( line.back(), r, heading.back() - PI / 2, PI, half, last + 2, last + 3, last + 2 );
+        }
     }
 
     /// Thick arc through 3 points: radial strip plus round end caps.
@@ -309,8 +403,23 @@ struct Acc
             tri( i0, i1 + 1, i1 );
         }
 
-        circle( s, w / 2 );
-        circle( e, w / 2 );
+        if( r < w / 2 )
+        {
+            circle( s, w / 2 );
+            circle( e, w / 2 );
+            return;
+        }
+
+        // half circles that go on from the ends of the strip
+        const int    half = std::max( 3, roundSegments( w / 2 ) / 2 );
+        const size_t n = center.size();
+        const double sweep = ( center[0].x - c.x ) * ( center[1].y - c.y ) - ( center[0].y - c.y ) * ( center[1].x - c.x );
+        const double back = sweep > 0 ? -PI : PI;
+        const Pt     from = center.front(), to = center.back();
+        uint32_t     last = b + 2 * uint32_t( n - 1 );
+
+        roundFan( from, w / 2, std::atan2( from.y - c.y, from.x - c.x ), back, half, b, b + 1, b );
+        roundFan( to, w / 2, std::atan2( to.y - c.y, to.x - c.x ), -back, half, last, last + 1, last );
     }
 
     /// Arbitrary polygon with optional holes (earcut).
