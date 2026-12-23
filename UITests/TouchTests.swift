@@ -120,8 +120,11 @@ final class TouchTests: NetloomTests {
         step()
     }
 
-    private func menu() {
-        for entry in ["Info", "Design check", "Fabrication files", "PDF output", "Impedance", "Antenna", "Board setup", "Help"] {
+    private static let views = ["Info", "Design check", "Fabrication files", "PDF output"]
+    private static let tools = ["Impedance", "Antenna", "Picture", "Board setup", "Help"]
+
+    private func menu(_ entries: [String]) {
+        for entry in entries {
             if open(entry) {
                 sleep(2)
                 let close = ["Done", "Close", "Cancel"].map { button($0) }.first { $0.exists }
@@ -146,15 +149,27 @@ final class TouchTests: NetloomTests {
         }
     }
 
+    // in halves: one long run is more than a slow Mac takes
     func test2DMenu() {
         launch()
-        menu()
+        menu(Self.views)
+    }
+
+    func test2DMenuTools() {
+        launch()
+        menu(Self.tools)
     }
 
     func test3DMenu() {
         launch()
         enter3D()
-        menu()
+        menu(Self.views)
+    }
+
+    func test3DMenuTools() {
+        launch()
+        enter3D()
+        menu(Self.tools)
     }
 
     /// The buttons at the bottom belong to the 3D view itself.

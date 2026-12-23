@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Piirilevyn kehys ja otsikkotaulu näkyvät sen PDF-tiedostossa.</string>
     <string name="t_calculators">Laskimet</string>
     <string name="t_start_values">Alkuarvot</string>
+    <string name="t_picture">Kuva</string>
+    <string name="t_picture_on_the_board">Kuva levylle</string>
+    <string name="t_bare_copper">Paljas kupari</string>
+    <string name="t_opening_in_the_solder_mask">Aukko juotteenestopinnoitteessa</string>
+    <string name="t_choose_from_photos">Valitse kuvista</string>
+    <string name="t_choose_from_files">Valitse tiedostoista</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">Kuvasta tulee muotoja levylle. Teräväreunaiset logot ja piirrokset onnistuvat parhaiten.</string>
+    <string name="t_threshold">Kynnys</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Vaaleat osat tummien sijaan</string>
+    <string name="t_leave_out_specks_under">Jätä pois täplät alle</string>
+    <string name="t_points">Pisteitä</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Jotkin viivat ovat ohuempia kuin 0,15 mm: valmistaja voi jättää ne pois. Levennä kuvaa.</string>
+    <string name="t_open_as_a_footprint">Avaa footprintinä</string>
+    <string name="t_the_picture_could_not_be_read">Kuvaa ei voitu lukea.</string>
 </resources>

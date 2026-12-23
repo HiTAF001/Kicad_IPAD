@@ -118,6 +118,15 @@ fun PlacementDialog(
                 viewModel.closePlacement()
             },
         )
+        PlacementSheet.PICTURE -> PictureDialog(
+            model = viewModel.picture,
+            isWide = isWide,
+            canPlace = state.canEdit && state.board != null && !state.isSchematicView,
+            demo = state.partDemo == "logo",
+            onPlace = viewModel::placePicture,
+            onFootprint = { viewModel.openPartEditor(PartEditRequest(kind = PartKind.FOOTPRINT, text = it, name = null)) },
+            onDismiss = viewModel::closePlacement,
+        )
         PlacementSheet.SYMBOLS -> SymbolBrowserDialog(
             state = state,
             viewModel = viewModel,
@@ -755,6 +764,7 @@ private fun PartKindDialog(viewModel: BoardViewModel) {
         Triple(tr("Empty footprint"), NetloomIcons.Pad) { viewModel.newPart(PartKind.FOOTPRINT) },
         Triple(tr("Empty symbol"), NetloomIcons.Pin) { viewModel.newPart(PartKind.SYMBOL) },
         Triple(tr("Antenna"), NetloomIcons.Antenna) { viewModel.openPlacement(PlacementSheet.ANTENNA) },
+        Triple(tr("Picture"), NetloomIcons.Picture) { viewModel.openPlacement(PlacementSheet.PICTURE) },
     )
 
     AlertDialog(

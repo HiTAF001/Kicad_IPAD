@@ -359,6 +359,22 @@ def tune_length():
     tap("Undo: Tune length*", "Redo: Tune length*", "undo the meanders")
 
 
+def logo():
+    """A picture on the board: the other side of its colours, then placed and undone."""
+    start("picture", *sample("pic_programmer"), "--es", "panel", "picture", "--es", "partDemo", "logo", until="Picture on the board")
+
+    if not wait("Choose from Photos"):
+        return note("no picture sheet", bad=True)
+
+    picture("picture")
+
+    if tap("Place on the board", "Undo:*"):
+        picture("picture-placed")
+
+        if named("Picture on the board"):
+            note("the sheet stays", bad=True)
+
+
 def type_text(text):
     adb("shell", "input", "text", text)
     time.sleep(0.5)
@@ -558,7 +574,7 @@ def main():
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, sheets_and_buses, page_settings,
+    for part in (start_screen, bars, view_3d, board_tools, tune_length, logo, schematic_tools, sheets_and_buses, page_settings,
                  project_folder, parts, recovery):
         try:
             part()

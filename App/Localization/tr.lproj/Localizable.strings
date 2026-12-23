@@ -241,6 +241,7 @@
 "From package dimensions" = "Kılıf ölçülerinden";
 "Empty footprint" = "Boş footprint";
 "Empty symbol" = "Boş sembol";
+"Picture" = "Resim";
 "New part" = "Yeni parça";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "Yardım";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "Baskılı yüz bakıra gelir";
 "Negative (for dry film)" = "Negatif (kuru film için)";
 "Choose at least one layer." = "En az bir katman seç.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "Resim, kartta şekillere dönüşür. En iyi sonucu keskin kenarlı logolar ve çizimler verir.";
+"Threshold" = "Eşik";
+"Choose from Photos" = "Fotoğraflardan seç";
+"Choose from Files" = "Dosyalardan seç";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "Bazı çizgiler 0,15 mm'den ince: üretici bunları basmayabilir. Resmi genişlet.";
+"Open as a footprint" = "Footprint olarak aç";
+"Picture on the board" = "Karta resim";
+"Light parts instead of the dark ones" = "Koyu yerler yerine açık yerler";
+"Back side" = "Arka yüz";
+"The picture could not be read." = "Resim okunamadı.";
+"Points" = "Nokta sayısı";
+"Bare copper" = "Çıplak bakır";
+"Opening in the solder mask" = "Lehim maskesinde açıklık";
+"Leave out specks under" = "Şundan küçük lekeleri atla";
 "The board is saved in KiCad 10 format." = "Kart KiCad 10 biçiminde kaydedilir.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Edge.Cuts katmanında, sayfanın ortasında bir dikdörtgen.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts katmanına bir dikdörtgen ekler. Eski kenarı değiştirmek için önce onu seçip silin.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "Üst kenar Y (mm)";
 "Search footprints" = "Footprint ara";
 "Rotation" = "Döndürme";
-"Back side" = "Arka yüz";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-posta adresin ve oturumların, hesap üzerinden gelen lisanslarla birlikte lisans sunucusundan silinir. App Store satın almaları etkilenmez.";
 "Buy Netloom Pro" = "Netloom Pro satın al";
 "App Store" = "App Store";

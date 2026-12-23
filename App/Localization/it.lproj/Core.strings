@@ -743,6 +743,10 @@
 "Total track length" = "Lunghezza totale delle piste";
 "Copper zones" = "Zone di rame";
 "Components" = "Componenti";
+"The picture cannot be read" = "L'immagine non è leggibile";
+"The width must be between 0.1 and 1000 mm" = "La larghezza deve essere tra 0,1 e 1000 mm";
+"Nothing would be drawn: move the threshold" = "Non verrebbe disegnato nulla: sposta la soglia";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "L'immagine ha troppi dettagli: scegline una più semplice o ignora macchie più grandi";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Per posizionare i footprint serve una scheda di KiCad 8, 9 o 10";
 "Net {0} is not on the board" = "La rete {0} non è sulla scheda";
 "A board outline needs at least two points" = "Un contorno scheda richiede almeno due punti";

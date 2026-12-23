@@ -10,6 +10,7 @@
 #include "antenna.h"
 #include "archive.h"
 #include "calc_tools.h"
+#include "picture.h"
 #include "i18n.h"
 #include "json.h"
 
@@ -4314,7 +4315,8 @@ extern "C" int32_t kp_edit_place_footprint( kp_doc* doc, const kp_board* board, 
     f.back = back != 0;
     f.reference = reference ? reference : "";
     f.value = value ? value : "";
-    std::string label = kp::TrF( "Add {0}", { f.reference.empty() ? f.fpid : f.reference } );
+    const std::string id = f.fpid.empty() ? kp::Tr( "Footprint" ) : f.fpid;
+    std::string       label = kp::TrF( "Add {0}", { f.reference.empty() ? id : f.reference } );
 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err ) { return kp::AddFootprints( t, { f }, label, err ); } );
@@ -7708,6 +7710,162 @@ extern "C" const char* kp_antenna_footprint( kp_antenna* antenna, const char* na
 extern "C" const char* kp_antenna_default_name( kp_antenna* antenna )
 {
     return antennaText( antenna, []( const kp::Antenna& a ) { return a.DefaultName(); } );
+}
+
+
+// ---- A picture as a footprint --------------------------------------------------------------------
+
+struct kp_picture
+{
+    kp::Picture                      picture;
+    std::vector<std::vector<double>> lines;
+    std::string                      text;
+};
+
+
+extern "C" kp_picture* kp_picture_create( const uint8_t* grey, int32_t width, int32_t height )
+{
+    if( !grey || width < 1 || height < 1 || width > kp::Picture::MAX_SIZE || height > kp::Picture::MAX_SIZE )
+        return nullptr;
+
+    return new kp_picture { kp::Picture( grey, width, height ), {}, {} };
+}
+
+
+extern "C" kp_picture* kp_picture_create_rgba( const uint8_t* rgba, int32_t width, int32_t height )
+{
+    if( !rgba || width < 1 || height < 1 || width > kp::Picture::MAX_SIZE || height > kp::Picture::MAX_SIZE )
+        return nullptr;
+
+    return new kp_picture { kp::Picture::FromRgba( rgba, width, height ), {}, {} };
+}
+
+
+extern "C" int32_t kp_picture_light_on_dark( const kp_picture* picture )
+{
+    return picture && picture->picture.LightOnDark() ? 1 : 0;
+}
+
+
+extern "C" void kp_picture_free( kp_picture* picture )
+{
+    delete picture;
+}
+
+
+extern "C" int32_t kp_picture_threshold( const kp_picture* picture )
+{
+    return picture ? picture->picture.BestThreshold() : 128;
+}
+
+
+extern "C" int32_t kp_picture_trace( kp_picture* picture, const kp_picture_settings* settings, kp_picture_info* info, char* error,
+                                     size_t error_size )
+{
+    if( info )
+        *info = {};
+
+    if( !picture || !settings )
+        return 0;
+
+    kp::PictureSettings s;
+    s.threshold = settings->threshold;
+    s.inverted = settings->inverted != 0;
+    s.width = settings->width_mm;
+    s.speck = settings->speck_mm2;
+
+    std::string text;
+    picture->lines.clear();
+
+    if( !picture->picture.Trace( s, text ) )
+    {
+        if( error && error_size )
+            snprintf( error, error_size, "%s", text.c_str() );
+
+        return 0;
+    }
+
+    kp::NmPaths all;
+
+    for( const kp::NmPiece& piece : picture->picture.Pieces() )
+        kp::AppendPiece( piece, all );
+
+    for( const kp::NmPath& path : all )
+    {
+        std::vector<double>& line = picture->lines.emplace_back();
+
+        for( const kp::NmPoint& p : path )
+        {
+            line.push_back( p.x / 1e6 );
+            line.push_back( p.y / 1e6 );
+        }
+    }
+
+    if( info )
+    {
+        info->width_mm = picture->picture.Width();
+        info->height_mm = picture->picture.Height();
+        info->pieces = static_cast<int32_t>( picture->picture.Pieces().size() );
+        info->points = static_cast<int32_t>( picture->picture.PointCount() );
+        info->thin = picture->picture.ThinShare( 0.15 );
+        std::copy_n( picture->picture.Box().begin(), 4, info->box );
+    }
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_picture_line_count( const kp_picture* picture )
+{
+    return picture ? static_cast<int32_t>( picture->lines.size() ) : 0;
+}
+
+
+extern "C" const double* kp_picture_line( const kp_picture* picture, int32_t index, int32_t* point_count )
+{
+    const bool good = picture && index >= 0 && static_cast<size_t>( index ) < picture->lines.size();
+
+    if( point_count )
+        *point_count = good ? static_cast<int32_t>( picture->lines[static_cast<size_t>( index )].size() / 2 ) : 0;
+
+    return good ? picture->lines[static_cast<size_t>( index )].data() : nullptr;
+}
+
+
+extern "C" const char* kp_picture_footprint( kp_picture* picture, const char* name, const char* layers, size_t* length )
+{
+    if( length )
+        *length = 0;
+
+    if( !picture || !layers )
+        return nullptr;
+
+    std::vector<std::string> names;
+    std::string              one;
+
+    for( const char* c = layers;; ++c )
+    {
+        if( *c && *c != ',' )
+        {
+            one += *c;
+            continue;
+        }
+
+        if( !one.empty() )
+            names.push_back( one );
+
+        one.clear();
+
+        if( !*c )
+            break;
+    }
+
+    picture->text = picture->picture.Footprint( name ? name : "", names );
+
+    if( length )
+        *length = picture->text.size();
+
+    return picture->text.c_str();
 }
 
 

@@ -6701,6 +6701,117 @@ static int cmdCalcCheck( const char* aPath )
 }
 
 
+/// kpcli picture IN.pgm OUT.kicad_mod [width=MM] [threshold=N] [invert=1] [speck=MM2] [layer=F.SilkS] [name=...]
+static int cmdPicture( int argc, char** argv )
+{
+    if( argc < 3 )
+    {
+        fprintf( stderr, "picture IN.pgm OUT.kicad_mod [width=MM] [threshold=N] [invert=1] [speck=MM2] [layer=F.SilkS] [name=...]\n" );
+        return 2;
+    }
+
+    std::vector<uint8_t> grey;
+    int                  columns = 0, rows = 0, white = 0;
+    bool                 rgba = false;
+
+    if( FILE* f = fopen( argv[1], "rb" ) )
+    {
+        bool good = fscanf( f, "P5 %d %d %d", &columns, &rows, &white ) == 3 && fgetc( f ) != EOF;
+
+        if( !good )
+        {
+            rewind( f );
+            rgba = good = fscanf( f, "P7 WIDTH %d HEIGHT %d DEPTH 4 MAXVAL %d TUPLTYPE RGB_ALPHA ENDHDR", &columns, &rows,
+                                  &white ) == 3 && fgetc( f ) != EOF;
+        }
+
+        if( good && columns > 0 && rows > 0 && columns <= 4096 && rows <= 4096 && white == 255 )
+        {
+            grey.resize( (size_t) columns * rows * ( rgba ? 4 : 1 ) );
+
+            if( fread( grey.data(), 1, grey.size(), f ) != grey.size() )
+                grey.clear();
+        }
+
+        fclose( f );
+    }
+
+    // (a PAM file is not premultiplied)
+    for( size_t n = 0; rgba && n + 3 < grey.size(); n += 4 )
+    {
+        for( size_t k = 0; k < 3; ++k )
+            grey[n + k] = (uint8_t) ( ( grey[n + k] * grey[n + 3] + 127 ) / 255 );
+    }
+
+    kp_picture* p = grey.empty() ? nullptr
+                    : rgba       ? kp_picture_create_rgba( grey.data(), columns, rows )
+                                 : kp_picture_create( grey.data(), columns, rows );
+
+    if( !p )
+    {
+        fprintf( stderr, "not a binary PGM (or PAM with RGB_ALPHA) with 8 bits and up to 4096 pixels a side\n" );
+        return 2;
+    }
+
+    kp_picture_settings s { kp_picture_threshold( p ), kp_picture_light_on_dark( p ), 20.0, 0.01 };
+    std::string         layer = "F.SilkS";
+    std::string         name = "Picture";
+
+    for( int i = 3; i < argc; ++i )
+    {
+        const std::string arg = argv[i];
+        const size_t      eq = std::min( arg.find( '=' ), arg.size() );
+        const std::string key = arg.substr( 0, eq ), value = eq < arg.size() ? arg.substr( eq + 1 ) : "";
+
+        if( key == "width" )
+            s.width_mm = atof( value.c_str() );
+        else if( key == "threshold" )
+            s.threshold = atoi( value.c_str() );
+        else if( key == "invert" )
+            s.inverted = atoi( value.c_str() );
+        else if( key == "speck" )
+            s.speck_mm2 = atof( value.c_str() );
+        else if( key == "layer" )
+            layer = value;
+        else if( key == "name" )
+            name = value;
+    }
+
+    kp_picture_info info;
+    char            err[256] = "";
+    int             rc = 1;
+
+    if( kp_picture_trace( p, &s, &info, err, sizeof( err ) ) )
+    {
+        size_t      length = 0;
+        const char* text = kp_picture_footprint( p, name.c_str(), layer.c_str(), &length );
+        rc = 0;
+
+        if( strcmp( argv[2], "-" ) )
+        {
+            FILE* f = fopen( argv[2], "wb" );
+
+            if( !f || fwrite( text, 1, length, f ) != length )
+                rc = 1;
+
+            if( f )
+                fclose( f );
+        }
+
+        printf( "threshold %d inverted %d size %.4f %.4f pieces %d points %d thin %.4f bytes %zu box %.4f %.4f %.4f %.4f\n", s.threshold, s.inverted,
+                info.width_mm, info.height_mm, info.pieces, info.points, info.thin, length, info.box[0], info.box[1], info.box[2],
+                info.box[3] );
+    }
+    else
+    {
+        fprintf( stderr, "%s\n", err );
+    }
+
+    kp_picture_free( p );
+    return rc;
+}
+
+
 /// kpcli antenna KIND MHZ [key=value ...] [--run | --tune] [--check] [--quality Q] [--threads N] [--steps N]
 ///               [--json] [--shape] [-o FILE]
 static int cmdAntenna( int argc, char** argv )
@@ -7060,6 +7171,9 @@ int main( int argc, char** argv )
 
     if( argc >= 3 && !strcmp( argv[1], "calccheck" ) )
         return cmdCalcCheck( argv[2] );
+
+    if( argc >= 3 && !strcmp( argv[1], "picture" ) )
+        return cmdPicture( argc - 1, argv + 1 );
 
     if( argc >= 3 && !strcmp( argv[1], "antenna" ) )
         return cmdAntenna( argc - 1, argv + 1 );

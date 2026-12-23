@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Kartın çerçevesi ve anteti PDF çıktısında görünür.</string>
     <string name="t_calculators">Hesap araçları</string>
     <string name="t_start_values">Başlangıç değerleri</string>
+    <string name="t_picture">Resim</string>
+    <string name="t_picture_on_the_board">Karta resim</string>
+    <string name="t_bare_copper">Çıplak bakır</string>
+    <string name="t_opening_in_the_solder_mask">Lehim maskesinde açıklık</string>
+    <string name="t_choose_from_photos">Fotoğraflardan seç</string>
+    <string name="t_choose_from_files">Dosyalardan seç</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">Resim, kartta şekillere dönüşür. En iyi sonucu keskin kenarlı logolar ve çizimler verir.</string>
+    <string name="t_threshold">Eşik</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Koyu yerler yerine açık yerler</string>
+    <string name="t_leave_out_specks_under">Şundan küçük lekeleri atla</string>
+    <string name="t_points">Nokta sayısı</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Bazı çizgiler 0,15 mm\'den ince: üretici bunları basmayabilir. Resmi genişlet.</string>
+    <string name="t_open_as_a_footprint">Footprint olarak aç</string>
+    <string name="t_the_picture_could_not_be_read">Resim okunamadı.</string>
 </resources>

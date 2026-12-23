@@ -23,6 +23,7 @@ add_library( netloom SHARED
     jni_step.cpp
     jni_part.cpp
     jni_antenna.cpp
+    jni_picture.cpp
     jni_zones.cpp
     jni_select.cpp
     jni_draw.cpp

@@ -743,6 +743,10 @@
 "Total track length" = "Total track length";
 "Copper zones" = "Copper zones";
 "Components" = "Components";
+"The picture cannot be read" = "The picture cannot be read";
+"The width must be between 0.1 and 1000 mm" = "The width must be between 0.1 and 1000 mm";
+"Nothing would be drawn: move the threshold" = "Nothing would be drawn: move the threshold";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "The picture has too many details: choose a simpler one or leave out larger specks";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Placing footprints needs a KiCad 8, 9 or 10 board";
 "Net {0} is not on the board" = "Net {0} is not on the board";
 "A board outline needs at least two points" = "A board outline needs at least two points";

@@ -347,6 +347,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
                             onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onAntenna = { viewModel.openPlacement(PlacementSheet.ANTENNA) },
+                            onPicture = { viewModel.openPlacement(PlacementSheet.PICTURE) },
                             onHome = viewModel::closeProject,
                         )
                         val board = state.board
@@ -1304,6 +1305,7 @@ private fun NetloomTopBar(
     onNewBoard: () -> Unit,
     onNewPart: () -> Unit,
     onAntenna: () -> Unit,
+    onPicture: () -> Unit,
     onHome: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
@@ -1431,6 +1433,16 @@ private fun NetloomTopBar(
                             onClick = {
                                 showOpenMenu = false
                                 onAntenna()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Picture")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.Picture, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onPicture()
                             },
                         )
                     }
@@ -2131,6 +2143,16 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onAntenna()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Picture")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Picture, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onPicture()
                                 },
                             )
                             DropdownMenuItem(

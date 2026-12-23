@@ -742,6 +742,10 @@ Tracks	Pistas
 Total track length	Longitud total de pistas
 Copper zones	Zonas de cobre
 Components	Componentes
+The picture cannot be read	No se puede leer la imagen
+The width must be between 0.1 and 1000 mm	El ancho debe estar entre 0,1 y 1000 mm
+Nothing would be drawn: move the threshold	No se dibujaría nada: mueve el umbral
+The picture has too many details: choose a simpler one or leave out larger specks	La imagen tiene demasiados detalles: elige una más sencilla u omite motas más grandes
 Placing footprints needs a KiCad 8, 9 or 10 board	Colocar huellas requiere una placa de KiCad 8, 9 o 10
 Net {0} is not on the board	La red {0} no está en la placa
 A board outline needs at least two points	Un contorno de placa necesita al menos dos puntos

@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Il bordo e il cartiglio della scheda compaiono nel suo PDF.</string>
     <string name="t_calculators">Calcolatori</string>
     <string name="t_start_values">Valori iniziali</string>
+    <string name="t_picture">Immagine</string>
+    <string name="t_picture_on_the_board">Immagine sulla scheda</string>
+    <string name="t_bare_copper">Rame nudo</string>
+    <string name="t_opening_in_the_solder_mask">Apertura nel solder mask</string>
+    <string name="t_choose_from_photos">Scegli da Foto</string>
+    <string name="t_choose_from_files">Scegli da File</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">L\'immagine diventa forme sulla scheda. I loghi e i disegni con bordi netti danno il risultato migliore.</string>
+    <string name="t_threshold">Soglia</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Parti chiare invece di quelle scure</string>
+    <string name="t_leave_out_specks_under">Ignora macchie sotto</string>
+    <string name="t_points">Punti</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Alcune linee sono più sottili di 0,15 mm: il produttore potrebbe ometterle. Allarga l\'immagine.</string>
+    <string name="t_open_as_a_footprint">Apri come footprint</string>
+    <string name="t_the_picture_could_not_be_read">Impossibile leggere l\'immagine.</string>
 </resources>

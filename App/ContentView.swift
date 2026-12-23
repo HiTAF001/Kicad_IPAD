@@ -48,6 +48,8 @@ struct ContentView: View {
     /// Keeps the antenna and its result while its sheet is closed.
     @StateObject private var antenna = AntennaModel()
     @State private var antennaFootprint: Data?
+    @State private var showPicture = false
+    @State private var pictureFootprint: Data?
     @State private var showPro = false
     @State private var showPartMaker = false
     @State private var canvasFrame: CGRect = .zero
@@ -333,6 +335,15 @@ struct ContentView: View {
                 AntennaSheet(model: antenna) { antennaFootprint = $0 }
                     .environmentObject(store)
             }
+            .sheet(isPresented: $showPicture, onDismiss: {
+                if let text = pictureFootprint {
+                    pictureFootprint = nil
+                    store.partRequest = PartEditRequest(kind: .footprint, text: text, name: "")
+                }
+            }) {
+                PictureSheet { pictureFootprint = $0 }
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showBoardSetup) {
                 BoardSetupSheet()
                     .environmentObject(store)
@@ -563,6 +574,8 @@ struct ContentView: View {
                         showImpedance = true
                     } else if panel == "antenna" {
                         showAntenna = true
+                    } else if panel == "picture" {
+                        showPicture = true
                     } else if panel == "boardsetup" {
                         store.openBoardSetup()
                     } else if panel == "zoneproperties" {
@@ -652,6 +665,12 @@ struct ContentView: View {
                 showAntenna = true
             } label: {
                 Label("Antenna", systemImage: "antenna.radiowaves.left.and.right")
+            }
+
+            Button {
+                showPicture = true
+            } label: {
+                Label("Picture", systemImage: "photo")
             }
         } label: {
             Label("New part", systemImage: "cpu")
@@ -884,6 +903,12 @@ struct ContentView: View {
                         showAntenna = true
                     } label: {
                         Label("Antenna", systemImage: "antenna.radiowaves.left.and.right")
+                    }
+
+                    Button {
+                        showPicture = true
+                    } label: {
+                        Label("Picture", systemImage: "photo")
                     }
                 }
 

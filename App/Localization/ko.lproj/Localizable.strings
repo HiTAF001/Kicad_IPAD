@@ -241,6 +241,7 @@
 "From package dimensions" = "패키지 치수에서";
 "Empty footprint" = "빈 풋프린트";
 "Empty symbol" = "빈 심볼";
+"Picture" = "그림";
 "New part" = "새 부품";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "도움말";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "인쇄면이 구리에 닿음";
 "Negative (for dry film)" = "네거티브(드라이 필름용)";
 "Choose at least one layer." = "레이어를 하나 이상 선택하세요.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "그림이 보드 위의 도형으로 바뀝니다. 윤곽이 뚜렷한 로고와 그림이 가장 잘 나옵니다.";
+"Threshold" = "임계값";
+"Choose from Photos" = "사진에서 선택";
+"Choose from Files" = "파일에서 선택";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "0.15 mm보다 가는 선이 있어 제조사가 생략할 수 있습니다. 그림을 더 넓게 하세요.";
+"Open as a footprint" = "풋프린트로 열기";
+"Picture on the board" = "보드 위 그림";
+"Light parts instead of the dark ones" = "어두운 부분 대신 밝은 부분";
+"Back side" = "뒷면";
+"The picture could not be read." = "그림을 읽을 수 없습니다.";
+"Points" = "점 개수";
+"Bare copper" = "노출된 동박";
+"Opening in the solder mask" = "솔더 마스크 개구부";
+"Leave out specks under" = "이보다 작은 점 제외";
 "The board is saved in KiCad 10 format." = "보드는 KiCad 10 형식으로 저장됩니다.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "페이지 가운데 Edge.Cuts 위의 사각형입니다.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts에 사각형을 추가합니다. 기존 외곽선을 바꾸려면 먼저 선택해서 삭제하세요.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "위쪽 가장자리 Y (mm)";
 "Search footprints" = "풋프린트 검색";
 "Rotation" = "회전";
-"Back side" = "뒷면";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "이메일 주소와 세션이 이 계정으로 받은 라이선스와 함께 라이선스 서버에서 삭제됩니다. App Store 구입에는 영향이 없습니다.";
 "Buy Netloom Pro" = "Netloom Pro 구입";
 "App Store" = "App Store";

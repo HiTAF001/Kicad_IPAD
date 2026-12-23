@@ -241,6 +241,7 @@
 "From package dimensions" = "Dalle dimensioni del package";
 "Empty footprint" = "Footprint vuoto";
 "Empty symbol" = "Simbolo vuoto";
+"Picture" = "Immagine";
 "New part" = "Nuovo componente";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "Aiuto";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "Lato stampato a contatto con il rame";
 "Negative (for dry film)" = "Negativo (per film secco)";
 "Choose at least one layer." = "Scegli almeno un livello.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "L'immagine diventa forme sulla scheda. I loghi e i disegni con bordi netti danno il risultato migliore.";
+"Threshold" = "Soglia";
+"Choose from Photos" = "Scegli da Foto";
+"Choose from Files" = "Scegli da File";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "Alcune linee sono più sottili di 0,15 mm: il produttore potrebbe ometterle. Allarga l'immagine.";
+"Open as a footprint" = "Apri come footprint";
+"Picture on the board" = "Immagine sulla scheda";
+"Light parts instead of the dark ones" = "Parti chiare invece di quelle scure";
+"Back side" = "Lato inferiore";
+"The picture could not be read." = "Impossibile leggere l'immagine.";
+"Points" = "Punti";
+"Bare copper" = "Rame nudo";
+"Opening in the solder mask" = "Apertura nel solder mask";
+"Leave out specks under" = "Ignora macchie sotto";
 "The board is saved in KiCad 10 format." = "La scheda viene salvata nel formato KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Un rettangolo su Edge.Cuts, al centro della pagina.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Aggiunge un rettangolo su Edge.Cuts. Per sostituire il vecchio contorno, selezionalo ed eliminalo prima.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "Bordo superiore Y (mm)";
 "Search footprints" = "Cerca footprint";
 "Rotation" = "Rotazione";
-"Back side" = "Lato inferiore";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Il tuo indirizzo email e le sessioni vengono eliminati dal server delle licenze, insieme a ogni licenza ottenuta tramite l’account. Gli acquisti sull’App Store non sono interessati.";
 "Buy Netloom Pro" = "Acquista Netloom Pro";
 "App Store" = "App Store";

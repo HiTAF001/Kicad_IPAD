@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Le cadre et le cartouche de la carte apparaissent dans son PDF.</string>
     <string name="t_calculators">Calculatrices</string>
     <string name="t_start_values">Valeurs de départ</string>
+    <string name="t_picture">Image</string>
+    <string name="t_picture_on_the_board">Image sur la carte</string>
+    <string name="t_bare_copper">Cuivre nu</string>
+    <string name="t_opening_in_the_solder_mask">Ouverture dans le vernis épargne</string>
+    <string name="t_choose_from_photos">Choisir dans Photos</string>
+    <string name="t_choose_from_files">Choisir dans Fichiers</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">L’image devient des formes sur la carte. Les logos et dessins aux contours nets donnent le meilleur résultat.</string>
+    <string name="t_threshold">Seuil</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Parties claires au lieu des sombres</string>
+    <string name="t_leave_out_specks_under">Ignorer les taches sous</string>
+    <string name="t_points">Points</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Certaines lignes font moins de 0,15 mm : le fabricant pourrait les omettre. Élargissez l’image.</string>
+    <string name="t_open_as_a_footprint">Ouvrir comme empreinte</string>
+    <string name="t_the_picture_could_not_be_read">L’image n’a pas pu être lue.</string>
 </resources>

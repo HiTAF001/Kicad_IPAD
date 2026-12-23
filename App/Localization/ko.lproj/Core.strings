@@ -743,6 +743,10 @@
 "Total track length" = "총 트랙 길이";
 "Copper zones" = "구리 영역";
 "Components" = "부품";
+"The picture cannot be read" = "그림을 읽을 수 없습니다";
+"The width must be between 0.1 and 1000 mm" = "너비는 0.1~1000 mm여야 합니다";
+"Nothing would be drawn: move the threshold" = "아무것도 그려지지 않습니다. 임계값을 바꾸세요";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "그림에 세부가 너무 많습니다. 더 단순한 그림을 고르거나 더 큰 점도 제외하세요";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "풋프린트를 배치하려면 KiCad 8, 9 또는 10 보드가 필요합니다";
 "Net {0} is not on the board" = "넷 {0}이(가) 보드에 없습니다";
 "A board outline needs at least two points" = "보드 외곽선에는 최소 두 개의 점이 필요합니다";

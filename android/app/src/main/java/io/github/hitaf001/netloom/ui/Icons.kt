@@ -1037,6 +1037,15 @@ object NetloomIcons {
         }
     }
 
+    /** A frame with the sun over two hills. */
+    val Picture: ImageVector by lazy {
+        strokeIcon("Picture") {
+            moveTo(3.5f, 5f); lineTo(20.5f, 5f); lineTo(20.5f, 19f); lineTo(3.5f, 19f); close()
+            circle(8.5f, 9.5f, 1.6f)
+            moveTo(3.5f, 17f); lineTo(9f, 12.5f); lineTo(12.5f, 15.5f); lineTo(16f, 11.5f); lineTo(20.5f, 16f)
+        }
+    }
+
     val SelectArea: ImageVector by lazy {
         // A dashed selection rectangle with a pointer in its corner
         strokeIcon("SelectArea") {

@@ -241,6 +241,7 @@
 "From package dimensions" = "Kotelon mitoista";
 "Empty footprint" = "Tyhjä footprint";
 "Empty symbol" = "Tyhjä symboli";
+"Picture" = "Kuva";
 "New part" = "Uusi komponentti";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "Ohje";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "Painettu puoli tulee kuparia vasten";
 "Negative (for dry film)" = "Negatiivi (kuivakalvolle)";
 "Choose at least one layer." = "Valitse vähintään yksi kerros.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "Kuvasta tulee muotoja levylle. Teräväreunaiset logot ja piirrokset onnistuvat parhaiten.";
+"Threshold" = "Kynnys";
+"Choose from Photos" = "Valitse kuvista";
+"Choose from Files" = "Valitse tiedostoista";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "Jotkin viivat ovat ohuempia kuin 0,15 mm: valmistaja voi jättää ne pois. Levennä kuvaa.";
+"Open as a footprint" = "Avaa footprintinä";
+"Picture on the board" = "Kuva levylle";
+"Light parts instead of the dark ones" = "Vaaleat osat tummien sijaan";
+"Back side" = "Takapuoli";
+"The picture could not be read." = "Kuvaa ei voitu lukea.";
+"Points" = "Pisteitä";
+"Bare copper" = "Paljas kupari";
+"Opening in the solder mask" = "Aukko juotteenestopinnoitteessa";
+"Leave out specks under" = "Jätä pois täplät alle";
 "The board is saved in KiCad 10 format." = "Piirilevy tallennetaan KiCad 10 -muodossa.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Suorakulmio Edge.Cuts-kerroksella sivun keskellä.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Lisää suorakulmion Edge.Cuts-kerrokselle. Jos haluat korvata vanhan ääriviivan, valitse ja poista se ensin.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "Yläreuna Y (mm)";
 "Search footprints" = "Hae footprinteja";
 "Rotation" = "Kierto";
-"Back side" = "Takapuoli";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Sähköpostiosoitteesi ja istuntosi poistetaan lisenssipalvelimelta yhdessä tilin kautta saatujen lisenssien kanssa. App Store -ostot eivät muutu.";
 "Buy Netloom Pro" = "Osta Netloom Pro";
 "App Store" = "App Store";

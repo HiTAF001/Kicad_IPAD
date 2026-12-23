@@ -743,6 +743,10 @@
 "Total track length" = "Johtimien kokonaispituus";
 "Copper zones" = "Kuparialueet";
 "Components" = "Komponentit";
+"The picture cannot be read" = "Kuvaa ei voi lukea";
+"The width must be between 0.1 and 1000 mm" = "Leveyden on oltava 0,1–1000 mm";
+"Nothing would be drawn: move the threshold" = "Mitään ei piirtyisi: siirrä kynnystä";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "Kuvassa on liikaa yksityiskohtia: valitse yksinkertaisempi tai jätä pois suurempiakin täpliä";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Footprintien sijoittaminen vaatii KiCad 8-, 9- tai 10-piirilevyn";
 "Net {0} is not on the board" = "Verkkoa {0} ei ole piirilevyllä";
 "A board outline needs at least two points" = "Piirilevyn ääriviiva tarvitsee vähintään kaksi pistettä";

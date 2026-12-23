@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Рамка и основная надпись платы видны в её PDF.</string>
     <string name="t_calculators">Калькуляторы</string>
     <string name="t_start_values">Начальные значения</string>
+    <string name="t_picture">Изображение</string>
+    <string name="t_picture_on_the_board">Изображение на плате</string>
+    <string name="t_bare_copper">Открытая медь</string>
+    <string name="t_opening_in_the_solder_mask">Вскрытие в паяльной маске</string>
+    <string name="t_choose_from_photos">Выбрать из фото</string>
+    <string name="t_choose_from_files">Выбрать из файлов</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">Изображение превращается в фигуры на плате. Лучше всего получаются логотипы и рисунки с чёткими краями.</string>
+    <string name="t_threshold">Порог</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Светлые части вместо тёмных</string>
+    <string name="t_leave_out_specks_under">Пропускать пятна меньше</string>
+    <string name="t_points">Точек</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Некоторые линии тоньше 0,15 мм: производитель может их пропустить. Сделайте изображение шире.</string>
+    <string name="t_open_as_a_footprint">Открыть как посадочное место</string>
+    <string name="t_the_picture_could_not_be_read">Не удалось прочитать изображение.</string>
 </resources>

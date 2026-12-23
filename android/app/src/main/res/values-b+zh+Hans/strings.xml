@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">电路板的边框和标题栏显示在其 PDF 中。</string>
     <string name="t_calculators">计算工具</string>
     <string name="t_start_values">初始值</string>
+    <string name="t_picture">图片</string>
+    <string name="t_picture_on_the_board">电路板上的图片</string>
+    <string name="t_bare_copper">裸露铜箔</string>
+    <string name="t_opening_in_the_solder_mask">阻焊层开窗</string>
+    <string name="t_choose_from_photos">从照片中选择</string>
+    <string name="t_choose_from_files">从文件中选择</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">图片会变成电路板上的图形。边缘清晰的徽标和图画效果最好。</string>
+    <string name="t_threshold">阈值</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">使用亮部而非暗部</string>
+    <string name="t_leave_out_specks_under">忽略小于此值的斑点</string>
+    <string name="t_points">点数</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">部分线条细于 0.15 mm，制造商可能会省略。请加宽图片。</string>
+    <string name="t_open_as_a_footprint">作为封装打开</string>
+    <string name="t_the_picture_could_not_be_read">无法读取图片。</string>
 </resources>

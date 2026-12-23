@@ -15,6 +15,7 @@ add_library( kpcore STATIC
     core/src/stroke_glyphs.cpp
     core/src/mesh.cpp
     core/src/pick.cpp
+    core/src/picture.cpp
     core/src/connectivity.cpp
     core/src/document.cpp
     core/src/edit.cpp
@@ -666,6 +667,14 @@ set_tests_properties( part_check PROPERTIES PASS_REGULAR_EXPRESSION "leaves no c
 
 # Calculators: the numbers of tools/oracle/calc_check.py, which has the formulas a second time.
 add_test( NAME calc_tools COMMAND kpcli calccheck ${CMAKE_SOURCE_DIR}/samples/calc/tools.txt )
+
+# A picture as a footprint: two rings in each other, a dot and a cut triangle; without its tip (4 mm2); nothing.
+add_test( NAME picture COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/calc/picture.pgm - width=20 )
+set_tests_properties( picture PROPERTIES PASS_REGULAR_EXPRESSION "inverted 0 size 20\\.0000 12\\.7[45][0-9]* pieces 4 " )
+add_test( NAME picture_speck COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/calc/picture.pgm - width=20 speck=5 )
+set_tests_properties( picture_speck PROPERTIES PASS_REGULAR_EXPRESSION "size 20\\.0000 12\\.7[45][0-9]* pieces 3 " )
+add_test( NAME picture_empty COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/calc/picture.pgm - threshold=1 speck=400 )
+set_tests_properties( picture_empty PROPERTIES PASS_REGULAR_EXPRESSION "Nothing would be drawn" )
 
 # Antennas: the textbook sizes of a patch, values that must be refused, and with the field calculation in
 # the build one of each kind tuned to its frequency (coarse cells, a minute together).

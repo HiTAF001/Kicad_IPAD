@@ -241,6 +241,7 @@
 "From package dimensions" = "По размерам корпуса";
 "Empty footprint" = "Пустое посадочное место";
 "Empty symbol" = "Пустой символ";
+"Picture" = "Изображение";
 "New part" = "Новый компонент";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "Справка";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "Печатной стороной к меди";
 "Negative (for dry film)" = "Негатив (для сухого фоторезиста)";
 "Choose at least one layer." = "Выберите хотя бы один слой.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "Изображение превращается в фигуры на плате. Лучше всего получаются логотипы и рисунки с чёткими краями.";
+"Threshold" = "Порог";
+"Choose from Photos" = "Выбрать из фото";
+"Choose from Files" = "Выбрать из файлов";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "Некоторые линии тоньше 0,15 мм: производитель может их пропустить. Сделайте изображение шире.";
+"Open as a footprint" = "Открыть как посадочное место";
+"Picture on the board" = "Изображение на плате";
+"Light parts instead of the dark ones" = "Светлые части вместо тёмных";
+"Back side" = "Нижняя сторона";
+"The picture could not be read." = "Не удалось прочитать изображение.";
+"Points" = "Точек";
+"Bare copper" = "Открытая медь";
+"Opening in the solder mask" = "Вскрытие в паяльной маске";
+"Leave out specks under" = "Пропускать пятна меньше";
 "The board is saved in KiCad 10 format." = "Плата сохраняется в формате KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Прямоугольник на слое Edge.Cuts в центре листа.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Добавляет прямоугольник на слой Edge.Cuts. Чтобы заменить старый контур, сначала выделите и удалите его.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "Верхний край Y (мм)";
 "Search footprints" = "Поиск посадочных мест";
 "Rotation" = "Поворот";
-"Back side" = "Нижняя сторона";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Адрес электронной почты и сеансы будут удалены с сервера лицензий вместе со всеми лицензиями, полученными через эту учётную запись. Покупки в App Store это не затронет.";
 "Buy Netloom Pro" = "Купить Netloom Pro";
 "App Store" = "App Store";

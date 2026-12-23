@@ -743,6 +743,10 @@
 "Total track length" = "Общая длина дорожек";
 "Copper zones" = "Медные зоны";
 "Components" = "Компоненты";
+"The picture cannot be read" = "Изображение не читается";
+"The width must be between 0.1 and 1000 mm" = "Ширина должна быть от 0,1 до 1000 мм";
+"Nothing would be drawn: move the threshold" = "Ничего не будет нарисовано: измените порог";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "Слишком много деталей: выберите изображение попроще или пропускайте и более крупные пятна";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Для размещения посадочных мест нужна плата KiCad 8, 9 или 10";
 "Net {0} is not on the board" = "Цепи {0} нет на плате";
 "A board outline needs at least two points" = "Для контура платы нужно не меньше двух точек";

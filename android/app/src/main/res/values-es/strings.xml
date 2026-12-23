@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">El marco y el cajetín de la placa aparecen en su PDF.</string>
     <string name="t_calculators">Calculadoras</string>
     <string name="t_start_values">Valores iniciales</string>
+    <string name="t_picture">Imagen</string>
+    <string name="t_picture_on_the_board">Imagen en la placa</string>
+    <string name="t_bare_copper">Cobre desnudo</string>
+    <string name="t_opening_in_the_solder_mask">Abertura en la máscara de soldadura</string>
+    <string name="t_choose_from_photos">Elegir de Fotos</string>
+    <string name="t_choose_from_files">Elegir de Archivos</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">La imagen se convierte en formas sobre la placa. Los logotipos y dibujos con bordes nítidos dan el mejor resultado.</string>
+    <string name="t_threshold">Umbral</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">Partes claras en lugar de las oscuras</string>
+    <string name="t_leave_out_specks_under">Omitir motas de menos de</string>
+    <string name="t_points">Puntos</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Algunas líneas miden menos de 0,15 mm: el fabricante podría omitirlas. Haz la imagen más ancha.</string>
+    <string name="t_open_as_a_footprint">Abrir como huella</string>
+    <string name="t_the_picture_could_not_be_read">No se pudo leer la imagen.</string>
 </resources>

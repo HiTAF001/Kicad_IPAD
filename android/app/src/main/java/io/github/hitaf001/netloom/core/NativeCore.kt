@@ -765,6 +765,46 @@ object NativeCore {
     @JvmStatic
     external fun symlibSymbol(text: ByteArray, name: String): ByteArray?
 
+    // ---- A picture as a footprint (jni_picture.cpp) -----------------------------------------
+
+    /** 4 bytes per pixel: red, green, blue multiplied by the alpha that follows. 0 when it cannot be used. */
+    @JvmStatic
+    external fun pictureCreate(rgba: ByteArray, width: Int, height: Int): Long
+
+    @JvmStatic
+    external fun pictureFree(picture: Long)
+
+    /** Parts dark and light best. */
+    @JvmStatic
+    external fun pictureThreshold(picture: Long): Int
+
+    /** A light drawing on a dark background. */
+    @JvmStatic
+    external fun pictureLightOnDark(picture: Long): Boolean
+
+    /** Outlines and holes in mm as x, y, x, y ...; [info] receives width, height, points and the share of thin lines. */
+    @JvmStatic
+    external fun pictureTrace(
+        picture: Long,
+        threshold: Int,
+        inverted: Boolean,
+        width: Double,
+        speck: Double,
+        info: DoubleArray,
+    ): Array<FloatArray>
+
+    /** A .kicad_mod file; [layers]: board layers with commas. */
+    @JvmStatic
+    external fun pictureFootprint(
+        picture: Long,
+        threshold: Int,
+        inverted: Boolean,
+        width: Double,
+        speck: Double,
+        name: String,
+        layers: String,
+    ): ByteArray
+
     // ---- Antennas made of the board's own copper (jni_antenna.cpp) --------------------------
     // Refused values and failed calculations throw [NetloomException].
 

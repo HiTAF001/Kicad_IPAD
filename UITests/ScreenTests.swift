@@ -445,6 +445,36 @@ final class ScreenTests: NetloomTests {
         close("Calculators")
     }
 
+    /// A logo on the board: another width, the other colour and back, then placed and undone.
+    func testPicture() {
+        launch("pic_programmer", ["-NetloomPanel", "picture", "-NetloomPictureDemo", "YES"])
+        XCTAssertTrue(bar("Picture on the board").waitForExistence(timeout: 30), "no picture sheet")
+
+        let size = begins("Size")
+        XCTAssertTrue(size.waitForExistence(timeout: 20), "nothing was drawn")
+        let before = size.label
+        let width = app.textFields["Width"].firstMatch
+        XCTAssertTrue(width.waitForExistence(timeout: 5), "no field for the width")
+        width.tap()
+        width.typeText("5")
+        sleep(2)
+        picture("picture-wider")
+        note("picture: \(before) -> \(size.label)")
+        XCTAssertNotEqual(size.label, before, "the size does not follow the width")
+
+        let place = button("Place on the board")
+
+        for _ in 0..<4 where !(place.exists && place.isHittable) {
+            app.swipeUp()
+        }
+
+        guard tap(place, "Place on the board", brings: begins("Undo:")) else { return }
+
+        picture("picture-placed")
+        XCTAssertFalse(bar("Picture on the board").exists, "the sheet stays")
+        button("Undo").tap()
+    }
+
     // MARK: Held sideways
 
     func testSideways() {

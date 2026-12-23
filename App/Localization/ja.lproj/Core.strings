@@ -743,6 +743,10 @@
 "Total track length" = "配線総延長";
 "Copper zones" = "銅ゾーン";
 "Components" = "部品";
+"The picture cannot be read" = "画像を読み取れません";
+"The width must be between 0.1 and 1000 mm" = "幅は 0.1～1000 mm にしてください";
+"Nothing would be drawn: move the threshold" = "何も描画されません。しきい値を変更してください";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "画像が細かすぎます。より単純な画像を選ぶか、より大きな点も省いてください";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "フットプリントの配置には KiCad 8、9、10 の基板が必要です";
 "Net {0} is not on the board" = "ネット {0} は基板にありません";
 "A board outline needs at least two points" = "基板外形には 2 点以上が必要です";

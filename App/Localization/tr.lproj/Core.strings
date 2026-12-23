@@ -743,6 +743,10 @@
 "Total track length" = "Toplam pist uzunluğu";
 "Copper zones" = "Bakır bölgeler";
 "Components" = "Bağlı elemanlar";
+"The picture cannot be read" = "Resim okunamıyor";
+"The width must be between 0.1 and 1000 mm" = "Genişlik 0,1 ile 1000 mm arasında olmalı";
+"Nothing would be drawn: move the threshold" = "Hiçbir şey çizilmez: eşiği değiştir";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "Resimde çok fazla ayrıntı var: daha sade bir resim seç ya da daha büyük lekeleri de atla";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Footprint yerleştirmek için KiCad 8, 9 ya da 10 kartı gerekir";
 "Net {0} is not on the board" = "{0} neti kartta yok";
 "A board outline needs at least two points" = "Kart dış hattı için en az iki nokta gerekir";

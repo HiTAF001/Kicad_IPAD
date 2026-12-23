@@ -742,6 +742,10 @@ Tracks	Pistes
 Total track length	Longueur totale des pistes
 Copper zones	Zones de cuivre
 Components	Composants
+The picture cannot be read	L’image est illisible
+The width must be between 0.1 and 1000 mm	La largeur doit être comprise entre 0,1 et 1000 mm
+Nothing would be drawn: move the threshold	Rien ne serait dessiné : déplacez le seuil
+The picture has too many details: choose a simpler one or leave out larger specks	L’image contient trop de détails : choisissez-en une plus simple ou ignorez des taches plus grandes
 Placing footprints needs a KiCad 8, 9 or 10 board	Placer des empreintes nécessite une carte KiCad 8, 9 ou 10
 Net {0} is not on the board	Le réseau {0} n'est pas sur la carte
 A board outline needs at least two points	Un contour de carte nécessite au moins deux points

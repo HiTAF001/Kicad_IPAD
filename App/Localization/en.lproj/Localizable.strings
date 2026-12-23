@@ -241,6 +241,7 @@
 "From package dimensions" = "From package dimensions";
 "Empty footprint" = "Empty footprint";
 "Empty symbol" = "Empty symbol";
+"Picture" = "Picture";
 "New part" = "New part";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "Help";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "Printed side lies on the copper";
 "Negative (for dry film)" = "Negative (for dry film)";
 "Choose at least one layer." = "Choose at least one layer.";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "The picture becomes shapes on the board. Logos and drawings with clear edges come out best.";
+"Threshold" = "Threshold";
+"Choose from Photos" = "Choose from Photos";
+"Choose from Files" = "Choose from Files";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider.";
+"Open as a footprint" = "Open as a footprint";
+"Picture on the board" = "Picture on the board";
+"Light parts instead of the dark ones" = "Light parts instead of the dark ones";
+"Back side" = "Back side";
+"The picture could not be read." = "The picture could not be read.";
+"Points" = "Points";
+"Bare copper" = "Bare copper";
+"Opening in the solder mask" = "Opening in the solder mask";
+"Leave out specks under" = "Leave out specks under";
 "The board is saved in KiCad 10 format." = "The board is saved in KiCad 10 format.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "A rectangle on Edge.Cuts, in the middle of the page.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "Top edge Y (mm)";
 "Search footprints" = "Search footprints";
 "Rotation" = "Rotation";
-"Back side" = "Back side";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected.";
 "Buy Netloom Pro" = "Buy Netloom Pro";
 "App Store" = "App Store";

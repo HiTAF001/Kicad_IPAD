@@ -265,3 +265,4 @@ sum|values=1k 1k x|=>|error
 galvanic|metal1=15|metal2=38|=>|Difference|1380
 classes|class=5|=>|Narrowest track|0.12
 rc|r=4,7 kΩ|c=1nF|=>|Time constant|4.7e-6
+sum|values=1k 2k2 470|=>|Resistors or inductors/In series|3670|Resistors or inductors/In parallel|279.1576674|Capacitors/In series|279.1576674|Capacitors/In parallel|3670

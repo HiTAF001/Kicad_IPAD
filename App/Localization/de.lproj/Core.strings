@@ -743,6 +743,10 @@
 "Total track length" = "Gesamte Leiterbahnlänge";
 "Copper zones" = "Kupferflächen";
 "Components" = "Bauteile";
+"The picture cannot be read" = "Das Bild ist nicht lesbar";
+"The width must be between 0.1 and 1000 mm" = "Die Breite muss zwischen 0,1 und 1000 mm liegen";
+"Nothing would be drawn: move the threshold" = "Es würde nichts gezeichnet: Verschiebe den Schwellwert";
+"The picture has too many details: choose a simpler one or leave out larger specks" = "Das Bild hat zu viele Details: Wähle ein einfacheres oder lass auch größere Flecken weg";
 "Placing footprints needs a KiCad 8, 9 or 10 board" = "Zum Platzieren von Footprints ist eine Platine aus KiCad 8, 9 oder 10 nötig";
 "Net {0} is not on the board" = "Netz {0} ist nicht auf der Platine";
 "A board outline needs at least two points" = "Ein Platinenumriss braucht mindestens zwei Punkte";

@@ -241,6 +241,7 @@
 "From package dimensions" = "パッケージ寸法から";
 "Empty footprint" = "空のフットプリント";
 "Empty symbol" = "空のシンボル";
+"Picture" = "画像";
 "New part" = "新しい部品";
 "Netloom Pro" = "Netloom Pro";
 "Help" = "ヘルプ";
@@ -727,6 +728,20 @@
 "Printed side lies on the copper" = "印刷面を銅に当てる";
 "Negative (for dry film)" = "ネガ（ドライフィルム用）";
 "Choose at least one layer." = "レイヤーを 1 つ以上選んでください。";
+"The picture becomes shapes on the board. Logos and drawings with clear edges come out best." = "画像は基板上の図形になります。輪郭のはっきりしたロゴや図が最もきれいに仕上がります。";
+"Threshold" = "しきい値";
+"Choose from Photos" = "写真から選択";
+"Choose from Files" = "ファイルから選択";
+"Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." = "0.15 mm より細い線があります。メーカーが省く場合があるため、画像を広げてください。";
+"Open as a footprint" = "フットプリントとして開く";
+"Picture on the board" = "基板上の画像";
+"Light parts instead of the dark ones" = "暗い部分の代わりに明るい部分";
+"Back side" = "裏面";
+"The picture could not be read." = "画像を読み取れませんでした。";
+"Points" = "点の数";
+"Bare copper" = "露出した銅箔";
+"Opening in the solder mask" = "ソルダーマスクの開口";
+"Leave out specks under" = "これより小さい点を省く";
 "The board is saved in KiCad 10 format." = "基板は KiCad 10 形式で保存されます。";
 "A rectangle on Edge.Cuts, in the middle of the page." = "ページ中央の Edge.Cuts 上の長方形。";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts に長方形を追加します。古い外形を置き換えるには、先にそれを選択して削除してください。";
@@ -759,7 +774,6 @@
 "Top edge Y (mm)" = "上端 Y (mm)";
 "Search footprints" = "フットプリントを検索";
 "Rotation" = "回転";
-"Back side" = "裏面";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "メールアドレスとセッションは、このアカウントで受け取ったライセンスとともにライセンスサーバーから削除されます。App Store での購入には影響しません。";
 "Buy Netloom Pro" = "Netloom Pro を購入";
 "App Store" = "App Store";

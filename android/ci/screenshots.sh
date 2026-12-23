@@ -99,6 +99,7 @@ shoot_set() {
     shoot "${prefix}84-page-settings" --es openSample pic_programmer_sch --es demo page
     shoot "${prefix}85-calculator-track" --es openSample pic_programmer --es panel calculators --es partDemo track
     shoot "${prefix}86-calculators" --es panel calculators
+    shoot "${prefix}89-picture" --es openSample pic_programmer --es panel picture --es partDemo logo
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
     shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
     shoot "${prefix}67-footprint-editor" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo select

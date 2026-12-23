@@ -24,7 +24,7 @@ Durum bilgileri tahmin değil: `kpcore.h`'deki `kp_*` işlevleri, `App/*.swift`'
 | 3 | Baskı Devre Düzenleyici | **Büyük ölçüde var** | L (bölge doldurma yüzünden) |
 | 4 | Ayak İzi Düzenleyici | **Kısmen var**: üretici + tarayıcı (Faz 9) | L |
 | 5 | Gerber Görüntüleyici | **Var** (Faz 5, oracle'lı) | S |
-| 6 | Resim Dönüştürücü | **Yok** | M |
+| 6 | Resim Dönüştürücü | **Var** (2026-12-23, footprint olarak) | — |
 | 7 | Hesap Araçları | **Var** (2026-12-23, 17 araç) | — |
 | 8 | Çizim Sayfası Düzenleyici | **Yok** (varsayılan sayfa yalnız çiziliyor) | M |
 | 9 | Fabrika çıktıları | **Var, genel biçimde**; üretici biçimi yok | S–M |
@@ -131,7 +131,16 @@ Gerber'leri okunup yeniden yazıldı (serigrafi, kenar, delikler birebir); gerbv
 Eksik (küçük): ölçüm aracı, D-kodu / aperture bilgisi, katman renk ve sırası ayarı, yüklenen
 setin JLCPCB/PCBWay için eksik katman denetimi (ör. kenar ya da maske yoksa uyar). **S**
 
-### 6. Resim Dönüştürücü — yok
+### 6. Resim Dönüştürücü — var (2026-12-23)
+
+`core/src/picture.*`: eşik (Otsu), kontur izleme (marching squares, yumuşak kenarda pikselin altında), sadeleştirme
+(0,01 mm), delikleri kesikle birleştirme (`Fracture`). Zemin kendiliğinden tanınır: saydam zeminde beyaz logo ve koyu
+zeminde açık logo da doğru çıkar. Uygulamalar resmi Fotoğraflar'dan ya da Dosyalar'dan alır, RGBA olarak verir
+(`kp_picture_*`; `App/PictureViews.swift`, `ui/PictureViews.kt`); katman: serigrafi, bakır, çıplak bakır, maske
+açıklığı; karta ön / arka yüze konur ya da footprint düzenleyicide açılır. 0,15 mm'den ince çizgilerde uyarır.
+`kpcli picture`, ctest `picture*`, denetim `tools/oracle/picture_check.py`. Açık: şema sembolü olarak çıktı.
+
+Önceki plan:
 
 KiCad'in `bitmap2component`'i: resim → eşik → kontur → çokgen; çıktı footprint (`fp_poly`,
 F.SilkS / F.Mask / F.Cu / User) ya da sembol (`polyline`), ölçek DPI'dan.
@@ -316,7 +325,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
 4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), ~~alt sayfa ve veriyolu~~ (2026-12-23),
-   ~~çizim sayfası ve sayfa ayarları~~ (2026-12-23), ~~hesap araçları~~ (2026-12-23), resimden serigrafiye.
+   ~~çizim sayfası ve sayfa ayarları~~ (2026-12-23), ~~hesap araçları~~ (2026-12-23), ~~resimden serigrafiye~~ (2026-12-23).
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
    **Anten hesabı ekran kartında** (Fatih istedi, 2026-12-22): iPad'de Metal, Android'de karşılığı. `ems`

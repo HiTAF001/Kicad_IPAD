@@ -867,4 +867,18 @@
     <string name="t_the_border_and_title_block_of_the_board_show_in_">基板の枠と表題欄は PDF に表示されます。</string>
     <string name="t_calculators">計算ツール</string>
     <string name="t_start_values">初期値</string>
+    <string name="t_picture">画像</string>
+    <string name="t_picture_on_the_board">基板上の画像</string>
+    <string name="t_bare_copper">露出した銅箔</string>
+    <string name="t_opening_in_the_solder_mask">ソルダーマスクの開口</string>
+    <string name="t_choose_from_photos">写真から選択</string>
+    <string name="t_choose_from_files">ファイルから選択</string>
+    <string name="t_the_picture_becomes_shapes_on_the_board_logos_an">画像は基板上の図形になります。輪郭のはっきりしたロゴや図が最もきれいに仕上がります。</string>
+    <string name="t_threshold">しきい値</string>
+    <string name="t_light_parts_instead_of_the_dark_ones">暗い部分の代わりに明るい部分</string>
+    <string name="t_leave_out_specks_under">これより小さい点を省く</string>
+    <string name="t_points">点の数</string>
+    <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">0.15 mm より細い線があります。メーカーが省く場合があるため、画像を広げてください。</string>
+    <string name="t_open_as_a_footprint">フットプリントとして開く</string>
+    <string name="t_the_picture_could_not_be_read">画像を読み取れませんでした。</string>
 </resources>

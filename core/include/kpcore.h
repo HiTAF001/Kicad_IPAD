@@ -1865,6 +1865,48 @@ const char* kp_antenna_result_json( kp_antenna* antenna );
 const char* kp_antenna_footprint( kp_antenna* antenna, const char* name, size_t* length );
 const char* kp_antenna_default_name( kp_antenna* antenna );
 
+/* ---- A picture as a footprint (KiCad's Image Converter) ------------------------------------------ */
+typedef struct kp_picture kp_picture;
+
+typedef struct
+{
+    int32_t threshold;  /**< 1 .. 255: darker pixels are drawn */
+    int32_t inverted;   /**< the light ones instead */
+    double  width_mm;   /**< of what is drawn */
+    double  speck_mm2;  /**< smaller pieces and holes are left out */
+} kp_picture_settings;
+
+typedef struct
+{
+    double  width_mm;
+    double  height_mm;
+    int32_t pieces;
+    int32_t points;
+    double  thin;       /**< share of the area (0 .. 1) in lines under 0.15 mm, which a board house may leave out */
+    double  box[4];     /**< what is drawn, in pixels: left, top, right, bottom; 0, 0 = the middle of the first */
+} kp_picture_info;
+
+/** grey: width x height bytes, rows from the top, 0 = black; 4096 pixels a side at most.
+ *  NULL when it cannot be used. */
+kp_picture* kp_picture_create( const uint8_t* grey, int32_t width, int32_t height );
+/** The same of coloured pixels, 4 bytes each: red, green, blue multiplied by the alpha that follows. Clear
+ *  parts become white, or black behind a light drawing. */
+kp_picture* kp_picture_create_rgba( const uint8_t* rgba, int32_t width, int32_t height );
+void        kp_picture_free( kp_picture* picture );
+/** The threshold that parts dark and light best. */
+int32_t     kp_picture_threshold( const kp_picture* picture );
+/** 1 = a light drawing on a dark background: a good first value for inverted. */
+int32_t     kp_picture_light_on_dark( const kp_picture* picture );
+/** Follows the edges. 1 = done; 0 with a text when nothing or far too much would be drawn. */
+int32_t     kp_picture_trace( kp_picture* picture, const kp_picture_settings* settings, kp_picture_info* info, char* error,
+                              size_t error_size );
+/** The outlines and holes that were found, to be filled even-odd: x, y pairs in mm, y down, 0, 0 in the middle.
+ *  Valid until the next kp_picture_trace. */
+int32_t       kp_picture_line_count( const kp_picture* picture );
+const double* kp_picture_line( const kp_picture* picture, int32_t index, int32_t* point_count );
+/** A .kicad_mod file. layers: board layers with commas ("F.SilkS", "F.Cu,F.Mask"). Valid until the next call. */
+const char*   kp_picture_footprint( kp_picture* picture, const char* name, const char* layers, size_t* length );
+
 /* ---- Calculators (KiCad's pcb_calculator and a few more) --------------------------------------
  * The apps draw the forms from the list; a tool exists in the core alone. */
 /** [{"id","name","note","fields":[{"key","label","unit","value","kind","choices":[...]}]}] in the current

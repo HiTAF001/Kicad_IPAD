@@ -873,5 +873,19 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The border and title block of the board show in its PDF." -> R.string.t_the_border_and_title_block_of_the_board_show_in_
     "Calculators" -> R.string.t_calculators
     "Start values" -> R.string.t_start_values
+    "Picture" -> R.string.t_picture
+    "Picture on the board" -> R.string.t_picture_on_the_board
+    "Bare copper" -> R.string.t_bare_copper
+    "Opening in the solder mask" -> R.string.t_opening_in_the_solder_mask
+    "Choose from Photos" -> R.string.t_choose_from_photos
+    "Choose from Files" -> R.string.t_choose_from_files
+    "The picture becomes shapes on the board. Logos and drawings with clear edges come out best." -> R.string.t_the_picture_becomes_shapes_on_the_board_logos_an
+    "Threshold" -> R.string.t_threshold
+    "Light parts instead of the dark ones" -> R.string.t_light_parts_instead_of_the_dark_ones
+    "Leave out specks under" -> R.string.t_leave_out_specks_under
+    "Points" -> R.string.t_points
+    "Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." -> R.string.t_some_lines_are_thinner_than_0_15_mm_a_manufactur
+    "Open as a footprint" -> R.string.t_open_as_a_footprint
+    "The picture could not be read." -> R.string.t_the_picture_could_not_be_read
     else -> null
 }

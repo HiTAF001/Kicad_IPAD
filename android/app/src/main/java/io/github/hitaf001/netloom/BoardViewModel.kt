@@ -15,6 +15,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.hitaf001.netloom.core.AntennaModel
+import io.github.hitaf001.netloom.core.PictureModel
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
 import io.github.hitaf001.netloom.core.BoardKind
@@ -248,6 +249,9 @@ enum class PlacementSheet {
     /** What kind of new part: from dimensions, an empty footprint or symbol, an antenna. */
     PART_KIND,
     ANTENNA,
+
+    /** A logo or drawing for the board. */
+    PICTURE,
     LOCATIONS,
     SYMBOLS,
 }
@@ -1007,6 +1011,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Kept while the app runs, so that a calculated antenna is still there when the dialog is opened again. */
     val antenna = AntennaModel(viewModelScope)
+    val picture = PictureModel(viewModelScope)
     private var pendingPartDemo: Boolean = false
     private var schematicDemo: Boolean = false
 
@@ -1343,6 +1348,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         endTune()
         partModels.close()
         antenna.close()
+        picture.close()
         _uiState.value.partEditor?.close()
         _uiState.value.browser.preview?.board?.close()
         _uiState.value.board?.close()
@@ -1498,6 +1504,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "newpart" -> PlacementSheet.NEW_PART
         "partkind" -> PlacementSheet.PART_KIND
         "antenna" -> PlacementSheet.ANTENNA
+        "picture" -> PlacementSheet.PICTURE
         "symbols" -> PlacementSheet.SYMBOLS
         "locations", "location" -> PlacementSheet.LOCATIONS
         else -> null
@@ -6600,6 +6607,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val footprint = _uiState.value.browser.preview?.footprint ?: return
         closePlacement()
         placeFootprint(footprint, reference, value, angle, back = back)
+    }
+
+    /** Puts a picture on the board; it belongs to no library: the name in the file. */
+    fun placePicture(text: ByteArray, back: Boolean) {
+        closePlacement()
+        placeFootprint(LibraryFootprint(id = "", text = text), reference = "", value = "", angle = 0.0, back = back)
     }
 
     private fun placeFootprint(
