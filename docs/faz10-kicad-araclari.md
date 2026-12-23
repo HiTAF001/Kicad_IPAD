@@ -47,7 +47,8 @@ Eksik:
    kütüphane sembolünün şemaya gömülmesi (`lib_symbols`). **M**
 3. Otomatik numaralama (annotation, `R?` → `R1`). **S**
 4. ERC (elektriksel kurallar). **M**
-5. Şemadan BOM (KiCad'in `sch export bom` eşdeğeri; fabrika çıktısında kullanılır). **S**
+5. ~~Şemadan BOM~~ (2026-12-23): `sch_bom.*`, `kp_sch_bom`, `kpcli bom`, uygulamalarda "Malzeme listesi".
+   Oracle `bom_compare.py`: KiCad 10 `sch export bom` ile 177 listenin 174'ü aynı, kalan 3'ü bilinen fark.
 6. Hiyerarşik sayfa / pin ekleme, veriyolu çizme. **M** (sonraya)
 
 ### 2. Sembol Düzenleyici — ilk sürümü yapıldı (2026-12-23, `phase-library-editors`)
@@ -206,7 +207,7 @@ Eksik — üreticiye **doğrudan** yüklenebilir çıktı:
 6. **IPC-D-356 netlist** (isteğe bağlı, "gelişmiş"): iki üreticinin yükleme sayfası da istemiyor;
    JLCPCB'nin blogu elektrik testi için öneriyor. KiCad 10 `pcb export ipcd356` var. **S–M**
 7. Şemadan BOM (alanlar şemada, karttaki footprint alanları eksik olabilir): şema açıksa BOM
-   şemadan, değilse karttan. **S**
+   şemadan, değilse karttan. **S** Liste hazır (2026-12-23), fabrika paketi daha karttaki alanları kullanıyor.
 
 ## 3. Üreticilerin güncel dosya istekleri (web'den, 2026-11-29)
 
@@ -304,7 +305,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
-4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, şemadan BOM, alt sayfa ve veri yolu,
+4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, ~~şemadan BOM~~ (2026-12-23), alt sayfa ve veri yolu,
    çizim sayfası, hesap araçları, resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)

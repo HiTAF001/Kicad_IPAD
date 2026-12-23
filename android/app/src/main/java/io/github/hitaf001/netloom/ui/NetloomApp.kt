@@ -12,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -1270,6 +1271,13 @@ private fun NetloomTopBar(
     var showOpenMenu by remember { mutableStateOf(false) }
     var showSamplesMenu by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
+    val overflowScroll = rememberScrollState()
+
+    // opens at its top, not where it was left scrolled to
+    LaunchedEffect(showOverflowMenu) {
+        if (showOverflowMenu) overflowScroll.scrollTo(0)
+    }
+
     val hasBoard = state.board != null
     val hasBothViews = state.project?.hasBoard == true && state.project.hasSchematic
     val canShowEdit = hasBoard && (state.canEditSchematic || (!state.isViewOnly && state.hasDocument))
@@ -1790,6 +1798,7 @@ private fun NetloomTopBar(
                         DropdownMenu(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
+                            scrollState = overflowScroll,
                         ) {
                             DropdownMenuItem(
                                 text = { Text(tr("Full screen")) },
