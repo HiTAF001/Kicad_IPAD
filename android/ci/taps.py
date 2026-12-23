@@ -43,11 +43,27 @@ def note(text, bad=False):
 
     if bad:
         failures.append(line)
-        picture("failed-" + re.sub(r"[^A-Za-z0-9]+", "-", line)[:70])
+        name = "failed-" + re.sub(r"[^A-Za-z0-9]+", "-", line)[:70]
+        picture(name)
+        record(name)
 
 
 def picture(name):
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def record(name):
+    """What the system says about it, and where the app stands. On the emulator only: a telephone's log
+    tells of other apps too."""
+    if sys.argv[2:]:
+        return
+
+    try:
+        log = adb("shell", f"cat /proc/loadavg; su 0 debuggerd -j $(pidof {PKG}) 2>&1 | head -n 400", timeout=30)
+        log += b"\n\n" + adb("logcat", "-d", "-v", "time", "-t", "1500", timeout=30)
+        (OUT / f"{name}.log.txt").write_bytes(log)
+    except Exception as error:
+        print(f"no record: {error!r}", flush=True)
 
 
 def touch(*what):
@@ -230,7 +246,9 @@ def tap(name, brings, title=None):
 
     if again and again.enabled:
         # a tool that never works is told apart from a tap that was lost
-        picture("lost-" + re.sub(r"[^A-Za-z0-9]+", "-", f"{section}-{title}")[:70])
+        lost = "lost-" + re.sub(r"[^A-Za-z0-9]+", "-", f"{section}-{title}")[:70]
+        picture(lost)
+        record(lost)
         press(again)
 
         if wait(brings):
