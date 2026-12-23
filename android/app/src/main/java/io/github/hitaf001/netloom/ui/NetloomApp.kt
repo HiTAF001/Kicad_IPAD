@@ -364,7 +364,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
         ) { innerPadding ->
             val density = LocalDensity.current
             var statusBarHeightPx by remember { mutableIntStateOf(0) }
+            // on a telephone the card and the bar of the tuner would cover the meanders between them
             val showSelectionCard = state.selection != null && !state.measureMode && !hasSideContent &&
+                (isWide || state.activeTune == null) &&
                 (!state.show3D || state.selection?.item?.itemType == ItemType.FOOTPRINT)
             val showGroupCard = state.multiSelection.size >= 2 && !state.measureMode && !hasSideContent && !state.show3D
             val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp

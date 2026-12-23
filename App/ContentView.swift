@@ -144,7 +144,8 @@ struct ContentView: View {
                         statusBar
                     }
 
-                    if let selection = store.selection, !store.measureMode,
+                    // on an iPhone the card and the bar of the tuner would cover the meanders between them
+                    if let selection = store.selection, !store.measureMode, !isNarrow || store.activeTune == nil,
                        !store.show3D || selection.item.itemType == .footprint {
                         SelectionCard(selection: selection)
                             .padding(12)
