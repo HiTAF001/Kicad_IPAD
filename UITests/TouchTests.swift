@@ -66,7 +66,9 @@ final class TouchTests: NetloomTests {
     func test3DEdit() { checkAll(in3D: true, "Edit", button("Finish editing")) }
     func test3DSchematic() { schematic(in3D: true) }
     func test3DStartScreen() { checkAll(in3D: true, "Start screen", button("New project")) }
-    func test3DMore() { checkAll(in3D: true, "More", button("Impedance")) }
+
+    /// The menu is longer than the telephone: it is known by an entry it shows without scrolling.
+    func test3DMore() { checkAll(in3D: true, "More", button("Project in one file")) }
 
     /// Touch and hold shows the name and does nothing else.
     func test2DHold() {
