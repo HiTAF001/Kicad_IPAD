@@ -1,6 +1,7 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
+import UIKit
 import XCTest
 
 /// Goes through the screens the bars do not lead to at once: the start screen, a new board, the tools of
@@ -157,7 +158,93 @@ final class ScreenTests: NetloomTests {
             inside(part, out)
         }
 
+        guard wireBetween() else { return }
+
         updateToBoard(out)
+    }
+
+    /// Where long level lines in the colour of symbols are on the screen, a LED with its two pins being one:
+    /// their left ends in points, from the top.
+    private func symbolLines(below top: CGFloat) -> [CGPoint] {
+        let shot = app.windows.firstMatch.screenshot().image
+        let width = Int(shot.size.width * shot.scale), height = Int(shot.size.height * shot.scale)
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+
+        pixels.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+
+            // UIKit draws from the top, and turned the way the screen is
+            context.translateBy(x: 0, y: CGFloat(height))
+            context.scaleBy(x: shot.scale, y: -shot.scale)
+            UIGraphicsPushContext(context)
+            shot.draw(at: .zero)
+            UIGraphicsPopContext()
+        }
+
+        var found: [CGPoint] = []
+        let shortest = Int(40 * shot.scale)
+
+        for y in stride(from: Int(top * shot.scale), to: height * 9 / 10, by: 2) {
+            var run = 0
+
+            for x in 0..<width {
+                let at = (y * width + x) * 4
+                let isSymbol = (100...175).contains(pixels[at]) && pixels[at + 1] < 40 && pixels[at + 2] < 40
+                run = isSymbol ? run + 1 : 0
+
+                if run == shortest {
+                    let start = CGPoint(x: CGFloat(x - run + 1) / shot.scale, y: CGFloat(y) / shot.scale)
+
+                    if found.last.map({ start.y - $0.y > 20 }) ?? true {
+                        found.append(start)
+                    }
+                }
+            }
+        }
+
+        return found
+    }
+
+    /// Joins the left pins of the two parts, which lie one below the other, with a finger.
+    private func wireBetween() -> Bool {
+        let screen = app.windows.firstMatch
+        let origin = screen.coordinate(withNormalizedOffset: .zero)
+
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { origin.withOffset(CGVector(dx: x, dy: y)) }
+
+        if app.buttons["Close"].firstMatch.exists {
+            app.buttons["Close"].firstMatch.tap()
+            sleep(1)
+        }
+
+        // both have to lie below the bars and the hint of the tool
+        let bars: CGFloat = 240
+        var lines = symbolLines(below: bars)
+
+        for _ in 0..<4 where lines.count != 2 {
+            let x = screen.frame.width * 0.85, y = screen.frame.height * 0.6
+            at(x, y).press(forDuration: 0.05, thenDragTo: at(x, y + 110))
+            sleep(1)
+            lines = symbolLines(below: bars)
+        }
+
+        note("parts on the sheet: \(lines)")
+        picture("two-parts")
+        XCTAssertEqual(lines.count, 2, "two parts have to be on the screen")
+
+        guard lines.count == 2, tap(button("Draw wire"), "Draw wire", brings: app.staticTexts["Draw from a pin or wire end"])
+        else { return false }
+
+        at(lines[0].x + 1, lines[0].y + 1).press(forDuration: 0.1, thenDragTo: at(lines[1].x + 1, lines[1].y + 1),
+                                                 withVelocity: .slow, thenHoldForDuration: 0.2)
+        let drawn = begins("Undo: Add wire").waitForExistence(timeout: 8)
+        note("a wire from pin to pin: \(drawn ? "works" : "DOES NOTHING")")
+        picture("wire")
+        XCTAssertTrue(drawn, "no wire from pin to pin")
+        button("Draw wire").tap()
+        return drawn
     }
 
     /// "Update PCB from schematic" out of the schematic: the board's size, its parts, and what comes after.
@@ -172,6 +259,10 @@ final class ScreenTests: NetloomTests {
 
         let changes = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Changes to make'")).firstMatch
         XCTAssertTrue(changes.waitForExistence(timeout: 20), "no changes to make")
+        let joined = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Net-(D1-K)'")).firstMatch.exists
+        note("the two parts are joined: \(joined)")
+        XCTAssertTrue(joined, "the two parts are not joined")
+        picture("changes")
 
         guard tap(update.buttons["Update PCB"].firstMatch, "Update PCB", brings: begins("Undo: Update PCB")) else { return }
 
