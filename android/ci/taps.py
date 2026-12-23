@@ -226,6 +226,17 @@ def tap(name, brings, title=None):
 
     press(element)
     came = wait(brings) is not None
+    again = None if came else named(name)
+
+    if again and again.enabled:
+        # a tool that never works is told apart from a tap that was lost
+        picture("lost-" + re.sub(r"[^A-Za-z0-9]+", "-", f"{section}-{title}")[:70])
+        press(again)
+
+        if wait(brings):
+            print(f"::warning title=Tap::{section}: {title}: the first tap was lost", flush=True)
+            return True
+
     note(f"{title}: {'works' if came else 'does nothing'}", bad=not came)
     return came
 
