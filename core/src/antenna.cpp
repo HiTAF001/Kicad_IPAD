@@ -22,6 +22,7 @@
 #include <complex>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace kp
 {
@@ -467,7 +468,7 @@ bool Antenna::solve( const Tell& aTell, double aQuality, int aThreads, AntennaRe
 
     if( !r )
     {
-        const std::string why = strcmp( error, "unstable" ) ? error : Tr( "the calculation became unstable" );
+        const std::string why = std::strcmp( error, "unstable" ) ? error : Tr( "the calculation became unstable" );
         aError = error[0] ? TrF( "The antenna could not be calculated: {0}", { why } ) : std::string();
         return false;
     }
