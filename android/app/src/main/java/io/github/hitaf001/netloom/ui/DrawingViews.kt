@@ -126,149 +126,156 @@ fun ShapeDrawBar(
         shadowElevation = 4.dp,
     ) {
         Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(
-                imageVector = NetloomIcons.Graphic,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-            )
+            // the settings scroll on a telephone, the way out stays on the screen
+            Row(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = NetloomIcons.Graphic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                )
 
-            // Layer selector
-            Box {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { showLayerMenu = true }
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
+                // Layer selector
+                Box {
+                    Row(
                         modifier = Modifier
-                            .size(11.dp)
-                            .clip(CircleShape)
-                            .background(currentSlot?.let { Color(it.colorArgb).copy(alpha = 1f) } ?: Color.Gray),
-                    )
-                    Text(
-                        text = currentSlot?.title ?: "—",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-                DropdownMenu(
-                    expanded = showLayerMenu,
-                    onDismissRequest = { showLayerMenu = false },
-                ) {
-                    for (slot in layers) {
-                        DropdownMenuItem(
-                            text = { Text(slot.title) },
-                            leadingIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(slot.colorArgb).copy(alpha = 1f)),
-                                )
-                            },
-                            trailingIcon = if (slot.boardLayer == state.shapeDrawLayer) {
-                                {
-                                    Icon(
-                                        imageVector = NetloomIcons.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            } else {
-                                null
-                            },
-                            onClick = {
-                                showLayerMenu = false
-                                onSelectLayer(slot.boardLayer)
-                            },
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showLayerMenu = true }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(11.dp)
+                                .clip(CircleShape)
+                                .background(currentSlot?.let { Color(it.colorArgb).copy(alpha = 1f) } ?: Color.Gray),
+                        )
+                        Text(
+                            text = currentSlot?.title ?: "—",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
                         )
                     }
-                }
-            }
-
-            // Line width selector
-            Box {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { showWidthMenu = true }
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "${formatMillimetres(state.shapeDrawWidth)} mm",
-                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                    )
-                }
-                DropdownMenu(
-                    expanded = showWidthMenu,
-                    onDismissRequest = { showWidthMenu = false },
-                ) {
-                    for (w in widthChoices) {
-                        DropdownMenuItem(
-                            text = { Text("${formatMillimetres(w)} mm") },
-                            trailingIcon = if (w == state.shapeDrawWidth) {
-                                {
-                                    Icon(
-                                        imageVector = NetloomIcons.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
+                    DropdownMenu(
+                        expanded = showLayerMenu,
+                        onDismissRequest = { showLayerMenu = false },
+                    ) {
+                        for (slot in layers) {
+                            DropdownMenuItem(
+                                text = { Text(slot.title) },
+                                leadingIcon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(slot.colorArgb).copy(alpha = 1f)),
                                     )
-                                }
-                            } else {
-                                null
-                            },
-                            onClick = {
-                                showWidthMenu = false
-                                onSelectWidth(w)
-                            },
-                        )
+                                },
+                                trailingIcon = if (slot.boardLayer == state.shapeDrawLayer) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showLayerMenu = false
+                                    onSelectLayer(slot.boardLayer)
+                                },
+                            )
+                        }
                     }
                 }
-            }
 
-            // Filled toggle (rectangles, circles, polygons only)
-            if (kind.isFillable) {
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(onClick = onToggleFilled),
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (filled) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                    },
-                ) {
-                    Text(
-                        text = tr("Filled"),
-                        style = MaterialTheme.typography.labelLarge,
+                // Line width selector
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showWidthMenu = true }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "${formatMillimetres(state.shapeDrawWidth)} mm",
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showWidthMenu,
+                        onDismissRequest = { showWidthMenu = false },
+                    ) {
+                        for (w in widthChoices) {
+                            DropdownMenuItem(
+                                text = { Text("${formatMillimetres(w)} mm") },
+                                trailingIcon = if (w == state.shapeDrawWidth) {
+                                    {
+                                        Icon(
+                                            imageVector = NetloomIcons.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    showWidthMenu = false
+                                    onSelectWidth(w)
+                                },
+                            )
+                        }
+                    }
+                }
+
+                // Filled toggle (rectangles, circles, polygons only)
+                if (kind.isFillable) {
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(onClick = onToggleFilled),
+                        shape = RoundedCornerShape(16.dp),
                         color = if (filled) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                         },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    )
+                    ) {
+                        Text(
+                            text = tr("Filled"),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (filled) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                    }
                 }
             }
 

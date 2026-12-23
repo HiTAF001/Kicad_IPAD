@@ -20,6 +20,7 @@ PKG = "io.github.hitaf001.netloom"
 ACT = PKG + "/.MainActivity"
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 WAYS_OUT = ["Start screen", "More", "Save", "Finish editing"]
+NO_SELECTION = "Editing: select*"  # what the hint says while nothing is selected
 
 failures = []
 section = ""
@@ -245,11 +246,11 @@ def bars():
     tap("Close", "Search", "close the layers")
 
     for entry, brings in [("Info", "Board info"), ("Design check", "Run again"), ("Fabrication files", "Close"),
-                          ("PDF output", "Close"), ("3D model (STEP)", "Close"), ("Impedance", "Close"),
+                          ("PDF output", "Close"), ("3D model (STEP)", "Close"), ("Impedance", "Board layer"),
                           ("Board setup", "Net classes"), ("Project in one file", "Save as one file")]:
         if menu(entry, brings):
             picture("menu-" + re.sub(r"\W+", "-", entry).strip("-"))
-            out = named("Close") or named("Cancel")
+            out = named("Close") or named("Cancel") or named("Done")
 
             if out:
                 press(out)
@@ -257,6 +258,8 @@ def bars():
                 note(f"{entry} closes" if gone else f"{entry} stays", bad=not gone)
             else:
                 back("More")
+        else:  # what did not open or close must not stand in the way of the next ones
+            start("board", *sample("pic_programmer"))
 
     if menu("Measure", "Close measurement"):
         inside("measure", ["Start screen", "More", "Close measurement"])
@@ -296,9 +299,10 @@ def board_tools():
     if tap("Reference and value", "Cancel"):
         tap("Cancel", "Finish editing", "cancel the fields")
 
-    tap("Flip to the other side", "Undo:*")
+    # the bar has been scrolled to these: the card of the part tells what became of it
+    tap("Flip to the other side", "Back (B)")
     time.sleep(1)
-    tap("Delete:*", "Undo:*", "delete")
+    tap("Delete:*", NO_SELECTION, "delete")
     time.sleep(1)
 
     for tool, stop in [("Draw tracks", "Stop drawing tracks"), ("Draw zone", "Stop drawing zone"),
@@ -319,7 +323,7 @@ def board_tools():
 
     if tap("Add footprint", "Place"):
         picture("library")
-        tap("Place", "Undo:*", "place a footprint")
+        tap("Place", "REF**", "place a footprint")
 
     tap("Finish editing", "Edit")
 
@@ -368,8 +372,14 @@ def parts():
         tap("Continue without saving", "Open files")
 
 
+def fresh():
+    adb("shell", "pm", "clear", PKG)
+    adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "current", "--locales", "en")
+
+
 def recovery():
     """Ended with unsaved work: it is offered, comes back, and is gone once it is deleted."""
+    fresh()  # the parts before this one were ended with unsaved work too
     start("recovery", *sample("pic_programmer", "--es", "demo", "edit"), until="Finish editing")
     time.sleep(4)
     adb("shell", "input", "keyevent", "HOME")
@@ -384,6 +394,9 @@ def recovery():
     time.sleep(1)
     start("recovery", until="Unsaved work")
 
+    offers = len([e for e in screen() if e.name == "Restore"])
+    note(f"{offers} offered", bad=offers != 1)
+
     if tap("Delete", "Cancel", "delete the unsaved work"):
         questions = [e for e in screen() if e.name == "Delete"]
         press(questions[-1])
@@ -394,8 +407,7 @@ def recovery():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    adb("shell", "pm", "clear", PKG)
-    adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "current", "--locales", "en")
+    fresh()
 
     for part in (start_screen, bars, view_3d, board_tools, schematic_tools, parts, recovery):
         try:

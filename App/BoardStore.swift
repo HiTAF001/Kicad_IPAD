@@ -4386,6 +4386,11 @@ final class BoardStore: ObservableObject {
         let b = board.bounds
         let position = board.hasContent ? SIMD2(b.midX.rounded(), (b.maxY + 10).rounded()) : SIMD2(148.5, 105)
         let index = board.footprints.count
+        // the new part is dragged into place next: a drawing tool would take the finger
+        drawTool = false
+        zoneDrawTool = false
+        cancelShapeDraw()
+        if selectTool { setSelectTool(false) }
         focusAfterRebuild = focus
 
         let placed = perform(.footprint(reference: reference, index: index)) { board, doc in

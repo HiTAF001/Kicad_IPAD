@@ -6269,6 +6269,18 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             PointD(148.5, 105.0)
         }
         setEditMode(true)
+        // the new part is dragged into place next: a drawing tool would take the finger
+        _uiState.update {
+            it.copy(
+                drawTool = false,
+                zoneDrawTool = false,
+                zoneOutlinePoints = emptyList(),
+                shapeDrawTool = null,
+                shapeDrawPoints = emptyList(),
+                selectTool = false,
+                selectRect = null,
+            )
+        }
         focusAfterRebuild = focus
         val placed = perform(Reselect.Footprint(reference, board.footprints.size)) { current, doc ->
             if (back) {
