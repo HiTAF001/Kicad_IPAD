@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "Clipboard does not contain schematic items";
 "Sub-sheet file not available: {0}" = "Sub-sheet file not available: {0}";
 "Sheet {0} includes itself" = "Sheet {0} includes itself";
+"Add bus entry" = "Add bus entry";
+"Select a bus" = "Select a bus";
+"Take {0} out of the bus" = "Take {0} out of the bus";
+"The sheet needs a name" = "The sheet needs a name";
+"Add sheet {0}" = "Add sheet {0}";
+"There is already a sheet named {0} here" = "There is already a sheet named {0} here";
+"Rename sheet {0}" = "Rename sheet {0}";
+"Every hierarchical label of this sheet has a pin" = "Every hierarchical label of this sheet has a pin";
+"Import sheet pins of {0}" = "Import sheet pins of {0}";
+"Change label {0}" = "Change label {0}";
 "Pin not connected" = "Pin not connected";
 "A pin with a \"no connection\" flag is connected" = "A pin with a \"no connection\" flag is connected";
 "Unconnected \"no connection\" flag" = "Unconnected \"no connection\" flag";

@@ -3635,6 +3635,132 @@ extern "C" int32_t kp_sch_edit_add_label( kp_sch_doc* doc, const kp_board* board
 }
 
 
+extern "C" int32_t kp_sch_edit_add_bus( kp_sch_doc* doc, const kp_board* board, const double* xy,
+                                        int32_t point_count, char* error, size_t error_size )
+{
+    std::vector<kp::Pt> pts;
+
+    for( int32_t i = 0; xy && i < point_count; ++i )
+        pts.emplace_back( xy[2 * i], xy[2 * i + 1] );
+
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err ) { return kp::SchAddWire( t, pts, true, err ); } );
+}
+
+
+extern "C" int32_t kp_sch_edit_add_bus_entry( kp_sch_doc* doc, const kp_board* board, double x, double y, double dx,
+                                              double dy, char* error, size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       { return kp::SchAddBusEntry( t, kp::Pt( x, y ), kp::Pt( dx, dy ), err ); } );
+}
+
+
+/// The names last asked for, kept for the pointers given out.
+static std::vector<std::string>& busNets( const kp_board* aBoard, int32_t aWire )
+{
+    static thread_local std::vector<std::string> names;
+    names = aBoard && aBoard->sch ? kp::SchBusNets( *aBoard->sch, aBoard->sheet, aWire ) : std::vector<std::string>();
+    return names;
+}
+
+
+extern "C" int32_t kp_sch_bus_net_count( const kp_board* board, int32_t wire )
+{
+    return (int32_t) busNets( board, wire ).size();
+}
+
+
+extern "C" const char* kp_sch_bus_net( const kp_board* board, int32_t wire, int32_t index )
+{
+    const std::vector<std::string>& names = busNets( board, wire );
+    return index >= 0 && index < (int32_t) names.size() ? names[(size_t) index].c_str() : "";
+}
+
+
+extern "C" int32_t kp_sch_edit_unfold_bus( kp_sch_doc* doc, const kp_board* board, int32_t wire, double x, double y,
+                                           const char* net, int32_t side_x, int32_t side_y, char* error,
+                                           size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       {
+                           return kp::SchUnfoldBus( t, wire, kp::Pt( x, y ), net ? net : "",
+                                                    kp::Pt( side_x < 0 ? -1 : 1, side_y < 0 ? -1 : 1 ), err );
+                       } );
+}
+
+
+extern "C" int32_t kp_sch_edit_add_sheet( kp_sch_doc* doc, const kp_board* board, double x, double y, double width,
+                                          double height, const char* name, const char* file, char* error,
+                                          size_t error_size )
+{
+    const kp::NewSheet sheet { kp::Pt( x, y ), kp::Pt( width, height ), name ? name : "", file ? file : "" };
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err ) { return kp::SchAddSheet( t, sheet, err ); } );
+}
+
+
+extern "C" int32_t kp_sch_edit_set_sheet_name( kp_sch_doc* doc, const kp_board* board, int32_t sheet,
+                                               const char* name, char* error, size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       { return kp::SchSetSheetName( t, sheet, name ? name : "", err ); } );
+}
+
+
+extern "C" int32_t kp_sch_sheet_missing_pins( const kp_board* board, int32_t sheet )
+{
+    return board && board->sch ? kp::SchMissingSheetPins( *board->sch, board->sheet, sheet ) : 0;
+}
+
+
+extern "C" int32_t kp_sch_edit_import_sheet_pins( kp_sch_doc* doc, const kp_board* board, int32_t sheet,
+                                                  int32_t* added, char* error, size_t error_size )
+{
+    int           count = 0;
+    const int32_t ok = runSchEdit( doc, board, error, error_size,
+                                   [&]( kp::SchEditTarget& t, std::string& err )
+                                   { return kp::SchImportSheetPins( t, sheet, &count, err ); } );
+
+    if( added )
+        *added = ok ? count : 0;
+
+    return ok;
+}
+
+
+extern "C" int32_t kp_sch_label_shape( const kp_board* board, int32_t label )
+{
+    if( !board || !board->sch || board->sheet < 0 || board->sheet >= (int) board->sch->sheets.size() )
+        return -1;
+
+    const int screen = board->sch->sheets[(size_t) board->sheet].screen;
+
+    if( screen < 0 || label < 0 || label >= (int32_t) board->sch->screens[(size_t) screen].labels.size() )
+        return -1;
+
+    const kp::SchLabel& L = board->sch->screens[(size_t) screen].labels[(size_t) label];
+
+    if( L.kind != kp::SchLabel::GLOBAL && L.kind != kp::SchLabel::HIERARCHICAL )
+        return -1;
+
+    return std::min( (int32_t) L.shape, (int32_t) kp::LabelShape::PASSIVE );
+}
+
+
+extern "C" int32_t kp_sch_edit_set_label_shape( kp_sch_doc* doc, const kp_board* board, int32_t label, int32_t shape,
+                                                char* error, size_t error_size )
+{
+    const int32_t kind = std::max( 0, std::min( shape, (int32_t) kp::LabelShape::PASSIVE ) );
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       { return kp::SchSetLabelShape( t, label, (kp::LabelShape) kind, err ); } );
+}
+
+
 extern "C" int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* board, double x, double y,
                                                char* error, size_t error_size )
 {

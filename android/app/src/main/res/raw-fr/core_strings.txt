@@ -607,6 +607,16 @@ Annotate symbols: {0}	Annoter les symboles : {0}
 Clipboard does not contain schematic items	Le presse-papiers ne contient aucun élément de schéma
 Sub-sheet file not available: {0}	Fichier de sous-feuille non disponible : {0}
 Sheet {0} includes itself	La feuille {0} s'inclut elle-même
+Add bus entry	Ajouter une entrée de bus
+Select a bus	Sélectionnez un bus
+Take {0} out of the bus	Sortir {0} du bus
+The sheet needs a name	La feuille doit avoir un nom
+Add sheet {0}	Ajouter la feuille {0}
+There is already a sheet named {0} here	Il y a déjà une feuille nommée {0} ici
+Rename sheet {0}	Renommer la feuille {0}
+Every hierarchical label of this sheet has a pin	Chaque étiquette hiérarchique de cette feuille a une broche
+Import sheet pins of {0}	Importer les broches de la feuille {0}
+Change label {0}	Modifier l’étiquette {0}
 Pin not connected	Pin non connecté
 A pin with a "no connection" flag is connected	Un pin avec un drapeau « pas de connexion » est connecté
 Unconnected "no connection" flag	Drapeau « pas de connexion » non connecté

@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "クリップボードに回路図のアイテムがありません";
 "Sub-sheet file not available: {0}" = "サブシートのファイルがありません: {0}";
 "Sheet {0} includes itself" = "シート {0} が自分自身を含んでいます";
+"Add bus entry" = "バスエントリーを追加";
+"Select a bus" = "バスを選択してください";
+"Take {0} out of the bus" = "バスから {0} を取り出す";
+"The sheet needs a name" = "シートには名前が必要です";
+"Add sheet {0}" = "シート {0} を追加";
+"There is already a sheet named {0} here" = "ここには {0} という名前のシートが既にあります";
+"Rename sheet {0}" = "シート {0} の名前を変更";
+"Every hierarchical label of this sheet has a pin" = "このシートの階層ラベルにはすべてピンがあります";
+"Import sheet pins of {0}" = "シート {0} のピンをインポート";
+"Change label {0}" = "ラベル {0} を変更";
 "Pin not connected" = "ピンが未接続";
 "A pin with a \"no connection\" flag is connected" = "「接続なし」フラグ付きのピンが接続されています";
 "Unconnected \"no connection\" flag" = "「接続なし」フラグが未接続";

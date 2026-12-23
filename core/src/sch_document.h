@@ -55,6 +55,9 @@ public:
     /// The document of an editable file, opened for changes in the current step.
     Document& Edit( int aFile );
 
+    /// A new schematic file. It belongs to the step that is open or begins next: undo takes it out again.
+    void AddFile( const std::string& aName, const std::string& aText );
+
     void Commit();
     void Cancel();
     bool InStep() const { return m_inStep; }
@@ -85,6 +88,8 @@ private:
     {
         std::string      label;
         std::vector<int> files; ///< files changed by the step
+        size_t           added = 0; ///< new files, the last ones in the list
+        std::vector<File> undone;   ///< they wait here while the step is undone
         uint64_t         before = 0;
         uint64_t         after = 0;
     };
@@ -95,6 +100,7 @@ private:
     std::string           m_label;
     std::vector<uint64_t> m_touched; ///< per file: its state when the open step first touched it, 0 = not
     bool                  m_inStep = false;
+    size_t                m_added = 0; ///< files that came since the last step
     uint64_t              m_state = 1;
     uint64_t              m_nextState = 2;
 

@@ -75,7 +75,7 @@ bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
 /// top-level items added (0 on failure, message in aError); aFirst (may be null) receives the
 /// document index of the first pasted item, for kp_board_items_since.
 int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
-                   std::string& aError );
+                   std::string& aError, const char* aUndoLabel = nullptr );
 
 bool SchDeleteItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, std::string& aError );
 
@@ -113,6 +113,43 @@ struct NewSymbol
 /// junctions are added where the pins need them. aPlaced: the reference it got.
 bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aSymbol, std::string& aError, std::string* aPlaced = nullptr );
 bool SchAddJunction( SchEditTarget& t, const Pt& aPos, std::string& aError );
+
+// ---- buses
+
+/// The slanted piece between a bus and a wire: aSize goes from aPos to its other end.
+bool SchAddBusEntry( SchEditTarget& t, const Pt& aPos, const Pt& aSize, std::string& aError );
+
+/// The nets a bus line carries, by the labels and sheet pins on it (none: it has no name on this sheet).
+std::vector<std::string> SchBusNets( const Schematic& aSch, int aSheet, int aLine );
+
+/// Take one net out of a bus (KiCad's Unfold from Bus): an entry at the place of the bus nearest to aPos, a
+/// short wire and its label. aSide: signs of the directions the entry goes to.
+bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::string& aNet, const Pt& aSide,
+                   std::string& aError );
+
+// ---- sub-sheets
+
+struct NewSheet
+{
+    Pt          pos, size;
+    std::string name;
+    std::string file; ///< a file of the project to use again; empty = a new, empty one
+};
+
+/// Add a sub-sheet (KiCad 8 and later files). A new file joins the document in the same undo step, named
+/// after the sheet; aFile (may be null) receives its name.
+bool SchAddSheet( SchEditTarget& t, const NewSheet& aSheet, std::string& aError, std::string* aFile = nullptr );
+bool SchSetSheetName( SchEditTarget& t, int aSheet, const std::string& aName, std::string& aError );
+
+/// Hierarchical labels inside a sub-sheet that have no pin on its box yet. aNode: the open sheet.
+int SchMissingSheetPins( const Schematic& aSch, int aNode, int aSheet );
+
+/// Give each of them a pin: outputs on the right side, the others on the left. The box grows downwards when
+/// it has no room.
+bool SchImportSheetPins( SchEditTarget& t, int aSheet, int* aAdded, std::string& aError );
+
+/// Direction of a global or hierarchical label.
+bool SchSetLabelShape( SchEditTarget& t, int aLabel, LabelShape aShape, std::string& aError );
 
 /// Number the symbols of the whole schematic like KiCad's Annotate Schematic. aOrder: 0 = by X
 /// position (KiCad's default), 1 = by Y; aReset: false keeps existing references, true renumbers

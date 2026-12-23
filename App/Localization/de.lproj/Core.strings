@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "Die Zwischenablage enthält keine Schaltplanelemente";
 "Sub-sheet file not available: {0}" = "Datei des Unterblatts nicht verfügbar: {0}";
 "Sheet {0} includes itself" = "Blatt {0} enthält sich selbst";
+"Add bus entry" = "Buseingang hinzufügen";
+"Select a bus" = "Wähle einen Bus";
+"Take {0} out of the bus" = "{0} aus dem Bus herausführen";
+"The sheet needs a name" = "Das Blatt braucht einen Namen";
+"Add sheet {0}" = "Blatt {0} hinzufügen";
+"There is already a sheet named {0} here" = "Hier gibt es schon ein Blatt namens {0}";
+"Rename sheet {0}" = "Blatt {0} umbenennen";
+"Every hierarchical label of this sheet has a pin" = "Jedes hierarchische Label dieses Blatts hat einen Pin";
+"Import sheet pins of {0}" = "Blattpins von {0} importieren";
+"Change label {0}" = "Label {0} ändern";
 "Pin not connected" = "Pin nicht verbunden";
 "A pin with a \"no connection\" flag is connected" = "Ein Pin mit einem \"Kein Anschluss\"-Flag ist verbunden";
 "Unconnected \"no connection\" flag" = "Nicht verbundenes \"Kein Anschluss\"-Flag";

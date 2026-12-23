@@ -741,6 +741,37 @@ int32_t kp_sch_edit_set_label_text( kp_sch_doc* doc, const kp_board* board, int3
 int32_t kp_sch_edit_add_wire( kp_sch_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
                               char* error, size_t error_size );
 /** kind: KP_SCH_LABEL_*; angle: 0 = text right of the anchor, 90 up, 180 left, 270 down. */
+/** The same for a bus. */
+int32_t kp_sch_edit_add_bus( kp_sch_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
+                             char* error, size_t error_size );
+/** The slanted piece between a bus and a wire; (dx, dy) leads from (x, y) to its other end. */
+int32_t kp_sch_edit_add_bus_entry( kp_sch_doc* doc, const kp_board* board, double x, double y, double dx, double dy,
+                                   char* error, size_t error_size );
+/** Nets carried by a bus (a KP_ITEM_SCH_WIRE): the number of names, 0 when it has no name on this sheet. */
+int32_t     kp_sch_bus_net_count( const kp_board* board, int32_t wire );
+/** Valid until the next call. */
+const char* kp_sch_bus_net( const kp_board* board, int32_t wire, int32_t index );
+/** Take one net out of a bus: entry, short wire and label at the place of the bus nearest to (x, y).
+ *  side_x, side_y: < 0 = the entry goes left / up. */
+int32_t kp_sch_edit_unfold_bus( kp_sch_doc* doc, const kp_board* board, int32_t wire, double x, double y,
+                                const char* net, int32_t side_x, int32_t side_y, char* error, size_t error_size );
+
+/** Add a sub-sheet (files of KiCad 8 and later). file: a file of the project to use again; NULL or empty = a
+ *  new, empty one named after the sheet: it joins the document's files, and undo takes it out again. */
+int32_t kp_sch_edit_add_sheet( kp_sch_doc* doc, const kp_board* board, double x, double y, double width,
+                               double height, const char* name, const char* file, char* error, size_t error_size );
+int32_t kp_sch_edit_set_sheet_name( kp_sch_doc* doc, const kp_board* board, int32_t sheet, const char* name,
+                                    char* error, size_t error_size );
+/** Hierarchical labels inside a sub-sheet that have no pin on its box yet. */
+int32_t kp_sch_sheet_missing_pins( const kp_board* board, int32_t sheet );
+/** Give each of them a pin; added (may be NULL) receives how many. */
+int32_t kp_sch_edit_import_sheet_pins( kp_sch_doc* doc, const kp_board* board, int32_t sheet, int32_t* added,
+                                       char* error, size_t error_size );
+/** Direction of a global or hierarchical label: 0 input, 1 output, 2 bidirectional, 3 tri-state, 4 passive. */
+int32_t kp_sch_label_shape( const kp_board* board, int32_t label ); /**< -1 = it has none */
+int32_t kp_sch_edit_set_label_shape( kp_sch_doc* doc, const kp_board* board, int32_t label, int32_t shape,
+                                     char* error, size_t error_size );
+
 int32_t kp_sch_edit_add_label( kp_sch_doc* doc, const kp_board* board, double x, double y, const char* text,
                                int32_t kind, int32_t angle, char* error, size_t error_size );
 int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* board, double x, double y, char* error,

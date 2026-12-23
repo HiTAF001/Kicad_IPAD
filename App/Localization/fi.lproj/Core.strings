@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "Leikepöydällä ei ole piirikaavion kohteita";
 "Sub-sheet file not available: {0}" = "Aliarkin tiedostoa ei ole saatavilla: {0}";
 "Sheet {0} includes itself" = "Arkki {0} sisältää itsensä";
+"Add bus entry" = "Lisää väyläliitäntä";
+"Select a bus" = "Valitse väylä";
+"Take {0} out of the bus" = "Ota {0} ulos väylästä";
+"The sheet needs a name" = "Lehti tarvitsee nimen";
+"Add sheet {0}" = "Lisää lehti {0}";
+"There is already a sheet named {0} here" = "Täällä on jo lehti nimeltä {0}";
+"Rename sheet {0}" = "Nimeä lehti {0} uudelleen";
+"Every hierarchical label of this sheet has a pin" = "Tämän lehden jokaisella hierarkkisella nimiöllä on nasta";
+"Import sheet pins of {0}" = "Tuo lehden {0} nastat";
+"Change label {0}" = "Muuta nimiötä {0}";
 "Pin not connected" = "Kytkemätön pin";
 "A pin with a \"no connection\" flag is connected" = "\"Ei kytkentää\"-tunnisteella varustettu pin on yhdistetty";
 "Unconnected \"no connection\" flag" = "Kytkemätön \"ei kytkentää\"-tunniste";

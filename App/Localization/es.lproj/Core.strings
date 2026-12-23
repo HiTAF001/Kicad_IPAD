@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "El portapapeles no contiene elementos de esquema";
 "Sub-sheet file not available: {0}" = "Archivo de subhoja no disponible: {0}";
 "Sheet {0} includes itself" = "La hoja {0} se incluye a sí misma";
+"Add bus entry" = "Añadir entrada de bus";
+"Select a bus" = "Selecciona un bus";
+"Take {0} out of the bus" = "Sacar {0} del bus";
+"The sheet needs a name" = "La hoja necesita un nombre";
+"Add sheet {0}" = "Añadir hoja {0}";
+"There is already a sheet named {0} here" = "Aquí ya hay una hoja llamada {0}";
+"Rename sheet {0}" = "Renombrar hoja {0}";
+"Every hierarchical label of this sheet has a pin" = "Cada etiqueta jerárquica de esta hoja tiene un pin";
+"Import sheet pins of {0}" = "Importar pines de la hoja {0}";
+"Change label {0}" = "Cambiar etiqueta {0}";
 "Pin not connected" = "Pin no conectado";
 "A pin with a \"no connection\" flag is connected" = "Un pin con una bandera de \"sin conexión\" está conectado";
 "Unconnected \"no connection\" flag" = "Bandera de \"sin conexión\" no conectada";

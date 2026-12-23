@@ -608,6 +608,16 @@
 "Clipboard does not contain schematic items" = "В буфере обмена нет элементов схемы";
 "Sub-sheet file not available: {0}" = "Файл вложенного листа недоступен: {0}";
 "Sheet {0} includes itself" = "Лист {0} включает сам себя";
+"Add bus entry" = "Добавить вход шины";
+"Select a bus" = "Выберите шину";
+"Take {0} out of the bus" = "Вывести {0} из шины";
+"The sheet needs a name" = "Листу нужно имя";
+"Add sheet {0}" = "Добавить лист {0}";
+"There is already a sheet named {0} here" = "Здесь уже есть лист с именем {0}";
+"Rename sheet {0}" = "Переименовать лист {0}";
+"Every hierarchical label of this sheet has a pin" = "У каждой иерархической метки этого листа есть вывод";
+"Import sheet pins of {0}" = "Импортировать выводы листа {0}";
+"Change label {0}" = "Изменить метку {0}";
 "Pin not connected" = "Пин не подключён";
 "A pin with a \"no connection\" flag is connected" = "Пин с флагом «нет подключения» подключён";
 "Unconnected \"no connection\" flag" = "Неподключённый флаг «нет подключения»";

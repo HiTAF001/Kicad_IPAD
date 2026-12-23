@@ -402,6 +402,9 @@ void BuildSchematicNets( Schematic& aSch );
 /// name gives itself.
 std::vector<std::string> BusMembers( const std::string& aLabel );
 
+/// The same with the bus aliases of a schematic.
+std::vector<std::string> BusMembers( const Schematic& aSch, const std::string& aLabel );
+
 /// Netlist as text, one net per line: "name<TAB>ref:pin ref:pin ..." (pins of symbols on the
 /// board, as in KiCad's netlist export; nets without such pins are left out).
 std::string SchematicNetlistText( const Schematic& aSch );

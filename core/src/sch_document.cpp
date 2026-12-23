@@ -115,6 +115,19 @@ Document& SchDocument::Edit( int aFile )
 }
 
 
+void SchDocument::AddFile( const std::string& aName, const std::string& aText )
+{
+    File f;
+    f.name = aName;
+    f.doc.Load( aText.data(), aText.size() );
+    f.doc.MarkUnsaved();
+    f.editable = true;
+    m_files.push_back( std::move( f ) );
+    m_touched.resize( m_files.size(), 0 );
+    ++m_added;
+}
+
+
 void SchDocument::Commit()
 {
     if( !m_inStep )
@@ -135,11 +148,19 @@ void SchDocument::Commit()
             step.files.push_back( (int) f );
     }
 
+    if( step.files.empty() )
+    {
+        m_files.resize( m_files.size() - m_added );
+        m_added = 0;
+    }
+
     m_touched.assign( m_files.size(), 0 );
 
     if( step.files.empty() )
         return;
 
+    step.added = m_added;
+    m_added = 0;
     step.before = m_state;
     step.after = m_nextState++;
     m_state = step.after;
@@ -154,7 +175,7 @@ void SchDocument::Commit()
 
 void SchDocument::Cancel()
 {
-    if( !m_inStep )
+    if( !m_inStep && m_added == 0 )
         return;
 
     for( size_t f = 0; f < m_files.size(); ++f )
@@ -162,6 +183,9 @@ void SchDocument::Cancel()
         if( m_touched[f] != 0 )
             m_files[f].doc.Cancel();
     }
+
+    m_files.resize( m_files.size() - m_added );
+    m_added = 0;
 
     m_touched.assign( m_files.size(), 0 );
     m_inStep = false;
@@ -181,6 +205,11 @@ bool SchDocument::Undo()
     for( auto it = s.files.rbegin(); it != s.files.rend(); ++it )
         m_files[(size_t) *it].doc.Undo();
 
+    for( size_t i = m_files.size() - s.added; i < m_files.size(); ++i )
+        s.undone.push_back( std::move( m_files[i] ) );
+
+    m_files.resize( m_files.size() - s.added );
+    m_touched.assign( m_files.size(), 0 );
     m_state = s.before;
     m_redo.push_back( std::move( s ) );
     return true;
@@ -196,6 +225,12 @@ bool SchDocument::Redo()
 
     Step s = std::move( m_redo.back() );
     m_redo.pop_back();
+
+    for( File& f : s.undone )
+        m_files.push_back( std::move( f ) );
+
+    s.undone.clear();
+    m_touched.assign( m_files.size(), 0 );
 
     for( int f : s.files )
         m_files[(size_t) f].doc.Redo();

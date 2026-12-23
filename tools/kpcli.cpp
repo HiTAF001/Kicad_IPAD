@@ -3579,6 +3579,8 @@ static int cmdSchCopy( int argc, char** argv )
  *        wire X1 Y1 X2 Y2 [X3 Y3 ...] | junction X Y | noconnect X Y |
  *        symbol LIB.kicad_sym NAME X Y [ANGLE [UNIT [REF]]] | annotate [x|y] [reset] |
  *        paste CLIP.txt X Y | route X0 Y0 X1 Y1 ... (pencil stroke: preview, then add) |
+ *        bus X1 Y1 X2 Y2 ... | busentry X Y DX DY | unfold ITEM X Y NET SIDEX SIDEY |
+ *        addsheet X Y W H NAME [FILE|-] | sheetname ITEM NAME | sheetpins ITEM | labelshape ITEM 0..4 |
  *        sheet N | undo | redo | save DIR (all files as they are now, to outdir/DIR)
  *   ITEM: a symbol reference ("R1", "U2A"), KIND:INDEX or KIND@X,Y (the item of that kind
  *        picked there) with KIND symbol, pin, wire, junction, label, sheet, note, sheetpin;
@@ -3737,7 +3739,63 @@ static int cmdSchEdit( int argc, char** argv )
             desc += " " + text;
             ok = kp_sch_edit_add_label( doc, b, x, y, text.c_str(), kind, angle, err, sizeof( err ) );
         }
-        else if( op == "wire" || op == "route" )
+        else if( op == "busentry" && need( 4 ) )
+        {
+            desc += std::string( " " ) + argv[i] + "," + argv[i + 1];
+            ok = kp_sch_edit_add_bus_entry( doc, b, atof( argv[i] ), atof( argv[i + 1] ), atof( argv[i + 2] ),
+                                            atof( argv[i + 3] ), err, sizeof( err ) );
+            i += 4;
+        }
+        else if( op == "unfold" && need( 6 ) )
+        {
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 3];
+            ok = items( argv[i], sel ) && sel[0].type == KP_ITEM_SCH_WIRE;
+
+            if( ok )
+            {
+                desc += " of";
+
+                for( int32_t k = 0; k < kp_sch_bus_net_count( b, sel[0].index ); ++k )
+                    desc += std::string( " " ) + kp_sch_bus_net( b, sel[0].index, k );
+
+                ok = kp_sch_edit_unfold_bus( doc, b, sel[0].index, atof( argv[i + 1] ), atof( argv[i + 2] ), argv[i + 3],
+                                             atoi( argv[i + 4] ), atoi( argv[i + 5] ), err, sizeof( err ) );
+            }
+
+            i += 6;
+        }
+        else if( op == "addsheet" && need( 6 ) )
+        {
+            desc += std::string( " " ) + argv[i + 4];
+            ok = kp_sch_edit_add_sheet( doc, b, atof( argv[i] ), atof( argv[i + 1] ), atof( argv[i + 2] ),
+                                        atof( argv[i + 3] ), argv[i + 4], strcmp( argv[i + 5], "-" ) ? argv[i + 5] : "", err,
+                                        sizeof( err ) );
+            i += 6;
+        }
+        else if( op == "sheetname" && need( 2 ) )
+        {
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 1];
+            ok = items( argv[i], sel ) && sel[0].type == KP_ITEM_SCH_SHEET
+                 && kp_sch_edit_set_sheet_name( doc, b, sel[0].index, argv[i + 1], err, sizeof( err ) );
+            i += 2;
+        }
+        else if( op == "sheetpins" && need( 1 ) )
+        {
+            int32_t added = 0;
+            ok = items( argv[i], sel ) && sel[0].type == KP_ITEM_SCH_SHEET;
+            const int32_t missing = ok ? kp_sch_sheet_missing_pins( b, sel[0].index ) : 0;
+            ok = ok && kp_sch_edit_import_sheet_pins( doc, b, sel[0].index, &added, err, sizeof( err ) );
+            desc += std::string( " " ) + argv[i] + " " + std::to_string( added ) + "/" + std::to_string( missing );
+            i += 1;
+        }
+        else if( op == "labelshape" && need( 2 ) )
+        {
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 1];
+            ok = items( argv[i], sel ) && sel[0].type == KP_ITEM_SCH_LABEL
+                 && kp_sch_edit_set_label_shape( doc, b, sel[0].index, atoi( argv[i + 1] ), err, sizeof( err ) );
+            i += 2;
+        }
+        else if( op == "wire" || op == "route" || op == "bus" )
         {
             std::vector<double> xy;
 
@@ -3770,7 +3828,9 @@ static int cmdSchEdit( int argc, char** argv )
                 xy.assign( out, out + 2 * std::min( n, 4 ) );
             }
 
-            ok = xy.size() >= 4 && kp_sch_edit_add_wire( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) );
+            ok = xy.size() >= 4
+                 && ( op == "bus" ? kp_sch_edit_add_bus( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) )
+                                  : kp_sch_edit_add_wire( doc, b, xy.data(), (int32_t) xy.size() / 2, err, sizeof( err ) ) );
         }
         else if( ( op == "junction" || op == "noconnect" || op == "snapjunction" || op == "snapnoconnect" )
                  && need( 2 ) )

@@ -21,6 +21,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <map>
 #include <memory>
@@ -5127,7 +5128,7 @@ bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
 
 
 int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double aX, double aY, int* aFirst,
-                   std::string& aError )
+                   std::string& aError, const char* aUndoLabel )
 {
     if( aFirst )
         *aFirst = -1;
@@ -6248,7 +6249,7 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
         }
 
         // ---- apply all edits in one undo step
-        c.begin( Tr( "Paste" ) );
+        c.begin( aUndoLabel ? std::string( aUndoLabel ) : std::string( Tr( "Paste" ) ) );
 
         // 1. Add missing / renamed library symbols to (lib_symbols ...).
         if( !newLibEntries.empty() )
@@ -6491,6 +6492,620 @@ SchRoute SchRouteStroke( const Schematic& aSch, int aSheet, const std::vector<Pt
     }
 
     return route;
+}
+
+
+// ================================================================================================
+// Buses and sub-sheets
+// ================================================================================================
+
+namespace
+{
+
+std::string busEntryText( const Style& st, const Pt& p, const Pt& aSize )
+{
+    const std::string size = "(size " + num( aSize.x ) + " " + num( aSize.y ) + ")";
+
+    if( st.multiline )
+    {
+        return "(bus_entry\n" + st.in( 1 ) + xyText( "at", p ) + "\n" + st.in( 1 ) + size + "\n" + st.in( 1 )
+               + "(stroke\n" + st.in( 2 ) + "(width 0)\n" + st.in( 2 ) + "(type default)\n" + st.in( 1 ) + ")\n"
+               + st.in( 1 ) + st.uuid() + "\n" + st.in( 0 ) + ")";
+    }
+
+    return "(bus_entry " + xyText( "at", p ) + " " + size + "\n" + st.in( 1 ) + "(stroke (width 0) (type default)"
+           + ( st.strokeColor ? " (color 0 0 0 0)" : "" ) + ")\n" + st.in( 1 ) + st.uuid() + "\n" + st.in( 0 ) + ")";
+}
+
+
+/// The text size most labels of the sheet have.
+double usualLabelSize( const SchScreen& aScreen )
+{
+    std::map<int64_t, int> sizes;
+    double                 size = 1.27;
+    int                    best = 0;
+
+    for( const SchLabel& L : aScreen.labels )
+        sizes[iu( L.attr.sizeY )]++;
+
+    for( const auto& [s, n] : sizes )
+    {
+        if( n > best && s > 0 )
+        {
+            best = n;
+            size = (double) s / 1e4;
+        }
+    }
+
+    return size;
+}
+
+
+const char* shapeWord( LabelShape aShape )
+{
+    switch( aShape )
+    {
+    case LabelShape::INPUT:    return "input";
+    case LabelShape::OUTPUT:   return "output";
+    case LabelShape::BIDI:     return "bidirectional";
+    case LabelShape::TRISTATE: return "tri_state";
+    default:                   return "passive";
+    }
+}
+
+
+std::string lowerText( std::string aText )
+{
+    for( char& ch : aText )
+        ch = (char) std::tolower( (unsigned char) ch );
+
+    return aText;
+}
+
+
+/// A sheet name as a file name that no file of the project has.
+std::string freeSheetFile( const SchDocument& aDoc, const std::string& aName )
+{
+    std::string stem;
+
+    for( char ch : aName )
+        stem += (unsigned char) ch < 32 || std::strchr( "/\\:*?\"<>|", ch ) ? '_' : ch;
+
+    while( !stem.empty() && ( stem.back() == ' ' || stem.back() == '.' ) )
+        stem.pop_back();
+
+    while( !stem.empty() && ( stem.front() == ' ' || stem.front() == '.' ) )
+        stem.erase( stem.begin() );
+
+    if( stem.empty() )
+        stem = "sheet";
+
+    std::set<std::string> taken;
+
+    for( size_t i = 0; i < aDoc.FileCount(); ++i )
+    {
+        const std::string& f = aDoc.FileName( i );
+        const size_t       sl = f.find_last_of( "/\\" );
+        taken.insert( lowerText( sl == std::string::npos ? f : f.substr( sl + 1 ) ) );
+    }
+
+    std::string file = stem + ".kicad_sch";
+
+    for( int n = 2; taken.count( lowerText( file ) ); ++n )
+        file = stem + "-" + std::to_string( n ) + ".kicad_sch";
+
+    return file;
+}
+
+
+/// The hierarchical labels of a sheet's file that the sheet has no pin for, one per name, from top to
+/// bottom.
+std::vector<const SchLabel*> labelsWithoutPin( const Schematic& aSch, int aNode, int aSheet )
+{
+    std::vector<const SchLabel*> out;
+
+    if( aNode < 0 || aNode >= (int) aSch.sheets.size() || aSch.sheets[(size_t) aNode].screen < 0 )
+        return out;
+
+    const SchScreen& sc = aSch.screens[(size_t) aSch.sheets[(size_t) aNode].screen];
+
+    if( aSheet < 0 || aSheet >= (int) sc.sheets.size() )
+        return out;
+
+    std::set<std::string> have;
+
+    for( const SchSheetPin& pin : sc.sheets[(size_t) aSheet].pins )
+        have.insert( pin.name );
+
+    for( int child : aSch.sheets[(size_t) aNode].children )
+    {
+        const SheetNode& node = aSch.sheets[(size_t) child];
+
+        if( node.sheetItem != aSheet || node.screen < 0 )
+            continue;
+
+        for( const SchLabel& L : aSch.screens[(size_t) node.screen].labels )
+        {
+            if( L.kind == SchLabel::HIERARCHICAL )
+                out.push_back( &L );
+        }
+    }
+
+    std::stable_sort( out.begin(), out.end(),
+                      []( const SchLabel* a, const SchLabel* b )
+                      { return iu( a->pos.y ) != iu( b->pos.y ) ? a->pos.y < b->pos.y : a->pos.x < b->pos.x; } );
+    out.erase( std::remove_if( out.begin(), out.end(),
+                               [&]( const SchLabel* L ) { return !have.insert( L->text ).second; } ),
+               out.end() );
+    return out;
+}
+
+} // anonymous namespace
+
+
+bool SchAddBusEntry( SchEditTarget& t, const Pt& aPos, const Pt& aSize, std::string& err )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) )
+        return false;
+
+    const Pt p = roundIU( aPos );
+    const Pt size = roundIU( aSize );
+
+    if( iu( size.x ) == 0 || iu( size.y ) == 0 )
+    {
+        err = Tr( "No change" );
+        return false;
+    }
+
+    return runEdit( t, err, [&]()
+    {
+        c.begin( Tr( "Add bus entry" ) );
+        Geo g = buildGeo( c );
+        c.insert( busEntryText( c.style, p, size ) );
+        g.anchors.push_back( { p, GAnchor::ENTRY, -1 } );
+        g.anchors.push_back( { roundIU( p + size ), GAnchor::ENTRY, -1 } );
+        fixJunctions( g, { p, roundIU( p + size ) }, true, false );
+        writeGeo( c, g );
+        c.commit();
+        return true;
+    } );
+}
+
+
+std::vector<std::string> SchBusNets( const Schematic& aSch, int aSheet, int aLine )
+{
+    std::vector<std::string> out;
+
+    if( aSheet < 0 || aSheet >= (int) aSch.sheets.size() || aSheet >= (int) aSch.sheetNets.size() )
+        return out;
+
+    const SheetNode& node = aSch.sheets[(size_t) aSheet];
+    const SheetNets& nets = aSch.sheetNets[(size_t) aSheet];
+
+    if( node.screen < 0 || aLine < 0 || aLine >= (int) nets.wire.size() )
+        return out;
+
+    const SchScreen& sc = aSch.screens[(size_t) node.screen];
+    const int        net = nets.wire[(size_t) aLine];
+
+    if( net < 0 || sc.lines[(size_t) aLine].kind != SchLine::BUS )
+        return out;
+
+    std::set<std::string> seen;
+
+    auto add = [&]( const std::string& aName )
+    {
+        for( const std::string& m : BusMembers( aSch, aName ) )
+        {
+            if( m != aName && seen.insert( m ).second )
+                out.push_back( m );
+        }
+    };
+
+    // the kind of label that names the net in KiCad gives the members, not the ones it overrules
+    for( SchLabel::Kind kind : { SchLabel::GLOBAL, SchLabel::LOCAL, SchLabel::HIERARCHICAL } )
+    {
+        for( size_t i = 0; i < sc.labels.size() && i < nets.label.size(); ++i )
+        {
+            if( sc.labels[i].kind == kind && nets.label[i] == net )
+                add( sc.labels[i].text );
+        }
+
+        if( !out.empty() )
+            return out;
+    }
+
+    size_t flat = 0;
+
+    for( const SchSheet& sh : sc.sheets )
+    {
+        for( const SchSheetPin& pin : sh.pins )
+        {
+            if( flat < nets.sheetPin.size() && nets.sheetPin[flat] == net )
+                add( pin.name );
+
+            ++flat;
+        }
+    }
+
+    return out;
+}
+
+
+bool SchUnfoldBus( SchEditTarget& t, int aLine, const Pt& aPos, const std::string& aNet, const Pt& aSide,
+                   std::string& err )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) || !checkIndex( aLine, c.sc->lines.size(), err ) )
+        return false;
+
+    const SchLine& l = c.sc->lines[(size_t) aLine];
+
+    if( l.kind != SchLine::BUS || aNet.empty() )
+    {
+        err = Tr( "Select a bus" );
+        return false;
+    }
+
+    // the place on the bus nearest to the point, on the grid
+    const Pt     d = l.b - l.a;
+    const double len2 = d.x * d.x + d.y * d.y;
+    double       s = len2 > 0.0 ? ( ( aPos.x - l.a.x ) * d.x + ( aPos.y - l.a.y ) * d.y ) / len2 : 0.0;
+    s = std::min( 1.0, std::max( 0.0, s ) );
+    Pt p( l.a.x + s * d.x, l.a.y + s * d.y );
+
+    if( horizontal( l.a, l.b ) )
+        p.x = std::min( std::max( l.a.x, l.b.x ), std::max( std::min( l.a.x, l.b.x ), gridSnap( p.x, SCH_GRID ) ) );
+    else if( vertical( l.a, l.b ) )
+        p.y = std::min( std::max( l.a.y, l.b.y ), std::max( std::min( l.a.y, l.b.y ), gridSnap( p.y, SCH_GRID ) ) );
+
+    p = roundIU( p );
+
+    const double sx = aSide.x < 0.0 ? -1.0 : 1.0, sy = aSide.y < 0.0 ? -1.0 : 1.0;
+    const Pt     size( sx * 2.0 * SCH_GRID, sy * 2.0 * SCH_GRID );
+    const Pt     from = roundIU( p + size );
+    const double textSize = usualLabelSize( *c.sc );
+    const double run = std::ceil( std::max( 2.0, (double) aNet.size() * textSize / SCH_GRID ) + 1.0 ) * SCH_GRID;
+    const Pt     to = roundIU( Pt( from.x + sx * run, from.y ) );
+
+    return runEdit( t, err, [&]()
+    {
+        c.begin( TrF( "Take {0} out of the bus", { aNet } ) );
+        Geo g = buildGeo( c );
+        c.insert( busEntryText( c.style, p, size ) );
+        c.insert( labelText( c.style, SchLabelKind::LOCAL, aNet, from, sx < 0.0 ? 180 : 0, textSize ) );
+        g.anchors.push_back( { p, GAnchor::ENTRY, -1 } );
+        g.anchors.push_back( { from, GAnchor::ENTRY, -1 } );
+        g.anchors.push_back( { from, GAnchor::LABEL, -1 } );
+
+        std::vector<Pt> touched { p, from, to };
+        pointsOn( g, from, to, touched );
+        GSeg w;
+        w.a = from;
+        w.b = to;
+        g.segs.push_back( w );
+        fixJunctions( g, touched, true, false );
+        writeGeo( c, g );
+        c.commit();
+        return true;
+    } );
+}
+
+
+bool SchAddSheet( SchEditTarget& t, const NewSheet& aSheet, std::string& err, std::string* aFile )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) )
+        return false;
+
+    if( !c.style.multiline )
+    {
+        err = Tr( "This sheet was saved by KiCad 7 or older. Save it once in KiCad 8 or newer to add symbols." );
+        return false;
+    }
+
+    if( aSheet.name.empty() )
+    {
+        err = Tr( "The sheet needs a name" );
+        return false;
+    }
+
+    const double x = gridSnap( aSheet.pos.x, SCH_GRID ), y = gridSnap( aSheet.pos.y, SCH_GRID );
+    const double w = std::max( 4.0 * SCH_GRID, gridSnap( aSheet.size.x, SCH_GRID ) );
+    const double h = std::max( 4.0 * SCH_GRID, gridSnap( aSheet.size.y, SCH_GRID ) );
+    std::string  file = aSheet.file;
+
+    if( file.empty() )
+    {
+        // a new file beside the one of this sheet, written the way this one is
+        file = freeSheetFile( t.doc, aSheet.name );
+        const std::string& parent = t.doc.FileName( (size_t) c.file );
+        const size_t       sl = parent.find_last_of( "/\\" );
+        const std::string  dir = sl == std::string::npos ? std::string() : parent.substr( 0, sl + 1 );
+        t.doc.AddFile( dir + file, "(kicad_sch\n\t(version " + std::to_string( c.style.version )
+                                           + ")\n\t(generator \"netloom\")\n\t(generator_version \"0.11\")\n\t(uuid \"" + newUuid()
+                                           + "\")\n\t(paper " + QuoteString( c.sc->paper.empty() ? "A4" : c.sc->paper )
+                                           + ")\n\t(lib_symbols)\n)\n" );
+    }
+
+    auto field = [&]( const char* aKey, const std::string& aValue, double aY, const char* aJustify )
+    {
+        return std::string( "\t(property " ) + QuoteString( aKey ) + " " + QuoteString( aValue ) + "\n\t\t(at 0 " + num( aY )
+               + " 0)\n\t\t(show_name no)\n\t\t(do_not_autoplace no)\n\t\t(effects\n\t\t\t(font\n\t\t\t\t(size 1.27 1.27)\n"
+                 "\t\t\t)\n\t\t\t(justify left "
+               + aJustify + ")\n\t\t)\n\t)\n";
+    };
+
+    // KiCad puts the fields a little above and below the box
+    std::string text = "(sheet\n\t(at 0 0)\n\t(size " + num( w ) + " " + num( h )
+                       + ")\n\t(exclude_from_sim no)\n\t(in_bom yes)\n\t(on_board yes)\n\t(dnp no)\n\t(fields_autoplaced yes)\n"
+                         "\t(stroke\n\t\t(width 0.1524)\n\t\t(type solid)\n\t)\n\t(fill\n\t\t(color 0 0 0 0)\n\t)\n\t(uuid \""
+                       + newUuid() + "\")\n" + field( "Sheetname", aSheet.name, -0.7116, "bottom" )
+                       + field( "Sheetfile", file, h + 0.5846, "top" ) + ")";
+
+    // older files do not know these two
+    if( c.style.version < 20250114 )
+    {
+        for( const char* drop : { "\t\t(show_name no)\n", "\t\t(do_not_autoplace no)\n" } )
+        {
+            for( size_t at = text.find( drop ); at != std::string::npos; at = text.find( drop ) )
+                text.erase( at, std::strlen( drop ) );
+        }
+    }
+
+    // pasting numbers the page, checks that the file does not hold itself and gives the parts of a file
+    // that is used again their own references
+    const std::string label = TrF( "Add sheet {0}", { aSheet.name } );
+
+    if( SchPasteItems( t, text.data(), text.size(), x, y, nullptr, err, label.c_str() ) <= 0 )
+    {
+        t.doc.Cancel();
+        return false;
+    }
+
+    if( aFile )
+        *aFile = file;
+
+    return true;
+}
+
+
+bool SchSetSheetName( SchEditTarget& t, int aSheet, const std::string& aName, std::string& err )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) || !checkIndex( aSheet, c.sc->sheets.size(), err ) )
+        return false;
+
+    const SchSheet& sh = c.sc->sheets[(size_t) aSheet];
+
+    if( aName.empty() )
+    {
+        err = Tr( "The sheet needs a name" );
+        return false;
+    }
+
+    if( aName == sh.name )
+    {
+        err = Tr( "No change" );
+        return false;
+    }
+
+    for( const SchSheet& other : c.sc->sheets )
+    {
+        if( &other != &sh && lowerText( other.name ) == lowerText( aName ) )
+        {
+            err = TrF( "There is already a sheet named {0} here", { aName } );
+            return false;
+        }
+    }
+
+    const int di = c.docItem( sh.item );
+
+    if( di < 0 )
+    {
+        err = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    return runEdit( t, err, [&]()
+    {
+        ItemTree           tree( c.body( di ) );
+        std::vector<Patch> p;
+
+        for( N k = tree.root.first(); k; k = k.next() )
+        {
+            if( k.isList() && k.head() == "property" && ( k.str( 0 ) == "Sheetname" || k.str( 0 ) == "Sheet name" ) )
+                setString( p, k.arg( 1 ), aName );
+        }
+
+        if( p.empty() )
+        {
+            err = Tr( "Item not found in the file" );
+            return false;
+        }
+
+        c.begin( TrF( "Rename sheet {0}", { sh.name } ) );
+        c.replace( di, tree.body, p );
+        c.commit();
+        return true;
+    } );
+}
+
+
+int SchMissingSheetPins( const Schematic& aSch, int aNode, int aSheet )
+{
+    return (int) labelsWithoutPin( aSch, aNode, aSheet ).size();
+}
+
+
+bool SchImportSheetPins( SchEditTarget& t, int aSheet, int* aAdded, std::string& err )
+{
+    if( aAdded )
+        *aAdded = 0;
+
+    Ctx c( t );
+
+    if( !c.Init( err ) || !checkIndex( aSheet, c.sc->sheets.size(), err ) )
+        return false;
+
+    const std::vector<const SchLabel*> labels = labelsWithoutPin( c.sch, t.sheet, aSheet );
+
+    if( labels.empty() )
+    {
+        err = Tr( "Every hierarchical label of this sheet has a pin" );
+        return false;
+    }
+
+    const SchSheet& sh = c.sc->sheets[(size_t) aSheet];
+    const int       di = c.docItem( sh.item );
+
+    if( di < 0 )
+    {
+        err = Tr( "Item not found in the file" );
+        return false;
+    }
+
+    // outputs go to the right side, the others to the left, two grid steps apart, below what is there
+    const double     step = 2.0 * SCH_GRID;
+    const double     left = sh.pos.x, right = sh.pos.x + sh.size.x;
+    double           bottom = sh.pos.y + sh.size.y;
+    std::vector<Pt>  taken;
+    std::vector<Pt>  added;
+    std::string      pins;
+    const double     first = gridSnap( sh.pos.y, SCH_GRID ) + step;
+
+    for( const SchSheetPin& pin : sh.pins )
+        taken.push_back( pin.pos );
+
+    auto freeRow = [&]( double aX )
+    {
+        for( double y = first;; y += step )
+        {
+            bool used = false;
+
+            for( const Pt& q : taken )
+                used = used || ( std::fabs( q.x - aX ) < 0.01 && std::fabs( q.y - y ) < step - 0.01 );
+
+            if( !used )
+                return y;
+        }
+    };
+
+    for( const SchLabel* L : labels )
+    {
+        bool onRight = L->shape == LabelShape::OUTPUT;
+
+        // a full side gives way to the other one before the sheet grows
+        if( freeRow( onRight ? right : left ) > bottom - step / 2.0 && freeRow( onRight ? left : right ) <= bottom - step / 2.0 )
+            onRight = !onRight;
+
+        const Pt p = roundIU( Pt( onRight ? right : left, freeRow( onRight ? right : left ) ) );
+        taken.push_back( p );
+        added.push_back( p );
+        bottom = std::max( bottom, p.y + step );
+
+        const std::string at = "(at " + num( p.x ) + " " + num( p.y ) + ( onRight ? " 0)" : " 180)" );
+        const std::string just = onRight ? "right" : "left";
+        const std::string head = "(pin " + QuoteString( L->text ) + " " + shapeWord( L->shape );
+        const Style&      st = c.style;
+
+        if( st.multiline )
+        {
+            pins += "\n" + st.in( 1 ) + head + "\n" + st.in( 2 ) + at + "\n" + st.in( 2 ) + st.uuid() + "\n" + st.in( 2 )
+                    + "(effects\n" + st.in( 3 ) + "(font\n" + st.in( 4 ) + "(size 1.27 1.27)\n" + st.in( 3 ) + ")\n"
+                    + st.in( 3 ) + "(justify " + just + ")\n" + st.in( 2 ) + ")\n" + st.in( 1 ) + ")";
+        }
+        else
+        {
+            pins += "\n" + st.in( 1 ) + head + " " + at + "\n" + st.in( 2 ) + "(effects (font (size 1.27 1.27)) (justify " + just
+                    + "))\n" + st.in( 2 ) + st.uuid() + "\n" + st.in( 1 ) + ")";
+        }
+    }
+
+    const double grow = bottom - ( sh.pos.y + sh.size.y );
+
+    return runEdit( t, err, [&]()
+    {
+        c.begin( TrF( "Import sheet pins of {0}", { sh.name } ) );
+        Geo                g = buildGeo( c );
+        ItemTree           tree( c.body( di ) );
+        std::vector<Patch> p;
+        N                  inst = tree.root.find( "instances" );
+        const size_t       end = inst ? inst.begin() : tree.root.end() - 1;
+        const size_t       at = wsStart( tree.body, end );
+        p.push_back( { at, at, pins } );
+
+        if( grow > 0.005 )
+        {
+            // the lower edge goes down, and what hangs on it
+            const double old = sh.pos.y + sh.size.y;
+
+            if( N size = tree.root.find( "size" ) )
+                setNumber( p, size.arg( 1 ), roundIU( sh.size.y + grow ) );
+
+            for( N k = tree.root.first(); k; k = k.next() )
+            {
+                if( !k.isList() || ( k.head() != "property" && k.head() != "pin" ) )
+                    continue;
+
+                N kat = k.find( "at" );
+
+                if( kat && kat.num( 1 ) > old - 0.01 )
+                    setNumber( p, kat.arg( 1 ), roundIU( kat.num( 1 ) + grow ) );
+            }
+        }
+
+        c.replace( di, tree.body, p );
+
+        for( const Pt& q : added )
+            g.anchors.push_back( { q, GAnchor::SHEET_PIN, aSheet } );
+
+        fixJunctions( g, added, true, false );
+        writeGeo( c, g );
+        c.commit();
+
+        if( aAdded )
+            *aAdded = (int) added.size();
+
+        return true;
+    } );
+}
+
+
+bool SchSetLabelShape( SchEditTarget& t, int aLabel, LabelShape aShape, std::string& err )
+{
+    Ctx c( t );
+
+    if( !c.Init( err ) || !checkIndex( aLabel, c.sc->labels.size(), err ) )
+        return false;
+
+    const SchLabel& L = c.sc->labels[(size_t) aLabel];
+    const int       di = c.docItem( L.item );
+
+    if( di < 0 || ( L.kind != SchLabel::HIERARCHICAL && L.kind != SchLabel::GLOBAL ) || L.shape == aShape )
+    {
+        err = di < 0 ? Tr( "Item not found in the file" ) : Tr( "No change" );
+        return false;
+    }
+
+    return runEdit( t, err, [&]()
+    {
+        c.begin( TrF( "Change label {0}", { L.text } ) );
+        ItemTree           tree( c.body( di ) );
+        std::vector<Patch> p;
+
+        if( N shape = tree.root.find( "shape" ) )
+            p.push_back( { shape.arg( 0 ).begin(), shape.arg( 0 ).end(), shapeWord( aShape ) } );
+
+        c.replace( di, tree.body, p );
+        c.commit();
+        return true;
+    } );
 }
 
 } // namespace kp

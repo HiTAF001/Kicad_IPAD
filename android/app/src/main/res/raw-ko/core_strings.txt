@@ -607,6 +607,16 @@ Annotate symbols: {0}	심볼 주석 지정: {0}
 Clipboard does not contain schematic items	클립보드에 회로도 항목이 없습니다
 Sub-sheet file not available: {0}	하위 시트 파일 없음: {0}
 Sheet {0} includes itself	시트 {0}이(가) 자기 자신을 포함합니다
+Add bus entry	버스 엔트리 추가
+Select a bus	버스를 선택하세요
+Take {0} out of the bus	버스에서 {0} 꺼내기
+The sheet needs a name	시트에 이름이 필요합니다
+Add sheet {0}	시트 {0} 추가
+There is already a sheet named {0} here	여기에 이미 {0}(이)라는 시트가 있습니다
+Rename sheet {0}	시트 {0} 이름 변경
+Every hierarchical label of this sheet has a pin	이 시트의 모든 계층 레이블에 핀이 있습니다
+Import sheet pins of {0}	시트 {0}의 핀 가져오기
+Change label {0}	레이블 {0} 변경
 Pin not connected	연결되지 않은 핀
 A pin with a "no connection" flag is connected	"연결 없음" 플래그가 있는 핀이 연결됨
 Unconnected "no connection" flag	연결되지 않은 "연결 없음" 플래그

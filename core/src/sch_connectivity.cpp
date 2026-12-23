@@ -1801,11 +1801,10 @@ std::string SheetPathName( const Schematic& aSch, int aSheet )
 }
 
 
-std::vector<std::string> BusMembers( const std::string& aLabel )
+static std::vector<std::string> busMembers( const std::string& aLabel, const Aliases& aAliases )
 {
     std::vector<std::string> out;
-    Aliases                  none;
-    auto                     schema = SchemaParser( none ).Parse( escapeNet( aLabel ) );
+    auto                     schema = SchemaParser( aAliases ).Parse( escapeNet( aLabel ) );
 
     if( !schema )
         return { aLabel };
@@ -1814,6 +1813,26 @@ std::vector<std::string> BusMembers( const std::string& aLabel )
         out.push_back( DisplayNetName( leaf.name ) );
 
     return out;
+}
+
+
+std::vector<std::string> BusMembers( const std::string& aLabel )
+{
+    return busMembers( aLabel, Aliases() );
+}
+
+
+std::vector<std::string> BusMembers( const Schematic& aSch, const std::string& aLabel )
+{
+    Aliases aliases;
+
+    for( const SchScreen& sc : aSch.screens )
+    {
+        for( const auto& [name, members] : sc.busAliases )
+            aliases.emplace( strip( name ), members );
+    }
+
+    return busMembers( aLabel, aliases );
 }
 
 

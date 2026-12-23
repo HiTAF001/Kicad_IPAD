@@ -184,6 +184,13 @@ add_test( NAME sch_edit_nets
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC_SCH} -DOUT=${CMAKE_BINARY_DIR}/sch_edit_nets
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_edit_nets.cmake )
 
+# A new sub-sheet, its pins and a bus through them.
+add_test( NAME sch_sheet_bus
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${CMAKE_SOURCE_DIR}/samples/calc/sym/kicad8.kicad_sch
+                  -DPARTS=${CMAKE_SOURCE_DIR}/samples/calc/sym/Parts.kicad_sym -DOUT=${CMAKE_BINARY_DIR}/sch_sheet_bus
+                  -P ${CMAKE_SOURCE_DIR}/tools/sch_sheet_bus.cmake )
+
 # Library symbols: KiCad's layout, derived symbols, and placing them on sheets of KiCad 8 to 10. The
 # expected files were checked against KiCad 10 (tools/oracle/sch_add_symbol.py).
 set( NETLOOM_SYM ${CMAKE_SOURCE_DIR}/samples/calc/sym )

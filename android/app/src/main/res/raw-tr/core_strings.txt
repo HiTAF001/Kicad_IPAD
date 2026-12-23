@@ -607,6 +607,16 @@ Annotate symbols: {0}	Sembolleri numaralandır: {0}
 Clipboard does not contain schematic items	Panoda şema öğesi yok
 Sub-sheet file not available: {0}	Alt sayfa dosyası yok: {0}
 Sheet {0} includes itself	{0} sayfası kendini içeriyor
+Add bus entry	Veriyolu girişi ekle
+Select a bus	Bir veriyolu seç
+Take {0} out of the bus	{0} netini veriyolundan çıkar
+The sheet needs a name	Sayfaya bir ad gerekli
+Add sheet {0}	{0} sayfasını ekle
+There is already a sheet named {0} here	Burada {0} adlı bir sayfa zaten var
+Rename sheet {0}	{0} sayfasını yeniden adlandır
+Every hierarchical label of this sheet has a pin	Bu sayfadaki her hiyerarşik etiketin bir pini var
+Import sheet pins of {0}	{0} sayfasının pinlerini al
+Change label {0}	{0} etiketini değiştir
 Pin not connected	Pin bağlı değil
 A pin with a "no connection" flag is connected	Bağlantısız işareti olan bir pin bağlı
 Unconnected "no connection" flag	Hiçbir şeye değmeyen bağlantısız işareti

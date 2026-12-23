@@ -607,6 +607,16 @@ Annotate symbols: {0}	标注符号：{0}
 Clipboard does not contain schematic items	剪贴板中没有原理图项目
 Sub-sheet file not available: {0}	子图纸文件不可用：{0}
 Sheet {0} includes itself	图纸 {0} 包含自身
+Add bus entry	添加总线入口
+Select a bus	请选择总线
+Take {0} out of the bus	从总线引出 {0}
+The sheet needs a name	图纸需要名称
+Add sheet {0}	添加图纸 {0}
+There is already a sheet named {0} here	此处已有名为 {0} 的图纸
+Rename sheet {0}	重命名图纸 {0}
+Every hierarchical label of this sheet has a pin	此图纸的每个层次标签都已有引脚
+Import sheet pins of {0}	导入图纸 {0} 的引脚
+Change label {0}	更改标签 {0}
 Pin not connected	引脚未连接
 A pin with a "no connection" flag is connected	带有“无连接”标志的引脚已连接
 Unconnected "no connection" flag	未连接的“无连接”标志
