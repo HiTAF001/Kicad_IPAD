@@ -148,6 +148,15 @@ final class SaveTests: NetloomTests {
 
         sleep(3)
         save.tap()
+
+        // the system asks when an earlier test left a file of that name there
+        let both = app.buttons["Keep Both"].firstMatch
+
+        if both.waitForExistence(timeout: 10) {
+            note("place: the name is taken, both are kept")
+            both.tap()
+        }
+
         let saved = unsaved.waitForNonExistence(timeout: 30)
         note("place: \(saved ? "saved" : "NOT SAVED")")
         picture("place-saved")
