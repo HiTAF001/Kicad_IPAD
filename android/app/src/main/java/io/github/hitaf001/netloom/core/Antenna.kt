@@ -70,6 +70,8 @@ class AntennaResult(
     val s11: DoubleArray,
     val cutX: DoubleArray,
     val cutY: DoubleArray,
+    /** false: the limit of steps came before the fields had died away. */
+    val settled: Boolean,
 )
 
 /** Owns a kp_antenna: it is freed only after a calculation on it has returned. */
@@ -275,6 +277,7 @@ class AntennaModel(private val scope: CoroutineScope) : AutoCloseable {
             s11 = numbers("s11"),
             cutX = numbers("cutX"),
             cutY = numbers("cutY"),
+            settled = o.optBoolean("settled", true),
         )
     }
 }

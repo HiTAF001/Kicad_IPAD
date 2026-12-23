@@ -20,6 +20,7 @@ From the left edge	Vasemmasta reunasta
 Enter a valid number	Anna kelvollinen luku
 The value must be between {0} and {1}	Arvon on oltava välillä {0}–{1}
 The edit could not be made.	Muutosta ei voitu tehdä.
+the calculation became unstable	laskenta muuttui epävakaaksi
 The antenna could not be calculated: {0}	Antennia ei voitu laskea: {0}
 This version cannot calculate fields	Tämä versio ei voi laskea kenttiä
 The zip archive is damaged	ZIP-arkisto on vioittunut

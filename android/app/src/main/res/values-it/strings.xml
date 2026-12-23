@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Crea il footprint</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Le prime misure vengono da formule. Il calcolo mostra come funziona l’antenna su questa scheda; l’accordo cambia le misure finché funziona alla frequenza.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Il calcolo vale per la scheda nuda. Un involucro, una batteria o una mano vicina sposta la frequenza: misura il dispositivo finito.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Il calcolo è terminato prima che i campi si estinguessero. Questi valori sono approssimativi.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Il pad 1 è l’alimentazione, il pad 2 la massa. Il contorno su User.Drawings è il piano di massa per cui valgono le misure.</string>
     <string name="t_unsaved_work">Lavoro non salvato</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom si è chiuso prima che queste modifiche fossero salvate.</string>

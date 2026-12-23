@@ -458,6 +458,7 @@ bool Antenna::solve( const Tell& aTell, double aQuality, int aThreads, AntennaRe
     m.quality = aQuality;
     m.end_db = 30.0;
     m.threads = aThreads;
+    m.steps = m_mostSteps;
 
     char       error[256] = { 0 };
     const auto tell = []( void* aContext, double aPart ) -> int32_t
@@ -466,7 +467,8 @@ bool Antenna::solve( const Tell& aTell, double aQuality, int aThreads, AntennaRe
 
     if( !r )
     {
-        aError = error[0] ? TrF( "The antenna could not be calculated: {0}", { error } ) : std::string();
+        const std::string why = strcmp( error, "unstable" ) ? error : Tr( "the calculation became unstable" );
+        aError = error[0] ? TrF( "The antenna could not be calculated: {0}", { why } ) : std::string();
         return false;
     }
 
@@ -533,11 +535,12 @@ bool Antenna::solve( const Tell& aTell, double aQuality, int aThreads, AntennaRe
 
     const double* n = nem_values( r, NEM_NUMBERS, &count );
 
-    if( count >= 5 )
+    if( count >= 6 )
     {
         aOut.cells = n[2];
         aOut.steps = n[3];
         aOut.seconds = n[4];
+        aOut.settled = n[5] > 0.5;
         aOut.directivity = n[0];
         aOut.efficiency = std::clamp( n[1], 0.0, 1.0 );
         aOut.gain = n[0] + 10.0 * std::log10( std::max( aOut.efficiency, 1e-6 ) );
@@ -1018,9 +1021,9 @@ std::string Antenna::ResultJson() const
     snprintf( buf, sizeof( buf ),
               "{\"valid\":true,\"frequency\":%.3f,\"best\":%.3f,\"bestDb\":%.2f,\"lower\":%.3f,\"upper\":%.3f,"
               "\"atDb\":%.2f,\"atR\":%.2f,\"atX\":%.2f,\"directivity\":%.2f,\"efficiency\":%.4f,\"gain\":%.2f,"
-              "\"cells\":%.0f,\"steps\":%.0f,\"seconds\":%.2f",
+              "\"cells\":%.0f,\"steps\":%.0f,\"seconds\":%.2f,\"settled\":%s",
               m_freq / 1e6, r.best / 1e6, r.bestDb, r.lower / 1e6, r.upper / 1e6, r.atDb, r.atR, r.atX, r.directivity,
-              r.efficiency, r.gain, r.cells, r.steps, r.seconds );
+              r.efficiency, r.gain, r.cells, r.steps, r.seconds, r.settled ? "true" : "false" );
     return std::string( buf ) + ",\"mhz\":" + listJson( mhz, 2 ) + ",\"s11\":" + listJson( r.s11, 3 )
            + ",\"resistance\":" + listJson( r.resistance, 2 ) + ",\"reactance\":" + listJson( r.reactance, 2 )
            + ",\"cutX\":" + listJson( cuts[0], 2 ) + ",\"cutY\":" + listJson( cuts[1], 2 ) + "}";

@@ -21,6 +21,7 @@
 "Enter a valid number" = "请输入有效数字";
 "The value must be between {0} and {1}" = "数值必须在 {0} 和 {1} 之间";
 "The edit could not be made." = "无法进行编辑。";
+"the calculation became unstable" = "计算变得不稳定";
 "The antenna could not be calculated: {0}" = "无法计算天线：{0}";
 "This version cannot calculate fields" = "此版本无法计算电磁场";
 "The zip archive is damaged" = "ZIP 压缩包已损坏";

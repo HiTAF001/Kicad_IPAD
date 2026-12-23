@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "처음 치수는 공식에서 나옵니다. 계산하면 이 보드에서 안테나가 어떻게 동작하는지 알 수 있고, 조정하면 원하는 주파수에서 동작할 때까지 치수가 바뀝니다.";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "패드 1은 급전, 패드 2는 접지입니다. User.Drawings의 윤곽선은 치수 계산에 쓰인 접지면입니다.";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "전자기장이 감쇠하기 전에 계산이 끝났습니다. 이 값은 대략적인 값입니다.";
 "Least reflection" = "최소 반사";
 "Band under −10 dB" = "−10 dB 이하 대역";
 "none" = "없음";

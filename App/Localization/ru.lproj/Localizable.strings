@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "Первые размеры берутся из формул. Расчёт показывает, как антенна работает на этой плате; настройка меняет размеры, пока она не заработает на нужной частоте.";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "Площадка 1 — питание, площадка 2 — земля. Контур на слое User.Drawings — земляной полигон, для которого рассчитаны размеры.";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "Расчёт завершился раньше, чем затухли поля. Эти значения приблизительны.";
 "Least reflection" = "Наименьшее отражение";
 "Band under −10 dB" = "Полоса ниже −10 дБ";
 "none" = "нет";

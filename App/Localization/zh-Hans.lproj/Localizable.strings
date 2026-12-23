@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "初始尺寸来自公式。计算可显示天线在此电路板上的表现；调谐会改变尺寸，直到天线工作在该频率。";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "焊盘 1 为馈电，焊盘 2 为地。User.Drawings 层上的轮廓是计算尺寸时所用的地平面。";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "计算在电磁场衰减之前就结束了，这些数值仅供粗略参考。";
 "Least reflection" = "最小反射";
 "Band under −10 dB" = "低于 −10 dB 的带宽";
 "none" = "无";

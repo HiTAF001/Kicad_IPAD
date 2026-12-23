@@ -6993,6 +6993,16 @@ extern "C" double kp_antenna_progress( const kp_antenna* antenna )
 }
 
 
+extern "C" void kp_antenna_limit_steps( kp_antenna* antenna, int32_t steps )
+{
+    if( !antenna )
+        return;
+
+    std::lock_guard<std::mutex> guard( antenna->lock );
+    antenna->antenna.LimitSteps( steps > 0 ? (uint32_t) steps : 0 );
+}
+
+
 extern "C" void kp_antenna_cancel( kp_antenna* antenna )
 {
     if( antenna )

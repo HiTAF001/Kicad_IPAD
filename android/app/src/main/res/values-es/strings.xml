@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Crear la huella</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Las primeras medidas salen de fórmulas. El cálculo muestra cómo funciona la antena en esta placa; la sintonización cambia las medidas hasta que funciona a la frecuencia.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">El cálculo es para la placa sola. Una caja, una batería o una mano cerca desplaza la frecuencia; mide el dispositivo terminado.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">El cálculo terminó antes de que los campos se extinguieran. Estos valores son aproximados.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">El pad 1 es la alimentación y el pad 2 la masa. El contorno en User.Drawings es el plano de masa para el que se calcularon las medidas.</string>
     <string name="t_unsaved_work">Trabajo sin guardar</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom se cerró antes de guardar estos cambios.</string>

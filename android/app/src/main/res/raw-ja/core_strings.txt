@@ -20,6 +20,7 @@ From the left edge	左端から
 Enter a valid number	有効な数値を入力してください
 The value must be between {0} and {1}	値は {0} から {1} の間にしてください
 The edit could not be made.	編集できませんでした。
+the calculation became unstable	計算が不安定になりました
 The antenna could not be calculated: {0}	アンテナを計算できませんでした: {0}
 This version cannot calculate fields	このバージョンでは電磁界を計算できません
 The zip archive is damaged	ZIP アーカイブが破損しています

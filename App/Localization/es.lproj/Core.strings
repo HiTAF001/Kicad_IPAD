@@ -21,6 +21,7 @@
 "Enter a valid number" = "Introduce un número válido";
 "The value must be between {0} and {1}" = "El valor debe estar entre {0} y {1}";
 "The edit could not be made." = "No se pudo realizar el cambio.";
+"the calculation became unstable" = "el cálculo se volvió inestable";
 "The antenna could not be calculated: {0}" = "No se pudo calcular la antena: {0}";
 "This version cannot calculate fields" = "Esta versión no puede calcular campos";
 "The zip archive is damaged" = "El archivo ZIP está dañado";

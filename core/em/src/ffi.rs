@@ -42,13 +42,14 @@ pub struct NemModel {
     quality: f64,
     end_db: f64,
     threads: i32,
+    steps: u32,
 }
 
 pub struct NemResult {
     impedance: Vec<f64>,
     reflection: Vec<f64>,
     pattern: Vec<f64>,
-    numbers: [f64; 5],
+    numbers: [f64; 6],
 }
 
 impl From<Results> for NemResult {
@@ -57,7 +58,14 @@ impl From<Results> for NemResult {
             impedance: r.z_in.concat(),
             reflection: r.s11.concat(),
             pattern: r.pattern,
-            numbers: [r.directivity, r.efficiency, r.cells as f64, r.steps as f64, r.seconds],
+            numbers: [
+                r.directivity,
+                r.efficiency,
+                r.cells as f64,
+                r.steps as f64,
+                r.seconds,
+                if r.settled { 1.0 } else { 0.0 },
+            ],
         }
     }
 }
@@ -124,6 +132,7 @@ pub unsafe extern "C" fn nem_solve(
         quality: m.quality,
         end_db: m.end_db,
         threads: m.threads.max(0) as usize,
+        steps: m.steps as u64,
     };
 
     // whatever the model is, the app must not go down with it

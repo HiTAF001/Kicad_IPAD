@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Footprint oluştur</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">İlk ölçüler formüllerden gelir. Hesap, antenin bu kartta nasıl çalıştığını gösterir; ayarlama, anten istenen frekansta çalışana kadar ölçüleri değiştirir.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Hesap çıplak kart içindir. Yakındaki kasa, pil ya da el frekansı kaydırır; bitmiş cihazı ölç.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Hesap, alanlar sönmeden bitti. Bu sayılar yaklaşıktır.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Pad 1 besleme, pad 2 topraktır. User.Drawings katmanındaki çerçeve, ölçülerin hesaplandığı toprak düzlemidir.</string>
     <string name="t_unsaved_work">Kaydedilmemiş iş</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Bu değişiklikler kaydedilmeden Netloom kapandı.</string>

@@ -638,4 +638,7 @@ if( NETLOOM_STEP_FOUND )
     add_test( NAME antenna_tuning COMMAND kpcli antenna ifa 2450 er=4.5 thickness=1.51 length=22.554 feed_at=4.079
               --tune --quality 0.6 --check )
     add_test( NAME antenna_monopole COMMAND kpcli antenna monopole 2450 --tune --quality 0.8 --check )
+    # the limit of steps comes long before the fields have died away: the result has to say so
+    add_test( NAME antenna_unfinished COMMAND kpcli antenna monopole 2450 --run --quality 0.5 --steps 1500 )
+    set_tests_properties( antenna_unfinished PROPERTIES PASS_REGULAR_EXPRESSION "\"settled\":false" )
 endif()

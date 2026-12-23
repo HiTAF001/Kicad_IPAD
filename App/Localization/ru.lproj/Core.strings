@@ -21,6 +21,7 @@
 "Enter a valid number" = "Введите корректное число";
 "The value must be between {0} and {1}" = "Значение должно быть от {0} до {1}";
 "The edit could not be made." = "Не удалось внести изменение.";
+"the calculation became unstable" = "расчёт стал неустойчивым";
 "The antenna could not be calculated: {0}" = "Не удалось рассчитать антенну: {0}";
 "This version cannot calculate fields" = "Эта версия не умеет рассчитывать поля";
 "The zip archive is damaged" = "ZIP-архив повреждён";

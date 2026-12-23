@@ -7,6 +7,7 @@ use csx::properties::{ConductingSheet, Material, PropertyKind};
 use csx::{ContinuousStructure, Primitive, Property};
 use ems::CompileOptions;
 use ems::compile::{PoleWeighting, SheetModel};
+use ems::engine::StopReason;
 use ems::nf2ff::Nf2ffBox;
 use ems::port::LumpedPort;
 use ems::prelude::*;
@@ -61,7 +62,12 @@ pub struct Model {
     /// The calculation ends when the energy has fallen by so much (dB).
     pub end_db: f64,
     pub threads: usize,
+    /// It ends after so many steps at the latest (0 = `MOST_STEPS`).
+    pub steps: u64,
 }
+
+/// A field that has not died away by then does not do so any more in a reasonable time.
+const MOST_STEPS: u64 = 400_000;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Results {
@@ -77,6 +83,8 @@ pub struct Results {
     pub cells: usize,
     pub steps: u64,
     pub seconds: f64,
+    /// The fields had died away at the end. Without it the numbers are rough.
+    pub settled: bool,
     pub warnings: Vec<String>,
 }
 
@@ -164,7 +172,7 @@ fn run(m: &Model, points: usize, tell: &mut Tell) -> std::result::Result<Option<
         .waveform(Waveform::gaussian(f0, width.max(0.2 * f0)))
         .boundaries(Boundaries::all(Boundary::pml(grid::PML)))
         .end_criteria(EndCriteria::energy_decay_db(-m.end_db))
-        .max_timesteps(400_000);
+        .max_timesteps(if m.steps > 0 { m.steps } else { MOST_STEPS });
 
     if m.threads > 0 {
         fdtd = fdtd.threads(m.threads);
@@ -216,6 +224,12 @@ fn run(m: &Model, points: usize, tell: &mut Tell) -> std::result::Result<Option<
     }
 
     if let Some(o) = result.outcome() {
+        // energy out of nothing: such numbers must not be shown as a result
+        if o.reason == StopReason::Diverged {
+            return Err("unstable".into());
+        }
+
+        out.settled = matches!(o.reason, StopReason::EnergyDecay { .. });
         out.steps = o.steps;
         out.seconds = o.elapsed.as_secs_f64();
     }

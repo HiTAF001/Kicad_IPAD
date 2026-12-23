@@ -147,7 +147,8 @@ Validation (using KiCad 7's own Python API as reference):
   constant 3 to 10; -13 dB at 10 and 1.6 mm, where the feed cannot come closer to the short), the patch at -17 dB or better on three, the monopole, which has no size for the match, at -14 dB or
   better on three. A phone (arm64) gives the same numbers as the PC. KiCad loads the footprints, its DRC
   finds no errors on boards made with them, and its zone fill keeps the clearance area free. This is a first design: a
-  case or a battery moves the frequency, so a finished device has to be measured. ctest: `antenna_*`.
+  case or a battery moves the frequency, so a finished device has to be measured. A calculation that reaches the limit of steps says
+  so (`"settled":false`), one whose fields grow is refused. ctest: `antenna_*`.
 - **Schematic clipboard** (`tools/oracle/sch_clipboard_check.py`, `kicad-cli` 10): copy writes KiCad's clipboard text (no header, `lib_symbols` first, instances relative to the copied sheet); KiCad loads it (`sch upgrade`) and every item equals the shifted original. Paste follows KiCad's default Paste (new UUIDs, a taken reference gets the smallest free number at or above it, library symbols renamed like KiCad when two differ, junctions where pasted wires land on wires, sheets with their sub-sheet instances): on all 92 schematics of the samples and KiCad 10 demos, 240/240 copies, 480/480 pastes and 388/388 netlists the same, no new duplicate references.
 - **Cross-probing** (`tools/oracle/cross_check.py`): which footprint belongs to which symbol, against the netlist `kicad-cli` exports (sheet path + UUID): 17 demos, 3907 of 4105 footprints linked, 0 differences. Schematic group rotate / mirror (`tools/oracle/sch_group_check.py`): netlist before and after the same, 54/54.
 - All edits undone → file byte-identical to original (ctest).

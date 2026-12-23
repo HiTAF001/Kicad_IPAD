@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "Les premières dimensions viennent de formules. Le calcul montre comment l’antenne fonctionne sur cette carte ; l’accord modifie les dimensions jusqu’à ce qu’elle fonctionne à la fréquence.";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "La pastille 1 est l’alimentation, la pastille 2 la masse. Le contour sur User.Drawings est le plan de masse pour lequel les dimensions ont été calculées.";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "Le calcul s’est arrêté avant que les champs ne se soient éteints. Ces valeurs sont approximatives.";
 "Least reflection" = "Réflexion minimale";
 "Band under −10 dB" = "Bande sous −10 dB";
 "none" = "aucune";

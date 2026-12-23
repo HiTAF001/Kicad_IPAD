@@ -298,8 +298,8 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    kart yüzünde: yüz başına 0,8–1 milyon üçgen, bütün parçalar 0,25 milyon (`kpcli render3d` `faces=`);
    TECNO Spark 20C'de 15 kare/s. Çare: uzaktan bakınca yuvarlak uçları kaba çizmek.
 2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
-   sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa ya da kararsızlaşırsa uygulama bunu söylemeli
-   (şimdi söylemiyor; `core/em` durma nedenini geri vermiyor).
+   sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
+   kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
 4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, şemadan BOM, alt sayfa ve veri yolu,
    çizim sayfası, hesap araçları, resimden serigrafiye.

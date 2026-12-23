@@ -815,6 +815,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Make the footprint" -> R.string.t_make_the_footprint
     "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." -> R.string.t_the_first_sizes_come_from_formulas_the_calculati
     "The calculation is for the bare board. A case, a battery or a hand nearby moves the frequency, so measure the finished device." -> R.string.t_the_calculation_is_for_the_bare_board_a_case_a_b
+    "The calculation ended before the fields had died away. Take these numbers as rough." -> R.string.t_the_calculation_ended_before_the_fields_had_died
     "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." -> R.string.t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o
     "Unsaved work" -> R.string.t_unsaved_work
     "Netloom ended before these changes were saved." -> R.string.t_netloom_ended_before_these_changes_were_saved

@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Luo footprint</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Ensimmäiset mitat tulevat kaavoista. Laskenta näyttää, miten antenni toimii tällä piirilevyllä; viritys muuttaa mittoja, kunnes se toimii taajuudella.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Laskenta koskee paljasta piirilevyä. Kotelo, akku tai käsi lähellä siirtää taajuutta, joten mittaa valmis laite.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Laskenta päättyi ennen kuin kentät olivat vaimenneet. Luvut ovat vain suuntaa antavia.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Nasta 1 on syöttö ja nasta 2 maa. User.Drawings-kerroksen ääriviiva on maataso, jolle mitat on laskettu.</string>
     <string name="t_unsaved_work">Tallentamaton työ</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom sulkeutui ennen kuin nämä muutokset tallennettiin.</string>

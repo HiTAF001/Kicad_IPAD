@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Footprint erstellen</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Die ersten Maße kommen aus Formeln. Die Berechnung zeigt, wie die Antenne auf dieser Platine arbeitet; beim Abstimmen werden die Maße geändert, bis sie bei der Frequenz arbeitet.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Die Berechnung gilt für die nackte Platine. Ein Gehäuse, ein Akku oder eine Hand in der Nähe verschiebt die Frequenz; miss deshalb das fertige Gerät.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Die Berechnung endete, bevor die Felder abgeklungen waren. Diese Werte sind nur grob.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Pad 1 ist die Speisung, Pad 2 die Masse. Der Umriss auf User.Drawings ist die Massefläche, für die die Maße gelten.</string>
     <string name="t_unsaved_work">Nicht gespeicherte Arbeit</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom wurde beendet, bevor diese Änderungen gespeichert waren.</string>

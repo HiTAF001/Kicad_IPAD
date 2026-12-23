@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency.";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for.";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "The calculation ended before the fields had died away. Take these numbers as rough.";
 "Least reflection" = "Least reflection";
 "Band under −10 dB" = "Band under −10 dB";
 "none" = "none";

@@ -21,6 +21,7 @@
 "Enter a valid number" = "Geçerli bir sayı gir";
 "The value must be between {0} and {1}" = "Değer {0} ile {1} arasında olmalı";
 "The edit could not be made." = "Düzenleme yapılamadı.";
+"the calculation became unstable" = "hesap kararsızlaştı";
 "The antenna could not be calculated: {0}" = "Anten hesaplanamadı: {0}";
 "This version cannot calculate fields" = "Bu sürüm alan hesabı yapamıyor";
 "The zip archive is damaged" = "Zip arşivi bozuk";

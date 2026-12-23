@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">풋프린트 만들기</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">처음 치수는 공식에서 나옵니다. 계산하면 이 보드에서 안테나가 어떻게 동작하는지 알 수 있고, 조정하면 원하는 주파수에서 동작할 때까지 치수가 바뀝니다.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">계산은 보드만을 기준으로 합니다. 가까운 케이스, 배터리, 손 때문에 주파수가 달라지므로 완성된 기기에서 측정하세요.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">전자기장이 감쇠하기 전에 계산이 끝났습니다. 이 값은 대략적인 값입니다.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">패드 1은 급전, 패드 2는 접지입니다. User.Drawings의 윤곽선은 치수 계산에 쓰인 접지면입니다.</string>
     <string name="t_unsaved_work">저장되지 않은 작업</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">이 변경 사항이 저장되기 전에 Netloom이 종료되었습니다.</string>

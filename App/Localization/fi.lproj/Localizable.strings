@@ -2,6 +2,7 @@
 
 "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." = "Ensimmäiset mitat tulevat kaavoista. Laskenta näyttää, miten antenni toimii tällä piirilevyllä; viritys muuttaa mittoja, kunnes se toimii taajuudella.";
 "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." = "Nasta 1 on syöttö ja nasta 2 maa. User.Drawings-kerroksen ääriviiva on maataso, jolle mitat on laskettu.";
+"The calculation ended before the fields had died away. Take these numbers as rough." = "Laskenta päättyi ennen kuin kentät olivat vaimenneet. Luvut ovat vain suuntaa antavia.";
 "Least reflection" = "Pienin heijastus";
 "Band under −10 dB" = "Kaista alle −10 dB";
 "none" = "ei ole";

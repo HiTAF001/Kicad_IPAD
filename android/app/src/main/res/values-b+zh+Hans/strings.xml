@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">生成封装</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">初始尺寸来自公式。计算可显示天线在此电路板上的表现；调谐会改变尺寸，直到天线工作在该频率。</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">计算仅针对裸板。附近的外壳、电池或手会使频率偏移，请对成品进行测量。</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">计算在电磁场衰减之前就结束了，这些数值仅供粗略参考。</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">焊盘 1 为馈电，焊盘 2 为地。User.Drawings 层上的轮廓是计算尺寸时所用的地平面。</string>
     <string name="t_unsaved_work">未保存的工作</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">在保存这些更改之前，Netloom 已关闭。</string>

@@ -6188,6 +6188,7 @@ static int checkAntenna( kp_antenna* aAntenna, int32_t aKind )
     // a monopole has no size for the match; -11 dB was once the inverted F's first design, tuning had failed
     check( value( "atDb" ) < ( aKind == KP_ANTENNA_MONOPOLE ? -10.0 : -14.0 ), "matched at its frequency" );
     check( value( "lower" ) < f && value( "upper" ) > f, "the band holds the frequency" );
+    check( result.find( "\"settled\":true" ) != std::string::npos, "the fields died away" );
     check( value( "efficiency" ) > 0.2 && value( "efficiency" ) <= 1.0, "efficiency" );
     check( value( "directivity" ) > least && value( "directivity" ) < 9.0, "directivity" );
 
@@ -6215,8 +6216,8 @@ static int checkAntenna( kp_antenna* aAntenna, int32_t aKind )
 }
 
 
-/// kpcli antenna KIND MHZ [key=value ...] [--run | --tune] [--check] [--quality Q] [--threads N] [--json] [--shape]
-///               [-o FILE]
+/// kpcli antenna KIND MHZ [key=value ...] [--run | --tune] [--check] [--quality Q] [--threads N] [--steps N]
+///               [--json] [--shape] [-o FILE]
 static int cmdAntenna( int argc, char** argv )
 {
     if( argc < 3 )
@@ -6258,6 +6259,8 @@ static int cmdAntenna( int argc, char** argv )
             quality = atof( argv[++i] );
         else if( arg == "--threads" && i + 1 < argc )
             threads = atoi( argv[++i] );
+        else if( arg == "--steps" && i + 1 < argc )
+            kp_antenna_limit_steps( a, atoi( argv[++i] ) );
         else if( arg == "-o" && i + 1 < argc )
             out = argv[++i];
         else if( eq == std::string::npos

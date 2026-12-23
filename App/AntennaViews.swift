@@ -56,6 +56,8 @@ struct AntennaResult: Decodable {
     /// dB under the strongest direction, every 5 degrees from straight up.
     var cutX: [Double]?
     var cutY: [Double]?
+    /// false: the limit of steps came before the fields had died away.
+    var settled: Bool?
 }
 
 /// Owns a kp_antenna. The core locks it: progress and cancel are for other threads while it runs.
@@ -477,6 +479,16 @@ private struct AntennaResultSections: View {
         let good = atDb <= -10
 
         Section {
+            if result.settled == false {
+                Label {
+                    Text("The calculation ended before the fields had died away. Take these numbers as rough.")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+                .font(.subheadline)
+            }
+
             if let x = result.mhz, let y = result.s11, x.count == y.count, x.count > 1 {
                 ReflectionChart(mhz: x, db: y, wanted: result.frequency ?? 0)
                     .frame(height: 210)

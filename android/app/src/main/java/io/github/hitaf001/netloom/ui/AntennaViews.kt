@@ -340,6 +340,20 @@ private fun ResultRows(result: AntennaResult) {
     val good = result.atDb <= -10
 
     GroupHeading(tr("Reflection (S11)"))
+    if (!result.settled) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(
+                NetloomIcons.Warning,
+                contentDescription = null,
+                tint = NetloomWarningOrange,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = tr("The calculation ended before the fields had died away. Take these numbers as rough."),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     if (result.mhz.size > 1 && result.mhz.size == result.s11.size) {
         ReflectionChart(mhz = result.mhz, db = result.s11, wanted = result.frequency)
     }

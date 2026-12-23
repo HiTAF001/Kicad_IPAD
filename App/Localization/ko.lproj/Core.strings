@@ -21,6 +21,7 @@
 "Enter a valid number" = "올바른 숫자를 입력하세요";
 "The value must be between {0} and {1}" = "값은 {0}에서 {1} 사이여야 합니다";
 "The edit could not be made." = "편집할 수 없습니다.";
+"the calculation became unstable" = "계산이 불안정해졌습니다";
 "The antenna could not be calculated: {0}" = "안테나를 계산할 수 없습니다: {0}";
 "This version cannot calculate fields" = "이 버전은 전자기장을 계산할 수 없습니다";
 "The zip archive is damaged" = "ZIP 압축 파일이 손상되었습니다";

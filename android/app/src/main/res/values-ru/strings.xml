@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Создать посадочное место</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Первые размеры берутся из формул. Расчёт показывает, как антенна работает на этой плате; настройка меняет размеры, пока она не заработает на нужной частоте.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Расчёт сделан для платы без корпуса. Корпус, батарея или рука рядом сдвигают частоту, поэтому измерьте готовое устройство.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Расчёт завершился раньше, чем затухли поля. Эти значения приблизительны.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Площадка 1 — питание, площадка 2 — земля. Контур на слое User.Drawings — земляной полигон, для которого рассчитаны размеры.</string>
     <string name="t_unsaved_work">Несохранённая работа</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom закрылся до сохранения этих изменений.</string>

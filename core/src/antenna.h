@@ -72,6 +72,7 @@ struct AntennaResult
     double              gain = 0.0;               ///< dBi, without the reflection
     std::vector<double> pattern;                  ///< directivity, theta 0..180 by phi 0..360, every 5 degrees
     double              cells = 0.0, steps = 0.0, seconds = 0.0;
+    bool                settled = false; ///< false: the limit of steps came before the fields had died away
 };
 
 class Antenna
@@ -98,6 +99,8 @@ public:
     /// False: stopped (aError is empty) or not possible.
     bool Run( bool aTune, double aQuality, int aThreads, const Tell& aTell, std::string& aError );
     const AntennaResult& Result() const { return m_result; }
+    /// End a calculation after so many steps at the latest, 0 = the usual limit.
+    void LimitSteps( uint32_t aSteps ) { m_mostSteps = aSteps; }
 
     /// The antenna as a .kicad_mod file; pad 1 is the feed, pad 2 the ground.
     std::string Footprint( const std::string& aName ) const;
@@ -134,6 +137,7 @@ private:
     double        m_freq; ///< Hz
     AntennaBoard  m_board;
     AntennaResult m_result;
+    uint32_t      m_mostSteps = 0;
 
     double m_width = 0.0;      ///< patch: across the feed
     double m_length = 0.0;     ///< patch: along the feed; the others: the long arm

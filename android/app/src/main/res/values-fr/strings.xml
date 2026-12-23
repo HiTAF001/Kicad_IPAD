@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">Créer l’empreinte</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Les premières dimensions viennent de formules. Le calcul montre comment l’antenne fonctionne sur cette carte ; l’accord modifie les dimensions jusqu’à ce qu’elle fonctionne à la fréquence.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Le calcul concerne la carte nue. Un boîtier, une batterie ou une main à proximité décale la fréquence : mesurez l’appareil fini.</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">Le calcul s’est arrêté avant que les champs ne se soient éteints. Ces valeurs sont approximatives.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">La pastille 1 est l’alimentation, la pastille 2 la masse. Le contour sur User.Drawings est le plan de masse pour lequel les dimensions ont été calculées.</string>
     <string name="t_unsaved_work">Travail non enregistré</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">Netloom s\'est fermé avant l\'enregistrement de ces modifications.</string>

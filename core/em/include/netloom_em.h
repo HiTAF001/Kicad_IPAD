@@ -47,6 +47,7 @@ typedef struct NemModel
     double         quality;  ///< 1: normal, 2: cells half the size
     double         end_db;   ///< the calculation ends when the energy has fallen by so much (30)
     int32_t        threads;  ///< 0: as many as the device has
+    uint32_t       steps;    ///< at most, 0: the usual limit
 } NemModel;
 
 /// Told 0..1 now and then; 0 stops the calculation.
@@ -54,7 +55,8 @@ typedef int32_t ( *NemTell )( void* aContext, double aPart );
 
 typedef struct NemResult NemResult;
 
-/// NULL when it was stopped (aError is empty then) or cannot be calculated.
+/// NULL when it was stopped (aError is empty then) or cannot be calculated; aError is "unstable" where the
+/// fields grew instead of dying away.
 NemResult* nem_solve( const NemModel* aModel, size_t aPoints, NemTell aTell, void* aContext, char* aError,
                       size_t aErrorSize );
 void nem_free( NemResult* aResult );
@@ -64,7 +66,8 @@ enum
     NEM_IMPEDANCE = 0, ///< real and imaginary part for each point of the band
     NEM_REFLECTION,    ///< S11, likewise
     NEM_PATTERN,       ///< directivity (linear) for theta 0..180 by phi 0..360 degrees, every 5 degrees
-    NEM_NUMBERS        ///< directivity (dBi), radiated over accepted power, cells, steps, seconds
+    NEM_NUMBERS        ///< directivity (dBi), radiated over accepted power, cells, steps, seconds, 1 = the
+                       ///< fields had died away, 0 = the limit of steps came first
 };
 
 const double* nem_values( const NemResult* aResult, int32_t aWhat, size_t* aCount );

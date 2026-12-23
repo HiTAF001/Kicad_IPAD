@@ -1702,11 +1702,14 @@ const char* kp_antenna_shape_json( kp_antenna* antenna );
  *  1 = done, 0 = cancelled, -1 = failed; the antenna is as before then. */
 int32_t     kp_antenna_run( kp_antenna* antenna, int32_t tune, double quality, int32_t threads, char* error,
                             size_t error_size );
+/** End a calculation after so many steps at the latest, 0 = the usual limit. */
+void        kp_antenna_limit_steps( kp_antenna* antenna, int32_t steps );
 /** These two may be called from any thread while kp_antenna_run works. */
 double      kp_antenna_progress( const kp_antenna* antenna ); /**< 0 .. 1 */
 void        kp_antenna_cancel( kp_antenna* antenna );
 /** {"valid":false}, or the reflection (mhz, s11 in dB), the impedance, the band under -10 dB, gain,
- *  efficiency and two cuts of the pattern (dB under the maximum, every 5 degrees from straight up). */
+ *  efficiency and two cuts of the pattern (dB under the maximum, every 5 degrees from straight up).
+ *  "settled":false: the fields had not died away when the calculation ended, the numbers are rough. */
 const char* kp_antenna_result_json( kp_antenna* antenna );
 /** The antenna as a .kicad_mod file: pad 1 is the feed, pad 2 the ground. name NULL or "": the default. */
 const char* kp_antenna_footprint( kp_antenna* antenna, const char* name, size_t* length );

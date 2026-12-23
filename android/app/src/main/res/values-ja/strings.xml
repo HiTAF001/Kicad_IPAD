@@ -809,6 +809,7 @@
     <string name="t_make_the_footprint">フットプリントを作成</string>
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">最初の寸法は計算式によるものです。計算すると、この基板でのアンテナの動作がわかります。調整すると、目的の周波数で動作するまで寸法が変わります。</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">計算は基板単体のものです。近くのケース、電池、手によって周波数がずれるため、完成した機器で測定してください。</string>
+    <string name="t_the_calculation_ended_before_the_fields_had_died">電磁界が減衰しきる前に計算が終わりました。これらの値はおおよそのものです。</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">パッド1が給電、パッド2がグランドです。User.Drawings の枠は、寸法計算の前提となるグランドプレーンです。</string>
     <string name="t_unsaved_work">未保存の作業</string>
     <string name="t_netloom_ended_before_these_changes_were_saved">これらの変更が保存される前に Netloom が終了しました。</string>
