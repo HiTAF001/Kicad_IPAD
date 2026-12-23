@@ -431,9 +431,9 @@
 "The hole must be smaller than the via diameter." = "孔径必须小于过孔直径。";
 "The hole must be smaller than the via diameter — check the values." = "孔径必须小于过孔直径 — 请检查数值。";
 "Where should it be saved?" = "保存到哪里？";
-"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Netloom 的文件夹位于“文件”App 的“我的 iPhone”或“我的 iPad”中。";
 "In Netloom's folder" = "Netloom 文件夹";
 "Choose a place…" = "选择位置…";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Netloom 的文件夹位于“文件”App 的“我的 iPhone”或“我的 iPad”中。";
 "All libraries" = "所有库";
 "Examples" = "示例";
 "No footprint libraries (.pretty folders) were found in this folder." = "此文件夹中未找到封装库（.pretty 文件夹）。";

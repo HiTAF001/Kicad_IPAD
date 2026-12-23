@@ -431,9 +431,9 @@
 "The hole must be smaller than the via diameter." = "Die Bohrung muss kleiner als der Via-Durchmesser sein.";
 "The hole must be smaller than the via diameter — check the values." = "Die Bohrung muss kleiner als der Via-Durchmesser sein — Werte prüfen.";
 "Where should it be saved?" = "Wo soll gesichert werden?";
-"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Die App „Dateien“ zeigt den Netloom-Ordner unter „Auf meinem iPhone“ oder „Auf meinem iPad“.";
 "In Netloom's folder" = "Im Netloom-Ordner";
 "Choose a place…" = "Ort auswählen …";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Die App „Dateien“ zeigt den Netloom-Ordner unter „Auf meinem iPhone“ oder „Auf meinem iPad“.";
 "All libraries" = "Alle Bibliotheken";
 "Examples" = "Beispiele";
 "No footprint libraries (.pretty folders) were found in this folder." = "In diesem Ordner wurden keine Footprint-Bibliotheken (.pretty-Ordner) gefunden.";

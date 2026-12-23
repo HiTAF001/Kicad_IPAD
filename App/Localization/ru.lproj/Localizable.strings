@@ -431,9 +431,9 @@
 "The hole must be smaller than the via diameter." = "Отверстие должно быть меньше диаметра переходного отверстия.";
 "The hole must be smaller than the via diameter — check the values." = "Отверстие должно быть меньше диаметра переходного отверстия — проверьте значения.";
 "Where should it be saved?" = "Куда сохранить?";
-"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Папка Netloom видна в приложении «Файлы» в разделе «На iPhone» или «На iPad».";
 "In Netloom's folder" = "В папку Netloom";
 "Choose a place…" = "Выбрать место…";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Папка Netloom видна в приложении «Файлы» в разделе «На iPhone» или «На iPad».";
 "All libraries" = "Все библиотеки";
 "Examples" = "Примеры";
 "No footprint libraries (.pretty folders) were found in this folder." = "В этой папке не найдено библиотек посадочных мест (папок .pretty).";

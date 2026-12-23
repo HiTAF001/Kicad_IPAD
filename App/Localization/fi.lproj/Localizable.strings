@@ -431,9 +431,9 @@
 "The hole must be smaller than the via diameter." = "Reiän on oltava vian halkaisijaa pienempi.";
 "The hole must be smaller than the via diameter — check the values." = "Reiän on oltava vian halkaisijaa pienempi — tarkista arvot.";
 "Where should it be saved?" = "Minne tallennetaan?";
-"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Tiedostot-appi näyttää Netloomin kansion kohdassa ”Omassa iPhonessa” tai ”Omassa iPadissa”.";
 "In Netloom's folder" = "Netloomin kansioon";
 "Choose a place…" = "Valitse sijainti…";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Tiedostot-appi näyttää Netloomin kansion kohdassa ”Omassa iPhonessa” tai ”Omassa iPadissa”.";
 "All libraries" = "Kaikki kirjastot";
 "Examples" = "Esimerkit";
 "No footprint libraries (.pretty folders) were found in this folder." = "Tästä kansiosta ei löytynyt footprint-kirjastoja (.pretty-kansioita).";
