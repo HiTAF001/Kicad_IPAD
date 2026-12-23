@@ -4343,7 +4343,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
 
-        viewModelScope.launch {
+        // Not Main.immediate: a small board can be built before this returns, and what an edit still sets after
+        // it was started (the drag preview, the edits that come next) would then come after its end.
+        viewModelScope.launch(Dispatchers.Main) {
             val result = loadOnBackground {
                 val rebuilt = when {
                     schDoc != null -> LoadedBoard.load(schDoc, sheet = sheet, name = name, fileSize = size)
@@ -6214,11 +6216,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The layers and the outline of a blank board, then the comparison with the schematic. */
     fun startBoard(layers: Int, width: Double, height: Double) {
+        val state = _uiState.value
+        if (!state.pcbNeedsStart || !state.canEdit) return // a second tap
         updatePcbAfterRebuild = true
-        if (perform(Reselect.None) { board, doc -> board.start(layers, width, height, doc) }) {
-            _uiState.update { it.copy(pcbNeedsStart = false, pcbUpdateRunning = true) }
-        } else {
+        _uiState.update { it.copy(pcbNeedsStart = false, pcbUpdateRunning = true) }
+        if (!perform(Reselect.None) { board, doc -> board.start(layers, width, height, doc) }) {
             updatePcbAfterRebuild = false
+            _uiState.update { it.copy(pcbNeedsStart = true, pcbUpdateRunning = false) }
         }
     }
 

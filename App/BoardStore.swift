@@ -4899,6 +4899,8 @@ final class BoardStore: ObservableObject {
 
     /// The layers and the outline of a blank board, then the comparison with the schematic.
     func startBoard(layers: Int, width: Double, height: Double) {
+        guard pcbNeedsStart, !isRebuilding else { return } // a second tap
+
         pcbNeedsStart = false
         pcbUpdateRunning = true
         updatePcbAfterRebuild = true
