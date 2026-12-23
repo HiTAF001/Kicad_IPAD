@@ -128,6 +128,11 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           # the telephone dark, the tablet light: both are looked at
           [ "${{ matrix.short }}" = iphone ] && xcrun simctl ui "$UDID" appearance dark
+          # started once before the tests: the very first start took longer than a test waits for it
+          xcrun simctl install "$UDID" "$(find Products -name Netloom.app | head -1)"
+          xcrun simctl launch "$UDID" io.github.hitaf001.netloom || true
+          sleep 20
+          xcrun simctl terminate "$UDID" io.github.hitaf001.netloom || true
           failed=0
           only=()
           for c in ${{ matrix.classes }}; do only+=("-only-testing:NetloomTouchTests/$c"); done
