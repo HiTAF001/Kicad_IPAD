@@ -12,7 +12,10 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
 class FileWriterTest {
 
@@ -40,17 +43,22 @@ class FileWriterTest {
         var backedUpName: String? = null
         var backedUpBytes: ByteArray? = null
 
-        override fun readExisting(): ByteArray? {
+        override fun openExisting(): InputStream? {
             steps.add("readExisting")
             readExistingError?.let { throw it }
-            return content?.copyOf()
+            return content?.let { ByteArrayInputStream(it.copyOf()) }
         }
 
-        override fun save(fileName: String, data: ByteArray): Boolean {
+        override fun save(fileName: String, previous: InputStream): File? {
             steps.add("backup")
             backedUpName = fileName
-            backedUpBytes = data.copyOf()
-            return backupSucceeds
+            val bytes = previous.readBytes()
+            backedUpBytes = bytes
+            if (!backupSucceeds || bytes.isEmpty()) return null
+            return File.createTempFile("netloom", ".backup").apply {
+                deleteOnExit()
+                writeBytes(bytes)
+            }
         }
 
         override fun write(data: ByteArray) {
@@ -62,16 +70,16 @@ class FileWriterTest {
             content = data.copyOf()
         }
 
-        override fun readBack(): ByteArray {
+        override fun holds(data: ByteArray): Boolean {
             steps.add("readBack")
             readBackError?.let { throw it }
-            return (readBackOverride ?: content ?: ByteArray(0)).copyOf()
+            return FileWriter.sameContent(ByteArrayInputStream(readBackOverride ?: content ?: ByteArray(0)), data)
         }
 
-        override fun restore(data: ByteArray) {
+        override fun restore(previous: InputStream) {
             steps.add("restore")
             restoreError?.let { throw it }
-            content = data.copyOf()
+            content = previous.readBytes()
         }
     }
 
@@ -179,7 +187,8 @@ class FileWriterTest {
             assertFalse(msg.contains(messages.restoreFailedWithBackup))
         }
 
-        assertEquals(listOf("readExisting", "backup", "write", "restore"), store.steps)
+        // without a backup the bytes are read once more and kept in memory
+        assertEquals(listOf("readExisting", "backup", "readExisting", "write", "restore"), store.steps)
     }
 
     @Test
@@ -245,7 +254,7 @@ class FileWriterTest {
             messages = messages,
         )
 
-        assertEquals(listOf("readExisting", "write", "readBack"), store.steps)
+        assertEquals(listOf("readExisting", "readExisting", "write", "readBack"), store.steps)
         assertArrayEquals(newBytes, store.content)
     }
 
@@ -271,7 +280,7 @@ class FileWriterTest {
             assertEquals("Write error", e.message)
         }
 
-        assertEquals(listOf("readExisting", "write"), store.steps)
+        assertEquals(listOf("readExisting", "readExisting", "write"), store.steps)
     }
 
     @Test
@@ -339,10 +348,10 @@ class FileWriterTest {
             val saved = BackupStorage.saveToDir(
                 backupDir = dir,
                 fileName = "sub/board_$i.kicad_pcb",
-                data = "snapshot-$i".toByteArray(),
+                previous = ByteArrayInputStream("snapshot-$i".toByteArray()),
                 nowMs = baseMs + i * 1_000L,
             )
-            assertTrue(saved)
+            assertNotNull(saved)
         }
 
         val files = dir.listFiles()?.sortedBy { it.name }
@@ -357,6 +366,49 @@ class FileWriterTest {
             assertNotNull("Unexpected backup file name: ${f.name}", match)
             assertEquals(expectedNum.toString(), match!!.groupValues[1])
             assertEquals("snapshot-$expectedNum", f.readText())
+        }
+    }
+    @Test
+    fun withoutBackupTheOldBytesComeBackFromMemory() {
+        val oldBytes = "old content".toByteArray()
+        val store = FakeStore(initial = oldBytes, readBackOverride = "corrupted".toByteArray(), backupSucceeds = false)
+
+        try {
+            FileWriter.safeOverwrite("new content".toByteArray(), "board.kicad_pcb", store, store, messages)
+            fail("Expected IOException")
+        } catch (e: IOException) {
+            assertEquals(messages.verifyFailed, e.message)
+        }
+
+        assertArrayEquals(oldBytes, store.content)
+    }
+
+    /** The clock was set back: the newest copy has the oldest name, and it is the one that is needed. */
+    @Test
+    fun theCopyJustMadeIsNeverPruned() {
+        val dir = tempFolder.newFolder("clock")
+        val baseMs = 1_770_000_000_000L
+        for (i in 0 until 10) {
+            BackupStorage.saveToDir(dir, "a.kicad_pcb", ByteArrayInputStream(byteArrayOf(1)), baseMs + i * 1_000L)
+        }
+
+        val saved = BackupStorage.saveToDir(dir, "a.kicad_pcb", ByteArrayInputStream(byteArrayOf(7)), baseMs - 86_400_000L)
+
+        assertArrayEquals(byteArrayOf(7), saved!!.readBytes())
+        assertEquals(10, dir.listFiles()!!.size)
+    }
+
+    @Test
+    fun sameContentSeesEveryDifference() {
+        val data = ByteArray(200_000) { (it * 31).toByte() }
+        fun same(other: ByteArray) = FileWriter.sameContent(ByteArrayInputStream(other), data)
+
+        assertTrue(same(data.copyOf()))
+        assertFalse(same(data.copyOf(data.size - 1)))
+        assertFalse(same(data.copyOf(data.size + 1)))
+        assertFalse(same(ByteArray(0)))
+        for (at in listOf(0, 65_535, 65_536, data.size - 1)) {
+            assertFalse(same(data.copyOf().also { it[at] = (it[at] + 1).toByte() }))
         }
     }
 }

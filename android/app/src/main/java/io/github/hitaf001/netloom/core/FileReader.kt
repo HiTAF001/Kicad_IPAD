@@ -9,8 +9,9 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
-import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 
 /** Project files read from SAF along with the source URI of each file (for saving and watching). */
 data class ProjectReadResult(
@@ -367,20 +368,59 @@ object FileReader {
             null
         } ?: throw NetloomException(context.tr("The file could not be read."))
 
-        return stream.use { input ->
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(16 * 1024)
-            var total = 0L
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                total += read.toLong()
-                if (total > maxBytes) {
-                    throw NetloomException(context.tr("The selected files are too large."))
-                }
-                out.write(buffer, 0, read)
-            }
-            out.toByteArray()
-        }
+        return stream.use { readWhole(it, maxBytes) }
+            ?: throw NetloomException(context.tr("The selected files are too large."))
     }
 }
+
+/**
+ * All bytes of [input], null when there are more than [maxBytes].
+ *
+ * A growing buffer needs up to three times the file (a 90 MB board does not fit into a heap of 256 MB
+ * that way), so the first piece is as long as the stream says it is; for a file it is the only one.
+ */
+internal fun readWhole(input: InputStream, maxBytes: Long = Int.MAX_VALUE.toLong()): ByteArray? {
+    val said = try {
+        input.available()
+    } catch (_: IOException) {
+        0
+    }
+    if (said > maxBytes) return null
+
+    val pieces = ArrayList<ByteArray>()
+    var piece = ByteArray(maxOf(said, 1))
+    var used = 0
+    var total = 0L
+
+    while (true) {
+        if (used == piece.size) {
+            // full: is there more?
+            val next = input.read()
+            if (next < 0) break
+            pieces.add(piece)
+            piece = ByteArray(READ_PIECE_BYTES)
+            piece[0] = next.toByte()
+            used = 1
+            total++
+        } else {
+            val n = input.read(piece, used, piece.size - used)
+            if (n < 0) break
+            used += n
+            total += n.toLong()
+        }
+        if (total > maxBytes) return null
+    }
+
+    if (pieces.isEmpty()) return if (used == piece.size) piece else piece.copyOf(used)
+
+    val whole = ByteArray(total.toInt())
+    var at = 0
+    for (full in pieces) {
+        full.copyInto(whole, at)
+        at += full.size
+    }
+    piece.copyInto(whole, at, 0, used)
+    return whole
+}
+
+private const val READ_PIECE_BYTES = 1024 * 1024

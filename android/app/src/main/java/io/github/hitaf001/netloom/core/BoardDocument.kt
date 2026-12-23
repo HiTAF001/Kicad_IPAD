@@ -7,7 +7,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import io.github.hitaf001.netloom.tr
-import java.io.ByteArrayOutputStream
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -137,7 +137,11 @@ class BoardDocument private constructor(handle: Long) : AutoCloseable {
     }
 
     /** Full file contents serialized to memory, ready to be written to an output stream. */
-    fun text(): ByteArray = withHandleOrNull { NativeCore.docText(it) } ?: ByteArray(0)
+    fun text(): ByteArray = try {
+        withHandleOrNull { NativeCore.docText(it) } ?: ByteArray(0)
+    } catch (_: OutOfMemoryError) {
+        ByteArray(0) // for the callers the same as a document that cannot be read just now
+    }
 
     companion object {
         private const val FLAG_MODIFIED = 1
@@ -174,15 +178,19 @@ class WriteAccessDeniedException(message: String, cause: Throwable? = null) : Ex
 
 /** Minimal document I/O contract used by [FileWriter.safeOverwrite] so its step order can be unit tested. */
 internal interface DocumentIO {
-    fun readExisting(): ByteArray?
+    /** The file as it is now, null when it cannot be read. */
+    fun openExisting(): InputStream?
     fun write(data: ByteArray)
-    fun readBack(): ByteArray
-    fun restore(data: ByteArray)
+
+    /** Whether the file, read again, has exactly these bytes. */
+    fun holds(data: ByteArray): Boolean
+    fun restore(previous: InputStream)
 }
 
 /** Persists the pre-overwrite bytes of a file in private storage. */
 internal interface BackupSink {
-    fun save(fileName: String, data: ByteArray): Boolean
+    /** The copy that was made; null when that failed or there was nothing to copy. */
+    fun save(fileName: String, previous: InputStream): File?
 }
 
 /** Localized messages used by [FileWriter.safeOverwrite]. */
@@ -199,6 +207,7 @@ internal data class SafeWriteMessages(
 internal object BackupStorage {
     private const val MAX_BACKUPS = 10
     private const val MAX_NAME_LENGTH = 120
+    private const val COPY_BUFFER_BYTES = 64 * 1024
     private val lock = Any()
     private val sequence = AtomicLong(0L)
 
@@ -207,12 +216,12 @@ internal object BackupStorage {
     fun saveToDir(
         backupDir: File,
         fileName: String,
-        data: ByteArray,
+        previous: InputStream,
         nowMs: Long = System.currentTimeMillis(),
-    ): Boolean {
+    ): File? {
         synchronized(lock) {
             if (!backupDir.exists() && !backupDir.mkdirs() && !backupDir.isDirectory) {
-                return false
+                return null
             }
             val timestamp = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(Date(nowMs))
             val safeName = sanitizeName(fileName)
@@ -220,24 +229,27 @@ internal object BackupStorage {
             val target = File(backupDir, "${timestamp}-${String.format(Locale.US, "%06d", seq)}_${safeName}")
             val tmp = File(backupDir, ".tmp-${System.nanoTime()}")
             try {
-                tmp.writeBytes(data)
-                if (!tmp.renameTo(target)) {
-                    target.writeBytes(data)
+                val size = tmp.outputStream().use { previous.copyTo(it, COPY_BUFFER_BYTES) }
+                if (size == 0L || !tmp.renameTo(target)) {
                     tmp.delete()
+                    return null
                 }
             } catch (_: Exception) {
                 tmp.delete()
-                return false
+                return null
             }
-            prune(backupDir)
-            return true
+            prune(backupDir, keep = target)
+            return target
         }
     }
 
-    private fun prune(backupDir: File) {
+    /** [keep] is still needed, even when the clock was set back and its name sorts as an old one. */
+    private fun prune(backupDir: File, keep: File) {
         val files = backupDir.listFiles { f -> f.isFile && !f.name.startsWith(".") } ?: return
         if (files.size <= MAX_BACKUPS) return
-        files.sortWith(compareByDescending<File> { it.name }.thenByDescending { it.lastModified() })
+        files.sortWith(
+            compareByDescending<File> { it == keep }.thenByDescending { it.name }.thenByDescending { it.lastModified() },
+        )
         for (i in MAX_BACKUPS until files.size) {
             files[i].delete()
         }
@@ -259,9 +271,12 @@ internal object BackupStorage {
  * Writes serialized files back through a Storage Access Framework URI using safe overwrite:
  * back up existing bytes, write with `"wt"`, verify by reading back once, and restore the previous
  * bytes if writing or verification fails.
+ *
+ * A board can have 90 MB and an app's heap 256 MB: next to the new text no second copy of the file is
+ * held in memory. The old one goes to the backup piece by piece, and is compared and restored that way.
  */
 object FileWriter {
-    private const val WRITE_CHUNK_BYTES = 8192
+    private const val CHUNK_BYTES = 64 * 1024
 
     /** Returns true when the SAF URI grants write permission and advertises write support. */
     fun canWrite(context: Context, uri: Uri): Boolean {
@@ -295,17 +310,21 @@ object FileWriter {
         }
         val io = ContentResolverDocumentIO(context, uri, messages.writeFailed)
         val backup = object : BackupSink {
-            override fun save(fileName: String, data: ByteArray): Boolean =
-                BackupStorage.saveToDir(BackupStorage.dir(context), fileName, data)
+            override fun save(fileName: String, previous: InputStream): File? =
+                BackupStorage.saveToDir(BackupStorage.dir(context), fileName, previous)
         }
-        safeOverwrite(
-            data = data,
-            fileName = fileName,
-            io = io,
-            backup = backup,
-            messages = messages,
-            allowEmpty = allowEmpty,
-        )
+        try {
+            safeOverwrite(
+                data = data,
+                fileName = fileName,
+                io = io,
+                backup = backup,
+                messages = messages,
+                allowEmpty = allowEmpty,
+            )
+        } catch (e: OutOfMemoryError) {
+            throw IOException(context.tr("Out of memory."), e)
+        }
     }
 
     internal fun safeOverwrite(
@@ -320,46 +339,69 @@ object FileWriter {
             throw IOException(messages.writeFailed)
         }
 
-        val previous: ByteArray? = try {
-            io.readExisting()
-        } catch (_: Exception) {
-            null
-        }
-
-        val hasBackup = if (previous != null && previous.isNotEmpty()) {
-            try {
-                backup.save(fileName, previous)
-            } catch (_: Exception) {
-                false
-            }
-        } else {
-            false
-        }
+        val previous = keepPrevious(io, backup, fileName)
 
         try {
             io.write(data)
         } catch (e: WriteAccessDeniedException) {
             throw e
         } catch (e: Exception) {
-            throw handleWriteFailure(io, previous, hasBackup, e, messages)
+            throw handleWriteFailure(io, previous, e, messages)
         }
 
-        val readBack: ByteArray? = try {
-            io.readBack()
+        val differs = try {
+            !io.holds(data)
+        } catch (_: Exception) {
+            false // it cannot be read just now, which says nothing about what was written
+        }
+
+        if (differs) {
+            throw handleWriteFailure(io, previous, IOException(messages.verifyFailed), messages)
+        }
+    }
+
+    /** What the file held before: the backup, or the bytes themselves when there is no backup. */
+    private class Previous(val backup: File?, private val bytes: ByteArray?) {
+        fun open(): InputStream = backup?.inputStream() ?: ByteArrayInputStream(bytes ?: ByteArray(0))
+    }
+
+    /** Null when the file cannot be read. */
+    private fun keepPrevious(io: DocumentIO, backup: BackupSink, fileName: String): Previous? {
+        val copy = try {
+            val existing = io.openExisting() ?: return null
+            existing.use { backup.save(fileName, it) }
         } catch (_: Exception) {
             null
         }
+        if (copy != null) return Previous(copy, null)
 
-        if (readBack != null && !readBack.contentEquals(data)) {
-            val mismatch = IOException(messages.verifyFailed)
-            throw handleWriteFailure(io, previous, hasBackup, mismatch, messages)
+        return try {
+            io.openExisting()?.use { readWhole(it) }?.let { Previous(null, it) }
+        } catch (_: Exception) {
+            null
+        } catch (_: OutOfMemoryError) {
+            null
+        }
+    }
+
+    /** Whether [input] gives exactly the bytes of [data]. */
+    internal fun sameContent(input: InputStream, data: ByteArray): Boolean {
+        val buffer = ByteArray(CHUNK_BYTES)
+        var at = 0
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return at == data.size
+            if (n > data.size - at) return false
+            for (i in 0 until n) {
+                if (buffer[i] != data[at + i]) return false
+            }
+            at += n
         }
     }
 
     private fun handleWriteFailure(
         io: DocumentIO,
-        previous: ByteArray?,
-        hasBackup: Boolean,
+        previous: Previous?,
         failure: Exception,
         messages: SafeWriteMessages,
     ): IOException {
@@ -372,14 +414,14 @@ object FileWriter {
             }
         }
         return try {
-            io.restore(previous)
+            previous.open().use { io.restore(it) }
             if (failure is IOException && !failure.message.isNullOrBlank()) {
                 failure
             } else {
                 IOException(base, failure)
             }
         } catch (restoreError: Exception) {
-            val suffix = if (hasBackup) messages.restoreFailedWithBackup else messages.restoreFailedNoBackup
+            val suffix = if (previous.backup != null) messages.restoreFailedWithBackup else messages.restoreFailedNoBackup
             IOException("$base $suffix", failure).apply {
                 addSuppressed(restoreError)
             }
@@ -391,25 +433,22 @@ object FileWriter {
         private val uri: Uri,
         private val writeFailed: String,
     ) : DocumentIO {
-        override fun readExisting(): ByteArray? {
-            val stream = context.contentResolver.openInputStream(uri) ?: return null
-            return stream.use { readAllBytes(it) }
-        }
+        override fun openExisting(): InputStream? = context.contentResolver.openInputStream(uri)
 
         override fun write(data: ByteArray) {
-            writeRaw(data)
+            writeRaw(ByteArrayInputStream(data))
         }
 
-        override fun readBack(): ByteArray {
+        override fun holds(data: ByteArray): Boolean {
             val stream = context.contentResolver.openInputStream(uri) ?: throw IOException(writeFailed)
-            return stream.use { readAllBytes(it) }
+            return stream.use { sameContent(it, data) }
         }
 
-        override fun restore(data: ByteArray) {
-            writeRaw(data)
+        override fun restore(previous: InputStream) {
+            writeRaw(previous)
         }
 
-        private fun writeRaw(data: ByteArray) {
+        private fun writeRaw(content: InputStream) {
             val stream = try {
                 context.contentResolver.openOutputStream(uri, "wt")
             } catch (e: SecurityException) {
@@ -425,25 +464,9 @@ object FileWriter {
             } ?: throw IOException(writeFailed)
 
             stream.use { out ->
-                var offset = 0
-                while (offset < data.size) {
-                    val len = minOf(WRITE_CHUNK_BYTES, data.size - offset)
-                    out.write(data, offset, len)
-                    offset += len
-                }
+                content.copyTo(out, CHUNK_BYTES)
                 out.flush()
             }
-        }
-
-        private fun readAllBytes(input: InputStream): ByteArray {
-            val out = ByteArrayOutputStream()
-            val buf = ByteArray(WRITE_CHUNK_BYTES)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                if (n > 0) out.write(buf, 0, n)
-            }
-            return out.toByteArray()
         }
     }
 
