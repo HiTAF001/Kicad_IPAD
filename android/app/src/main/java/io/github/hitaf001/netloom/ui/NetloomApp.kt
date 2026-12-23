@@ -338,7 +338,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenPanel = viewModel::togglePanel,
                             onUpdatePcb = viewModel::planPcbUpdate,
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
-                            onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+                            onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
+                            onAntenna = { viewModel.openPlacement(PlacementSheet.ANTENNA) },
                             onHome = viewModel::closeProject,
                         )
                         val board = state.board
@@ -712,7 +713,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenFiles = openFiles,
                             onOpenFolder = openFolder,
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
-                            onNewPart = { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+                            onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
                             onOpenRecent = { viewModel.openRecent(it) },
                             onOpenSample = viewModel::openSample,
@@ -845,6 +846,16 @@ fun NetloomApp(viewModel: BoardViewModel) {
             isWide = LocalConfiguration.current.screenWidthDp >= 700,
             onChooseLibraryFolder = chooseLibraryFolder,
         )
+        state.partEditor?.let { editor ->
+            PartEditorDialog(
+                model = editor,
+                isWide = LocalConfiguration.current.screenWidthDp >= 700,
+                canPlace = viewModel.canPlacePart,
+                onPlace = viewModel::placePart,
+                onClose = viewModel::closePartEditor,
+                demo = state.partDemo,
+            )
+        }
         val pendingLabel = state.pendingSchematicLabel
         if (pendingLabel != null) {
             AddLabelDialog(
@@ -1228,6 +1239,7 @@ private fun NetloomTopBar(
     onUpdatePcb: () -> Unit,
     onNewBoard: () -> Unit,
     onNewPart: () -> Unit,
+    onAntenna: () -> Unit,
     onHome: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
@@ -1338,6 +1350,16 @@ private fun NetloomTopBar(
                             onClick = {
                                 showOpenMenu = false
                                 onOpenPanel(ActivePanel.IMPEDANCE)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Antenna")) },
+                            leadingIcon = {
+                                Icon(NetloomIcons.Antenna, contentDescription = null, modifier = Modifier.size(20.dp))
+                            },
+                            onClick = {
+                                showOpenMenu = false
+                                onAntenna()
                             },
                         )
                     }
@@ -1959,6 +1981,16 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onOpenPanel(ActivePanel.IMPEDANCE)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Antenna")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Antenna, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onAntenna()
                                 },
                             )
 

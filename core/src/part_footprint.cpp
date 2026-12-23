@@ -1738,7 +1738,8 @@ std::vector<PartProblem> FootprintEditor::Check()
         if( p.attr != PadAttr::NPTH && copper && p.number.empty() )
             tell( Tr( "A copper pad has no number, so no pin of a symbol can connect to it" ), me );
 
-        if( copper && p.attr != PadAttr::NPTH && !p.castellated
+        // KiCad's antennas have "connect" pads under the mask: nothing is soldered to them
+        if( copper && p.attr != PadAttr::NPTH && p.attr != PadAttr::CONN && !p.castellated
             && std::none_of( p.layers.begin(), p.layers.end(),
                              [&]( int l ) { return b.layers[(size_t) l].kind == LayerKind::MASK; } ) )
         {

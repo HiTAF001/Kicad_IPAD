@@ -142,6 +142,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Reference (e.g. R12)" -> R.string.t_reference_e_g_r12
     "Value (e.g. 10k)" -> R.string.t_value_e_g_10k
     "Width" -> R.string.t_width
+    "Grid" -> R.string.t_grid_2
     "Undo: %@" -> R.string.t_undo_2
     "Redo" -> R.string.t_redo
     "Redo: %@" -> R.string.t_redo_2
@@ -754,5 +755,66 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Corner of the sheet" -> R.string.t_corner_of_the_sheet
     "For mechanical design, such as an enclosure: Fusion, FreeCAD, SolidWorks and other CAD programs open STEP files. The board is exact; round parts are made of small flat faces." -> R.string.t_for_mechanical_design_such_as_an_enclosure_fusio
     "The STEP file could not be made." -> R.string.t_the_step_file_could_not_be_made
+    "Tap where the pad goes; numbers count on" -> R.string.t_tap_where_the_pad_goes_numbers_count_on
+    "Tap where a wire meets the pin; numbers count on" -> R.string.t_tap_where_a_wire_meets_the_pin_numbers_count_on
+    "Tap where the text goes" -> R.string.t_tap_where_the_text_goes
+    "Tap the start of the line" -> R.string.t_tap_the_start_of_the_line
+    "Tap the next point; tap the last one again to finish" -> R.string.t_tap_the_next_point_tap_the_last_one_again_to_fin
+    "Tap a corner of the rectangle" -> R.string.t_tap_a_corner_of_the_rectangle
+    "Tap the opposite corner" -> R.string.t_tap_the_opposite_corner
+    "Tap the centre of the circle" -> R.string.t_tap_the_centre_of_the_circle
+    "Tap a point on the circle" -> R.string.t_tap_a_point_on_the_circle
+    "Tap the start of the arc" -> R.string.t_tap_the_start_of_the_arc
+    "Tap a point in the middle of the arc" -> R.string.t_tap_a_point_in_the_middle_of_the_arc
+    "Tap the end of the arc" -> R.string.t_tap_the_end_of_the_arc
+    "Tap the corners of the polygon" -> R.string.t_tap_the_corners_of_the_polygon
+    "Tap the next corner, or the first one to finish" -> R.string.t_tap_the_next_corner_or_the_first_one_to_finish
+    "Choose project folder" -> R.string.t_choose_project_folder
+    "The part goes into this library of the project; the library table gets a row for it." -> R.string.t_the_part_goes_into_this_library_of_the_project_t
+    "Symbols of the file" -> R.string.t_symbols_of_the_file
+    "Place on the board" -> R.string.t_place_on_the_board
+    "Place on the schematic" -> R.string.t_place_on_the_schematic
+    "Add to project…" -> R.string.t_add_to_project_2
+    "Tap items to add or remove them, or drag a rectangle" -> R.string.t_tap_items_to_add_or_remove_them_or_drag_a_rectan
+    "Copies in rows" -> R.string.t_copies_in_rows
+    "Properties" -> R.string.t_properties
+    "Items" -> R.string.t_items
+    "Check" -> R.string.t_check
+    "Nothing to correct was found." -> R.string.t_nothing_to_correct_was_found
+    "Checked after every change, with KiCad's rules for library parts." -> R.string.t_checked_after_every_change_with_kicad_s_rules_fo
+    "%lld items" -> R.string.t_items_2
+    "Body style" -> R.string.t_body_style
+    "Shown" -> R.string.t_shown
+    "Columns: %lld" -> R.string.t_columns
+    "Column spacing" -> R.string.t_column_spacing
+    "To the right; a negative spacing goes to the left." -> R.string.t_to_the_right_a_negative_spacing_goes_to_the_left
+    "Rows: %lld" -> R.string.t_rows
+    "Row spacing" -> R.string.t_row_spacing
+    "Downwards; a negative spacing goes up. The selected items are the first place, and the numbers of pads and pins count on." -> R.string.t_downwards_a_negative_spacing_goes_up_the_selecte
+    "Make" -> R.string.t_make
+    "From package dimensions" -> R.string.t_from_package_dimensions
+    "Empty footprint" -> R.string.t_empty_footprint
+    "Empty symbol" -> R.string.t_empty_symbol
+    "Edit a copy" -> R.string.t_edit_a_copy
+    "Antenna" -> R.string.t_antenna
+    "Patch" -> R.string.t_patch
+    "Inverted F" -> R.string.t_inverted_f
+    "Monopole" -> R.string.t_monopole
+    "Calculate the fields" -> R.string.t_calculate_the_fields
+    "Tune to the frequency" -> R.string.t_tune_to_the_frequency
+    "Sizes from the formulas" -> R.string.t_sizes_from_the_formulas
+    "Reflection (S11)" -> R.string.t_reflection_s11
+    "Least reflection" -> R.string.t_least_reflection
+    "Band under −10 dB" -> R.string.t_band_under_10_db
+    "none" -> R.string.t_none_2
+    "Gain" -> R.string.t_gain
+    "Efficiency" -> R.string.t_efficiency
+    "Radiation pattern" -> R.string.t_radiation_pattern
+    "Across the board" -> R.string.t_across_the_board
+    "Along the board" -> R.string.t_along_the_board
+    "Make the footprint" -> R.string.t_make_the_footprint
+    "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." -> R.string.t_the_first_sizes_come_from_formulas_the_calculati
+    "The calculation is for the bare board. A case, a battery or a hand nearby moves the frequency, so measure the finished device." -> R.string.t_the_calculation_is_for_the_bare_board_a_case_a_b
+    "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." -> R.string.t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o
     else -> null
 }

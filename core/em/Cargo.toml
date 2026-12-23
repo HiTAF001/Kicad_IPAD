@@ -1,0 +1,23 @@
+[package]
+name = "netloom-em"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Planar antennas on a board: model, grid and results around the ems field solver"
+publish = false
+
+[lib]
+name = "netloom_em"
+crate-type = ["rlib"]
+
+[dependencies]
+# MIT, Karpeles Lab: the field solver and its geometry
+ems = { version = "=0.0.18", default-features = false }
+csx = { version = "=0.0.3", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug-assertions = false
+overflow-checks = false

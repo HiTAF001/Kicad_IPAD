@@ -361,7 +361,15 @@ partsweep`; `App/PartEditor.swift` (durum), `App/PartEditorViews.swift` (ekran),
 `ui/PartEditorViews.kt`, `jni_part.cpp`. Özellikler ekranı çekirdeğin alan listesinden kurulur: yeni alan yalnız
 çekirdekte eklenir. Oracle `part_edit_check.py [--symbols]` (KiCad'in python.exe'siyle; betik `PAD.Mirror`
 çağırmaz: ekranda ileti penceresi açar). CI ekran görüntüleri 67–70 (`-NetloomFootprint | -NetloomSymbol
-"Kütüphane:Ad" -NetloomPartDemo select|draw|check`).
+"Kütüphane:Ad" -NetloomPartDemo select|draw|check`; Android `--es footprint | symbol`, `--es partDemo`).
+
+7. adım, anten (aynı dal): `core/src/antenna.*` (formüller, ayarlama, footprint; `kp_antenna_*`), `core/em/` (Rust;
+KarpelesLab `ems` / `csx`, MIT: ızgara, port, sonuçlar; `core/step` ile aynı kitaplığa bağlanır, `NETLOOM_STEP`
+kapalıysa hesap yok, boyut ve footprint var), `kpcli antenna TÜR MHZ [--run | --tune] [--check]`;
+`App/AntennaViews.swift`, Android `core/Antenna.kt`, `ui/AntennaViews.kt`, `jni_antenna.cpp`. Footprint düzenleyicide
+açılır. openEMS (GPL) yalnız karşılaştırma için PC'de: fark %1–3. Yamanın bandı dar, FR-4'te verimi %45: normal.
+CI ekran görüntüsü 71 (`-NetloomPanel antenna -NetloomAntennaDemo run`). PC'de Rust varsayılanı MSVC: derlemede
+`RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` gerekir, yoksa `nem_*` / `ns_*` bulunamaz (Android'de sessizce onsuz derlenir: STEP modelleri kutu, anten hesabı yok).
 
 ### Netloom Pro (lisans sistemi) — kod hazır, kapalı, yayında değil (2026-11-28)
 

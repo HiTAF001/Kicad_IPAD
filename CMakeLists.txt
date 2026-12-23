@@ -57,6 +57,7 @@ add_library( kpcore STATIC
     core/src/part_edit.cpp
     core/src/part_footprint.cpp
     core/src/part_symbol.cpp
+    core/src/antenna.cpp
     core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
@@ -500,9 +501,10 @@ endforeach()
 add_test( NAME camera3d COMMAND kpcli check3d ${NETLOOM_PIC} )
 add_test( NAME scene3d_sample
           COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d.png 160 --models ${NETLOOM_MODELS} )
-set_tests_properties( scene3d_sample PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=2 meshes=19 .*outline=closed" )
+set_tests_properties( scene3d_sample PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=0 meshes=20 .*outline=closed" )
+# without the library pack only the two models of the project itself (samples/libs) are there
 add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d_boxes.png 160 )
-set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=56 meshes=2 .*outline=closed" )
+set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=54 meshes=4 .*outline=closed" )
 
 if( NETLOOM_STEP_FOUND )
     # STEP models inside the board and in the project's folder; one is nowhere, and PRJ2 also names a
@@ -527,7 +529,7 @@ if( NETLOOM_STEP_FOUND )
     set_tests_properties( scene3d_meshes PROPERTIES PASS_REGULAR_EXPRESSION
                           "98.5400.-100.0000.1.6000.101.0800.-97.4600.4.1400.V1.*103.0000.-102.0000.1.6000.109.0000.-98.0000.4.1000.S1.*113.0000.-102.0000.1.6000.119.0000.-98.0000.4.1000.D1.*106.0000.-115.0000.1.6000.109.0000.-113.0000.2.6000.STL1.*118.5400.-115.0000.1.6000.121.0800.-112.4600.4.1400.IN1.*parts=8 boxes=1 .*box.OLD1" )
     add_test( NAME step_converter
-              COMMAND "${NETLOOM_CARGO}" test --release --lib --locked --offline
+              COMMAND "${NETLOOM_CARGO}" test --release --lib --locked
                       --manifest-path ${CMAKE_SOURCE_DIR}/core/step/Cargo.toml --target-dir ${CMAKE_BINARY_DIR}/step-test )
 endif()
 # Zone fills: boards filled by KiCad 10 (tools/oracle/zone_fill_fixture.py), filled again here
@@ -607,3 +609,19 @@ add_test( NAME part_check
           COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod set 0-1 number 9 set 0 at.y -1.9
                   set 2 number 77 set 2 hole.x 1.7 check )
 set_tests_properties( part_check PROPERTIES PASS_REGULAR_EXPRESSION "leaves no copper around it .*touch each other" )
+
+# Antennas: the textbook sizes of a patch, values that must be refused, and with the field calculation in
+# the build one of each kind tuned to its frequency (coarse cells, a minute together).
+add_test( NAME antenna_design COMMAND kpcli antenna patch 2450 )
+set_tests_properties( antenna_design PROPERTIES PASS_REGULAR_EXPRESSION "width=37.234 length=28.809 " )
+add_test( NAME antenna_refuse COMMAND kpcli antenna ifa 2450 height=0 )
+set_tests_properties( antenna_refuse PROPERTIES PASS_REGULAR_EXPRESSION "height=0: The value must be between" )
+
+if( NETLOOM_STEP_FOUND )
+    add_test( NAME antenna_patch COMMAND kpcli antenna patch 2450 --tune --quality 0.8 --check )
+    add_test( NAME antenna_inverted_f COMMAND kpcli antenna ifa 2450 --tune --quality 0.7 --check )
+    # far from its board's formula: the tuning has to find it
+    add_test( NAME antenna_tuning COMMAND kpcli antenna ifa 2450 er=4.5 thickness=1.51 length=22.554 feed_at=4.079
+              --tune --quality 0.6 --check )
+    add_test( NAME antenna_monopole COMMAND kpcli antenna monopole 2450 --tune --quality 0.8 --check )
+endif()

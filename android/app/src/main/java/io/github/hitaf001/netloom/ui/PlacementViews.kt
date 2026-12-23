@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,8 @@ import io.github.hitaf001.netloom.core.FootprintId
 import io.github.hitaf001.netloom.core.FootprintLibraryEntry
 import io.github.hitaf001.netloom.core.FootprintLibraryState
 import io.github.hitaf001.netloom.core.FootprintOrigin
+import io.github.hitaf001.netloom.core.PartEditRequest
+import io.github.hitaf001.netloom.core.PartKind
 import io.github.hitaf001.netloom.formatMillimetres
 import io.github.hitaf001.netloom.parseMillimetres
 import io.github.hitaf001.netloom.tr
@@ -102,6 +105,18 @@ fun PlacementDialog(
             isWide = isWide,
             initialDemo = state.partMakerDemo,
             onDismiss = viewModel::closePlacement,
+        )
+        PlacementSheet.PART_KIND -> PartKindDialog(viewModel = viewModel)
+        PlacementSheet.ANTENNA -> AntennaDialog(
+            model = viewModel.antenna,
+            board = state.board,
+            isWide = isWide,
+            demo = state.partDemo,
+            onFootprint = { viewModel.openPartEditor(PartEditRequest(kind = PartKind.FOOTPRINT, text = it, name = null)) },
+            onDismiss = {
+                viewModel.antenna.cancel()
+                viewModel.closePlacement()
+            },
         )
         PlacementSheet.SYMBOLS -> SymbolBrowserDialog(
             state = state,
@@ -309,6 +324,13 @@ private fun FootprintBrowserDialog(
                             Text(tr("Choose"))
                         }
                     } else {
+                        NamedIconButton(
+                            name = tr("Edit a copy"),
+                            onClick = viewModel::editFootprintCopy,
+                            enabled = preview != null && !state.browser.loading,
+                        ) {
+                            Icon(NetloomIcons.Edit, contentDescription = tr("Edit a copy"))
+                        }
                         TextButton(
                             onClick = { viewModel.placeFootprint(reference.trim(), value.trim(), angle, back) },
                             enabled = preview != null && !state.browser.loading && state.canEdit,
@@ -723,6 +745,37 @@ private fun FootprintPlacementFields(
             },
         )
     }
+}
+
+/** What the new part is to be. */
+@Composable
+private fun PartKindDialog(viewModel: BoardViewModel) {
+    val choices = listOf(
+        Triple(tr("From package dimensions"), NetloomIcons.Cpu) { viewModel.openPlacement(PlacementSheet.NEW_PART) },
+        Triple(tr("Empty footprint"), NetloomIcons.Pad) { viewModel.newPart(PartKind.FOOTPRINT) },
+        Triple(tr("Empty symbol"), NetloomIcons.Pin) { viewModel.newPart(PartKind.SYMBOL) },
+        Triple(tr("Antenna"), NetloomIcons.Antenna) { viewModel.openPlacement(PlacementSheet.ANTENNA) },
+    )
+
+    AlertDialog(
+        onDismissRequest = viewModel::closePlacement,
+        title = { Text(tr("New part")) },
+        text = {
+            Column {
+                for ((title, icon, action) in choices) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = action).heightIn(min = 52.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = viewModel::closePlacement) { Text(tr("Cancel")) } },
+    )
 }
 
 /** The board canvas showing one footprint; it can be panned and zoomed but not edited. */

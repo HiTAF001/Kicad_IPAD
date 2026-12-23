@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "kpcore.h"
+#include "antenna.h"
 #include "i18n.h"
 
 #include "board.h"
@@ -43,6 +44,7 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <mutex>
 #include <memory>
 #include <new>
 #include <set>
@@ -6763,4 +6765,178 @@ extern "C" void kp_part_centre( kp_part* part, const kp_item* items, int32_t cou
     catch( const std::exception& )
     {
     }
+}
+
+
+// ---- Antennas ---------------------------------------------------------------------------------
+
+struct kp_antenna
+{
+    explicit kp_antenna( const kp::Antenna& aAntenna ) : antenna( aAntenna ) {}
+
+    kp::Antenna         antenna;
+    std::mutex          lock; ///< for antenna: the calculation has its own copy
+    std::string         text;
+    std::atomic<double> progress{ 0.0 };
+    std::atomic<bool>   cancel{ false };
+};
+
+namespace
+{
+
+const char* antennaText( kp_antenna* aAntenna, const std::function<std::string( const kp::Antenna& )>& aMake )
+{
+    if( !aAntenna )
+        return "";
+
+    try
+    {
+        std::lock_guard<std::mutex> guard( aAntenna->lock );
+        aAntenna->text = aMake( aAntenna->antenna );
+    }
+    catch( const std::exception& )
+    {
+        aAntenna->text.clear();
+    }
+
+    return aAntenna->text.c_str();
+}
+
+} // namespace
+
+
+extern "C" kp_antenna* kp_antenna_create( int32_t kind, double mhz, double er, double tan_d, double height, double copper )
+{
+    try
+    {
+        const kp::AntennaKind k = kind == KP_ANTENNA_PATCH        ? kp::AntennaKind::PATCH
+                                  : kind == KP_ANTENNA_INVERTED_F ? kp::AntennaKind::INVERTED_F
+                                                                  : kp::AntennaKind::MONOPOLE;
+        return new kp_antenna( kp::Antenna( k, mhz * 1e6, { er, tan_d, height, copper } ) );
+    }
+    catch( const std::exception& )
+    {
+        return nullptr;
+    }
+}
+
+
+extern "C" void kp_antenna_free( kp_antenna* antenna )
+{
+    delete antenna;
+}
+
+
+extern "C" const char* kp_antenna_fields_json( kp_antenna* antenna )
+{
+    return antennaText( antenna, []( const kp::Antenna& a ) { return kp::PartFieldsJson( a.Fields() ); } );
+}
+
+
+extern "C" int32_t kp_antenna_set( kp_antenna* antenna, const char* key, const char* value, char* error, size_t error_size )
+{
+    if( !antenna )
+        return 0;
+
+    std::lock_guard<std::mutex> guard( antenna->lock );
+    std::string                 err;
+
+    if( antenna->antenna.Set( key ? key : "", value ? value : "", err ) )
+        return 1;
+
+    copyError( error, error_size, err );
+    return 0;
+}
+
+
+extern "C" void kp_antenna_design( kp_antenna* antenna )
+{
+    if( !antenna )
+        return;
+
+    std::lock_guard<std::mutex> guard( antenna->lock );
+    antenna->antenna.Design();
+}
+
+
+extern "C" const char* kp_antenna_shape_json( kp_antenna* antenna )
+{
+    return antennaText( antenna, []( const kp::Antenna& a ) { return a.ShapeJson(); } );
+}
+
+
+extern "C" int32_t kp_antenna_run( kp_antenna* antenna, int32_t tune, double quality, int32_t threads, char* error,
+                                   size_t error_size )
+{
+    if( !antenna )
+        return -1;
+
+    antenna->progress = 0.0;
+    antenna->cancel = false;
+
+    try
+    {
+        std::unique_lock<std::mutex> guard( antenna->lock );
+        kp::Antenna                  own = antenna->antenna;
+        guard.unlock();
+
+        std::string err;
+        const auto  tell = [&]( double aPart )
+        {
+            antenna->progress = aPart;
+            return !antenna->cancel;
+        };
+
+        if( !own.Run( tune != 0, quality, threads, tell, err ) )
+        {
+            copyError( error, error_size, err );
+            return err.empty() ? 0 : -1;
+        }
+
+        guard.lock();
+        antenna->antenna = own;
+        antenna->progress = 1.0;
+        return 1;
+    }
+    catch( const std::exception& e )
+    {
+        copyError( error, error_size, kp::TrF( "Error: {0}", { e.what() } ) );
+        return -1;
+    }
+}
+
+
+extern "C" double kp_antenna_progress( const kp_antenna* antenna )
+{
+    return antenna ? antenna->progress.load() : 0.0;
+}
+
+
+extern "C" void kp_antenna_cancel( kp_antenna* antenna )
+{
+    if( antenna )
+        antenna->cancel = true;
+}
+
+
+extern "C" const char* kp_antenna_result_json( kp_antenna* antenna )
+{
+    return antennaText( antenna, []( const kp::Antenna& a ) { return a.ResultJson(); } );
+}
+
+
+extern "C" const char* kp_antenna_footprint( kp_antenna* antenna, const char* name, size_t* length )
+{
+    const char* out = antennaText( antenna, [&]( const kp::Antenna& a ) { return a.Footprint( name ? name : "" ); } );
+
+    if( length )
+        *length = antenna ? antenna->text.size() : 0;
+
+    return out;
+}
+
+
+extern "C" const char* kp_antenna_default_name( kp_antenna* antenna )
+{
+    return antennaText( antenna, []( const kp::Antenna& a ) { return a.DefaultName(); } );
 }

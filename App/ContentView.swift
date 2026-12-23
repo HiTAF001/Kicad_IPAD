@@ -43,10 +43,18 @@ struct ContentView: View {
     @State private var showHelp = false
     @State private var showSearch = false
     @State private var showImpedance = false
+    @State private var showAntenna = false
+    /// Keeps the antenna and its result while its sheet is closed.
+    @StateObject private var antenna = AntennaModel()
+    @State private var antennaFootprint: Data?
     @State private var showPro = false
     @State private var showPartMaker = false
     @State private var canvasFrame: CGRect = .zero
     @State private var topBarMaxY: CGFloat = 0
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    /// An iPhone upright: the top bar has room for seven buttons, the others are in the More menu only.
+    private var isNarrow: Bool { widthClass == .compact }
     @State private var hintPillMinY: CGFloat = 0
 
     private var fitTopInset: CGFloat {
@@ -300,6 +308,16 @@ struct ContentView: View {
                 ImpedanceSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $showAntenna, onDismiss: {
+                // the editor can only come up when the sheet has gone
+                if let text = antennaFootprint {
+                    antennaFootprint = nil
+                    store.partRequest = PartEditRequest(kind: .footprint, text: text, name: "")
+                }
+            }) {
+                AntennaSheet(model: antenna) { antennaFootprint = $0 }
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showBoardSetup) {
                 BoardSetupSheet()
                     .environmentObject(store)
@@ -481,6 +499,8 @@ struct ContentView: View {
                         showPartMaker = true
                     } else if panel == "impedance" {
                         showImpedance = true
+                    } else if panel == "antenna" {
+                        showAntenna = true
                     } else if panel == "boardsetup" {
                         store.openBoardSetup()
                     } else if panel == "zoneproperties" {
@@ -557,6 +577,12 @@ struct ContentView: View {
             } label: {
                 Label("Empty symbol", systemImage: "square.and.pencil")
             }
+
+            Button {
+                showAntenna = true
+            } label: {
+                Label("Antenna", systemImage: "antenna.radiowaves.left.and.right")
+            }
         } label: {
             Label("New part", systemImage: "cpu")
         }
@@ -620,7 +646,7 @@ struct ContentView: View {
 
             Spacer(minLength: 8)
 
-            if store.canUpdateFromSchematic {
+            if store.canUpdateFromSchematic, !isNarrow {
                 NamedIconButton(String(localized: "Update PCB from schematic"),
                                 systemImage: "arrow.triangle.2.circlepath") {
                     store.planPcbUpdate()
@@ -651,9 +677,11 @@ struct ContentView: View {
                 showSearch = true
             }
 
-            NamedIconButton(String(localized: "Full screen"),
-                            systemImage: "arrow.up.left.and.arrow.down.right") {
-                store.toggleFullScreen()
+            if !isNarrow {
+                NamedIconButton(String(localized: "Full screen"),
+                                systemImage: "arrow.up.left.and.arrow.down.right") {
+                    store.toggleFullScreen()
+                }
             }
 
             moreMenu
@@ -663,7 +691,7 @@ struct ContentView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .floatingBarSurface()
-        .padding(.horizontal, 12)
+        .padding(.horizontal, isNarrow ? 8 : 12)
     }
 
     /// Overflow menu grouping file, view, tools, Pro and help actions.
@@ -711,6 +739,15 @@ struct ContentView: View {
             }
 
             Section("Tools") {
+                if store.canUpdateFromSchematic, isNarrow {
+                    Button {
+                        store.planPcbUpdate()
+                    } label: {
+                        Label("Update PCB from schematic", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .disabled(!store.canEdit)
+                }
+
                 if !store.isViewOnly {
                     Button {
                         store.showDRC = true
@@ -754,6 +791,12 @@ struct ContentView: View {
                         showImpedance = true
                     } label: {
                         Label("Impedance", systemImage: "waveform.path")
+                    }
+
+                    Button {
+                        showAntenna = true
+                    } label: {
+                        Label("Antenna", systemImage: "antenna.radiowaves.left.and.right")
                     }
                 }
 
@@ -801,7 +844,7 @@ struct ContentView: View {
     /// Sheets of the schematic, indented by depth, and a way up to the parent sheet.
     @ViewBuilder
     private func sheetMenu(_ board: LoadedBoard) -> some View {
-        if let current = board.currentSheet, current.parent >= 0 {
+        if let current = board.currentSheet, current.parent >= 0, !isNarrow {
             NamedIconButton(String(localized: "Parent sheet"),
                             systemImage: "arrow.turn.left.up") {
                 store.openSheet(current.parent)

@@ -13,6 +13,8 @@
 //! brep the solids and their places, mesh turns faces into triangles; zstd unpacks the files that KiCad
 //! keeps inside a board. No other libraries are used.
 
+pub use netloom_em::ffi as em_ffi;
+
 pub mod brep;
 pub mod cdt;
 pub mod curve;

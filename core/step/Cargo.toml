@@ -10,6 +10,10 @@ publish = false
 name = "netloom_step"
 crate-type = ["staticlib", "rlib"]
 
+[dependencies]
+# a program can hold only one Rust library: the antenna calculation comes with this one
+netloom-em = { path = "../em" }
+
 [profile.release]
 opt-level = 3
 lto = true

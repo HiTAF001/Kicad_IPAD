@@ -14,6 +14,7 @@ import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.hitaf001.netloom.core.AntennaModel
 import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
 import io.github.hitaf001.netloom.core.BoardKind
@@ -50,6 +51,9 @@ import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
+import io.github.hitaf001.netloom.core.PartEditRequest
+import io.github.hitaf001.netloom.core.PartEditorModel
+import io.github.hitaf001.netloom.core.PartKind
 import io.github.hitaf001.netloom.core.PartModels
 import io.github.hitaf001.netloom.core.PcbUpdatePlan
 import io.github.hitaf001.netloom.core.PcbUpdateReport
@@ -218,6 +222,10 @@ enum class PlacementSheet {
     OUTLINE,
     LIBRARY,
     NEW_PART,
+
+    /** What kind of new part: from dimensions, an empty footprint or symbol, an antenna. */
+    PART_KIND,
+    ANTENNA,
     LOCATIONS,
     SYMBOLS,
 }
@@ -465,6 +473,12 @@ data class BoardUiState(
     val pcbUpdateError: String? = null,
     val placementSheet: PlacementSheet? = null,
     val partMakerDemo: Boolean = false,
+
+    /** The footprint and symbol editor, over everything else while it is not null. */
+    val partEditor: PartEditorModel? = null,
+
+    /** Automatic pictures: what the editor or the antenna shows ("select", "draw", "check", "tune"). */
+    val partDemo: String? = null,
     val libraries: FootprintLibraryState = FootprintLibraryState(),
     val browser: FootprintBrowserState = FootprintBrowserState(),
     /** the footprint library is open to pick a symbol's Footprint field, not to place */
@@ -923,6 +937,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingEditSheet: EditSheet? = null
     private var pendingDemo: String? = null
     private var pendingPlacement: PlacementSheet? = null
+
+    /** Kept while the app runs, so that a calculated antenna is still there when the dialog is opened again. */
+    val antenna = AntennaModel(viewModelScope)
     private var pendingPartDemo: Boolean = false
     private var schematicDemo: Boolean = false
 
@@ -962,6 +979,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         abortZoneFill()
         dropPcbPlan()
         partModels.close()
+        antenna.close()
+        _uiState.value.partEditor?.close()
         _uiState.value.browser.preview?.board?.close()
         _uiState.value.board?.close()
         document?.close()
@@ -1001,6 +1020,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             impedanceTarget = intent.getStringExtra("impedanceTarget")
             pendingStackupEditor = intent.getBooleanExtra("stackupEditor", false)
             val flip = intent.getBooleanExtra("flip", false)
+            val partDemo = intent.getStringExtra("partDemo")
+            _uiState.update { it.copy(partDemo = partDemo) }
+
+            // footprint | symbol "Library:Name", with partDemo
+            for ((key, kind) in listOf("footprint" to PartKind.FOOTPRINT, "symbol" to PartKind.SYMBOL)) {
+                val id = intent.getStringExtra(key) ?: continue
+                openLibraryPart(kind, id)
+                return
+            }
 
             if (demoLocation) {
                 prepareDemoLocation(openSheet = placement == PlacementSheet.LOCATIONS, openFirst = panelLower == "location")
@@ -1084,6 +1112,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "outline" -> PlacementSheet.OUTLINE
         "library" -> PlacementSheet.LIBRARY
         "newpart" -> PlacementSheet.NEW_PART
+        "partkind" -> PlacementSheet.PART_KIND
+        "antenna" -> PlacementSheet.ANTENNA
         "symbols" -> PlacementSheet.SYMBOLS
         "locations", "location" -> PlacementSheet.LOCATIONS
         else -> null
@@ -1305,6 +1335,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Opening files, folders and samples -------------------------------------------------
 
     fun openUri(uri: Uri, recordRecent: Boolean = true) {
+        // a library part opens in its editor, over the project
+        if (PartKind.of(FileReader.displayName(app, uri)) != null) {
+            openPartFile(uri)
+            return
+        }
         if (_uiState.value.unsavedEdits) {
             _uiState.update { it.copy(pendingAction = PendingAction.OpenUri(uri)) }
             return
@@ -5344,6 +5379,96 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         replacePreview(null)
         symbolGeneration += 1
         replaceSymbolPreview(null)
+    }
+
+    // ---- Footprint and symbol editor (core/PartEditor.kt) -----------------------------------
+
+    fun openPartEditor(request: PartEditRequest) {
+        closePlacement()
+        closePcbUpdate()
+        val old = _uiState.value.partEditor
+        _uiState.update { it.copy(partEditor = PartEditorModel(app, request), activePanel = null, activeEditSheet = null) }
+        old?.close()
+    }
+
+    fun closePartEditor() {
+        val old = _uiState.value.partEditor ?: return
+        _uiState.update { it.copy(partEditor = null) }
+        old.close()
+    }
+
+    fun newPart(kind: PartKind) = openPartEditor(PartEditRequest(kind = kind, text = null, name = null))
+
+    private fun openPartFile(uri: Uri) {
+        // another file is not opened over changes that would be lost
+        if (_uiState.value.partEditor?.modified == true) {
+            _uiState.value.partEditor?.show(app.tr("You have unsaved changes"), isError = true)
+            return
+        }
+        takePersistablePermission(uri)
+        viewModelScope.launch {
+            val read = withContext(Dispatchers.IO) { runCatching { FileReader.read(app, uri) to FileWriter.canWrite(app, uri) } }
+            read.onSuccess { (file, writable) ->
+                val kind = PartKind.of(file.name) ?: return@onSuccess
+                openPartEditor(
+                    PartEditRequest(kind = kind, text = file.data, name = null, uri = uri.takeIf { writable }, fileName = file.name),
+                )
+            }.onFailure { e ->
+                showToast(localizeError(e, app.tr("The file could not be opened.")))
+            }
+        }
+    }
+
+    /** The footprint on show in the browser, as a new part. */
+    fun editFootprintCopy() {
+        val footprint = _uiState.value.browser.preview?.footprint ?: return
+        openPartEditor(PartEditRequest(kind = PartKind.FOOTPRINT, text = footprint.text, name = null))
+    }
+
+    fun editSymbolCopy() {
+        val preview = _uiState.value.symbolBrowser.preview ?: return
+        openPartEditor(PartEditRequest(kind = PartKind.SYMBOL, text = preview.text, name = preview.id.name))
+    }
+
+    /** A part of the libraries inside the app ("Library:Name"), for automatic pictures. */
+    private fun openLibraryPart(kind: PartKind, id: String) {
+        viewModelScope.launch {
+            val at = FootprintId(library = id.substringBefore(':'), name = id.substringAfter(':'))
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (kind == PartKind.FOOTPRINT) {
+                        val packs = library.state().libraries.filter { it.origin != FootprintOrigin.EXAMPLES }
+                        packs.firstNotNullOfOrNull { pack ->
+                            library.search(pack, at.name, MAX_LISTED_FOOTPRINTS).items.firstOrNull { it == at }
+                        }?.let { library.read(it)?.text }
+                    } else {
+                        symbols.read(at)
+                    }
+                }.getOrNull()
+            } ?: return@launch
+            openPartEditor(PartEditRequest(kind = kind, text = text, name = if (kind == PartKind.SYMBOL) at.name else null))
+        }
+    }
+
+    val canPlacePart: Boolean
+        get() {
+            val state = _uiState.value
+            return state.canEdit && state.isSchematicView == (state.partEditor?.kind == PartKind.SYMBOL)
+        }
+
+    /** Puts the part of the editor on the open board or schematic. */
+    fun placePart(library: String) {
+        val editor = _uiState.value.partEditor ?: return
+        val text = editor.ownText()
+        val id = "$library:${editor.name}"
+        val unit = editor.unit
+        val kind = editor.kind
+        closePartEditor()
+        if (kind == PartKind.FOOTPRINT) {
+            placeFootprint(LibraryFootprint(id = id, text = text), reference = "", value = "", angle = 0.0)
+        } else {
+            placeSymbol(library, text, unit, angle = 0)
+        }
     }
 
     // ---- Symbols for the schematic ----------------------------------------------------------

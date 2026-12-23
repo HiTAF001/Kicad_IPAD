@@ -53,7 +53,7 @@ Eksik:
 ### 2. Sembol Düzenleyici — ilk sürümü yapıldı (2026-12-23, `phase-library-editors`)
 
 Çekirdek `part_edit.*` + `part_symbol.cpp` (`kp_part_*`, `kpcli part`), iPad `PartEditor*.swift`,
-Android `PartEditor*.kt`: bacak, çizgi, dikdörtgen, daire, yay, çokgen, yazı; alanlar, birimler,
+Android `PartEditor*.kt`: pin, çizgi, dikdörtgen, daire, yay, çokgen, yazı; alanlar, birimler,
 De Morgan gövdesi, güç sembolü, sıralı kopya, denetim, geri al; değişmeyen her şey bayt bayt aynı.
 Kütüphaneden "Kopyasını düzenle", boş sembol, `.kicad_sym` dosyasını doğrudan açma. Oracle:
 4.037 sembol, KiCad 10'a karşı 0 fark. Açık: genel / proje `sym-lib-table` ayrımı, dosyaya yeni
@@ -315,6 +315,9 @@ ayak izi düzenleyicisinden sonra).
 3. **RF: anten ve filtre tasarımı** (anten: hafta planının 7. adımı). Alan çözücü: KarpelesLab'in `ems`
    kitaplığı (MIT, saf Rust); openEMS (GPL) yalnız karşılaştırma için. 2026-12-22 denemesi: yama anten,
    saplama ve alçak geçiren filtrede iki program aynı sonucu verdi, `ems` 2,5–3,3 kat hızlı.
+   **Anten ilk sürümü yapıldı** (2026-12-23, `phase-library-editors`): yama, ters F, tek kutup; formülle ilk boyut,
+   alan hesabı, frekansa ayarlama, S11 ve ışıma eğrileri, footprint (`core/src/antenna.*`, `core/em/`). openEMS'e
+   karşı fark ters F'te %1, tek kutupta %2–3. Açık: başka anten türleri, kartın kendi bakırı ve kutusuyla hesap, filtre.
 
 Yapılmayacak: şemadaki işlemcide kod çalıştırma (Arduino / Pico; Fatih: "çok riskli"), kamerayla
 kartın üstüne bindirme (Fatih: "gerek yok").

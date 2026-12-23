@@ -31,9 +31,9 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
         val scene = lock.withLock {
             val wanted = if (handle != 0L) NativeCore.partModelsUpdate(handle, board, pack) else 0
             if (wanted > 0) {
+                val found = searchProject(context)
                 // the core asks only once for what it did not get, so a later build keeps this count
-                needsFolder = if (treeUri == null || folderUri == null) wanted else 0
-                searchProject(context)
+                needsFolder = if (treeUri == null || folderUri == null) maxOf(0, wanted - found) else 0
             }
             NativeCore.sceneBuild(board, pack, handle)
         }
@@ -54,9 +54,11 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
         }
     }
 
-    private fun searchProject(context: Context) {
+    /** Gives the core the files it asks for; how many of a sample's own models it got. */
+    private fun searchProject(context: Context): Int {
         val tree = treeUri
         val folder = folderUri
+        var found = 0
 
         if (tree != null && folder != null) {
             FileReader.forEachFile(context, tree, folder, MAX_FOLDERS) { file ->
@@ -65,11 +67,21 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
                     if (data != null) NativeCore.partModelsAdd(handle, file.name, data)
                 }
             }
+        } else {
+            found = SAMPLE_MODELS.count { name ->
+                NativeCore.partModelsWants(handle, name) &&
+                    runCatching { context.assets.open("samples/libs/3d_shapes/$name").use { it.readBytes() } }
+                        .getOrNull()?.let { NativeCore.partModelsAdd(handle, name, it) } == true
+            }
         }
         NativeCore.partModelsSearchDone(handle)
+        return found
     }
 
     private companion object {
+        /** The PIC programmer sample has two models of its own; a sample has no project folder. */
+        val SAMPLE_MODELS = listOf("adjustable_rx2v4.wrl", "textool_40.wrl")
+
         /** A project folder is small; a whole library below it is not searched to the end. */
         const val MAX_FOLDERS = 400
         const val MAX_FILE_BYTES = 128L * 1024L * 1024L

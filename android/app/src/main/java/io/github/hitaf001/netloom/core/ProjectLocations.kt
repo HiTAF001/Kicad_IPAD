@@ -511,6 +511,8 @@ class ProjectLocationsStore(private val context: Context) {
             Triple("PIC programmer", "pic_programmer", "kicad_pcb"),
             Triple("PIC programmer", "pic_programmer", "kicad_sch"),
             Triple("PIC programmer", "pic_sockets", "kicad_sch"),
+            Triple("PIC programmer", "adjustable_rx2v4", "wrl"),
+            Triple("PIC programmer", "textool_40", "wrl"),
             Triple("ECC83 amplifier", "ecc83-pp", "kicad_pcb"),
         )
 
@@ -521,7 +523,7 @@ class ProjectLocationsStore(private val context: Context) {
             if (target.exists()) continue
             try {
                 folder.mkdirs()
-                context.assets.open("samples/$fileName").use { input ->
+                context.assets.open(if (ext == "wrl") "samples/libs/3d_shapes/$fileName" else "samples/$fileName").use { input ->
                     target.outputStream().use { output -> input.copyTo(output) }
                 }
             } catch (_: Exception) {

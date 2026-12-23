@@ -886,6 +886,76 @@ object NetloomIcons {
     }
 
     /** Hatched copper zone rectangle: fill zones. */
+    val Line: ImageVector by lazy {
+        strokeIcon("Line") {
+            circle(5f, 19f, 1.6f)
+            circle(19f, 5f, 1.6f)
+            moveTo(6.2f, 17.8f); lineTo(17.8f, 6.2f)
+        }
+    }
+
+    val Rectangle: ImageVector by lazy {
+        strokeIcon("Rectangle") { rect(3.5f, 6f, 20.5f, 18f) }
+    }
+
+    val Circle: ImageVector by lazy {
+        strokeIcon("Circle") { circle(12f, 12f, 8f) }
+    }
+
+    val Arc: ImageVector by lazy {
+        strokeIcon("Arc") {
+            circle(4.5f, 18f, 1.6f)
+            circle(19.5f, 18f, 1.6f)
+            moveTo(4.5f, 16.2f)
+            arcTo(7.7f, 7.7f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19.5f, 16.2f)
+        }
+    }
+
+    val Polygon: ImageVector by lazy {
+        strokeIcon("Polygon") {
+            moveTo(12f, 3.5f); lineTo(20.5f, 10f); lineTo(17f, 20f); lineTo(7f, 20f); lineTo(3.5f, 10f); close()
+        }
+    }
+
+    /** Nine squares: copies in rows and columns. */
+    val Copies: ImageVector by lazy {
+        strokeIcon("Copies") {
+            for (x in 0..2) {
+                for (y in 0..2) {
+                    val left = 4f + x * 6f
+                    val top = 4f + y * 6f
+                    rect(left, top, left + 4f, top + 4f)
+                }
+            }
+        }
+    }
+
+    val ListItems: ImageVector by lazy {
+        strokeIcon("ListItems") {
+            for (y in 0..2) {
+                val at = 6f + y * 6f
+                circle(4.5f, at, 0.8f)
+                moveTo(8.5f, at); lineTo(20.5f, at)
+            }
+        }
+    }
+
+    /** A mast with waves on both sides. */
+    val Antenna: ImageVector by lazy {
+        strokeIcon("Antenna") {
+            circle(12f, 9f, 1.6f)
+            moveTo(12f, 10.6f); lineTo(12f, 20.5f)
+            moveTo(8.5f, 12.5f)
+            arcTo(4.95f, 4.95f, 0f, isMoreThanHalf = false, isPositiveArc = true, 8.5f, 5.5f)
+            moveTo(15.5f, 12.5f)
+            arcTo(4.95f, 4.95f, 0f, isMoreThanHalf = false, isPositiveArc = false, 15.5f, 5.5f)
+            moveTo(5.7f, 15.3f)
+            arcTo(8.9f, 8.9f, 0f, isMoreThanHalf = false, isPositiveArc = true, 5.7f, 2.7f)
+            moveTo(18.3f, 15.3f)
+            arcTo(8.9f, 8.9f, 0f, isMoreThanHalf = false, isPositiveArc = false, 18.3f, 2.7f)
+        }
+    }
+
     val SelectArea: ImageVector by lazy {
         // A dashed selection rectangle with a pointer in its corner
         strokeIcon("SelectArea") {

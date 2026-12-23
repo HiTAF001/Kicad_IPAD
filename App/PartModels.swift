@@ -24,9 +24,6 @@ final class PartModels: @unchecked Sendable {
 
     /// Gives the core the files of the project that it asks for (wanted: how many). May take a while.
     func searchProject(wanted: Int) {
-        // the core asks only once for what it did not get, so a later scene keeps this count
-        needsFolder = folder == nil ? wanted : 0
-
         if let folder {
             FileReader.forEachFile(below: folder) { url in
                 let name = url.lastPathComponent
@@ -35,14 +32,30 @@ final class PartModels: @unchecked Sendable {
                       (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 <= Self.largestFile,
                       let data = try? FileReader.read(url: url) else { return }
 
-                data.withUnsafeBytes { bytes in
-                    _ = kp_part_models_add(handle, name, bytes.baseAddress, bytes.count)
-                }
+                _ = add(name, data)
             }
+            needsFolder = 0
+        } else {
+            let found = Self.sampleModels.filter { name in
+                guard kp_part_models_wants(handle, name) != 0,
+                      let url = Bundle.main.url(forResource: name, withExtension: nil),
+                      let data = try? Data(contentsOf: url) else { return false }
+
+                return add(name, data)
+            }
+            // the core asks only once for what it did not get, so a later scene keeps this count
+            needsFolder = max(0, wanted - found.count)
         }
 
         kp_part_models_search_done(handle)
     }
+
+    private func add(_ name: String, _ data: Data) -> Bool {
+        data.withUnsafeBytes { kp_part_models_add(handle, name, $0.baseAddress, $0.count) != 0 }
+    }
+
+    /// The PIC programmer sample has two models of its own (samples/libs/3d_shapes); a sample has no project folder.
+    static let sampleModels = ["adjustable_rx2v4.wrl", "textool_40.wrl"]
 
     private static let largestFile = 128 * 1024 * 1024
 }

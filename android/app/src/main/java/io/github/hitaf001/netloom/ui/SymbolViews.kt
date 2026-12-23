@@ -105,6 +105,13 @@ fun SymbolBrowserDialog(state: BoardUiState, viewModel: BoardViewModel, isWide: 
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     )
+                    NamedIconButton(
+                        name = tr("Edit a copy"),
+                        onClick = viewModel::editSymbolCopy,
+                        enabled = preview != null && !browser.loading,
+                    ) {
+                        Icon(NetloomIcons.Edit, contentDescription = tr("Edit a copy"))
+                    }
                     TextButton(
                         onClick = { viewModel.placeSymbol(unit, angle) },
                         enabled = preview != null && !browser.loading && state.canEdit,
@@ -335,7 +342,7 @@ private fun SymbolDetail(
 }
 
 /** KiCad's unit names: A ... Z, then AA, AB ... */
-private fun unitName(unit: Int): String {
+internal fun unitName(unit: Int): String {
     var n = unit
     val out = StringBuilder()
     while (n > 0) {

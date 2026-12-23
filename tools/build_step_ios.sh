@@ -19,7 +19,7 @@ do
     esac
 
     # Xcode's SDKROOT is the device's; cargo must not take it for this computer's
-    env -u SDKROOT cargo build --release --lib --locked --offline --target "$TARGET" \
+    env -u SDKROOT cargo build --release --lib --locked --target "$TARGET" \
         --manifest-path "$SRCROOT/core/step/Cargo.toml" --target-dir "$OUT/cargo"
     LIBS="$LIBS $OUT/cargo/$TARGET/release/libnetloom_step.a"
 done

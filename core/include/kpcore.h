@@ -1654,6 +1654,46 @@ void        kp_part_snap( kp_part* part, const kp_item* items, int32_t count, do
 /** The point a selection turns about: an item's own anchor, else the middle, on the grid. */
 void        kp_part_centre( kp_part* part, const kp_item* items, int32_t count, double grid, double* x, double* y );
 
+/* ---- Antennas made of the board's own copper ------------------------------------------------- */
+
+typedef struct kp_antenna kp_antenna;
+
+enum
+{
+    KP_ANTENNA_PATCH = 0,  /**< microstrip patch over a ground plane, inset feed */
+    KP_ANTENNA_INVERTED_F, /**< at the edge of the ground */
+    KP_ANTENNA_MONOPOLE    /**< a quarter-wave strip at the edge of the ground */
+};
+
+/** Sizes from the formulas for the frequency (MHz) and the board: dielectric constant, loss tangent,
+ *  dielectric and copper thickness (mm). NULL when out of memory. */
+kp_antenna* kp_antenna_create( int32_t kind, double mhz, double er, double tan_d, double height, double copper );
+void        kp_antenna_free( kp_antenna* antenna );
+/** The settings and sizes as in kp_part_fields_json. The texts of an antenna are valid until the next
+ *  call that returns one, or kp_antenna_free. */
+const char* kp_antenna_fields_json( kp_antenna* antenna );
+/** Change one (key from the list). The frequency and the board bring new sizes from the formulas.
+ *  1 = changed; the result is gone then. */
+int32_t     kp_antenna_set( kp_antenna* antenna, const char* key, const char* value, char* error, size_t error_size );
+/** The sizes from the formulas again. */
+void        kp_antenna_design( kp_antenna* antenna );
+/** {"board":[width,length],"front":[[x0,y0,x1,y1],...],"back":[...],"vias":[...],"feed":[...]} in mm, y up. */
+const char* kp_antenna_shape_json( kp_antenna* antenna );
+/** Calculate the fields around the antenna, seconds to minutes: call it on a thread of its own. tune: change
+ *  the sizes until it works at its frequency. quality: 1 = normal, 2 = cells half the size. threads: 0 = all.
+ *  1 = done, 0 = cancelled, -1 = failed; the antenna is as before then. */
+int32_t     kp_antenna_run( kp_antenna* antenna, int32_t tune, double quality, int32_t threads, char* error,
+                            size_t error_size );
+/** These two may be called from any thread while kp_antenna_run works. */
+double      kp_antenna_progress( const kp_antenna* antenna ); /**< 0 .. 1 */
+void        kp_antenna_cancel( kp_antenna* antenna );
+/** {"valid":false}, or the reflection (mhz, s11 in dB), the impedance, the band under -10 dB, gain,
+ *  efficiency and two cuts of the pattern (dB under the maximum, every 5 degrees from straight up). */
+const char* kp_antenna_result_json( kp_antenna* antenna );
+/** The antenna as a .kicad_mod file: pad 1 is the feed, pad 2 the ground. name NULL or "": the default. */
+const char* kp_antenna_footprint( kp_antenna* antenna, const char* name, size_t* length );
+const char* kp_antenna_default_name( kp_antenna* antenna );
+
 #ifdef __cplusplus
 }
 #endif

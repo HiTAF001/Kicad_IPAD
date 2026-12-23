@@ -44,9 +44,36 @@ desktop tool, not by the app.
 
 ## Rust standard library
 
-The STEP converter (`core/step`) is linked with the Rust standard library - Copyright The Rust Project
+The STEP converter (`core/step`) and the antenna calculation (`core/em`) are linked with the Rust standard library - Copyright The Rust Project
 Contributors, <https://github.com/rust-lang/rust>, licensed under the MIT licence or the Apache License 2.0.
-No other Rust libraries are used.
+The STEP converter uses no other Rust libraries.
+
+## ems and csx (field calculation of antennas)
+
+The antenna calculation (`core/em`) uses the Rust libraries `ems` 0.0.18 and `csx` 0.0.3 by Karpelès Lab Inc.,
+<https://crates.io/crates/ems> and <https://crates.io/crates/csx>, unchanged. MIT licence:
+
+> MIT License
+>
+> Copyright (c) 2026 Karpelès Lab Inc.
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
 
 ## KiCad footprint library
 
@@ -76,7 +103,8 @@ to a fine grid, and collected into one compressed file. The converted models sta
 ## Example boards and schematics
 
 `samples/pic_programmer.kicad_pcb`, `samples/pic_programmer.kicad_sch`,
-`samples/pic_sockets.kicad_sch` and `samples/ecc83-pp.kicad_pcb` - KiCad demo projects,
+`samples/pic_sockets.kicad_sch`, the 3D models in `samples/libs/3d_shapes` and
+`samples/ecc83-pp.kicad_pcb` - KiCad demo projects,
 © KiCad developers, licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged as example files.
 

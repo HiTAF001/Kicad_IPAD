@@ -69,6 +69,7 @@ abstract class SyncSamplesTask : DefaultTask() {
                     "ecc83-pp.kicad_pcb",
                     "netloom_test.kicad_mod",
                     "testlib/**",
+                    "libs/**",
                 )
                 into("samples")
             }

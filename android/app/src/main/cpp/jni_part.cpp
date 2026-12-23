@@ -380,3 +380,33 @@ JNI_FN( jobjectArray, symlibNames )( JNIEnv* aEnv, jclass, jbyteArray aText )
     kp_symlib_free( library );
     return toJStringArray( aEnv, names );
 }
+
+
+JNI_FN( jbyteArray, symlibSymbol )( JNIEnv* aEnv, jclass, jbyteArray aText, jstring aName )
+{
+    ByteView          text( aEnv, aText );
+    const std::string name = fromJString( aEnv, aName );
+    kp_symlib*        library = kp_symlib_open( text.data(), text.size(), nullptr, 0 );
+    jbyteArray        out = nullptr;
+
+    for( int32_t i = 0; library && i < kp_symlib_count( library ); i++ )
+    {
+        if( name != kp_symlib_name( library, i ) )
+            continue;
+
+        size_t length = 0;
+
+        if( char* one = kp_symlib_symbol( library, i, &length, nullptr, 0 ) )
+        {
+            out = toJByteArray( aEnv, one, length );
+            kp_libpack_text_free( one );
+        }
+
+        break;
+    }
+
+    if( library )
+        kp_symlib_free( library );
+
+    return out;
+}

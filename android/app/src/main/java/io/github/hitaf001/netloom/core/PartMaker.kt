@@ -20,6 +20,16 @@ class GeneratedLibraryText(
     val warnings: List<String>,
 )
 
+/** A library name that can be a file name: letters, digits, `_`, `-` and `.`. */
+fun safeLibraryName(name: String): String {
+    val cleaned = buildString {
+        for (c in name.trim()) {
+            append(if (c.isLetterOrDigit() || c == '_' || c == '-' || c == '.') c else '_')
+        }
+    }
+    return cleaned.ifEmpty { "Netloom" }
+}
+
 /** The `kp_libgen_*` calls of `kpcore.h`, matching `LibGen` in `App/PartMaker.swift`. */
 object LibGen {
     /** Footprint (`.kicad_mod`) from a package description (JSON). Throws [NetloomException]. */
@@ -281,15 +291,7 @@ data class PartDraft(
         }
 
     /** Library names become file names: letters, digits, `_`, `-` and `.`. */
-    val safeLibraryName: String
-        get() {
-            val cleaned = buildString {
-                for (c in libraryName.trim()) {
-                    append(if (c.isLetterOrDigit() || c == '_' || c == '-' || c == '.') c else '_')
-                }
-            }
-            return cleaned.ifEmpty { "Netloom" }
-        }
+    val safeLibraryName: String get() = safeLibraryName(libraryName)
 
     /**
      * Returns a draft with [newFamily]; leaving or entering a chip or tab package resets the pin
@@ -554,18 +556,18 @@ private fun JSONObject.putIfNotNull(key: String, value: Any?) {
  */
 object PartInstaller {
     /** Unregistered MIME type so Android's ExternalStorageProvider keeps exact filenames without appending `.bin`. */
-    private const val KICAD_LIB_MIME = "application/x-kicad-library"
+    const val KICAD_LIB_MIME = "application/x-kicad-library"
 
     private class TablePlan(
         val existing: SafEntry?,
         val data: ByteArray?,
     )
 
-    /** Writes the footprint, merges the symbol and adds the table rows; returns the paths written. */
+    /** Writes the footprint, merges the symbol and adds the table rows, for those given; returns the paths written. */
     fun install(
         context: Context,
-        footprint: GeneratedLibraryText,
-        symbol: GeneratedLibraryText,
+        footprint: GeneratedLibraryText?,
+        symbol: GeneratedLibraryText?,
         library: String,
         treeUri: Uri,
     ): List<String> {
@@ -582,24 +584,25 @@ object PartInstaller {
         // or when a file/folder name conflicts with what we need to write.
         val fpUri = "\${KIPRJMOD}/$library.pretty"
         val symUri = "\${KIPRJMOD}/$library.kicad_sym"
-        val fpTable = checkTable(context, byName["fp-lib-table"], library, fpUri, failed)
-        val symTable = checkTable(context, byName["sym-lib-table"], library, symUri, failed)
+        val fpTable = footprint?.let { checkTable(context, byName["fp-lib-table"], library, fpUri, failed) }
+        val symTable = symbol?.let { checkTable(context, byName["sym-lib-table"], library, symUri, failed) }
 
         val prettyName = "$library.pretty"
         val existingPretty = byName[prettyName]
-        if (existingPretty != null && !existingPretty.isFolder) {
+        if (footprint != null && existingPretty != null && !existingPretty.isFolder) {
             throw NetloomException(failed)
         }
 
         val symFileName = "$library.kicad_sym"
         val existingSym = byName[symFileName]
-        if (existingSym != null && existingSym.isFolder) {
+        if (symbol != null && existingSym != null && existingSym.isFolder) {
             throw NetloomException(failed)
         }
 
         // Prepare merged symbol and table bytes before touching the folder.
-        val existingSymData = existingSym?.let { readBytes(context, it.uri) }
-        val mergedSymbols = LibGen.putSymbols(existingSymData, symbol.text)
+        val mergedSymbols = symbol?.let { part ->
+            LibGen.putSymbols(existingSym?.let { readBytes(context, it.uri) }, part.text)
+        }
         val newFpTable = fpTable?.let {
             LibGen.putTableRow(it.data, symbols = false, name = library, uri = fpUri, descr = "Parts made by Netloom")
         }
@@ -607,43 +610,48 @@ object PartInstaller {
             LibGen.putTableRow(it.data, symbols = true, name = library, uri = symUri, descr = "Parts made by Netloom")
         }
 
-        val prettyUri = existingPretty?.uri ?: createDocument(
-            context = context,
-            parent = root,
-            mimeType = Document.MIME_TYPE_DIR,
-            displayName = prettyName,
-            failed = failed,
-        )
+        val written = arrayListOf<String>()
 
-        val fpFileName = "${footprint.name}.kicad_mod"
-        val prettyChildren = try {
-            SafTree.children(context, treeUri, prettyUri)
-        } catch (_: Exception) {
-            throw NetloomException(context.tr("The folder could not be read."))
+        if (footprint != null) {
+            val prettyUri = existingPretty?.uri ?: createDocument(
+                context = context,
+                parent = root,
+                mimeType = Document.MIME_TYPE_DIR,
+                displayName = prettyName,
+                failed = failed,
+            )
+            val fpFileName = "${footprint.name}.kicad_mod"
+            val prettyChildren = try {
+                SafTree.children(context, treeUri, prettyUri)
+            } catch (_: Exception) {
+                throw NetloomException(context.tr("The folder could not be read."))
+            }
+            val existingFp = prettyChildren.firstOrNull { it.name == fpFileName }
+            if (existingFp != null && existingFp.isFolder) {
+                throw NetloomException(failed)
+            }
+            val fpDocUri = existingFp?.uri ?: createDocument(
+                context = context,
+                parent = prettyUri,
+                mimeType = KICAD_LIB_MIME,
+                displayName = fpFileName,
+                failed = failed,
+            )
+            FileWriter.write(context, fpDocUri, footprint.text)
+            written.add("$prettyName/$fpFileName")
         }
-        val existingFp = prettyChildren.firstOrNull { it.name == fpFileName }
-        if (existingFp != null && existingFp.isFolder) {
-            throw NetloomException(failed)
+
+        if (mergedSymbols != null) {
+            val symDocUri = existingSym?.uri ?: createDocument(
+                context = context,
+                parent = root,
+                mimeType = KICAD_LIB_MIME,
+                displayName = symFileName,
+                failed = failed,
+            )
+            FileWriter.write(context, symDocUri, mergedSymbols)
+            written.add(symFileName)
         }
-        val fpDocUri = existingFp?.uri ?: createDocument(
-            context = context,
-            parent = prettyUri,
-            mimeType = KICAD_LIB_MIME,
-            displayName = fpFileName,
-            failed = failed,
-        )
-        FileWriter.write(context, fpDocUri, footprint.text)
-
-        val symDocUri = existingSym?.uri ?: createDocument(
-            context = context,
-            parent = root,
-            mimeType = KICAD_LIB_MIME,
-            displayName = symFileName,
-            failed = failed,
-        )
-        FileWriter.write(context, symDocUri, mergedSymbols)
-
-        val written = arrayListOf("$prettyName/$fpFileName", symFileName)
 
         if (fpTable != null && newFpTable != null) {
             val tableUri = fpTable.existing?.uri ?: createDocument(

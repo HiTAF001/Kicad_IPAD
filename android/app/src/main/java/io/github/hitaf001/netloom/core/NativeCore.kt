@@ -688,6 +688,54 @@ object NativeCore {
     @JvmStatic
     external fun symlibNames(text: ByteArray): Array<String>
 
+    /** One symbol of a .kicad_sym file alone, with everything it inherits; null when it is not there. */
+    @JvmStatic
+    external fun symlibSymbol(text: ByteArray, name: String): ByteArray?
+
+    // ---- Antennas made of the board's own copper (jni_antenna.cpp) --------------------------
+    // Refused values and failed calculations throw [NetloomException].
+
+    /** Sizes from the formulas for [mhz] and a dielectric ([er], [tanD], [height] and [copper] in mm). */
+    @JvmStatic
+    external fun antennaCreate(kind: Int, mhz: Double, er: Double, tanD: Double, height: Double, copper: Double): Long
+
+    /** Not while [antennaRun] works. */
+    @JvmStatic
+    external fun antennaFree(antenna: Long)
+
+    /** UTF-8 JSON, as [partFieldsJson]. */
+    @JvmStatic
+    external fun antennaFieldsJson(antenna: Long): ByteArray
+
+    /** UTF-8 JSON, see `kp_antenna_shape_json` in kpcore.h. */
+    @JvmStatic
+    external fun antennaShapeJson(antenna: Long): ByteArray
+
+    @JvmStatic
+    external fun antennaResultJson(antenna: Long): ByteArray
+
+    @JvmStatic
+    external fun antennaSet(antenna: Long, key: String, value: String)
+
+    /** The sizes from the formulas again. */
+    @JvmStatic
+    external fun antennaDesign(antenna: Long)
+
+    /** Calculates the fields, seconds to minutes; false when it was cancelled. */
+    @JvmStatic
+    external fun antennaRun(antenna: Long, tune: Boolean, threads: Int): Boolean
+
+    /** 0 to 1; this and [antennaCancel] are for other threads while [antennaRun] works. */
+    @JvmStatic
+    external fun antennaProgress(antenna: Long): Double
+
+    @JvmStatic
+    external fun antennaCancel(antenna: Long)
+
+    /** The antenna as a .kicad_mod file. */
+    @JvmStatic
+    external fun antennaFootprint(antenna: Long): ByteArray
+
     // ---- Schematic document & edits (jni_edit.cpp) ------------------------------------------
 
     /**

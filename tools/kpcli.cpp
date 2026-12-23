@@ -5864,6 +5864,161 @@ static int cmdPartSweep( int argc, char** argv )
 ///   dup SEL COLUMNS ROWS DX DY |
 ///   add WHAT "X Y X Y ..." TEXT | unit U STYLE | undo | redo | png FILE WIDTH GRID | out FILE
 /// SEL: see partSelection. A refused operation ends with status 1; "!" in front expects that.
+/// What every calculated antenna must be: matched at its frequency, plausible, and a footprint the editor opens.
+static int checkAntenna( kp_antenna* aAntenna, int32_t aKind )
+{
+    const std::string result = kp_antenna_result_json( aAntenna );
+    int               bad = 0;
+    auto value = [&]( const char* aKey )
+    {
+        const size_t at = result.find( "\"" + std::string( aKey ) + "\":" );
+        return at == std::string::npos ? NAN : atof( result.c_str() + at + strlen( aKey ) + 3 );
+    };
+    auto check = [&]( bool aGood, const char* aWhat )
+    {
+        printf( "%s %s\n", aGood ? "ok  " : "BAD ", aWhat );
+        bad += !aGood;
+    };
+    const double f = value( "frequency" );
+    const double least = aKind == KP_ANTENNA_PATCH ? 5.0 : 1.5;
+    // a monopole has no size for the match; -11 dB was once the inverted F's first design, tuning had failed
+    check( value( "atDb" ) < ( aKind == KP_ANTENNA_MONOPOLE ? -10.0 : -14.0 ), "matched at its frequency" );
+    check( value( "lower" ) < f && value( "upper" ) > f, "the band holds the frequency" );
+    check( value( "efficiency" ) > 0.2 && value( "efficiency" ) <= 1.0, "efficiency" );
+    check( value( "directivity" ) > least && value( "directivity" ) < 9.0, "directivity" );
+
+    size_t      length = 0;
+    const char* text = kp_antenna_footprint( aAntenna, nullptr, &length );
+    char        err[512] = { 0 };
+    kp_part*    part = kp_part_open( KP_PART_FOOTPRINT, text, length, nullptr, err, sizeof( err ) );
+    check( part != nullptr, "the footprint opens" );
+
+    if( part )
+    {
+        const std::string entries = kp_part_entries_json( part );
+        const std::string problems = kp_part_check_json( part );
+        size_t            pads = 0;
+
+        for( size_t at = entries.find( "\"type\":1," ); at != std::string::npos; at = entries.find( "\"type\":1,", at + 1 ) )
+            ++pads;
+
+        check( pads == ( aKind == KP_ANTENNA_INVERTED_F ? 2u : 1u ), "pads" );
+        check( problems == "[]", problems.c_str() );
+        kp_part_free( part );
+    }
+
+    return bad ? 1 : 0;
+}
+
+
+/// kpcli antenna KIND MHZ [key=value ...] [--run | --tune] [--check] [--quality Q] [--threads N] [--json] [--shape]
+///               [-o FILE]
+static int cmdAntenna( int argc, char** argv )
+{
+    if( argc < 3 )
+    {
+        fprintf( stderr, "antenna patch|ifa|monopole MHZ [key=value ...] [--run | --tune] [--check] [--json] [-o FILE]\n" );
+        return 2;
+    }
+
+    const int32_t kind = !strcmp( argv[1], "patch" )  ? KP_ANTENNA_PATCH
+                         : !strcmp( argv[1], "ifa" ) ? KP_ANTENNA_INVERTED_F
+                                                     : KP_ANTENNA_MONOPOLE;
+    kp_antenna*   a = kp_antenna_create( kind, atof( argv[2] ), 4.4, 0.02, kind == KP_ANTENNA_PATCH ? 1.6 : 0.8, 0.035 );
+    bool          run = false;
+    bool          tune = false;
+    bool          json = false;
+    bool          shape = false;
+    bool          check = false;
+    double        quality = 1.0;
+    int32_t       threads = 0;
+    const char*   out = nullptr;
+    char          err[512] = { 0 };
+
+    for( int i = 3; i < argc; ++i )
+    {
+        const std::string arg = argv[i];
+        const size_t      eq = arg.find( '=' );
+
+        if( arg == "--run" )
+            run = true;
+        else if( arg == "--tune" )
+            run = tune = true;
+        else if( arg == "--json" )
+            json = true;
+        else if( arg == "--shape" )
+            shape = true;
+        else if( arg == "--check" )
+            check = true;
+        else if( arg == "--quality" && i + 1 < argc )
+            quality = atof( argv[++i] );
+        else if( arg == "--threads" && i + 1 < argc )
+            threads = atoi( argv[++i] );
+        else if( arg == "-o" && i + 1 < argc )
+            out = argv[++i];
+        else if( eq == std::string::npos
+                 || !kp_antenna_set( a, arg.substr( 0, eq ).c_str(), arg.substr( eq + 1 ).c_str(), err, sizeof( err ) ) )
+        {
+            fprintf( stderr, "%s: %s\n", arg.c_str(), err[0] ? err : "unknown" );
+            kp_antenna_free( a );
+            return 2;
+        }
+    }
+
+    int rc = 0;
+
+    if( run && kp_antenna_run( a, tune ? 1 : 0, quality, threads, err, sizeof( err ) ) != 1 )
+    {
+        fprintf( stderr, "%s\n", err );
+        rc = 1;
+    }
+
+    if( !rc && json )
+    {
+        printf( "%s\n", kp_antenna_fields_json( a ) );
+        printf( "%s\n", kp_antenna_result_json( a ) );
+    }
+    else if( !rc )
+    {
+        // key=value of every size, then the first numbers of the result
+        const std::string fields = kp_antenna_fields_json( a );
+        size_t            at = 0;
+
+        while( ( at = fields.find( "\"key\":\"", at ) ) != std::string::npos )
+        {
+            const size_t k = at + 7;
+            const size_t v = fields.find( "\"value\":\"", k ) + 9;
+            printf( "%s=%s ", fields.substr( k, fields.find( '"', k ) - k ).c_str(),
+                    fields.substr( v, fields.find( '"', v ) - v ).c_str() );
+            at = v;
+        }
+
+        const std::string result = kp_antenna_result_json( a );
+        printf( "\n%s\n", result.substr( 0, result.find( ",\"mhz\"" ) ).c_str() );
+    }
+
+    if( !rc && shape )
+        printf( "%s\n", kp_antenna_shape_json( a ) );
+
+    if( !rc && check )
+        rc = checkAntenna( a, kind );
+
+    if( !rc && out )
+    {
+        size_t            length = 0;
+        const char*       text = kp_antenna_footprint( a, nullptr, &length );
+        FILE*             file = fopen( out, "wb" );
+        rc = file && fwrite( text, 1, length, file ) == length ? 0 : 1;
+
+        if( file )
+            fclose( file );
+    }
+
+    kp_antenna_free( a );
+    return rc;
+}
+
+
 static int cmdPart( int argc, char** argv )
 {
     char        err[512] = { 0 };
@@ -6078,6 +6233,9 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 3 && !strcmp( argv[1], "antenna" ) )
+        return cmdAntenna( argc - 1, argv + 1 );
 
     if( argc >= 3 && !strcmp( argv[1], "part" ) )
         return cmdPart( argc - 1, argv + 1 );

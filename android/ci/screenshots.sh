@@ -94,6 +94,12 @@ shoot_set() {
     shoot "${prefix}64-pdf-schematic" --es openSample pic_programmer_sch --es demo pdf
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
     shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
+    shoot "${prefix}67-footprint-editor" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo select
+    shoot "${prefix}68-footprint-draw" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo draw
+    shoot "${prefix}69-footprint-check" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo check
+    shoot "${prefix}70-symbol-editor" --es symbol Amplifier_Operational:LM358 --es partDemo select
+    # the calculation takes a while on the runner
+    SETTLE_SECONDS=40 shoot "${prefix}71-antenna" --es openSample pic_programmer --es panel antenna --es partDemo run
 }
 
 adb logcat -c || true

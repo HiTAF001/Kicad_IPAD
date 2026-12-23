@@ -30,5 +30,9 @@ endif()
 make_step( bare ${PCB} "2 products, 1 placed, 1 solids, 0 open shells, 252 faces${BARE}" --parts none )
 make_step( vias ${PCB} "1 solids, 0 open shells, 258 faces" --parts none --vias )
 make_step( page ${PCB} "252 faces${SHEET}" --parts none --origin page )
-make_step( parts ${PCB} "guessed height: 2\n.* 57 placed, [0-9]+ solids, 0 open shells" --models ${MODELS} )
+# without its project: the two parts with a model there are boxes
+file( COPY_FILE ${PCB} ${OUT}/alone.kicad_pcb )
+make_step( parts ${OUT}/alone.kicad_pcb "guessed height: 2\n.* 57 placed, [0-9]+ solids, 0 open shells" --models ${MODELS} )
+# their own models are VRML drawings, which need not be closed
+make_step( project ${PCB} "products, 57 placed, [0-9]+ solids, [1-9][0-9]* open shells" --models ${MODELS} )
 make_step( boxes ${PCB} " 57 placed, [0-9]+ solids, 0 open shells" --models ${MODELS} --parts boxes )

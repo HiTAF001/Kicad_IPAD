@@ -57,7 +57,7 @@ jobs:
 
       # the STEP converter (core/step) is built by an Xcode build phase
       - name: Rust targets
-        run: rustup target add aarch64-apple-ios
+        run: rustup update stable --no-self-update && rustup default stable && rustup target add aarch64-apple-ios
 
       - name: Install XcodeGen
         env:

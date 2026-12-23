@@ -47,6 +47,14 @@
                 <data android:pathPattern="/.*\\..*\\.kicad_sch" />
                 <data android:pathPattern="/.*\\..*\\..*\\.kicad_sch" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sym" />
             </intent-filter>
 
             <intent-filter>
@@ -64,6 +72,14 @@
                 <data android:pathPattern="/.*\\..*\\.kicad_sch" />
                 <data android:pathPattern="/.*\\..*\\..*\\.kicad_sch" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sch" />
+                <data android:pathPattern="/.*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_mod" />
+                <data android:pathPattern="/.*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\..*\\.kicad_sym" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.kicad_sym" />
             </intent-filter>
 
         </activity>

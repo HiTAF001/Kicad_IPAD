@@ -1059,6 +1059,10 @@ class LoadedBoard private constructor(
         fun loadSymbolPreview(text: ByteArray, name: String): LoadedBoard =
             LoadedBoard(name = name, fileSize = text.size, handle = NativeCore.symbolPreview(text), lineage = 0)
 
+        /** The part of the editor as it is now (`kp_part_board`); one lineage: the camera stays when the part changes. */
+        fun fromPart(part: Long, grid: Double, name: String): LoadedBoard =
+            LoadedBoard(name = name, fileSize = 0, handle = NativeCore.partBoard(part, grid), lineage = 1)
+
         /** Builds one sheet from the current state of an editable [SchematicDocument] (off main thread). */
         fun load(schematic: SchematicDocument, sheet: Int, name: String, fileSize: Int): LoadedBoard =
             LoadedBoard(name = name, fileSize = fileSize, handle = schematic.board(sheet), lineage = schematic.lineage)
