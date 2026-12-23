@@ -251,7 +251,7 @@ struct ContentView: View {
                     loadingOverlay
                 }
             }
-            .environment(\.overLightCanvas, !store.show3D && store.board?.hasLightBackground == true)
+            .environment(\.canvasScheme, canvasScheme)
             .onPreferenceChange(CanvasFrameKey.self) { frame in
                 if abs(frame.minY - canvasFrame.minY) > 0.5 || abs(frame.maxY - canvasFrame.maxY) > 0.5 {
                     canvasFrame = frame
@@ -1015,6 +1015,12 @@ struct ContentView: View {
             }
         )
         .padding(12)
+    }
+
+    private var canvasScheme: ColorScheme? {
+        guard let board = store.board else { return nil }
+
+        return !store.show3D && board.hasLightBackground ? .light : .dark
     }
 
     private func closeToolButton(_ action: @escaping () -> Void) -> some View {

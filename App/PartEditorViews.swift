@@ -350,7 +350,7 @@ struct PartEditorView: View {
                     selectRect: model.selectRect)
             .overlay(alignment: .top) { hintPill }
             .overlay(alignment: .bottom) { bars }
-            .environment(\.overLightCanvas, model.board?.hasLightBackground == true)
+            .environment(\.canvasScheme, model.board?.hasLightBackground == true ? .light : .dark)
             .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 

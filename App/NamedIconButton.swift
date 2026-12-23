@@ -7,12 +7,12 @@ import SwiftUI
 struct FloatingBarBackground<S: Shape>: ViewModifier {
     let shape: S
 
-    @Environment(\.overLightCanvas) private var overLightCanvas
+    @Environment(\.canvasScheme) private var canvasScheme
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         surface(content)
-            .environment(\.colorScheme, overLightCanvas ? .light : colorScheme)
+            .environment(\.colorScheme, canvasScheme ?? colorScheme)
     }
 
     @ViewBuilder
@@ -36,16 +36,17 @@ struct FloatingBarBackground<S: Shape>: ViewModifier {
     }
 }
 
-private struct OverLightCanvasKey: EnvironmentKey {
-    static let defaultValue = false
+private struct CanvasSchemeKey: EnvironmentKey {
+    static let defaultValue: ColorScheme? = nil
 }
 
 extension EnvironmentValues {
-    /// The bars float over a light drawing (a schematic sheet, a symbol): they are light there in the dark
-    /// theme too, as white icons on glass over a white sheet could hardly be seen.
-    var overLightCanvas: Bool {
-        get { self[OverLightCanvasKey.self] }
-        set { self[OverLightCanvasKey.self] = newValue }
+    /// What the bars float over: light over a schematic sheet or a symbol, dark over a board or in 3D, nil
+    /// without a drawing. They look like it whatever the app's theme is: white icons on glass over a white
+    /// sheet could hardly be seen, and light glass over a dark board turns dark or grey as it moves.
+    var canvasScheme: ColorScheme? {
+        get { self[CanvasSchemeKey.self] }
+        set { self[CanvasSchemeKey.self] = newValue }
     }
 }
 
