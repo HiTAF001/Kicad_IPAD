@@ -720,6 +720,7 @@ struct ContentView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .padding(.horizontal, 4)
+                .layoutPriority(1) // before the empty space behind it, which a telephone has little of
 
             if store.project?.hasBoard == true && store.project?.hasSchematic == true {
                 NamedIconButton(store.isSchematicView ? String(localized: "Board") : String(localized: "Schematic"),

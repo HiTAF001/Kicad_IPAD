@@ -21,13 +21,7 @@ struct ToolRow<Tools: View, Fixed: View>: View {
             }
 
             HStack(spacing: spacing) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: spacing) {
-                        tools()
-                    }
-                }
-                .modifier(NamesStayVisible())
-
+                ScrollingTools(spacing: spacing, tools: tools)
                 fixed()
             }
         }
@@ -37,6 +31,107 @@ struct ToolRow<Tools: View, Fixed: View>: View {
 extension ToolRow where Fixed == EmptyView {
     init(spacing: CGFloat = 2, @ViewBuilder tools: @escaping () -> Tools) {
         self.init(spacing: spacing, tools: tools, fixed: { EmptyView() })
+    }
+}
+
+/// Tools that scroll sideways. Where there are more of them they fade out towards a small arrow, which
+/// moves on to the next ones when it is tapped.
+private struct ScrollingTools<Tools: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let tools: () -> Tools
+
+    /// All tools, seen from the left end of the part that shows.
+    @State private var row = CGRect.zero
+    @State private var visible: CGFloat = 0
+
+    private var moreBefore: Bool { row.minX < -6 }
+    private var moreAfter: Bool { visible > 0 && row.maxX > visible + 6 }
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: spacing) {
+                    tools()
+                }
+                .background(GeometryReader { space in
+                    Color.clear.preference(key: ToolRowFrame.self, value: space.frame(in: .named("tools")))
+                })
+                .id("row")
+            }
+            .coordinateSpace(name: "tools")
+            .background(GeometryReader { space in
+                Color.clear.preference(key: ToolRowWidth.self, value: space.size.width)
+            })
+            .onPreferenceChange(ToolRowFrame.self) { row = $0 }
+            .onPreferenceChange(ToolRowWidth.self) { visible = $0 }
+            .modifier(NamesStayVisible())
+            .mask {
+                HStack(spacing: 0) {
+                    fade(moreBefore, from: .leading, to: .trailing)
+                    Rectangle()
+                    fade(moreAfter, from: .trailing, to: .leading)
+                }
+                .padding(.vertical, -80)
+            }
+            .overlay(alignment: .leading) {
+                if moreBefore {
+                    arrow("chevron.compact.left") { move(reader, by: -0.8 * visible) }
+                }
+            }
+            .overlay(alignment: .trailing) {
+                if moreAfter {
+                    arrow("chevron.compact.right") { move(reader, by: 0.8 * visible) }
+                }
+            }
+        }
+    }
+
+    private func fade(_ shown: Bool, from start: UnitPoint, to end: UnitPoint) -> some View {
+        LinearGradient(colors: [.black.opacity(shown ? 0 : 1), .black], startPoint: start, endPoint: end)
+            .frame(width: 30)
+    }
+
+    private func arrow(_ name: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: name)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 20, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true) // the tools themselves can be reached one after the other
+    }
+
+    private func move(_ reader: ScrollViewProxy, by distance: CGFloat) {
+        let hidden = row.width - visible
+
+        guard hidden > 0 else { return }
+
+        let part = min(1, max(0, (distance - row.minX) / hidden))
+        withAnimation(.easeInOut(duration: 0.25)) {
+            reader.scrollTo("row", anchor: UnitPoint(x: part, y: 0.5))
+        }
+    }
+}
+
+private struct ToolRowFrame: PreferenceKey {
+    static let defaultValue = CGRect.zero
+
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+
+        if next != .zero {
+            value = next
+        }
+    }
+}
+
+private struct ToolRowWidth: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 

@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -569,7 +567,7 @@ private fun BarSurface(modifier: Modifier = Modifier, content: @Composable () ->
 private fun FloatingBar(content: @Composable RowScope.() -> Unit) {
     BarSurface {
         Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp),
+            modifier = Modifier.scrollingTools().padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )

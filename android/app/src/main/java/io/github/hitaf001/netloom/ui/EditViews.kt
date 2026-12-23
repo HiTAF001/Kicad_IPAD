@@ -6,7 +6,6 @@ package io.github.hitaf001.netloom.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,7 +162,7 @@ fun EditBar(
             Row(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .horizontalScroll(rememberScrollState()),
+                    .scrollingTools(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
             ) {
@@ -693,7 +692,7 @@ fun SchematicEditBar(
             Row(
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .horizontalScroll(rememberScrollState()),
+                    .scrollingTools(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 2.dp else 0.dp),
             ) {
@@ -1359,7 +1358,7 @@ fun RouteToolBar(
         ) {
             Row(
                 modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
+                    .scrollingTools()
                     .padding(horizontal = 10.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
