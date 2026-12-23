@@ -438,7 +438,7 @@ Collected collectComponents( const Schematic& aSch, bool aWithPins = true )
 
             // KiCad leaves out symbols without library symbol, power and virtual symbols
             // ("#..." references) and those that are not on the board
-            if( !lib || lib->power || ref.empty() || ref[0] == '#' || !sym.onBoard )
+            if( !lib || lib->power || ref.empty() || ref[0] == '#' || !aSch.IsOnBoard( node, sym ) )
                 continue;
 
             placed.push_back( { (int) si, s, ref, normalizeKiid( sym.uuid ), lib } );
@@ -572,8 +572,8 @@ Collected collectComponents( const Schematic& aSch, bool aWithPins = true )
 
             c.fields.emplace_back( "Datasheet", datasheet );
             c.fields.emplace_back( "Description", description );
-            c.dnp = sym.dnp;
-            c.excludeFromBom = !sym.inBom;
+            c.dnp = aSch.IsDnp( node, sym );
+            c.excludeFromBom = !aSch.IsInBom( node, sym );
             c.excludeFromPosFiles = !sym.inPosFiles;
 
             firstOfRef.emplace( c.ref, out.comps.size() );

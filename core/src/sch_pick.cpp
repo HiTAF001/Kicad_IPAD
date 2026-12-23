@@ -862,9 +862,9 @@ std::string SchItemInfo( const Schematic& aSch, int aSheet, ItemType aType, int 
 
         std::string attrs;
         auto        attr = [&]( bool on, const char* t ) { if( on ) attrs += ( attrs.empty() ? "" : ", " ) + std::string( Tr( t ) ); };
-        attr( sym.dnp, N_( "Do not populate (DNP)" ) );
-        attr( !sym.inBom, N_( "Not in BOM" ) );
-        attr( !sym.onBoard, N_( "Not on board" ) );
+        attr( aSch.IsDnp( node, sym ), N_( "Do not populate (DNP)" ) );
+        attr( !aSch.IsInBom( node, sym ), N_( "Not in BOM" ) );
+        attr( !aSch.IsOnBoard( node, sym ), N_( "Not on board" ) );
         attr( sym.excludeFromSim, N_( "Excluded from simulation" ) );
         info.add( "Attributes", attrs );
 

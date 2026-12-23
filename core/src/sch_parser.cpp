@@ -1131,6 +1131,10 @@ private:
         if( N u = n.find( "uuid" ) )
             sh.uuid = S( u.str( 0 ) );
 
+        sh.dnp = n.flag( "dnp" );
+        sh.inBom = n.flag( "in_bom", true );
+        sh.onBoard = n.flag( "on_board", true );
+
         n.each( "property", [&]( const N& p )
                 {
                     SchField f = parseField( p );
@@ -1380,6 +1384,50 @@ std::string Schematic::FieldValue( const SheetNode& aSheet, const SchSymbol& aSy
     }
 
     return aField.value;
+}
+
+
+namespace
+{
+/// True when a sheet on the way from aSheet up to the root satisfies aTest.
+template <class F>
+bool anySheet( const Schematic& aSch, const SheetNode& aSheet, F aTest )
+{
+    for( const SheetNode* n = &aSheet; n->parent >= 0; )
+    {
+        const SheetNode& up = aSch.sheets[(size_t) n->parent];
+
+        if( up.screen >= 0 && n->sheetItem >= 0 )
+        {
+            const std::vector<SchSheet>& list = aSch.screens[(size_t) up.screen].sheets;
+
+            if( n->sheetItem < (int) list.size() && aTest( list[(size_t) n->sheetItem] ) )
+                return true;
+        }
+
+        n = &up;
+    }
+
+    return false;
+}
+} // namespace
+
+
+bool Schematic::IsDnp( const SheetNode& aSheet, const SchSymbol& aSymbol ) const
+{
+    return aSymbol.dnp || anySheet( *this, aSheet, []( const SchSheet& s ) { return s.dnp; } );
+}
+
+
+bool Schematic::IsInBom( const SheetNode& aSheet, const SchSymbol& aSymbol ) const
+{
+    return aSymbol.inBom && !anySheet( *this, aSheet, []( const SchSheet& s ) { return !s.inBom; } );
+}
+
+
+bool Schematic::IsOnBoard( const SheetNode& aSheet, const SchSymbol& aSymbol ) const
+{
+    return aSymbol.onBoard && !anySheet( *this, aSheet, []( const SchSheet& s ) { return !s.onBoard; } );
 }
 
 

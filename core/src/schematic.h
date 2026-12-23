@@ -271,6 +271,9 @@ struct SchSheet
     std::string name;      ///< sheet name
     std::string file;      ///< sub-sheet file, relative to this one
     std::map<std::string, std::string> pages; ///< instance path -> page number
+    bool        dnp = false; ///< these hold for every symbol below the sheet as well
+    bool        inBom = true;
+    bool        onBoard = true;
     int         item = -1;
 };
 
@@ -362,6 +365,10 @@ struct Schematic
     int         Unit( const SheetNode& aSheet, const SchSymbol& aSymbol ) const;
     /// Value of a field as shown on a sheet (KiCad 6 per-instance Value / Footprint included).
     std::string FieldValue( const SheetNode& aSheet, const SchSymbol& aSymbol, const SchField& aField ) const;
+    /// The symbol's own flag, or that of a sheet it sits in.
+    bool        IsDnp( const SheetNode& aSheet, const SchSymbol& aSymbol ) const;
+    bool        IsInBom( const SheetNode& aSheet, const SchSymbol& aSymbol ) const;
+    bool        IsOnBoard( const SheetNode& aSheet, const SchSymbol& aSymbol ) const;
     const LibSymbol* Lib( const SchScreen& aScreen, const SchSymbol& aSymbol ) const;
 };
 
@@ -401,6 +408,10 @@ std::string SchematicNetlistText( const Schematic& aSch );
 
 /// "/" for the root, "/sub/" for a sub-sheet (KiCad's human readable sheet path).
 std::string SheetPathName( const Schematic& aSch, int aSheet );
+
+/// Text with its ${...} variables filled in: fields of the symbol (may be null), title block, sheet.
+std::string SchematicResolveText( const Schematic& aSch, const SheetNode& aSheet, const SchSymbol* aSymbol,
+                                  const std::string& aText );
 
 struct Mesh;
 

@@ -29,6 +29,7 @@ add_library( kpcore STATIC
     core/src/sch_parser.cpp
     core/src/sch_mesh.cpp
     core/src/sch_connectivity.cpp
+    core/src/sch_bom.cpp
     core/src/sch_erc.cpp
     core/src/sch_pick.cpp
     core/src/i18n.cpp
@@ -334,6 +335,11 @@ add_test( NAME fab_gerber_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/fab_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/fab_roundtrip.cmake )
 
+# bill of materials from the schematic: three sheets of one file (one DNP, one left out), two units, a
+# variable as value; the expected list is KiCad 10's (tools/oracle/bom_compare.py)
+add_test( NAME sch_bom
+          COMMAND ${CMAKE_COMMAND} -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${CMAKE_SOURCE_DIR}/samples/calc/bom
+                  -DOUT=${CMAKE_BINARY_DIR}/sch_bom -P ${CMAKE_SOURCE_DIR}/tools/sch_bom.cmake )
 add_test( NAME fab_presets
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/fab_presets

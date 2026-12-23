@@ -739,115 +739,7 @@ private:
 
     std::string resolve( const std::string& s, const SchSymbol* sym = nullptr ) const
     {
-        if( s.find( "${" ) == std::string::npos )
-            return s;
-
-        std::string out;
-        size_t      i = 0;
-
-        while( i < s.size() )
-        {
-            size_t open = s.find( "${", i );
-
-            if( open == std::string::npos )
-            {
-                out += s.substr( i );
-                break;
-            }
-
-            size_t close = s.find( '}', open );
-
-            if( close == std::string::npos )
-            {
-                out += s.substr( i );
-                break;
-            }
-
-            out += s.substr( i, open - i );
-            std::string var = s.substr( open + 2, close - open - 2 ), val;
-            bool        found = variable( var, sym, val );
-            out += found ? val : s.substr( open, close - open + 1 );
-            i = close + 1;
-        }
-
-        return out;
-    }
-
-    bool variable( const std::string& var, const SchSymbol* sym, std::string& val ) const
-    {
-        const TitleBlock& tb = m_sch.screens[0].titleBlock;
-
-        if( sym )
-        {
-            if( var == "REFERENCE" )
-            {
-                val = SchematicShownReference( m_sch, m_node, *sym );
-                return true;
-            }
-
-            // field names match without case (${VALUE}, ${SIM.PARAMS})
-            auto same = []( const std::string& a, const std::string& b )
-            {
-                if( a.size() != b.size() )
-                    return false;
-
-                for( size_t i = 0; i < a.size(); ++i )
-                {
-                    if( std::tolower( (unsigned char) a[i] ) != std::tolower( (unsigned char) b[i] ) )
-                        return false;
-                }
-
-                return true;
-            };
-
-            for( const SchField& f : sym->fields )
-            {
-                if( same( f.name, var ) )
-                {
-                    val = m_sch.FieldValue( m_node, *sym, f );
-                    return true;
-                }
-            }
-        }
-
-        const TitleBlock& own = m_screen.titleBlock;
-        const TitleBlock& t = own.title.empty() && own.company.empty() ? tb : own;
-
-        if( var == "TITLE" ) val = t.title;
-        else if( var == "ISSUE_DATE" ) val = t.date;
-        else if( var == "REVISION" ) val = t.rev;
-        else if( var == "COMPANY" ) val = t.company;
-        else if( var.size() == 8 && var.compare( 0, 7, "COMMENT" ) == 0 && var[7] >= '1' && var[7] <= '9' )
-            val = t.comments[(size_t) ( var[7] - '1' )];
-        else if( var == "PAPER" ) val = m_screen.paper;
-        else if( var == "#" ) val = m_node.page;
-        else if( var == "##" ) val = std::to_string( m_sch.sheets.size() );
-        else if( var == "FILENAME" )
-        {
-            size_t slash = m_screen.fileName.find_last_of( "/\\" );
-            val = slash == std::string::npos ? m_screen.fileName : m_screen.fileName.substr( slash + 1 );
-        }
-        else if( var == "SHEETNAME" ) val = m_node.name.empty() ? "/" : m_node.name;
-        else if( var == "SHEETPATH" )
-        {
-            std::vector<std::string> names;
-
-            for( int n = (int) ( &m_node - &m_sch.sheets[0] ); n > 0; n = m_sch.sheets[(size_t) n].parent )
-                names.insert( names.begin(), m_sch.sheets[(size_t) n].name );
-
-            val = "/";
-
-            for( const std::string& nm : names )
-                val += nm.empty() ? "" : nm + "/";
-        }
-        else if( var == "KICAD_VERSION" )
-            val = "KiCad E.D.A. " + ( m_sch.screens[0].generatorVersion.empty() ? std::string() : m_sch.screens[0].generatorVersion );
-        else if( var == "INTERSHEET_REFS" )
-            val = "";
-        else
-            return false;
-
-        return true;
+        return SchematicResolveText( m_sch, m_node, sym, s );
     }
 
     // ---- drawing sheet -----------------------------------------------------------------
@@ -1503,6 +1395,18 @@ private:
                 draw( L_SHEETS, S_TEXT, col, [&]( Acc& a )
                       { text( a, value, c, std::fabs( std::remainder( f.angle, 180.0 ) ) > 45 ? 90 : 0, f.attr, HAlign::CENTER, VAlign::CENTER, pen ); } );
             }
+
+            // do-not-populate cross, a little larger than the box
+            if( sh.dnp )
+            {
+                const Pt out( 0.9, 1.75 ), end = sh.pos + sh.size;
+                draw( L_SHEETS, S_TEXT, C_DNP, [&]( Acc& a )
+                      {
+                          a.capsule( sh.pos - out, end + out, 3 * DEFAULT_LINE );
+                          a.capsule( Pt( end.x + out.x, sh.pos.y - out.y ), Pt( sh.pos.x - out.x, end.y + out.y ),
+                                     3 * DEFAULT_LINE );
+                      } );
+            }
         }
 
         endType( ItemType::SCH_SHEET );
@@ -1713,6 +1617,128 @@ std::vector<int> SchematicPinBase( const Schematic& aSch, const SchScreen& aScre
     }
 
     return base;
+}
+
+
+namespace
+{
+/// Value of a text variable on a sheet; false when it is unknown.
+bool textVariable( const Schematic& aSch, const SheetNode& aNode, const std::string& var, const SchSymbol* sym,
+                   std::string& val )
+{
+    const SchScreen&  screen = aSch.screens[(size_t) aNode.screen];
+    const TitleBlock& tb = aSch.screens[0].titleBlock;
+
+    if( sym )
+    {
+        if( var == "REFERENCE" )
+        {
+            val = SchematicShownReference( aSch, aNode, *sym );
+            return true;
+        }
+
+        // field names match without case (${VALUE}, ${SIM.PARAMS})
+        auto same = []( const std::string& a, const std::string& b )
+        {
+            if( a.size() != b.size() )
+                return false;
+
+            for( size_t i = 0; i < a.size(); ++i )
+            {
+                if( std::tolower( (unsigned char) a[i] ) != std::tolower( (unsigned char) b[i] ) )
+                    return false;
+            }
+
+            return true;
+        };
+
+        for( const SchField& f : sym->fields )
+        {
+            if( same( f.name, var ) )
+            {
+                val = aSch.FieldValue( aNode, *sym, f );
+                return true;
+            }
+        }
+    }
+
+    const TitleBlock& own = screen.titleBlock;
+    const TitleBlock& t = own.title.empty() && own.company.empty() ? tb : own;
+
+    if( var == "TITLE" ) val = t.title;
+    else if( var == "ISSUE_DATE" ) val = t.date;
+    else if( var == "REVISION" ) val = t.rev;
+    else if( var == "COMPANY" ) val = t.company;
+    else if( var.size() == 8 && var.compare( 0, 7, "COMMENT" ) == 0 && var[7] >= '1' && var[7] <= '9' )
+        val = t.comments[(size_t) ( var[7] - '1' )];
+    else if( var == "PAPER" ) val = screen.paper;
+    else if( var == "#" ) val = aNode.page;
+    else if( var == "##" ) val = std::to_string( aSch.sheets.size() );
+    else if( var == "FILENAME" )
+    {
+        size_t slash = screen.fileName.find_last_of( "/\\" );
+        val = slash == std::string::npos ? screen.fileName : screen.fileName.substr( slash + 1 );
+    }
+    else if( var == "SHEETNAME" ) val = aNode.name.empty() ? "/" : aNode.name;
+    else if( var == "SHEETPATH" )
+    {
+        std::vector<std::string> names;
+
+        for( int n = (int) ( &aNode - &aSch.sheets[0] ); n > 0; n = aSch.sheets[(size_t) n].parent )
+            names.insert( names.begin(), aSch.sheets[(size_t) n].name );
+
+        val = "/";
+
+        for( const std::string& nm : names )
+            val += nm.empty() ? "" : nm + "/";
+    }
+    else if( var == "KICAD_VERSION" )
+        val = "KiCad E.D.A. " + ( aSch.screens[0].generatorVersion.empty() ? std::string() : aSch.screens[0].generatorVersion );
+    else if( var == "INTERSHEET_REFS" )
+        val = "";
+    else
+        return false;
+
+    return true;
+}
+} // namespace
+
+
+std::string SchematicResolveText( const Schematic& aSch, const SheetNode& aSheet, const SchSymbol* aSymbol,
+                                  const std::string& aText )
+{
+    if( aText.find( "${" ) == std::string::npos )
+        return aText;
+
+    std::string out;
+    size_t      i = 0;
+
+    while( i < aText.size() )
+    {
+        size_t open = aText.find( "${", i );
+
+        if( open == std::string::npos )
+        {
+            out += aText.substr( i );
+            break;
+        }
+
+        size_t close = aText.find( '}', open );
+
+        if( close == std::string::npos )
+        {
+            out += aText.substr( i );
+            break;
+        }
+
+        out += aText.substr( i, open - i );
+        std::string var = aText.substr( open + 2, close - open - 2 ), val;
+        bool        found = textVariable( aSch, aSheet, var, aSymbol, val );
+        out += found ? val : aText.substr( open, close - open + 1 );
+        i = close + 1;
+    }
+
+    return out;
 }
 
 

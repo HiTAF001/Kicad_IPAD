@@ -1348,7 +1348,7 @@ private:
                             continue;
                         }
 
-                        if( !sym.onBoard || ( !t.ref.empty() && t.ref[0] == '#' ) )
+                        if( !m_sch.IsOnBoard( node, sym ) || ( !t.ref.empty() && t.ref[0] == '#' ) )
                             continue;
 
                         bool dup = false;
@@ -1844,7 +1844,7 @@ std::string SchematicNetlistText( const Schematic& aSch )
             const LibSymbol* lib = aSch.Lib( sc, sym );
             const std::string ref = aSch.Reference( node, sym );
 
-            if( !lib || !sym.onBoard || ref.empty() || ref[0] == '#' )
+            if( !lib || !aSch.IsOnBoard( node, sym ) || ref.empty() || ref[0] == '#' )
                 continue;
 
             for( size_t p = 0; p < lib->pins.size(); ++p )

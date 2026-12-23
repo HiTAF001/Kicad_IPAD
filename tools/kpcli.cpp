@@ -6530,6 +6530,35 @@ static int cmdPart( int argc, char** argv )
 }
 
 
+/// The bill of materials as CSV; the counts go to stderr.
+static int cmdBom( int argc, char** argv )
+{
+    auto has = [&]( const char* aFlag )
+    { return std::any_of( argv + 1, argv + argc, [&]( const char* a ) { return !strcmp( a, aFlag ); } ); };
+
+    kp_board* b = load( argv[0] );
+
+    if( !b )
+        return 1;
+
+    kp_bom* bom = kp_sch_bom( b, !has( "--single" ), has( "--no-dnp" ), !has( "--no-ranges" ) );
+
+    if( !bom )
+    {
+        fprintf( stderr, "%s is no schematic\n", argv[0] );
+        kp_board_free( b );
+        return 1;
+    }
+
+    fputs( kp_bom_csv( bom, nullptr ), stdout );
+    fprintf( stderr, "%d parts, %d lines, %d DNP, %d unannotated\n", kp_bom_part_count( bom ), kp_bom_line_count( bom ),
+             kp_bom_dnp_count( bom ), kp_bom_unannotated_count( bom ) );
+    kp_bom_free( bom );
+    kp_board_free( b );
+    return 0;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -6615,6 +6644,9 @@ int main( int argc, char** argv )
 
     if( argc >= 4 && !strcmp( argv[1], "convert" ) )
         return cmdConvert( argv[2], argv[3] );
+
+    if( argc >= 3 && !strcmp( argv[1], "bom" ) )
+        return cmdBom( argc - 2, argv + 2 );
 
     if( argc >= 3 && !strcmp( argv[1], "netlist" ) )
     {
@@ -6717,7 +6749,7 @@ int main( int argc, char** argv )
         return cmdZcheck( argv[2], tol, kinds );
     }
 
-    fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
+    fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli bom <file.kicad_sch> [--single] [--no-dnp] [--no-ranges]\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
                      "  kpcli schpickrect <file.kicad_sch> <sheet> <x0> <y0> <x1> <y1> inside|touch\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"

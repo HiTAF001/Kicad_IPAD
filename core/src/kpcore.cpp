@@ -22,6 +22,7 @@
 #include "pdf.h"
 #include "gerber.h"
 #include "schematic.h"
+#include "sch_bom.h"
 #include "sch_erc.h"
 #include "sch_to_pcb.h"
 #include "part_models.h"
@@ -2821,6 +2822,133 @@ kp::PdfOptions pdfOptions( const kp_pdf_options* aOptions )
 }
 
 } // namespace
+
+
+// ---- bill of materials ------------------------------------------------------------------
+
+struct kp_bom
+{
+    kp::Bom                  bom;
+    std::vector<std::string> references; ///< per line, as shown
+    std::string              csv;
+
+    const kp::BomLine* line( int32_t aLine ) const
+    {
+        return aLine >= 0 && aLine < (int32_t) bom.lines.size() ? &bom.lines[(size_t) aLine] : nullptr;
+    }
+};
+
+
+extern "C" kp_bom* kp_sch_bom( const kp_board* schematic, int32_t group, int32_t exclude_dnp, int32_t ranges )
+{
+    if( !schematic || !schematic->sch )
+        return nullptr;
+
+    auto out = std::make_unique<kp_bom>();
+    out->bom = kp::BuildSchematicBom( *schematic->sch, { group != 0, exclude_dnp != 0, ranges != 0 } );
+    out->csv = kp::BomCsv( out->bom );
+
+    for( const kp::BomLine& line : out->bom.lines )
+        out->references.push_back( kp::BomReferences( line.references, out->bom.ranges ) );
+
+    return out.release();
+}
+
+
+extern "C" void kp_bom_free( kp_bom* bom )
+{
+    delete bom;
+}
+
+
+extern "C" int32_t kp_bom_part_count( const kp_bom* bom )
+{
+    return bom ? bom->bom.parts : 0;
+}
+
+
+extern "C" int32_t kp_bom_dnp_count( const kp_bom* bom )
+{
+    return bom ? bom->bom.dnpParts : 0;
+}
+
+
+extern "C" int32_t kp_bom_unannotated_count( const kp_bom* bom )
+{
+    return bom ? bom->bom.unannotated : 0;
+}
+
+
+extern "C" int32_t kp_bom_line_count( const kp_bom* bom )
+{
+    return bom ? (int32_t) bom->bom.lines.size() : 0;
+}
+
+
+extern "C" const char* kp_bom_line_references( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) ? bom->references[(size_t) line].c_str() : "";
+}
+
+
+extern "C" const char* kp_bom_line_first( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) ? bom->line( line )->references[0].c_str() : "";
+}
+
+
+extern "C" const char* kp_bom_line_value( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) ? bom->line( line )->value.c_str() : "";
+}
+
+
+extern "C" const char* kp_bom_line_footprint( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) ? bom->line( line )->footprint.c_str() : "";
+}
+
+
+extern "C" int32_t kp_bom_line_quantity( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) ? (int32_t) bom->line( line )->references.size() : 0;
+}
+
+
+extern "C" int32_t kp_bom_line_dnp( const kp_bom* bom, int32_t line )
+{
+    return bom && bom->line( line ) && bom->line( line )->dnp;
+}
+
+
+extern "C" int32_t kp_bom_field_count( const kp_bom* bom )
+{
+    return bom ? (int32_t) bom->bom.fieldNames.size() : 0;
+}
+
+
+extern "C" const char* kp_bom_field_name( const kp_bom* bom, int32_t field )
+{
+    return bom && field >= 0 && field < kp_bom_field_count( bom ) ? bom->bom.fieldNames[(size_t) field].c_str() : "";
+}
+
+
+extern "C" const char* kp_bom_line_field( const kp_bom* bom, int32_t line, int32_t field )
+{
+    if( !bom || !bom->line( line ) || field < 0 || field >= kp_bom_field_count( bom ) )
+        return "";
+
+    return bom->line( line )->fields[(size_t) field].c_str();
+}
+
+
+extern "C" const char* kp_bom_csv( const kp_bom* bom, size_t* length )
+{
+    if( length )
+        *length = bom ? bom->csv.size() : 0;
+
+    return bom ? bom->csv.c_str() : "";
+}
 
 
 extern "C" kp_pdf* kp_sch_pdf( const kp_board* board, int32_t sheet, const kp_pdf_options* options, char* error,

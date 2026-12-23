@@ -533,6 +533,33 @@ int32_t     kp_fab_warning_count( const kp_fab* fab );
 const char* kp_fab_warning( const kp_fab* fab, int32_t index );
 
 /* ------------------------------------------------------------------------------------------
+ * Bill of materials of a schematic, over all its sheets, with KiCad's rules: the units of a part count
+ * once; power symbols and what the symbol or its sheet excludes from the BOM are left out.
+ * ------------------------------------------------------------------------------------------ */
+typedef struct kp_bom kp_bom;
+
+/** group: equal parts on one line; exclude_dnp: without the parts marked "do not populate"; ranges:
+ *  "R1-R7" for three or more in a row. NULL when the board is no schematic. */
+kp_bom*     kp_sch_bom( const kp_board* schematic, int32_t group, int32_t exclude_dnp, int32_t ranges );
+void        kp_bom_free( kp_bom* bom );
+int32_t     kp_bom_part_count( const kp_bom* bom );        /**< the quantities of all lines */
+int32_t     kp_bom_dnp_count( const kp_bom* bom );         /**< marked "do not populate", also when left out */
+int32_t     kp_bom_unannotated_count( const kp_bom* bom ); /**< references that still end in "?" */
+int32_t     kp_bom_line_count( const kp_bom* bom );
+const char* kp_bom_line_references( const kp_bom* bom, int32_t line );
+const char* kp_bom_line_first( const kp_bom* bom, int32_t line ); /**< its first reference alone */
+const char* kp_bom_line_value( const kp_bom* bom, int32_t line );
+const char* kp_bom_line_footprint( const kp_bom* bom, int32_t line ); /**< with the library's name */
+int32_t     kp_bom_line_quantity( const kp_bom* bom, int32_t line );
+int32_t     kp_bom_line_dnp( const kp_bom* bom, int32_t line );
+/** The user's own fields that hold something in some part, e.g. "MPN". */
+int32_t     kp_bom_field_count( const kp_bom* bom );
+const char* kp_bom_field_name( const kp_bom* bom, int32_t field );
+const char* kp_bom_line_field( const kp_bom* bom, int32_t line, int32_t field );
+/** KiCad's columns (Refs, Value, Footprint, Qty, DNP), then those fields. */
+const char* kp_bom_csv( const kp_bom* bom, size_t* length );
+
+/* ------------------------------------------------------------------------------------------
  * PDF output: schematic sheets, or board layers true to scale. Lines, not pictures; the texts can
  * be searched.
  * ------------------------------------------------------------------------------------------ */
