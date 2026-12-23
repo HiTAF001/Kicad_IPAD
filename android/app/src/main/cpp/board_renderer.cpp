@@ -363,8 +363,8 @@ void BoardRenderer::rebuildDrawList()
         if( !slotShown( g.slot ) || g.index_count == 0 || ( m_now.hiddenKinds >> g.kind & 1 ) )
             continue;
 
-        m_drawList.push_back( { g.slot % 255 + 1, { g.r, g.g, g.b, g.a }, (size_t) g.index_start * sizeof( uint32_t ),
-                                (int) g.index_count, g.min_zoom } );
+        m_drawList.push_back( { g.slot % 255 + 1, (int) i, { g.r, g.g, g.b, g.a },
+                                (size_t) g.index_start * sizeof( uint32_t ), (int) g.index_count, g.min_zoom } );
     }
 }
 
@@ -429,7 +429,7 @@ void BoardRenderer::rebuildHighlight()
         if( runSlot < 0 || indices.size() <= runStart )
             return;
 
-        DrawItem item = { runSlot % 255 + 1, { 0, 0, 0, 1 }, runStart * sizeof( uint32_t ),
+        DrawItem item = { runSlot % 255 + 1, -1, { 0, 0, 0, 1 }, runStart * sizeof( uint32_t ),
                           (int) ( indices.size() - runStart ), 0 };
 
         if( runGroup )
@@ -690,10 +690,36 @@ int BoardRenderer::draw( const FrameView& aView )
             if( labelZoom < item.minZoom )
                 continue;
 
+            if( item.group < 0 )
+            {
+                m_runs.assign( { (uint32_t) ( item.indexOffset / sizeof( uint32_t ) ), (uint32_t) item.indexCount } );
+            }
+            else
+            {
+                // only what is on the screen, with a pixel to spare
+                const kp_board* board = m_now.board.get();
+                const double    w = ( aView.width / 2.0 + 1 ) / aView.zoom, h = ( aView.height / 2.0 + 1 ) / aView.zoom;
+                const double    x = aView.centerX, y = aView.centerY;
+                int             runs = 0;
+
+                m_runs.resize( std::max<size_t>( m_runs.capacity(), 64 ) );
+
+                while( ( runs = kp_board_group_runs( board, item.group, x - w, y - h, x + w, y + h, aView.zoom, m_runs.data(),
+                                                     (int32_t) ( m_runs.size() / 2 ) ) ) > (int) ( m_runs.size() / 2 ) )
+                    m_runs.resize( 2 * (size_t) runs );
+
+                m_runs.resize( 2 * (size_t) runs );
+            }
+
+            if( m_runs.empty() )
+                continue;
+
             glStencilFunc( GL_NOTEQUAL, item.stencilRef, 0xFF );
             setUniforms( sx, sy, aOx, aOy, item.color );
-            glDrawElements( GL_TRIANGLES, item.indexCount, GL_UNSIGNED_INT,
-                            reinterpret_cast<const void*>( item.indexOffset ) );
+
+            for( size_t k = 0; k + 1 < m_runs.size(); k += 2 )
+                glDrawElements( GL_TRIANGLES, (GLsizei) m_runs[k + 1], GL_UNSIGNED_INT,
+                                reinterpret_cast<const void*>( (size_t) m_runs[k] * sizeof( uint32_t ) ) );
         }
     };
 

@@ -83,6 +83,17 @@ struct DrawGroup
     uint32_t             indexStart = 0;
     uint32_t             indexCount = 0;
     float                minZoom = 0.0f; ///< draw only when zoom (pixels per mm) >= this
+    uint32_t             partStart = 0;  ///< in Mesh::parts
+    uint32_t             partCount = 0;  ///< 0 = not cut into parts
+};
+
+/// Neighbouring triangles of a draw group (see mesh_parts.h).
+struct DrawPart
+{
+    uint32_t indexStart = 0;
+    uint32_t indexCount = 0;
+    float    x0 = 0, y0 = 0, x1 = 0, y1 = 0; ///< their box, mm
+    float    detail = 0; ///< > 0: only round ends and rims, no further than this (mm) from what is drawn without them
 };
 
 struct Slot
@@ -106,6 +117,7 @@ struct Mesh
     std::vector<float>     vertices; ///< x0,y0,x1,y1,... (mm, board frame)
     std::vector<uint32_t>  indices;  ///< triangles
     std::vector<DrawGroup> groups;   ///< in front-view draw order
+    std::vector<DrawPart>  parts;    ///< the groups of a board, cut into neighbourhoods
     std::vector<Slot>      slots;
     BBox                   bounds;   ///< board outline (or content) bounds
 

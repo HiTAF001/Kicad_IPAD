@@ -166,6 +166,8 @@ fragment float4 kp_fragment(constant Uniforms& u [[buffer(1)]])
 
 private struct DrawItem {
     let stencilRef: UInt32
+    /// Of the board; nil: draw all `indexCount` indices.
+    let group: Int?
     let color: SIMD4<Float>
     let indexOffset: Int
     let indexCount: Int
@@ -193,6 +195,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private var flipped = false
     private var lastFitToken = -1
     private var drawList: [DrawItem] = []
+    /// What to draw of a group: pairs of first index and number of indices.
+    private var drawRuns = [UInt32](repeating: 0, count: 128)
 
     /// Canvas colour of the board on screen (dark for boards, paper colour for schematics).
     private var background = backgroundColor
@@ -643,6 +647,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             }
 
             return DrawItem(stencilRef: UInt32(g.slot % 255 + 1),
+                            group: pair.offset,
                             color: g.color,
                             indexOffset: Int(g.indexStart) * MemoryLayout<UInt32>.stride,
                             indexCount: Int(g.indexCount),
@@ -737,6 +742,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             }
 
             items.append(DrawItem(stencilRef: UInt32(runSlot % 255 + 1),
+                                  group: nil,
                                   color: color,
                                   indexOffset: runStart * MemoryLayout<UInt32>.stride,
                                   indexCount: indices.count - runStart,
@@ -1099,16 +1105,27 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                              offset: SIMD2(Float(-center.x * sx), Float(-center.y * sy)),
                              color: .zero)
 
+            // only what is on the screen, with a pixel to spare
+            let w = (Double(size.width) / 2 + 1) / zoom, h = (Double(size.height) / 2 + 1) / zoom
+            let shown = BoardBounds(minX: center.x - w, minY: center.y - h, maxX: center.x + w, maxY: center.y + h)
+
             for item in drawList where zoom >= item.minZoom {
+                let runs = item.group.map { board.visibleRuns(group: $0, in: shown, zoom: zoom, scratch: &drawRuns) } ?? 0
+
+                guard runs > 0 else { continue }
+
                 u.color = item.color
                 encoder.setStencilReferenceValue(item.stencilRef)
                 encoder.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
                 encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
-                encoder.drawIndexedPrimitives(type: .triangle,
-                                              indexCount: item.indexCount,
-                                              indexType: .uint32,
-                                              indexBuffer: ib,
-                                              indexBufferOffset: item.indexOffset)
+
+                for k in 0..<runs {
+                    encoder.drawIndexedPrimitives(type: .triangle,
+                                                  indexCount: Int(drawRuns[2 * k + 1]),
+                                                  indexType: .uint32,
+                                                  indexBuffer: ib,
+                                                  indexBufferOffset: Int(drawRuns[2 * k]) * MemoryLayout<UInt32>.stride)
+                }
             }
 
             // ---- highlight: dim everything, then redraw the selection brighter

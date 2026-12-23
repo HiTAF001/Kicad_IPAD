@@ -92,6 +92,7 @@ private:
     struct DrawItem
     {
         int      stencilRef;
+        int      group; ///< of the board; -1: draw all indexCount indices
         float    color[4];
         size_t   indexOffset; ///< bytes
         int      indexCount;
@@ -138,6 +139,7 @@ private:
     std::vector<kp_group>     m_groups;
     std::vector<DrawItem>     m_drawList;
     std::vector<DrawItem>     m_highlightList;
+    std::vector<uint32_t>     m_runs; ///< what to draw of a group, kept to save memory allocations
     float                     m_background[4] = { 0, 16.0f / 255, 35.0f / 255, 1 };
 
     GLuint m_program = 0;

@@ -490,6 +490,22 @@ final class LoadedBoard: @unchecked Sendable {
         kp_board_release_mesh(handle)
     }
 
+    /// The runs of the index buffer that show what of a draw group is on the screen: pairs of first index
+    /// and number of indices in `scratch`. Returns how many there are.
+    func visibleRuns(group: Int, in shown: BoardBounds, zoom: Double, scratch: inout [UInt32]) -> Int {
+        while true {
+            let room = scratch.count / 2
+            let runs = Int(kp_board_group_runs(handle, Int32(group), shown.minX, shown.minY, shown.maxX, shown.maxY,
+                                               zoom, &scratch, Int32(room)))
+
+            if runs <= room {
+                return runs
+            }
+
+            scratch = [UInt32](repeating: 0, count: 2 * runs)
+        }
+    }
+
     deinit {
         kp_board_free(handle)
     }

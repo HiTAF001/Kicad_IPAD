@@ -662,13 +662,110 @@ struct Raster
 };
 
 
+/// The parts of every draw group: they cover its triangles in order, their boxes hold them, and the triangles
+/// of the items, body and round ends, are the same as those of the groups.
+static int cmdPartCheck( const char* aPath )
+{
+    kp_board* b = load( aPath );
+
+    if( !b )
+        return 1;
+
+    size_t          nv = 0, ni = 0;
+    const float*    V = kp_board_vertices( b, &nv );
+    const uint32_t* I = kp_board_indices( b, &ni );
+    size_t          bad = 0, partCount = 0, fine = 0;
+
+    auto area = [&]( size_t aFrom, size_t aCount )
+    {
+        double sum = 0;
+
+        for( size_t k = aFrom; k + 2 < aFrom + aCount && k + 2 < ni; k += 3 )
+        {
+            const float *p = V + 2 * size_t( I[k] ), *q = V + 2 * size_t( I[k + 1] ), *r = V + 2 * size_t( I[k + 2] );
+            sum += std::fabs( double( q[0] - p[0] ) * ( r[1] - p[1] ) - double( q[1] - p[1] ) * ( r[0] - p[0] ) ) / 2;
+        }
+
+        return sum;
+    };
+
+    for( size_t k = 0; k < ni; ++k )
+        bad += I[k] >= nv / 2;
+
+    if( bad )
+    {
+        printf( "%zu indices point nowhere\n", bad );
+        kp_board_free( b );
+        return 1;
+    }
+
+    double groupArea = 0, itemArea = 0;
+
+    for( int i = 0; i < kp_board_group_count( b ); ++i )
+    {
+        kp_group g;
+        kp_board_group( b, i, &g );
+        std::vector<kp_mesh_part> list( (size_t) kp_board_group_parts( b, i, nullptr, 0 ) );
+        kp_board_group_parts( b, i, list.data(), (int32_t) list.size() );
+        uint32_t at = g.index_start;
+        bool     round = false;
+
+        for( const kp_mesh_part& p : list )
+        {
+            bad += p.index_start != at || p.index_count == 0 || p.index_count % 3 != 0;
+            bad += round && p.detail == 0; // the round ends come last
+            round = round || p.detail > 0;
+            fine += p.detail > 0 ? p.index_count / 3 : 0;
+            at += p.index_count;
+
+            for( uint32_t k = p.index_start; k < at; ++k )
+            {
+                const float *v = V + 2 * size_t( I[k] );
+                bad += v[0] < p.x0 || v[0] > p.x1 || v[1] < p.y0 || v[1] > p.y1;
+            }
+        }
+
+        bad += at != g.index_start + g.index_count;
+        partCount += list.size();
+
+        if( g.kind == KP_KIND_TRACK || g.kind == KP_KIND_TEXT || g.kind == KP_KIND_PAD )
+            groupArea += area( g.index_start, g.index_count );
+    }
+
+    kp_stats s;
+    kp_board_stats( b, &s );
+
+    for( const auto& [type, count] : { std::pair<int, int>( KP_ITEM_TRACK, s.tracks ), { KP_ITEM_ARC, s.arcs },
+                                       { KP_ITEM_TEXT, kp_board_drawing_count( b, KP_ITEM_TEXT ) }, { KP_ITEM_PAD, s.pads } } )
+    {
+        for( int k = 0; k < count; ++k )
+        {
+            kp_item item = {};
+            item.type = type;
+            item.index = k;
+            std::vector<kp_range> ranges( (size_t) kp_board_item_ranges( b, &item, 0, nullptr, 0 ) );
+            kp_board_item_ranges( b, &item, 0, ranges.data(), (int32_t) ranges.size() );
+
+            for( const kp_range& r : ranges )
+                itemArea += area( r.index_start, r.index_count );
+        }
+    }
+
+    bad += std::fabs( itemArea - groupArea ) > 1e-6 * groupArea;
+    printf( "groups=%d parts=%zu triangles=%zu round=%zu items=%.4f groups=%.4f mm2 bad=%zu\n", kp_board_group_count( b ), partCount,
+            ni / 3, fine, itemArea, groupArea, bad );
+    kp_board_free( b );
+    return bad ? 1 : 0;
+}
+
+
 static int cmdRender( int argc, char** argv )
 {
     const char* path = argv[0];
     const char* outPath = argv[1];
     int         width = 1600;
     bool        back = false, haveView = false, havePick = false, wholeNet = false, labels = true;
-    bool        ratsnest = true;
+    bool        ratsnest = true, parts = false;
     double      vx0 = 0, vy0 = 0, vx1 = 0, vy1 = 0, pickX = 0, pickY = 0;
 
     for( int i = 2; i < argc; ++i )
@@ -683,6 +780,8 @@ static int cmdRender( int argc, char** argv )
             labels = false;
         else if( a == "--no-ratsnest" )
             ratsnest = false;
+        else if( a == "--parts" )
+            parts = true;
         else if( a == "--sheet" && i + 1 < argc )
             g_sheet = atoi( argv[++i] );
         else if( a == "--view" && i + 4 < argc )
@@ -767,9 +866,15 @@ static int cmdRender( int argc, char** argv )
 
     int                   ng = kp_board_group_count( b );
     std::vector<kp_group> groups( (size_t) ng );
+    std::map<uint32_t, int> groupAt; // by its first index
 
     for( int i = 0; i < ng; ++i )
+    {
         kp_board_group( b, i, &groups[(size_t) i] );
+
+        if( groups[(size_t) i].index_count )
+            groupAt[groups[(size_t) i].index_start] = i;
+    }
 
     auto sortKey = [&]( int slot )
     { return back ? slots[(size_t) slot].sort_back : slots[(size_t) slot].sort_front; };
@@ -787,7 +892,8 @@ static int cmdRender( int argc, char** argv )
         return true;
     };
 
-    int drawnGroups = 0;
+    int    drawnGroups = 0;
+    size_t drawnTriangles = 0, drawCalls = 0;
 
     for( const kp_group& g : groups )
     {
@@ -796,9 +902,28 @@ static int cmdRender( int argc, char** argv )
         if( !slotShown( g.slot ) || zoom < g.min_zoom || ( isLabel && !labels ) )
             continue;
 
-        R.fill( V, I, g.index_start, g.index_count, (uint8_t) ( g.slot % 255 + 1 ), g.r, g.g, g.b, g.a );
         ++drawnGroups;
+
+        // like the apps: only the parts in view, and no round ends that are smaller than half a pixel
+        std::vector<uint32_t> runs { g.index_start, g.index_count };
+
+        if( parts )
+        {
+            const int at = groupAt[g.index_start];
+            runs.assign( 2 * (size_t) kp_board_group_runs( b, at, x0, y0, x1, y1, zoom, nullptr, 0 ), 0 );
+            kp_board_group_runs( b, at, x0, y0, x1, y1, zoom, runs.data(), (int32_t) ( runs.size() / 2 ) );
+        }
+
+        for( size_t k = 0; k + 1 < runs.size(); k += 2 )
+        {
+            R.fill( V, I, runs[k], runs[k + 1], (uint8_t) ( g.slot % 255 + 1 ), g.r, g.g, g.b, g.a );
+            drawnTriangles += runs[k + 1] / 3;
+            ++drawCalls;
+        }
     }
+
+    if( parts )
+        printf( "triangles %zu of %zu in %zu draw calls\n", drawnTriangles, ni / 3, drawCalls );
 
     if( ratsnest )
     {
@@ -7483,6 +7608,9 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "step" ) )
         return CmdStep( argc - 2, argv + 2, load );
 
+    if( argc >= 3 && !strcmp( argv[1], "partcheck" ) )
+        return cmdPartCheck( argv[2] );
+
     if( argc >= 3 && !strcmp( argv[1], "check3d" ) )
         return CmdCheckCamera( argv[2], load );
 
@@ -7562,6 +7690,7 @@ int main( int argc, char** argv )
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"
                      "                 [--zoom F] [--move X Y] [--list]\n"
+                     "  kpcli partcheck <file>  (the parts of the draw groups)\n"
                      "  kpcli check3d <file>\n"
                      "  kpcli pick3d <file> [--models <pack>] [--min-rate PCT]  (3D ray pick hit rate across footprints)\n"
                      "  kpcli edit <in> <out> ops... (move REF DX DY | rotate REF DEG | delete REF | field REF NAME VALUE |\n"

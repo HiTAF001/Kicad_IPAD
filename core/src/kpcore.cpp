@@ -1094,6 +1094,67 @@ extern "C" void kp_board_group( const kp_board* board, int32_t index, kp_group* 
 }
 
 
+extern "C" int32_t kp_board_group_parts( const kp_board* board, int32_t index, kp_mesh_part* out, int32_t max_out )
+{
+    if( !board || index < 0 || index >= (int32_t) board->mesh.groups.size() )
+        return 0;
+
+    const kp::DrawGroup& g = board->mesh.groups[(size_t) index];
+
+    for( uint32_t k = 0; out && k < g.partCount && k < (uint32_t) std::max( max_out, 0 ); ++k )
+    {
+        const kp::DrawPart& p = board->mesh.parts[(size_t) g.partStart + k];
+        out[k] = { p.indexStart, p.indexCount, p.x0, p.y0, p.x1, p.y1, p.detail };
+    }
+
+    return (int32_t) g.partCount;
+}
+
+
+extern "C" int32_t kp_board_group_runs( const kp_board* board, int32_t index, double x0, double y0, double x1, double y1,
+                                        double zoom, uint32_t* out, int32_t max_runs )
+{
+    if( !board || index < 0 || index >= (int32_t) board->mesh.groups.size() )
+        return 0;
+
+    const kp::DrawGroup& g = board->mesh.groups[(size_t) index];
+    int32_t              runs = 0;
+    uint32_t             end = 0;
+
+    auto add = [&]( uint32_t aStart, uint32_t aCount )
+    {
+        if( runs == 0 || aStart != end )
+        {
+            if( out && runs < max_runs )
+            {
+                out[2 * runs] = aStart;
+                out[2 * runs + 1] = 0;
+            }
+
+            ++runs;
+        }
+
+        if( out && runs <= max_runs )
+            out[2 * runs - 1] += aCount;
+
+        end = aStart + aCount;
+    };
+
+    if( g.partCount == 0 && g.indexCount )
+        add( g.indexStart, g.indexCount );
+
+    for( uint32_t k = 0; k < g.partCount; ++k )
+    {
+        const kp::DrawPart& p = board->mesh.parts[(size_t) g.partStart + k];
+
+        if( p.x0 <= x1 && p.x1 >= x0 && p.y0 <= y1 && p.y1 >= y0 && ( p.detail <= 0 || p.detail * zoom >= 0.5 ) )
+            add( p.indexStart, p.indexCount );
+    }
+
+    return runs;
+}
+
+
 extern "C" const float* kp_board_vertices( const kp_board* board, size_t* count )
 {
     if( count )

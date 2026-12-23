@@ -124,6 +124,15 @@ typedef struct
     float    min_zoom;    /**< draw only when the zoom (pixels per mm) is at least this */
 } kp_group;
 
+/** Neighbouring triangles of a draw group, see kp_board_group_parts. */
+typedef struct
+{
+    uint32_t index_start;
+    uint32_t index_count;
+    float    x0, y0, x1, y1; /**< their box, mm */
+    float    detail;         /**< > 0: only round ends and rims, no further than this (mm) from the rest */
+} kp_mesh_part;
+
 typedef struct
 {
     int32_t  kind;        /**< KP_LAYER_* */
@@ -280,6 +289,21 @@ const char* kp_board_slot_display( const kp_board* board, int32_t slot ); /**< u
 
 int32_t kp_board_group_count( const kp_board* board );
 void    kp_board_group( const kp_board* board, int32_t index, kp_group* out );
+
+/**
+ * The parts of a draw group. Together they are all its triangles in the order of the index buffer.
+ * Returns how many there are (0: the group is not cut into parts); at most max_out are written.
+ */
+int32_t kp_board_group_parts( const kp_board* board, int32_t index, kp_mesh_part* out, int32_t max_out );
+
+/**
+ * What to draw of a group when the screen shows x0 .. x1, y0 .. y1 (mm) at zoom pixels per mm: runs of
+ * the index buffer as pairs (first index, number of indices). Left out are parts that are off the
+ * screen, and round ends that are smaller than half a pixel. Returns the number of runs; at most
+ * max_runs pairs are written. Does not look at min_zoom. Works after kp_board_release_mesh too.
+ */
+int32_t kp_board_group_runs( const kp_board* board, int32_t index, double x0, double y0, double x1, double y1,
+                             double zoom, uint32_t* out, int32_t max_runs );
 
 /** Interleaved x,y floats in millimetres; count receives the number of floats. */
 const float*    kp_board_vertices( const kp_board* board, size_t* count );

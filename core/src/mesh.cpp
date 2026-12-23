@@ -11,6 +11,7 @@
 #include "stroke_font.h"
 
 #include "mesh_acc.h"
+#include "mesh_parts.h"
 
 #include <algorithm>
 #include <atomic>
@@ -547,7 +548,9 @@ void Builder::Build()
         m_mesh.slots.push_back( s );
     }
 
-    m_acc.assign( m_mesh.slots.size() * (size_t) ItemKind::COUNT, Acc() );
+    Acc marking;
+    marking.markFine = true;
+    m_acc.assign( m_mesh.slots.size() * (size_t) ItemKind::COUNT, marking );
     m_mesh.offsets.assign( (size_t) ItemType::COUNT, {} );
     m_mesh.textBounds.assign( m_board.texts.size(), BBox() );
 
@@ -619,7 +622,7 @@ void Builder::Build()
     for( const Pad& p : m_board.pads )
     {
         beginItem( ItemType::PAD );
-        Acc  defaultGeom;
+        Acc  defaultGeom = marking;
         bool haveDefault = false;
 
         for( int l : p.layers )
@@ -707,7 +710,7 @@ void Builder::Build()
             }
         }
 
-        std::vector<Acc>    results( jobs.size() );
+        std::vector<Acc>    results( jobs.size(), marking );
         std::atomic<size_t> next( 0 );
 
         // biggest first for better load balancing
@@ -801,7 +804,7 @@ void Builder::Build()
                 if( runIdx < 0 || m_runs[(size_t) runIdx].clear != s.clear )
                 {
                     m_runs.push_back( { (int) L, s.clear } );
-                    m_acc.emplace_back();
+                    m_acc.push_back( marking );
                     runIdx = (int) m_runs.size() - 1;
                 }
 
@@ -880,11 +883,19 @@ void Builder::Build()
     m_mesh.vertices.reserve( totalV );
     m_mesh.indices.reserve( totalI );
 
+    // the items of each accumulator in the order of their triangles
+    std::vector<std::vector<PartItem>> items( m_acc.size() );
+    std::vector<IndexRun>              body( m_pending.size() ), fine( m_pending.size() );
+
+    for( size_t k = 0; k < m_pending.size(); ++k )
+        items[m_pending[k].acc].push_back( { m_pending[k].start, m_pending[k].count, (uint32_t) k } );
+
+    for( size_t id = m_baseAcc; id < m_acc.size(); ++id ) // polarity runs go backwards
+        std::reverse( items[id].begin(), items[id].end() );
+
     const std::array<float, 4> wallPth { 194 / 255.0f, 194 / 255.0f, 0.0f, 1.0f };
     const std::array<float, 4> wallNpth { 26 / 255.0f, 196 / 255.0f, 210 / 255.0f, 1.0f };
     const std::array<float, 4> wallVia { 236 / 255.0f, 236 / 255.0f, 236 / 255.0f, 1.0f };
-
-    std::vector<uint32_t> groupStart( m_acc.size(), 0 );
 
     for( int slot : order )
     {
@@ -935,35 +946,27 @@ void Builder::Build()
             if( k >= ItemKind::LABEL0 && k <= ItemKind::LABEL4 )
                 g.minZoom = labelMinZoom[(int) k - (int) ItemKind::LABEL0];
 
-            uint32_t base = (uint32_t) ( m_mesh.vertices.size() / 2 );
-            g.indexStart = (uint32_t) m_mesh.indices.size();
-            g.indexCount = (uint32_t) a.i.size();
-            groupStart[id] = g.indexStart;
-
-            m_mesh.vertices.insert( m_mesh.vertices.end(), a.v.begin(), a.v.end() );
-
-            for( uint32_t idx : a.i )
-                m_mesh.indices.push_back( base + idx );
-
+            AppendParts( m_mesh, g, a, items[id], body, fine );
             m_mesh.slots[slot].indexCount += g.indexCount;
             m_mesh.groups.push_back( g );
 
             // release memory as we go
             std::vector<float>().swap( a.v );
             std::vector<uint32_t>().swap( a.i );
+            std::vector<PartItem>().swap( items[id] );
         }
     }
 
     m_acc.clear();
 
-    // item ranges: local accumulator offsets -> global index positions
-    m_mesh.ranges.reserve( m_pending.size() );
+    // item ranges: one for the body of an item on a layer, one more for its fine triangles
+    std::vector<uint32_t> firstRange( m_pending.size() + 1, 0 );
+    m_mesh.ranges.reserve( m_pending.size() * 2 );
 
-    for( const Pending& p : m_pending )
+    for( size_t k = 0; k < m_pending.size(); ++k )
     {
-        ItemRange r;
-        r.start = groupStart[p.acc] + p.start;
-        r.count = p.count;
+        const Pending& p = m_pending[k];
+        ItemRange      r;
 
         if( p.acc >= m_baseAcc )
         {
@@ -975,7 +978,23 @@ void Builder::Build()
             r.slot = (int32_t) ( p.acc / (size_t) ItemKind::COUNT );
             r.kind = (uint8_t) ( p.acc % (size_t) ItemKind::COUNT );
         }
-        m_mesh.ranges.push_back( r );
+
+        for( const IndexRun& run : { body[k], fine[k] } )
+        {
+            r.start = run.start;
+            r.count = run.count;
+
+            if( r.count )
+                m_mesh.ranges.push_back( r );
+        }
+
+        firstRange[k + 1] = (uint32_t) m_mesh.ranges.size();
+    }
+
+    for( std::vector<uint32_t>& list : m_mesh.offsets )
+    {
+        for( uint32_t& at : list )
+            at = firstRange[at];
     }
 
     std::vector<Pending>().swap( m_pending );

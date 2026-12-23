@@ -14,6 +14,7 @@ add_library( kpcore STATIC
     core/src/stroke_font.cpp
     core/src/stroke_glyphs.cpp
     core/src/mesh.cpp
+    core/src/mesh_parts.cpp
     core/src/pick.cpp
     core/src/picture.cpp
     core/src/copper_flow.cpp
@@ -116,6 +117,16 @@ add_executable( strokecheck tools/strokecheck.cpp )
 target_include_directories( strokecheck PRIVATE core/src )
 target_link_libraries( strokecheck PRIVATE kpcore )
 add_test( NAME stroke_shapes COMMAND strokecheck )
+
+# The apps leave out what is off the screen and round ends that nobody can see
+add_test( NAME mesh_parts_view COMMAND kpcli render ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb
+                                       ${CMAKE_BINARY_DIR}/parts.png 400 --parts --view 130 90 150 110 )
+set_tests_properties( mesh_parts_view PROPERTIES PASS_REGULAR_EXPRESSION "triangles 1?[0-9][0-9][0-9][0-9][0-9] of 258955 in" )
+
+# The parts of the draw groups: complete, in order, inside their boxes
+foreach( BOARD pic_programmer ecc83-pp )
+    add_test( NAME mesh_parts_${BOARD} COMMAND kpcli partcheck ${CMAKE_SOURCE_DIR}/samples/${BOARD}.kicad_pcb )
+endforeach()
 
 # Edits, then undo of every edit, must give back the original file byte for byte.
 set( NETLOOM_PIC ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb )

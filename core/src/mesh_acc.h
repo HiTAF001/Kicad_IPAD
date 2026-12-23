@@ -65,6 +65,12 @@ struct Acc
     std::vector<uint32_t> i;
     VecList*              rec = nullptr; ///< keeps the primitives here instead of triangulating them
 
+    /// Marks the first index of a fine triangle: one of a fan at a round end, or between a circle and the
+    /// octagon in it. Without them a shape looks the same from far away. Only with markFine; what reads i
+    /// has to take the mark off (AppendParts does).
+    static constexpr uint32_t FINE = 0x80000000u;
+    bool                      markFine = false;
+
     void recordStroke( const Path& pts, double w, bool closed )
     {
         VecPrim p;
@@ -108,6 +114,8 @@ struct Acc
         i.push_back( c );
     }
 
+    void fineTri( uint32_t a, uint32_t b, uint32_t c ) { tri( a | FINE, b, c ); }
+
     /// Convex polygon (fan).
     void convex( const Path& pts )
     {
@@ -150,7 +158,27 @@ struct Acc
             pts.push_back( Pt( c.x + r * std::cos( a ), c.y + r * std::sin( a ) ) );
         }
 
-        convex( pts );
+        if( !markFine )
+        {
+            convex( pts );
+            return;
+        }
+
+        // an octagon (a hexagon in small circles), then a fan on each of its sides
+        const uint32_t sides = n < 16 ? 6 : 8, b = base();
+        auto           corner = [&]( uint32_t k ) { return b + k * (uint32_t) n / sides; };
+
+        for( const Pt& p : pts )
+            vert( p );
+
+        for( uint32_t k = 1; k + 1 < sides; ++k )
+            tri( b, corner( k ), corner( k + 1 ) );
+
+        for( uint32_t k = 0; k < sides; ++k )
+        {
+            for( uint32_t j = corner( k ) + 1; j < corner( k + 1 ); ++j )
+                fineTri( corner( k ), j, j + 1 == b + (uint32_t) n ? b : j + 1 );
+        }
     }
 
     void ring( const Pt& c, double rIn, double rOut )
@@ -229,7 +257,25 @@ struct Acc
             pts.push_back( Pt( a.x + r * std::cos( ang ), a.y + r * std::sin( ang ) ) );
         }
 
-        convex( pts );
+        if( !markFine )
+        {
+            convex( pts );
+            return;
+        }
+
+        const uint32_t at = base(), other = at + (uint32_t) half + 1;
+
+        for( const Pt& p : pts )
+            vert( p );
+
+        tri( at, other - 1, other );
+        tri( at, other, other + (uint32_t) half );
+
+        for( uint32_t end : { at, other } )
+        {
+            for( uint32_t k = 1; k < (uint32_t) half; ++k )
+                fineTri( end, end + k, end + k + 1 );
+        }
     }
 
     /// Fills the circle around aCentre from the vertex aFirst (at aFrom) to the vertex aLast (at
@@ -240,6 +286,34 @@ struct Acc
     {
         int      n = std::max( 1, (int) std::ceil( std::fabs( aSweep ) * aHalf / PI - 1e-9 ) );
         uint32_t at = aFirst;
+
+        if( markFine )
+        {
+            // the corner itself, then a fan on its outer side
+            if( aBase != aLast )
+                tri( aBase, aFirst, aLast );
+
+            for( int k = 1; k <= n; ++k )
+            {
+                uint32_t next = aLast;
+
+                if( k < n )
+                {
+                    double a = aFrom + aSweep * k / n;
+                    next = base();
+                    vert( Pt( aCentre.x + aR * std::cos( a ), aCentre.y + aR * std::sin( a ) ) );
+                }
+
+                if( aBase == aLast && k < n )
+                    fineTri( aLast, at, next );
+                else if( aBase != aLast && k > 1 )
+                    fineTri( aFirst, at, next );
+
+                at = next;
+            }
+
+            return;
+        }
 
         for( int k = 1; k <= n; ++k )
         {
