@@ -243,6 +243,12 @@ Two metals that touch in moist air.	Два металла в контакте в
 First metal	Первый металл
 Second metal	Второй металл
 Limit	Предел
+Choose where the current comes from and where it goes	Выберите, откуда идёт ток и куда
+A chosen pad is not on this net	Выбранная площадка не в этой цепи
+The current must be more than 0	Ток должен быть больше 0
+This net has no copper	У этой цепи нет меди
+No copper leads from the source to the chosen pads	Медь не соединяет источник с выбранными площадками
+No answer was found	Решение не найдено
 condition not understood near {0}	условие не распознано около {0}
 operator {0}	оператор {0}
 number with a unit in a condition	число с единицей измерения в условии

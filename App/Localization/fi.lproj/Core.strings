@@ -244,6 +244,12 @@
 "First metal" = "Ensimmäinen metalli";
 "Second metal" = "Toinen metalli";
 "Limit" = "Raja";
+"Choose where the current comes from and where it goes" = "Valitse, mistä virta tulee ja minne se menee";
+"A chosen pad is not on this net" = "Valittu padi ei ole tässä verkossa";
+"The current must be more than 0" = "Virran on oltava suurempi kuin 0";
+"This net has no copper" = "Tällä verkolla ei ole kuparia";
+"No copper leads from the source to the chosen pads" = "Lähteestä ei johda kuparia valittuihin padeihin";
+"No answer was found" = "Ratkaisua ei löytynyt";
 "condition not understood near {0}" = "ehtoa ei ymmärretty lähellä kohtaa {0}";
 "operator {0}" = "operaattori {0}";
 "number with a unit in a condition" = "yksiköllinen luku ehdossa";

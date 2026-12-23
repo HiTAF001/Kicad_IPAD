@@ -244,6 +244,12 @@
 "First metal" = "金属 1";
 "Second metal" = "金属 2";
 "Limit" = "限度";
+"Choose where the current comes from and where it goes" = "電流の入口と出口を選んでください";
+"A chosen pad is not on this net" = "選んだパッドはこのネットにありません";
+"The current must be more than 0" = "電流は 0 より大きくしてください";
+"This net has no copper" = "このネットには銅箔がありません";
+"No copper leads from the source to the chosen pads" = "電源側から選んだパッドまで銅箔がつながっていません";
+"No answer was found" = "解が見つかりませんでした";
 "condition not understood near {0}" = "{0} 付近の条件を解釈できません";
 "operator {0}" = "演算子 {0}";
 "number with a unit in a condition" = "条件内の単位付き数値";

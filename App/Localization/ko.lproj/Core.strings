@@ -244,6 +244,12 @@
 "First metal" = "첫째 금속";
 "Second metal" = "둘째 금속";
 "Limit" = "한계";
+"Choose where the current comes from and where it goes" = "전류가 들어오는 곳과 나가는 곳을 선택하세요";
+"A chosen pad is not on this net" = "선택한 패드가 이 네트에 없습니다";
+"The current must be more than 0" = "전류는 0보다 커야 합니다";
+"This net has no copper" = "이 네트에는 동박이 없습니다";
+"No copper leads from the source to the chosen pads" = "공급원에서 선택한 패드까지 이어진 동박이 없습니다";
+"No answer was found" = "해를 찾지 못했습니다";
 "condition not understood near {0}" = "{0} 부근의 조건을 이해할 수 없음";
 "operator {0}" = "연산자 {0}";
 "number with a unit in a condition" = "조건 내 단위가 있는 숫자";

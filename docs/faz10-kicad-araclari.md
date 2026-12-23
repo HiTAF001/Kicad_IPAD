@@ -353,8 +353,11 @@ ayak izi düzenleyicisinden sonra).
    - Sonra: şemadan SPICE netlisti (`Sim.*` alanları, `kicad-cli sch export netlist --format spice`
      oracle), model atama, geçici rejim / AC / DC tarama, dokunmatik osiloskop ekranı, değeri
      parmakla değiştirip yeniden çalıştırma.
-2. **Akım yoğunluğu ve gerilim düşümü haritası.** Çözücü kendi kodumuz (bakır dolgu ve 2B alan
-   çözücü hazır). Bulunan açık kaynak örnek padne (KiCad'e yönelik, Python) GPL-3.0: gömülmez,
+2. **Akım yoğunluğu ve gerilim düşümü haritası.** **Çekirdek denemesi yapıldı** (2026-12-23): `core/src/copper_flow.*`,
+   `kpcli flow KART NET from=P1.1 to=C1.2:1 [png=... what=drop|density]`. Pistler, padler, dolgular ve vialar; kare
+   ızgara + çok ızgaralı eşlenik gradyan, tamamı kendi kodumuz. KiCad'in bakırı üstünde bağımsız sonlu eleman hesabıyla
+   86/86 uyuştu. Kalan: uygulamalarda ekran (kaynak ve yük padlerini dokunarak seçme, karta renkli harita), dönüş yolu
+   (GND) ile birlikte hesap, seri parçalar. Bulunan açık kaynak örnek padne (KiCad'e yönelik, Python) GPL-3.0: gömülmez,
    kodu kopyalanmaz, sonuç karşılaştırması için çalıştırılabilir. Fatih'in bildiği başka bir yazılım
    var, adını söyleyecek.
 3. **RF: anten ve filtre tasarımı** (anten: hafta planının 7. adımı). Alan çözücü: KarpelesLab'in `ems`

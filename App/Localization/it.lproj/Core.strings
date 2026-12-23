@@ -244,6 +244,12 @@
 "First metal" = "Primo metallo";
 "Second metal" = "Secondo metallo";
 "Limit" = "Limite";
+"Choose where the current comes from and where it goes" = "Scegli da dove arriva la corrente e dove va";
+"A chosen pad is not on this net" = "Un pad scelto non è su questa rete";
+"The current must be more than 0" = "La corrente deve essere maggiore di 0";
+"This net has no copper" = "Questa rete non ha rame";
+"No copper leads from the source to the chosen pads" = "Nessun rame collega la sorgente ai pad scelti";
+"No answer was found" = "Nessuna soluzione trovata";
 "condition not understood near {0}" = "condizione non compresa vicino a {0}";
 "operator {0}" = "operatore {0}";
 "number with a unit in a condition" = "numero con unità in una condizione";

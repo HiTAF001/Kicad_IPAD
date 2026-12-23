@@ -243,6 +243,12 @@ Two metals that touch in moist air.	Nemli havada birbirine değen iki metal.
 First metal	Birinci metal
 Second metal	İkinci metal
 Limit	Sınır
+Choose where the current comes from and where it goes	Akımın nereden gelip nereye gittiğini seç
+A chosen pad is not on this net	Seçilen bir pad bu nette değil
+The current must be more than 0	Akım 0'dan büyük olmalı
+This net has no copper	Bu netin bakırı yok
+No copper leads from the source to the chosen pads	Kaynaktan seçilen padlere giden bakır yok
+No answer was found	Sonuç bulunamadı
 condition not understood near {0}	{0} yakınındaki koşul anlaşılamadı
 operator {0}	işleç {0}
 number with a unit in a condition	koşulda birimli sayı

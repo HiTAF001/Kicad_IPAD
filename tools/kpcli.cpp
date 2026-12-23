@@ -30,6 +30,7 @@
  */
 #include "kpcore.h"
 #include "board.h"
+#include "copper_flow.h"
 #include "copper_poly.h"
 #include "libpack.h"
 #include "sym_library.h"
@@ -6701,6 +6702,187 @@ static int cmdCalcCheck( const char* aPath )
 }
 
 
+/// The pads "U1.3,J1.1" of a board (every pad with that number), with what stands behind ":" of each.
+static std::vector<std::pair<int, double>> padsNamed( const kp::Board& aBoard, const std::string& aText )
+{
+    std::vector<std::pair<int, double>> out;
+    std::stringstream                   names( aText );
+
+    for( std::string one; std::getline( names, one, ',' ); )
+    {
+        const size_t colon = one.find( ':' ), dot = one.find( '.' );
+        const double value = colon == std::string::npos ? 0.0 : atof( one.c_str() + colon + 1 );
+        const std::string name = one.substr( 0, colon );
+
+        for( size_t p = 0; p < aBoard.pads.size(); ++p )
+        {
+            const kp::Pad& pad = aBoard.pads[p];
+
+            if( pad.footprint >= 0 && dot != std::string::npos
+                && aBoard.footprints[(size_t) pad.footprint].reference == name.substr( 0, dot ) && pad.number == name.substr( dot + 1 ) )
+                out.emplace_back( (int) p, value );
+        }
+    }
+
+    return out;
+}
+
+
+/// kpcli flow BOARD NET from=U1.3[,...] to=R1.1:AMPS[,...] [cell=MM] [celsius=T] [plating=MM] [copper=1]
+///   [png=FILE] [what=drop|density] [width=PIXELS]
+static int cmdFlow( int argc, char** argv )
+{
+    std::map<std::string, std::string> set;
+
+    for( int a = 3; a < argc; ++a )
+    {
+        if( const char* equals = strchr( argv[a], '=' ) )
+            set[std::string( argv[a], (size_t) ( equals - argv[a] ) )] = equals + 1;
+    }
+
+    std::string data;
+
+    if( argc < 3 || !readFile( argv[1], data ) )
+    {
+        fprintf( stderr, "flow BOARD NET from=U1.3[,...] to=R1.1:AMPS[,...] [cell=MM] [celsius=T] [plating=MM] [copper=1]\n"
+                         "     [png=FILE] [what=drop|density] [width=PIXELS]\n" );
+        return 2;
+    }
+
+    kp::Board board;
+    kp::LoadBoard( board, data.data(), data.size() );
+    kp::FlowSettings s;
+
+    for( size_t n = 1; n < board.nets.size(); ++n )
+    {
+        if( board.nets[n] == argv[2] )
+            s.net = (int) n;
+    }
+
+    if( set.count( "copper" ) )
+    {
+        for( const kp::NetCopper& c : kp::CopperOfNet( board, s.net ) )
+        {
+            for( const auto& path : c.outlines )
+            {
+                printf( "%s", board.layers[(size_t) c.layer].canonical.c_str() );
+
+                for( const kp::Pt& p : path )
+                    printf( " %.6f %.6f", p.x, p.y );
+
+                printf( "\n" );
+            }
+        }
+
+        return 0;
+    }
+
+    for( const auto& p : padsNamed( board, set["from"] ) )
+        s.sources.push_back( p.first );
+
+    for( const auto& p : padsNamed( board, set["to"] ) )
+        s.loads.push_back( { p.first, p.second } );
+
+    s.cell = atof( set["cell"].c_str() );
+
+    if( set.count( "celsius" ) )
+        s.celsius = atof( set["celsius"].c_str() );
+
+    if( set.count( "plating" ) )
+        s.plating = atof( set["plating"].c_str() );
+
+    kp::FlowResult r;
+    std::string    error;
+    const auto     begin = std::chrono::steady_clock::now();
+
+    if( !kp::SolveCopperFlow( board, s, r, error ) )
+    {
+        printf( "refused: %s\n", error.c_str() );
+        return 1;
+    }
+
+    auto padName = [&]( int aPad )
+    {
+        const kp::Pad& p = board.pads[(size_t) aPad];
+        return ( p.footprint >= 0 ? board.footprints[(size_t) p.footprint].reference : std::string( "?" ) ) + "." + p.number;
+    };
+
+    for( const auto& l : r.loads )
+        printf( l.connected ? "%s %g A drop %.6f mV %.6f mOhm\n" : "%s %g A not connected\n", padName( l.pad ).c_str(), l.amps,
+                l.drop * 1e3, l.drop / l.amps * 1e3 );
+
+    printf( "worst %.6f mV, %.6f mW, densest %.3f A/mm2 at %.3f %.3f %s\n", r.maxDrop * 1e3, r.watts * 1e3, r.maxDensity,
+            r.hottest.x, r.hottest.y, r.hottestLayer >= 0 ? board.layers[(size_t) r.hottestLayer].canonical.c_str() : "-" );
+
+    if( !r.barrels.empty() )
+        printf( "%zu holes carry current, the most %.4f A\n", r.barrels.size(), r.barrels.front().amps );
+
+    fprintf( stderr, "cell %.4f mm, %d x %d, %d unknown, %d steps, %.0f ms\n", r.cell, r.columns, r.rows, r.unknowns, r.steps,
+             std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - begin ).count() );
+
+    if( set.count( "png" ) )
+    {
+        // the layers side by side, the colour from dark (nothing) to bright (the most)
+        static const double ramp[][3] = { { 60, 20, 90 }, { 140, 41, 99 }, { 211, 67, 67 }, { 246, 131, 40 }, { 252, 255, 164 } };
+        const bool   density = set["what"] == "density";
+        const int    width = set.count( "width" ) ? atoi( set["width"].c_str() ) : 900;
+        const double scale = width / ( r.columns * r.cell );
+        const int    height = std::max( 1, (int) std::lround( r.rows * r.cell * scale ) ), gap = 12;
+        const int    total = (int) r.sheets.size() * ( width + gap ) - gap;
+        std::vector<uint8_t> img( (size_t) total * (size_t) height * 3, 18 );
+        double               top = r.maxDrop;
+
+        if( density )
+        {
+            // the few cells at sharp corners would leave the rest dark
+            std::vector<float> all;
+
+            for( const auto& sheet : r.sheets )
+            {
+                for( float v : sheet.density )
+                {
+                    if( v > 0 )
+                        all.push_back( v );
+                }
+            }
+
+            std::sort( all.begin(), all.end() );
+            top = all.empty() ? 1.0 : all[all.size() * 995 / 1000];
+        }
+
+        for( size_t k = 0; k < r.sheets.size(); ++k )
+        {
+            const auto& cells = density ? r.sheets[k].density : r.sheets[k].drop;
+
+            for( int y = 0; y < height; ++y )
+            {
+                for( int x = 0; x < width; ++x )
+                {
+                    const int   i = std::min( r.columns - 1, (int) ( x / scale / r.cell ) );
+                    const int   j = std::min( r.rows - 1, (int) ( y / scale / r.cell ) );
+                    const float v = cells[(size_t) j * (size_t) r.columns + (size_t) i];
+                    uint8_t*    px = &img[( (size_t) y * (size_t) total + k * (size_t) ( width + gap ) + (size_t) x ) * 3];
+
+                    if( std::isnan( v ) )
+                        continue;
+
+                    const double t = std::clamp( v / top, 0.0, 1.0 ) * 4;
+                    const int    a = std::min( 3, (int) t );
+
+                    for( int c = 0; c < 3; ++c )
+                        px[c] = (uint8_t) std::lround( ramp[a][c] + ( ramp[a + 1][c] - ramp[a][c] ) * ( t - a ) );
+                }
+            }
+        }
+
+        if( !stbi_write_png( set["png"].c_str(), total, height, 3, img.data(), total * 3 ) )
+            return 1;
+    }
+
+    return 0;
+}
+
+
 /// kpcli picture IN.pgm OUT.kicad_mod [width=MM] [threshold=N] [invert=1] [speck=MM2] [layer=F.SilkS] [name=...]
 static int cmdPicture( int argc, char** argv )
 {
@@ -7165,6 +7347,9 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 2 && !strcmp( argv[1], "flow" ) )
+        return cmdFlow( argc - 1, argv + 1 );
 
     if( argc >= 2 && !strcmp( argv[1], "calc" ) )
         return cmdCalc( argc - 1, argv + 1 );

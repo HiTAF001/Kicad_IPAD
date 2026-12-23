@@ -243,6 +243,12 @@ Two metals that touch in moist air.	Deux métaux en contact dans l’air humide.
 First metal	Premier métal
 Second metal	Second métal
 Limit	Limite
+Choose where the current comes from and where it goes	Choisissez d’où vient le courant et où il va
+A chosen pad is not on this net	Une pastille choisie n’est pas sur ce net
+The current must be more than 0	Le courant doit être supérieur à 0
+This net has no copper	Ce net n’a pas de cuivre
+No copper leads from the source to the chosen pads	Aucun cuivre ne relie la source aux pastilles choisies
+No answer was found	Aucune solution trouvée
 condition not understood near {0}	condition non comprise près de {0}
 operator {0}	opérateur {0}
 number with a unit in a condition	nombre avec unité dans une condition

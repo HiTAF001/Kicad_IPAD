@@ -244,6 +244,12 @@
 "First metal" = "第一种金属";
 "Second metal" = "第二种金属";
 "Limit" = "限值";
+"Choose where the current comes from and where it goes" = "请选择电流的来源和去向";
+"A chosen pad is not on this net" = "所选焊盘不在此网络上";
+"The current must be more than 0" = "电流必须大于 0";
+"This net has no copper" = "此网络没有铜箔";
+"No copper leads from the source to the chosen pads" = "没有铜箔从源头通向所选焊盘";
+"No answer was found" = "未找到解";
 "condition not understood near {0}" = "无法理解 {0} 附近的条件";
 "operator {0}" = "运算符 {0}";
 "number with a unit in a condition" = "条件中带有单位的数字";

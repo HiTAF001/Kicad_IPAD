@@ -244,6 +244,12 @@
 "First metal" = "First metal";
 "Second metal" = "Second metal";
 "Limit" = "Limit";
+"Choose where the current comes from and where it goes" = "Choose where the current comes from and where it goes";
+"A chosen pad is not on this net" = "A chosen pad is not on this net";
+"The current must be more than 0" = "The current must be more than 0";
+"This net has no copper" = "This net has no copper";
+"No copper leads from the source to the chosen pads" = "No copper leads from the source to the chosen pads";
+"No answer was found" = "No answer was found";
 "condition not understood near {0}" = "condition not understood near {0}";
 "operator {0}" = "operator {0}";
 "number with a unit in a condition" = "number with a unit in a condition";

@@ -16,6 +16,7 @@ add_library( kpcore STATIC
     core/src/mesh.cpp
     core/src/pick.cpp
     core/src/picture.cpp
+    core/src/copper_flow.cpp
     core/src/connectivity.cpp
     core/src/document.cpp
     core/src/edit.cpp
@@ -675,6 +676,16 @@ add_test( NAME picture_speck COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/c
 set_tests_properties( picture_speck PROPERTIES PASS_REGULAR_EXPRESSION "size 20\\.0000 12\\.7[45][0-9]* pieces 3 " )
 add_test( NAME picture_empty COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/calc/picture.pgm - threshold=1 speck=400 )
 set_tests_properties( picture_empty PROPERTIES PASS_REGULAR_EXPRESSION "Nothing would be drawn" )
+
+# Direct current in the copper of a net: a track with two pads (the ground of a sample with a zone),
+# and pads that are not on the net.
+add_test( NAME copper_flow COMMAND kpcli flow ${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb GND from=P1.1
+          to=P2.2:0.5,C1.2:1,R4.2:0.5 )
+set_tests_properties( copper_flow PROPERTIES PASS_REGULAR_EXPRESSION
+                      "P2.2 0.5 A drop 5\\.5[1-5].*C1.2 1 A drop 4\\.9[4-7].*R4.2 0.5 A drop 1\\.3[4-7]" )
+add_test( NAME copper_flow_other_net COMMAND kpcli flow ${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb GND from=P1.1
+          to=P1.2:1 )
+set_tests_properties( copper_flow_other_net PROPERTIES PASS_REGULAR_EXPRESSION "refused: A chosen pad is not on this net" )
 
 # Antennas: the textbook sizes of a patch, values that must be refused, and with the field calculation in
 # the build one of each kind tuned to its frequency (coarse cells, a minute together).

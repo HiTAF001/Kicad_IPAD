@@ -98,6 +98,9 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `page_check.py` — Sayfa ayarları (`kpcli edit|schedit ... page`, `core/src/page_settings.*`): KiCad'in
   python.exe'siyle çalışır; kâğıt ve antet KiCad'de aynı okunuyor mu, geri alma bayt bayt mı (2026-12-23:
   64/64; KiCad özel boyutu mil'e yuvarlar, pay 0,03 mm). ctest `page_settings`.
+- `flow_check.py` — netin bakırında gerilim düşümü (`kpcli flow`, `core/src/copper_flow.*`): bakır, padler ve delikler
+  pcbnew'den, çözüm scipy ile üçgenli sonlu eleman; ortak kod yok (2026-12-23: 86/86, en büyük fark %1,9, ızgara
+  sıklaşınca %0,5). numpy + scipy + shapely olan bir Python ile (`~/.turkce-cakisi/venv`).
 - `picture_check.py` — resimden footprint (`kpcli picture`, `core/src/picture.*`): rastgele resimler pcbnew'e okutulur, çokgenler
   aynı pikselleri örtmeli, kendini kesmemeli, istenen genişlikte olmalı (2026-12-23: 240/240). KiCad'in python.exe'siyle.
 - `calc_check.py` — hesap araçları (`kpcli calc`, `core/src/calc_tools.*`; iki uygulama formu çekirdekten çizer):
