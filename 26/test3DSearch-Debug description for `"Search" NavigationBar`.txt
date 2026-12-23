@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'io.github.hitaf001.netloom'
+  ↪︎Find: Descendants matching type NavigationBar
+    ↪︎Find: Elements matching predicate '"Search" IN identifiers'

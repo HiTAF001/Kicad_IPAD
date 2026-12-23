@@ -1,0 +1,24 @@
+Application, 0x10fb16080, pid: 21135, label: 'Netloom' <App element pid: 21135>
+  Window (Main), 0x10fb14c80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4444684288.3>
+    Other, 0x10fb14dc0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4489078144.4>
+      Other, 0x10fb14f00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4489079424.5>
+        Other, 0x10fb15040, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4444736000.6>
+          Other, 0x10fb15180, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4638915584.7>
+            Other, 0x10fb152c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4445699072.8>
+              Other, 0x10fb15400, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4445705472.9>
+                Other, 0x10fb15540, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4488991744.11>
+                  Other, 0x10fb15680, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4444685312.13>
+                    Other, 0x10fb157c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4636225888.14>
+                      Other, 0x10fb15e00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4635400448.15>
+                      Button, 0x10fb161c0, {{16.0, 78.0}, {44.0, 44.0}}, identifier: 'chevron.backward', label: 'Start screen' <AX element pid: 21135, elementOrHash.elementID: 4638915904.17>
+                      Button, 0x10fb16300, {{147.7, 78.0}, {44.0, 44.0}}, identifier: 'flowchart', label: 'Schematic' <AX element pid: 21135, elementOrHash.elementID: 4638916224.19>
+                      Button, 0x10fb16440, {{204.0, 78.0}, {44.0, 44.0}}, identifier: 'pencil.circle', label: 'Edit' <AX element pid: 21135, elementOrHash.elementID: 4638916384.20>
+                      Button, 0x10fb16580, {{250.0, 78.0}, {44.0, 44.0}}, identifier: 'square.3.layers.3d', label: 'Layers' <AX element pid: 21135, elementOrHash.elementID: 4444157056.21>
+                      Button, 0x10fb166c0, {{296.0, 78.0}, {44.0, 44.0}}, identifier: 'magnifyingglass', label: 'Search' <AX element pid: 21135, elementOrHash.elementID: 4636226688.22>
+                      Button, 0x10fb16800, {{342.0, 78.0}, {44.0, 44.0}}, label: 'More' <AX element pid: 21135, elementOrHash.elementID: 4636226208.23>
+                        Button, 0x10fb16940, {{342.0, 78.0}, {44.0, 44.0}} <AX element pid: 21135, elementOrHash.elementID: 4445953920.25>
+                          Image, 0x10fb16a80, {{342.0, 78.0}, {44.0, 44.0}}, identifier: 'ellipsis.circle', label: 'More' <AX element pid: 21135, elementOrHash.elementID: 4636226528.28>
+                      StaticText, 0x10fb16bc0, {{66.0, 89.8}, {75.7, 20.3}}, label: 'pic_programmer' <AX element pid: 21135, elementOrHash.elementID: 4638916064.18>
+                      StaticText, 0x10fb16d00, {{24.0, 788.3}, {326.0, 33.7}}, label: 'Tap: select · Tap again: item underneath · Double tap: zoom · Two fingers: fit' <AX element pid: 21135, elementOrHash.elementID: 4638915744.16>
+              Toolbar, 0x10fb16e40, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 21135, elementOrHash.elementID: 4445699584.10>
+                Other, 0x10fb16f80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 21135, elementOrHash.elementID: 4502816640.12>

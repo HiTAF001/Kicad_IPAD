@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'io.github.hitaf001.netloom'
+  ↪︎Find: Descendants matching type Button
+    ↪︎Find: Elements matching predicate '"Schematic" IN identifiers'
+      ↪︎Find: First Match

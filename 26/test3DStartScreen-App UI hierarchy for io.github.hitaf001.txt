@@ -1,0 +1,32 @@
+Application, 0x10fd12a80, pid: 50729, label: 'Netloom' <App element pid: 50729>
+  Window (Main), 0x10fd11400, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4457283584.4>
+    Other, 0x10fd135c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4501792768.5>
+      Other, 0x10fd11180, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4501794048.6>
+        Other, 0x10fd12e40, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4457318912.7>
+          Other, 0x10fd12300, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4647304672.8>
+            Other, 0x10fd13980, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4458363392.9>
+              Other, 0x10fd13ac0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4458370304.10>
+                Other, 0x10fd13c00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4501687808.12>
+                  Other, 0x10fd10640, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4457284608.14>
+                    Other, 0x10fd13340, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4644582048.15>
+                      Other, 0x10fd13200, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4643854592.16>
+                      Other, 0x10fd12940, {{0.0, 0.0}, {402.0, 874.0}}, label: '3D view' <AX element pid: 50729, elementOrHash.elementID: 4643857152.117>
+                      Button, 0x10fd12800, {{16.0, 78.0}, {44.0, 44.0}}, identifier: 'chevron.backward', label: 'Start screen' <AX element pid: 50729, elementOrHash.elementID: 4456733248.17>
+                      Button, 0x10fd126c0, {{147.7, 78.0}, {44.0, 44.0}}, identifier: 'flowchart', label: 'Schematic' <AX element pid: 50729, elementOrHash.elementID: 4456731968.18>
+                      Button, 0x10fd12580, {{204.0, 78.0}, {44.0, 44.0}}, identifier: 'pencil.circle', label: 'Edit' <AX element pid: 50729, elementOrHash.elementID: 4456742688.19>
+                      Button, 0x10fd12440, {{250.0, 78.0}, {44.0, 44.0}}, identifier: 'square.3.layers.3d', label: 'Layers' <AX element pid: 50729, elementOrHash.elementID: 4456739328.20>
+                      Button, 0x10fd11cc0, {{296.0, 78.0}, {44.0, 44.0}}, identifier: 'magnifyingglass', label: 'Search' <AX element pid: 50729, elementOrHash.elementID: 4644582848.21>
+                      Button, 0x10fd10500, {{342.0, 78.0}, {44.0, 44.0}}, label: 'More' <AX element pid: 50729, elementOrHash.elementID: 4644582368.22>
+                        Button, 0x10fd13d40, {{342.0, 78.0}, {44.0, 44.0}} <AX element pid: 50729, elementOrHash.elementID: 4500561792.25>
+                          Image, 0x10fd13e80, {{342.0, 78.0}, {44.0, 44.0}}, identifier: 'ellipsis.circle', label: 'More' <AX element pid: 50729, elementOrHash.elementID: 4644582688.28>
+                      StaticText, 0x10fd11e00, {{66.0, 89.8}, {75.7, 20.3}}, label: 'pic_programmer' <AX element pid: 50729, elementOrHash.elementID: 4456732128.23>
+                      Button, 0x10fd11f40, {{79.0, 780.0}, {44.0, 44.0}}, identifier: 'cube', label: 'View at an angle' <AX element pid: 50729, elementOrHash.elementID: 4740572384.118>
+                      Button, 0x10fd12080, {{129.0, 780.0}, {44.0, 44.0}}, identifier: 'arrow.up.square', label: 'View from top' <AX element pid: 50729, elementOrHash.elementID: 4740571904.119>
+                      Button, 0x10fd121c0, {{179.0, 780.0}, {44.0, 44.0}}, identifier: 'arrow.down.square', label: 'View from bottom' <AX element pid: 50729, elementOrHash.elementID: 4740563424.120>
+                      Button, 0x10fd10780, {{229.0, 780.0}, {44.0, 44.0}}, identifier: 'viewfinder', label: 'Fit' <AX element pid: 50729, elementOrHash.elementID: 4740572224.121>
+                      Button, 0x10fd108c0, {{279.0, 780.0}, {44.0, 44.0}}, identifier: 'xmark.circle.fill', label: 'Close the 3D view' <AX element pid: 50729, elementOrHash.elementID: 4740575904.122>
+              Toolbar, 0x10fd10a00, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 50729, elementOrHash.elementID: 4458363904.11>
+                Other, 0x10fd10b40, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4512039552.13>
+  Window, 0x10fd10c80, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4643855872.31>
+    Other, 0x10fd10dc0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4501560320.34>
+      Other, 0x10fd10f00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 50729, elementOrHash.elementID: 4501561344.36>
