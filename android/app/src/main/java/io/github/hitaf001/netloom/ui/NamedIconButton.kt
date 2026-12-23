@@ -92,19 +92,22 @@ private fun Modifier.showsName(state: TooltipState, scope: CoroutineScope): Modi
                     // it rests there, or the app was busy and its end comes only now
                 }
 
-                val up: PointerInputChange?
+                var shown = false
 
-                try {
-                    up = withTimeout(LATE_MILLIS) { waitForUpOrCancellation(PointerEventPass.Initial) }
+                val up: PointerInputChange? = try {
+                    withTimeout(LATE_MILLIS) { waitForUpOrCancellation(PointerEventPass.Initial) }
                 } catch (_: PointerEventTimeoutCancellationException) {
                     show()
-                    // the end of a long press is no tap
-                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                    return@awaitEachGesture
+                    shown = true
+                    waitForUpOrCancellation(PointerEventPass.Initial)
                 }
 
+                // the end of a long press is no tap; a short one counts however late its end comes
                 if (up != null && up.uptimeMillis - down.uptimeMillis >= rest) {
-                    show()
+                    if (!shown) {
+                        show()
+                    }
+
                     up.consume()
                 }
             }
