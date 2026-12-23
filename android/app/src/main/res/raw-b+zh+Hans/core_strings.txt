@@ -44,6 +44,205 @@ Item skipped ({0}): {1}	已跳过项目（{0}）：{1}
 Unrecognized layer definition: {0}	无法识别的图层定义：{0}
 Footprint item skipped: {0}	已跳过封装项目：{0}
 The library file is not a footprint	库文件不是封装
+{0}: not a number	{0}：不是数字
+{0} must be greater than 0	{0}必须大于 0
+{0} must not be negative	{0}不能为负
+Nearest in E24	E24 中最接近的值
+Nearest in E96	E96 中最接近的值
+The lowest, typical and highest values are not in order	最小、典型和最大值的顺序不对
+The tolerance must be below 100 %	公差必须小于 100 %
+The output voltage must be higher than the reference voltage	输出电压必须高于基准电压
+R2 is too large: the adjust pin current alone gives more than that	R2 太大：仅调整引脚电流就已超过该值
+R1	R1
+R2	R2
+Output voltage	输出电压
+Lowest	最小
+Highest	最大
+The output voltage must be lower than the input voltage	输出电压必须低于输入电压
+Current	电流
+Power in R1	R1 上的功率
+Power in R2	R2 上的功率
+Output resistance	输出电阻
+The supply voltage is too low for the LEDs	电源电压对这些 LED 来说太低
+Resistor	电阻器
+Next higher in E24	E24 中下一个较大值
+Current with it	此时的电流
+Power in the resistor	电阻上的功率
+R	R
+C	C
+Cutoff frequency (−3 dB)	截止频率 (−3 dB)
+Time constant	时间常数
+Charged to 99 %	充电至 99 %
+Between these impedances the attenuation is at least {0} dB	这两个阻抗之间的衰减至少为 {0} dB
+none	无
+R1 (input to ground)	R1（输入 – 地）
+R2 (input to output)	R2（输入 – 输出）
+R3 (output to ground)	R3（输出 – 地）
+R1 (input to middle)	R1（输入 – 中点）
+R2 (middle to ground)	R2（中点 – 地）
+R3 (middle to output)	R3（中点 – 输出）
+R1 (input to output)	R1（输入 – 输出）
+Both resistors in series	两个串联电阻
+Each of the three resistors	三个电阻各为
+Every output gets 6 dB less than the input.	每个输出比输入小 6 dB。
+No resistor is left	没有可用的电阻
+One resistor	一个电阻
+Two resistors	两个电阻
+Three resistors	三个电阻
+Four resistors	四个电阻
+Not a value: {0}	不是数值：{0}
+Write the values with a space between them	请用空格分隔各数值
+Resistors or inductors	电阻或电感
+In series	串联
+In parallel	并联
+Capacitors	电容
+In the chosen series	所选系列中
+Next lower	下一个较小值
+Next higher	下一个较大值
+Black	黑
+Brown	棕
+Red	红
+Orange	橙
+Yellow	黄
+Green	绿
+Blue	蓝
+Violet	紫
+Grey	灰
+White	白
+Gold	金
+Silver	银
+There are no colours for this value	该值没有对应的颜色
+Resistance	电阻
+Tolerance	公差
+Temperature drift	温度系数
+Colours	颜色
+First digit	第一位数字
+Second digit	第二位数字
+Third digit	第三位数字
+Multiplier	乘数
+Outer layer	外层
+Inner layer	内层
+Highest current	最大电流
+Cross-section	截面积
+Voltage drop	压降
+Power loss	功率损耗
+Outside the range the formula was made for (35 A outside, 17.5 A inside, 100 °C, 10 mm).	超出公式的适用范围（外层 35 A，内层 17.5 A，100 °C，10 mm）。
+Thermal resistance	热阻
+Capacitance	电容量
+Added to the rise time	增加的上升时间
+The hole in the plane is not larger than the pad: no capacitance.	平面上的开孔不大于焊盘：无法计算电容。
+Inductance	电感量
+Reactance	电抗
+B1: inner layers	B1：内层
+B2: outer layers, bare, up to 3050 m	B2：外层，无涂覆，海拔 3050 m 以下
+B3: outer layers, bare, above 3050 m	B3：外层，无涂覆，海拔 3050 m 以上
+B4: outer layers, solder mask	B4：外层，有阻焊
+A5: outer layers, coated after assembly	A5：外层，组装后涂覆
+A6: pins and pads, bare	A6：引脚和焊盘，无涂覆
+A7: pins and pads, coated after assembly	A7：引脚和焊盘，组装后涂覆
+Narrowest track	最细走线
+Smallest clearance	最小间距
+Via: pad minus hole	过孔：焊盘减孔径
+Plated pad: pad minus hole	镀铜焊盘：焊盘减孔径
+Pad without plating: pad minus hole	非镀铜焊盘：焊盘减孔径
+Difference	差值
+Corrodes first	先腐蚀的金属
+Above the limit: keep moisture away or put another metal between them.	超过限值：请防潮，或在两者之间加另一种金属。
+Within the limit.	在限值之内。
+The ambient temperature is not possible	该环境温度不可能存在
+Fusing current	熔断电流
+Thickness	线宽
+Time	时间
+The time is long: heat leaves the copper, so the real current is higher.	时间较长：铜会散热，实际电流更大。
+Diameter	直径
+Resistance per metre	每米电阻
+Full cross-section up to	整个截面可用的最高频率
+The relative permittivity and permeability are 1 or more	相对介电常数和相对磁导率不小于 1
+Wavelength in vacuum	真空中的波长
+Wavelength in the material	材料中的波长
+Quarter of it	其四分之一
+Period	周期
+Speed	速度
+Own diameter	自定直径
+IPC-2221, one track alone in still air. A first value, not a guarantee.	IPC-2221，静止空气中的单根走线。仅为初步估算，不作保证。
+Calculate	计算
+Width from current	由电流求宽度
+Current from width	由宽度求电流
+Temperature rise	温升
+Via	过孔
+Copper plating alone, the hole not filled.	仅计铜镀层，孔内未填充。
+Hole	孔
+Plating thickness	镀层厚度
+Pad diameter	焊盘直径
+Hole in the plane	平面上的开孔
+Impedance	阻抗
+Rise time	上升时间
+Electrical spacing	电气间距
+IPC-2221A. Safety standards for the product may ask for more.	IPC-2221A。产品的安全标准可能要求更大的间距。
+Voltage (DC or AC peak)	电压（直流或交流峰值）
+Voltage regulator	稳压器
+R1: output to the adjust or feedback pin. R2: that pin to ground.	R1：输出到调整或反馈引脚。R2：该引脚到地。
+Regulator	稳压器
+Adjust pin (LM317)	调整引脚 (LM317)
+Feedback pin	反馈引脚
+Reference, lowest	基准，最小
+Reference, typical	基准，典型
+Reference, highest	基准，最大
+Adjust pin current, typical	调整引脚电流，典型
+Adjust pin current, highest	调整引脚电流，最大
+Resistor tolerance	电阻公差
+Voltage divider	分压器
+R1: input to output. R2: output to ground. Nothing else draws current.	R1：输入到输出。R2：输出到地。没有其他负载电流。
+Input voltage	输入电压
+LED resistor	LED 限流电阻
+The LEDs are in series with the resistor.	LED 与电阻串联。
+Supply voltage	电源电压
+Voltage of an LED	单个 LED 的电压
+LEDs in series	串联的 LED 数
+RC filter	RC 滤波器
+One resistor and one capacitor, as low-pass or high-pass.	一个电阻和一个电容，低通或高通。
+Make a resistor value	组合出电阻值
+From 10 Ω to 1 MΩ. +: in series, ||: in parallel.	从 10 Ω 到 1 MΩ。+：串联，||：并联。
+Series	系列
+Not this one	排除此值
+Nor this one	再排除此值
+Series and parallel	串联和并联
+Values	数值
+Standard values (E series)	标准值（E 系列）
+IEC 60063, for resistors, capacitors and inductors.	IEC 60063，适用于电阻、电容和电感。
+Value	值
+Resistor colours	电阻色环
+IEC 60062. The last colour stands a little apart from the others.	IEC 60062。最后一环与其他环稍有间隔。
+Value from colours	由颜色求阻值
+Colours from value	由阻值求颜色
+Bands	色环数
+Attenuator	衰减器
+Matched on both sides.	两侧均匹配。
+Shape	形状
+Pi	π 型
+Tee	T 型
+Bridged tee	桥 T 型
+Splitter	功分器
+Attenuation	衰减量
+Input impedance	输入阻抗
+Output impedance	输出阻抗
+Wavelength	波长
+In a material that fills all the space around.	在充满周围空间的材料中。
+Relative permeability	相对磁导率
+Cable size	导线规格
+One round copper wire; a supply has two of them.	一根圆铜线；供电需要两根。
+Wire temperature	导线温度
+Current density	电流密度
+Short pulses: all the heat stays in the copper until it melts.	短脉冲：铜熔化之前热量全部留在铜内。
+Ambient temperature	环境温度
+Board classes	电路板等级
+What a board maker has to be able to do; class 6 is the finest.	对制板厂能力的要求；6 级最精细。
+Class	等级
+Galvanic corrosion	电偶腐蚀
+Two metals that touch in moist air.	在潮湿空气中接触的两种金属。
+First metal	第一种金属
+Second metal	第二种金属
+Limit	限值
 condition not understood near {0}	无法理解 {0} 附近的条件
 operator {0}	运算符 {0}
 number with a unit in a condition	条件中带有单位的数字
@@ -270,7 +469,6 @@ Unknown paper size {0}	未知纸张尺寸 {0}
 Text style	文字样式
 Text height	文字高度
 Text width	文字宽度
-Thickness	线宽
 Horizontal alignment	水平对齐
 Left	左
 Centre	居中
@@ -327,7 +525,6 @@ Solid	全连接
 Thermal relief for through-hole pads only	仅通孔焊盘使用散热连接
 Not connected	未连接
 Layer	层
-Hole	孔
 Layers	图层
 Clearances	间距
 Pad number	焊盘编号
@@ -337,9 +534,7 @@ Oval	椭圆
 Chamfered rectangle	倒角矩形
 Trapezoid	梯形
 Custom shape	自定义形状
-Shape	形状
 Angle	角度
-Diameter	直径
 Height	高度
 Corner radius	圆角半径
 Chamfer	倒角
@@ -377,7 +572,6 @@ Mechanical	机械
 Press-fit	压接
 A chamfered pad needs at least one cut corner	倒角焊盘至少需要一个切角
 Reference	位号
-Value	值
 Text	文字
 Visible	可见
 Filled	填充
@@ -498,7 +692,6 @@ mirrored	镜像
 negative	负片
 microstrip	微带线
 stripline	带状线
-Impedance	阻抗
 Delay	延迟
 Differential pair	差分对
 (no net)	（无网络）
@@ -514,7 +707,6 @@ Blind	盲孔
 Buried	埋孔
 Micro	微孔
 Through	通孔
-Via	过孔
 Annular ring	焊环
 Track	走线
 Net track length	网络走线长度

@@ -97,6 +97,8 @@ shoot_set() {
     shoot "${prefix}81-add-sheet" --es openSample pic_programmer_sch --es demo schsheet
     shoot "${prefix}82-bus" --es openSample pic_programmer_sch --es demo schbus
     shoot "${prefix}84-page-settings" --es openSample pic_programmer_sch --es demo page
+    shoot "${prefix}85-calculator-track" --es openSample pic_programmer --es panel calculators --es partDemo track
+    shoot "${prefix}86-calculators" --es panel calculators
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
     shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
     shoot "${prefix}67-footprint-editor" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo select
@@ -141,6 +143,7 @@ shoot "t30-turkish-library" --es openSample pic_programmer --es panel library
 shoot "t33-turkish-new-part" --es panel newpart
 shoot "t38-turkish-stackup-editor" --es openSample pic_programmer --es panel impedance --ez stackupEditor true
 shoot "t44-turkish-locations" --es panel location --ez demoLocation true
+shoot "t88-turkish-regulator" --es panel calculators --es partDemo regulator
 adb shell cmd locale set-app-locales "$PKG" --user current --locales en
 
 adb shell am force-stop "$PKG" || true

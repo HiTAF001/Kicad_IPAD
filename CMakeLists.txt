@@ -63,6 +63,7 @@ add_library( kpcore STATIC
     core/src/part_footprint.cpp
     core/src/part_symbol.cpp
     core/src/antenna.cpp
+    core/src/calc_tools.cpp
     core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
@@ -662,6 +663,9 @@ add_test( NAME part_check
           COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod set 0-1 number 9 set 0 at.y -1.9
                   set 2 number 77 set 2 hole.x 1.7 check )
 set_tests_properties( part_check PROPERTIES PASS_REGULAR_EXPRESSION "leaves no copper around it .*touch each other" )
+
+# Calculators: the numbers of tools/oracle/calc_check.py, which has the formulas a second time.
+add_test( NAME calc_tools COMMAND kpcli calccheck ${CMAKE_SOURCE_DIR}/samples/calc/tools.txt )
 
 # Antennas: the textbook sizes of a patch, values that must be refused, and with the field calculation in
 # the build one of each kind tuned to its frequency (coarse cells, a minute together).

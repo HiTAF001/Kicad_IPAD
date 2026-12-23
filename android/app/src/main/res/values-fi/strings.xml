@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">KiCadin oma</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Sivun kehys ja otsikkotaulu. Projektitiedosto kertoo, mikä niistä.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Piirilevyn kehys ja otsikkotaulu näkyvät sen PDF-tiedostossa.</string>
+    <string name="t_calculators">Laskimet</string>
+    <string name="t_start_values">Alkuarvot</string>
 </resources>

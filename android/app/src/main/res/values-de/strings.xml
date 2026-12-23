@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">Der von KiCad</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Rahmen und Schriftfeld um die Seite. Welcher es ist, steht in der Projektdatei.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Rahmen und Schriftfeld der Platine erscheinen im PDF.</string>
+    <string name="t_calculators">Rechner</string>
+    <string name="t_start_values">Anfangswerte</string>
 </resources>

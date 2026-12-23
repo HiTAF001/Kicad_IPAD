@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">KiCad\'in kendisi</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Sayfanın çevresindeki çerçeve ve antet. Hangisinin kullanılacağı proje dosyasında yazar.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Kartın çerçevesi ve anteti PDF çıktısında görünür.</string>
+    <string name="t_calculators">Hesap araçları</string>
+    <string name="t_start_values">Başlangıç değerleri</string>
 </resources>

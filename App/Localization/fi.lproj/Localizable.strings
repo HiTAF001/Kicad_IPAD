@@ -209,6 +209,8 @@
 "Bill of materials" = "Osaluettelo";
 "Equal parts on one line" = "Samat osat yhdellä rivillä";
 "Leave out parts that are not fitted (DNP)" = "Jätä pois osat, joita ei kalusteta (DNP)";
+"Start values" = "Alkuarvot";
+"Calculators" = "Laskimet";
 "%@ has unsaved edits." = "Tiedostossa %@ on tallentamattomia muutoksia.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ on muutettu toisessa apissa tai toisella laitteella sen avaamisen jälkeen. Tallentaminen tässä korvaisi sen version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ on muutettu toisessa apissa tai toisella laitteella, esimerkiksi iCloud Driven tai OneDriven kautta.";

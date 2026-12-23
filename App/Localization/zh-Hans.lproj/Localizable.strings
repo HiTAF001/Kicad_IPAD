@@ -209,6 +209,8 @@
 "Bill of materials" = "物料清单";
 "Equal parts on one line" = "相同元件合并为一行";
 "Leave out parts that are not fitted (DNP)" = "不列出不装配的元件（DNP）";
+"Start values" = "初始值";
+"Calculators" = "计算工具";
 "%@ has unsaved edits." = "%@ 有未保存的编辑。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 在打开后已在其他应用或其他设备上被更改。在此保存将替换那个版本。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";

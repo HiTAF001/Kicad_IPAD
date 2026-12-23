@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">La de KiCad</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">El marco y el cajetín de la página. El archivo del proyecto dice cuál.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">El marco y el cajetín de la placa aparecen en su PDF.</string>
+    <string name="t_calculators">Calculadoras</string>
+    <string name="t_start_values">Valores iniciales</string>
 </resources>

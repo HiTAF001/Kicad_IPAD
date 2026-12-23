@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">Celui de KiCad</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Le cadre et le cartouche autour de la page. Le fichier de projet indique lequel.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Le cadre et le cartouche de la carte apparaissent dans son PDF.</string>
+    <string name="t_calculators">Calculatrices</string>
+    <string name="t_start_values">Valeurs de départ</string>
 </resources>

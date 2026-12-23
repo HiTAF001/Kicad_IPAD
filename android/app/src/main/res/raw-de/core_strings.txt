@@ -44,6 +44,205 @@ Item skipped ({0}): {1}	Objekt übersprungen ({0}): {1}
 Unrecognized layer definition: {0}	Unbekannte Lagendefinition: {0}
 Footprint item skipped: {0}	Footprint-Objekt übersprungen: {0}
 The library file is not a footprint	Die Bibliotheksdatei ist kein Footprint
+{0}: not a number	{0}: keine Zahl
+{0} must be greater than 0	{0} muss größer als 0 sein
+{0} must not be negative	{0} darf nicht negativ sein
+Nearest in E24	Nächster Wert in E24
+Nearest in E96	Nächster Wert in E96
+The lowest, typical and highest values are not in order	Kleinster, typischer und größter Wert sind nicht in der richtigen Reihenfolge
+The tolerance must be below 100 %	Die Toleranz muss unter 100 % liegen
+The output voltage must be higher than the reference voltage	Die Ausgangsspannung muss höher als die Referenzspannung sein
+R2 is too large: the adjust pin current alone gives more than that	R2 ist zu groß: Allein der Strom des Einstellpins ergibt mehr
+R1	R1
+R2	R2
+Output voltage	Ausgangsspannung
+Lowest	Kleinster Wert
+Highest	Größter Wert
+The output voltage must be lower than the input voltage	Die Ausgangsspannung muss niedriger als die Eingangsspannung sein
+Current	Strom
+Power in R1	Leistung in R1
+Power in R2	Leistung in R2
+Output resistance	Ausgangswiderstand
+The supply voltage is too low for the LEDs	Die Versorgungsspannung ist zu niedrig für die LEDs
+Resistor	Widerstand
+Next higher in E24	Nächsthöherer in E24
+Current with it	Strom damit
+Power in the resistor	Leistung im Widerstand
+R	R
+C	C
+Cutoff frequency (−3 dB)	Grenzfrequenz (−3 dB)
+Time constant	Zeitkonstante
+Charged to 99 %	Auf 99 % geladen
+Between these impedances the attenuation is at least {0} dB	Zwischen diesen Impedanzen beträgt die Dämpfung mindestens {0} dB
+none	keines
+R1 (input to ground)	R1 (Eingang – Masse)
+R2 (input to output)	R2 (Eingang – Ausgang)
+R3 (output to ground)	R3 (Ausgang – Masse)
+R1 (input to middle)	R1 (Eingang – Mitte)
+R2 (middle to ground)	R2 (Mitte – Masse)
+R3 (middle to output)	R3 (Mitte – Ausgang)
+R1 (input to output)	R1 (Eingang – Ausgang)
+Both resistors in series	Beide Längswiderstände
+Each of the three resistors	Jeder der drei Widerstände
+Every output gets 6 dB less than the input.	Jeder Ausgang erhält 6 dB weniger als der Eingang.
+No resistor is left	Kein Widerstand mehr übrig
+One resistor	Ein Widerstand
+Two resistors	Zwei Widerstände
+Three resistors	Drei Widerstände
+Four resistors	Vier Widerstände
+Not a value: {0}	Kein Wert: {0}
+Write the values with a space between them	Schreiben Sie die Werte mit Leerzeichen dazwischen
+Resistors or inductors	Widerstände oder Spulen
+In series	In Reihe
+In parallel	Parallel
+Capacitors	Kondensatoren
+In the chosen series	In der gewählten Reihe
+Next lower	Nächstkleinerer
+Next higher	Nächstgrößerer
+Black	Schwarz
+Brown	Braun
+Red	Rot
+Orange	Orange
+Yellow	Gelb
+Green	Grün
+Blue	Blau
+Violet	Violett
+Grey	Grau
+White	Weiß
+Gold	Gold
+Silver	Silber
+There are no colours for this value	Für diesen Wert gibt es keine Farben
+Resistance	Widerstand
+Tolerance	Toleranz
+Temperature drift	Temperaturkoeffizient
+Colours	Farben
+First digit	Erste Ziffer
+Second digit	Zweite Ziffer
+Third digit	Dritte Ziffer
+Multiplier	Multiplikator
+Outer layer	Außenlage
+Inner layer	Innenlage
+Highest current	Höchster Strom
+Cross-section	Querschnitt
+Voltage drop	Spannungsabfall
+Power loss	Verlustleistung
+Outside the range the formula was made for (35 A outside, 17.5 A inside, 100 °C, 10 mm).	Außerhalb des Gültigkeitsbereichs der Formel (35 A außen, 17.5 A innen, 100 °C, 10 mm).
+Thermal resistance	Wärmewiderstand
+Capacitance	Kapazität
+Added to the rise time	Verlängerung der Anstiegszeit
+The hole in the plane is not larger than the pad: no capacitance.	Die Aussparung in der Fläche ist nicht größer als das Pad: keine Kapazität.
+Inductance	Induktivität
+Reactance	Reaktanz
+B1: inner layers	B1: Innenlagen
+B2: outer layers, bare, up to 3050 m	B2: Außenlagen, blank, bis 3050 m
+B3: outer layers, bare, above 3050 m	B3: Außenlagen, blank, über 3050 m
+B4: outer layers, solder mask	B4: Außenlagen, mit Lötstopplack
+A5: outer layers, coated after assembly	A5: Außenlagen, nach der Bestückung lackiert
+A6: pins and pads, bare	A6: Pins und Pads, blank
+A7: pins and pads, coated after assembly	A7: Pins und Pads, nach der Bestückung lackiert
+Narrowest track	Schmalste Leiterbahn
+Smallest clearance	Kleinster Abstand
+Via: pad minus hole	Via: Pad minus Bohrung
+Plated pad: pad minus hole	Durchkontaktiertes Pad: Pad minus Bohrung
+Pad without plating: pad minus hole	Pad ohne Metallisierung: Pad minus Bohrung
+Difference	Differenz
+Corrodes first	Korrodiert zuerst
+Above the limit: keep moisture away or put another metal between them.	Über dem Grenzwert: vor Feuchtigkeit schützen oder ein anderes Metall dazwischen setzen.
+Within the limit.	Innerhalb des Grenzwerts.
+The ambient temperature is not possible	Diese Umgebungstemperatur ist nicht möglich
+Fusing current	Schmelzstrom
+Thickness	Dicke
+Time	Zeit
+The time is long: heat leaves the copper, so the real current is higher.	Die Zeit ist lang: Das Kupfer gibt Wärme ab, der wirkliche Strom ist höher.
+Diameter	Durchmesser
+Resistance per metre	Widerstand pro Meter
+Full cross-section up to	Voller Querschnitt bis
+The relative permittivity and permeability are 1 or more	Relative Permittivität und Permeabilität sind mindestens 1
+Wavelength in vacuum	Wellenlänge im Vakuum
+Wavelength in the material	Wellenlänge im Material
+Quarter of it	Ein Viertel davon
+Period	Periode
+Speed	Geschwindigkeit
+Own diameter	Eigener Durchmesser
+IPC-2221, one track alone in still air. A first value, not a guarantee.	IPC-2221, eine einzelne Leiterbahn in ruhender Luft. Ein erster Wert, keine Garantie.
+Calculate	Berechnen
+Width from current	Breite aus Strom
+Current from width	Strom aus Breite
+Temperature rise	Temperaturerhöhung
+Via	Via
+Copper plating alone, the hole not filled.	Nur die Kupferhülse, Bohrung nicht gefüllt.
+Hole	Bohrung
+Plating thickness	Dicke der Metallisierung
+Pad diameter	Pad-Durchmesser
+Hole in the plane	Aussparung in der Fläche
+Impedance	Impedanz
+Rise time	Anstiegszeit
+Electrical spacing	Elektrische Abstände
+IPC-2221A. Safety standards for the product may ask for more.	IPC-2221A. Sicherheitsnormen für das Produkt können mehr verlangen.
+Voltage (DC or AC peak)	Spannung (DC oder AC-Spitze)
+Voltage regulator	Spannungsregler
+R1: output to the adjust or feedback pin. R2: that pin to ground.	R1: Ausgang zum Einstell- oder Feedback-Pin. R2: von diesem Pin nach Masse.
+Regulator	Regler
+Adjust pin (LM317)	Einstellpin (LM317)
+Feedback pin	Feedback-Pin
+Reference, lowest	Referenz, kleinste
+Reference, typical	Referenz, typisch
+Reference, highest	Referenz, größte
+Adjust pin current, typical	Strom des Einstellpins, typisch
+Adjust pin current, highest	Strom des Einstellpins, höchster
+Resistor tolerance	Widerstandstoleranz
+Voltage divider	Spannungsteiler
+R1: input to output. R2: output to ground. Nothing else draws current.	R1: Eingang zum Ausgang. R2: Ausgang nach Masse. Sonst fließt kein Strom.
+Input voltage	Eingangsspannung
+LED resistor	LED-Vorwiderstand
+The LEDs are in series with the resistor.	Die LEDs liegen in Reihe mit dem Widerstand.
+Supply voltage	Versorgungsspannung
+Voltage of an LED	Spannung einer LED
+LEDs in series	LEDs in Reihe
+RC filter	RC-Filter
+One resistor and one capacitor, as low-pass or high-pass.	Ein Widerstand und ein Kondensator, als Tief- oder Hochpass.
+Make a resistor value	Widerstandswert zusammensetzen
+From 10 Ω to 1 MΩ. +: in series, ||: in parallel.	Von 10 Ω bis 1 MΩ. +: in Reihe, ||: parallel.
+Series	Reihe
+Not this one	Diesen nicht
+Nor this one	Diesen auch nicht
+Series and parallel	Reihe und parallel
+Values	Werte
+Standard values (E series)	Normwerte (E-Reihen)
+IEC 60063, for resistors, capacitors and inductors.	IEC 60063, für Widerstände, Kondensatoren und Spulen.
+Value	Wert
+Resistor colours	Widerstandsfarben
+IEC 60062. The last colour stands a little apart from the others.	IEC 60062. Die letzte Farbe steht etwas abseits der anderen.
+Value from colours	Wert aus Farben
+Colours from value	Farben aus Wert
+Bands	Ringe
+Attenuator	Dämpfungsglied
+Matched on both sides.	Auf beiden Seiten angepasst.
+Shape	Form
+Pi	Pi
+Tee	T
+Bridged tee	Überbrücktes T
+Splitter	Leistungsteiler
+Attenuation	Dämpfung
+Input impedance	Eingangsimpedanz
+Output impedance	Ausgangsimpedanz
+Wavelength	Wellenlänge
+In a material that fills all the space around.	In einem Material, das den ganzen Raum ringsum füllt.
+Relative permeability	Relative Permeabilität
+Cable size	Kabelquerschnitt
+One round copper wire; a supply has two of them.	Ein runder Kupferdraht; eine Versorgung hat zwei davon.
+Wire temperature	Drahttemperatur
+Current density	Stromdichte
+Short pulses: all the heat stays in the copper until it melts.	Kurze Pulse: Die ganze Wärme bleibt im Kupfer, bis es schmilzt.
+Ambient temperature	Umgebungstemperatur
+Board classes	Leiterplattenklassen
+What a board maker has to be able to do; class 6 is the finest.	Was ein Leiterplattenhersteller können muss; Klasse 6 ist die feinste.
+Class	Klasse
+Galvanic corrosion	Kontaktkorrosion
+Two metals that touch in moist air.	Zwei Metalle, die sich in feuchter Luft berühren.
+First metal	Erstes Metall
+Second metal	Zweites Metall
+Limit	Grenzwert
 condition not understood near {0}	Bedingung nahe {0} nicht verstanden
 operator {0}	Operator {0}
 number with a unit in a condition	Zahl mit Einheit in einer Bedingung
@@ -270,7 +469,6 @@ Unknown paper size {0}	Unbekanntes Papierformat {0}
 Text style	Textstil
 Text height	Texthöhe
 Text width	Textbreite
-Thickness	Dicke
 Horizontal alignment	Horizontale Ausrichtung
 Left	Links
 Centre	Mitte
@@ -327,7 +525,6 @@ Solid	Vollflächig
 Thermal relief for through-hole pads only	Thermal-Anbindung nur für durchkontaktierte Pads
 Not connected	Nicht verbunden
 Layer	Lage
-Hole	Bohrung
 Layers	Lagen
 Clearances	Abstände
 Pad number	Pad-Nummer
@@ -337,9 +534,7 @@ Oval	Oval
 Chamfered rectangle	Gefastes Rechteck
 Trapezoid	Trapez
 Custom shape	Benutzerdefinierte Form
-Shape	Form
 Angle	Winkel
-Diameter	Durchmesser
 Height	Höhe
 Corner radius	Eckenradius
 Chamfer	Fase
@@ -377,7 +572,6 @@ Mechanical	Mechanisch
 Press-fit	Einpressen
 A chamfered pad needs at least one cut corner	Ein gefastes Pad braucht mindestens eine abgeschrägte Ecke
 Reference	Referenz
-Value	Wert
 Text	Text
 Visible	Sichtbar
 Filled	Gefüllt
@@ -498,7 +692,6 @@ mirrored	gespiegelt
 negative	negativ
 microstrip	Mikrostreifenleitung
 stripline	Streifenleitung
-Impedance	Impedanz
 Delay	Laufzeit
 Differential pair	Differenzpaar
 (no net)	(kein Netz)
@@ -514,7 +707,6 @@ Blind	Blind
 Buried	Vergraben
 Micro	Micro
 Through	Durchgehend
-Via	Via
 Annular ring	Restring
 Track	Leiterbahn
 Net track length	Leiterbahnlänge des Netzes

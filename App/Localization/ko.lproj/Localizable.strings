@@ -209,6 +209,8 @@
 "Bill of materials" = "부품 목록";
 "Equal parts on one line" = "같은 부품을 한 줄로";
 "Leave out parts that are not fitted (DNP)" = "실장하지 않는 부품(DNP) 제외";
+"Start values" = "처음 값";
+"Calculators" = "계산 도구";
 "%@ has unsaved edits." = "%@에 저장하지 않은 편집이 있습니다.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 파일이 연 이후 다른 앱이나 다른 기기에서 변경되었습니다. 여기서 저장하면 그 버전을 대체합니다.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 파일이 다른 앱이나 다른 기기에서 변경되었습니다(예: iCloud Drive 또는 OneDrive를 통해).";

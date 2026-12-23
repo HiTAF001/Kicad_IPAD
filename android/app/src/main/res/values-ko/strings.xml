@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">KiCad 기본</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">페이지 테두리와 표제란입니다. 어느 것을 쓸지는 프로젝트 파일에 있습니다.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">보드의 테두리와 표제란은 PDF에 표시됩니다.</string>
+    <string name="t_calculators">계산 도구</string>
+    <string name="t_start_values">처음 값</string>
 </resources>

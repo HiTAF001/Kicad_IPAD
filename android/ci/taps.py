@@ -20,6 +20,7 @@ PKG = "io.github.hitaf001.netloom"
 ACT = PKG + "/.MainActivity"
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 WAYS_OUT = ["Start screen", "More", "Save", "Finish editing"]
+WIDTH, HEIGHT = 1080, 2400  # of the emulator
 NO_SELECTION = "Editing: select*"  # what the hint says while nothing is selected
 
 failures = []
@@ -76,7 +77,7 @@ def screen():
     """What is on the screen now; the system cannot say it while something moves."""
     for _ in range(6):
         adb("shell", "rm", "-f", "/sdcard/ui.xml")
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        said = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", "2>&1")
         text = adb("exec-out", "cat", "/sdcard/ui.xml")
 
         try:
@@ -84,6 +85,7 @@ def screen():
         except ET.ParseError:
             time.sleep(0.5)
 
+    print(f"the screen cannot be read: {said.decode('utf-8', 'replace').strip()}", flush=True)
     return []
 
 
@@ -199,6 +201,10 @@ def start(title, *extras, until="Search"):
     global section
     section = title
     adb("shell", "am", "force-stop", PKG)
+
+    for window in ("com.android.documentsui", "com.google.android.documentsui"):  # a folder window left open
+        adb("shell", "am", "force-stop", window)
+
     adb("shell", "am", "start", "-W", "-n", ACT, *extras)
 
     if not wait(until, 40):
@@ -233,6 +239,13 @@ def start_screen():
 
     if tap("Help", "Pinch"):
         tap("Close", "Open files", "close the help")
+
+    if tap("Calculators", "Track width"):
+        if tap("Track width", "Copper thickness", "a calculator"):
+            picture("calculator")
+            tap("Calculators", "Voltage regulator", "back to the calculators")
+
+        tap("Close", "Open files", "close the calculators")
 
     tap("PIC programmer (2 layers)", "Search", "sample")
     tap("Start screen", "Open files")
@@ -417,23 +430,26 @@ def project_folder():
 
     before = adb("shell", "cat", f"{FOLDER}/pic_sockets.kicad_sch")
     start("folder", until="Open files")
-    tap("Open the project folder", "Show roots")
-    picture("folder-system")
+    press(reach("Open the project folder"))
+    time.sleep(4)
 
-    # the system's own window: Documents, the folder, "Use this folder", "Allow"
-    if not named("Documents"):
-        tap("Show roots", "Downloads")
-        phone = next((e for e in screen() if e.name.startswith(("Android SDK", "sdk_", "Internal", "Pixel"))), None)
+    # the system's own window, which cannot always be read: then the place on the emulator's screen
+    for step, name, x, y in [("documents", "Documents", 0.27, 0.507), ("folder", "sheettest", 0.27, 0.262),
+                             ("use", "Use this folder", 0.5, 0.921), ("allow", "Allow", 0.82, 0.565)]:
+        picture(f"folder-{step}")
+        seen = screen()
+        found = next((e for e in seen if e.name.lower() == name.lower()), None)
+        print(f"TAP folder: {name}: {'read' if found else 'by its place'} ({len(seen)} names)", flush=True)
 
-        if phone:
-            press(phone)
-            time.sleep(2)
+        if found:
+            press(found)
+        else:
+            adb("shell", "input", "tap", str(int(x * WIDTH)), str(int(y * HEIGHT)))
 
-    picture("folder-roots")
+        time.sleep(2)
 
-    if not (tap("Documents", "sheettest") and tap("sheettest", "pic_sockets.kicad_sch")
-            and tap("Use this folder*", "Allow*") and tap("Allow*", "Edit")):
-        picture("folder-stops")
+    if not wait("Edit", 20):
+        note("the folder does not open", bad=True)
         return
 
     tap("Edit", "Finish editing")

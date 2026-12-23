@@ -209,6 +209,8 @@
 "Bill of materials" = "部品表";
 "Equal parts on one line" = "同じ部品を1行にまとめる";
 "Leave out parts that are not fitted (DNP)" = "実装しない部品(DNP)を除く";
+"Start values" = "初期値";
+"Calculators" = "計算ツール";
 "%@ has unsaved edits." = "%@ に保存されていない編集があります。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";

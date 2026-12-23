@@ -787,6 +787,16 @@ object NativeCore {
     @JvmStatic
     external fun antennaResultJson(antenna: Long): ByteArray
 
+    // Calculators
+
+    /** The tools with their fields, in the language of the app. */
+    @JvmStatic
+    external fun calcToolsJson(): String
+
+    /** Texts for the fields of a tool in their order. */
+    @JvmStatic
+    external fun calcToolRunJson(tool: Int, values: Array<String>): String
+
     @JvmStatic
     external fun antennaSet(antenna: Long, key: String, value: String)
 

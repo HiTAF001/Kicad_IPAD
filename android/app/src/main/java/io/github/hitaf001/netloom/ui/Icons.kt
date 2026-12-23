@@ -870,6 +870,18 @@ object NetloomIcons {
         }
     }
 
+    /** A pocket calculator. */
+    val Calculator: ImageVector by lazy {
+        strokeIcon("Calculator") {
+            rect(5f, 3f, 19f, 21f)
+            rect(8f, 6f, 16f, 9.5f)
+            moveTo(8.5f, 13.5f); lineTo(8.6f, 13.5f); moveTo(12f, 13.5f); lineTo(12.1f, 13.5f)
+            moveTo(15.4f, 13.5f); lineTo(15.5f, 13.5f)
+            moveTo(8.5f, 17.5f); lineTo(8.6f, 17.5f); moveTo(12f, 17.5f); lineTo(12.1f, 17.5f)
+            moveTo(15.4f, 17.5f); lineTo(15.5f, 17.5f)
+        }
+    }
+
     val RuleList: ImageVector by lazy {
         strokeIcon("RuleList") {
             rect(3.5f, 4.5f, 20.5f, 19.5f)

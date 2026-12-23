@@ -1865,6 +1865,19 @@ const char* kp_antenna_result_json( kp_antenna* antenna );
 const char* kp_antenna_footprint( kp_antenna* antenna, const char* name, size_t* length );
 const char* kp_antenna_default_name( kp_antenna* antenna );
 
+/* ---- Calculators (KiCad's pcb_calculator and a few more) --------------------------------------
+ * The apps draw the forms from the list; a tool exists in the core alone. */
+/** [{"id","name","note","fields":[{"key","label","unit","value","kind","choices":[...]}]}] in the current
+ *  language. value: what the form starts with. kind: "number" (in the unit), "value" (may have an SI letter,
+ *  4k7), "text", or "choice" (the value is the index). Valid until the next call on the same thread. */
+const char* kp_calc_tools_json( void );
+/** Texts for the fields in their order, count of them; the others keep their start value.
+ *  {"error":"...","used":[true,...],"rows":[{"kind","label","value","number","color"}]}. used: the fields that
+ *  count with these choices. kind: "result", "heading" (label alone) or "note" (value alone); number: the
+ *  result in SI units (mm for lengths on a board), color: 0xRRGGBB of a colour band or -1. Valid until the next
+ *  call on the same thread. */
+const char* kp_calc_tool_run_json( int32_t tool, const char* const* values, int32_t count );
+
 #ifdef __cplusplus
 }
 #endif

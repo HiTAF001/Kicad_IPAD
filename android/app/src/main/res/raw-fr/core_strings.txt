@@ -44,6 +44,205 @@ Item skipped ({0}): {1}	Élément ignoré ({0}) : {1}
 Unrecognized layer definition: {0}	Définition de couche non reconnue : {0}
 Footprint item skipped: {0}	Élément d’empreinte ignoré : {0}
 The library file is not a footprint	Le fichier de bibliothèque n'est pas une empreinte
+{0}: not a number	{0} : ce n’est pas un nombre
+{0} must be greater than 0	{0} doit être supérieur à 0
+{0} must not be negative	{0} ne doit pas être négatif
+Nearest in E24	La plus proche en E24
+Nearest in E96	La plus proche en E96
+The lowest, typical and highest values are not in order	Les valeurs minimale, typique et maximale ne sont pas dans l’ordre
+The tolerance must be below 100 %	La tolérance doit être inférieure à 100 %
+The output voltage must be higher than the reference voltage	La tension de sortie doit être supérieure à la tension de référence
+R2 is too large: the adjust pin current alone gives more than that	R2 est trop grande : le courant de la broche de réglage donne déjà plus
+R1	R1
+R2	R2
+Output voltage	Tension de sortie
+Lowest	Minimum
+Highest	Maximum
+The output voltage must be lower than the input voltage	La tension de sortie doit être inférieure à la tension d’entrée
+Current	Courant
+Power in R1	Puissance dans R1
+Power in R2	Puissance dans R2
+Output resistance	Résistance de sortie
+The supply voltage is too low for the LEDs	La tension d’alimentation est trop faible pour les LED
+Resistor	Résistance
+Next higher in E24	Valeur supérieure en E24
+Current with it	Courant avec celle-ci
+Power in the resistor	Puissance dans la résistance
+R	R
+C	C
+Cutoff frequency (−3 dB)	Fréquence de coupure (−3 dB)
+Time constant	Constante de temps
+Charged to 99 %	Chargé à 99 %
+Between these impedances the attenuation is at least {0} dB	Entre ces impédances, l’atténuation est d’au moins {0} dB
+none	aucune
+R1 (input to ground)	R1 (entrée – masse)
+R2 (input to output)	R2 (entrée – sortie)
+R3 (output to ground)	R3 (sortie – masse)
+R1 (input to middle)	R1 (entrée – milieu)
+R2 (middle to ground)	R2 (milieu – masse)
+R3 (middle to output)	R3 (milieu – sortie)
+R1 (input to output)	R1 (entrée – sortie)
+Both resistors in series	Les deux résistances en série
+Each of the three resistors	Chacune des trois résistances
+Every output gets 6 dB less than the input.	Chaque sortie reçoit 6 dB de moins que l’entrée.
+No resistor is left	Il ne reste aucune résistance
+One resistor	Une résistance
+Two resistors	Deux résistances
+Three resistors	Trois résistances
+Four resistors	Quatre résistances
+Not a value: {0}	Pas une valeur : {0}
+Write the values with a space between them	Écrivez les valeurs séparées par une espace
+Resistors or inductors	Résistances ou inductances
+In series	En série
+In parallel	En parallèle
+Capacitors	Condensateurs
+In the chosen series	Dans la série choisie
+Next lower	Valeur inférieure
+Next higher	Valeur supérieure
+Black	Noir
+Brown	Marron
+Red	Rouge
+Orange	Orange
+Yellow	Jaune
+Green	Vert
+Blue	Bleu
+Violet	Violet
+Grey	Gris
+White	Blanc
+Gold	Or
+Silver	Argent
+There are no colours for this value	Il n’y a pas de couleurs pour cette valeur
+Resistance	Résistance
+Tolerance	Tolérance
+Temperature drift	Coefficient de température
+Colours	Couleurs
+First digit	Premier chiffre
+Second digit	Deuxième chiffre
+Third digit	Troisième chiffre
+Multiplier	Multiplicateur
+Outer layer	Couche externe
+Inner layer	Couche interne
+Highest current	Courant maximal
+Cross-section	Section
+Voltage drop	Chute de tension
+Power loss	Perte de puissance
+Outside the range the formula was made for (35 A outside, 17.5 A inside, 100 °C, 10 mm).	Hors du domaine de validité de la formule (35 A à l’extérieur, 17.5 A à l’intérieur, 100 °C, 10 mm).
+Thermal resistance	Résistance thermique
+Capacitance	Capacité
+Added to the rise time	Ajouté au temps de montée
+The hole in the plane is not larger than the pad: no capacitance.	Le dégagement dans le plan n’est pas plus grand que la pastille : pas de capacité.
+Inductance	Inductance
+Reactance	Réactance
+B1: inner layers	B1 : couches internes
+B2: outer layers, bare, up to 3050 m	B2 : couches externes, nues, jusqu’à 3050 m
+B3: outer layers, bare, above 3050 m	B3 : couches externes, nues, au-dessus de 3050 m
+B4: outer layers, solder mask	B4 : couches externes, vernis épargne
+A5: outer layers, coated after assembly	A5 : couches externes, vernies après assemblage
+A6: pins and pads, bare	A6 : broches et pastilles, nues
+A7: pins and pads, coated after assembly	A7 : broches et pastilles, vernies après assemblage
+Narrowest track	Piste la plus fine
+Smallest clearance	Isolation minimale
+Via: pad minus hole	Via : pastille moins perçage
+Plated pad: pad minus hole	Pastille métallisée : pastille moins perçage
+Pad without plating: pad minus hole	Pastille non métallisée : pastille moins perçage
+Difference	Différence
+Corrodes first	Se corrode en premier
+Above the limit: keep moisture away or put another metal between them.	Au-dessus de la limite : protégez de l’humidité ou placez un autre métal entre les deux.
+Within the limit.	Dans la limite.
+The ambient temperature is not possible	Cette température ambiante est impossible
+Fusing current	Courant de fusion
+Thickness	Épaisseur
+Time	Temps
+The time is long: heat leaves the copper, so the real current is higher.	Le temps est long : le cuivre perd de la chaleur, le courant réel est plus élevé.
+Diameter	Diamètre
+Resistance per metre	Résistance par mètre
+Full cross-section up to	Section entière jusqu’à
+The relative permittivity and permeability are 1 or more	La permittivité et la perméabilité relatives valent au moins 1
+Wavelength in vacuum	Longueur d’onde dans le vide
+Wavelength in the material	Longueur d’onde dans le matériau
+Quarter of it	Le quart
+Period	Période
+Speed	Vitesse
+Own diameter	Diamètre au choix
+IPC-2221, one track alone in still air. A first value, not a guarantee.	IPC-2221, une piste seule dans l’air calme. Une première valeur, pas une garantie.
+Calculate	Calculer
+Width from current	Largeur selon le courant
+Current from width	Courant selon la largeur
+Temperature rise	Échauffement
+Via	Via
+Copper plating alone, the hole not filled.	La métallisation seule, trou non rempli.
+Hole	Perçage
+Plating thickness	Épaisseur de métallisation
+Pad diameter	Diamètre de la pastille
+Hole in the plane	Dégagement dans le plan
+Impedance	Impédance
+Rise time	Temps de montée
+Electrical spacing	Distances d’isolement
+IPC-2221A. Safety standards for the product may ask for more.	IPC-2221A. Les normes de sécurité du produit peuvent exiger plus.
+Voltage (DC or AC peak)	Tension (continue ou crête)
+Voltage regulator	Régulateur de tension
+R1: output to the adjust or feedback pin. R2: that pin to ground.	R1 : de la sortie à la broche de réglage ou de retour. R2 : de cette broche à la masse.
+Regulator	Régulateur
+Adjust pin (LM317)	Broche de réglage (LM317)
+Feedback pin	Broche de retour
+Reference, lowest	Référence, minimum
+Reference, typical	Référence, typique
+Reference, highest	Référence, maximum
+Adjust pin current, typical	Courant de la broche de réglage, typique
+Adjust pin current, highest	Courant de la broche de réglage, maximum
+Resistor tolerance	Tolérance des résistances
+Voltage divider	Diviseur de tension
+R1: input to output. R2: output to ground. Nothing else draws current.	R1 : de l’entrée à la sortie. R2 : de la sortie à la masse. Rien d’autre ne consomme.
+Input voltage	Tension d’entrée
+LED resistor	Résistance pour LED
+The LEDs are in series with the resistor.	Les LED sont en série avec la résistance.
+Supply voltage	Tension d’alimentation
+Voltage of an LED	Tension d’une LED
+LEDs in series	LED en série
+RC filter	Filtre RC
+One resistor and one capacitor, as low-pass or high-pass.	Une résistance et un condensateur, en passe-bas ou passe-haut.
+Make a resistor value	Composer une résistance
+From 10 Ω to 1 MΩ. +: in series, ||: in parallel.	De 10 Ω à 1 MΩ. + : en série, || : en parallèle.
+Series	Série
+Not this one	Pas celle-ci
+Nor this one	Ni celle-ci
+Series and parallel	Série et parallèle
+Values	Valeurs
+Standard values (E series)	Valeurs normalisées (séries E)
+IEC 60063, for resistors, capacitors and inductors.	IEC 60063, pour résistances, condensateurs et inductances.
+Value	Valeur
+Resistor colours	Couleurs des résistances
+IEC 60062. The last colour stands a little apart from the others.	IEC 60062. La dernière couleur est un peu à l’écart des autres.
+Value from colours	Valeur selon les couleurs
+Colours from value	Couleurs selon la valeur
+Bands	Anneaux
+Attenuator	Atténuateur
+Matched on both sides.	Adapté des deux côtés.
+Shape	Forme
+Pi	Pi
+Tee	T
+Bridged tee	T ponté
+Splitter	Diviseur de puissance
+Attenuation	Atténuation
+Input impedance	Impédance d’entrée
+Output impedance	Impédance de sortie
+Wavelength	Longueur d’onde
+In a material that fills all the space around.	Dans un matériau qui remplit tout l’espace autour.
+Relative permeability	Perméabilité relative
+Cable size	Section de câble
+One round copper wire; a supply has two of them.	Un fil de cuivre rond ; une alimentation en a deux.
+Wire temperature	Température du fil
+Current density	Densité de courant
+Short pulses: all the heat stays in the copper until it melts.	Impulsions brèves : toute la chaleur reste dans le cuivre jusqu’à sa fusion.
+Ambient temperature	Température ambiante
+Board classes	Classes de circuits imprimés
+What a board maker has to be able to do; class 6 is the finest.	Ce que le fabricant doit savoir faire ; la classe 6 est la plus fine.
+Class	Classe
+Galvanic corrosion	Corrosion galvanique
+Two metals that touch in moist air.	Deux métaux en contact dans l’air humide.
+First metal	Premier métal
+Second metal	Second métal
+Limit	Limite
 condition not understood near {0}	condition non comprise près de {0}
 operator {0}	opérateur {0}
 number with a unit in a condition	nombre avec unité dans une condition
@@ -270,7 +469,6 @@ Unknown paper size {0}	Format de papier inconnu {0}
 Text style	Style de texte
 Text height	Hauteur du texte
 Text width	Largeur du texte
-Thickness	Épaisseur
 Horizontal alignment	Alignement horizontal
 Left	Gauche
 Centre	Centre
@@ -327,7 +525,6 @@ Solid	Pleine
 Thermal relief for through-hole pads only	Frein thermique uniquement pour les pastilles traversantes
 Not connected	Non connecté
 Layer	Couche
-Hole	Perçage
 Layers	Couches
 Clearances	Isolements
 Pad number	Numéro de pastille
@@ -337,9 +534,7 @@ Oval	Ovale
 Chamfered rectangle	Rectangle chanfreiné
 Trapezoid	Trapèze
 Custom shape	Forme personnalisée
-Shape	Forme
 Angle	Angle
-Diameter	Diamètre
 Height	Hauteur
 Corner radius	Rayon de coin
 Chamfer	Chanfrein
@@ -377,7 +572,6 @@ Mechanical	Mécanique
 Press-fit	Insertion en force
 A chamfered pad needs at least one cut corner	Une pastille chanfreinée doit avoir au moins un coin coupé
 Reference	Référence
-Value	Valeur
 Text	Texte
 Visible	Visible
 Filled	Rempli
@@ -498,7 +692,6 @@ mirrored	en miroir
 negative	négatif
 microstrip	microruban
 stripline	triplaque
-Impedance	Impédance
 Delay	Retard
 Differential pair	Paire différentielle
 (no net)	(aucun net)
@@ -514,7 +707,6 @@ Blind	Borgne
 Buried	Enterré
 Micro	Micro
 Through	Traversant
-Via	Via
 Annular ring	Couronne
 Track	Piste
 Net track length	Longueur de piste du net

@@ -63,6 +63,7 @@ portable C++17 core. Features are validated against KiCad's own output (see
 - **Projects and Cloud Folders:** Link folders from any storage in the Files app (iCloud Drive, OneDrive, Google Drive, Dropbox, Nextcloud, SMB, USB); KiCad projects are listed without downloading them, boards save back to their own file, and Netloom asks before overwriting a file changed elsewhere.
 - **KiCad's Library Inside:** Footprints and symbols of KiCad 10 are searched and placed without a network connection.
 - **New Parts:** Create a footprint and a schematic symbol from package dimensions and a pin list, with a live preview, or draw them yourself in the footprint and symbol editor.
+- **Calculators:** Track width, via, electrical spacing, voltage regulator, resistor colours and combinations, attenuators and more, 17 tools in all, also without an open board.
 - **Antennas:** Patch, inverted F and monopole antennas are calculated and placed as footprints: a first design, to be measured in the finished device.
 - **Projects in One File:** A whole KiCad project, unchanged, in one `.netloom` file (a ZIP), which can be saved as a KiCad folder again.
 - **Unsaved Work Is Kept:** If the app is ended, the last edits are offered on the start screen.
@@ -127,9 +128,8 @@ KiCad, and translations: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   Gerber viewer, schematic viewer, drawing and rules check, update PCB from schematic, new boards,
   KiCad's library, copper zones, 3D view, footprint and symbol editor, PDF and STEP output, Eagle
   viewing, cloud folders, stackup and impedance, differential pair checks, pushing other tracks aside,
-  first antennas.
-- Next: length tuning, a bill of materials from the schematic, sub-sheets and buses, drawing sheets,
-  calculator tools, pictures on the silkscreen; then drawing differential pairs with Apple Pencil,
+  first antennas, length tuning, bill of materials, sub-sheets and buses, page settings, calculators.
+- Next: pictures on the silkscreen; then drawing differential pairs with Apple Pencil,
   delay matching and interface rule templates (USB, PCIe, DDR, ...).
 
 ## Licence

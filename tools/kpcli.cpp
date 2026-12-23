@@ -6510,6 +6510,197 @@ static int checkAntenna( kp_antenna* aAntenna, int32_t aKind )
 }
 
 
+/// A calculator by its id with "key=value" for its fields.
+static kp::JValue runCalcTool( const std::string& aId, const std::vector<std::string>& aArgs, std::string& aError )
+{
+    kp::JValue        tools, result;
+    const std::string list = kp_calc_tools_json();
+
+    if( !kp::ParseJson( list.data(), list.size(), tools, aError ) )
+        return result;
+
+    for( size_t t = 0; t < tools.arr.size(); ++t )
+    {
+        if( tools.arr[t].Get( "id" )->s != aId )
+            continue;
+
+        const std::vector<kp::JValue>& fields = tools.arr[t].Get( "fields" )->arr;
+        std::vector<std::string>       values;
+
+        for( const kp::JValue& f : fields )
+            values.push_back( f.Get( "value" )->s );
+
+        for( const std::string& arg : aArgs )
+        {
+            const size_t eq = arg.find( '=' );
+            size_t       k = 0;
+
+            while( k < fields.size() && fields[k].Get( "key" )->s != arg.substr( 0, eq ) )
+                ++k;
+
+            if( eq == std::string::npos || k == fields.size() )
+            {
+                aError = "no field " + arg;
+                return result;
+            }
+
+            values[k] = arg.substr( eq + 1 );
+        }
+
+        std::vector<const char*> pointers;
+
+        for( const std::string& v : values )
+            pointers.push_back( v.c_str() );
+
+        const std::string text = kp_calc_tool_run_json( static_cast<int32_t>( t ), pointers.data(), static_cast<int32_t>( pointers.size() ) );
+        kp::ParseJson( text.data(), text.size(), result, aError );
+        return result;
+    }
+
+    aError = "no calculator " + aId;
+    return result;
+}
+
+
+/// kpcli calc [ID [key=value ...]]: the calculators, or the rows of one ("heading/label = value [number]").
+static int cmdCalc( int argc, char** argv )
+{
+    std::string error;
+
+    if( argc < 2 )
+    {
+        kp::JValue        tools;
+        const std::string list = kp_calc_tools_json();
+        kp::ParseJson( list.data(), list.size(), tools, error );
+
+        for( const kp::JValue& tool : tools.arr )
+        {
+            printf( "%s: %s. %s\n", tool.Get( "id" )->s.c_str(), tool.Get( "name" )->s.c_str(), tool.Get( "note" )->s.c_str() );
+
+            for( const kp::JValue& f : tool.Get( "fields" )->arr )
+            {
+                printf( "    %s = %s %s  (%s)", f.Get( "key" )->s.c_str(), f.Get( "value" )->s.c_str(), f.Get( "unit" )->s.c_str(),
+                        f.Get( "label" )->s.c_str() );
+
+                for( const kp::JValue& c : f.Get( "choices" )->arr )
+                    printf( " | %s", c.s.c_str() );
+
+                printf( "\n" );
+            }
+        }
+
+        return 0;
+    }
+
+    const kp::JValue result = runCalcTool( argv[1], std::vector<std::string>( argv + 2, argv + argc ), error );
+
+    if( error.empty() && result.IsObject() )
+        error = result.Get( "error" )->s;
+
+    if( !error.empty() )
+    {
+        fprintf( stderr, "%s\n", error.c_str() );
+        return 1;
+    }
+
+    std::string heading;
+
+    for( const kp::JValue& row : result.Get( "rows" )->arr )
+    {
+        if( row.Get( "kind" )->s == "heading" )
+            heading = row.Get( "label" )->s + "/";
+        else if( row.Get( "kind" )->s == "note" )
+            printf( "%s\n", row.Get( "value" )->s.c_str() );
+        else
+            printf( "%s%s = %s [%.10g]\n", heading.c_str(), row.Get( "label" )->s.c_str(), row.Get( "value" )->s.c_str(),
+                    row.Get( "number" )->n );
+    }
+
+    return 0;
+}
+
+
+/// kpcli calccheck FILE: lines "ID|key=value|...|=>|heading/label|number", or "...|=>|error" for what must be refused.
+static int cmdCalcCheck( const char* aPath )
+{
+    std::ifstream in( aPath );
+    std::string   line;
+    int           checked = 0, bad = 0;
+
+    while( std::getline( in, line ) )
+    {
+        if( !line.empty() && line.back() == '\r' )
+            line.pop_back();
+
+        if( line.empty() || line[0] == '#' )
+            continue;
+
+        std::vector<std::string> parts;
+        std::stringstream        words( line );
+
+        for( std::string part; std::getline( words, part, '|' ); )
+            parts.push_back( part );
+
+        const auto arrow = std::find( parts.begin(), parts.end(), "=>" );
+
+        if( parts.size() < 3 || arrow == parts.end() || arrow + 1 == parts.end() )
+        {
+            printf( "cannot read: %s\n", line.c_str() );
+            ++bad;
+            continue;
+        }
+
+        std::string      error, heading;
+        const kp::JValue result = runCalcTool( parts[0], std::vector<std::string>( parts.begin() + 1, arrow ), error );
+        const bool       refused = error.empty() && !result.Get( "error" )->s.empty();
+        ++checked;
+
+        if( *( arrow + 1 ) == "error" || refused || !error.empty() )
+        {
+            if( *( arrow + 1 ) != "error" || !refused )
+            {
+                printf( "%s: %s\n", line.c_str(), refused ? result.Get( "error" )->s.c_str() : error.empty() ? "not refused" : error.c_str() );
+                ++bad;
+            }
+
+            continue;
+        }
+
+        const double want = atof( parts.back().c_str() );
+        bool         found = false;
+
+        for( const kp::JValue& row : result.Get( "rows" )->arr )
+        {
+            if( row.Get( "kind" )->s == "heading" )
+                heading = row.Get( "label" )->s + "/";
+
+            if( row.Get( "kind" )->s != "result" || heading + row.Get( "label" )->s != *( arrow + 1 ) )
+                continue;
+
+            found = true;
+            const double got = row.Get( "number" )->n;
+
+            if( std::fabs( got - want ) > 1e-6 * std::fabs( want ) + 1e-15 )
+            {
+                printf( "%s: %.10g\n", line.c_str(), got );
+                ++bad;
+            }
+
+            break;
+        }
+
+        if( !found )
+        {
+            printf( "%s: no such row\n", line.c_str() );
+            ++bad;
+        }
+    }
+
+    printf( "%d checked, %d wrong\n", checked, bad );
+    return bad || !checked ? 1 : 0;
+}
+
+
 /// kpcli antenna KIND MHZ [key=value ...] [--run | --tune] [--check] [--quality Q] [--threads N] [--steps N]
 ///               [--json] [--shape] [-o FILE]
 static int cmdAntenna( int argc, char** argv )
@@ -6863,6 +7054,12 @@ int main( int argc, char** argv )
     {
         return cmdLibgen( argc - 1, argv + 1 );
     }
+
+    if( argc >= 2 && !strcmp( argv[1], "calc" ) )
+        return cmdCalc( argc - 1, argv + 1 );
+
+    if( argc >= 3 && !strcmp( argv[1], "calccheck" ) )
+        return cmdCalcCheck( argv[2] );
 
     if( argc >= 3 && !strcmp( argv[1], "antenna" ) )
         return cmdAntenna( argc - 1, argv + 1 );

@@ -52,6 +52,9 @@ struct JValue
 /// Parse UTF-8 JSON. Returns false (with a message) on malformed input.
 bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError );
 
+/// A JSON string with its quotes.
+std::string JsonQuoted( const std::string& aText );
+
 } // namespace kp
 
 #endif

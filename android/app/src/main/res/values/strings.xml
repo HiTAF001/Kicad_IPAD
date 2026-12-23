@@ -866,4 +866,6 @@
     <string name="t_kicad_s_own">KiCad\'s own</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">The border and title block around the page. The project file says which one.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">The border and title block of the board show in its PDF.</string>
+    <string name="t_calculators">Calculators</string>
+    <string name="t_start_values">Start values</string>
 </resources>

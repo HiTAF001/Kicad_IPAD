@@ -736,6 +736,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
                             onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
+                            onOpenCalculators = { viewModel.openPanel(ActivePanel.CALCULATORS) },
                             onOpenRecent = { viewModel.openRecent(it) },
                             onOpenSample = viewModel::openSample,
                             recoverable = state.recoverable,
@@ -849,7 +850,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
                                     panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF ||
                                     panel == ActivePanel.STEP || panel == ActivePanel.PROJECT_FILE ||
-                                    panel == ActivePanel.BOM || panel == ActivePanel.PAGE
+                                    panel == ActivePanel.BOM || panel == ActivePanel.PAGE ||
+                                    panel == ActivePanel.CALCULATORS
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1112,6 +1114,12 @@ private fun PanelContent(
             onSelectFootprint = viewModel::selectFootprint,
             onSelectSymbol = viewModel::selectSchematicSymbol,
             onSelectNet = viewModel::goToNet,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
+        ActivePanel.CALCULATORS -> CalculatorsPanel(
+            start = state.partDemo,
             onClose = viewModel::closePanel,
             modifier = modifier,
         )
@@ -1579,6 +1587,19 @@ private fun NetloomTopBar(
                                 },
                             )
                         }
+                    }
+
+                    val calculatorsLabel = tr("Calculators")
+                    NamedIconButton(name = calculatorsLabel, onClick = { onOpenPanel(ActivePanel.CALCULATORS) }) {
+                        Icon(
+                            imageVector = NetloomIcons.Calculator,
+                            contentDescription = calculatorsLabel,
+                            tint = if (state.activePanel == ActivePanel.CALCULATORS) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
                     }
 
                     if (state.canSetPage) {
@@ -2110,6 +2131,16 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onAntenna()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Calculators")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Calculator, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onOpenPanel(ActivePanel.CALCULATORS)
                                 },
                             )
 

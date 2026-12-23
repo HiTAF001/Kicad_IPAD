@@ -1,0 +1,267 @@
+# Written by tools/oracle/calc_check.py --fixture
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Outer layer/Highest current|0.9415973178
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Outer layer/Cross-section|0.005383086
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Outer layer/Resistance|0.02615904706
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Outer layer/Voltage drop|0.02463128855
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Outer layer/Power loss|0.02319275523
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Inner layer/Highest current|0.4707986589
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Inner layer/Cross-section|0.005383086
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Inner layer/Resistance|0.02615904706
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Inner layer/Voltage drop|0.01231564427
+track|goal=1|current=2.527|width=0.3327|thickness=16.18|rise=26.28|length=8.187|=>|Inner layer/Power loss|0.005798188808
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Outer layer/Highest current|1.075034825
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Outer layer/Cross-section|0.007422362
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Outer layer/Resistance|0.00298702758
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Outer layer/Voltage drop|0.003211158671
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Outer layer/Power loss|0.003452107399
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Inner layer/Highest current|0.5375174124
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Inner layer/Cross-section|0.007422362
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Inner layer/Resistance|0.00298702758
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Inner layer/Voltage drop|0.001605579335
+track|goal=1|current=15.65|width=0.1439|thickness=51.58|rise=20.92|length=1.289|=>|Inner layer/Power loss|0.0008630268498
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Outer layer/Highest current|32.35438713
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Outer layer/Cross-section|1.2724065
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Outer layer/Resistance|3.849838868e-05
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Outer layer/Voltage drop|0.001245591772
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Outer layer/Power loss|0.04030035839
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Inner layer/Highest current|16.17719357
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Inner layer/Cross-section|1.2724065
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Inner layer/Resistance|3.849838868e-05
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Inner layer/Voltage drop|0.0006227958858
+track|goal=1|current=0.1478|width=7.065|thickness=180.1|rise=9.992|length=2.848|=>|Inner layer/Power loss|0.0100750896
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Resistance|0.01060316573
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Voltage drop|0.001483382885
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Power loss|0.0002075252656
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Highest current|1.277074946
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Thermal resistance|1534.993178
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Capacitance|2.669866539e-12
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Added to the rise time|2.351538352e-10
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Inductance|3.779362565e-09
+via|hole=0.1191|plating=12.94|length=3.309|pad=3.908|current=0.1399|impedance=80.07|er=7.114|rise=52.78|rise_time=12.31|clearance=5.8207|=>|Reactance|0.9645180885
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Resistance|0.001569759359
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Voltage drop|0.01963768959
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Power loss|0.2456674967
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Highest current|1.351086989
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Thermal resistance|227.2500468
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Capacitance|4.132221186e-12
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Added to the rise time|2.021358638e-10
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Inductance|3.630222058e-09
+via|hole=0.2144|plating=46.79|length=3.504|pad=2.219|current=12.51|impedance=44.47|er=2.337|rise=2.345|rise_time=3.494|clearance=2.4631|=>|Reactance|3.264075257
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Resistance|0.000631128821
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Voltage drop|0.0002212106517
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Power loss|7.753433344e-05
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Highest current|10.52887244
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Thermal resistance|91.36690489
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Capacitance|9.014105805e-13
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Added to the rise time|8.741519246e-11
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Inductance|2.680900695e-09
+via|hole=0.4049|plating=57.15|length=3.044|pad=0.4302|current=0.3505|impedance=88.16|er=8.281|rise=70.05|rise_time=0.05117|clearance=1.098|=>|Reactance|164.5944485
+spacing|voltage=100|=>|B1: inner layers|0.1
+spacing|voltage=100|=>|B2: outer layers, bare, up to 3050 m|0.6
+spacing|voltage=100|=>|B3: outer layers, bare, above 3050 m|1.5
+spacing|voltage=100|=>|B4: outer layers, solder mask|0.13
+spacing|voltage=100|=>|A5: outer layers, coated after assembly|0.13
+spacing|voltage=100|=>|A6: pins and pads, bare|0.5
+spacing|voltage=100|=>|A7: pins and pads, coated after assembly|0.13
+spacing|voltage=250|=>|B1: inner layers|0.2
+spacing|voltage=250|=>|B2: outer layers, bare, up to 3050 m|1.25
+spacing|voltage=250|=>|B3: outer layers, bare, above 3050 m|6.4
+spacing|voltage=250|=>|B4: outer layers, solder mask|0.4
+spacing|voltage=250|=>|A5: outer layers, coated after assembly|0.4
+spacing|voltage=250|=>|A6: pins and pads, bare|0.8
+spacing|voltage=250|=>|A7: pins and pads, coated after assembly|0.4
+spacing|voltage=300|=>|B1: inner layers|0.2
+spacing|voltage=300|=>|B2: outer layers, bare, up to 3050 m|1.25
+spacing|voltage=300|=>|B3: outer layers, bare, above 3050 m|12.5
+spacing|voltage=300|=>|B4: outer layers, solder mask|0.4
+spacing|voltage=300|=>|A5: outer layers, coated after assembly|0.4
+spacing|voltage=300|=>|A6: pins and pads, bare|0.8
+spacing|voltage=300|=>|A7: pins and pads, coated after assembly|0.8
+regulator|type=1|goal=2|vref=2.35|vref_min=2.2795|vref_max=2.397|tolerance=1|iadj=0|iadj_max=100|r1=250.1|r2=1771.0|vout=4.67|=>|Output voltage|2.681866177
+regulator|type=1|goal=2|vref=2.35|vref_min=2.2795|vref_max=2.397|tolerance=1|iadj=0|iadj_max=100|r1=250.1|r2=1771.0|vout=4.67|=>|Lowest|2.595035733
+regulator|type=1|goal=2|vref=2.35|vref_min=2.2795|vref_max=2.397|tolerance=1|iadj=0|iadj_max=100|r1=250.1|r2=1771.0|vout=4.67|=>|Highest|2.742341955
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|R1|235.1135903
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|Nearest in E24|240
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|Nearest in E96|237
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|Output voltage|14.71
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|Lowest|13.12982098
+regulator|type=0|goal=0|vref=2.385|vref_min=2.3134|vref_max=2.4327|tolerance=5|iadj=0|iadj_max=100|r1=113.3|r2=1215.0|vout=14.71|=>|Highest|16.45509079
+regulator|type=0|goal=2|vref=1.11|vref_min=1.0767|vref_max=1.1322|tolerance=5|iadj=0|iadj_max=100|r1=132.2|r2=2391.0|vout=20.15|=>|Output voltage|21.18571861
+regulator|type=0|goal=2|vref=1.11|vref_min=1.0767|vref_max=1.1322|tolerance=5|iadj=0|iadj_max=100|r1=132.2|r2=2391.0|vout=20.15|=>|Lowest|18.69553305
+regulator|type=0|goal=2|vref=1.11|vref_min=1.0767|vref_max=1.1322|tolerance=5|iadj=0|iadj_max=100|r1=132.2|r2=2391.0|vout=20.15|=>|Highest|24.01598619
+divider|goal=0|vin=2.635|vout=1.3291|r1=47860.0|r2=169200.0|=>|Output voltage|2.054003501
+divider|goal=0|vin=2.635|vout=1.3291|r1=47860.0|r2=169200.0|=>|Current|1.21395006e-05
+divider|goal=0|vin=2.635|vout=1.3291|r1=47860.0|r2=169200.0|=>|Power in R1|7.053007344e-06
+divider|goal=0|vin=2.635|vout=1.3291|r1=47860.0|r2=169200.0|=>|Power in R2|2.493457673e-05
+divider|goal=0|vin=2.635|vout=1.3291|r1=47860.0|r2=169200.0|=>|Output resistance|37307.25145
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|R2|80.23082902
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Nearest in E24|82
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Nearest in E96|80.6
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Output voltage|25.665
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Current|0.3198895028
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Power in R1|2.778240331
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Power in R2|8.209964088
+divider|goal=2|vin=34.35|vout=25.665|r1=27.15|r2=544.5|=>|Output resistance|20.28543668
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|R2|30.97051282
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Nearest in E24|30
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Nearest in E96|30.9
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Output voltage|2.1364
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Current|0.06898174442
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Power in R1|0.4691862329
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Power in R2|0.1473725988
+divider|goal=2|vin=8.938|vout=2.1364|r1=98.6|r2=542600.0|=>|Output resistance|23.56780488
+led|count=1|forward=2.26|supply=14.02|current=0.5016|=>|Resistor|23444.97608
+led|count=1|forward=2.26|supply=14.02|current=0.5016|=>|Next higher in E24|24000
+led|count=1|forward=2.26|supply=14.02|current=0.5016|=>|Current with it|0.00049
+led|count=1|forward=2.26|supply=14.02|current=0.5016|=>|Power in the resistor|0.0057624
+led|count=1|forward=1.93|supply=10.25|current=2.793|=>|Resistor|2978.875761
+led|count=1|forward=1.93|supply=10.25|current=2.793|=>|Next higher in E24|3000
+led|count=1|forward=1.93|supply=10.25|current=2.793|=>|Current with it|0.002773333333
+led|count=1|forward=1.93|supply=10.25|current=2.793|=>|Power in the resistor|0.02307413333
+led|count=1|forward=2.11|supply=7.09|current=7.758|=>|Resistor|641.9180201
+led|count=1|forward=2.11|supply=7.09|current=7.758|=>|Next higher in E24|680
+led|count=1|forward=2.11|supply=7.09|current=7.758|=>|Current with it|0.007323529412
+led|count=1|forward=2.11|supply=7.09|current=7.758|=>|Power in the resistor|0.03647117647
+rc|goal=0|frequency=1.506|r=80100.0|c=2.887e-06|=>|Cutoff frequency (−3 dB)|0.6882414608
+rc|goal=0|frequency=1.506|r=80100.0|c=2.887e-06|=>|Time constant|0.2312487
+rc|goal=0|frequency=1.506|r=80100.0|c=2.887e-06|=>|Charged to 99 %|1.064939619
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|R|17822.00309
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|Nearest in E24|18000
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|Nearest in E96|17800
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|Cutoff frequency (−3 dB)|264.6
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|Time constant|0.0006014926043
+rc|goal=1|frequency=264.6|r=77430.0|c=3.375e-08|=>|Charged to 99 %|0.002769975808
+rc|goal=0|frequency=944.2|r=142.8|c=5.159e-05|=>|Cutoff frequency (−3 dB)|21.60361337
+rc|goal=0|frequency=944.2|r=142.8|c=5.159e-05|=>|Time constant|0.007367052
+rc|goal=0|frequency=944.2|r=142.8|c=5.159e-05|=>|Charged to 99 %|0.03392652823
+attenuator|type=3|attenuation=4.67|zin=300|zout=50|=>|Each of the three resistors|16.66666667
+attenuator|type=2|attenuation=1.058|zin=300|zout=50|=>|R1 (input to output)|6.476789975
+attenuator|type=2|attenuation=1.058|zin=300|zout=50|=>|R2 (middle to ground)|385.9936805
+attenuator|type=2|attenuation=1.058|zin=300|zout=50|=>|Both resistors in series|50
+attenuator|type=0|attenuation=30.68|zin=300|zout=50|=>|R1 (input to ground)|349.5137315
+attenuator|type=0|attenuation=30.68|zin=300|zout=50|=>|R2 (input to output)|2092.397171
+attenuator|type=0|attenuation=30.68|zin=300|zout=50|=>|R3 (output to ground)|51.13438775
+wavelength|frequency=80010.0|er=9.49|mur=1|=>|Wavelength in vacuum|0.003746937358
+wavelength|frequency=80010.0|er=9.49|mur=1|=>|Wavelength in the material|0.001216307336
+wavelength|frequency=80010.0|er=9.49|mur=1|=>|Quarter of it|0.0003040768341
+wavelength|frequency=80010.0|er=9.49|mur=1|=>|Period|1.24984377e-11
+wavelength|frequency=80010.0|er=9.49|mur=1|=>|Speed|97316749.99
+wavelength|frequency=0.02197|er=7.31|mur=1|=>|Wavelength in vacuum|13645.53746
+wavelength|frequency=0.02197|er=7.31|mur=1|=>|Wavelength in the material|5046.984344
+wavelength|frequency=0.02197|er=7.31|mur=1|=>|Quarter of it|1261.746086
+wavelength|frequency=0.02197|er=7.31|mur=1|=>|Period|4.551661356e-05
+wavelength|frequency=0.02197|er=7.31|mur=1|=>|Speed|110882246
+wavelength|frequency=1.147|er=1.21|mur=1|=>|Wavelength in vacuum|261.3709311
+wavelength|frequency=1.147|er=1.21|mur=1|=>|Wavelength in the material|237.6099374
+wavelength|frequency=1.147|er=1.21|mur=1|=>|Quarter of it|59.40248435
+wavelength|frequency=1.147|er=1.21|mur=1|=>|Period|8.718395815e-07
+wavelength|frequency=1.147|er=1.21|mur=1|=>|Speed|272538598.2
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Diameter|1.62814
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Cross-section|2.081964757
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Highest current|16.65571806
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Resistance per metre|0.006764679542
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Resistance|0.0484418702
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Voltage drop|0.00155982822
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Power loss|5.02264687e-05
+cable|size=17|diameter=0.1961|length=7.161|current=0.0322|temperature=-26.1|density=8|=>|Full cross-section up to|5383.161201
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Diameter|1.62814
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Cross-section|2.081964757
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Highest current|10.40982379
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Resistance per metre|0.009969212749
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Resistance|0.001640932418
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Voltage drop|0.0007669718124
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Power loss|0.0003584826251
+cable|size=17|diameter=2.8|length=0.1646|current=0.4674|temperature=72.6|density=5|=>|Full cross-section up to|7933.247826
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Diameter|4.1148
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Cross-section|13.29803108
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Highest current|66.49015541
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Resistance per metre|0.001483534689
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Resistance|0.001192020122
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Voltage drop|0.001929880578
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Power loss|0.003124476656
+cable|size=9|diameter=2.393|length=0.8035|current=1.619|temperature=57.4|density=5|=>|Full cross-section up to|1180.559452
+fusing|goal=0|width=3.51|thickness=21.53|current=2.22|time=0.3755|ambient=-20|=>|Fusing current|40.66997053
+fusing|goal=0|width=3.51|thickness=21.53|current=2.22|time=0.3755|ambient=-20|=>|Cross-section|0.0755703
+fusing|goal=1|width=1.817|thickness=18.13|current=1.084|time=0.0006128|ambient=25|=>|Width|0.00461738578
+fusing|goal=1|width=1.817|thickness=18.13|current=1.084|time=0.0006128|ambient=25|=>|Cross-section|8.37132042e-05
+fusing|goal=3|width=0.07334|thickness=50.67|current=39.84|time=0.001496|ambient=-20|=>|Time|0.0009462378682
+fusing|goal=3|width=0.07334|thickness=50.67|current=39.84|time=0.001496|ambient=-20|=>|Cross-section|0.0037161378
+combine|value=10950.0|series=0|exclude1=100000.0|exclude2=10000.0|=>|One resistor|1000
+combine|value=10950.0|series=0|exclude1=100000.0|exclude2=10000.0|=>|Two resistors|2000
+combine|value=10950.0|series=0|exclude1=100000.0|exclude2=10000.0|=>|Three resistors|3000
+combine|value=10950.0|series=0|exclude1=100000.0|exclude2=10000.0|=>|Four resistors|4000
+combine|value=371.3|series=4|exclude1=6200.0|exclude2=6800.0|=>|One resistor|360
+combine|value=371.3|series=4|exclude1=6200.0|exclude2=6800.0|=>|Two resistors|371.0843373
+combine|value=371.3|series=4|exclude1=6200.0|exclude2=6800.0|=>|Three resistors|371.3004484
+combine|value=371.3|series=4|exclude1=6200.0|exclude2=6800.0|=>|Four resistors|371.3000012
+combine|value=435900.0|series=0|exclude1=100000.0|exclude2=1000000.0|=>|One resistor|10000
+combine|value=435900.0|series=0|exclude1=100000.0|exclude2=1000000.0|=>|Two resistors|20000
+combine|value=435900.0|series=0|exclude1=100000.0|exclude2=1000000.0|=>|Three resistors|30000
+combine|value=435900.0|series=0|exclude1=100000.0|exclude2=1000000.0|=>|Four resistors|40000
+eseries|value=32340000.0|=>|E3|22000000
+eseries|value=32340000.0|=>|E6|33000000
+eseries|value=32340000.0|=>|E12|33000000
+eseries|value=32340000.0|=>|E24|33000000
+eseries|value=32340000.0|=>|E48|31600000
+eseries|value=32340000.0|=>|E96|32400000
+eseries|value=32340000.0|=>|E192|32400000
+eseries|value=32340000.0|=>|In the chosen series/Next lower|30000000
+eseries|value=32340000.0|=>|In the chosen series/Next higher|33000000
+eseries|value=0.005099|=>|E3|0.0047
+eseries|value=0.005099|=>|E6|0.0047
+eseries|value=0.005099|=>|E12|0.0047
+eseries|value=0.005099|=>|E24|0.0051
+eseries|value=0.005099|=>|E48|0.00511
+eseries|value=0.005099|=>|E96|0.00511
+eseries|value=0.005099|=>|E192|0.00511
+eseries|value=0.005099|=>|In the chosen series/Next lower|0.0047
+eseries|value=0.005099|=>|In the chosen series/Next higher|0.0051
+eseries|value=0.2932|=>|E3|0.22
+eseries|value=0.2932|=>|E6|0.33
+eseries|value=0.2932|=>|E12|0.27
+eseries|value=0.2932|=>|E24|0.3
+eseries|value=0.2932|=>|E48|0.287
+eseries|value=0.2932|=>|E96|0.294
+eseries|value=0.2932|=>|E192|0.294
+eseries|value=0.2932|=>|In the chosen series/Next lower|0.27
+eseries|value=0.2932|=>|In the chosen series/Next higher|0.3
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Resistance|2100000
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Tolerance|5
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Lowest|1995000
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Highest|2205000
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Colours/First digit|2
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Colours/Second digit|1
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Colours/Multiplier|5
+colors|goal=0|bands=0|value=2.1e+06|multiplier=5|digit1=2|digit2=1|=>|Colours/Tolerance|10
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Resistance|190000
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Tolerance|5
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Lowest|180500
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Highest|199500
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Colours/First digit|1
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Colours/Second digit|9
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Colours/Third digit|0
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Colours/Multiplier|3
+colors|goal=0|bands=1|value=190000|multiplier=3|digit1=1|digit2=9|digit3=0|=>|Colours/Tolerance|10
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Resistance|4590000000
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Tolerance|5
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Lowest|4360500000
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Highest|4819500000
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Colours/First digit|4
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Colours/Second digit|5
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Colours/Third digit|9
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Colours/Multiplier|7
+colors|goal=1|bands=1|value=4.59e+09|multiplier=7|digit1=4|digit2=5|digit3=9|=>|Colours/Tolerance|10
+# How a value may be written, and what must be refused
+divider|r1=4,7 k|r2=4700|vin=10|=>|Output voltage|5
+rc|r=2R2|c=1 µF|=>|Time constant|2.2e-6
+rc|r=1e3|c=10u|=>|Time constant|0.01
+rc|r=0R5|c=1n|=>|Time constant|5e-10
+rc|r=4k7k|=>|error
+rc|r=|=>|error
+rc|r=-5|=>|error
+track|current=abc|=>|error
+regulator|vout=1|=>|error
+sum|values=1k 1k x|=>|error
+galvanic|metal1=15|metal2=38|=>|Difference|1380
+classes|class=5|=>|Narrowest track|0.12
+rc|r=4,7 kΩ|c=1nF|=>|Time constant|4.7e-6

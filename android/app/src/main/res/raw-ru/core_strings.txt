@@ -44,6 +44,205 @@ Item skipped ({0}): {1}	Элемент пропущен ({0}): {1}
 Unrecognized layer definition: {0}	Нераспознанное описание слоя: {0}
 Footprint item skipped: {0}	Элемент посадочного места пропущен: {0}
 The library file is not a footprint	Файл библиотеки не является посадочным местом
+{0}: not a number	{0}: не число
+{0} must be greater than 0	{0}: значение должно быть больше 0
+{0} must not be negative	{0}: значение не может быть отрицательным
+Nearest in E24	Ближайшее в E24
+Nearest in E96	Ближайшее в E96
+The lowest, typical and highest values are not in order	Минимальное, типичное и максимальное значения идут не по порядку
+The tolerance must be below 100 %	Допуск должен быть меньше 100 %
+The output voltage must be higher than the reference voltage	Выходное напряжение должно быть выше опорного
+R2 is too large: the adjust pin current alone gives more than that	R2 слишком велико: один ток вывода регулировки даёт больше
+R1	R1
+R2	R2
+Output voltage	Выходное напряжение
+Lowest	Минимум
+Highest	Максимум
+The output voltage must be lower than the input voltage	Выходное напряжение должно быть ниже входного
+Current	Ток
+Power in R1	Мощность на R1
+Power in R2	Мощность на R2
+Output resistance	Выходное сопротивление
+The supply voltage is too low for the LEDs	Напряжение питания слишком мало для светодиодов
+Resistor	Резистор
+Next higher in E24	Ближайший больший в E24
+Current with it	Ток с ним
+Power in the resistor	Мощность на резисторе
+R	R
+C	C
+Cutoff frequency (−3 dB)	Частота среза (−3 дБ)
+Time constant	Постоянная времени
+Charged to 99 %	Заряд до 99 %
+Between these impedances the attenuation is at least {0} dB	Между этими импедансами ослабление не меньше {0} дБ
+none	нет
+R1 (input to ground)	R1 (вход – земля)
+R2 (input to output)	R2 (вход – выход)
+R3 (output to ground)	R3 (выход – земля)
+R1 (input to middle)	R1 (вход – середина)
+R2 (middle to ground)	R2 (середина – земля)
+R3 (middle to output)	R3 (середина – выход)
+R1 (input to output)	R1 (вход – выход)
+Both resistors in series	Оба последовательных резистора
+Each of the three resistors	Каждый из трёх резисторов
+Every output gets 6 dB less than the input.	Каждый выход получает на 6 дБ меньше, чем вход.
+No resistor is left	Резисторов не осталось
+One resistor	Один резистор
+Two resistors	Два резистора
+Three resistors	Три резистора
+Four resistors	Четыре резистора
+Not a value: {0}	Не значение: {0}
+Write the values with a space between them	Введите значения через пробел
+Resistors or inductors	Резисторы или индуктивности
+In series	Последовательно
+In parallel	Параллельно
+Capacitors	Конденсаторы
+In the chosen series	В выбранном ряду
+Next lower	Ближайшее меньшее
+Next higher	Ближайшее большее
+Black	Чёрный
+Brown	Коричневый
+Red	Красный
+Orange	Оранжевый
+Yellow	Жёлтый
+Green	Зелёный
+Blue	Синий
+Violet	Фиолетовый
+Grey	Серый
+White	Белый
+Gold	Золотой
+Silver	Серебряный
+There are no colours for this value	Для этого значения нет цветов
+Resistance	Сопротивление
+Tolerance	Допуск
+Temperature drift	Температурный коэффициент
+Colours	Цвета
+First digit	Первая цифра
+Second digit	Вторая цифра
+Third digit	Третья цифра
+Multiplier	Множитель
+Outer layer	Внешний слой
+Inner layer	Внутренний слой
+Highest current	Наибольший ток
+Cross-section	Сечение
+Voltage drop	Падение напряжения
+Power loss	Потери мощности
+Outside the range the formula was made for (35 A outside, 17.5 A inside, 100 °C, 10 mm).	Вне области, для которой создана формула (35 А снаружи, 17.5 А внутри, 100 °C, 10 мм).
+Thermal resistance	Тепловое сопротивление
+Capacitance	Ёмкость
+Added to the rise time	Добавка ко времени нарастания
+The hole in the plane is not larger than the pad: no capacitance.	Вырез в полигоне не больше площадки: ёмкости нет.
+Inductance	Индуктивность
+Reactance	Реактивное сопротивление
+B1: inner layers	B1: внутренние слои
+B2: outer layers, bare, up to 3050 m	B2: внешние слои, без покрытия, до 3050 м
+B3: outer layers, bare, above 3050 m	B3: внешние слои, без покрытия, выше 3050 м
+B4: outer layers, solder mask	B4: внешние слои, паяльная маска
+A5: outer layers, coated after assembly	A5: внешние слои, покрытие после монтажа
+A6: pins and pads, bare	A6: выводы и площадки, без покрытия
+A7: pins and pads, coated after assembly	A7: выводы и площадки, покрытие после монтажа
+Narrowest track	Самая узкая дорожка
+Smallest clearance	Наименьший зазор
+Via: pad minus hole	Переходное отверстие: площадка минус отверстие
+Plated pad: pad minus hole	Металлизированная площадка: площадка минус отверстие
+Pad without plating: pad minus hole	Площадка без металлизации: площадка минус отверстие
+Difference	Разность
+Corrodes first	Корродирует первым
+Above the limit: keep moisture away or put another metal between them.	Выше предела: защитите от влаги или поместите между ними другой металл.
+Within the limit.	В пределах нормы.
+The ambient temperature is not possible	Такая температура среды невозможна
+Fusing current	Ток плавления
+Thickness	Толщина
+Time	Время
+The time is long: heat leaves the copper, so the real current is higher.	Время велико: медь отдаёт тепло, реальный ток выше.
+Diameter	Диаметр
+Resistance per metre	Сопротивление на метр
+Full cross-section up to	Полное сечение до
+The relative permittivity and permeability are 1 or more	Относительные проницаемости не меньше 1
+Wavelength in vacuum	Длина волны в вакууме
+Wavelength in the material	Длина волны в материале
+Quarter of it	Четверть
+Period	Период
+Speed	Скорость
+Own diameter	Свой диаметр
+IPC-2221, one track alone in still air. A first value, not a guarantee.	IPC-2221, одиночная дорожка в неподвижном воздухе. Первая оценка, а не гарантия.
+Calculate	Рассчитать
+Width from current	Ширина по току
+Current from width	Ток по ширине
+Temperature rise	Нагрев
+Via	Переходное отверстие
+Copper plating alone, the hole not filled.	Только металлизация, отверстие не заполнено.
+Hole	Отверстие
+Plating thickness	Толщина металлизации
+Pad diameter	Диаметр площадки
+Hole in the plane	Вырез в полигоне
+Impedance	Импеданс
+Rise time	Время нарастания
+Electrical spacing	Электрические зазоры
+IPC-2221A. Safety standards for the product may ask for more.	IPC-2221A. Нормы безопасности изделия могут требовать большего.
+Voltage (DC or AC peak)	Напряжение (постоянное или пик переменного)
+Voltage regulator	Стабилизатор напряжения
+R1: output to the adjust or feedback pin. R2: that pin to ground.	R1: от выхода к выводу регулировки или обратной связи. R2: от этого вывода к земле.
+Regulator	Стабилизатор
+Adjust pin (LM317)	Вывод регулировки (LM317)
+Feedback pin	Вывод обратной связи
+Reference, lowest	Опорное, минимум
+Reference, typical	Опорное, типичное
+Reference, highest	Опорное, максимум
+Adjust pin current, typical	Ток вывода регулировки, типичный
+Adjust pin current, highest	Ток вывода регулировки, максимум
+Resistor tolerance	Допуск резисторов
+Voltage divider	Делитель напряжения
+R1: input to output. R2: output to ground. Nothing else draws current.	R1: от входа к выходу. R2: от выхода к земле. Больше ничто не потребляет ток.
+Input voltage	Входное напряжение
+LED resistor	Резистор для светодиода
+The LEDs are in series with the resistor.	Светодиоды включены последовательно с резистором.
+Supply voltage	Напряжение питания
+Voltage of an LED	Напряжение светодиода
+LEDs in series	Светодиодов последовательно
+RC filter	RC-фильтр
+One resistor and one capacitor, as low-pass or high-pass.	Один резистор и один конденсатор, как ФНЧ или ФВЧ.
+Make a resistor value	Составить сопротивление
+From 10 Ω to 1 MΩ. +: in series, ||: in parallel.	От 10 Ω до 1 MΩ. +: последовательно, ||: параллельно.
+Series	Ряд
+Not this one	Кроме этого
+Nor this one	И кроме этого
+Series and parallel	Последовательно и параллельно
+Values	Значения
+Standard values (E series)	Стандартные значения (ряды E)
+IEC 60063, for resistors, capacitors and inductors.	IEC 60063, для резисторов, конденсаторов и индуктивностей.
+Value	Номинал
+Resistor colours	Цвета резисторов
+IEC 60062. The last colour stands a little apart from the others.	IEC 60062. Последний цвет стоит немного отдельно от других.
+Value from colours	Значение по цветам
+Colours from value	Цвета по значению
+Bands	Полосы
+Attenuator	Аттенюатор
+Matched on both sides.	Согласован с обеих сторон.
+Shape	Форма
+Pi	П-образный
+Tee	Т-образный
+Bridged tee	Мостовой Т
+Splitter	Делитель мощности
+Attenuation	Ослабление
+Input impedance	Входной импеданс
+Output impedance	Выходной импеданс
+Wavelength	Длина волны
+In a material that fills all the space around.	В материале, заполняющем всё пространство вокруг.
+Relative permeability	Относительная магнитная проницаемость
+Cable size	Сечение кабеля
+One round copper wire; a supply has two of them.	Один круглый медный провод; в линии питания их два.
+Wire temperature	Температура провода
+Current density	Плотность тока
+Short pulses: all the heat stays in the copper until it melts.	Короткие импульсы: всё тепло остаётся в меди, пока она не расплавится.
+Ambient temperature	Температура среды
+Board classes	Классы плат
+What a board maker has to be able to do; class 6 is the finest.	Что должен уметь изготовитель; класс 6 самый тонкий.
+Class	Класс
+Galvanic corrosion	Гальваническая коррозия
+Two metals that touch in moist air.	Два металла в контакте во влажном воздухе.
+First metal	Первый металл
+Second metal	Второй металл
+Limit	Предел
 condition not understood near {0}	условие не распознано около {0}
 operator {0}	оператор {0}
 number with a unit in a condition	число с единицей измерения в условии
@@ -270,7 +469,6 @@ Unknown paper size {0}	Неизвестный размер листа {0}
 Text style	Стиль текста
 Text height	Высота текста
 Text width	Ширина текста
-Thickness	Толщина
 Horizontal alignment	Горизонтальное выравнивание
 Left	Слева
 Centre	По центру
@@ -327,7 +525,6 @@ Solid	Сплошное
 Thermal relief for through-hole pads only	Термобарьер только для сквозных площадок
 Not connected	Не подключён
 Layer	Слой
-Hole	Отверстие
 Layers	Слои
 Clearances	Зазоры
 Pad number	Номер площадки
@@ -337,9 +534,7 @@ Oval	Овал
 Chamfered rectangle	Прямоугольник с фасками
 Trapezoid	Трапеция
 Custom shape	Произвольная форма
-Shape	Форма
 Angle	Угол
-Diameter	Диаметр
 Height	Высота
 Corner radius	Радиус скругления
 Chamfer	Фаска
@@ -377,7 +572,6 @@ Mechanical	Механический
 Press-fit	Прессовая посадка
 A chamfered pad needs at least one cut corner	Площадка со скосом должна иметь хотя бы один срезанный угол
 Reference	Обозначение
-Value	Номинал
 Text	Текст
 Visible	Видимый
 Filled	Заполненный
@@ -498,7 +692,6 @@ mirrored	зеркально
 negative	негатив
 microstrip	микрополосковая линия
 stripline	полосковая линия
-Impedance	Импеданс
 Delay	Задержка
 Differential pair	Дифференциальная пара
 (no net)	(нет цепи)
@@ -514,7 +707,6 @@ Blind	Глухое
 Buried	Скрытое
 Micro	Микро
 Through	Сквозное
-Via	Переходное отверстие
 Annular ring	Поясок
 Track	Дорожка
 Net track length	Длина дорожек цепи

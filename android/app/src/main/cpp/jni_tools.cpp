@@ -740,3 +740,21 @@ JNI_FN( jstring, projectCheck )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobj
     const char* text = files.get() ? kp_project_check( files.get() ) : nullptr;
     return toJString( aEnv, text ? text : "" );
 }
+
+
+JNI_FN( jstring, calcToolsJson )( JNIEnv* aEnv, jclass )
+{
+    return toJString( aEnv, kp_calc_tools_json() );
+}
+
+
+JNI_FN( jstring, calcToolRunJson )( JNIEnv* aEnv, jclass, jint aTool, jobjectArray aValues )
+{
+    const std::vector<std::string> values = fromJStringArray( aEnv, aValues );
+    std::vector<const char*>       texts;
+
+    for( const std::string& value : values )
+        texts.push_back( value.c_str() );
+
+    return toJString( aEnv, kp_calc_tool_run_json( aTool, texts.data(), static_cast<int32_t>( texts.size() ) ) );
+}

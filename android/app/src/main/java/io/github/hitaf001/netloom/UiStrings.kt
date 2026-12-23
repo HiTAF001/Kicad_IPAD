@@ -871,5 +871,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "KiCad's own" -> R.string.t_kicad_s_own
     "The border and title block around the page. The project file says which one." -> R.string.t_the_border_and_title_block_around_the_page_the_p
     "The border and title block of the board show in its PDF." -> R.string.t_the_border_and_title_block_of_the_board_show_in_
+    "Calculators" -> R.string.t_calculators
+    "Start values" -> R.string.t_start_values
     else -> null
 }

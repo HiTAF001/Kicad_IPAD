@@ -41,6 +41,7 @@ struct ContentView: View {
     @State private var showLayers = false
     @State private var showInfo = false
     @State private var showHelp = false
+    @State private var showCalculators = false
     @State private var showSearch = false
     @State private var showImpedance = false
     @State private var showAntenna = false
@@ -244,7 +245,7 @@ struct ContentView: View {
                     }
                 } else {
                     WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true },
-                                openLocations: { showLocations = true })
+                                openLocations: { showLocations = true }, openCalculators: { showCalculators = true })
                 }
 
                 if store.isLoading {
@@ -306,6 +307,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showHelp) {
                 HelpView()
+            }
+            .sheet(isPresented: $showCalculators) {
+                CalculatorsSheet()
             }
             .sheet(isPresented: $showPro) {
                 ProSheet()
@@ -527,6 +531,12 @@ struct ContentView: View {
                 if let panel = UserDefaults.standard.string(forKey: "NetloomPanel"), panel == "locations" || panel == "location" {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                     showLocations = true
+                }
+
+                // -NetloomPanel calculators (CI screenshots, with -NetloomCalculator track)
+                if UserDefaults.standard.string(forKey: "NetloomPanel") == "calculators" {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    showCalculators = true
                 }
             }
             .onChange(of: store.autoPanel) { panel in
@@ -877,6 +887,12 @@ struct ContentView: View {
                     }
                 }
 
+                Button {
+                    showCalculators = true
+                } label: {
+                    Label("Calculators", systemImage: "function")
+                }
+
                 if store.canOpenBoardSetup {
                     Button {
                         store.openBoardSetup()
@@ -1067,6 +1083,7 @@ struct WelcomeView: View {
     let openFile: () -> Void
     let newBoard: () -> Void
     let openLocations: () -> Void
+    let openCalculators: () -> Void
 
     var body: some View {
         ScrollView {
@@ -1105,6 +1122,13 @@ struct WelcomeView: View {
 
                 Button(action: openLocations) {
                     Label("Projects and locations", systemImage: "externaldrive.badge.icloud")
+                        .frame(maxWidth: 360)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                Button(action: openCalculators) {
+                    Label("Calculators", systemImage: "function")
                         .frame(maxWidth: 360)
                 }
                 .buttonStyle(.bordered)

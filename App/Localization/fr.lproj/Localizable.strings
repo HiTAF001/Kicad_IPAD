@@ -209,6 +209,8 @@
 "Bill of materials" = "Nomenclature";
 "Equal parts on one line" = "Composants identiques sur une ligne";
 "Leave out parts that are not fitted (DNP)" = "Omettre les composants non montés (DNP)";
+"Start values" = "Valeurs de départ";
+"Calculators" = "Calculatrices";
 "%@ has unsaved edits." = "%@ contient des modifications non enregistrées.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ a été modifié dans une autre app ou sur un autre appareil après son ouverture. Enregistrer ici remplacerait cette version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ a été modifié dans une autre app ou sur un autre appareil, par exemple via iCloud Drive ou OneDrive.";

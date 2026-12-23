@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">KiCad 標準</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">ページを囲む枠と表題欄です。どれを使うかはプロジェクトファイルで決まります。</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">基板の枠と表題欄は PDF に表示されます。</string>
+    <string name="t_calculators">計算ツール</string>
+    <string name="t_start_values">初期値</string>
 </resources>

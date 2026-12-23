@@ -209,6 +209,8 @@
 "Bill of materials" = "Malzeme listesi";
 "Equal parts on one line" = "Aynı parçalar tek satırda";
 "Leave out parts that are not fitted (DNP)" = "Takılmayacak parçaları (DNP) listeye alma";
+"Start values" = "Başlangıç değerleri";
+"Calculators" = "Hesap araçları";
 "%@ has unsaved edits." = "%@ üzerinde kaydedilmemiş düzenlemeler var.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";

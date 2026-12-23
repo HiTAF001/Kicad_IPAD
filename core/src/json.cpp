@@ -378,4 +378,38 @@ bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aErro
     return true;
 }
 
+
+std::string JsonQuoted( const std::string& aText )
+{
+    static const char* HEX = "0123456789abcdef";
+    std::string        out = "\"";
+
+    for( char ch : aText )
+    {
+        const unsigned char c = (unsigned char) ch;
+
+        if( ch == '"' || ch == '\\' )
+        {
+            out += '\\';
+            out += ch;
+        }
+        else if( ch == '\n' )
+        {
+            out += "\\n";
+        }
+        else if( c < 0x20 )
+        {
+            out += "\\u00";
+            out += HEX[c >> 4];
+            out += HEX[c & 15];
+        }
+        else
+        {
+            out += ch;
+        }
+    }
+
+    return out + "\"";
+}
+
 } // namespace kp

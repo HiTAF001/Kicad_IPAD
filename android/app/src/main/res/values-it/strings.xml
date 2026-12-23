@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">Quello di KiCad</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Il bordo e il cartiglio della pagina. Il file di progetto dice quale.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Il bordo e il cartiglio della scheda compaiono nel suo PDF.</string>
+    <string name="t_calculators">Calcolatori</string>
+    <string name="t_start_values">Valori iniziali</string>
 </resources>

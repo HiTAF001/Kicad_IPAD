@@ -209,6 +209,8 @@
 "Bill of materials" = "Bill of materials";
 "Equal parts on one line" = "Equal parts on one line";
 "Leave out parts that are not fitted (DNP)" = "Leave out parts that are not fitted (DNP)";
+"Start values" = "Start values";
+"Calculators" = "Calculators";
 "%@ has unsaved edits." = "%@ has unsaved edits.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";

@@ -25,7 +25,7 @@ Durum bilgileri tahmin değil: `kpcore.h`'deki `kp_*` işlevleri, `App/*.swift`'
 | 4 | Ayak İzi Düzenleyici | **Kısmen var**: üretici + tarayıcı (Faz 9) | L |
 | 5 | Gerber Görüntüleyici | **Var** (Faz 5, oracle'lı) | S |
 | 6 | Resim Dönüştürücü | **Yok** | M |
-| 7 | Hesap Araçları | **Yok** | S–M |
+| 7 | Hesap Araçları | **Var** (2026-12-23, 17 araç) | — |
 | 8 | Çizim Sayfası Düzenleyici | **Yok** (varsayılan sayfa yalnız çiziliyor) | M |
 | 9 | Fabrika çıktıları | **Var, genel biçimde**; üretici biçimi yok | S–M |
 
@@ -142,7 +142,15 @@ delikli çokgenleri KiCad'in istediği "kesilmiş" (fractured) biçime çevirme 
 ve Netloom çift lisanslı: **kopyalanmaz**, kendi kontur izleyicimiz yazılır. Masaüstü test için
 `kpcli` PGM/PNG okur (PNG için küçük bir ayrıştırıcı ya da test girdisi PGM). **M**
 
-### 7. Hesap Araçları — yok
+### 7. Hesap Araçları — var (2026-12-23)
+
+Çekirdekte tek yerde: `core/src/calc_tools.*` 17 aracın alanlarını ve hesabını tutar, iki uygulama formu
+`kp_calc_tools_json` / `kp_calc_tool_run_json` ile oradan çizer (`App/CalculatorViews.swift`,
+`ui/CalculatorViews.kt`); kart açmadan başlangıç ekranından da açılır. `kpcli calc [ARAÇ alan=değer ...]`.
+Denetim: `tools/oracle/calc_check.py` aynı standartlardan ayrı yazılmış ikinci bir hesapla karşılaştırır
+(zayıflatıcı ve bölücüler devre olarak çözülür); ctest `calc_tools`. Formüller KiCad 10.0'ınkiler (iz için
+IPC-2221). Açık: IEC 60664 aralık tabloları, IPC-2152, regülatör listesi kaydetme.
+Aşağısı ilk plandır.
 
 KiCad 10 `pcb_calculator` sekmeleri: regülatörler, direnç (seri/paralel), E serileri, renk kodu,
 iz genişliği (IPC-2221 / IPC-2152), via, elektriksel aralık, iletim hatları, RF zayıflatıcılar,
@@ -267,7 +275,7 @@ Yerelde `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` (10.0.4). Komutların va
 | PCB (bölge doldurma) | `pcb drc --refill-zones --format json` ve pcbnew `ZONE_FILLER` ile doldurulmuş alanlar; bizim dolgularla alan / XOR farkı (% eşik), kısa devre yok. |
 | Çizim sayfası | `sch export svg --drawing-sheet <dosya.kicad_wks>` ve `pcb export svg --drawing-sheet`; bizim çizimle piksel maskesi. Yazdığımız `.kicad_wks` dosyası KiCad'e verilir; çıktı varsayılan sayfadan farklıysa KiCad dosyayı okuyabilmiştir. |
 | Resim dönüştürücü | CLI yok. Ürettiğimiz `.kicad_mod` / `.kicad_sym` → `fp export svg` / `sym export svg` → raster; eşiklenmiş kaynak resimle örtüşme (IoU ≥ 0,99). Birkaç logo `bitmap2component.exe` ile elle karşılaştırılır. |
-| Hesap araçları | CLI yok. Test vektörleri (`samples/calc/*.json`) `pcb_calculator.exe`'de elle hesaplanıp kaydedilir + standart tablolar (IPC-2221 aralık tablosu, E serileri); ctest `calc_vectors`. |
+| Hesap araçları | CLI yok. `calc_check.py`: aynı standartlardan bağımsız ikinci hesap, rastgele girdiler; ctest `calc_tools` (`samples/calc/tools.txt`). |
 
 ## 5. Öneri sırası
 
@@ -308,7 +316,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
 4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), ~~alt sayfa ve veriyolu~~ (2026-12-23),
-   ~~çizim sayfası ve sayfa ayarları~~ (2026-12-23), hesap araçları, resimden serigrafiye.
+   ~~çizim sayfası ve sayfa ayarları~~ (2026-12-23), ~~hesap araçları~~ (2026-12-23), resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
    **Anten hesabı ekran kartında** (Fatih istedi, 2026-12-22): iPad'de Metal, Android'de karşılığı. `ems`

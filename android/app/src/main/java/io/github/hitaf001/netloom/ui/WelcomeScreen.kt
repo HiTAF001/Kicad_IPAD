@@ -68,6 +68,7 @@ fun WelcomeScreen(
     onNewBoard: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
+    onOpenCalculators: () -> Unit,
     onOpenRecent: (RecentItem) -> Unit,
     onOpenSample: (SampleBoard) -> Unit,
     modifier: Modifier = Modifier,
@@ -131,6 +132,7 @@ fun WelcomeScreen(
                         onNewBoard = onNewBoard,
                         onNewPart = onNewPart,
                         onOpenLocations = onOpenLocations,
+                        onOpenCalculators = onOpenCalculators,
                         modifier = Modifier.weight(1f),
                     )
                     Column(
@@ -158,6 +160,7 @@ fun WelcomeScreen(
                     onNewBoard = onNewBoard,
                     onNewPart = onNewPart,
                     onOpenLocations = onOpenLocations,
+                    onOpenCalculators = onOpenCalculators,
                     modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                 )
 
@@ -235,6 +238,7 @@ private fun WelcomeActionsColumn(
     onNewBoard: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
+    onOpenCalculators: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -304,6 +308,19 @@ private fun WelcomeActionsColumn(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(tr("Projects and locations"))
+        }
+
+        OutlinedButton(
+            onClick = onOpenCalculators,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Icon(
+                imageVector = NetloomIcons.Calculator,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(tr("Calculators"))
         }
     }
 }

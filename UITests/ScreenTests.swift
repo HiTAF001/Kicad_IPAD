@@ -423,6 +423,28 @@ final class ScreenTests: NetloomTests {
         }
     }
 
+    /// A calculator from the start screen: another current, another width.
+    func testCalculators() {
+        onTheStartScreen()
+
+        guard tap(button("Calculators"), "Calculators", brings: bar("Calculators")),
+              tap(button("Track width"), "Track width", brings: bar("Track width")) else { return }
+
+        let current = app.textFields["Current"].firstMatch
+        let resistance = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Resistance")).firstMatch
+        XCTAssertTrue(current.waitForExistence(timeout: 5), "no field for the current")
+        XCTAssertTrue(resistance.waitForExistence(timeout: 5), "no result")
+        let before = resistance.label
+        current.tap()
+        current.typeText("2")
+        picture("calculator")
+        note("calculator: \(before) -> \(resistance.label)")
+        XCTAssertNotEqual(resistance.label, before, "the result does not follow the current")
+        bar("Track width").buttons.firstMatch.tap()
+        XCTAssertTrue(bar("Calculators").waitForExistence(timeout: 8), "no way back to the list")
+        close("Calculators")
+    }
+
     // MARK: Held sideways
 
     func testSideways() {

@@ -191,6 +191,7 @@ enum class ActivePanel {
     PAGE,
     STEP,
     IMPEDANCE,
+    CALCULATORS,
     BOARD_SETUP,
     PROJECT_FILE,
 }
@@ -1475,6 +1476,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "page" -> ActivePanel.PAGE
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
+        "calculators" -> ActivePanel.CALCULATORS
         "boardsetup" -> ActivePanel.BOARD_SETUP
         "pdf" -> ActivePanel.PDF
         "step" -> ActivePanel.STEP

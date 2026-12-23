@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">Стандартная KiCad</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">Рамка и основная надпись страницы. Какая именно, указано в файле проекта.</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">Рамка и основная надпись платы видны в её PDF.</string>
+    <string name="t_calculators">Калькуляторы</string>
+    <string name="t_start_values">Начальные значения</string>
 </resources>

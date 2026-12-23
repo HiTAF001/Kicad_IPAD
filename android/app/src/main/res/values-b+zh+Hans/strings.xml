@@ -865,4 +865,6 @@
     <string name="t_kicad_s_own">KiCad 默认</string>
     <string name="t_the_border_and_title_block_around_the_page_the_p">页面四周的边框和标题栏。使用哪一个由项目文件决定。</string>
     <string name="t_the_border_and_title_block_of_the_board_show_in_">电路板的边框和标题栏显示在其 PDF 中。</string>
+    <string name="t_calculators">计算工具</string>
+    <string name="t_start_values">初始值</string>
 </resources>

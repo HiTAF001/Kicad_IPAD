@@ -9,7 +9,9 @@
 #include "kpcore.h"
 #include "antenna.h"
 #include "archive.h"
+#include "calc_tools.h"
 #include "i18n.h"
+#include "json.h"
 
 #include "board.h"
 #include "mesh.h"
@@ -7706,4 +7708,72 @@ extern "C" const char* kp_antenna_footprint( kp_antenna* antenna, const char* na
 extern "C" const char* kp_antenna_default_name( kp_antenna* antenna )
 {
     return antennaText( antenna, []( const kp::Antenna& a ) { return a.DefaultName(); } );
+}
+
+
+// ---- Calculators ------------------------------------------------------------------------------
+
+extern "C" const char* kp_calc_tools_json( void )
+{
+    static const char* const KINDS[] = { "number", "value", "text", "choice" };
+    static thread_local std::string out;
+    out = "[";
+
+    for( const kp::CalcTool& tool : kp::CalcTools() )
+    {
+        out += out.size() > 1 ? ",{" : "{";
+        out += "\"id\":" + kp::JsonQuoted( tool.id ) + ",\"name\":" + kp::JsonQuoted( kp::Tr( tool.name ) );
+        out += ",\"note\":" + kp::JsonQuoted( kp::Tr( tool.note ) ) + ",\"fields\":[";
+
+        for( size_t k = 0; k < tool.fields.size(); ++k )
+        {
+            const kp::ToolField& f = tool.fields[k];
+            out += k ? ",{" : "{";
+            out += "\"key\":" + kp::JsonQuoted( f.key ) + ",\"label\":" + kp::JsonQuoted( kp::Tr( f.label ) );
+            out += ",\"unit\":" + kp::JsonQuoted( f.unit ) + ",\"value\":" + kp::JsonQuoted( f.value );
+            out += std::string( ",\"kind\":\"" ) + KINDS[f.kind] + "\",\"choices\":[";
+
+            for( size_t c = 0; c < f.choices.size(); ++c )
+                out += ( c ? "," : "" ) + kp::JsonQuoted( kp::Tr( f.choices[c] ) );
+
+            out += "]}";
+        }
+
+        out += "]}";
+    }
+
+    out += "]";
+    return out.c_str();
+}
+
+
+extern "C" const char* kp_calc_tool_run_json( int32_t tool, const char* const* values, int32_t count )
+{
+    static const char* const KINDS[] = { "result", "heading", "note" };
+    static thread_local std::string out;
+    std::vector<std::string>        texts;
+
+    for( int32_t i = 0; values && i < count; ++i )
+        texts.emplace_back( values[i] ? values[i] : "" );
+
+    const kp::ToolResult result = kp::RunCalcTool( tool < 0 ? SIZE_MAX : static_cast<size_t>( tool ), texts );
+    out = "{\"error\":" + kp::JsonQuoted( result.error ) + ",\"used\":[";
+
+    for( size_t k = 0; k < result.used.size(); ++k )
+        out += std::string( k ? "," : "" ) + ( result.used[k] ? "true" : "false" );
+
+    out += "],\"rows\":[";
+
+    for( size_t k = 0; k < result.rows.size(); ++k )
+    {
+        const kp::ToolRow& row = result.rows[k];
+        char               number[40];
+        std::snprintf( number, sizeof number, "%.12g", std::isfinite( row.number ) ? row.number : 0.0 );
+        out += k ? ",{" : "{";
+        out += std::string( "\"kind\":\"" ) + KINDS[row.kind] + "\",\"label\":" + kp::JsonQuoted( row.label );
+        out += ",\"value\":" + kp::JsonQuoted( row.value ) + ",\"number\":" + number + ",\"color\":" + std::to_string( row.color ) + "}";
+    }
+
+    out += "]}";
+    return out.c_str();
 }

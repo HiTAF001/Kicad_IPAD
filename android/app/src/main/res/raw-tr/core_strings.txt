@@ -44,6 +44,205 @@ Item skipped ({0}): {1}	Öğe atlandı ({0}): {1}
 Unrecognized layer definition: {0}	Tanınmayan katman tanımı: {0}
 Footprint item skipped: {0}	Footprint öğesi atlandı: {0}
 The library file is not a footprint	Kütüphane dosyası bir footprint değil
+{0}: not a number	{0}: sayı değil
+{0} must be greater than 0	{0} 0'dan büyük olmalı
+{0} must not be negative	{0} eksi olamaz
+Nearest in E24	E24'te en yakını
+Nearest in E96	E96'da en yakını
+The lowest, typical and highest values are not in order	En düşük, tipik ve en yüksek değerler sıralı değil
+The tolerance must be below 100 %	Tolerans %100'den küçük olmalı
+The output voltage must be higher than the reference voltage	Çıkış gerilimi referans geriliminden yüksek olmalı
+R2 is too large: the adjust pin current alone gives more than that	R2 çok büyük: ayar pini akımı tek başına bundan fazlasını veriyor
+R1	R1
+R2	R2
+Output voltage	Çıkış gerilimi
+Lowest	En düşük
+Highest	En yüksek
+The output voltage must be lower than the input voltage	Çıkış gerilimi giriş geriliminden düşük olmalı
+Current	Akım
+Power in R1	R1'deki güç
+Power in R2	R2'deki güç
+Output resistance	Çıkış direnci
+The supply voltage is too low for the LEDs	Besleme gerilimi LED'ler için çok düşük
+Resistor	Direnç elemanı
+Next higher in E24	E24'te bir üst değer
+Current with it	Onunla akan akım
+Power in the resistor	Dirençteki güç
+R	R
+C	C
+Cutoff frequency (−3 dB)	Kesim frekansı (−3 dB)
+Time constant	Zaman sabiti
+Charged to 99 %	%99 dolma süresi
+Between these impedances the attenuation is at least {0} dB	Bu empedanslar arasında zayıflatma en az {0} dB olur
+none	yok
+R1 (input to ground)	R1 (giriş – toprak)
+R2 (input to output)	R2 (giriş – çıkış)
+R3 (output to ground)	R3 (çıkış – toprak)
+R1 (input to middle)	R1 (giriş – orta)
+R2 (middle to ground)	R2 (orta – toprak)
+R3 (middle to output)	R3 (orta – çıkış)
+R1 (input to output)	R1 (giriş – çıkış)
+Both resistors in series	Seri iki direncin her biri
+Each of the three resistors	Üç direncin her biri
+Every output gets 6 dB less than the input.	Her çıkış girişten 6 dB az alır.
+No resistor is left	Kullanılacak direnç kalmadı
+One resistor	Bir direnç
+Two resistors	İki direnç
+Three resistors	Üç direnç
+Four resistors	Dört direnç
+Not a value: {0}	Değer değil: {0}
+Write the values with a space between them	Değerleri aralarında boşluk bırakarak yaz
+Resistors or inductors	Direnç veya bobin
+In series	Seri
+In parallel	Paralel
+Capacitors	Kondansatör
+In the chosen series	Seçilen seride
+Next lower	Bir alt değer
+Next higher	Bir üst değer
+Black	Siyah
+Brown	Kahverengi
+Red	Kırmızı
+Orange	Turuncu
+Yellow	Sarı
+Green	Yeşil
+Blue	Mavi
+Violet	Mor
+Grey	Gri
+White	Beyaz
+Gold	Altın
+Silver	Gümüş
+There are no colours for this value	Bu değerin rengi yok
+Resistance	Direnç
+Tolerance	Tolerans
+Temperature drift	Sıcaklık katsayısı
+Colours	Renkler
+First digit	Birinci rakam
+Second digit	İkinci rakam
+Third digit	Üçüncü rakam
+Multiplier	Çarpan
+Outer layer	Dış katman
+Inner layer	İç katman
+Highest current	En yüksek akım
+Cross-section	Kesit
+Voltage drop	Gerilim düşümü
+Power loss	Güç kaybı
+Outside the range the formula was made for (35 A outside, 17.5 A inside, 100 °C, 10 mm).	Formülün geçerli olduğu aralığın dışında (dışta 35 A, içte 17.5 A, 100 °C, 10 mm).
+Thermal resistance	Isıl direnç
+Capacitance	Kapasitans
+Added to the rise time	Yükselme süresine eklenen
+The hole in the plane is not larger than the pad: no capacitance.	Düzlemdeki delik pad'den büyük değil: kapasitans hesaplanamaz.
+Inductance	Endüktans
+Reactance	Reaktans
+B1: inner layers	B1: iç katmanlar
+B2: outer layers, bare, up to 3050 m	B2: dış katmanlar, çıplak, 3050 m'ye kadar
+B3: outer layers, bare, above 3050 m	B3: dış katmanlar, çıplak, 3050 m üstü
+B4: outer layers, solder mask	B4: dış katmanlar, lehim maskeli
+A5: outer layers, coated after assembly	A5: dış katmanlar, montajdan sonra kaplı
+A6: pins and pads, bare	A6: pin ve pad'ler, çıplak
+A7: pins and pads, coated after assembly	A7: pin ve pad'ler, montajdan sonra kaplı
+Narrowest track	En ince pist
+Smallest clearance	En küçük açıklık
+Via: pad minus hole	Via: pad eksi delik
+Plated pad: pad minus hole	Kaplamalı pad: pad eksi delik
+Pad without plating: pad minus hole	Kaplamasız pad: pad eksi delik
+Difference	Fark
+Corrodes first	Önce çürüyen
+Above the limit: keep moisture away or put another metal between them.	Sınırın üstünde: nemden koru ya da araya başka bir metal koy.
+Within the limit.	Sınırın içinde.
+The ambient temperature is not possible	Bu ortam sıcaklığı olamaz
+Fusing current	Erime akımı
+Thickness	Kalınlık
+Time	Süre
+The time is long: heat leaves the copper, so the real current is higher.	Süre uzun: bakır ısı kaybeder, gerçek akım daha yüksektir.
+Diameter	Çap
+Resistance per metre	Metre başına direnç
+Full cross-section up to	Tam kesitin kullanıldığı en yüksek frekans
+The relative permittivity and permeability are 1 or more	Bağıl geçirgenlikler 1 ya da daha büyük olmalı
+Wavelength in vacuum	Boşlukta dalga boyu
+Wavelength in the material	Malzemede dalga boyu
+Quarter of it	Çeyreği
+Period	Periyot
+Speed	Hız
+Own diameter	Kendi çapım
+IPC-2221, one track alone in still air. A first value, not a guarantee.	IPC-2221, durgun havada tek başına bir pist. İlk değerdir, güvence değildir.
+Calculate	Hesapla
+Width from current	Akımdan genişlik
+Current from width	Genişlikten akım
+Temperature rise	Sıcaklık artışı
+Via	Via
+Copper plating alone, the hole not filled.	Yalnız bakır kaplama, deliğin içi boş.
+Hole	Delik
+Plating thickness	Kaplama kalınlığı
+Pad diameter	Pad çapı
+Hole in the plane	Düzlemdeki delik
+Impedance	Empedans
+Rise time	Yükselme süresi
+Electrical spacing	Elektriksel aralık
+IPC-2221A. Safety standards for the product may ask for more.	IPC-2221A. Ürünün güvenlik standardı daha fazlasını isteyebilir.
+Voltage (DC or AC peak)	Gerilim (DC ya da AC tepe)
+Voltage regulator	Gerilim regülatörü
+R1: output to the adjust or feedback pin. R2: that pin to ground.	R1: çıkıştan ayar ya da geri besleme pinine. R2: o pinden toprağa.
+Regulator	Regülatör
+Adjust pin (LM317)	Ayar pinli (LM317)
+Feedback pin	Geri besleme pinli
+Reference, lowest	Referans, en düşük
+Reference, typical	Referans, tipik
+Reference, highest	Referans, en yüksek
+Adjust pin current, typical	Ayar pini akımı, tipik
+Adjust pin current, highest	Ayar pini akımı, en yüksek
+Resistor tolerance	Direnç toleransı
+Voltage divider	Gerilim bölücü
+R1: input to output. R2: output to ground. Nothing else draws current.	R1: girişten çıkışa. R2: çıkıştan toprağa. Başka bir şey akım çekmez.
+Input voltage	Giriş gerilimi
+LED resistor	LED direnci
+The LEDs are in series with the resistor.	LED'ler dirençle seri bağlıdır.
+Supply voltage	Besleme gerilimi
+Voltage of an LED	Bir LED'in gerilimi
+LEDs in series	Seri LED sayısı
+RC filter	RC filtre
+One resistor and one capacitor, as low-pass or high-pass.	Bir direnç ve bir kondansatör, alçak ya da yüksek geçiren.
+Make a resistor value	Direnç değeri oluştur
+From 10 Ω to 1 MΩ. +: in series, ||: in parallel.	10 Ω'dan 1 MΩ'a kadar. +: seri, ||: paralel.
+Series	Seri
+Not this one	Bu olmasın
+Nor this one	Bu da olmasın
+Series and parallel	Seri ve paralel
+Values	Değerler
+Standard values (E series)	Standart değerler (E serisi)
+IEC 60063, for resistors, capacitors and inductors.	IEC 60063; direnç, kondansatör ve bobin için.
+Value	Değer
+Resistor colours	Direnç renkleri
+IEC 60062. The last colour stands a little apart from the others.	IEC 60062. Son renk diğerlerinden biraz ayrı durur.
+Value from colours	Renkten değer
+Colours from value	Değerden renk
+Bands	Bant sayısı
+Attenuator	Zayıflatıcı
+Matched on both sides.	İki tarafa da uyumlu.
+Shape	Şekil
+Pi	Pi
+Tee	T
+Bridged tee	Köprülü T
+Splitter	Bölücü
+Attenuation	Zayıflatma
+Input impedance	Giriş empedansı
+Output impedance	Çıkış empedansı
+Wavelength	Dalga boyu
+In a material that fills all the space around.	Çevresini bütünüyle dolduran bir malzemede.
+Relative permeability	Bağıl manyetik geçirgenlik
+Cable size	Kablo kesiti
+One round copper wire; a supply has two of them.	Tek bir yuvarlak bakır tel; bir beslemede iki tane vardır.
+Wire temperature	Tel sıcaklığı
+Current density	Akım yoğunluğu
+Short pulses: all the heat stays in the copper until it melts.	Kısa darbeler: bakır eriyene kadar bütün ısı içinde kalır.
+Ambient temperature	Ortam sıcaklığı
+Board classes	Kart sınıfları
+What a board maker has to be able to do; class 6 is the finest.	Kart üreticisinin yapabilmesi gerekenler; en incesi 6. sınıf.
+Class	Sınıf
+Galvanic corrosion	Galvanik korozyon
+Two metals that touch in moist air.	Nemli havada birbirine değen iki metal.
+First metal	Birinci metal
+Second metal	İkinci metal
+Limit	Sınır
 condition not understood near {0}	{0} yakınındaki koşul anlaşılamadı
 operator {0}	işleç {0}
 number with a unit in a condition	koşulda birimli sayı
@@ -270,7 +469,6 @@ Unknown paper size {0}	Bilinmeyen kâğıt boyutu {0}
 Text style	Yazı biçimi
 Text height	Yazı yüksekliği
 Text width	Yazı genişliği
-Thickness	Kalınlık
 Horizontal alignment	Yatay hizalama
 Left	Sol
 Centre	Orta
@@ -327,7 +525,6 @@ Solid	Tam bağlantı
 Thermal relief for through-hole pads only	Yalnız delikli pad'lerde ısı köprülü
 Not connected	Bağlantısız
 Layer	Katman
-Hole	Delik
 Layers	Katmanlar
 Clearances	Açıklıklar
 Pad number	Pad numarası
@@ -337,9 +534,7 @@ Oval	Oval
 Chamfered rectangle	Pahlı
 Trapezoid	Yamuk
 Custom shape	Özel şekil
-Shape	Şekil
 Angle	Açı
-Diameter	Çap
 Height	Yükseklik
 Corner radius	Köşe yarıçapı
 Chamfer	Pah
@@ -377,7 +572,6 @@ Mechanical	Mekanik
 Press-fit	Sıkı geçme
 A chamfered pad needs at least one cut corner	Pahlı pad'in en az bir köşesi kesik olmalı
 Reference	Referans
-Value	Değer
 Text	Yazı
 Visible	Görünür
 Filled	Dolu
@@ -498,7 +692,6 @@ mirrored	aynalı
 negative	negatif
 microstrip	mikroşerit
 stripline	şerit hat
-Impedance	Empedans
 Delay	Gecikme
 Differential pair	Diferansiyel çift
 (no net)	(bağlantısız)
@@ -514,7 +707,6 @@ Blind	Kör
 Buried	Gömülü
 Micro	Mikro
 Through	Geçişli
-Via	Via
 Annular ring	Halka
 Track	Pist
 Net track length	Netin toplam pisti
