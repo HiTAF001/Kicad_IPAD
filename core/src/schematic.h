@@ -14,6 +14,7 @@
 #define NETLOOM_SCHEMATIC_H
 
 #include "board.h"
+#include "png_image.h"
 
 #include <array>
 #include <map>
@@ -244,10 +245,9 @@ struct SchText
 
 struct SchImage
 {
-    Pt     pos;      ///< centre
-    double scale = 1.0;
-    double width = 0.0, height = 0.0; ///< mm, from the PNG header (0 = unknown)
-    int    item = -1;
+    Pt          pos; ///< centre
+    StoredImage image;
+    int         item = -1;
 };
 
 struct SchSheetPin

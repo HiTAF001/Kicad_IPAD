@@ -16,6 +16,7 @@
 #include "schematic.h"
 #include "drawing_sheet.h"
 #include "i18n.h"
+#include "image_tiles.h"
 #include "mesh.h"
 #include "mesh_acc.h"
 #include "pick.h"
@@ -841,6 +842,54 @@ private:
               } );
     }
 
+    /// A picture around its centre; a crossed box when it cannot be read (JPEG).
+    void picture( int aLayer, const Pt& aPos, const StoredImage& aImage )
+    {
+        double w = aImage.width > 0 ? aImage.width : 10, h = aImage.height > 0 ? aImage.height : 10;
+        Pt     corner = aPos - Pt( w / 2, h / 2 );
+        Pixels pixels;
+
+        if( !aImage.file || !ReadPng( reinterpret_cast<const uint8_t*>( aImage.file->data() ), aImage.file->size(), pixels ) )
+        {
+            Path box = { corner, corner + Pt( w, 0 ), corner + Pt( w, h ), corner + Pt( 0, h ) };
+            draw( aLayer, S_FILL, css( 200, 200, 200, 0.35f ), [&]( Acc& a ) { a.convex( box ); } );
+            draw( aLayer, S_LINE, css( 150, 150, 150 ), [&]( Acc& a )
+                  {
+                      a.polyline( box, DEFAULT_LINE, true );
+                      a.capsule( box[0], box[2], DEFAULT_LINE );
+                      a.capsule( box[1], box[3], DEFAULT_LINE );
+                  } );
+            return;
+        }
+
+        ImageTiles all = TileImage( std::move( pixels ) );
+        std::stable_sort( all.tiles.begin(), all.tiles.end(),
+                          []( const ImageTile& a, const ImageTile& b ) { return a.color < b.color; } );
+        const double dx = w / all.width, dy = h / all.height;
+
+        for( size_t from = 0, to; from < all.tiles.size(); from = to )
+        {
+            const auto& c = all.palette[all.tiles[from].color];
+
+            for( to = from; to < all.tiles.size() && all.tiles[to].color == all.tiles[from].color; ++to )
+                ;
+
+            // a hair wider than they are, or the paper shows through where two of them meet
+            const double more = c[3] == 255 ? 0.04 : 0.0;
+
+            draw( aLayer, S_FILL, css( c[0], c[1], c[2], c[3] / 255.0f ), [&]( Acc& a )
+                  {
+                      for( size_t i = from; i < to; ++i )
+                      {
+                          const ImageTile& t = all.tiles[i];
+                          double x0 = corner.x + t.x0 * dx, x1 = corner.x + std::min( t.x1 + more, (double) all.width ) * dx;
+                          double y0 = corner.y + t.y0 * dy, y1 = corner.y + std::min( t.y1 + more, (double) all.height ) * dy;
+                          a.convex( { { x0, y0 }, { x1, y0 }, { x1, y1 }, { x0, y1 } } );
+                      }
+                  } );
+        }
+    }
+
     /// The project's own drawing sheet (.kicad_wks).
     void ownDrawingSheet( const DrawingSheet& aSheet )
     {
@@ -928,7 +977,8 @@ private:
 
                     break;
                 case SheetItem::BITMAP:
-                    break; // pictures are not drawn yet
+                    picture( L_DRAWINGSHEET, p, item.image );
+                    break;
                 }
             }
         }
@@ -1585,15 +1635,7 @@ private:
         for( const SchImage& im : m_screen.images )
         {
             beginItem( ItemType::SCH_NOTE );
-            double hw = im.width > 0 ? im.width / 2 : 5, hh = im.height > 0 ? im.height / 2 : 5;
-            Path   box = { im.pos + Pt( -hw, -hh ), im.pos + Pt( hw, -hh ), im.pos + Pt( hw, hh ), im.pos + Pt( -hw, hh ) };
-            draw( L_NOTES, S_FILL, css( 200, 200, 200, 0.35f ), [&]( Acc& a ) { a.convex( box ); } );
-            draw( L_NOTES, S_LINE, css( 150, 150, 150 ), [&]( Acc& a )
-                  {
-                      a.polyline( box, DEFAULT_LINE, true );
-                      a.capsule( box[0], box[2], DEFAULT_LINE );
-                      a.capsule( box[1], box[3], DEFAULT_LINE );
-                  } );
+            picture( L_NOTES, im.pos, im.image );
         }
 
         for( const SchNoConnect& nc : m_screen.noConnects )

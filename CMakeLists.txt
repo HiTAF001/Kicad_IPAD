@@ -17,6 +17,8 @@ add_library( kpcore STATIC
     core/src/mesh_parts.cpp
     core/src/pick.cpp
     core/src/picture.cpp
+    core/src/png_image.cpp
+    core/src/image_tiles.cpp
     core/src/copper_flow.cpp
     core/src/connectivity.cpp
     core/src/document.cpp
@@ -700,6 +702,10 @@ add_test( NAME picture_speck COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/c
 set_tests_properties( picture_speck PROPERTIES PASS_REGULAR_EXPRESSION "size 20\\.0000 12\\.7[45][0-9]* pieces 3 " )
 add_test( NAME picture_empty COMMAND kpcli picture ${CMAKE_SOURCE_DIR}/samples/calc/picture.pgm - threshold=1 speck=400 )
 set_tests_properties( picture_empty PROPERTIES PASS_REGULAR_EXPRESSION "Nothing would be drawn" )
+
+# The PNG reader: every colour type, bit depth and filter, interlaced or not (tools/oracle/image_check.py
+# writes them with the pixels they stand for), then damaged in every place.
+add_test( NAME png_read COMMAND kpcli pngcheck ${CMAKE_SOURCE_DIR}/samples/calc/png/list.txt )
 
 # Direct current in the copper of a net: a track with two pads (the ground of a sample with a zone),
 # and pads that are not on the net.

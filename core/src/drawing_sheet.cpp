@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "drawing_sheet.h"
+#include "base64.h"
 #include "i18n.h"
 #include "json.h"
 #include "sexpr.h"
@@ -126,6 +127,55 @@ void common( SheetItem& aItem, const N& aNode )
 
     if( N c = aNode.find( "rotate" ) )
         aItem.angle = c.num( 0 );
+}
+
+
+/// The file of a picture: base64 in "data", or hexadecimal lines in "pngdata" before KiCad 8.
+void picture( SheetItem& aItem, const N& aNode, bool aFixedDensity )
+{
+    double      scale = 1.0;
+    std::string bytes;
+
+    if( N c = aNode.find( "scale" ) )
+        scale = c.num( 0, 1.0 );
+
+    if( N data = aNode.find( "data" ) )
+    {
+        Base64Reader reader( bytes );
+
+        for( N c = data.first().next(); c; c = c.next() )
+            reader.Add( c.text() );
+    }
+    else if( N lines = aNode.find( "pngdata" ) )
+    {
+        int  high = -1;
+        auto digit = []( char ch )
+        {
+            return ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10
+                   : ch >= 'A' && ch <= 'F' ? ch - 'A' + 10 : -1;
+        };
+
+        for( N line = lines.first().next(); line; line = line.next() )
+        {
+            for( N c = line.first().next(); c; c = c.next() )
+            {
+                for( char ch : c.text() )
+                {
+                    int d = digit( ch );
+
+                    if( d < 0 )
+                        continue;
+
+                    if( high >= 0 )
+                        bytes += (char) ( high << 4 | d );
+
+                    high = high < 0 ? d : -1;
+                }
+            }
+        }
+    }
+
+    aItem.image = StoreImage( std::move( bytes ), scale, aFixedDensity );
 }
 
 
@@ -369,6 +419,8 @@ DrawingSheet ParseDrawingSheet( const char* aData, size_t aLen )
 
             if( N p = c.find( "pos" ) )
                 item.start = point( p );
+
+            picture( item, c, old || root.find( "version" ).num( 0 ) < 20230607 );
         }
         else
         {

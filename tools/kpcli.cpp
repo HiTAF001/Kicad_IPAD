@@ -35,6 +35,8 @@
 #include "libpack.h"
 #include "sym_library.h"
 #include "document.h"
+#include "drawing_sheet.h"
+#include "image_tiles.h"
 #include "json.h"
 #include "model_pack.h"
 #include "render3d.h"
@@ -7714,6 +7716,103 @@ static int cmdBom( int argc, char** argv )
 }
 
 
+/// pictures <file.kicad_sch|file.kicad_wks>: place, size (mm) and rectangles of every picture in one file, for
+/// tools/oracle/image_check.py.
+static int cmdPictures( const char* aPath )
+{
+    std::string data;
+
+    if( !readFile( aPath, data ) )
+        return 1;
+
+    auto print = []( const kp::Pt& aPos, const kp::StoredImage& aImage )
+    {
+        kp::Pixels     p;
+        bool           ok = kp::ReadPng( reinterpret_cast<const uint8_t*>( aImage.file->data() ), aImage.file->size(), p );
+        int            w = p.width, h = p.height;
+        kp::ImageTiles t = kp::TileImage( std::move( p ) );
+        printf( "%.4f %.4f %.4f %.4f pixels %d %d drawn %d %d tiles %zu colours %zu%s\n", aPos.x, aPos.y, aImage.width,
+                aImage.height, w, h, t.width, t.height, t.tiles.size(), t.palette.size(), ok ? "" : " UNREADABLE" );
+    };
+
+    if( std::string( aPath ).find( ".kicad_wks" ) != std::string::npos )
+    {
+        kp::DrawingSheet sheet = kp::ParseDrawingSheet( data.data(), data.size() );
+
+        for( const kp::SheetItem& item : sheet.items )
+        {
+            if( item.kind == kp::SheetItem::BITMAP )
+                print( sheet.Place( item.start, item, 0, 297, 210 ), item.image );
+        }
+
+        return 0;
+    }
+
+    kp::Schematic sch;
+    kp::LoadSchematic( sch, { { "file.kicad_sch", data } }, 0 );
+
+    for( const kp::SchImage& im : sch.screens[0].images )
+        print( im.pos, im.image );
+
+    return 0;
+}
+
+
+/// pngcheck <list>: lines "file.png width height crc32-of-rgba" beside the files. Every file is then read again
+/// cut short at every length and with single bytes changed: it may fail, it must not crash.
+static int cmdPngCheck( const char* aList )
+{
+    std::ifstream in( aList );
+    std::string   name;
+    unsigned      width, height, crc;
+    int           files = 0, wrong = 0;
+    size_t        damaged = 0, accepted = 0;
+
+    while( in >> name >> std::dec >> width >> height >> std::hex >> crc )
+    {
+        std::string data;
+        kp::Pixels  p;
+        ++files;
+
+        if( !readFile( ( std::filesystem::path( aList ).parent_path() / name ).string().c_str(), data ) )
+        {
+            printf( "%s cannot be read\n", name.c_str() );
+            return 1;
+        }
+
+        const uint8_t* bytes = reinterpret_cast<const uint8_t*>( data.data() );
+        bool           ok = kp::ReadPng( bytes, data.size(), p );
+        unsigned       got = (unsigned) crc32( 0, p.rgba.data(), (uInt) p.rgba.size() );
+
+        if( !ok || (unsigned) p.width != width || (unsigned) p.height != height || got != crc )
+        {
+            printf( "%s: %s, %d x %d, crc %08x and not %08x\n", name.c_str(), ok ? "read" : "REFUSED", p.width, p.height, got, crc );
+            ++wrong;
+        }
+
+        for( size_t n = 0; n < data.size(); ++n, ++damaged )
+        {
+            std::vector<uint8_t> cut( bytes, bytes + n );
+            accepted += kp::ReadPng( cut.data(), cut.size(), p );
+        }
+
+        for( size_t n = 0; n < data.size(); ++n )
+        {
+            for( uint8_t change : { 0x01, 0x80, 0xFF } )
+            {
+                std::vector<uint8_t> bad( bytes, bytes + data.size() );
+                bad[n] ^= change;
+                ++damaged;
+                accepted += kp::ReadPng( bad.data(), bad.size(), p, 1000000 );
+            }
+        }
+    }
+
+    printf( "%d files, %d wrong, %zu damaged ones read without a crash (%zu still a picture)\n", files, wrong, damaged, accepted );
+    return files && !wrong ? 0 : 1;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
@@ -7824,6 +7923,12 @@ int main( int argc, char** argv )
     if( argc >= 3 && !strcmp( argv[1], "bom" ) )
         return cmdBom( argc - 2, argv + 2 );
 
+    if( argc == 3 && !strcmp( argv[1], "pictures" ) )
+        return cmdPictures( argv[2] );
+
+    if( argc == 3 && !strcmp( argv[1], "pngcheck" ) )
+        return cmdPngCheck( argv[2] );
+
     if( argc >= 3 && !strcmp( argv[1], "netlist" ) )
     {
         kp_board* b = load( argv[2] );
@@ -7928,7 +8033,7 @@ int main( int argc, char** argv )
         return cmdZcheck( argv[2], tol, kinds );
     }
 
-    fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli bom <file.kicad_sch> [--single] [--no-dnp] [--no-ranges]\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
+    fprintf( stderr, "usage:\n  kpcli stats <file>\n  kpcli sheets <file.kicad_sch>\n  kpcli netlist <file.kicad_sch>\n  kpcli bom <file.kicad_sch> [--single] [--no-dnp] [--no-ranges]\n  kpcli pictures <file.kicad_sch|file.kicad_wks>\n  kpcli pngcheck <list>\n  kpcli check <files...>\n  kpcli pick <file> <x> <y> [tol]\n"
                      "  kpcli schpickrect <file.kicad_sch> <sheet> <x0> <y0> <x1> <y1> inside|touch\n"
                      "  kpcli render <file> <out.png> [width] [--back] [--view x0 y0 x1 y1] [--pick x y] [--net] [--no-labels]\n"
                      "  kpcli render3d <file> <out.png> [width] [--height H] [--models <pack>] [--project <folder>] [--boxes] [--yaw D] [--pitch D]\n"

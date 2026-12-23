@@ -1072,48 +1072,22 @@ private:
         SchImage im;
         im.pos = xy( n.find( "at" ) );
 
-        if( N sc = n.find( "scale" ) )
-            im.scale = sc.num( 0, 1.0 );
+        double scale = 1.0;
 
-        // size from the PNG header inside the base64 data (IHDR width/height, pHYs density)
-        std::string b64;
+        if( N sc = n.find( "scale" ) )
+            scale = sc.num( 0, 1.0 );
+
+        std::string  bytes;
+        Base64Reader reader( bytes );
 
         if( N data = n.find( "data" ) )
         {
-            for( N c = data.first().next(); c && b64.size() < 400; c = c.next() )
-                b64 += S( c.text() );
+            for( N c = data.first().next(); c; c = c.next() )
+                reader.Add( c.text() );
         }
 
-        std::string bin = decodeBase64( b64.substr( 0, 400 ) );
-
-        if( bin.size() >= 24 && bin.compare( 1, 3, "PNG" ) == 0 )
-        {
-            auto be32 = [&]( size_t o ) -> uint32_t
-            {
-                return ( (uint32_t) (uint8_t) bin[o] << 24 ) | ( (uint32_t) (uint8_t) bin[o + 1] << 16 )
-                       | ( (uint32_t) (uint8_t) bin[o + 2] << 8 ) | (uint32_t) (uint8_t) bin[o + 3];
-            };
-            double ppi = 300.0; // KiCad's default when the image has no density
-            size_t phys = bin.find( "pHYs" );
-
-            if( phys != std::string::npos && phys + 13 <= bin.size() && (uint8_t) bin[phys + 12] == 1 )
-                ppi = be32( phys + 4 ) * 0.0254;
-
-            if( ppi < 10 )
-                ppi = 300.0;
-
-            im.width = be32( 16 ) / ppi * 25.4 * im.scale;
-            im.height = be32( 20 ) / ppi * 25.4 * im.scale;
-        }
-
-        m_s.images.push_back( im );
-    }
-
-    static std::string decodeBase64( const std::string& in )
-    {
-        std::string out;
-        Base64Reader( out ).Add( in );
-        return out;
+        im.image = StoreImage( std::move( bytes ), scale, m_s.version <= 20230121 );
+        m_s.images.push_back( std::move( im ) );
     }
 
     void sheet( const N& n )

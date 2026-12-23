@@ -70,6 +70,7 @@ struct SheetItem
     double      maxWidth = 0, maxHeight = 0; ///< texts: narrower / lower letters when longer
 
     std::vector<Path> polygons;   ///< around start, before turning
+    StoredImage       image;      ///< start is its centre
 };
 
 struct DrawingSheet

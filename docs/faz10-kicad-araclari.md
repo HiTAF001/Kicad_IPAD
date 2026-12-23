@@ -187,7 +187,7 @@ Var: projenin `.kicad_wks` dosyası (`.kicad_pro` → `page_layout_descr_file`) 
 boyutunu ve anteti kayıpsız yazıyor (`core/src/page_settings.*`, oracle `page_check.py`).
 
 Açık:
-1. ~~`.kicad_wks` okuyucu + çizici~~ (resimler ve gömülü `kicad-embed://` sayfalar hariç).
+1. ~~`.kicad_wks` okuyucu + çizici~~ (gömülü `kicad-embed://` sayfalar hariç).
 2. ~~Sayfa Ayarları~~; projenin kullanacağı `.kicad_wks` dosyasını seçme yok. **S**
 3. `.kicad_wks` düzenleyici (öğe ekle / taşı / sil, kaydet). **M**
 
