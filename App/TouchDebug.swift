@@ -2,6 +2,12 @@
 import UIKit
 
 enum TouchDebug {
+    static let on = UserDefaults.standard.bool(forKey: "NetloomTouchLog")
+
+    static func log(_ text: @autoclosure () -> String) {
+        if on { NSLog("%@", "TOUCHLOG " + text()) }
+    }
+
     static func start() {
         guard UserDefaults.standard.bool(forKey: "NetloomTouchLog"),
               let a = class_getInstanceMethod(UIWindow.self, #selector(UIWindow.sendEvent(_:))),

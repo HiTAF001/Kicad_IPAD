@@ -138,6 +138,7 @@ struct StepSheet: View {
     }
 
     private func make() async {
+        TouchDebug.log("step begins")
         guard let board = store.board else { return }
 
         // a moment, so that quick taps make one file
@@ -155,6 +156,7 @@ struct StepSheet: View {
             return (parts, Result { try board.makeStep(baseName: name, settings: wanted, scene: parts) })
         }.value
 
+        TouchDebug.log("step made, cancelled \(Task.isCancelled)")
         guard !Task.isCancelled else { return }
 
         scene = used

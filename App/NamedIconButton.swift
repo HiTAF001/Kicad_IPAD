@@ -91,7 +91,7 @@ struct NamedIconButton: View {
     }
 
     var body: some View {
-        Button(role: role, action: action) {
+        Button(role: role, action: { TouchDebug.log("action \(name)"); action() }) {
             Image(systemName: systemImage)
                 .foregroundStyle(iconColor)
                 .frame(width: 44, height: 44)
@@ -178,6 +178,7 @@ private struct NamedIconButtonBody: View {
             }
         let gesture = longPress.exclusively(before: TapGesture())
             .onEnded { value in
+                TouchDebug.log("button gesture ended \(value) enabled \(isEnabled)")
                 guard isEnabled else { return }
                 switch value {
                 case .first:

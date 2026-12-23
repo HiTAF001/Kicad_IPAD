@@ -243,11 +243,13 @@ struct ContentView: View {
                 }
             }
             .onPreferenceChange(CanvasFrameKey.self) { frame in
+                TouchDebug.log("canvas frame \(frame)")
                 if abs(frame.minY - canvasFrame.minY) > 0.5 || abs(frame.maxY - canvasFrame.maxY) > 0.5 {
                     canvasFrame = frame
                 }
             }
             .onPreferenceChange(TopBarMaxYKey.self) { value in
+                TouchDebug.log("top bar \(value)")
                 if abs(value - topBarMaxY) > 0.5 {
                     topBarMaxY = value
                 }
