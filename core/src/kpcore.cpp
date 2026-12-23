@@ -2930,7 +2930,7 @@ extern "C" const char* kp_pdf_note( const kp_pdf* pdf, int32_t i )
 
 extern "C" const char* kp_core_version( void )
 {
-    return "0.10.0";
+    return "0.11.0";
 }
 
 
