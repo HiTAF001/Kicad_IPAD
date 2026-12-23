@@ -827,6 +827,48 @@ object NativeCore {
     @JvmStatic
     external fun antennaResultJson(antenna: Long): ByteArray
 
+    // ---- Voltage drop (jni_flow.cpp) ---------------------------------------------------------
+
+    @JvmStatic
+    external fun flowNetsJson(board: Long): String
+
+    @JvmStatic
+    external fun flowPadsJson(board: Long, net: Int): String
+
+    @JvmStatic
+    external fun flowCreate(): Long
+
+    @JvmStatic
+    external fun flowFree(flow: Long)
+
+    /** Ends a calculation that runs on another thread. */
+    @JvmStatic
+    external fun flowStop(flow: Long)
+
+    /** The result as JSON (`kp_flow_result_json`). Throws the reason, empty after [flowStop]. */
+    @JvmStatic
+    external fun flowSolve(
+        flow: Long,
+        board: Long,
+        net: Int,
+        sources: IntArray,
+        loads: IntArray,
+        amps: DoubleArray,
+        celsius: Double,
+    ): String
+
+    /** Triangles x, y in mm of all steps after each other; [counts] (24 long) gets the points of each. */
+    @JvmStatic
+    external fun flowMap(flow: Long, layer: Int, what: Int, counts: IntArray): FloatArray
+
+    /** Red, green, blue of every step. */
+    @JvmStatic
+    external fun flowColors(): FloatArray
+
+    /** What [flowMap] gave, drawn over the dimmed board; null = none. */
+    @JvmStatic
+    external fun rendererSetMap(renderer: Long, points: FloatArray?, counts: IntArray?)
+
     // Calculators
 
     /** The tools with their fields, in the language of the app. */

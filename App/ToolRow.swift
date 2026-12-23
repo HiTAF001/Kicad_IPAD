@@ -75,12 +75,12 @@ private struct ScrollingTools<Tools: View>: View {
             }
             .overlay(alignment: .leading) {
                 if moreBefore {
-                    arrow("chevron.compact.left") { move(reader, by: -0.8 * visible) }
+                    pointer("chevron.compact.left") { move(reader, by: -0.8 * visible) }
                 }
             }
             .overlay(alignment: .trailing) {
                 if moreAfter {
-                    arrow("chevron.compact.right") { move(reader, by: 0.8 * visible) }
+                    pointer("chevron.compact.right") { move(reader, by: 0.8 * visible) }
                 }
             }
         }
@@ -91,7 +91,7 @@ private struct ScrollingTools<Tools: View>: View {
             .frame(width: 30)
     }
 
-    private func arrow(_ name: String, action: @escaping () -> Void) -> some View {
+    private func pointer(_ name: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: name)
                 .font(.system(size: 22, weight: .semibold))

@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3D-модель (STEP)";
 "Electrical Rules Check" = "Проверка электрических правил";
 "Page settings" = "Параметры страницы";
+"Voltage drop" = "Падение напряжения";
 "Measure" = "Измерить";
 "Open a KiCad file or project folder" = "Открыть файл или папку проекта KiCad";
 "Continue without saving" = "Продолжить без сохранения";
@@ -923,6 +924,19 @@
 "Same length as…" = "Такая же длина, как у…";
 "Spacing" = "Шаг";
 "Remove meanders" = "Убрать изгибы";
+"No net on this board has copper between two pads." = "Ни у одной цепи этой платы нет меди между двумя площадками.";
+"Temperature of the copper" = "Температура меди";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Постоянный ток в меди только этой цепи, с её слоями и металлизированными отверстиями. Обратный путь через другую цепь и компоненты между ними, например предохранители или катушки, не учитываются.";
+"Largest drop: %@" = "Наибольшее падение: %@";
+"Current density" = "Плотность тока";
+"Add pad" = "Добавить площадку";
+"Show on the board" = "Показать на плате";
+"Current comes from" = "Ток приходит от";
+"Current goes to" = "Ток идёт к";
+"Change values" = "Изменить значения";
+"Power lost in the copper" = "Мощность потерь в меди";
+"Largest current density, without sharp corners" = "Наибольшая плотность тока без острых углов";
+"Largest current through one plated hole" = "Наибольший ток через одно металлизированное отверстие";
 "Filling zones…" = "Заполнение зон…";
 "Select at least one copper layer." = "Выберите хотя бы один слой меди.";
 "Thermal relief" = "Термобарьер";

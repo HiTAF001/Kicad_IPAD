@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Algunas líneas miden menos de 0,15 mm: el fabricante podría omitirlas. Haz la imagen más ancha.</string>
     <string name="t_open_as_a_footprint">Abrir como huella</string>
     <string name="t_the_picture_could_not_be_read">No se pudo leer la imagen.</string>
+    <string name="t_voltage_drop">Caída de tensión</string>
+    <string name="t_current_density">Densidad de corriente</string>
+    <string name="t_current_comes_from">La corriente viene de</string>
+    <string name="t_current_goes_to">La corriente va a</string>
+    <string name="t_add_pad">Añadir pad</string>
+    <string name="t_temperature_of_the_copper">Temperatura del cobre</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Corriente continua en el cobre de esta única red, con sus capas y agujeros metalizados. No se incluyen el retorno por otra red ni los componentes intermedios, como fusibles o bobinas.</string>
+    <string name="t_largest_drop">Caída máxima: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Potencia perdida en el cobre</string>
+    <string name="t_largest_current_density_without_sharp_corners">Densidad de corriente máxima, sin esquinas agudas</string>
+    <string name="t_largest_current_through_one_plated_hole">Corriente máxima por un agujero metalizado</string>
+    <string name="t_show_on_the_board">Mostrar en la placa</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Ninguna red de esta placa tiene cobre entre dos pads.</string>
+    <string name="t_change_values">Cambiar valores</string>
 </resources>

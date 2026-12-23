@@ -26,6 +26,7 @@ import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.SelectRect
 import io.github.hitaf001.netloom.core.TuneOverlay
+import io.github.hitaf001.netloom.core.FlowOverlay
 
 /**
  * Compose wrapper around [BoardSurfaceView] that syncs view state and forwards lifecycle
@@ -65,6 +66,7 @@ fun BoardCanvas(
     onSchematicWireFinished: ((SchematicWirePreview?) -> Boolean)? = null,
     selectRect: SelectRect? = null,
     tune: TuneOverlay? = null,
+    flow: FlowOverlay? = null,
 ) {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragBegin by rememberUpdatedState(onDragBegin)
@@ -144,6 +146,7 @@ fun BoardCanvas(
                 zoneColorArgb = zoneColorArgb,
                 selectRect = selectRect,
                 tune = tune,
+                flow = flow,
             )
         },
         onRelease = { view ->

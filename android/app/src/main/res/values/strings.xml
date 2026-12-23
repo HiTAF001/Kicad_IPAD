@@ -882,4 +882,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider.</string>
     <string name="t_open_as_a_footprint">Open as a footprint</string>
     <string name="t_the_picture_could_not_be_read">The picture could not be read.</string>
+    <string name="t_voltage_drop">Voltage drop</string>
+    <string name="t_current_density">Current density</string>
+    <string name="t_current_comes_from">Current comes from</string>
+    <string name="t_current_goes_to">Current goes to</string>
+    <string name="t_add_pad">Add pad</string>
+    <string name="t_temperature_of_the_copper">Temperature of the copper</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it.</string>
+    <string name="t_largest_drop">Largest drop: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Power lost in the copper</string>
+    <string name="t_largest_current_density_without_sharp_corners">Largest current density, without sharp corners</string>
+    <string name="t_largest_current_through_one_plated_hole">Largest current through one plated hole</string>
+    <string name="t_show_on_the_board">Show on the board</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">No net on this board has copper between two pads.</string>
+    <string name="t_change_values">Change values</string>
 </resources>

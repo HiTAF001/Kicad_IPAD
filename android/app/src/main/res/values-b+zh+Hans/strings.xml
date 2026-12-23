@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">部分线条细于 0.15 mm，制造商可能会省略。请加宽图片。</string>
     <string name="t_open_as_a_footprint">作为封装打开</string>
     <string name="t_the_picture_could_not_be_read">无法读取图片。</string>
+    <string name="t_voltage_drop">电压降</string>
+    <string name="t_current_density">电流密度</string>
+    <string name="t_current_comes_from">电流来自</string>
+    <string name="t_current_goes_to">电流流向</string>
+    <string name="t_add_pad">添加焊盘</string>
+    <string name="t_temperature_of_the_copper">铜的温度</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">仅计算这一个网络铜箔中的直流电流，包括其各层和镀铜孔。经由其他网络的回流路径以及保险丝、线圈等中间元件不计入。</string>
+    <string name="t_largest_drop">最大压降：%1$s</string>
+    <string name="t_power_lost_in_the_copper">铜中损耗的功率</string>
+    <string name="t_largest_current_density_without_sharp_corners">最大电流密度（不含尖角）</string>
+    <string name="t_largest_current_through_one_plated_hole">单个镀铜孔的最大电流</string>
+    <string name="t_show_on_the_board">在电路板上显示</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">此电路板上没有在两个焊盘之间有铜的网络。</string>
+    <string name="t_change_values">更改数值</string>
 </resources>

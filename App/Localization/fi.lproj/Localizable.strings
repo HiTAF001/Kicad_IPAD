@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3D-malli (STEP)";
 "Electrical Rules Check" = "Sähköisten sääntöjen tarkistus";
 "Page settings" = "Sivun asetukset";
+"Voltage drop" = "Jännitehäviö";
 "Measure" = "Mittaa";
 "Open a KiCad file or project folder" = "Avaa KiCad-tiedosto tai projektikansio";
 "Continue without saving" = "Jatka tallentamatta";
@@ -923,6 +924,19 @@
 "Same length as…" = "Sama pituus kuin…";
 "Spacing" = "Väli";
 "Remove meanders" = "Poista mutkat";
+"No net on this board has copper between two pads." = "Yhdelläkään tämän piirilevyn netillä ei ole kuparia kahden padin välillä.";
+"Temperature of the copper" = "Kuparin lämpötila";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Tasavirta tämän yhden netin kuparissa, kerroksineen ja läpikuparoituine reikineen. Paluureitti toisen netin kautta ja välissä olevat osat, kuten sulakkeet tai kelat, eivät ole mukana.";
+"Largest drop: %@" = "Suurin häviö: %@";
+"Current density" = "Virrantiheys";
+"Add pad" = "Lisää padi";
+"Show on the board" = "Näytä piirilevyllä";
+"Current comes from" = "Virta tulee";
+"Current goes to" = "Virta menee";
+"Change values" = "Muuta arvoja";
+"Power lost in the copper" = "Kuparin häviöteho";
+"Largest current density, without sharp corners" = "Suurin virrantiheys ilman teräviä kulmia";
+"Largest current through one plated hole" = "Suurin virta yhden läpikuparoidun reiän läpi";
 "Filling zones…" = "Täytetään alueita…";
 "Select at least one copper layer." = "Valitse vähintään yksi kuparikerros.";
 "Thermal relief" = "Lämpökevennys";

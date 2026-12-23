@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3D-Modell (STEP)";
 "Electrical Rules Check" = "Elektrische Regelprüfung";
 "Page settings" = "Seite einrichten";
+"Voltage drop" = "Spannungsabfall";
 "Measure" = "Messen";
 "Open a KiCad file or project folder" = "KiCad-Datei oder Projektordner öffnen";
 "Continue without saving" = "Ohne Speichern fortfahren";
@@ -923,6 +924,19 @@
 "Same length as…" = "Gleiche Länge wie…";
 "Spacing" = "Abstand";
 "Remove meanders" = "Mäander entfernen";
+"No net on this board has copper between two pads." = "Kein Netz auf dieser Platine hat Kupfer zwischen zwei Pads.";
+"Temperature of the copper" = "Temperatur des Kupfers";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Gleichstrom im Kupfer dieses einen Netzes, mit seinen Lagen und durchkontaktierten Löchern. Der Rückweg über ein anderes Netz und Bauteile dazwischen, etwa Sicherungen oder Spulen, sind nicht enthalten.";
+"Largest drop: %@" = "Größter Abfall: %@";
+"Current density" = "Stromdichte";
+"Add pad" = "Pad hinzufügen";
+"Show on the board" = "Auf der Platine zeigen";
+"Current comes from" = "Der Strom kommt von";
+"Current goes to" = "Der Strom fließt zu";
+"Change values" = "Werte ändern";
+"Power lost in the copper" = "Verlustleistung im Kupfer";
+"Largest current density, without sharp corners" = "Größte Stromdichte, ohne scharfe Ecken";
+"Largest current through one plated hole" = "Größter Strom durch ein durchkontaktiertes Loch";
 "Filling zones…" = "Flächen werden gefüllt…";
 "Select at least one copper layer." = "Mindestens eine Kupferlage wählen.";
 "Thermal relief" = "Thermal-Relief";

@@ -25,6 +25,7 @@ import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.SelectRect
 import io.github.hitaf001.netloom.core.TuneOverlay
+import io.github.hitaf001.netloom.core.FlowOverlay
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -110,6 +111,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
     // Zone drawing polygon preview
     private var zonePolygon: List<PointD> = emptyList()
     private var tune: TuneOverlay? = null
+    private var flow: FlowOverlay? = null
     private var selectRect: SelectRect? = null
     private var zoneColorArgb: Int = DEFAULT_ROUTE_COLOR
 
@@ -251,6 +253,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         zoneColorArgb: Int = DEFAULT_ROUTE_COLOR,
         selectRect: SelectRect? = null,
         tune: TuneOverlay? = null,
+        flow: FlowOverlay? = null,
     ) {
         keepFitted = fitBounds != null
         val boardChanged = board !== currentBoard
@@ -288,6 +291,12 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         if (tune != this.tune) {
             this.tune = tune
             overlayDirty = true
+            renderDirty = true
+        }
+
+        if (flow !== this.flow) {
+            this.flow = flow
+            withRenderer { r -> NativeCore.rendererSetMap(r, flow?.points, flow?.counts) }
             renderDirty = true
         }
 

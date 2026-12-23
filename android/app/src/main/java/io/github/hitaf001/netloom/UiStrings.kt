@@ -887,5 +887,19 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Some lines are thinner than 0.15 mm: a manufacturer may leave them out. Make the picture wider." -> R.string.t_some_lines_are_thinner_than_0_15_mm_a_manufactur
     "Open as a footprint" -> R.string.t_open_as_a_footprint
     "The picture could not be read." -> R.string.t_the_picture_could_not_be_read
+    "Voltage drop" -> R.string.t_voltage_drop
+    "Current density" -> R.string.t_current_density
+    "Current comes from" -> R.string.t_current_comes_from
+    "Current goes to" -> R.string.t_current_goes_to
+    "Add pad" -> R.string.t_add_pad
+    "Temperature of the copper" -> R.string.t_temperature_of_the_copper
+    "Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." -> R.string.t_direct_current_in_the_copper_of_this_one_net_wit
+    "Largest drop: %@" -> R.string.t_largest_drop
+    "Power lost in the copper" -> R.string.t_power_lost_in_the_copper
+    "Largest current density, without sharp corners" -> R.string.t_largest_current_density_without_sharp_corners
+    "Largest current through one plated hole" -> R.string.t_largest_current_through_one_plated_hole
+    "Show on the board" -> R.string.t_show_on_the_board
+    "No net on this board has copper between two pads." -> R.string.t_no_net_on_this_board_has_copper_between_two_pads
+    "Change values" -> R.string.t_change_values
     else -> null
 }

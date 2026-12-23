@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3D 模型 (STEP)";
 "Electrical Rules Check" = "电气规则检查";
 "Page settings" = "页面设置";
+"Voltage drop" = "电压降";
 "Measure" = "测量";
 "Open a KiCad file or project folder" = "打开 KiCad 文件或项目文件夹";
 "Continue without saving" = "不保存并继续";
@@ -923,6 +924,19 @@
 "Same length as…" = "与此网络等长…";
 "Spacing" = "间距";
 "Remove meanders" = "移除蛇形走线";
+"No net on this board has copper between two pads." = "此电路板上没有在两个焊盘之间有铜的网络。";
+"Temperature of the copper" = "铜的温度";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "仅计算这一个网络铜箔中的直流电流，包括其各层和镀铜孔。经由其他网络的回流路径以及保险丝、线圈等中间元件不计入。";
+"Largest drop: %@" = "最大压降：%@";
+"Current density" = "电流密度";
+"Add pad" = "添加焊盘";
+"Show on the board" = "在电路板上显示";
+"Current comes from" = "电流来自";
+"Current goes to" = "电流流向";
+"Change values" = "更改数值";
+"Power lost in the copper" = "铜中损耗的功率";
+"Largest current density, without sharp corners" = "最大电流密度（不含尖角）";
+"Largest current through one plated hole" = "单个镀铜孔的最大电流";
 "Filling zones…" = "正在填充区域…";
 "Select at least one copper layer." = "请至少选择一个铜层。";
 "Thermal relief" = "热焊盘连接";

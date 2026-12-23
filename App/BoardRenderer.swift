@@ -236,6 +236,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     // copper zone polygon preview
     private var zonePolygon: [SIMD2<Double>] = []
     private var tune: TuneOverlay?
+    private var flow: FlowOverlay?
+    private var flowBuffer: MTLBuffer?
     private var selectRect: SelectRect?
     private var zoneColor = SIMD4<Float>(0.78, 0.2, 0.2, 1)
 
@@ -404,6 +406,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 route: RouteToolConfig?, drcMarkers: [DRCMarker], drcFocus: SIMD2<Double>?,
                 demoStroke: [SIMD2<Double>]?, zonePolygon: [SIMD2<Double>] = [],
                 zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1), tune: TuneOverlay? = nil,
+                flow: FlowOverlay? = nil,
                 fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0,
                 schematicWire: SchematicWireToolConfig? = nil,
                 pendingSchematicWire: SchematicWirePreview? = nil,
@@ -457,6 +460,15 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
         if tune != self.tune {
             self.tune = tune
+            requestDraw()
+        }
+
+        if flow != self.flow {
+            self.flow = flow
+            flowBuffer = flow.flatMap { map in
+                map.points.isEmpty ? nil : device?.makeBuffer(bytes: map.points, length: map.points.count * MemoryLayout<Float>.stride,
+                                                              options: .storageModeShared)
+            }
             requestDraw()
         }
 
@@ -1131,6 +1143,25 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                                                   indexType: .uint32,
                                                   indexBuffer: hb,
                                                   indexBufferOffset: item.indexOffset)
+                }
+            }
+
+            // ---- voltage drop: the copper of a net by colour on the dimmed board
+            if let flow, let fb = flowBuffer, let quad = quadBuffer, let overlayState {
+                var dim = Uniforms(scale: SIMD2(1, 1), offset: SIMD2(0, 0),
+                                   color: SIMD4(background.x, background.y, background.z, 0.72))
+                encoder.setDepthStencilState(overlayState)
+                encoder.setVertexBuffer(quad, offset: 0, index: 0)
+                encoder.setVertexBytes(&dim, length: MemoryLayout<Uniforms>.stride, index: 1)
+                encoder.setFragmentBytes(&dim, length: MemoryLayout<Uniforms>.stride, index: 1)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                encoder.setVertexBuffer(fb, offset: 0, index: 0)
+
+                for step in flow.steps {
+                    u.color = step.color
+                    encoder.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+                    encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+                    encoder.drawPrimitives(type: .triangle, vertexStart: step.first, vertexCount: step.count)
                 }
             }
 

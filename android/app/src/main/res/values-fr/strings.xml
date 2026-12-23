@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Certaines lignes font moins de 0,15 mm : le fabricant pourrait les omettre. Élargissez l’image.</string>
     <string name="t_open_as_a_footprint">Ouvrir comme empreinte</string>
     <string name="t_the_picture_could_not_be_read">L’image n’a pas pu être lue.</string>
+    <string name="t_voltage_drop">Chute de tension</string>
+    <string name="t_current_density">Densité de courant</string>
+    <string name="t_current_comes_from">Le courant vient de</string>
+    <string name="t_current_goes_to">Le courant va vers</string>
+    <string name="t_add_pad">Ajouter une pastille</string>
+    <string name="t_temperature_of_the_copper">Température du cuivre</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Courant continu dans le cuivre de ce seul net, avec ses couches et ses trous métallisés. Le retour par un autre net et les composants intermédiaires, comme les fusibles ou les bobines, ne sont pas compris.</string>
+    <string name="t_largest_drop">Chute la plus forte : %1$s</string>
+    <string name="t_power_lost_in_the_copper">Puissance perdue dans le cuivre</string>
+    <string name="t_largest_current_density_without_sharp_corners">Densité de courant maximale, hors angles vifs</string>
+    <string name="t_largest_current_through_one_plated_hole">Courant maximal dans un trou métallisé</string>
+    <string name="t_show_on_the_board">Afficher sur la carte</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Aucun net de cette carte n’a de cuivre entre deux pastilles.</string>
+    <string name="t_change_values">Modifier les valeurs</string>
 </resources>

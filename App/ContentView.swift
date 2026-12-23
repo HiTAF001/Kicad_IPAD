@@ -49,6 +49,9 @@ struct ContentView: View {
     @StateObject private var antenna = AntennaModel()
     @State private var antennaFootprint: Data?
     @State private var showPicture = false
+    /// Keeps the voltage drop on the board while its sheet is closed.
+    @StateObject private var flow = FlowModel()
+    @State private var showFlow = false
     @State private var pictureFootprint: Data?
     @State private var showPro = false
     @State private var showPartMaker = false
@@ -113,6 +116,7 @@ struct ContentView: View {
                                 zonePolygon: store.zonePreviewPoints,
                                 zoneColor: store.zonePreviewColor,
                                 tune: store.tuneOverlay,
+                                flow: flow.isShown(on: store.board) ? flow.overlay : nil,
                                 fitTopInset: fitTopInset,
                                 fitBottomInset: fitBottomInset,
                                 schematicWire: store.schematicWireToolConfig,
@@ -175,6 +179,8 @@ struct ContentView: View {
                                     }
                                 )
                                 .zIndex(4)
+
+                            flowBar
 
                             if store.measureMode && !store.show3D {
                                 MeasureBar()
@@ -342,6 +348,10 @@ struct ContentView: View {
                 }
             }) {
                 PictureSheet { pictureFootprint = $0 }
+                    .environmentObject(store)
+            }
+            .sheet(isPresented: $showFlow) {
+                FlowSheet(model: flow)
                     .environmentObject(store)
             }
             .sheet(isPresented: $store.showBoardSetup) {
@@ -576,6 +586,8 @@ struct ContentView: View {
                         showAntenna = true
                     } else if panel == "picture" {
                         showPicture = true
+                    } else if panel == "voltagedrop" {
+                        showFlow = true
                     } else if panel == "boardsetup" {
                         store.openBoardSetup()
                     } else if panel == "zoneproperties" {
@@ -702,6 +714,16 @@ struct ContentView: View {
                     Label("Help", systemImage: "questionmark.circle")
                 }
             }
+        }
+    }
+
+    /// The colours of the voltage drop, while its map is on the board.
+    @ViewBuilder
+    private var flowBar: some View {
+        if let result = flow.result, flow.isShown(on: store.board), !store.show3D {
+            FlowBar(model: flow, result: result) { showFlow = true }
+                .zIndex(2)
+                .transition(.move(edge: .top).combined(with: .opacity))
         }
     }
 
@@ -898,6 +920,12 @@ struct ContentView: View {
                         showImpedance = true
                     } label: {
                         Label("Impedance", systemImage: "waveform.path")
+                    }
+
+                    Button {
+                        showFlow = true
+                    } label: {
+                        Label("Voltage drop", systemImage: "bolt")
                     }
 
                     Button {

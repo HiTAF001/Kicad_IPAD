@@ -2078,6 +2078,26 @@ extension LoadedBoard {
         return kp_scene3d_build(handle, models, own.handle)
     }
 
+    // MARK: Voltage drop (VoltageDropViews.swift)
+
+    func flowNets() -> [FlowNet] {
+        guard let json = kp_flow_nets_json(handle) else { return [] }
+        return (try? JSONDecoder().decode([FlowNet].self, from: Data(String(cString: json).utf8))) ?? []
+    }
+
+    func flowPads(net: Int) -> [FlowPad] {
+        guard let json = kp_flow_pads_json(handle, Int32(net)) else { return [] }
+        return (try? JSONDecoder().decode([FlowPad].self, from: Data(String(cString: json).utf8))) ?? []
+    }
+
+    /// nil = done, otherwise what is wrong (empty when it was stopped). Any thread.
+    func solveFlow(_ flow: FlowHandle, net: Int, sources: [Int], loads: [(pad: Int, amps: Double)], celsius: Double) -> String? {
+        var error = [CChar](repeating: 0, count: 256)
+        let done = kp_flow_solve(flow.pointer, handle, Int32(net), sources.map { Int32($0) }, Int32(sources.count),
+                                 loads.map { Int32($0.pad) }, loads.map(\.amps), Int32(loads.count), celsius, &error, error.count)
+        return done != 0 ? nil : String(cString: error)
+    }
+
     /// Runs the design rule check (any thread; the board must stay alive meanwhile). designRules:
     /// the project's .kicad_dru, whose track width, via and hole size rules are applied.
     func runDRC(project: Data?, designRules: Data? = nil) -> DRCReport {

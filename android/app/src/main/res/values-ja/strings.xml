@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">0.15 mm より細い線があります。メーカーが省く場合があるため、画像を広げてください。</string>
     <string name="t_open_as_a_footprint">フットプリントとして開く</string>
     <string name="t_the_picture_could_not_be_read">画像を読み取れませんでした。</string>
+    <string name="t_voltage_drop">電圧降下</string>
+    <string name="t_current_density">電流密度</string>
+    <string name="t_current_comes_from">電流の供給元</string>
+    <string name="t_current_goes_to">電流の行き先</string>
+    <string name="t_add_pad">パッドを追加</string>
+    <string name="t_temperature_of_the_copper">銅箔の温度</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">このネットの銅箔だけを流れる直流を、層とめっき穴を含めて計算します。別のネットを通る戻り経路や、ヒューズ・コイルなど途中の部品は含みません。</string>
+    <string name="t_largest_drop">最大の降下: %1$s</string>
+    <string name="t_power_lost_in_the_copper">銅箔で失われる電力</string>
+    <string name="t_largest_current_density_without_sharp_corners">最大電流密度 (鋭い角を除く)</string>
+    <string name="t_largest_current_through_one_plated_hole">めっき穴 1 個を流れる最大電流</string>
+    <string name="t_show_on_the_board">基板に表示</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">この基板には、2 つのパッドの間に銅箔があるネットがありません。</string>
+    <string name="t_change_values">値を変更</string>
 </resources>

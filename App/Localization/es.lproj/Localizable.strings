@@ -254,6 +254,7 @@
 "3D model (STEP)" = "Modelo 3D (STEP)";
 "Electrical Rules Check" = "Comprobación de reglas eléctricas";
 "Page settings" = "Ajustes de página";
+"Voltage drop" = "Caída de tensión";
 "Measure" = "Medir";
 "Open a KiCad file or project folder" = "Abrir un archivo o una carpeta de proyecto de KiCad";
 "Continue without saving" = "Continuar sin guardar";
@@ -923,6 +924,19 @@
 "Same length as…" = "Misma longitud que…";
 "Spacing" = "Separación";
 "Remove meanders" = "Quitar meandros";
+"No net on this board has copper between two pads." = "Ninguna red de esta placa tiene cobre entre dos pads.";
+"Temperature of the copper" = "Temperatura del cobre";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Corriente continua en el cobre de esta única red, con sus capas y agujeros metalizados. No se incluyen el retorno por otra red ni los componentes intermedios, como fusibles o bobinas.";
+"Largest drop: %@" = "Caída máxima: %@";
+"Current density" = "Densidad de corriente";
+"Add pad" = "Añadir pad";
+"Show on the board" = "Mostrar en la placa";
+"Current comes from" = "La corriente viene de";
+"Current goes to" = "La corriente va a";
+"Change values" = "Cambiar valores";
+"Power lost in the copper" = "Potencia perdida en el cobre";
+"Largest current density, without sharp corners" = "Densidad de corriente máxima, sin esquinas agudas";
+"Largest current through one plated hole" = "Corriente máxima por un agujero metalizado";
 "Filling zones…" = "Rellenando zonas…";
 "Select at least one copper layer." = "Selecciona al menos una capa de cobre.";
 "Thermal relief" = "Alivio térmico";

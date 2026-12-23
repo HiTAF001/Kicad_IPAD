@@ -183,6 +183,13 @@ void BoardRenderer::setOverlay( std::vector<OverlayShape> aShapes )
 }
 
 
+void BoardRenderer::setMap( std::shared_ptr<const MapData> aMap )
+{
+    std::lock_guard<std::mutex> lock( m_mutex );
+    m_next.map = std::move( aMap );
+}
+
+
 void BoardRenderer::surfaceCreated()
 {
     // a new context: every name of the old one is gone
@@ -198,14 +205,16 @@ void BoardRenderer::surfaceCreated()
     m_uOffset = glGetUniformLocation( m_program, "uOffset" );
     m_uColor = glGetUniformLocation( m_program, "uColor" );
 
-    GLuint buffers[6] = {};
-    glGenBuffers( 6, buffers );
+    GLuint buffers[7] = {};
+    glGenBuffers( 7, buffers );
     m_vertexBuffer = buffers[0];
     m_indexBuffer = buffers[1];
     m_highlightBuffer = buffers[2];
     m_quadBuffer = buffers[3];
     m_ratsnestBuffer = buffers[4];
     m_streamBuffer = buffers[5];
+    m_mapBuffer = buffers[6];
+    m_mapInBuffer.reset();
 
     const float quad[8] = { -1, -1, 1, -1, -1, 1, 1, 1 };
     glBindBuffer( GL_ARRAY_BUFFER, m_quadBuffer );
@@ -521,6 +530,35 @@ void BoardRenderer::drawVertices( const std::vector<float>& aVerts, const float*
 }
 
 
+void BoardRenderer::drawMap( double aSx, double aSy, double aOx, double aOy )
+{
+    const float dim[4] = { m_background[0], m_background[1], m_background[2], 0.72f };
+    glBindBuffer( GL_ARRAY_BUFFER, m_quadBuffer );
+    glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 0, nullptr );
+    setUniforms( 1, 1, 0, 0, dim );
+    glDrawArrays( GL_TRIANGLE_STRIP, 0, 4 );
+
+    glBindBuffer( GL_ARRAY_BUFFER, m_mapBuffer );
+
+    if( m_mapInBuffer != m_now.map )
+    {
+        const std::vector<float>& points = m_now.map->points;
+        glBufferData( GL_ARRAY_BUFFER, (GLsizeiptr) ( points.size() * sizeof( float ) ), points.data(), GL_STATIC_DRAW );
+        m_mapInBuffer = m_now.map;
+    }
+
+    glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 0, nullptr );
+    GLint first = 0;
+
+    for( const MapData::Step& step : m_now.map->steps )
+    {
+        setUniforms( aSx, aSy, aOx, aOy, step.color );
+        glDrawArrays( GL_TRIANGLES, first, step.count );
+        first += step.count;
+    }
+}
+
+
 void BoardRenderer::drawOverlay( const FrameView& aView )
 {
     std::vector<float> verts;
@@ -679,6 +717,9 @@ int BoardRenderer::draw( const FrameView& aView )
 
     glStencilFunc( GL_ALWAYS, 0, 0xFF );
     glStencilOp( GL_KEEP, GL_KEEP, GL_KEEP );
+
+    if( m_now.map )
+        drawMap( sx, sy, ox, oy );
 
     if( m_now.ratsnest )
     {

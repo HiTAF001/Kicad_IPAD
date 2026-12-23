@@ -127,6 +127,12 @@ fun PlacementDialog(
             onFootprint = { viewModel.openPartEditor(PartEditRequest(kind = PartKind.FOOTPRINT, text = it, name = null)) },
             onDismiss = viewModel::closePlacement,
         )
+        PlacementSheet.VOLTAGE_DROP -> VoltageDropDialog(
+            model = viewModel.flow,
+            isWide = isWide,
+            demo = state.partDemo,
+            onDismiss = viewModel::closePlacement,
+        )
         PlacementSheet.SYMBOLS -> SymbolBrowserDialog(
             state = state,
             viewModel = viewModel,

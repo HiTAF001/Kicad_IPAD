@@ -10,6 +10,7 @@
 #include "antenna.h"
 #include "archive.h"
 #include "calc_tools.h"
+#include "copper_flow.h"
 #include "picture.h"
 #include "i18n.h"
 #include "json.h"
@@ -50,8 +51,11 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <limits>
 #include <mutex>
 #include <memory>
 #include <new>
@@ -7710,6 +7714,301 @@ extern "C" const char* kp_antenna_footprint( kp_antenna* antenna, const char* na
 extern "C" const char* kp_antenna_default_name( kp_antenna* antenna )
 {
     return antennaText( antenna, []( const kp::Antenna& a ) { return a.DefaultName(); } );
+}
+
+
+// ---- voltage drop -------------------------------------------------------------------------
+
+struct kp_flow
+{
+    kp::FlowResult     result;
+    std::atomic<bool>  stop { false };
+    std::string        text;
+    std::vector<float> map;
+};
+
+
+namespace
+{
+
+std::string flowPadName( const kp::Board& aBoard, int aPad )
+{
+    const kp::Pad& p = aBoard.pads[(size_t) aPad];
+    return ( p.footprint >= 0 ? aBoard.footprints[(size_t) p.footprint].reference : std::string() ) + "." + p.number;
+}
+
+
+/// "R2.1" before "R10.1"
+bool flowBefore( const std::string& aA, const std::string& aB )
+{
+    size_t a = 0, b = 0;
+
+    while( a < aA.size() && b < aB.size() )
+    {
+        if( isdigit( (unsigned char) aA[a] ) && isdigit( (unsigned char) aB[b] ) )
+        {
+            const size_t a0 = a, b0 = b;
+
+            while( a < aA.size() && isdigit( (unsigned char) aA[a] ) )
+                ++a;
+
+            while( b < aB.size() && isdigit( (unsigned char) aB[b] ) )
+                ++b;
+
+            const std::string x = aA.substr( a0, a - a0 ), y = aB.substr( b0, b - b0 );
+
+            if( x.size() != y.size() || x != y )
+                return x.size() != y.size() ? x.size() < y.size() : x < y;
+        }
+        else if( aA[a] != aB[b] )
+        {
+            return aA[a] < aB[b];
+        }
+        else
+        {
+            ++a;
+            ++b;
+        }
+    }
+
+    return aA.size() - a < aB.size() - b;
+}
+
+
+std::string flowNumber( double aValue )
+{
+    char text[40];
+    snprintf( text, sizeof( text ), "%.9g", std::isfinite( aValue ) ? aValue : 0.0 );
+
+    for( char* c = text; *c; ++c )
+    {
+        if( *c == ',' )
+            *c = '.';
+    }
+
+    return text;
+}
+
+} // namespace
+
+
+extern "C" const char* kp_flow_nets_json( const kp_board* board )
+{
+    static thread_local std::string out;
+    out = "[";
+
+    if( board && !board->sch )
+    {
+        const kp::Board& b = board->board;
+        std::vector<int> pads( b.nets.size(), 0 );
+        std::vector<char> copper( b.nets.size(), 0 );
+
+        for( const kp::Pad& p : b.pads )
+        {
+            if( p.net > 0 && p.footprint >= 0 && !p.number.empty() )
+                ++pads[(size_t) p.net];
+        }
+
+        for( const kp::Track& t : b.tracks )
+            copper[(size_t) t.net] = 1;
+
+        for( const kp::ArcTrack& t : b.arcs )
+            copper[(size_t) t.net] = 1;
+
+        for( const kp::Zone& z : b.zones )
+        {
+            if( !z.keepout && !z.fills.empty() )
+                copper[(size_t) z.net] = 1;
+        }
+
+        std::vector<int> order;
+
+        for( size_t n = 1; n < b.nets.size(); ++n )
+        {
+            if( pads[n] > 1 && copper[n] )
+                order.push_back( (int) n );
+        }
+
+        std::stable_sort( order.begin(), order.end(), [&]( int x, int y ) { return pads[(size_t) x] > pads[(size_t) y]; } );
+
+        for( int n : order )
+        {
+            out += out.size() > 1 ? ",{" : "{";
+            out += "\"net\":" + std::to_string( n ) + ",\"name\":" + kp::JsonQuoted( kp::DisplayNetName( b.nets[(size_t) n] ) )
+                   + ",\"pads\":" + std::to_string( pads[(size_t) n] ) + "}";
+        }
+    }
+
+    out += "]";
+    return out.c_str();
+}
+
+
+extern "C" const char* kp_flow_pads_json( const kp_board* board, int32_t net )
+{
+    static thread_local std::string out;
+    out = "[";
+
+    if( board && !board->sch && net > 0 )
+    {
+        const kp::Board&                         b = board->board;
+        std::vector<std::pair<std::string, int>> pads;
+
+        for( size_t p = 0; p < b.pads.size(); ++p )
+        {
+            if( b.pads[p].net == net && b.pads[p].footprint >= 0 && !b.pads[p].number.empty() )
+                pads.emplace_back( flowPadName( b, (int) p ), (int) p );
+        }
+
+        std::stable_sort( pads.begin(), pads.end(), []( const auto& x, const auto& y ) { return flowBefore( x.first, y.first ); } );
+
+        for( const auto& p : pads )
+        {
+            const kp::Pt at = b.pads[(size_t) p.second].pos;
+            out += out.size() > 1 ? ",{" : "{";
+            out += "\"pad\":" + std::to_string( p.second ) + ",\"name\":" + kp::JsonQuoted( p.first ) + ",\"x\":" + flowNumber( at.x )
+                   + ",\"y\":" + flowNumber( at.y ) + "}";
+        }
+    }
+
+    out += "]";
+    return out.c_str();
+}
+
+
+extern "C" kp_flow* kp_flow_create( void )
+{
+    return new kp_flow;
+}
+
+
+extern "C" void kp_flow_free( kp_flow* flow )
+{
+    delete flow;
+}
+
+
+extern "C" void kp_flow_stop( kp_flow* flow )
+{
+    if( flow )
+        flow->stop = true;
+}
+
+
+extern "C" int32_t kp_flow_solve( kp_flow* flow, const kp_board* board, int32_t net, const int32_t* sources, int32_t source_count,
+                                  const int32_t* loads, const double* amps, int32_t load_count, double celsius, char* error,
+                                  size_t error_size )
+{
+    if( error && error_size )
+        *error = 0;
+
+    if( !flow || !board || board->sch )
+        return 0;
+
+    kp::FlowSettings s;
+    s.net = net;
+    s.celsius = celsius;
+
+    if( sources )
+        s.sources.assign( sources, sources + std::max( 0, source_count ) );
+
+    for( int32_t k = 0; loads && amps && k < load_count; ++k )
+        s.loads.push_back( { loads[k], amps[k] } );
+
+    flow->stop = false;
+    flow->text.clear();
+    std::string text;
+
+    if( !kp::SolveCopperFlow( board->board, s, flow->result, text, [flow] { return !flow->stop; } ) )
+    {
+        flow->result = kp::FlowResult();
+
+        if( error && error_size )
+            snprintf( error, error_size, "%s", text.c_str() );
+
+        return 0;
+    }
+
+    const kp::FlowResult& r = flow->result;
+    const kp::Board&      b = board->board;
+    std::string&          out = flow->text;
+
+    auto layerName = [&]( int aLayer )
+    {
+        const kp::Layer& l = b.layers[(size_t) aLayer];
+        return kp::JsonQuoted( l.display.empty() ? l.canonical : l.display );
+    };
+
+    out = "{\"loads\":[";
+
+    for( size_t k = 0; k < r.loads.size(); ++k )
+    {
+        const kp::FlowResult::Load& l = r.loads[k];
+        out += k ? ",{" : "{";
+        out += "\"pad\":" + std::to_string( l.pad ) + ",\"name\":" + kp::JsonQuoted( flowPadName( b, l.pad ) ) + ",\"amps\":"
+               + flowNumber( l.amps ) + ",\"drop\":" + flowNumber( l.drop ) + ",\"connected\":" + ( l.connected ? "true" : "false" ) + "}";
+    }
+
+    out += "],\"amps\":" + flowNumber( r.amps ) + ",\"watts\":" + flowNumber( r.watts ) + ",\"maxDrop\":" + flowNumber( r.maxDrop );
+    out += ",\"maxDensity\":" + flowNumber( r.maxDensity ) + ",\"usualDensity\":" + flowNumber( r.usualDensity );
+    out += ",\"hotX\":" + flowNumber( r.hottest.x ) + ",\"hotY\":" + flowNumber( r.hottest.y ) + ",\"hotLayer\":"
+           + ( r.hottestLayer >= 0 ? layerName( r.hottestLayer ) : std::string( "\"\"" ) );
+    out += ",\"holes\":" + std::to_string( r.barrels.size() ) + ",\"holeAmps\":"
+           + flowNumber( r.barrels.empty() ? 0.0 : r.barrels.front().amps ) + ",\"layers\":[";
+
+    for( size_t k = 0; k < r.sheets.size(); ++k )
+    {
+        out += k ? ",{" : "{";
+        double area = 0;
+
+        for( const kp::NmPath& path : r.sheets[k].copper )
+            area += Clipper2Lib::Area( path ) / 1e12;
+
+        out += "\"layer\":" + std::to_string( r.sheets[k].layer ) + ",\"name\":" + layerName( r.sheets[k].layer ) + ",\"area\":"
+               + flowNumber( area ) + "}";
+    }
+
+    out += "]}";
+    return 1;
+}
+
+
+extern "C" const char* kp_flow_result_json( kp_flow* flow )
+{
+    return flow ? flow->text.c_str() : "";
+}
+
+
+extern "C" const float* kp_flow_map( kp_flow* flow, int32_t layer, int32_t what, int32_t step, int32_t* point_count )
+{
+    if( point_count )
+        *point_count = 0;
+
+    if( !flow || layer < 0 )
+        return nullptr;
+
+    flow->map = kp::FlowTriangles( flow->result, (size_t) layer, what == 1, step, KP_FLOW_STEPS );
+
+    if( point_count )
+        *point_count = (int32_t) ( flow->map.size() / 2 );
+
+    return flow->map.data();
+}
+
+
+extern "C" void kp_flow_color( int32_t step, float* rgb )
+{
+    // from dark to bright, so that it can be read without telling the hues apart
+    static const float RAMP[][3] = { { 60, 20, 90 }, { 140, 41, 99 }, { 211, 67, 67 }, { 246, 131, 40 }, { 252, 255, 164 } };
+
+    if( !rgb )
+        return;
+
+    const float t = 4.0f * (float) std::clamp( step, 0, KP_FLOW_STEPS - 1 ) / ( KP_FLOW_STEPS - 1 );
+    const int   a = std::min( 3, (int) t );
+
+    for( int c = 0; c < 3; ++c )
+        rgb[c] = ( RAMP[a][c] + ( RAMP[a + 1][c] - RAMP[a][c] ) * ( t - (float) a ) ) / 255.0f;
 }
 
 

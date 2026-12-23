@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Bazı çizgiler 0,15 mm\'den ince: üretici bunları basmayabilir. Resmi genişlet.</string>
     <string name="t_open_as_a_footprint">Footprint olarak aç</string>
     <string name="t_the_picture_could_not_be_read">Resim okunamadı.</string>
+    <string name="t_voltage_drop">Gerilim düşümü</string>
+    <string name="t_current_density">Akım yoğunluğu</string>
+    <string name="t_current_comes_from">Akımın geldiği yer</string>
+    <string name="t_current_goes_to">Akımın gittiği yer</string>
+    <string name="t_add_pad">Pad ekle</string>
+    <string name="t_temperature_of_the_copper">Bakırın sıcaklığı</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Yalnız bu netin bakırındaki doğru akım hesaplanır; katmanları ve kaplamalı delikleri dahildir. Başka bir netten dönüş yolu ile sigorta, bobin gibi aradaki parçalar hesaba girmez.</string>
+    <string name="t_largest_drop">En büyük düşüm: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Bakırda kaybolan güç</string>
+    <string name="t_largest_current_density_without_sharp_corners">En yüksek akım yoğunluğu (keskin köşeler hariç)</string>
+    <string name="t_largest_current_through_one_plated_hole">Tek kaplamalı delikten geçen en büyük akım</string>
+    <string name="t_show_on_the_board">Kartta göster</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Bu kartta iki pad arasında bakırı olan net yok.</string>
+    <string name="t_change_values">Değerleri değiştir</string>
 </resources>

@@ -121,7 +121,7 @@ final class TouchTests: NetloomTests {
     }
 
     private static let views = ["Info", "Design check", "Fabrication files", "PDF output"]
-    private static let tools = ["Impedance", "Antenna", "Picture", "Board setup", "Help"]
+    private static let tools = ["Impedance", "Voltage drop", "Antenna", "Picture", "Board setup", "Help"]
 
     private func menu(_ entries: [String]) {
         for entry in entries {

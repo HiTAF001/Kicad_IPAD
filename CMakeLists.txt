@@ -686,6 +686,11 @@ set_tests_properties( copper_flow PROPERTIES PASS_REGULAR_EXPRESSION
 add_test( NAME copper_flow_other_net COMMAND kpcli flow ${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb GND from=P1.1
           to=P1.2:1 )
 set_tests_properties( copper_flow_other_net PROPERTIES PASS_REGULAR_EXPRESSION "refused: A chosen pad is not on this net" )
+# the colours of the map cover the copper of a layer, nothing twice and nothing left out
+add_test( NAME copper_flow_map COMMAND kpcli flow ${CMAKE_SOURCE_DIR}/samples/ecc83-pp.kicad_pcb GND from=P1.1
+          to=P2.2:0.5 map=1 )
+set_tests_properties( copper_flow_map PROPERTIES PASS_REGULAR_EXPRESSION
+                      "F.Cu copper 32\\.33[0-9]* mm2, drawn 32\\.33.*B.Cu copper 1278\\.6[0-9]* mm2, drawn 1278\\.6" )
 
 # Antennas: the textbook sizes of a patch, values that must be refused, and with the field calculation in
 # the build one of each kind tuned to its frequency (coarse cells, a minute together).

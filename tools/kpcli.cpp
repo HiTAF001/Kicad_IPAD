@@ -6729,7 +6729,7 @@ static std::vector<std::pair<int, double>> padsNamed( const kp::Board& aBoard, c
 
 
 /// kpcli flow BOARD NET from=U1.3[,...] to=R1.1:AMPS[,...] [cell=MM] [celsius=T] [plating=MM] [copper=1]
-///   [png=FILE] [what=drop|density] [width=PIXELS]
+///   [map=1] [png=FILE] [what=drop|density] [width=PIXELS]
 static int cmdFlow( int argc, char** argv )
 {
     std::map<std::string, std::string> set;
@@ -6820,6 +6820,39 @@ static int cmdFlow( int argc, char** argv )
     fprintf( stderr, "cell %.4f mm, %d x %d, %d unknown, %d steps, %.0f ms\n", r.cell, r.columns, r.rows, r.unknowns, r.steps,
              std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - begin ).count() );
 
+    // the triangles of the map: all copper in the first step, less in every other one
+    for( size_t k = 0; set.count( "map" ) && k < r.sheets.size(); ++k )
+    {
+        double copper = 0, before = 1e300;
+        size_t points = 0;
+        const auto start = std::chrono::steady_clock::now();
+
+        for( const kp::NmPath& p : r.sheets[k].copper )
+            copper += Clipper2Lib::Area( p ) / 1e12;
+
+        for( int step = 0; step < 24; ++step )
+        {
+            const std::vector<float> t = kp::FlowTriangles( r, k, set["what"] == "density", step, 24 );
+            double                   area = 0;
+
+            for( size_t n = 0; n + 5 < t.size(); n += 6 )
+                area += std::fabs( ( (double) t[n + 2] - t[n] ) * ( (double) t[n + 5] - t[n + 1] )
+                                   - ( (double) t[n + 4] - t[n] ) * ( (double) t[n + 3] - t[n + 1] ) ) / 2;
+
+            if( step == 0 )
+                printf( "map %s copper %.4f mm2, drawn %.4f mm2\n", board.layers[(size_t) r.sheets[k].layer].canonical.c_str(), copper, area );
+
+            if( area > before * 1.0001 )
+                printf( "step %d is larger than the one before\n", step );
+
+            before = area;
+            points += t.size() / 2;
+        }
+
+        fprintf( stderr, "%zu triangles, %.0f ms\n", points / 3,
+                 std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - start ).count() );
+    }
+
     if( set.count( "png" ) )
     {
         // the layers side by side, the colour from dark (nothing) to bright (the most)
@@ -6830,25 +6863,7 @@ static int cmdFlow( int argc, char** argv )
         const int    height = std::max( 1, (int) std::lround( r.rows * r.cell * scale ) ), gap = 12;
         const int    total = (int) r.sheets.size() * ( width + gap ) - gap;
         std::vector<uint8_t> img( (size_t) total * (size_t) height * 3, 18 );
-        double               top = r.maxDrop;
-
-        if( density )
-        {
-            // the few cells at sharp corners would leave the rest dark
-            std::vector<float> all;
-
-            for( const auto& sheet : r.sheets )
-            {
-                for( float v : sheet.density )
-                {
-                    if( v > 0 )
-                        all.push_back( v );
-                }
-            }
-
-            std::sort( all.begin(), all.end() );
-            top = all.empty() ? 1.0 : all[all.size() * 995 / 1000];
-        }
+        const double         top = density ? r.usualDensity : r.maxDrop;
 
         for( size_t k = 0; k < r.sheets.size(); ++k )
         {

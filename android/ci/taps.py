@@ -375,6 +375,24 @@ def logo():
             note("the sheet stays", bad=True)
 
 
+def voltage_drop():
+    """Calculated from the sheet; the map then stands on the board with its bar."""
+    start("voltage drop", *sample("ecc83-pp"), "--es", "panel", "voltagedrop", "--es", "partDemo", "sheet",
+          until="Current comes from")
+    picture("voltage-drop")
+
+    if tap("Calculate", "Largest drop:*"):
+        picture("voltage-drop-map")
+        tap("Current density", "≥*")
+        picture("current-density-map")
+
+        if tap("Change values", "Current comes from"):
+            tap("Close", "Change values", "close the values")
+
+        if tap("Close", "Search", "take the map off") and named("Change values"):
+            note("the bar of the map stays", bad=True)
+
+
 def type_text(text):
     adb("shell", "input", "text", text)
     time.sleep(0.5)
@@ -574,8 +592,8 @@ def main():
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, tune_length, logo, schematic_tools, sheets_and_buses, page_settings,
-                 project_folder, parts, recovery):
+    for part in (start_screen, bars, view_3d, board_tools, tune_length, logo, voltage_drop, schematic_tools, sheets_and_buses,
+                 page_settings, project_folder, parts, recovery):
         try:
             part()
         except Exception as error:  # the other parts still have something to say

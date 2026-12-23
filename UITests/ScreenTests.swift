@@ -475,6 +475,27 @@ final class ScreenTests: NetloomTests {
         button("Undo").tap()
     }
 
+    /// Calculated from the sheet; the map then stands on the board with its bar.
+    func testVoltageDrop() {
+        launch("ecc83-pp", ["-NetloomPanel", "voltagedrop", "-NetloomFlowDemo", "sheet"])
+        XCTAssertTrue(bar("Voltage drop").waitForExistence(timeout: 30), "no voltage drop sheet")
+        picture("voltage-drop")
+
+        let largest = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Largest drop")).firstMatch
+        guard tap(button("Calculate"), "Calculate", brings: largest) else { return }
+
+        note("voltage drop: \(largest.label)")
+        XCTAssertFalse(bar("Voltage drop").exists, "the sheet stays")
+        let limit = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "≥")).firstMatch
+        tap(button("Current density"), "Current density", brings: limit)
+
+        guard tap(button("Change values"), "Change values", brings: bar("Voltage drop")) else { return }
+
+        close("Voltage drop")
+        button("Close").tap()
+        XCTAssertTrue(largest.waitForNonExistence(timeout: 8), "the map stays")
+    }
+
     // MARK: Held sideways
 
     func testSideways() {

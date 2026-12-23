@@ -50,6 +50,19 @@ struct OverlayShape
     double extra = 0;
 };
 
+/** Triangles over the board, x, y in mm, a colour for each step; the steps are drawn over each other. */
+struct MapData
+{
+    struct Step
+    {
+        int   count = 0; ///< points
+        float color[4] = { 1, 1, 1, 1 };
+    };
+
+    std::vector<float> points;
+    std::vector<Step>  steps;
+};
+
 class BoardRenderer
 {
 public:
@@ -67,6 +80,8 @@ public:
     /** The highlight is drawn shifted by this while a footprint is dragged. */
     void setHighlightOffset( double aX, double aY );
     void setOverlay( std::vector<OverlayShape> aShapes );
+    /** The copper of a net by colour on the dimmed board; nullptr = none. */
+    void setMap( std::shared_ptr<const MapData> aMap );
 
     void surfaceCreated();
     /** Draws one frame; returns a non-zero UploadStatus once when a board's GPU upload failed. */
@@ -96,6 +111,7 @@ private:
         std::vector<kp_range>     ranges; ///< of the highlighted items, read on the caller's thread
         double                    offsetX = 0, offsetY = 0;
         std::vector<OverlayShape> overlay;
+        std::shared_ptr<const MapData> map;
         int                       boardSerial = 0;
         int                       listSerial = 0;      ///< visibility or side changed
         int                       highlightSerial = 0;
@@ -111,6 +127,7 @@ private:
     void setUniforms( double aSx, double aSy, double aOx, double aOy, const float* aColor );
     void drawVertices( const std::vector<float>& aVerts, const float* aColor );
     void drawOverlay( const FrameView& aView );
+    void drawMap( double aSx, double aSy, double aOx, double aOy );
 
     std::mutex m_mutex;
     State      m_next; ///< written by the app
@@ -126,7 +143,8 @@ private:
     GLuint m_program = 0;
     GLint  m_uScale = -1, m_uOffset = -1, m_uColor = -1;
     GLuint m_vertexBuffer = 0, m_indexBuffer = 0, m_highlightBuffer = 0, m_quadBuffer = 0;
-    GLuint m_ratsnestBuffer = 0, m_streamBuffer = 0;
+    GLuint m_ratsnestBuffer = 0, m_streamBuffer = 0, m_mapBuffer = 0;
+    std::shared_ptr<const MapData> m_mapInBuffer;
     int    m_ratsnestVertices = 0;
     double m_ratsnestZoom = 0;
     bool   m_hasMesh = false;

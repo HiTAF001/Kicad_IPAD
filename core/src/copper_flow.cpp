@@ -9,7 +9,10 @@
 #include "i18n.h"
 #include "stackup.h"
 
+#include "../third_party/earcut.hpp"
+
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <numeric>
@@ -1181,6 +1184,7 @@ bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowRe
         FlowResult::Sheet sheet;
         sheet.layer = sets[s].layer;
         sheet.thickness = thickness[stackPlace( sheet.layer )];
+        sheet.copper = sets[s].copper;
         sheet.drop.assign( cells, std::numeric_limits<float>::quiet_NaN() );
         sheet.density.assign( cells, std::numeric_limits<float>::quiet_NaN() );
 
@@ -1242,7 +1246,105 @@ bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowRe
         aResult.sheets.push_back( std::move( sheet ) );
     }
 
+    // the few cells at sharp corners would leave everything else at the dark end of a scale
+    std::vector<float> all;
+
+    for( const FlowResult::Sheet& sheet : aResult.sheets )
+    {
+        for( float v : sheet.density )
+        {
+            if( v > 0 )
+                all.push_back( v );
+        }
+    }
+
+    if( !all.empty() )
+    {
+        const auto place = all.begin() + (std::ptrdiff_t) ( all.size() * 995 / 1000 );
+        std::nth_element( all.begin(), place, all.end() );
+        aResult.usualDensity = *place;
+    }
+
     return true;
+}
+
+
+std::vector<float> FlowTriangles( const FlowResult& aResult, size_t aSheet, bool aDensity, int aStep, int aSteps )
+{
+    std::vector<float> out;
+
+    if( aSheet >= aResult.sheets.size() || aStep < 0 || aStep >= aSteps )
+        return out;
+
+    const FlowResult::Sheet&  sheet = aResult.sheets[aSheet];
+    const std::vector<float>& cells = aDensity ? sheet.density : sheet.drop;
+    const double              least = ( aDensity ? aResult.usualDensity : aResult.maxDrop ) * aStep / aSteps;
+
+    if( aStep > 0 && least <= 0 )
+        return out;
+
+    // the cells of each row that are high enough, as long boxes
+    NmPaths boxes;
+    auto    x = [&]( int i ) { return ToNm( aResult.x0 + i * aResult.cell ); };
+    auto    y = [&]( int j ) { return ToNm( aResult.y0 + j * aResult.cell ); };
+
+    for( int j = 0; j < aResult.rows; ++j )
+    {
+        for( int i = 0; i < aResult.columns; ++i )
+        {
+            auto high = [&]( int k )
+            {
+                const float v = cells[(size_t) j * (size_t) aResult.columns + (size_t) k];
+                return aStep == 0 ? !std::isnan( v ) : v >= least;
+            };
+
+            if( !high( i ) )
+                continue;
+
+            const int first = i;
+
+            while( i < aResult.columns && high( i ) )
+                ++i;
+
+            boxes.push_back( { NmPoint( x( first ), y( j ) ), NmPoint( x( i ), y( j ) ), NmPoint( x( i ), y( j + 1 ) ),
+                               NmPoint( x( first ), y( j + 1 ) ) } );
+        }
+    }
+
+    // they end where the copper ends
+    for( const NmPiece& piece : Pieces( Intersect( Union( boxes ), sheet.copper ) ) )
+    {
+        std::vector<std::vector<std::array<double, 2>>> rings;
+
+        auto add = [&]( const NmPath& aPath )
+        {
+            rings.emplace_back();
+
+            for( const NmPoint& p : aPath )
+                rings.back().push_back( { (double) p.x / 1e6, (double) p.y / 1e6 } );
+        };
+
+        add( piece.outline );
+
+        for( const NmPath& hole : piece.holes )
+            add( hole );
+
+        std::vector<const std::array<double, 2>*> points;
+
+        for( const auto& ring : rings )
+        {
+            for( const auto& p : ring )
+                points.push_back( &p );
+        }
+
+        for( uint32_t k : mapbox::earcut<uint32_t>( rings ) )
+        {
+            out.push_back( (float) ( *points[k] )[0] );
+            out.push_back( (float) ( *points[k] )[1] );
+        }
+    }
+
+    return out;
 }
 
 } // namespace kp

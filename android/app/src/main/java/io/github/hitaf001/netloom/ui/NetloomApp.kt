@@ -348,6 +348,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onAntenna = { viewModel.openPlacement(PlacementSheet.ANTENNA) },
                             onPicture = { viewModel.openPlacement(PlacementSheet.PICTURE) },
+                            onVoltageDrop = { viewModel.openPlacement(PlacementSheet.VOLTAGE_DROP) },
                             onHome = viewModel::closeProject,
                         )
                         val board = state.board
@@ -425,6 +426,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         zoneColorArgb = state.previewColorArgb,
                         selectRect = state.selectRect,
                         tune = state.tuneOverlay,
+                        flow = viewModel.flow.run { if (isShownOn(board)) overlay else null },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -470,6 +472,17 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
                                     .padding(end = sideEndPadding),
+                            )
+                        }
+
+                        val flowResult = viewModel.flow.result?.takeIf { !state.show3D && viewModel.flow.isShownOn(board) }
+
+                        if (!state.isFullScreen && !state.editMode && !state.measureMode && flowResult != null) {
+                            VoltageDropBar(
+                                model = viewModel.flow,
+                                result = flowResult,
+                                onValues = { viewModel.openPlacement(PlacementSheet.VOLTAGE_DROP) },
+                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp, end = sideEndPadding),
                             )
                         }
 
@@ -581,6 +594,13 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onUndoPoint = viewModel::undoShapePoint,
                                         onCancel = viewModel::cancelShapeDraw,
                                         onFinish = viewModel::finishShapeDraw,
+                                    )
+                                }
+                                if (flowResult != null) {
+                                    VoltageDropBar(
+                                        model = viewModel.flow,
+                                        result = flowResult,
+                                        onValues = { viewModel.openPlacement(PlacementSheet.VOLTAGE_DROP) },
                                     )
                                 }
                                 if (state.zoneFillRunning) {
@@ -1306,6 +1326,7 @@ private fun NetloomTopBar(
     onNewPart: () -> Unit,
     onAntenna: () -> Unit,
     onPicture: () -> Unit,
+    onVoltageDrop: () -> Unit,
     onHome: () -> Unit,
 ) {
     var showOpenMenu by remember { mutableStateOf(false) }
@@ -1425,6 +1446,20 @@ private fun NetloomTopBar(
                                 onOpenPanel(ActivePanel.IMPEDANCE)
                             },
                         )
+                        if (state.board?.isSchematic == false) {
+                            if (state.board?.isSchematic == false) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Voltage drop")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.Bolt, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOpenMenu = false
+                                        onVoltageDrop()
+                                    },
+                                )
+                            }
+                        }
                         DropdownMenuItem(
                             text = { Text(tr("Antenna")) },
                             leadingIcon = {
@@ -2133,6 +2168,16 @@ private fun NetloomTopBar(
                                 onClick = {
                                     showOverflowMenu = false
                                     onOpenPanel(ActivePanel.IMPEDANCE)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Voltage drop")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Bolt, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onVoltageDrop()
                                 },
                             )
                             DropdownMenuItem(

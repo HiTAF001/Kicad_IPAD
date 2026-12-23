@@ -254,6 +254,7 @@
 "3D model (STEP)" = "Modèle 3D (STEP)";
 "Electrical Rules Check" = "Vérification des règles électriques";
 "Page settings" = "Réglages de la page";
+"Voltage drop" = "Chute de tension";
 "Measure" = "Mesurer";
 "Open a KiCad file or project folder" = "Ouvrir un fichier ou un dossier de projet KiCad";
 "Continue without saving" = "Continuer sans enregistrer";
@@ -923,6 +924,19 @@
 "Same length as…" = "Même longueur que…";
 "Spacing" = "Espacement";
 "Remove meanders" = "Retirer les méandres";
+"No net on this board has copper between two pads." = "Aucun net de cette carte n’a de cuivre entre deux pastilles.";
+"Temperature of the copper" = "Température du cuivre";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Courant continu dans le cuivre de ce seul net, avec ses couches et ses trous métallisés. Le retour par un autre net et les composants intermédiaires, comme les fusibles ou les bobines, ne sont pas compris.";
+"Largest drop: %@" = "Chute la plus forte : %@";
+"Current density" = "Densité de courant";
+"Add pad" = "Ajouter une pastille";
+"Show on the board" = "Afficher sur la carte";
+"Current comes from" = "Le courant vient de";
+"Current goes to" = "Le courant va vers";
+"Change values" = "Modifier les valeurs";
+"Power lost in the copper" = "Puissance perdue dans le cuivre";
+"Largest current density, without sharp corners" = "Densité de courant maximale, hors angles vifs";
+"Largest current through one plated hole" = "Courant maximal dans un trou métallisé";
 "Filling zones…" = "Remplissage des zones…";
 "Select at least one copper layer." = "Sélectionnez au moins une couche de cuivre.";
 "Thermal relief" = "Frein thermique";

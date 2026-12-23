@@ -41,6 +41,8 @@ struct BoardCanvas: UIViewRepresentable {
     var zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)
     /// Planned meanders over the line they replace (nil = none).
     var tune: TuneOverlay? = nil
+    /// The voltage drop in the copper of a net, by colour (nil = none).
+    var flow: FlowOverlay? = nil
     /// Top and bottom insets (in points) reserved for floating bars when fitting the board.
     var fitTopInset: CGFloat = 0
     var fitBottomInset: CGFloat = 0
@@ -93,6 +95,7 @@ struct BoardCanvas: UIViewRepresentable {
                         zonePolygon: zonePolygon,
                         zoneColor: zoneColor,
                         tune: tune,
+                        flow: flow,
                         fitTopInset: fitTopInset,
                         fitBottomInset: fitBottomInset,
                         schematicWire: schematicWire,

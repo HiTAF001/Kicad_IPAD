@@ -112,6 +112,7 @@ import io.github.hitaf001.netloom.core.setZoneSettings
 import io.github.hitaf001.netloom.core.TuneHandle
 import io.github.hitaf001.netloom.core.TuneOptions
 import io.github.hitaf001.netloom.core.TuneOverlay
+import io.github.hitaf001.netloom.core.FlowModel
 import io.github.hitaf001.netloom.core.TuneSession
 import io.github.hitaf001.netloom.core.makeTuner
 import io.github.hitaf001.netloom.core.trackLengthOfNet
@@ -252,6 +253,9 @@ enum class PlacementSheet {
 
     /** A logo or drawing for the board. */
     PICTURE,
+
+    /** Direct current in the copper of a net. */
+    VOLTAGE_DROP,
     LOCATIONS,
     SYMBOLS,
 }
@@ -1012,6 +1016,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** Kept while the app runs, so that a calculated antenna is still there when the dialog is opened again. */
     val antenna = AntennaModel(viewModelScope)
     val picture = PictureModel(viewModelScope)
+
+    /** Keeps the voltage drop on the board while its dialog is closed. */
+    val flow = FlowModel(viewModelScope)
     private var pendingPartDemo: Boolean = false
     private var schematicDemo: Boolean = false
 
@@ -1349,6 +1356,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         partModels.close()
         antenna.close()
         picture.close()
+        flow.close()
         _uiState.value.partEditor?.close()
         _uiState.value.browser.preview?.board?.close()
         _uiState.value.board?.close()
@@ -1505,6 +1513,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "partkind" -> PlacementSheet.PART_KIND
         "antenna" -> PlacementSheet.ANTENNA
         "picture" -> PlacementSheet.PICTURE
+        "voltagedrop" -> PlacementSheet.VOLTAGE_DROP
         "symbols" -> PlacementSheet.SYMBOLS
         "locations", "location" -> PlacementSheet.LOCATIONS
         else -> null
@@ -6209,6 +6218,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val needsBoard = sheet == PlacementSheet.OUTLINE || sheet == PlacementSheet.LIBRARY
         if (needsBoard && (document == null || state.isViewOnly)) return
         if (sheet == PlacementSheet.SYMBOLS && (schDocument == null || !state.isSchematicView)) return
+        if (sheet == PlacementSheet.VOLTAGE_DROP) {
+            val board = state.board?.takeIf { !it.isSchematic } ?: return
+            flow.prepare(board, state.selection?.item)
+        }
         closePcbUpdate()
         _uiState.update {
             it.copy(

@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3B model (STEP)";
 "Electrical Rules Check" = "Elektrik Kuralları Denetimi";
 "Page settings" = "Sayfa ayarları";
+"Voltage drop" = "Gerilim düşümü";
 "Measure" = "Ölç";
 "Open a KiCad file or project folder" = "KiCad dosyası ya da proje klasörü aç";
 "Continue without saving" = "Kaydetmeden devam et";
@@ -923,6 +924,19 @@
 "Same length as…" = "Şununla aynı uzunluk…";
 "Spacing" = "Aralık";
 "Remove meanders" = "Kıvrımları kaldır";
+"No net on this board has copper between two pads." = "Bu kartta iki pad arasında bakırı olan net yok.";
+"Temperature of the copper" = "Bakırın sıcaklığı";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Yalnız bu netin bakırındaki doğru akım hesaplanır; katmanları ve kaplamalı delikleri dahildir. Başka bir netten dönüş yolu ile sigorta, bobin gibi aradaki parçalar hesaba girmez.";
+"Largest drop: %@" = "En büyük düşüm: %@";
+"Current density" = "Akım yoğunluğu";
+"Add pad" = "Pad ekle";
+"Show on the board" = "Kartta göster";
+"Current comes from" = "Akımın geldiği yer";
+"Current goes to" = "Akımın gittiği yer";
+"Change values" = "Değerleri değiştir";
+"Power lost in the copper" = "Bakırda kaybolan güç";
+"Largest current density, without sharp corners" = "En yüksek akım yoğunluğu (keskin köşeler hariç)";
+"Largest current through one plated hole" = "Tek kaplamalı delikten geçen en büyük akım";
 "Filling zones…" = "Bölgeler dolduruluyor…";
 "Select at least one copper layer." = "En az bir bakır katman seç.";
 "Thermal relief" = "Termal bağlantı";

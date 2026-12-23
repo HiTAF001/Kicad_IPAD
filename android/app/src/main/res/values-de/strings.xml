@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Einige Linien sind dünner als 0,15 mm: Der Hersteller lässt sie womöglich weg. Mach das Bild breiter.</string>
     <string name="t_open_as_a_footprint">Als Footprint öffnen</string>
     <string name="t_the_picture_could_not_be_read">Das Bild konnte nicht gelesen werden.</string>
+    <string name="t_voltage_drop">Spannungsabfall</string>
+    <string name="t_current_density">Stromdichte</string>
+    <string name="t_current_comes_from">Der Strom kommt von</string>
+    <string name="t_current_goes_to">Der Strom fließt zu</string>
+    <string name="t_add_pad">Pad hinzufügen</string>
+    <string name="t_temperature_of_the_copper">Temperatur des Kupfers</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Gleichstrom im Kupfer dieses einen Netzes, mit seinen Lagen und durchkontaktierten Löchern. Der Rückweg über ein anderes Netz und Bauteile dazwischen, etwa Sicherungen oder Spulen, sind nicht enthalten.</string>
+    <string name="t_largest_drop">Größter Abfall: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Verlustleistung im Kupfer</string>
+    <string name="t_largest_current_density_without_sharp_corners">Größte Stromdichte, ohne scharfe Ecken</string>
+    <string name="t_largest_current_through_one_plated_hole">Größter Strom durch ein durchkontaktiertes Loch</string>
+    <string name="t_show_on_the_board">Auf der Platine zeigen</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Kein Netz auf dieser Platine hat Kupfer zwischen zwei Pads.</string>
+    <string name="t_change_values">Werte ändern</string>
 </resources>

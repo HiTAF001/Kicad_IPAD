@@ -65,6 +65,7 @@ portable C++17 core. Features are validated against KiCad's own output (see
 - **New Parts:** Create a footprint and a schematic symbol from package dimensions and a pin list, with a live preview, or draw them yourself in the footprint and symbol editor.
 - **Picture on the board:** A logo or drawing from Photos or Files becomes shapes on the silkscreen, the copper or the solder mask, with threshold, width and a warning for lines a manufacturer may leave out.
 - **Calculators:** Track width, via, electrical spacing, voltage regulator, resistor colours and combinations, attenuators and more, 17 tools in all, also without an open board.
+- **Voltage drop:** Where the direct current of a net loses voltage and where the copper is loaded most, as colours on the board: tracks, copper zones, vias and plated holes (one net at a time, without the return path).
 - **Antennas:** Patch, inverted F and monopole antennas are calculated and placed as footprints: a first design, to be measured in the finished device.
 - **Projects in One File:** A whole KiCad project, unchanged, in one `.netloom` file (a ZIP), which can be saved as a KiCad folder again.
 - **Unsaved Work Is Kept:** If the app is ended, the last edits are offered on the start screen.
@@ -129,8 +130,9 @@ KiCad, and translations: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   Gerber viewer, schematic viewer, drawing and rules check, update PCB from schematic, new boards,
   KiCad's library, copper zones, 3D view, footprint and symbol editor, PDF and STEP output, Eagle
   viewing, cloud folders, stackup and impedance, differential pair checks, pushing other tracks aside,
-  first antennas, length tuning, bill of materials, sub-sheets and buses, page settings, calculators, pictures.
-- Next: pictures on the silkscreen; then drawing differential pairs with Apple Pencil,
+  first antennas, length tuning, bill of materials, sub-sheets and buses, page settings, calculators, pictures,
+  voltage drop.
+- Next: drawing differential pairs with Apple Pencil,
   delay matching and interface rule templates (USB, PCIe, DDR, ...).
 
 ## Licence

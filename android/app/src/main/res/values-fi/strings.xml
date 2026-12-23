@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Jotkin viivat ovat ohuempia kuin 0,15 mm: valmistaja voi jättää ne pois. Levennä kuvaa.</string>
     <string name="t_open_as_a_footprint">Avaa footprintinä</string>
     <string name="t_the_picture_could_not_be_read">Kuvaa ei voitu lukea.</string>
+    <string name="t_voltage_drop">Jännitehäviö</string>
+    <string name="t_current_density">Virrantiheys</string>
+    <string name="t_current_comes_from">Virta tulee</string>
+    <string name="t_current_goes_to">Virta menee</string>
+    <string name="t_add_pad">Lisää padi</string>
+    <string name="t_temperature_of_the_copper">Kuparin lämpötila</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Tasavirta tämän yhden netin kuparissa, kerroksineen ja läpikuparoituine reikineen. Paluureitti toisen netin kautta ja välissä olevat osat, kuten sulakkeet tai kelat, eivät ole mukana.</string>
+    <string name="t_largest_drop">Suurin häviö: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Kuparin häviöteho</string>
+    <string name="t_largest_current_density_without_sharp_corners">Suurin virrantiheys ilman teräviä kulmia</string>
+    <string name="t_largest_current_through_one_plated_hole">Suurin virta yhden läpikuparoidun reiän läpi</string>
+    <string name="t_show_on_the_board">Näytä piirilevyllä</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Yhdelläkään tämän piirilevyn netillä ei ole kuparia kahden padin välillä.</string>
+    <string name="t_change_values">Muuta arvoja</string>
 </resources>

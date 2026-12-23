@@ -254,6 +254,7 @@
 "3D model (STEP)" = "Modello 3D (STEP)";
 "Electrical Rules Check" = "Verifica delle regole elettriche";
 "Page settings" = "Impostazioni pagina";
+"Voltage drop" = "Caduta di tensione";
 "Measure" = "Misura";
 "Open a KiCad file or project folder" = "Apri un file o una cartella di progetto KiCad";
 "Continue without saving" = "Continua senza salvare";
@@ -923,6 +924,19 @@
 "Same length as…" = "Stessa lunghezza di…";
 "Spacing" = "Spaziatura";
 "Remove meanders" = "Rimuovi meandri";
+"No net on this board has copper between two pads." = "Nessun net di questa scheda ha rame tra due piazzole.";
+"Temperature of the copper" = "Temperatura del rame";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Corrente continua nel rame di questo solo net, con i suoi strati e i fori metallizzati. Il ritorno attraverso un altro net e i componenti intermedi, come fusibili o bobine, non sono compresi.";
+"Largest drop: %@" = "Caduta massima: %@";
+"Current density" = "Densità di corrente";
+"Add pad" = "Aggiungi piazzola";
+"Show on the board" = "Mostra sulla scheda";
+"Current comes from" = "La corrente arriva da";
+"Current goes to" = "La corrente va a";
+"Change values" = "Modifica valori";
+"Power lost in the copper" = "Potenza persa nel rame";
+"Largest current density, without sharp corners" = "Densità di corrente massima, esclusi gli spigoli vivi";
+"Largest current through one plated hole" = "Corrente massima in un foro metallizzato";
 "Filling zones…" = "Riempimento delle zone…";
 "Select at least one copper layer." = "Seleziona almeno un livello di rame.";
 "Thermal relief" = "Rilievo termico";

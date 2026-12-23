@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">0.15 mm보다 가는 선이 있어 제조사가 생략할 수 있습니다. 그림을 더 넓게 하세요.</string>
     <string name="t_open_as_a_footprint">풋프린트로 열기</string>
     <string name="t_the_picture_could_not_be_read">그림을 읽을 수 없습니다.</string>
+    <string name="t_voltage_drop">전압 강하</string>
+    <string name="t_current_density">전류 밀도</string>
+    <string name="t_current_comes_from">전류가 나오는 곳</string>
+    <string name="t_current_goes_to">전류가 가는 곳</string>
+    <string name="t_add_pad">패드 추가</string>
+    <string name="t_temperature_of_the_copper">구리 온도</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">이 넷 하나의 구리에 흐르는 직류를 레이어와 도금된 홀까지 포함해 계산합니다. 다른 넷을 지나는 귀환 경로와 퓨즈, 코일 같은 중간 부품은 포함하지 않습니다.</string>
+    <string name="t_largest_drop">최대 강하: %1$s</string>
+    <string name="t_power_lost_in_the_copper">구리에서 손실되는 전력</string>
+    <string name="t_largest_current_density_without_sharp_corners">최대 전류 밀도(날카로운 모서리 제외)</string>
+    <string name="t_largest_current_through_one_plated_hole">도금 홀 하나를 지나는 최대 전류</string>
+    <string name="t_show_on_the_board">보드에 표시</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">이 보드에는 두 패드 사이에 구리가 있는 넷이 없습니다.</string>
+    <string name="t_change_values">값 변경</string>
 </resources>

@@ -1907,6 +1907,35 @@ const double* kp_picture_line( const kp_picture* picture, int32_t index, int32_t
 /** A .kicad_mod file. layers: board layers with commas ("F.SilkS", "F.Cu,F.Mask"). Valid until the next call. */
 const char*   kp_picture_footprint( kp_picture* picture, const char* name, const char* layers, size_t* length );
 
+/* ---- Voltage drop: direct current in the copper of one net ---------------------------------------- */
+typedef struct kp_flow kp_flow;
+
+/** [{"net","name","pads"}]: the nets with copper between two pads or more, those with the most pads first.
+ *  Valid until the next call on the same thread, as the next one. */
+const char*  kp_flow_nets_json( const kp_board* board );
+/** [{"pad","name","x","y"}]: the pads of a net, "J1.2", in the order people count. */
+const char*  kp_flow_pads_json( const kp_board* board, int32_t net );
+kp_flow*     kp_flow_create( void );
+void         kp_flow_free( kp_flow* flow );
+/** Ends a calculation that runs on another thread. */
+void         kp_flow_stop( kp_flow* flow );
+/** The pads in sources are held at one voltage, each of loads takes its amps. 1 = done; 0 with a text,
+ *  which is empty after kp_flow_stop. The board must not change meanwhile. */
+int32_t      kp_flow_solve( kp_flow* flow, const kp_board* board, int32_t net, const int32_t* sources, int32_t source_count,
+                            const int32_t* loads, const double* amps, int32_t load_count, double celsius, char* error,
+                            size_t error_size );
+/** {"loads":[{"pad","name","amps","drop","connected"}],"amps","watts","maxDrop","maxDensity","usualDensity",
+ *  "hotX","hotY","hotLayer","holes","holeAmps","layers":[{"layer","name","area"}]}; volts, A/mm2, mm, mm2. holeAmps: the
+ *  most through one plated hole. Valid until the next solve. */
+const char*  kp_flow_result_json( kp_flow* flow );
+/** A coloured map of one of the layers in the result (index in "layers"): steps to be drawn over each other,
+ *  0 .. KP_FLOW_STEPS - 1, each x, y pairs of triangles in mm. what: 0 = voltage lost, 1 = current density.
+ *  Valid until the next call. */
+#define KP_FLOW_STEPS 24
+const float* kp_flow_map( kp_flow* flow, int32_t layer, int32_t what, int32_t step, int32_t* point_count );
+/** The colour of a step: red, green, blue, 0 .. 1. */
+void         kp_flow_color( int32_t step, float* rgb );
+
 /* ---- Calculators (KiCad's pcb_calculator and a few more) --------------------------------------
  * The apps draw the forms from the list; a tool exists in the core alone. */
 /** [{"id","name","note","fields":[{"key","label","unit","value","kind","choices":[...]}]}] in the current

@@ -1022,6 +1022,14 @@ object NetloomIcons {
     }
 
     /** A mast with waves on both sides. */
+    /** A flash: current. */
+    val Bolt: ImageVector by lazy {
+        strokeIcon("Bolt") {
+            moveTo(13f, 3f); lineTo(5.5f, 13.5f); lineTo(11.5f, 13.5f); lineTo(11f, 21f)
+            lineTo(18.5f, 10.5f); lineTo(12.5f, 10.5f); close()
+        }
+    }
+
     val Antenna: ImageVector by lazy {
         strokeIcon("Antenna") {
             circle(12f, 9f, 1.6f)

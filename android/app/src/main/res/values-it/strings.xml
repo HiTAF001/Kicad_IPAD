@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Alcune linee sono più sottili di 0,15 mm: il produttore potrebbe ometterle. Allarga l\'immagine.</string>
     <string name="t_open_as_a_footprint">Apri come footprint</string>
     <string name="t_the_picture_could_not_be_read">Impossibile leggere l\'immagine.</string>
+    <string name="t_voltage_drop">Caduta di tensione</string>
+    <string name="t_current_density">Densità di corrente</string>
+    <string name="t_current_comes_from">La corrente arriva da</string>
+    <string name="t_current_goes_to">La corrente va a</string>
+    <string name="t_add_pad">Aggiungi piazzola</string>
+    <string name="t_temperature_of_the_copper">Temperatura del rame</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Corrente continua nel rame di questo solo net, con i suoi strati e i fori metallizzati. Il ritorno attraverso un altro net e i componenti intermedi, come fusibili o bobine, non sono compresi.</string>
+    <string name="t_largest_drop">Caduta massima: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Potenza persa nel rame</string>
+    <string name="t_largest_current_density_without_sharp_corners">Densità di corrente massima, esclusi gli spigoli vivi</string>
+    <string name="t_largest_current_through_one_plated_hole">Corrente massima in un foro metallizzato</string>
+    <string name="t_show_on_the_board">Mostra sulla scheda</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Nessun net di questa scheda ha rame tra due piazzole.</string>
+    <string name="t_change_values">Modifica valori</string>
 </resources>

@@ -881,4 +881,18 @@
     <string name="t_some_lines_are_thinner_than_0_15_mm_a_manufactur">Некоторые линии тоньше 0,15 мм: производитель может их пропустить. Сделайте изображение шире.</string>
     <string name="t_open_as_a_footprint">Открыть как посадочное место</string>
     <string name="t_the_picture_could_not_be_read">Не удалось прочитать изображение.</string>
+    <string name="t_voltage_drop">Падение напряжения</string>
+    <string name="t_current_density">Плотность тока</string>
+    <string name="t_current_comes_from">Ток приходит от</string>
+    <string name="t_current_goes_to">Ток идёт к</string>
+    <string name="t_add_pad">Добавить площадку</string>
+    <string name="t_temperature_of_the_copper">Температура меди</string>
+    <string name="t_direct_current_in_the_copper_of_this_one_net_wit">Постоянный ток в меди только этой цепи, с её слоями и металлизированными отверстиями. Обратный путь через другую цепь и компоненты между ними, например предохранители или катушки, не учитываются.</string>
+    <string name="t_largest_drop">Наибольшее падение: %1$s</string>
+    <string name="t_power_lost_in_the_copper">Мощность потерь в меди</string>
+    <string name="t_largest_current_density_without_sharp_corners">Наибольшая плотность тока без острых углов</string>
+    <string name="t_largest_current_through_one_plated_hole">Наибольший ток через одно металлизированное отверстие</string>
+    <string name="t_show_on_the_board">Показать на плате</string>
+    <string name="t_no_net_on_this_board_has_copper_between_two_pads">Ни у одной цепи этой платы нет меди между двумя площадками.</string>
+    <string name="t_change_values">Изменить значения</string>
 </resources>

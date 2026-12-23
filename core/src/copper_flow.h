@@ -13,6 +13,7 @@
 #ifndef NETLOOM_COPPER_FLOW_H
 #define NETLOOM_COPPER_FLOW_H
 
+#include "copper_poly.h"
 #include "mesh.h"
 
 #include <functional>
@@ -44,6 +45,7 @@ struct FlowResult
     {
         int                layer = -1;
         double             thickness = 0.0; ///< mm
+        NmPaths            copper;
         std::vector<float> drop;            ///< V below the sources by cell, NaN = no copper
         std::vector<float> density;         ///< A/mm2
     };
@@ -74,6 +76,7 @@ struct FlowResult
     double              watts = 0.0;
     double              maxDrop = 0.0;
     double              maxDensity = 0.0;
+    double              usualDensity = 0.0; ///< all but 0.5 % of the copper stays below: the top of a colour scale
     Pt                  hottest;
     int                 hottestLayer = -1;
     int                 unknowns = 0, steps = 0;
@@ -86,6 +89,11 @@ double CopperResistivity( double aCelsius );
 /// false stops the work.
 bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowResult& aResult, std::string& aError,
                       const std::function<bool()>& aGoOn = nullptr );
+
+/// The copper of a sheet where the drop (or the density) is at least aStep / aSteps of the largest, as
+/// triangles: x, y in mm, three points each. Step 0 is all copper that hangs together with a source; the
+/// steps are drawn over each other. The top of the scale is maxDrop or usualDensity.
+std::vector<float> FlowTriangles( const FlowResult& aResult, size_t aSheet, bool aDensity, int aStep, int aSteps );
 
 /// The copper of a net by layer (in the order of the stack), joined to one set each.
 struct NetCopper

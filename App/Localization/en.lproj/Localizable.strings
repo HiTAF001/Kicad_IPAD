@@ -254,6 +254,7 @@
 "3D model (STEP)" = "3D model (STEP)";
 "Electrical Rules Check" = "Electrical Rules Check";
 "Page settings" = "Page settings";
+"Voltage drop" = "Voltage drop";
 "Measure" = "Measure";
 "Open a KiCad file or project folder" = "Open a KiCad file or project folder";
 "Continue without saving" = "Continue without saving";
@@ -923,6 +924,19 @@
 "Same length as…" = "Same length as…";
 "Spacing" = "Spacing";
 "Remove meanders" = "Remove meanders";
+"No net on this board has copper between two pads." = "No net on this board has copper between two pads.";
+"Temperature of the copper" = "Temperature of the copper";
+"Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it." = "Direct current in the copper of this one net, with its layers and plated holes. The way back through another net, and parts in between such as fuses or coils, are not in it.";
+"Largest drop: %@" = "Largest drop: %@";
+"Current density" = "Current density";
+"Add pad" = "Add pad";
+"Show on the board" = "Show on the board";
+"Current comes from" = "Current comes from";
+"Current goes to" = "Current goes to";
+"Change values" = "Change values";
+"Power lost in the copper" = "Power lost in the copper";
+"Largest current density, without sharp corners" = "Largest current density, without sharp corners";
+"Largest current through one plated hole" = "Largest current through one plated hole";
 "Filling zones…" = "Filling zones…";
 "Select at least one copper layer." = "Select at least one copper layer.";
 "Thermal relief" = "Thermal relief";
