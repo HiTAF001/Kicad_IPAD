@@ -57,12 +57,16 @@ def touch(*what):
         return adb("shell", "input", *what)
 
     line = " ".join(shlex.quote(word) for word in what)
-    said = adb("shell", f"w=$(dumpsys window); if echo \"$w\" | grep mCurrentFocus | grep -q ' {PKG}/' && "
-               f"echo \"$w\" | grep -A45 'Window #.* NotificationShade}}' | grep -m1 isVisible= | grep -q false; "
-               f"then input {line}; else echo OTHER; fi")
+    # the window in front by its owner: a menu of the app is a window of its own, without the app's name
+    said = adb("shell", f"""
+        w=$(dumpsys window)
+        front=$(echo "$w" | grep -m1 mCurrentFocus | sed 's/.*Window{{\\([0-9a-f]*\\) .*/\\1/')
+        owner=$(echo "$w" | grep -A8 "Window #[0-9]* Window{{$front " | grep -m1 -o 'package=[A-Za-z0-9_.]*')
+        shade=$(echo "$w" | grep -A45 'Window #.* NotificationShade}}' | grep -m1 -o 'isVisible=[a-z]*')
+        if [ "$owner $shade" = "package={PKG} isVisible=false" ]; then input {line}; else echo "OTHER $owner $shade"; fi""")
 
     if b"OTHER" in said:
-        sys.exit("something else is in front: stopped")
+        sys.exit(f"something else is in front, stopped: {said.decode().strip()}")
 
 
 class Element:
