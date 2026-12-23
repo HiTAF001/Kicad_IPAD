@@ -894,6 +894,7 @@ static int cmdRender( int argc, char** argv )
 
     int    drawnGroups = 0;
     size_t drawnTriangles = 0, drawCalls = 0;
+    std::map<int, size_t> drawnOfKind;
 
     for( const kp_group& g : groups )
     {
@@ -918,12 +919,20 @@ static int cmdRender( int argc, char** argv )
         {
             R.fill( V, I, runs[k], runs[k + 1], (uint8_t) ( g.slot % 255 + 1 ), g.r, g.g, g.b, g.a );
             drawnTriangles += runs[k + 1] / 3;
+            drawnOfKind[g.kind] += runs[k + 1] / 3;
             ++drawCalls;
         }
     }
 
     if( parts )
-        printf( "triangles %zu of %zu in %zu draw calls\n", drawnTriangles, ni / 3, drawCalls );
+    {
+        printf( "triangles %zu of %zu in %zu draw calls, by kind:", drawnTriangles, ni / 3, drawCalls );
+
+        for( const auto& [kind, count] : drawnOfKind )
+            printf( " %d: %zu", kind, count );
+
+        printf( "\n" );
+    }
 
     if( ratsnest )
     {
