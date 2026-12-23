@@ -530,6 +530,7 @@ final class BoardStore: ObservableObject {
 
     // PDF output
     @Published var showPdf = false
+    @Published var showBom = false
     @Published var showStep = false
     /// The footprint and symbol editor over the open document; nil = closed.
     @Published var partRequest: PartEditRequest?
@@ -1028,6 +1029,9 @@ final class BoardStore: ObservableObject {
 
         case "step":
             showStep = true
+
+        case "bom":
+            showBom = true
 
         case "sheet":
             // the first sub-sheet of a schematic
@@ -1551,6 +1555,7 @@ final class BoardStore: ObservableObject {
         fabPackage = nil
         showFab = false
         showPdf = false
+        showBom = false
         showStep = false
         drawTool = false
         zoneDrawTool = false

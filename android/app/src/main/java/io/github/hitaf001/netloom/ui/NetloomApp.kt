@@ -827,7 +827,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
                                     panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF ||
-                                    panel == ActivePanel.STEP || panel == ActivePanel.PROJECT_FILE
+                                    panel == ActivePanel.STEP || panel == ActivePanel.PROJECT_FILE ||
+                                    panel == ActivePanel.BOM
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1184,6 +1185,20 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.BOM -> BomPanel(
+            state = state,
+            onShowPart = { part ->
+                viewModel.showBomPart(part)
+                if (!isWide) {
+                    viewModel.closePanel()
+                }
+            },
+            onSave = viewModel::exportBom,
+            onShare = viewModel::shareBom,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
         ActivePanel.PDF -> PdfPanel(
             state = state,
             startKind = state.pdfStartKind,
@@ -1490,6 +1505,21 @@ private fun NetloomTopBar(
                                 },
                                 contentDescription = ercLabel,
                                 tint = if (state.activePanel == ActivePanel.ERC) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.isSchematicView) {
+                        val bomLabel = tr("Bill of materials")
+                        NamedIconButton(name = bomLabel, onClick = { onOpenPanel(ActivePanel.BOM) }) {
+                            Icon(
+                                imageVector = NetloomIcons.RuleList,
+                                contentDescription = bomLabel,
+                                tint = if (state.activePanel == ActivePanel.BOM) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -1859,6 +1889,16 @@ private fun NetloomTopBar(
                                     onClick = {
                                         showOverflowMenu = false
                                         onOpenPanel(ActivePanel.ERC)
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(tr("Bill of materials")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.RuleList, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.BOM)
                                     },
                                 )
                             }

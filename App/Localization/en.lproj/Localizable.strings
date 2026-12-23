@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "The clipboard holds no schematic items.";
 "The clipboard holds no board items." = "The clipboard holds no board items.";
 "No matching part in the other view." = "No matching part in the other view.";
+"There are no parts to list." = "There are no parts to list.";
+"%lld parts, %lld lines" = "%lld parts, %lld lines";
+"Tap a line to find its parts on the schematic." = "Tap a line to find its parts on the schematic.";
+"Not fitted (DNP)" = "Not fitted (DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "%lld parts have no number yet. Annotate the schematic first.";
+"Bill of materials" = "Bill of materials";
+"Equal parts on one line" = "Equal parts on one line";
+"Leave out parts that are not fitted (DNP)" = "Leave out parts that are not fitted (DNP)";
 "%@ has unsaved edits." = "%@ has unsaved edits.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ was changed in another app or on another device after you opened it. Saving here would replace that version.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive.";

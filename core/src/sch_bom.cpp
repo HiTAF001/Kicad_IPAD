@@ -26,6 +26,7 @@ namespace
 struct Part
 {
     std::string                        reference, value, footprint;
+    std::pair<int, int>                symbol;
     bool                               dnp = false;
     std::map<std::string, std::string> fields;
 };
@@ -92,15 +93,18 @@ std::vector<Part> collectParts( const Schematic& aSch, int& aUnannotated )
     std::vector<Part>             parts;
     std::map<std::string, size_t> known; // reference -> part
 
-    for( const SheetNode& node : aSch.sheets )
+    for( size_t sheet = 0; sheet < aSch.sheets.size(); ++sheet )
     {
+        const SheetNode& node = aSch.sheets[sheet];
+
         if( node.screen < 0 || node.screen >= (int) aSch.screens.size() )
             continue;
 
         const SchScreen& screen = aSch.screens[(size_t) node.screen];
 
-        for( const SchSymbol& sym : screen.symbols )
+        for( size_t s = 0; s < screen.symbols.size(); ++s )
         {
+            const SchSymbol&  sym = screen.symbols[s];
             const std::string ref = aSch.Reference( node, sym );
 
             if( ref.empty() || ref[0] == '#' || !aSch.IsInBom( node, sym ) )
@@ -119,6 +123,7 @@ std::vector<Part> collectParts( const Schematic& aSch, int& aUnannotated )
                 parts.emplace_back();
                 part = &parts.back();
                 part->reference = ref;
+                part->symbol = { (int) sheet, (int) s };
                 aUnannotated += open;
             }
 
@@ -180,6 +185,7 @@ Bom BuildSchematicBom( const Schematic& aSch, const BomOptions& aOptions )
     {
         BomLine line;
         line.references = { p.reference };
+        line.symbols = { p.symbol };
         line.value = p.value;
         line.footprint = p.footprint;
         line.dnp = p.dnp;
@@ -202,6 +208,7 @@ Bom BuildSchematicBom( const Schematic& aSch, const BomOptions& aOptions )
             if( !added )
             {
                 bom.lines[it->second].references.push_back( p.reference );
+                bom.lines[it->second].symbols.push_back( p.symbol );
                 continue;
             }
         }

@@ -30,6 +30,7 @@ struct BomOptions
 struct BomLine
 {
     std::vector<std::string> references; ///< in natural order; its size is the quantity
+    std::vector<std::pair<int, int>> symbols; ///< per reference: sheet (Schematic::sheets), symbol on it
     std::string              value;
     std::string              footprint;  ///< with the library's name
     bool                     dnp = false;

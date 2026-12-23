@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "Die Zwischenablage enthält keine Schaltplan-Elemente.";
 "The clipboard holds no board items." = "Die Zwischenablage enthält keine Platinen-Elemente.";
 "No matching part in the other view." = "Kein passendes Bauteil in der anderen Ansicht.";
+"There are no parts to list." = "Es gibt keine Bauteile aufzulisten.";
+"%lld parts, %lld lines" = "%lld Bauteile, %lld Zeilen";
+"Tap a line to find its parts on the schematic." = "Tippe auf eine Zeile, um ihre Bauteile im Schaltplan zu finden.";
+"Not fitted (DNP)" = "Nicht bestückt (DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "%lld Bauteile haben noch keine Nummer. Annotiere zuerst den Schaltplan.";
+"Bill of materials" = "Stückliste";
+"Equal parts on one line" = "Gleiche Bauteile in einer Zeile";
+"Leave out parts that are not fitted (DNP)" = "Nicht bestückte Bauteile (DNP) weglassen";
 "%@ has unsaved edits." = "%@ hat ungesicherte Änderungen.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ wurde nach dem Öffnen in einer anderen App oder auf einem anderen Gerät geändert. Speichern hier würde diese Version ersetzen.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ wurde in einer anderen App oder auf einem anderen Gerät geändert, zum Beispiel über iCloud Drive oder OneDrive.";

@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">KiCad klasörü olarak kaydet</string>
     <string name="t_kicad_would_miss_this">KiCad bunları bulamaz</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Bir .netloom dosyası KiCad projesinin tamamını değiştirmeden tutar: kart, sayfalar, ayarlar ve kütüphaneler bir arada kalır. Aslında bir ZIP dosyasıdır, her bilgisayar açabilir.</string>
+    <string name="t_bill_of_materials">Malzeme listesi</string>
+    <string name="t_equal_parts_on_one_line">Aynı parçalar tek satırda</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">Takılmayacak parçaları (DNP) listeye alma</string>
+    <string name="t_not_fitted_dnp">Takılmayacak (DNP)</string>
+    <string name="t_parts_lines">%1$d parça, %2$d satır</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d parçanın numarası yok. Önce şemayı numaralandır.</string>
+    <string name="t_there_are_no_parts_to_list">Listelenecek parça yok.</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Parçalarını şemada bulmak için bir satıra dokun.</string>
 </resources>

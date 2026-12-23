@@ -19,6 +19,7 @@ import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardDocument
 import io.github.hitaf001.netloom.core.BoardKind
 import io.github.hitaf001.netloom.core.BoardScene
+import io.github.hitaf001.netloom.core.BomPart
 import io.github.hitaf001.netloom.core.DRCEntry
 import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.DRCReport
@@ -175,6 +176,7 @@ enum class ActivePanel {
     HELP,
     DRC,
     ERC,
+    BOM,
     FAB,
     PDF,
     STEP,
@@ -1411,6 +1413,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "help" -> ActivePanel.HELP
         "drc" -> ActivePanel.DRC
         "erc" -> ActivePanel.ERC
+        "bom" -> ActivePanel.BOM
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
         "boardsetup" -> ActivePanel.BOARD_SETUP
@@ -1595,6 +1598,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             "step" -> openPanel(ActivePanel.STEP)
+            "bom" -> openPanel(ActivePanel.BOM)
             "save" -> save()
 
             "pcbupdate" -> planPcbUpdate()
@@ -2413,6 +2417,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 state.activePanel == ActivePanel.DRC ||
                 state.activePanel == ActivePanel.FAB ||
                 state.activePanel == ActivePanel.PDF ||
+                state.activePanel == ActivePanel.BOM ||
                 state.activePanel == ActivePanel.STEP ||
                 state.activePanel == ActivePanel.BOARD_SETUP ||
                 (!keepLayers && state.activePanel == ActivePanel.ERC)
@@ -3334,6 +3339,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         openSheet(entry.sheet, SheetFollowUp.SelectSymbol(entry.index))
     }
 
+    fun showBomPart(part: BomPart) {
+        openSheet(part.sheet, SheetFollowUp.SelectSymbol(part.symbol))
+    }
+
     fun goToNet(net: Int) {
         val board = _uiState.value.board ?: return
         if (board.isSchematic) {
@@ -3365,7 +3374,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (panel == ActivePanel.PROJECT_FILE && !state.canMakeProjectFile) {
             return
         }
-        if (panel == ActivePanel.ERC && !state.isSchematicView) {
+        if ((panel == ActivePanel.ERC || panel == ActivePanel.BOM) && !state.isSchematicView) {
             return
         }
         closePcbUpdate()
@@ -3420,7 +3429,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (opening && panel == ActivePanel.PROJECT_FILE && !state.canMakeProjectFile) {
             return
         }
-        if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
+        if (opening && (panel == ActivePanel.ERC || panel == ActivePanel.BOM) && !state.isSchematicView) {
             return
         }
         closePcbUpdate()
@@ -7375,6 +7384,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 ),
             )
         }
+    }
+
+    /** Saves a finished bill of materials via SAF `CreateDocument`. */
+    fun exportBom(fileName: String, data: ByteArray) = exportOutput(fileName, "text/csv", data)
+
+    fun shareBom(fileName: String, data: ByteArray) {
+        if (data.isEmpty()) return
+        shareBytes(fileName = fileName, mimeType = "text/csv", data = data)
     }
 
     /** Shares a finished PDF (other apps print it, too). */

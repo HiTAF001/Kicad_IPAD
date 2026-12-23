@@ -340,6 +340,10 @@ struct ContentView: View {
                 PdfSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showBom) {
+                BomSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showProjectFile) {
                 ProjectFileSheet()
                     .environmentObject(store)
@@ -816,6 +820,12 @@ struct ContentView: View {
                         store.showERC = true
                     } label: {
                         Label("Electrical Rules Check", systemImage: store.hasErcMarkers ? "exclamationmark.shield" : "checkmark.shield")
+                    }
+
+                    Button {
+                        store.showBom = true
+                    } label: {
+                        Label("Bill of materials", systemImage: "list.number")
                     }
                 }
 

@@ -92,6 +92,7 @@ shoot_set() {
     shoot "${prefix}62-board-setup" --es openSample pic_programmer --es demo boardsetup
     shoot "${prefix}63-net-classes" --es openSample pic_programmer --es demo netclasses
     shoot "${prefix}64-pdf-schematic" --es openSample pic_programmer_sch --es demo pdf
+    shoot "${prefix}78-bom" --es openSample pic_programmer_sch --es demo bom
     shoot "${prefix}65-pdf-film" --es openSample pic_programmer --es demo pdfhome
     shoot "${prefix}66-step" --es openSample pic_programmer --es demo step
     shoot "${prefix}67-footprint-editor" --es footprint Package_DIP:DIP-8_W7.62mm --es partDemo select

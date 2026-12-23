@@ -2891,9 +2891,20 @@ extern "C" const char* kp_bom_line_references( const kp_bom* bom, int32_t line )
 }
 
 
-extern "C" const char* kp_bom_line_first( const kp_bom* bom, int32_t line )
+extern "C" const char* kp_bom_line_part( const kp_bom* bom, int32_t line, int32_t index, int32_t* sheet, int32_t* symbol )
 {
-    return bom && bom->line( line ) ? bom->line( line )->references[0].c_str() : "";
+    if( index < 0 || index >= kp_bom_line_quantity( bom, line ) )
+        return "";
+
+    const kp::BomLine& l = *bom->line( line );
+
+    if( sheet )
+        *sheet = l.symbols[(size_t) index].first;
+
+    if( symbol )
+        *symbol = l.symbols[(size_t) index].second;
+
+    return l.references[(size_t) index].c_str();
 }
 
 

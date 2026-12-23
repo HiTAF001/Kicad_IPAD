@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "클립보드에 회로도 항목이 없습니다.";
 "The clipboard holds no board items." = "클립보드에 기판 항목이 없습니다.";
 "No matching part in the other view." = "다른 보기에 일치하는 부품이 없습니다.";
+"There are no parts to list." = "나열할 부품이 없습니다.";
+"%lld parts, %lld lines" = "부품 %lld개, %lld줄";
+"Tap a line to find its parts on the schematic." = "줄을 탭하면 해당 부품을 회로도에서 찾습니다.";
+"Not fitted (DNP)" = "실장 안 함(DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "번호가 없는 부품이 %lld개 있습니다. 먼저 회로도에 주석을 지정하세요.";
+"Bill of materials" = "부품 목록";
+"Equal parts on one line" = "같은 부품을 한 줄로";
+"Leave out parts that are not fitted (DNP)" = "실장하지 않는 부품(DNP) 제외";
 "%@ has unsaved edits." = "%@에 저장하지 않은 편집이 있습니다.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 파일이 연 이후 다른 앱이나 다른 기기에서 변경되었습니다. 여기서 저장하면 그 버전을 대체합니다.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 파일이 다른 앱이나 다른 기기에서 변경되었습니다(예: iCloud Drive 또는 OneDrive를 통해).";

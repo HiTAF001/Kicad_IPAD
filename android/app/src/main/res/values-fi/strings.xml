@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">Tallenna KiCad-kansiona</string>
     <string name="t_kicad_would_miss_this">KiCadilta puuttuisi tämä</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">.netloom-tiedosto sisältää koko KiCad-projektin muuttumattomana: piirilevy, sivut, asetukset ja kirjastot pysyvät yhdessä. Se on ZIP-tiedosto, jonka mikä tahansa tietokone voi purkaa.</string>
+    <string name="t_bill_of_materials">Osaluettelo</string>
+    <string name="t_equal_parts_on_one_line">Samat osat yhdellä rivillä</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">Jätä pois osat, joita ei kalusteta (DNP)</string>
+    <string name="t_not_fitted_dnp">Ei kalusteta (DNP)</string>
+    <string name="t_parts_lines">%1$d osaa, %2$d riviä</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d osalla ei ole vielä numeroa. Numeroi ensin piirikaavio.</string>
+    <string name="t_there_are_no_parts_to_list">Luetteloitavia osia ei ole.</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Napauta riviä löytääksesi sen osat piirikaaviosta.</string>
 </resources>

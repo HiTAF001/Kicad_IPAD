@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">Als KiCad-Ordner sichern</string>
     <string name="t_kicad_would_miss_this">Das würde KiCad fehlen</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Eine .netloom-Datei enthält das ganze KiCad-Projekt unverändert: Platine, Blätter, Einstellungen und Bibliotheken bleiben zusammen. Sie ist eine ZIP-Datei, jeder Computer kann sie entpacken.</string>
+    <string name="t_bill_of_materials">Stückliste</string>
+    <string name="t_equal_parts_on_one_line">Gleiche Bauteile in einer Zeile</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">Nicht bestückte Bauteile (DNP) weglassen</string>
+    <string name="t_not_fitted_dnp">Nicht bestückt (DNP)</string>
+    <string name="t_parts_lines">%1$d Bauteile, %2$d Zeilen</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d Bauteile haben noch keine Nummer. Annotiere zuerst den Schaltplan.</string>
+    <string name="t_there_are_no_parts_to_list">Es gibt keine Bauteile aufzulisten.</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Tippe auf eine Zeile, um ihre Bauteile im Schaltplan zu finden.</string>
 </resources>

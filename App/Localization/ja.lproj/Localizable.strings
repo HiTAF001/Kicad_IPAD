@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "クリップボードに回路図のアイテムがありません。";
 "The clipboard holds no board items." = "クリップボードに基板のアイテムがありません。";
 "No matching part in the other view." = "もう一方のビューに対応する部品がありません。";
+"There are no parts to list." = "一覧にする部品がありません。";
+"%lld parts, %lld lines" = "部品 %lld 個、%lld 行";
+"Tap a line to find its parts on the schematic." = "行をタップすると、その部品を回路図で表示します。";
+"Not fitted (DNP)" = "実装しない(DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "番号のない部品が %lld 個あります。先に回路図に番号を付けてください。";
+"Bill of materials" = "部品表";
+"Equal parts on one line" = "同じ部品を1行にまとめる";
+"Leave out parts that are not fitted (DNP)" = "実装しない部品(DNP)を除く";
 "%@ has unsaved edits." = "%@ に保存されていない編集があります。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ は開いた後に別のアプリまたは別のデバイスで変更されました。ここで保存するとそのバージョンが置き換えられます。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ は別のアプリまたは別のデバイスで変更されました（例：iCloud Drive や OneDrive 経由）。";

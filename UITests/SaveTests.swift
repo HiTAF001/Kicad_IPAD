@@ -31,6 +31,27 @@ final class SaveTests: NetloomTests {
         }
     }
 
+    /// The list of a schematic is saved, and a line of it leads to its part.
+    func testBom() {
+        launch("pic_programmer_sch")
+        openMenu("Bill of materials")
+        let bar = app.navigationBars["Bill of materials"]
+
+        if press(bar.buttons["Save"].firstMatch, "bom") {
+            saveHere("bom")
+        }
+
+        picture("bom")
+        let line = app.buttons.matching(NSPredicate(format: "label CONTAINS '220uF'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no line for the 220uF capacitor")
+        line.tap()
+        let gone = bar.waitForNonExistence(timeout: 10)
+        sleep(2)
+        note("bom: \(gone ? "leads to the part" : "STAYS OPEN")")
+        picture("bom-part")
+        XCTAssertTrue(gone)
+    }
+
     func testFabrication() {
         launch()
         openMenu("Fabrication files")

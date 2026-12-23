@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "В буфере обмена нет элементов схемы.";
 "The clipboard holds no board items." = "В буфере обмена нет элементов платы.";
 "No matching part in the other view." = "В другом представлении нет соответствующего компонента.";
+"There are no parts to list." = "Нет компонентов для списка.";
+"%lld parts, %lld lines" = "Компонентов: %lld, строк: %lld";
+"Tap a line to find its parts on the schematic." = "Коснитесь строки, чтобы найти её компоненты на схеме.";
+"Not fitted (DNP)" = "Не устанавливать (DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "Компонентов без номера: %lld. Сначала аннотируйте схему.";
+"Bill of materials" = "Список компонентов";
+"Equal parts on one line" = "Одинаковые компоненты в одной строке";
+"Leave out parts that are not fitted (DNP)" = "Не включать неустанавливаемые компоненты (DNP)";
 "%@ has unsaved edits." = "В %@ есть несохранённые изменения.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ изменён в другом приложении или на другом устройстве после открытия. Сохранение здесь заменит ту версию.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ изменён в другом приложении или на другом устройстве, например через iCloud Drive или OneDrive.";

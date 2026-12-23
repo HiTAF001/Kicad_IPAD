@@ -348,6 +348,8 @@ def schematic_tools():
     tap("Finish editing", "Edit")
     menu("Electrical Rules Check", "Run again")
     back("More")
+    menu("Bill of materials", "Equal parts on one line")
+    back("More")
     tap("More", "Info", "More for Board")
     tap("Board", "Search", "to the board")
 

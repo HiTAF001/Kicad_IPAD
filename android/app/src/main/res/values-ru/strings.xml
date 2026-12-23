@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">Сохранить как папку KiCad</string>
     <string name="t_kicad_would_miss_this">KiCad этого не найдёт</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Файл .netloom содержит весь проект KiCad без изменений: плата, листы, настройки и библиотеки остаются вместе. Это ZIP-файл, его распакует любой компьютер.</string>
+    <string name="t_bill_of_materials">Список компонентов</string>
+    <string name="t_equal_parts_on_one_line">Одинаковые компоненты в одной строке</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">Не включать неустанавливаемые компоненты (DNP)</string>
+    <string name="t_not_fitted_dnp">Не устанавливать (DNP)</string>
+    <string name="t_parts_lines">Компонентов: %1$d, строк: %2$d</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">Компонентов без номера: %1$d. Сначала аннотируйте схему.</string>
+    <string name="t_there_are_no_parts_to_list">Нет компонентов для списка.</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Коснитесь строки, чтобы найти её компоненты на схеме.</string>
 </resources>

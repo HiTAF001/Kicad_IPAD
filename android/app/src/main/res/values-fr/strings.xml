@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">Enregistrer comme dossier KiCad</string>
     <string name="t_kicad_would_miss_this">Ce qui manquerait à KiCad</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Un fichier .netloom contient tout le projet KiCad, sans modification : carte, feuilles, réglages et bibliothèques restent ensemble. C\'est un fichier ZIP que tout ordinateur peut décompresser.</string>
+    <string name="t_bill_of_materials">Nomenclature</string>
+    <string name="t_equal_parts_on_one_line">Composants identiques sur une ligne</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">Omettre les composants non montés (DNP)</string>
+    <string name="t_not_fitted_dnp">Non monté (DNP)</string>
+    <string name="t_parts_lines">%1$d composants, %2$d lignes</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d composants n’ont pas encore de numéro. Annotez d’abord le schéma.</string>
+    <string name="t_there_are_no_parts_to_list">Aucun composant à lister.</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Touchez une ligne pour trouver ses composants sur le schéma.</string>
 </resources>

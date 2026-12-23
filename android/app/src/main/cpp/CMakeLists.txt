@@ -27,6 +27,7 @@ add_library( netloom SHARED
     jni_select.cpp
     jni_draw.cpp
     jni_pdf.cpp
+    jni_bom.cpp
     jni_rules.cpp
 )
 target_compile_options( netloom PRIVATE -Wall -Wextra -Wno-unused-parameter )

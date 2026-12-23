@@ -547,7 +547,8 @@ int32_t     kp_bom_dnp_count( const kp_bom* bom );         /**< marked "do not p
 int32_t     kp_bom_unannotated_count( const kp_bom* bom ); /**< references that still end in "?" */
 int32_t     kp_bom_line_count( const kp_bom* bom );
 const char* kp_bom_line_references( const kp_bom* bom, int32_t line );
-const char* kp_bom_line_first( const kp_bom* bom, int32_t line ); /**< its first reference alone */
+/** One part of a line (0 ... quantity - 1): its reference, its sheet and its symbol there. */
+const char* kp_bom_line_part( const kp_bom* bom, int32_t line, int32_t index, int32_t* sheet, int32_t* symbol );
 const char* kp_bom_line_value( const kp_bom* bom, int32_t line );
 const char* kp_bom_line_footprint( const kp_bom* bom, int32_t line ); /**< with the library's name */
 int32_t     kp_bom_line_quantity( const kp_bom* bom, int32_t line );

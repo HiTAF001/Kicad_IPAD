@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "剪贴板中没有原理图项目。";
 "The clipboard holds no board items." = "剪贴板中没有电路板项目。";
 "No matching part in the other view." = "另一视图中没有对应的元件。";
+"There are no parts to list." = "没有可列出的元件。";
+"%lld parts, %lld lines" = "%lld 个元件，%lld 行";
+"Tap a line to find its parts on the schematic." = "轻点一行即可在原理图中找到其元件。";
+"Not fitted (DNP)" = "不装配（DNP）";
+"%lld parts have no number yet. Annotate the schematic first." = "有 %lld 个元件还没有编号。请先标注原理图。";
+"Bill of materials" = "物料清单";
+"Equal parts on one line" = "相同元件合并为一行";
+"Leave out parts that are not fitted (DNP)" = "不列出不装配的元件（DNP）";
 "%@ has unsaved edits." = "%@ 有未保存的编辑。";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ 在打开后已在其他应用或其他设备上被更改。在此保存将替换那个版本。";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ 已在其他应用或其他设备上被更改，例如通过 iCloud Drive 或 OneDrive。";

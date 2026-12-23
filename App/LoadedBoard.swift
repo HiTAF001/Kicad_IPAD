@@ -2081,6 +2081,44 @@ extension LoadedBoard {
         return PdfOutput(data: bytes.map { Data(bytes: $0, count: length) } ?? Data(), notes: notes)
     }
 
+    /// The bill of materials of a schematic, over all its sheets (any thread).
+    func makeBom(grouped: Bool, fittedOnly: Bool) -> Bom {
+        guard let bom = kp_sch_bom(handle, grouped ? 1 : 0, fittedOnly ? 1 : 0, 1) else {
+            return Bom(lines: [], partCount: 0, unnumberedCount: 0, csv: Data())
+        }
+
+        defer { kp_bom_free(bom) }
+
+        let names = (0..<kp_bom_field_count(bom)).map { String(cString: kp_bom_field_name(bom, $0)) }
+
+        let lines = (0..<kp_bom_line_count(bom)).map { line -> BomLine in
+            let parts = (0..<kp_bom_line_quantity(bom, line)).map { index -> BomPart in
+                var sheet: Int32 = 0
+                var symbol: Int32 = 0
+                let reference = String(cString: kp_bom_line_part(bom, line, index, &sheet, &symbol))
+                return BomPart(id: Int(index), reference: reference, sheet: Int(sheet), symbol: Int(symbol))
+            }
+
+            let details = names.enumerated().compactMap { field, name -> String? in
+                let text = String(cString: kp_bom_line_field(bom, line, Int32(field)))
+                return text.isEmpty ? nil : "\(name): \(text)"
+            }
+
+            return BomLine(id: Int(line),
+                           references: String(cString: kp_bom_line_references(bom, line)),
+                           value: String(cString: kp_bom_line_value(bom, line)),
+                           footprint: String(cString: kp_bom_line_footprint(bom, line)),
+                           notFitted: kp_bom_line_dnp(bom, line) != 0,
+                           details: details,
+                           parts: parts)
+        }
+
+        var length = 0
+        let bytes = kp_bom_csv(bom, &length)
+        return Bom(lines: lines, partCount: Int(kp_bom_part_count(bom)), unnumberedCount: Int(kp_bom_unannotated_count(bom)),
+                   csv: bytes.map { Data(bytes: $0, count: length) } ?? Data())
+    }
+
     /// The board as a STEP file (any thread). scene: this board in 3D for its parts, nil = none.
     func makeStep(baseName: String, settings: StepSettings, scene: StepScene?) throws -> StepOutput {
         let formatter = DateFormatter()

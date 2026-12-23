@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "Panoda şema öğesi yok.";
 "The clipboard holds no board items." = "Panoda kart öğesi yok.";
 "No matching part in the other view." = "Diğer görünümde eşleşen parça yok.";
+"There are no parts to list." = "Listelenecek parça yok.";
+"%lld parts, %lld lines" = "%lld parça, %lld satır";
+"Tap a line to find its parts on the schematic." = "Parçalarını şemada bulmak için bir satıra dokun.";
+"Not fitted (DNP)" = "Takılmayacak (DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "%lld parçanın numarası yok. Önce şemayı numaralandır.";
+"Bill of materials" = "Malzeme listesi";
+"Equal parts on one line" = "Aynı parçalar tek satırda";
+"Leave out parts that are not fitted (DNP)" = "Takılmayacak parçaları (DNP) listeye alma";
 "%@ has unsaved edits." = "%@ üzerinde kaydedilmemiş düzenlemeler var.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ sen açtıktan sonra başka bir uygulamada ya da başka bir cihazda değiştirildi. Burada kaydetmek o sürümün yerine geçer.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ başka bir uygulamada ya da başka bir cihazda, örneğin iCloud Drive ya da OneDrive üzerinden değiştirildi.";

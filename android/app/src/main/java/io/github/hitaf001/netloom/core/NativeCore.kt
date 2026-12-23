@@ -571,6 +571,39 @@ object NativeCore {
     @JvmStatic
     external fun pdfNotes(pdf: Long): Array<String>
 
+    // ---- Bill of materials (jni_bom.cpp) ----------------------------------------------------
+
+    /** Returns 0 when [board] is no schematic. */
+    @JvmStatic
+    external fun bomMake(board: Long, group: Boolean, withoutDnp: Boolean): Long
+
+    @JvmStatic
+    external fun bomFree(bom: Long)
+
+    /** Parts, parts without a number, lines. */
+    @JvmStatic
+    external fun bomCounts(bom: Long): IntArray
+
+    @JvmStatic
+    external fun bomFieldNames(bom: Long): Array<String>
+
+    /** References as shown, value, footprint, then a text per field name. */
+    @JvmStatic
+    external fun bomLineTexts(bom: Long, line: Int): Array<String>
+
+    @JvmStatic
+    external fun bomLineReferences(bom: Long, line: Int): Array<String>
+
+    /** Sheet and symbol per reference. */
+    @JvmStatic
+    external fun bomLinePlaces(bom: Long, line: Int): IntArray
+
+    @JvmStatic
+    external fun bomLineNotFitted(bom: Long, line: Int): Boolean
+
+    @JvmStatic
+    external fun bomCsv(bom: Long): ByteArray
+
     // ---- STEP output (jni_step.cpp) ---------------------------------------------------------
 
     /**

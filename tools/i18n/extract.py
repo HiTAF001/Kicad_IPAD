@@ -21,7 +21,7 @@ SWIFT_CALLS = [
     r'numberRow\(', r'resultRow\(', r'placeholder:\s*', r'LocalizedStringKey\(',
 ]
 LIT = r'"((?:[^"\\]|\\.)*)"'
-INT_HINTS = ('Int(', '.count', '1_048_576', 'Index + 1', 'partCount')
+INT_HINTS = ('Int(', '.count', '1_048_576', 'Index + 1', 'partCount', 'unnumberedCount')
 
 # Kotlin: a call tr( or .tr( and string literals (no raw strings) joined with +
 KT_CALL = re.compile(r'\btr\(\s*')

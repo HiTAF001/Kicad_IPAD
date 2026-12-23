@@ -822,4 +822,12 @@
     <string name="t_save_as_a_kicad_folder">存为 KiCad 文件夹</string>
     <string name="t_kicad_would_miss_this">KiCad 会缺少这些内容</string>
     <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">.netloom 文件原样包含整个 KiCad 项目：电路板、图纸、设置和库保存在一起。它是 ZIP 文件，任何电脑都能解压。</string>
+    <string name="t_bill_of_materials">物料清单</string>
+    <string name="t_equal_parts_on_one_line">相同元件合并为一行</string>
+    <string name="t_leave_out_parts_that_are_not_fitted_dnp">不列出不装配的元件（DNP）</string>
+    <string name="t_not_fitted_dnp">不装配（DNP）</string>
+    <string name="t_parts_lines">%1$d 个元件，%2$d 行</string>
+    <string name="t_parts_have_no_number_yet_annotate_the_schematic_">有 %1$d 个元件还没有编号。请先标注原理图。</string>
+    <string name="t_there_are_no_parts_to_list">没有可列出的元件。</string>
+    <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">轻点一行即可在原理图中找到其元件。</string>
 </resources>

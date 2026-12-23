@@ -199,6 +199,14 @@
 "The clipboard holds no schematic items." = "El portapapeles no contiene elementos del esquema.";
 "The clipboard holds no board items." = "El portapapeles no contiene elementos de la placa.";
 "No matching part in the other view." = "No hay ningún componente correspondiente en la otra vista.";
+"There are no parts to list." = "No hay componentes que listar.";
+"%lld parts, %lld lines" = "%lld componentes, %lld líneas";
+"Tap a line to find its parts on the schematic." = "Toca una línea para encontrar sus componentes en el esquema.";
+"Not fitted (DNP)" = "No se monta (DNP)";
+"%lld parts have no number yet. Annotate the schematic first." = "%lld componentes aún no tienen número. Anota primero el esquema.";
+"Bill of materials" = "Lista de materiales";
+"Equal parts on one line" = "Componentes iguales en una línea";
+"Leave out parts that are not fitted (DNP)" = "Omitir los componentes que no se montan (DNP)";
 "%@ has unsaved edits." = "%@ tiene cambios sin guardar.";
 "%@ was changed in another app or on another device after you opened it. Saving here would replace that version." = "%@ se cambió en otra app o en otro dispositivo después de abrirlo. Guardar aquí reemplazaría esa versión.";
 "%@ was changed in another app or on another device, for example through iCloud Drive or OneDrive." = "%@ se cambió en otra app o en otro dispositivo, por ejemplo a través de iCloud Drive u OneDrive.";

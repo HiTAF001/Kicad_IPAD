@@ -828,5 +828,13 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Save as a KiCad folder" -> R.string.t_save_as_a_kicad_folder
     "KiCad would miss this" -> R.string.t_kicad_would_miss_this
     "A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." -> R.string.t_a_netloom_file_holds_the_whole_kicad_project_unc
+    "Bill of materials" -> R.string.t_bill_of_materials
+    "Equal parts on one line" -> R.string.t_equal_parts_on_one_line
+    "Leave out parts that are not fitted (DNP)" -> R.string.t_leave_out_parts_that_are_not_fitted_dnp
+    "Not fitted (DNP)" -> R.string.t_not_fitted_dnp
+    "%lld parts, %lld lines" -> R.string.t_parts_lines
+    "%lld parts have no number yet. Annotate the schematic first." -> R.string.t_parts_have_no_number_yet_annotate_the_schematic_
+    "There are no parts to list." -> R.string.t_there_are_no_parts_to_list
+    "Tap a line to find its parts on the schematic." -> R.string.t_tap_a_line_to_find_its_parts_on_the_schematic
     else -> null
 }
