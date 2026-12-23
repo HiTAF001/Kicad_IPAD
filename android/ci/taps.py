@@ -383,6 +383,17 @@ def board_tools():
     start("board tools", *sample("pic_programmer", "--es", "demo", "edit"), until="Finish editing")
     inside("editing")
     picture("editing")
+
+    # a long press tells the name of a tool and does not use it
+    undo = named("Undo:*")
+
+    if undo:
+        x, y = map(str, undo.middle)
+        touch("swipe", x, y, x, y, "900")
+        picture("tool-name")
+        used = named("Redo:*") is not None
+        note(f"a long press {'uses the tool' if used else 'only tells its name'}", bad=used)
+
     tap("Undo:*", "Redo:*", "undo")
     tap("Redo:*", "Undo:*", "redo")
 
