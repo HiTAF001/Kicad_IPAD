@@ -2631,22 +2631,127 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
 }
 
 
+/// The room a library footprint takes around its origin.
+static BBox footprintRoom( const std::string& aText )
+{
+    Board probe;
+
+    try
+    {
+        LoadFootprintFile( probe, aText.data(), aText.size() );
+    }
+    catch( const std::exception& )
+    {
+        probe.footprints.clear();
+    }
+
+    BBox box;
+
+    if( probe.footprints.empty() )
+        box.add( Pt( 0, 0 ), 2.5 );
+    else
+        box = probe.footprints[0].localBox;
+
+    return box;
+}
+
+
+/// Puts the footprints that are added in rows below the board, in the order of the schematic, so that
+/// none lies on another one. Without an outline they go below what is there, on an empty board into the
+/// middle of the page.
+static void layOutNewFootprints( PcbUpdate& aPlan, const Board& aBoard )
+{
+    const double gapX = 1.5, gapY = 3.0; // the names above and below need room too
+    const double grid = 0.5;
+
+    BBox   board = aBoard.OutlineBBox();
+    double area = 0, widest = 0;
+
+    if( !board.valid() )
+        board = aBoard.ContentBBox();
+
+    for( const PcbUpdate::MissingFootprint& m : aPlan.missing )
+    {
+        if( m.footprint.libText.empty() )
+            continue;
+
+        const double w = m.box.maxX - m.box.minX + gapX;
+        area += w * ( m.box.maxY - m.box.minY + gapY );
+        widest = std::max( widest, w );
+    }
+
+    if( area <= 0 )
+        return;
+
+    const bool   empty = !board.valid();
+    const double limit = std::max( { widest, std::sqrt( area ) * 1.4, empty ? 0.0 : board.maxX - board.minX } );
+    const double centre = empty ? 297.0 / 2 : ( board.minX + board.maxX ) / 2; // of an A4 page
+    double       top = empty ? 0.0 : board.maxY;
+
+    // parts of an update before this one may still wait there
+    for( const Footprint& f : aBoard.footprints )
+    {
+        for( const Pt& corner : { Pt( f.localBox.minX, f.localBox.minY ), Pt( f.localBox.maxX, f.localBox.minY ),
+                                  Pt( f.localBox.minX, f.localBox.maxY ), Pt( f.localBox.maxX, f.localBox.maxY ) } )
+        {
+            top = std::max( top, f.pos.y + RotatePt( corner, f.angle ).y );
+        }
+    }
+
+    std::vector<NewFootprint*> placed;
+    size_t                     n = 0;
+    top += empty ? 0.0 : 5.0;
+
+    while( n < aPlan.missing.size() )
+    {
+        std::vector<PcbUpdate::MissingFootprint*> row;
+        double                                    width = 0, height = 0;
+
+        for( ; n < aPlan.missing.size(); ++n )
+        {
+            PcbUpdate::MissingFootprint& m = aPlan.missing[n];
+
+            if( m.footprint.libText.empty() )
+                continue;
+
+            const double w = m.box.maxX - m.box.minX + gapX;
+
+            if( !row.empty() && width + w > limit )
+                break;
+
+            row.push_back( &m );
+            width += w;
+            height = std::max( height, m.box.maxY - m.box.minY );
+        }
+
+        double x = centre - ( width - gapX ) / 2;
+
+        for( PcbUpdate::MissingFootprint* m : row )
+        {
+            m->footprint.pos = Pt( std::round( ( x - m->box.minX ) / grid ) * grid,
+                                   std::round( ( top - m->box.minY ) / grid ) * grid );
+            placed.push_back( &m->footprint );
+            x += m->box.maxX - m->box.minX + gapX;
+        }
+
+        top += height + gapY;
+    }
+
+    if( !empty )
+        return;
+
+    const double shift = std::round( ( 210.0 - top + gapY ) / 2 / grid ) * grid;
+
+    for( NewFootprint* f : placed )
+        f->pos.y += shift;
+}
+
+
 void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
                                const std::function<std::string( const std::string& )>& aLoad )
 {
     if( aPlan.incomplete )
         return;
-
-    // KiCad (estimateFootprintInsertionPosition): below the board outline, the page centre on
-    // an empty board, else the origin
-    Pt   where( 0, 0 );
-    BBox box = aBoard.OutlineBBox();
-
-    if( box.valid() )
-        where = Pt( ( box.minX + box.maxX ) / 2, box.maxY + 10 );
-    else if( aBoard.footprints.empty() && aBoard.tracks.empty() && aBoard.arcs.empty() && aBoard.vias.empty()
-             && aBoard.zones.empty() && aBoard.shapes.empty() && aBoard.texts.empty() )
-        where = Pt( 297.0 / 2, 210.0 / 2 ); // A4
 
     std::set<std::string> known;
 
@@ -2685,8 +2790,8 @@ void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
             continue;
         }
 
+        m.box = footprintRoom( text );
         nf.libText = std::move( text );
-        nf.pos = where;
         UpdateLine& line = aPlan.lines[(size_t) m.line];
         line.kind = UpdateKind::ADD_FOOTPRINT;
         line.severity = UpdateSeverity::ACTION;
@@ -2715,6 +2820,8 @@ void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
             }
         }
     }
+
+    layOutNewFootprints( aPlan, aBoard );
 
     if( keep.empty() )
         return;

@@ -66,7 +66,7 @@ final class ScreenTests: NetloomTests {
 
     private func onTheStartScreen() {
         start()
-        XCTAssertTrue(button("New board").waitForExistence(timeout: 40))
+        XCTAssertTrue(button("New project").waitForExistence(timeout: 40))
         sleep(1)
     }
 
@@ -97,8 +97,8 @@ final class ScreenTests: NetloomTests {
             close("Projects and locations")
         }
 
-        if tap(button("New board"), "New board", brings: bar("New board")) {
-            close("New board")
+        if tap(button("New project"), "New project", brings: bar("New project")) {
+            close("New project")
         }
 
         if tap(button("Help"), "Help", brings: bar("Help")) {
@@ -106,13 +106,98 @@ final class ScreenTests: NetloomTests {
         }
     }
 
-    // MARK: A board from nothing
+    // MARK: From nothing
+
+    /// Looks for something in a library window and takes the first that is found.
+    private func take(_ title: String, search field: String, _ text: String, _ button: String, brings result: XCUIElement) -> Bool {
+        let search = app.textFields[field].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "\(title): nothing to search with")
+        search.tap()
+        search.typeText(text)
+        let ok = bar(title).buttons[button].firstMatch
+        let ready = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: ok)
+        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 20), .completed, "\(text) is not found")
+        sleep(2)
+        picture("\(title) \(text)")
+        return tap(ok, "\(button) \(text)", brings: result)
+    }
+
+    /// The way of someone who never had a project: a name, two parts on the empty schematic, their footprints,
+    /// a wire, the board with its size, the files for the factory, and saved as one file.
+    func testNewProject() {
+        let out = ["Start screen", "More", "Save", "Finish editing"]
+        onTheStartScreen()
+
+        guard tap(button("New project"), "New project", brings: bar("New project")) else { return }
+
+        let name = app.textFields["Project name"].firstMatch
+        name.tap()
+        name.typeText("Lamp")
+
+        guard tap(bar("New project").buttons["Create"].firstMatch, "Create", brings: app.staticTexts["The schematic is empty"])
+        else { return }
+
+        inside("empty schematic", out)
+
+        for part in ["D1", "D2"] {
+            if part == "D2" {
+                tap(button("Add"), "Add", brings: button("Add symbol"))
+            }
+
+            guard tap(button("Add symbol"), "Add symbol for \(part)", brings: bar("Add symbol")),
+                  take("Add symbol", search: "Search symbols", "LED", "Place", brings: begins("Undo: Add \(part)")),
+                  tap(button("Choose footprint"), "Choose footprint for \(part)", brings: button("Choose from library")),
+                  tap(button("Choose from library"), "Choose from library", brings: bar("Choose footprint")),
+                  take("Choose footprint", search: "Search footprints", "LED_D5.0mm", "Choose", brings: bar("Symbol fields"))
+            else { return }
+
+            bar("Symbol fields").buttons["Apply"].firstMatch.tap()
+            sleep(2)
+            XCTAssertFalse(button("Choose footprint").exists, "\(part) still has no footprint")
+            inside(part, out)
+        }
+
+        updateToBoard(out)
+    }
+
+    /// "Update PCB from schematic" out of the schematic: the board's size, its parts, and what comes after.
+    private func updateToBoard(_ out: [String]) {
+        openMenu("Update PCB from schematic")
+        let update = bar("Update PCB from schematic")
+        XCTAssertTrue(update.buttons["Continue"].firstMatch.waitForExistence(timeout: 20), "it does not ask for the board's size")
+        picture("board-start")
+
+        guard tap(update.buttons["Continue"].firstMatch, "Continue", brings: update.buttons["Update PCB"].firstMatch)
+        else { return }
+
+        let changes = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Changes to make'")).firstMatch
+        XCTAssertTrue(changes.waitForExistence(timeout: 20), "no changes to make")
+
+        guard tap(update.buttons["Update PCB"].firstMatch, "Update PCB", brings: begins("Undo: Update PCB")) else { return }
+
+        inside("new board", out)
+        openMenu("Fabrication files")
+        XCTAssertTrue(bar("Fabrication files").waitForExistence(timeout: 20), "no files for the factory")
+        sleep(4)
+        picture("fabrication")
+        close("Fabrication files")
+
+        guard tap(button("Save (unsaved changes)"), "Save", brings: button("Save as one file")) else { return }
+
+        button("Save as one file").tap()
+        XCTAssertTrue(saveHere("new-project"))
+    }
 
     func testNewBoard() {
         onTheStartScreen()
 
-        guard tap(button("New board"), "New board", brings: bar("New board")) else { return }
+        guard tap(button("New project"), "New project", brings: bar("New project")) else { return }
 
+        let only = app.switches["Board only, without a schematic"].firstMatch
+        XCTAssertTrue(only.waitForExistence(timeout: 5), "no choice for a board alone")
+        only.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        sleep(1)
+        picture("board-only")
         button("Create").tap()
         XCTAssertTrue(button("Search").waitForExistence(timeout: 30), "no board")
         sleep(2)

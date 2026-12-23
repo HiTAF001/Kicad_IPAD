@@ -163,6 +163,7 @@ struct PcbUpdate
     {
         int          line = -1; ///< its line in lines
         NewFootprint footprint; ///< libText empty = not found
+        BBox         box;       ///< the room it takes around its origin, once it is found
     };
 
     std::vector<MissingFootprint> missing;
@@ -194,8 +195,8 @@ SchPcbMatch MatchSchematicToBoard( const Schematic& aSch, const Board& aBoard );
 void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan );
 
 /// Give missing footprints their library text: aLoad("Lib:Name") returns the .kicad_mod text or
-/// "" when the library has none. Found ones become ADD_FOOTPRINT actions, placed like KiCad
-/// places new footprints (below the board outline), with the nets their pins need.
+/// "" when the library has none. Found ones become ADD_FOOTPRINT actions, placed side by side below
+/// the board outline and what already lies there, with the nets their pins need.
 void ResolveMissingFootprints( PcbUpdate& aPlan, const Board& aBoard,
                                const std::function<std::string( const std::string& )>& aLoad );
 

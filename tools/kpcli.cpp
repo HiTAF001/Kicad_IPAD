@@ -3507,9 +3507,9 @@ static int cmdNewProject( const char* aFolder, const char* aName )
 }
 
 
-/// kpcli newprojecttest <symbols.kicad_sym>: a project from scratch, parts placed on its sheet, up to the
-/// board's layers and outline.
-static int cmdNewProjectTest( const char* aSymbols )
+/// kpcli newprojecttest <symbols.kicad_sym> <footprint.kicad_mod>: a project from scratch, parts placed on
+/// its sheet, the board's layers and outline, and the parts put on the board.
+static int cmdNewProjectTest( const char* aSymbols, const char* aFootprint )
 {
     int  failed = 0;
     char err[512] = { 0 };
@@ -3582,6 +3582,61 @@ static int cmdNewProjectTest( const char* aSymbols )
     }
 
     check( count > 0 && boxes[0][0] < 148.59 && boxes[0][2] > 148.59, "the first one in the middle" );
+
+    for( int32_t i = 0; i < count; ++i )
+    {
+        check( kp_sch_edit_set_field( sch, sheet, i, "Footprint", "Test:Test_DIP", err, sizeof( err ) ) != 0, "choose a footprint" );
+        kp_board_free( sheet );
+        sheet = kp_sch_doc_board( sch, 0, err, sizeof( err ) );
+    }
+
+    // on a board of its size, on a wide one, and on one without an outline
+    std::string footprint;
+    check( readFile( aFootprint, footprint ), "a footprint to place" );
+
+    for( double side : { 30.0, 200.0, 0.0 } )
+    {
+        const std::string what = " on a board of " + std::to_string( (int) side ) + " mm";
+        text = kp_fab_input_data( files, 2, &length );
+        kp_doc*   pcb = kp_doc_create( text, length, err, sizeof( err ) );
+        kp_board* board = kp_board_load_doc( pcb, err, sizeof( err ) );
+
+        if( side > 0 )
+        {
+            check( kp_edit_start_board( pcb, board, 2, side, 30, err, sizeof( err ) ) != 0, "start the board" );
+            kp_board_free( board );
+            board = kp_board_load_doc( pcb, err, sizeof( err ) );
+        }
+
+        kp_pcb_update* update = kp_sch_pcb_plan( sheet, board );
+        kp_pcb_update_set_footprint( update, board, "Test:Test_DIP", footprint.data(), footprint.size() );
+        check( kp_edit_apply_pcb_update( pcb, board, update, err, sizeof( err ) ) != 0, "put the parts" + what );
+        kp_pcb_update_free( update );
+        kp_board_free( board );
+        board = kp_board_load_doc( pcb, err, sizeof( err ) );
+        check( kp_board_footprint_count( board ) == count, "every part" + what );
+        boxes.clear();
+
+        for( int32_t i = 0; i < kp_board_footprint_count( board ); ++i )
+        {
+            kp_item item {};
+            item.type = KP_ITEM_FOOTPRINT;
+            item.index = i;
+            item.net = -1;
+            std::array<double, 4> a {};
+            check( kp_board_item_bounds( board, &item, 0, &a[0], &a[1], &a[2], &a[3] ) != 0, "the part's place" );
+
+            for( const std::array<double, 4>& b : boxes )
+                check( a[0] >= b[2] || a[2] <= b[0] || a[1] >= b[3] || a[3] <= b[1], "part " + std::to_string( i + 1 ) + " lies on another" + what );
+
+            check( side <= 0 || a[1] > 105 + 15, "part " + std::to_string( i + 1 ) + " below the outline" + what );
+            boxes.push_back( a );
+        }
+
+        kp_board_free( board );
+        kp_doc_free( pcb );
+    }
+
     kp_board_free( sheet );
     kp_sch_doc_free( sch );
     kp_libpack_text_free( symbol );
@@ -7670,8 +7725,8 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "newproject" ) )
         return cmdNewProject( argv[2], argv[3] );
 
-    if( argc >= 3 && !strcmp( argv[1], "newprojecttest" ) )
-        return cmdNewProjectTest( argv[2] );
+    if( argc >= 4 && !strcmp( argv[1], "newprojecttest" ) )
+        return cmdNewProjectTest( argv[2], argv[3] );
 
     if( argc >= 3 && !strcmp( argv[1], "newboard" ) )
     {

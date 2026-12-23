@@ -7,20 +7,25 @@ A screenshot shows a button, only a tap shows that it does something. After the 
 buttons one gets out with have to be on the screen. Everything goes through what the system says about the
 screen (uiautomator), so a button without a name is found out too.
 
-    taps.py OUT_DIR
+    taps.py OUT_DIR [PART ...]
+
+On a telephone: NETLOOM_TAPS_PKG names the build beside the user's own, only the parts named are run, and
+nothing outside of that app is touched.
 """
+import os
 import pathlib
 import re
+import struct
 import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG = "io.github.hitaf001.netloom"
-ACT = PKG + "/.MainActivity"
+PKG = os.environ.get("NETLOOM_TAPS_PKG", "io.github.hitaf001.netloom")
+ACT = PKG + "/io.github.hitaf001.netloom.MainActivity"
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 WAYS_OUT = ["Start screen", "More", "Save", "Finish editing"]
-WIDTH, HEIGHT = 1080, 2400  # of the emulator
+WIDTH, HEIGHT = map(int, os.environ.get("NETLOOM_TAPS_SIZE", "1080x2400").split("x"))  # of the emulator
 NO_SELECTION = "Editing: select*"  # what the hint says while nothing is selected
 
 failures = []
@@ -73,8 +78,17 @@ def elements_of(node, enabled=True):
         yield from elements_of(child, enabled)
 
 
+def front():
+    """The app in front, as the system names it."""
+    said = adb("shell", "dumpsys", "window").decode("utf-8", "replace")
+    return next((line for line in said.splitlines() if "mFocusedApp" in line), "")
+
+
 def screen():
     """What is on the screen now; the system cannot say it while something moves."""
+    if sys.argv[2:] and PKG not in front():
+        sys.exit("another app is in front: stopped")
+
     for _ in range(6):
         adb("shell", "rm", "-f", "/sdcard/ui.xml")
         said = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", "2>&1")
@@ -128,7 +142,9 @@ def reach(name):
     if named("Finish editing", elements) and tool:
         y = tool.middle[1]
 
-        for a, b in [(700, 200)] * 5 + [(200, 700)] * 10:
+        right, left = WIDTH * 2 // 3, WIDTH // 5
+
+        for a, b in [(right, left)] * 5 + [(left, right)] * 10:
             swipe(a, y, b, y)
             found = named(name)
 
@@ -138,7 +154,7 @@ def reach(name):
         a, b, c, d = elements[len(elements) // 2].box
 
         for _ in range(4):
-            swipe((a + c) // 2, 1700, (a + c) // 2, 900)
+            swipe((a + c) // 2, HEIGHT * 7 // 10, (a + c) // 2, HEIGHT * 2 // 5)
             found = named(name)
 
             if found:
@@ -202,8 +218,9 @@ def start(title, *extras, until="Search"):
     section = title
     adb("shell", "am", "force-stop", PKG)
 
-    for window in ("com.android.documentsui", "com.google.android.documentsui"):  # a folder window left open
-        adb("shell", "am", "force-stop", window)
+    if not sys.argv[2:]:
+        for window in ("com.android.documentsui", "com.google.android.documentsui"):  # a folder window left open
+            adb("shell", "am", "force-stop", window)
 
     adb("shell", "am", "start", "-W", "-n", ACT, *extras)
 
@@ -228,8 +245,8 @@ def start_screen():
     start("start", until="Open files")
     picture("start")
 
-    if tap("New board", "Create"):
-        tap("Cancel", "Open files", "cancel the new board")
+    if tap("New project", "Create"):
+        tap("Cancel", "Open files", "cancel the new project")
 
     if tap("New part", "Empty footprint"):
         tap("Cancel", "Open files", "cancel the new part")
@@ -455,7 +472,7 @@ def sheets_and_buses():
 
 def page_settings():
     start("page", *sample("pic_programmer_sch", "--es", "demo", "page"), until="Title block")
-    inside("page settings")
+    inside("page settings", ["Close", "Apply"])
 
     if tap("Portrait", "Portrait", "turn the page"):
         picture("page")
@@ -518,6 +535,120 @@ def project_folder():
     new = adb("shell", "cat", f"{FOLDER}/Power.kicad_sch").decode("utf-8", "replace")
     note("the new file is a schematic", bad=not new.startswith("(kicad_sch"))
     note("the other sheet is as it was", bad=adb("shell", "cat", f"{FOLDER}/pic_sockets.kicad_sch") != before)
+
+
+def search(field, text):
+    """Types into a search field; the keyboard may not push the buttons of the window off the screen."""
+    press(wait(field))
+    time.sleep(1)
+    type_text(text)
+    time.sleep(2)
+    cancel = named("Cancel")
+    top = cancel.box[1] if cancel else 0
+    note(f"{field}: the buttons stay {'on the screen' if top > 0.045 * HEIGHT else 'UNDER THE STATUS BAR'} ({top})",
+         bad=top <= 0.045 * HEIGHT)
+
+
+def new_project():
+    """From nothing to a board with its parts, the way of someone who never had a project."""
+    start("new project", until="Open files")
+
+    if not tap("New project", "Project name"):
+        return
+
+    press(named("Project name"))
+    type_text("Lamp")
+
+    if not tap("Create", "The schematic is empty"):
+        return
+
+    inside("empty schematic")
+    picture("new-schematic")
+
+    for part in ("D1", "D2"):
+        if part == "D1":
+            tap("Add symbol", "Search symbols")
+            search("Search symbols", "LED")
+        else:  # what was looked for is still there
+            tap("Add", "Add symbol")
+            tap("Add symbol", "Place", "a second symbol")
+
+        if not tap("Place", f"Undo: Add {part}*", f"place {part}"):
+            return
+
+        picture(f"new-{part}")
+        tap("Choose footprint", "Choose from library")
+        tap("Choose from library", "Choose")
+
+        if part == "D1":
+            search("Search footprints", "LED_D5.0mm")
+
+        tap("Choose", "Apply", "take the footprint")
+        tap("Apply", "Undo:*", "apply the footprint")
+
+        if wait("Choose footprint", 1):
+            note(f"{part} still has no footprint", bad=True)
+
+    wire_between()
+    menu("Update PCB from schematic", "Copper layers")
+    picture("new-board-start")
+
+    if not tap("Continue", "Changes to make:*"):
+        return
+
+    picture("new-changes")
+    lines = [e.name for e in screen()]
+    joined = any("Net-(D1-K)" in line for line in lines)
+    note(f"the two parts are joined: {joined}", bad=not joined)
+
+    if tap("Update PCB", "Undo: Update PCB*", "put the parts on the board"):
+        time.sleep(1)
+        picture("new-board")
+        inside("new board")
+        menu("Fabrication files", "Close")
+        picture("new-fabrication")
+
+
+def symbol_lines():
+    """Where long level lines in the colour of symbols are on the screen, a LED with its two pins being one:
+    left end, right end, height."""
+    raw = adb("exec-out", "screencap")
+    width, height = struct.unpack("<II", raw[:8])
+    data = raw[len(raw) - width * height * 4:]
+    found = []
+
+    for y in range(height // 8, height * 9 // 10, 2):
+        row = data[y * width * 4:(y + 1) * width * 4]
+        marks = "".join("#" if r in range(100, 160) and g < 30 and b < 30 else "." for r, g, b in
+                        zip(row[0::4], row[1::4], row[2::4]))
+
+        for run in re.finditer(r"#{%d,}" % (width // 5), marks):
+            if not found or y - found[-1][2] > 20:
+                found.append((run.start(), run.end(), y))
+
+    return found
+
+
+def wire_between():
+    """Joins the left pins of the two parts, which lie one below the other."""
+    tap("Close", "Finish editing", "close the card")
+    adb("shell", "input", "swipe", *map(str, (WIDTH // 2, HEIGHT * 2 // 5, WIDTH // 2, HEIGHT * 7 // 10, 600)))
+    time.sleep(1)
+    lines = symbol_lines()
+
+    if len(lines) != 2:
+        note(f"two parts have to be there: {lines}", bad=True)
+        return
+
+    if not tap("Draw wire", "Draw wire"):
+        return
+
+    (x, _, y1), (_, _, y2) = lines
+    adb("shell", "input", "swipe", *map(str, (x + 2, y1, x + 2, y2, 900)))
+    drawn = wait("Undo: Add wire*") is not None
+    note(f"a wire from pin to pin: {'works' if drawn else 'does nothing'}", bad=not drawn)
+    picture("new-wire")
+    tap("Draw wire", "Draw wire", "stop the wire")
 
 
 def schematic_tools():
@@ -601,12 +732,19 @@ def recovery():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    # Android explains full screen once, in a window of its own that lies before the app's
-    adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
-    fresh()
+
+    if sys.argv[2:]:
+        adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "current", "--locales", "en")
+    else:
+        # Android explains full screen once, in a window of its own that lies before the app's
+        adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
+        fresh()
 
     for part in (start_screen, one_window, bars, view_3d, board_tools, tune_length, logo, voltage_drop, schematic_tools,
-                 sheets_and_buses, page_settings, project_folder, parts, recovery):
+                 sheets_and_buses, page_settings, project_folder, parts, new_project, recovery):
+        if sys.argv[2:] and part.__name__ not in sys.argv[2:]:
+            continue
+
         try:
             part()
         except Exception as error:  # the other parts still have something to say
