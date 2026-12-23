@@ -52,6 +52,7 @@ struct ContentView: View {
     @State private var canvasFrame: CGRect = .zero
     @State private var topBarMaxY: CGFloat = 0
     @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.colorScheme) private var colorScheme
 
     /// An iPhone upright: the top bar has room for seven buttons, the others are in the More menu only.
     private var isNarrow: Bool { widthClass == .compact }
@@ -242,6 +243,7 @@ struct ContentView: View {
                     loadingOverlay
                 }
             }
+            .environment(\.overLightCanvas, !store.show3D && store.board?.hasLightBackground == true)
             .onPreferenceChange(CanvasFrameKey.self) { frame in
                 if abs(frame.minY - canvasFrame.minY) > 0.5 || abs(frame.maxY - canvasFrame.maxY) > 0.5 {
                     canvasFrame = frame
@@ -363,6 +365,7 @@ struct ContentView: View {
                 OutlineSheet()
                     .environmentObject(store)
                     .presentationDetents([.medium, .large])
+                    .opaquePresentation()
             }
             .sheet(isPresented: $store.showLibrary) {
                 FootprintBrowserSheet()
@@ -376,6 +379,7 @@ struct ContentView: View {
                 AnnotateSchematicSheet()
                     .environmentObject(store)
                     .presentationDetents([.medium])
+                    .opaquePresentation()
             }
             .sheet(isPresented: $store.showPcbUpdate) {
                 PcbUpdateSheet()
@@ -392,12 +396,15 @@ struct ContentView: View {
                     case .fields:
                         FieldEditSheet()
                             .presentationDetents([.medium, .large])
+                            .opaquePresentation()
                     case .trackWidth:
                         TrackWidthSheet()
                             .presentationDetents([.medium, .large])
+                            .opaquePresentation()
                     case .via:
                         ViaSheet()
                             .presentationDetents([.medium, .large])
+                            .opaquePresentation()
                     case .zoneProperties:
                         ZonePropertiesSheet()
                     case .textProperties:
@@ -405,9 +412,11 @@ struct ContentView: View {
                     case .shapeProperties:
                         ShapePropertiesSheet()
                             .presentationDetents([.medium, .large])
+                            .opaquePresentation()
                     case .schLabel:
                         SchematicLabelSheet()
                             .presentationDetents([.medium])
+                            .opaquePresentation()
                     }
                 }
                 .environmentObject(store)
@@ -692,6 +701,8 @@ struct ContentView: View {
                 LayerPanel()
                     .environmentObject(store)
                     .frame(minWidth: 340, idealWidth: 360, minHeight: 520, idealHeight: 700)
+                    .environment(\.colorScheme, colorScheme) // not the one of the bar
+                    .opaquePresentation()
             }
 
             NamedIconButton(String(localized: "Search"),

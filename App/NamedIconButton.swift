@@ -7,8 +7,16 @@ import SwiftUI
 struct FloatingBarBackground<S: Shape>: ViewModifier {
     let shape: S
 
-    @ViewBuilder
+    @Environment(\.overLightCanvas) private var overLightCanvas
+    @Environment(\.colorScheme) private var colorScheme
+
     func body(content: Content) -> some View {
+        surface(content)
+            .environment(\.colorScheme, overLightCanvas ? .light : colorScheme)
+    }
+
+    @ViewBuilder
+    private func surface(_ content: Content) -> some View {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content.glassEffect(.regular, in: shape)
@@ -28,7 +36,31 @@ struct FloatingBarBackground<S: Shape>: ViewModifier {
     }
 }
 
+private struct OverLightCanvasKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The bars float over a light drawing (a schematic sheet, a symbol): they are light there in the dark
+    /// theme too, as white icons on glass over a white sheet could hardly be seen.
+    var overLightCanvas: Bool {
+        get { self[OverLightCanvasKey.self] }
+        set { self[OverLightCanvasKey.self] = newValue }
+    }
+}
+
 extension View {
+    /// An opaque sheet or popover. iOS 26 makes those that cover a part of the screen of glass, and their
+    /// coloured texts could hardly be read over a board.
+    @ViewBuilder
+    func opaquePresentation() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationBackground(Color(uiColor: .systemGroupedBackground))
+        } else {
+            self
+        }
+    }
+
     /// Floating glass/material capsule surface used by the top bar, tool bars and hint pill.
     func floatingBarSurface() -> some View {
         modifier(FloatingBarBackground(shape: Capsule()))

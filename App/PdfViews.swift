@@ -62,6 +62,42 @@ struct PdfOutput: Sendable {
 
 // MARK: - Preview
 
+/// Shows whole pages. PDFKit scales a row of pages to the height of the view, and a telephone cut off
+/// their right side.
+private final class WholePagesView: PDFView {
+    private var fitted = CGSize.zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        if bounds.size != fitted {
+            fit()
+        }
+    }
+
+    func fit() {
+        guard let document, bounds.width > 0, bounds.height > 0 else { return }
+
+        var page = CGSize.zero
+
+        for k in 0..<document.pageCount {
+            let size = document.page(at: k)?.bounds(for: displayBox).size ?? .zero
+            page = CGSize(width: max(page.width, size.width), height: max(page.height, size.height))
+        }
+
+        guard page.width > 0, page.height > 0 else { return }
+
+        let margins = pageBreakMargins
+        let scale = min(bounds.width / (page.width + margins.left + margins.right),
+                        bounds.height / (page.height + margins.top + margins.bottom))
+        autoScales = false
+        maxScaleFactor = scale * 10
+        minScaleFactor = scale
+        scaleFactor = scale
+        fitted = bounds.size
+    }
+}
+
 /// The finished file, as any other app will show it.
 private struct PdfPreview: UIViewRepresentable {
     let data: Data
@@ -72,21 +108,20 @@ private struct PdfPreview: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    func makeUIView(context: Context) -> PDFView {
-        let view = PDFView()
+    func makeUIView(context: Context) -> WholePagesView {
+        let view = WholePagesView()
         view.displayMode = .singlePageContinuous
         view.displayDirection = .horizontal
-        view.autoScales = true
         view.backgroundColor = .secondarySystemBackground
         return view
     }
 
-    func updateUIView(_ view: PDFView, context: Context) {
+    func updateUIView(_ view: WholePagesView, context: Context) {
         guard context.coordinator.shown != data else { return }
 
         context.coordinator.shown = data
         view.document = PDFDocument(data: data)
-        view.autoScales = true
+        view.fit()
     }
 }
 

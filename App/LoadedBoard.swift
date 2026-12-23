@@ -289,6 +289,8 @@ final class LoadedBoard: @unchecked Sendable {
     let kind: BoardKind
     /// Canvas colour (dark for boards, KiCad's paper colour for schematics).
     let background: SIMD4<Float>
+    /// Drawn on a light sheet, as schematics and symbols are.
+    var hasLightBackground: Bool { background.x + background.y + background.z > 1.5 }
     /// Schematics: the open sheet and the whole hierarchy.
     let sheetIndex: Int
     let sheets: [SheetEntry]

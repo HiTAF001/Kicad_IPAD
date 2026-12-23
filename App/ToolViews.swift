@@ -351,6 +351,7 @@ struct DRCView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .opaquePresentation()
         .modifier(BoardStaysInteractive())
     }
 }
@@ -581,6 +582,7 @@ struct ERCView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .opaquePresentation()
         .modifier(BoardStaysInteractive())
     }
 }
@@ -746,5 +748,6 @@ struct FabView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .opaquePresentation()
     }
 }

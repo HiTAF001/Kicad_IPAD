@@ -1299,6 +1299,7 @@ private struct ClassNameSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .opaquePresentation()
     }
 }
 
@@ -1359,6 +1360,7 @@ private struct TrackWidthEditSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .opaquePresentation()
     }
 }
 
@@ -1431,6 +1433,7 @@ private struct ViaSizeEditSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .opaquePresentation()
     }
 }
 
@@ -1516,6 +1519,7 @@ private struct DiffPairSizeEditSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .opaquePresentation()
     }
 }
 

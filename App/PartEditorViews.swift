@@ -109,6 +109,7 @@ struct PartEditorView: View {
                 model.duplicate(columns: columns, rows: rows, dx: dx, dy: dy)
             }
             .presentationDetents([.medium])
+            .opaquePresentation()
         }
         .sheet(isPresented: $showSymbols) {
             PartSymbolList(names: model.symbolNames, current: model.name) { model.openSymbol($0) }
@@ -349,6 +350,7 @@ struct PartEditorView: View {
                     selectRect: model.selectRect)
             .overlay(alignment: .top) { hintPill }
             .overlay(alignment: .bottom) { bars }
+            .environment(\.overLightCanvas, model.board?.hasLightBackground == true)
             .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
