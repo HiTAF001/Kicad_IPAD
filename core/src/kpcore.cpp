@@ -8,6 +8,7 @@
  */
 #include "kpcore.h"
 #include "antenna.h"
+#include "archive.h"
 #include "i18n.h"
 
 #include "board.h"
@@ -321,7 +322,78 @@ extern "C" kp_board* kp_board_load( const char* data, size_t length, char* error
 struct kp_fab_input
 {
     std::vector<kp::FabInput> files;
+    std::string               packed, problems; // kp_project_pack, kp_project_check
 };
+
+extern "C" int32_t kp_data_is_zip( const char* data, size_t length )
+{
+    return data && kp::LooksLikeZip( data, length ) ? 1 : 0;
+}
+
+
+extern "C" kp_fab_input* kp_project_unpack( const char* data, size_t length, char* error, size_t error_size )
+{
+    auto        out = std::make_unique<kp_fab_input>();
+    std::string text;
+
+    try
+    {
+        if( data && kp::UnpackProject( data, length, out->files, text ) )
+            return out.release();
+    }
+    catch( const std::bad_alloc& )
+    {
+        text = kp::Tr( "The file is too large for a project." );
+    }
+
+    copyError( error, error_size, text );
+    return nullptr;
+}
+
+
+extern "C" const char* kp_project_pack( kp_fab_input* files, const char* date, size_t* length, char* error, size_t error_size )
+{
+    std::string text;
+
+    if( length )
+        *length = 0;
+
+    if( !files )
+        return nullptr;
+
+    try
+    {
+        if( kp::PackProject( files->files, date ? date : "", files->packed, text ) )
+        {
+            if( length )
+                *length = files->packed.size();
+
+            return files->packed.data();
+        }
+    }
+    catch( const std::bad_alloc& )
+    {
+        text = kp::Tr( "The file is too large for a project." );
+    }
+
+    copyError( error, error_size, text );
+    return nullptr;
+}
+
+
+extern "C" const char* kp_project_check( kp_fab_input* files )
+{
+    if( !files )
+        return "";
+
+    files->problems.clear();
+
+    for( const std::string& line : kp::CheckProject( files->files ) )
+        files->problems += ( files->problems.empty() ? "" : "\n" ) + line;
+
+    return files->problems.c_str();
+}
+
 
 extern "C" int32_t kp_data_is_fab( const char* data, size_t length )
 {

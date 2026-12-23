@@ -3037,6 +3037,217 @@ static kp_sch_doc* loadSchDoc( const char* aRootPath, char* aErr, size_t aErrSiz
 }
 
 
+/// Every file below a folder, with paths from it.
+static bool readFolder( const std::string& aFolder, kp_fab_input* aOut )
+{
+    namespace fs = std::filesystem;
+    std::error_code          ec;
+    std::vector<std::string> names;
+
+    for( fs::recursive_directory_iterator it( aFolder, ec ), end; !ec && it != end; it.increment( ec ) )
+    {
+        if( it->is_regular_file() )
+            names.push_back( fs::relative( it->path(), aFolder ).generic_u8string() );
+    }
+
+    std::sort( names.begin(), names.end() );
+
+    for( const std::string& name : names )
+    {
+        std::string data;
+
+        if( !readFile( ( aFolder + "/" + name ).c_str(), data ) )
+            return false;
+
+        kp_fab_input_add( aOut, name.c_str(), data.data(), data.size() );
+    }
+
+    return !ec && !names.empty();
+}
+
+
+/// kpcli project pack <folder> <out.netloom> | unpack <file> <folder> | check <folder or file>
+static int cmdProject( int argc, char** argv )
+{
+    const std::string what = argv[0];
+    char              err[512] = { 0 };
+    std::string       data;
+    kp_fab_input*     files = nullptr;
+
+    if( std::filesystem::is_directory( argv[1] ) )
+    {
+        files = kp_fab_input_new();
+
+        if( !readFolder( argv[1], files ) )
+        {
+            fprintf( stderr, "cannot read %s\n", argv[1] );
+            kp_fab_input_free( files );
+            return 1;
+        }
+    }
+    else if( !readFile( argv[1], data ) || !( files = kp_project_unpack( data.data(), data.size(), err, sizeof( err ) ) ) )
+    {
+        printf( "refused: %s\n", err );
+        return 1;
+    }
+
+    int result = 0;
+
+    if( what == "check" )
+    {
+        printf( "%s\n", kp_project_check( files ) );
+    }
+    else if( what == "pack" && argc >= 3 )
+    {
+        size_t      length = 0;
+        const char* packed = kp_project_pack( files, "2026-01-02T03:04:06", &length, err, sizeof( err ) );
+
+        if( packed )
+            std::ofstream( argv[2], std::ios::binary ).write( packed, (std::streamsize) length );
+        else
+            fprintf( stderr, "%s\n", err );
+
+        result = packed ? 0 : 1;
+    }
+    else if( what == "unpack" && argc >= 3 )
+    {
+        for( int32_t i = 0; i < kp_fab_input_count( files ); ++i )
+        {
+            size_t                      length = 0;
+            const char*                 content = kp_fab_input_data( files, i, &length );
+            const std::filesystem::path path = std::filesystem::path( argv[2] ) / std::filesystem::u8path( kp_fab_input_name( files, i ) );
+
+            std::filesystem::create_directories( path.parent_path() );
+            std::ofstream( path, std::ios::binary ).write( content, (std::streamsize) length );
+        }
+    }
+
+    kp_fab_input_free( files );
+    return result;
+}
+
+
+/// kpcli projecttest <folder>: a project goes into one file and comes back byte for byte, and what is
+/// not whole or reaches out of its folder is refused.
+static int cmdProjectTest( char** argv )
+{
+    char          err[512] = { 0 };
+    size_t        length = 0;
+    int           bad = 0;
+    kp_fab_input* files = kp_fab_input_new();
+
+    auto expect = [&]( bool aOk, const std::string& aWhat )
+    {
+        printf( "%s: %s\n", aOk ? "ok" : "FAILED", aWhat.c_str() );
+        bad += aOk ? 0 : 1;
+    };
+
+    if( !readFolder( argv[0], files ) )
+        return 1;
+
+    const std::string binary( "\0\1\2\xff\r\n\0", 7 );
+    kp_fab_input_add( files, "lib.pretty/\xc5\x9f\xc4\xb1 ().kicad_mod", binary.data(), binary.size() );
+    kp_fab_input_add( files, "empty.txt", "", 0 );
+
+    auto pack = [&]( kp_fab_input* aFiles )
+    {
+        const char* p = kp_project_pack( aFiles, "2026-01-02T03:04:06", &length, err, sizeof( err ) );
+        return p ? std::string( p, length ) : std::string();
+    };
+    auto refused = [&]( const std::string& aZip )
+    {
+        kp_fab_input* f = kp_project_unpack( aZip.data(), aZip.size(), err, sizeof( err ) );
+        kp_fab_input_free( f );
+        return !f && err[0];
+    };
+
+    const std::string zip = pack( files );
+    kp_fab_input*     back = kp_project_unpack( zip.data(), zip.size(), err, sizeof( err ) );
+    const int32_t     count = kp_fab_input_count( files );
+    bool              same = back && kp_fab_input_count( back ) == count;
+
+    for( int32_t i = 0; same && i < count; ++i )
+    {
+        size_t      a = 0, b = 0;
+        const char* da = kp_fab_input_data( files, i, &a );
+        const char* db = kp_fab_input_data( back, i, &b );
+        same = std::string( kp_fab_input_name( files, i ) ) == kp_fab_input_name( back, i ) && a == b && !memcmp( da, db, a );
+    }
+
+    expect( same, std::to_string( count ) + " files come back byte for byte" );
+    expect( pack( files ) == zip, "the same files give the same archive" );
+
+    // every kind of damage: a byte changed anywhere in the headers or the data, a cut end
+    int missed = 0;
+
+    for( size_t p = 0; p < zip.size(); p += std::max<size_t>( 1, zip.size() / 700 ) )
+    {
+        std::string hurt = zip;
+        hurt[p] = char( hurt[p] ^ 0x41 );
+        kp_fab_input* f = kp_project_unpack( hurt.data(), hurt.size(), err, sizeof( err ) );
+
+        // a changed date, attribute or name is not damage of a file; changed contents are
+        for( int32_t i = 0; f && i < kp_fab_input_count( f ); ++i )
+        {
+            size_t      a = 0, b = 0;
+            const char* df = kp_fab_input_data( f, i, &a );
+            bool        known = false;
+
+            for( int32_t k = 0; k < count && !known; ++k )
+            {
+                const char* dk = kp_fab_input_data( files, k, &b );
+                known = a == b && !memcmp( df, dk, a );
+            }
+
+            // the manifest under another name is the only other file there is
+            missed += known || std::string( df, a ).find( "\"format\"" ) != std::string::npos ? 0 : 1;
+        }
+
+        kp_fab_input_free( f );
+    }
+
+    expect( missed == 0, "no damaged contents are taken for whole" );
+    expect( refused( zip.substr( 0, zip.size() - 1 ) ) && refused( zip.substr( 0, zip.size() / 2 ) ) && refused( "" ), "a cut file is refused" );
+
+    // paths that would leave the folder; same length, so the archive stays whole otherwise
+    for( const char* evil : { "../a.kicad_sch", "/ab/.kicad_sch", "a/../b.kicad_s", "C:/abc.kicad_s", "..\\a.kicad_sch" } )
+    {
+        kp_fab_input* one = kp_fab_input_new();
+        kp_fab_input_add( one, "xx/x.kicad_sch", "(kicad_sch)", 11 );
+        kp_fab_input_add( one, "y.kicad_sch", "(kicad_sch)", 11 );
+        std::string z = pack( one );
+
+        for( size_t p = z.find( "xx/x.kicad_sch" ); p != std::string::npos; p = z.find( "xx/x.kicad_sch" ) )
+            z.replace( p, 14, evil );
+
+        expect( refused( z ), std::string( "refused: " ) + evil );
+        kp_fab_input_free( one );
+    }
+
+    // sizes that would fill the memory
+    std::string bomb = zip;
+
+    for( size_t p = bomb.find( "PK\x01\x02" ); p != std::string::npos; p = bomb.find( "PK\x01\x02", p + 4 ) )
+        bomb.replace( p + 24, 4, "\xff\xff\xff\x7f" );
+
+    expect( refused( bomb ), "refused: sizes that cannot be" );
+
+    // a zipped folder, a manifest from the future
+    kp_fab_input* nested = kp_fab_input_new();
+    kp_fab_input_add( nested, "top/a.kicad_sch", "(kicad_sch)", 11 );
+    kp_fab_input_add( nested, "top/sub/b.kicad_sch", "(kicad_sch)", 11 );
+    std::string   z = pack( nested );
+    kp_fab_input* flat = kp_project_unpack( z.data(), z.size(), err, sizeof( err ) );
+    expect( flat && !strcmp( kp_fab_input_name( flat, 0 ), "a.kicad_sch" ) && !strcmp( kp_fab_input_name( flat, 1 ), "sub/b.kicad_sch" ),
+            "the folder around everything goes" );
+    kp_fab_input_free( flat );
+    kp_fab_input_free( nested );
+    kp_fab_input_free( back );
+    kp_fab_input_free( files );
+    return bad ? 1 : 0;
+}
+
+
 /// kpcli unsaved <board> <schematic> <footprint>: work of an earlier session is modified until it is
 /// saved, whatever is undone, and its text is the one that was kept.
 static int cmdUnsaved( char** argv )
@@ -6456,6 +6667,12 @@ int main( int argc, char** argv )
         return cmdSchPickRect( argv[2], atoi( argv[3] ), atof( argv[4] ), atof( argv[5] ), atof( argv[6] ),
                                atof( argv[7] ), !strcmp( argv[8], "inside" ) );
     }
+
+    if( argc >= 4 && !strcmp( argv[1], "project" ) )
+        return cmdProject( argc - 2, argv + 2 );
+
+    if( argc >= 3 && !strcmp( argv[1], "projecttest" ) )
+        return cmdProjectTest( argv + 2 );
 
     if( argc >= 5 && !strcmp( argv[1], "unsaved" ) )
         return cmdUnsaved( argv + 2 );

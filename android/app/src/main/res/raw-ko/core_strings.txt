@@ -22,6 +22,19 @@ The value must be between {0} and {1}	값은 {0}에서 {1} 사이여야 합니�
 The edit could not be made.	편집할 수 없습니다.
 The antenna could not be calculated: {0}	안테나를 계산할 수 없습니다: {0}
 This version cannot calculate fields	이 버전은 전자기장을 계산할 수 없습니다
+The zip archive is damaged	ZIP 압축 파일이 손상되었습니다
+The file is too large for a project.	파일이 프로젝트로 쓰기에 너무 큽니다.
+The file is protected with a password.	파일이 암호로 보호되어 있습니다.
+This file name cannot be stored: {0}	이 파일 이름은 저장할 수 없습니다: {0}
+The project was saved by a newer version of Netloom.	이 프로젝트는 더 새로운 버전의 Netloom에서 저장되었습니다.
+There is no KiCad board or schematic in the file.	파일에 KiCad 보드나 회로도가 없습니다.
+The sheet {0} is not in the folder where KiCad looks for it.	시트 {0}이(가) KiCad가 찾는 폴더에 없습니다.
+The sheet {0} is missing.	시트 {0}이(가) 없습니다.
+The board {0} does not have the project's name, KiCad would not find it.	보드 {0}의 이름이 프로젝트 이름과 달라 KiCad가 찾지 못합니다.
+The schematic {0} does not have the project's name, KiCad would not find it.	회로도 {0}의 이름이 프로젝트 이름과 달라 KiCad가 찾지 못합니다.
+The library {0} lies outside the project: {1}	라이브러리 {0}이(가) 프로젝트 밖에 있습니다: {1}
+The library {0} is missing: {1}	라이브러리 {0}이(가) 없습니다: {1}
+3D models that are not in the project: {0}	프로젝트에 없는 3D 모델: {0}
 Unknown layer: {0}	알 수 없는 레이어: {0}
 This is a footprint file (.kicad_mod), not a board file	풋프린트 파일(.kicad_mod)이며 보드 파일이 아닙니다
 This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.	회로도 또는 심볼 파일입니다. Netloom은 현재 보드 파일(.kicad_pcb)만 엽니다.
@@ -213,7 +226,6 @@ The pads of a chip would overlap: check the body length and terminal length	칩�
 The lead pads and the tab pad overlap: check the land length	리드 패드와 탭 패드가 겹칩니다. 전체 길이를 확인하세요
 Not a valid package description: {0}	올바른 패키지 설명이 아닙니다: {0}
 Unknown package family: {0}	알 수 없는 패키지 계열: {0}
-The zip archive is damaged	ZIP 압축 파일이 손상되었습니다
 Not a Gerber or drill file: {0}	Gerber 또는 드릴 파일이 아닙니다: {0}
 No Gerber or drill files found	Gerber 또는 드릴 파일을 찾을 수 없습니다
 The file is empty	파일이 비어 있습니다

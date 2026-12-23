@@ -22,6 +22,19 @@ The value must be between {0} and {1}	El valor debe estar entre {0} y {1}
 The edit could not be made.	No se pudo realizar el cambio.
 The antenna could not be calculated: {0}	No se pudo calcular la antena: {0}
 This version cannot calculate fields	Esta versión no puede calcular campos
+The zip archive is damaged	El archivo ZIP está dañado
+The file is too large for a project.	El archivo es demasiado grande para un proyecto.
+The file is protected with a password.	El archivo está protegido con contraseña.
+This file name cannot be stored: {0}	Este nombre de archivo no se puede guardar: {0}
+The project was saved by a newer version of Netloom.	El proyecto se guardó con una versión más reciente de Netloom.
+There is no KiCad board or schematic in the file.	El archivo no contiene ninguna placa ni esquema de KiCad.
+The sheet {0} is not in the folder where KiCad looks for it.	La hoja {0} no está en la carpeta donde KiCad la busca.
+The sheet {0} is missing.	Falta la hoja {0}.
+The board {0} does not have the project's name, KiCad would not find it.	La placa {0} no tiene el nombre del proyecto, KiCad no la encontraría.
+The schematic {0} does not have the project's name, KiCad would not find it.	El esquema {0} no tiene el nombre del proyecto, KiCad no lo encontraría.
+The library {0} lies outside the project: {1}	La biblioteca {0} está fuera del proyecto: {1}
+The library {0} is missing: {1}	Falta la biblioteca {0}: {1}
+3D models that are not in the project: {0}	Modelos 3D que no están en el proyecto: {0}
 Unknown layer: {0}	Capa desconocida: {0}
 This is a footprint file (.kicad_mod), not a board file	Es un archivo de huella (.kicad_mod), no de placa
 This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.	Es un archivo de esquema o de símbolo. Por ahora Netloom solo abre archivos de placa (.kicad_pcb).
@@ -213,7 +226,6 @@ The pads of a chip would overlap: check the body length and terminal length	Los 
 The lead pads and the tab pad overlap: check the land length	Los pads de los terminales y el de la lengüeta se solapan: compruebe la longitud total
 Not a valid package description: {0}	No es una descripción de encapsulado válida: {0}
 Unknown package family: {0}	Familia de encapsulado desconocida: {0}
-The zip archive is damaged	El archivo ZIP está dañado
 Not a Gerber or drill file: {0}	No es un archivo Gerber ni de taladrado: {0}
 No Gerber or drill files found	No se encontraron archivos Gerber ni de taladrado
 The file is empty	El archivo está vacío

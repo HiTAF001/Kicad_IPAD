@@ -23,6 +23,19 @@
 "The edit could not be made." = "Düzenleme yapılamadı.";
 "The antenna could not be calculated: {0}" = "Anten hesaplanamadı: {0}";
 "This version cannot calculate fields" = "Bu sürüm alan hesabı yapamıyor";
+"The zip archive is damaged" = "Zip arşivi bozuk";
+"The file is too large for a project." = "Dosya bir proje için fazla büyük.";
+"The file is protected with a password." = "Dosya parola ile korunuyor.";
+"This file name cannot be stored: {0}" = "Bu dosya adı saklanamıyor: {0}";
+"The project was saved by a newer version of Netloom." = "Proje, Netloom'un daha yeni bir sürümüyle kaydedilmiş.";
+"There is no KiCad board or schematic in the file." = "Dosyada KiCad kartı ya da şeması yok.";
+"The sheet {0} is not in the folder where KiCad looks for it." = "{0} sayfası, KiCad'in aradığı klasörde değil.";
+"The sheet {0} is missing." = "{0} sayfası eksik.";
+"The board {0} does not have the project's name, KiCad would not find it." = "{0} kartının adı projeninkiyle aynı değil, KiCad onu bulamaz.";
+"The schematic {0} does not have the project's name, KiCad would not find it." = "{0} şemasının adı projeninkiyle aynı değil, KiCad onu bulamaz.";
+"The library {0} lies outside the project: {1}" = "{0} kütüphanesi projenin dışında duruyor: {1}";
+"The library {0} is missing: {1}" = "{0} kütüphanesi eksik: {1}";
+"3D models that are not in the project: {0}" = "Projede olmayan 3B modeller: {0}";
 "Unknown layer: {0}" = "Bilinmeyen katman: {0}";
 "This is a footprint file (.kicad_mod), not a board file" = "Bu bir footprint dosyası (.kicad_mod), kart dosyası değil";
 "This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now." = "Bu bir şema ya da sembol dosyası. Netloom şimdilik yalnızca kart (.kicad_pcb) dosyalarını açıyor.";
@@ -214,7 +227,6 @@
 "The lead pads and the tab pad overlap: check the land length" = "Bacak padleri ile tab padi üst üste biniyor: toplam uzunluğu kontrol edin";
 "Not a valid package description: {0}" = "Geçerli bir paket tanımı değil: {0}";
 "Unknown package family: {0}" = "Bilinmeyen paket ailesi: {0}";
-"The zip archive is damaged" = "Zip arşivi bozuk";
 "Not a Gerber or drill file: {0}" = "Gerber ya da delik dosyası değil: {0}";
 "No Gerber or drill files found" = "Gerber ya da delik dosyası bulunamadı";
 "The file is empty" = "Dosya boş";

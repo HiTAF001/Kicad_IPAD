@@ -39,6 +39,7 @@ add_library( kpcore STATIC
     core/src/sch_to_pcb.cpp
     core/src/place.cpp
     core/src/libpack.cpp
+    core/src/archive.cpp
     core/src/model3d.cpp
     core/src/outline.cpp
     core/src/part_models.cpp
@@ -109,6 +110,9 @@ add_test( NAME edit_undo_roundtrip
           COMMAND ${CMAKE_COMMAND}
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/undo_roundtrip.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
+
+# A project in one file (.netloom): byte for byte there and back, damaged archives refused.
+add_test( NAME project_archive COMMAND kpcli projecttest ${CMAKE_SOURCE_DIR}/samples/calc/dp )
 
 # Work recovered from an earlier session stays unsaved until it is saved.
 add_test( NAME unsaved_work

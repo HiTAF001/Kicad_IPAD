@@ -178,6 +178,20 @@ const char*   kp_fab_input_name( const kp_fab_input* input, int32_t index );
 const char*   kp_fab_input_data( const kp_fab_input* input, int32_t index, size_t* length );
 
 /**
+ * One-file projects (.netloom): a zip with the files of a KiCad project as they are. The zip of
+ * KiCad's "Archive Project", or of a project folder, is read as well.
+ */
+int32_t       kp_data_is_zip( const char* data, size_t length );
+/** Every file with its path in the project folder, or NULL with a reason: a damaged archive is
+ * never read in part. Free with kp_fab_input_free. */
+kp_fab_input* kp_project_unpack( const char* data, size_t length, char* error, size_t error_size );
+/** The files as one .netloom file; date is "YYYY-MM-DDThh:mm:ss". Lives as long as files. */
+const char*   kp_project_pack( kp_fab_input* files, const char* date, size_t* length, char* error, size_t error_size );
+/** What KiCad would miss in these files (sheets, libraries, models, names), one line each; "" when
+ * nothing. Lives as long as files. */
+const char*   kp_project_check( kp_fab_input* files );
+
+/**
  * Autodesk Eagle files (6.0 and later, XML), view only. A board (.brd) opens with
  * kp_board_load; a schematic (.sch) with kp_board_load_sch (kp_data_is_schematic is 1 for it,
  * its sheets become sub-sheets). Both are converted with the rules of KiCad's own importer.

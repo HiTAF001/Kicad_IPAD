@@ -23,6 +23,19 @@
 "The edit could not be made." = "The edit could not be made.";
 "The antenna could not be calculated: {0}" = "The antenna could not be calculated: {0}";
 "This version cannot calculate fields" = "This version cannot calculate fields";
+"The zip archive is damaged" = "The zip archive is damaged";
+"The file is too large for a project." = "The file is too large for a project.";
+"The file is protected with a password." = "The file is protected with a password.";
+"This file name cannot be stored: {0}" = "This file name cannot be stored: {0}";
+"The project was saved by a newer version of Netloom." = "The project was saved by a newer version of Netloom.";
+"There is no KiCad board or schematic in the file." = "There is no KiCad board or schematic in the file.";
+"The sheet {0} is not in the folder where KiCad looks for it." = "The sheet {0} is not in the folder where KiCad looks for it.";
+"The sheet {0} is missing." = "The sheet {0} is missing.";
+"The board {0} does not have the project's name, KiCad would not find it." = "The board {0} does not have the project's name, KiCad would not find it.";
+"The schematic {0} does not have the project's name, KiCad would not find it." = "The schematic {0} does not have the project's name, KiCad would not find it.";
+"The library {0} lies outside the project: {1}" = "The library {0} lies outside the project: {1}";
+"The library {0} is missing: {1}" = "The library {0} is missing: {1}";
+"3D models that are not in the project: {0}" = "3D models that are not in the project: {0}";
 "Unknown layer: {0}" = "Unknown layer: {0}";
 "This is a footprint file (.kicad_mod), not a board file" = "This is a footprint file (.kicad_mod), not a board file";
 "This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now." = "This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.";
@@ -214,7 +227,6 @@
 "The lead pads and the tab pad overlap: check the land length" = "The lead pads and the tab pad overlap: check the land length";
 "Not a valid package description: {0}" = "Not a valid package description: {0}";
 "Unknown package family: {0}" = "Unknown package family: {0}";
-"The zip archive is damaged" = "The zip archive is damaged";
 "Not a Gerber or drill file: {0}" = "Not a Gerber or drill file: {0}";
 "No Gerber or drill files found" = "No Gerber or drill files found";
 "The file is empty" = "The file is empty";

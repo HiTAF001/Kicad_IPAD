@@ -22,6 +22,19 @@ The value must be between {0} and {1}	Arvon on oltava välillä {0}–{1}
 The edit could not be made.	Muutosta ei voitu tehdä.
 The antenna could not be calculated: {0}	Antennia ei voitu laskea: {0}
 This version cannot calculate fields	Tämä versio ei voi laskea kenttiä
+The zip archive is damaged	ZIP-arkisto on vioittunut
+The file is too large for a project.	Tiedosto on liian suuri projektiksi.
+The file is protected with a password.	Tiedosto on suojattu salasanalla.
+This file name cannot be stored: {0}	Tätä tiedostonimeä ei voi tallentaa: {0}
+The project was saved by a newer version of Netloom.	Projekti on tallennettu Netloomin uudemmalla versiolla.
+There is no KiCad board or schematic in the file.	Tiedostossa ei ole KiCad-piirilevyä eikä -kaaviota.
+The sheet {0} is not in the folder where KiCad looks for it.	Sivu {0} ei ole kansiossa, josta KiCad etsii sitä.
+The sheet {0} is missing.	Sivu {0} puuttuu.
+The board {0} does not have the project's name, KiCad would not find it.	Piirilevyllä {0} ei ole projektin nimeä, KiCad ei löytäisi sitä.
+The schematic {0} does not have the project's name, KiCad would not find it.	Kaaviolla {0} ei ole projektin nimeä, KiCad ei löytäisi sitä.
+The library {0} lies outside the project: {1}	Kirjasto {0} on projektin ulkopuolella: {1}
+The library {0} is missing: {1}	Kirjasto {0} puuttuu: {1}
+3D models that are not in the project: {0}	3D-mallit, jotka eivät ole projektissa: {0}
 Unknown layer: {0}	Tuntematon kerros: {0}
 This is a footprint file (.kicad_mod), not a board file	Tämä on footprint-tiedosto (.kicad_mod), ei piirilevytiedosto
 This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.	Tämä on piirikaavio- tai symbolitiedosto. Netloom avaa toistaiseksi vain piirilevytiedostoja (.kicad_pcb).
@@ -213,7 +226,6 @@ The pads of a chip would overlap: check the body length and terminal length	Chip
 The lead pads and the tab pad overlap: check the land length	Liittimien padit ja kielekkeen padi ovat päällekkäin: tarkista kokonaispituus
 Not a valid package description: {0}	Virheellinen kotelon kuvaus: {0}
 Unknown package family: {0}	Tuntematon koteloperhe: {0}
-The zip archive is damaged	ZIP-arkisto on vioittunut
 Not a Gerber or drill file: {0}	Ei Gerber- eikä poraustiedosto: {0}
 No Gerber or drill files found	Gerber- tai poraustiedostoja ei löytynyt
 The file is empty	Tiedosto on tyhjä

@@ -22,6 +22,19 @@ The value must be between {0} and {1}	Il valore deve essere compreso tra {0} e {
 The edit could not be made.	Impossibile effettuare la modifica.
 The antenna could not be calculated: {0}	Impossibile calcolare l’antenna: {0}
 This version cannot calculate fields	Questa versione non può calcolare i campi
+The zip archive is damaged	L'archivio ZIP è danneggiato
+The file is too large for a project.	Il file è troppo grande per un progetto.
+The file is protected with a password.	Il file è protetto da password.
+This file name cannot be stored: {0}	Questo nome di file non può essere salvato: {0}
+The project was saved by a newer version of Netloom.	Il progetto è stato salvato con una versione più recente di Netloom.
+There is no KiCad board or schematic in the file.	Il file non contiene schede o schemi KiCad.
+The sheet {0} is not in the folder where KiCad looks for it.	Il foglio {0} non è nella cartella in cui KiCad lo cerca.
+The sheet {0} is missing.	Manca il foglio {0}.
+The board {0} does not have the project's name, KiCad would not find it.	La scheda {0} non ha il nome del progetto, KiCad non la troverebbe.
+The schematic {0} does not have the project's name, KiCad would not find it.	Lo schema {0} non ha il nome del progetto, KiCad non lo troverebbe.
+The library {0} lies outside the project: {1}	La libreria {0} si trova fuori dal progetto: {1}
+The library {0} is missing: {1}	Manca la libreria {0}: {1}
+3D models that are not in the project: {0}	Modelli 3D non presenti nel progetto: {0}
 Unknown layer: {0}	Livello sconosciuto: {0}
 This is a footprint file (.kicad_mod), not a board file	È un file di footprint (.kicad_mod), non un file scheda
 This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.	È un file di schema o di simbolo. Per ora Netloom apre solo file scheda (.kicad_pcb).
@@ -213,7 +226,6 @@ The pads of a chip would overlap: check the body length and terminal length	Le p
 The lead pads and the tab pad overlap: check the land length	Le piazzole dei terminali e quella della linguetta si sovrappongono: controlla la lunghezza totale
 Not a valid package description: {0}	Descrizione del package non valida: {0}
 Unknown package family: {0}	Famiglia di package sconosciuta: {0}
-The zip archive is damaged	L'archivio ZIP è danneggiato
 Not a Gerber or drill file: {0}	Non è un file Gerber né di foratura: {0}
 No Gerber or drill files found	Nessun file Gerber o di foratura trovato
 The file is empty	Il file è vuoto

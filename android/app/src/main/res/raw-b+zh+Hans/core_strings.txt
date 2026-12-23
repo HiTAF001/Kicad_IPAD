@@ -22,6 +22,19 @@ The value must be between {0} and {1}	数值必须在 {0} 和 {1} 之间
 The edit could not be made.	无法进行编辑。
 The antenna could not be calculated: {0}	无法计算天线：{0}
 This version cannot calculate fields	此版本无法计算电磁场
+The zip archive is damaged	ZIP 压缩包已损坏
+The file is too large for a project.	文件过大，无法作为项目打开。
+The file is protected with a password.	文件受密码保护。
+This file name cannot be stored: {0}	无法存储此文件名：{0}
+The project was saved by a newer version of Netloom.	该项目由更新版本的 Netloom 保存。
+There is no KiCad board or schematic in the file.	文件中没有 KiCad 电路板或原理图。
+The sheet {0} is not in the folder where KiCad looks for it.	图纸 {0} 不在 KiCad 查找的文件夹中。
+The sheet {0} is missing.	缺少图纸 {0}。
+The board {0} does not have the project's name, KiCad would not find it.	电路板 {0} 与项目名称不同，KiCad 将找不到它。
+The schematic {0} does not have the project's name, KiCad would not find it.	原理图 {0} 与项目名称不同，KiCad 将找不到它。
+The library {0} lies outside the project: {1}	库 {0} 位于项目之外：{1}
+The library {0} is missing: {1}	缺少库 {0}：{1}
+3D models that are not in the project: {0}	项目中没有的 3D 模型：{0}
 Unknown layer: {0}	未知图层：{0}
 This is a footprint file (.kicad_mod), not a board file	这是封装文件 (.kicad_mod)，不是电路板文件
 This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now.	这是原理图或符号文件。Netloom 目前只能打开电路板文件 (.kicad_pcb)。
@@ -213,7 +226,6 @@ The pads of a chip would overlap: check the body length and terminal length	片�
 The lead pads and the tab pad overlap: check the land length	引脚焊盘与散热片焊盘重叠：请检查总长度
 Not a valid package description: {0}	不是有效的封装描述：{0}
 Unknown package family: {0}	未知的封装系列：{0}
-The zip archive is damaged	ZIP 压缩包已损坏
 Not a Gerber or drill file: {0}	不是 Gerber 或钻孔文件：{0}
 No Gerber or drill files found	未找到 Gerber 或钻孔文件
 The file is empty	文件为空

@@ -23,6 +23,19 @@
 "The edit could not be made." = "編集できませんでした。";
 "The antenna could not be calculated: {0}" = "アンテナを計算できませんでした: {0}";
 "This version cannot calculate fields" = "このバージョンでは電磁界を計算できません";
+"The zip archive is damaged" = "ZIP アーカイブが破損しています";
+"The file is too large for a project." = "ファイルがプロジェクトとしては大きすぎます。";
+"The file is protected with a password." = "ファイルはパスワードで保護されています。";
+"This file name cannot be stored: {0}" = "このファイル名は保存できません: {0}";
+"The project was saved by a newer version of Netloom." = "このプロジェクトは新しいバージョンの Netloom で保存されています。";
+"There is no KiCad board or schematic in the file." = "ファイルに KiCad の基板も回路図もありません。";
+"The sheet {0} is not in the folder where KiCad looks for it." = "シート {0} は KiCad が探すフォルダーにありません。";
+"The sheet {0} is missing." = "シート {0} がありません。";
+"The board {0} does not have the project's name, KiCad would not find it." = "基板 {0} の名前がプロジェクト名と異なるため、KiCad では見つかりません。";
+"The schematic {0} does not have the project's name, KiCad would not find it." = "回路図 {0} の名前がプロジェクト名と異なるため、KiCad では見つかりません。";
+"The library {0} lies outside the project: {1}" = "ライブラリ {0} はプロジェクトの外にあります: {1}";
+"The library {0} is missing: {1}" = "ライブラリ {0} がありません: {1}";
+"3D models that are not in the project: {0}" = "プロジェクトにない 3D モデル: {0}";
 "Unknown layer: {0}" = "不明なレイヤー: {0}";
 "This is a footprint file (.kicad_mod), not a board file" = "これはフットプリントファイル (.kicad_mod) で、基板ファイルではありません";
 "This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now." = "これは回路図またはシンボルのファイルです。Netloom は現在、基板ファイル (.kicad_pcb) のみ開けます。";
@@ -214,7 +227,6 @@
 "The lead pads and the tab pad overlap: check the land length" = "リードパッドとタブパッドが重なっています。全長を確認してください";
 "Not a valid package description: {0}" = "有効なパッケージ記述ではありません: {0}";
 "Unknown package family: {0}" = "不明なパッケージファミリ: {0}";
-"The zip archive is damaged" = "ZIP アーカイブが破損しています";
 "Not a Gerber or drill file: {0}" = "Gerber でもドリルファイルでもありません: {0}";
 "No Gerber or drill files found" = "Gerber またはドリルファイルが見つかりません";
 "The file is empty" = "ファイルが空です";

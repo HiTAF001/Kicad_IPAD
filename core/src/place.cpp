@@ -277,10 +277,11 @@ std::vector<FpLibRow> ParseFpLibTable( const std::string& aText )
     std::vector<FpLibRow> rows;
     ItemTree              tree( aText );
 
-    for( N top = tree.root.isList() && tree.root.head() == "fp_lib_table" ? tree.root : tree.root.first(); top;
-         top = top.next() )
+    auto                  isTable = []( N n ) { return n.isList() && ( n.head() == "fp_lib_table" || n.head() == "sym_lib_table" ); };
+
+    for( N top = isTable( tree.root ) ? tree.root : tree.root.first(); top; top = top.next() )
     {
-        if( !top.isList() || top.head() != "fp_lib_table" )
+        if( !isTable( top ) )
             continue;
 
         top.each( "lib",

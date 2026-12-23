@@ -23,6 +23,19 @@
 "The edit could not be made." = "Die Änderung konnte nicht vorgenommen werden.";
 "The antenna could not be calculated: {0}" = "Die Antenne konnte nicht berechnet werden: {0}";
 "This version cannot calculate fields" = "Diese Version kann keine Felder berechnen";
+"The zip archive is damaged" = "Das ZIP-Archiv ist beschädigt";
+"The file is too large for a project." = "Die Datei ist zu groß für ein Projekt.";
+"The file is protected with a password." = "Die Datei ist mit einem Passwort geschützt.";
+"This file name cannot be stored: {0}" = "Dieser Dateiname kann nicht gespeichert werden: {0}";
+"The project was saved by a newer version of Netloom." = "Das Projekt wurde mit einer neueren Version von Netloom gespeichert.";
+"There is no KiCad board or schematic in the file." = "Die Datei enthält weder eine KiCad-Platine noch einen KiCad-Schaltplan.";
+"The sheet {0} is not in the folder where KiCad looks for it." = "Das Blatt {0} liegt nicht in dem Ordner, in dem KiCad es sucht.";
+"The sheet {0} is missing." = "Das Blatt {0} fehlt.";
+"The board {0} does not have the project's name, KiCad would not find it." = "Die Platine {0} heißt nicht wie das Projekt, KiCad würde sie nicht finden.";
+"The schematic {0} does not have the project's name, KiCad would not find it." = "Der Schaltplan {0} heißt nicht wie das Projekt, KiCad würde ihn nicht finden.";
+"The library {0} lies outside the project: {1}" = "Die Bibliothek {0} liegt außerhalb des Projekts: {1}";
+"The library {0} is missing: {1}" = "Die Bibliothek {0} fehlt: {1}";
+"3D models that are not in the project: {0}" = "3D-Modelle, die nicht im Projekt sind: {0}";
 "Unknown layer: {0}" = "Unbekannte Lage: {0}";
 "This is a footprint file (.kicad_mod), not a board file" = "Das ist eine Footprint-Datei (.kicad_mod), keine Platinendatei";
 "This is a schematic or symbol file. Netloom opens board (.kicad_pcb) files for now." = "Das ist eine Schaltplan- oder Symboldatei. Netloom öffnet derzeit nur Platinendateien (.kicad_pcb).";
@@ -214,7 +227,6 @@
 "The lead pads and the tab pad overlap: check the land length" = "Die Anschluss-Pads und das Kühlfahnen-Pad überlappen sich: Prüfen Sie die Gesamtlänge";
 "Not a valid package description: {0}" = "Keine gültige Gehäusebeschreibung: {0}";
 "Unknown package family: {0}" = "Unbekannte Gehäusefamilie: {0}";
-"The zip archive is damaged" = "Das ZIP-Archiv ist beschädigt";
 "Not a Gerber or drill file: {0}" = "Keine Gerber- oder Bohrdatei: {0}";
 "No Gerber or drill files found" = "Keine Gerber- oder Bohrdateien gefunden";
 "The file is empty" = "Die Datei ist leer";
