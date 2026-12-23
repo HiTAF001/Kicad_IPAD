@@ -128,6 +128,22 @@ def swipe(x1, y1, x2, y2):
     time.sleep(0.5)
 
 
+def still(name):
+    """An element once it has come to rest: a tap on a bar that still rolls only stops the bar."""
+    found = named(name)
+
+    for _ in range(6):
+        if found is None:
+            return None
+
+        last, found = found, named(name)
+
+        if found and found.box == last.box:
+            break
+
+    return found
+
+
 def reach(name):
     """The edit bar scrolls sideways and the More menu upwards."""
     elements = screen()
@@ -146,7 +162,7 @@ def reach(name):
 
         for a, b in [(right, left)] * 5 + [(left, right)] * 10:
             swipe(a, y, b, y)
-            found = named(name)
+            found = still(name)
 
             if found:
                 return found
@@ -155,7 +171,7 @@ def reach(name):
 
         for _ in range(4):
             swipe((a + c) // 2, HEIGHT * 7 // 10, (a + c) // 2, HEIGHT * 2 // 5)
-            found = named(name)
+            found = still(name)
 
             if found:
                 return found
