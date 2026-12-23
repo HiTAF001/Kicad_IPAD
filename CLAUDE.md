@@ -53,6 +53,7 @@ ctest --test-dir build --output-on-failure          # load_samples, edit_undo_ro
                                                     # stackup_samples, dru_drc, dru_drc_rule,
                                                     # dp_drc, dp_drc_arc, dp_clearance, dp_pick,
                                                     # parse_teardrop_paren, edit_teardrop_paren, shove_cascade, shove_refused,
+                                                    # stroke_shapes, antenna_unfinished, sch_bom (tam liste: ctest -N),
                                                     # zone_fill_pour, zone_fill_planes, zone_fill_again, zone_add, zone_add_fill,
                                                     # libpack_roundtrip, model3d_codec, camera3d, scene3d_sample, scene3d_boxes,
                                                     # scene3d_own_models, scene3d_same_name, step_converter (Rust)
@@ -86,6 +87,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `sch_drag_sweep.py` — her sayfadaki her sembolü 4 yönde sürükler; KiCad'e göre kopan bağlantı
   sayar (2026-11-08, KiCad 10: 500 drag, 0 kopan; düzeltme öncesi 484'ün 196'sı kopuyordu).
 - `sch_compare.py` — şema çizimini `kicad-cli sch export svg` ile piksel maskesi olarak karşılaştırır.
+- `bom_compare.py` — şemadan malzeme listesi (`kpcli bom`), KiCad 10 `sch export bom` ile satır satır; `--mutate`
+  DNP / BOM dışı işaretlerini sembollere ve sayfalara da koyar (2026-12-23: 174/177 aynı, 3 bilinen fark).
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
 - `fab_compare.py`, `gerber_roundtrip.py`, `gerbv_corpus.py` — üretim dosyaları ve Gerber okuyucu.
 - `verify_edit.py`, `edit_sweep.py`, `route_test.py`, `route_viz.py`, `add_track_test.py` — düzenleme/rota.
