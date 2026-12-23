@@ -298,12 +298,17 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    kart yüzünde: yüz başına 0,8–1 milyon üçgen, bütün parçalar 0,25 milyon (`kpcli render3d` `faces=`);
    TECNO Spark 20C'de 15 kare/s. Çare: uzaktan bakınca yuvarlak uçları kaba çizmek.
 2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
-   sürüm çıkmaz.
+   sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa ya da kararsızlaşırsa uygulama bunu söylemeli
+   (şimdi söylemiyor; `core/em` durma nedenini geri vermiyor).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
 4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, şemadan BOM, alt sayfa ve veri yolu,
    çizim sayfası, hesap araçları, resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
+   **Anten hesabı ekran kartında** (Fatih istedi, 2026-12-22): iPad'de Metal, Android'de karşılığı. `ems`
+   yalnız işlemcide çalışır; zaman adımı, PML, bakır kaybı, besleme ve uzak alan toplamı bizim yazacağımız
+   kısım. Ölçü işlemcideki sonuç: aynı model iki yolda aynı çıkmalı. Sade deneme (PML'siz, RTX 4070 Laptop):
+   0,41 M hücrede 10.100, 3,25 M hücrede 2.100 Mhücre/s; işlemci 541–773. Tablette ölçülmedi, ilk iş o.
 
 App Store ve HarmonyOS şimdilik beklemede.
 
