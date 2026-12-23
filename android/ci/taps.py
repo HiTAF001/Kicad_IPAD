@@ -15,6 +15,7 @@ nothing outside of that app is touched.
 import os
 import pathlib
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -47,6 +48,19 @@ def note(text, bad=False):
 
 def picture(name):
     (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+def touch(*what):
+    """Input for the app alone. On somebody's own telephone the drawer with the notifications can come down at
+    any time: the app stays the focused one then, but its window is not, and a tap would open a message."""
+    if not sys.argv[2:]:
+        return adb("shell", "input", *what)
+
+    line = " ".join(shlex.quote(word) for word in what)
+    said = adb("shell", f"if dumpsys window | grep mCurrentFocus | grep -q '{PKG}/'; then input {line}; else echo OTHER; fi")
+
+    if b"OTHER" in said:
+        sys.exit("something else is in front: stopped")
 
 
 class Element:
@@ -124,7 +138,7 @@ def wait(name, seconds=12):
 
 
 def swipe(x1, y1, x2, y2):
-    adb("shell", "input", "swipe", *map(str, (x1, y1, x2, y2, 300)))
+    touch("swipe", *map(str, (x1, y1, x2, y2, 300)))
     time.sleep(0.5)
 
 
@@ -180,7 +194,7 @@ def reach(name):
 
 
 def press(element):
-    adb("shell", "input", "tap", *map(str, element.middle))
+    touch("tap", *map(str, element.middle))
     time.sleep(0.4)
 
 
@@ -211,7 +225,7 @@ def tap(name, brings, title=None):
 
 
 def back(until):
-    adb("shell", "input", "keyevent", "BACK")
+    touch("keyevent", "BACK")
     gone = wait(until) is not None
     note(f"back to {until}: {'works' if gone else 'stays'}", bad=not gone)
 
@@ -440,7 +454,7 @@ def voltage_drop():
 
 
 def type_text(text):
-    adb("shell", "input", "text", text)
+    touch("text", text)
     time.sleep(0.5)
 
 
@@ -449,7 +463,7 @@ def add_sheet(name):
     if not (tap("Add", "Add sheet") and tap("Add sheet", "Tap where the sheet goes")):
         return False
 
-    adb("shell", "input", "tap", "500", "1000")
+    touch("tap", "500", "1000")
 
     if not wait("Sheet name"):
         note("a tap asks for no name", bad=True)
@@ -524,7 +538,7 @@ def project_folder():
         if found:
             press(found)
         else:
-            adb("shell", "input", "tap", str(int(x * WIDTH)), str(int(y * HEIGHT)))
+            touch("tap", str(int(x * WIDTH)), str(int(y * HEIGHT)))
 
         time.sleep(2)
 
@@ -670,7 +684,7 @@ def symbol_lines():
 def wire_between():
     """Joins the left pins of the two parts, which lie one below the other."""
     tap("Close", "Finish editing", "close the card")
-    adb("shell", "input", "swipe", *map(str, (WIDTH // 2, HEIGHT * 2 // 5, WIDTH // 2, HEIGHT * 7 // 10, 600)))
+    touch("swipe", *map(str, (WIDTH // 2, HEIGHT * 2 // 5, WIDTH // 2, HEIGHT * 7 // 10, 600)))
     time.sleep(1)
     lines = symbol_lines()
 
@@ -682,7 +696,7 @@ def wire_between():
         return
 
     (x, _, y1), (_, _, y2) = lines
-    adb("shell", "input", "swipe", *map(str, (x + 2, y1, x + 2, y2, 900)))
+    touch("swipe", *map(str, (x + 2, y1, x + 2, y2, 900)))
     drawn = wait("Undo: Add wire*") is not None
     note(f"a wire from pin to pin: {'works' if drawn else 'does nothing'}", bad=not drawn)
     picture("new-wire")
@@ -726,7 +740,7 @@ def parts():
         picture(entry.replace(" ", "-").lower())
         inside(entry, ["Close", "Save", "Undo"])
         tap(tool, tool)
-        adb("shell", "input", "tap", "400", "700")
+        touch("tap", "400", "700")
         time.sleep(1)
         undo = named("Undo")
         drawn = undo is not None and undo.enabled
