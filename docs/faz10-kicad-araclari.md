@@ -320,6 +320,13 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    çizginin ek yerlerinde üst üste binen yarım daireler kalktı, ctest `stroke_shapes`). PC'de (RTX 4070
    Laptop, OpenGL, 720 × 1400, 4x MSAA) yüzün çizimi 0,26 → 0,20 ms; telefondaki kazanç daha ölçülmedi.
    Yetmezse: uzaktan bakınca yuvarlak uçları kaba çizmek.
+   **"Yeni proje"** (2026-12-23; Fatih: "yeni proje diyip önce şematik sonra pcb çizmesi gerekmiyor mu"): başlangıç
+   ekranındaki "Yeni kart"ın yerine geçti. Yalnız ad sorulur, proje şema ve kartla birlikte doğar (`new_project.*`,
+   `kp_project_new`), boş şema düzenlemede açılır; katman sayısı ve kart ölçüsü ilk "Kartı şemadan güncelle"de sorulur.
+   Bu yol baştan sona yürünürken bulunan kusurlar düzeltildi: yeni sembol ve karta gelen yeni parçalar üst üste
+   konuyordu, footprint'i olmayan parçada "kart güncel" yazıyordu, klavye pencerenin düğmelerini ekranın dışına
+   itiyordu (Android). Aynı yolu iPhone, iPad (`testNewProject`) ve Android (`taps.py` `new_project`) testleri yürür:
+   ad, iki parça, footprint'leri, tel, kart, üretim dosyaları.
 2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
    sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).

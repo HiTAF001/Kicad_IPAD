@@ -115,8 +115,8 @@ Install onto your iPad using Windows or macOS via one of the following methods:
 - **Opening Files:** Use the **Open** button to select files via Files, iCloud Drive, OneDrive, or AirDrop. You can also share a `.kicad_pcb` directly to Netloom.
 - **Gerber & Eagle:** Open full Gerber sets by selecting multiple files, a folder, or a ZIP. For Eagle, select individual `.brd` / `.sch` files, or open their containing folder to link them.
 - **Schematics:** Select the **project folder** to load all hierarchical sheets and the matching PCB simultaneously, enabling the **Board / Schematic** toolbar toggle. Use the sheet stack icon to browse sheets, or tap sheet pins and hierarchical labels to traverse nets across sheets.
-- **Syncing PCB from Schematic:** In board view, tap the loop icon (**Update PCB from Schematic**) to sync schematic changes to the board layout. Select your KiCad `.pretty` directory when prompted to resolve missing footprints.
-- **New Board:** Tap **New Board** in the top left, select layer count and dimensions, and add components using **Add Footprint** and **Board Edge** from the toolbar.
+- **Syncing PCB from Schematic:** Choose **Update PCB from schematic** in the menu, in either view. New parts come to lie side by side below the board. A part without a footprint gets one from the schematic: select its symbol, then **Choose footprint**.
+- **New Project:** Tap **New project** on the start screen and give it a name. It opens an empty schematic: place parts with **Add symbol**, join them with **Draw wire**, then **Update PCB from schematic** asks for the board's layers and size. For a board alone, switch on **Board only, without a schematic**.
 - **Zone Fills:** After moving parts or tracks, tap **Fill zones** on the edit bar (KiCad's **B**); the fabrication page reminds you when the board was edited after the last fill.
 
 ## Development
@@ -127,7 +127,7 @@ KiCad, and translations: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 ## Roadmap
 
 - Done: viewer, inspection, editing, Apple Pencil routing, design rule check, fabrication files,
-  Gerber viewer, schematic viewer, drawing and rules check, update PCB from schematic, new boards,
+  Gerber viewer, schematic viewer, drawing and rules check, update PCB from schematic, new projects,
   KiCad's library, copper zones, 3D view, footprint and symbol editor, PDF and STEP output, Eagle
   viewing, cloud folders, stackup and impedance, differential pair checks, pushing other tracks aside,
   first antennas, length tuning, bill of materials, sub-sheets and buses, page settings, calculators, pictures,

@@ -290,6 +290,9 @@ sonra): üst çubuk dar ekrana sığmalı.
   çünkü iOS davranışı derlenen SDK'ya göre seçer). Resimler, `test.log`, çökme raporları ve testlerin yazdığı
   `.netloom` dosyaları `ci-touch-<dal>-iphone|ipad-bars|screens|files` dallarına gider (her sınıf bir parçada). Ekran görüntüsü bir düğmenin
   **göründüğünü** gösterir, çalıştığını göstermez: yeni düğme / ekran → bir dokunma testi de.
+  Tek tek çalışan ekranlar da yetmez: boş projeden üretim dosyasına kadar bütün yolu `testNewProject` ve Android'de
+  `taps.py`'nin `new_project` bölümü yürür (telefonda: `NETLOOM_TAPS_PKG=io.github.hitaf001.netloom.deneme
+  NETLOOM_TAPS_SIZE=720x1612 python android/ci/taps.py KLASÖR new_project`). Bu geçmeden sürüm verilmez.
   Ekrandan geniş bir çubuk bütün ekranı yana iter (geri ve kaydet düğmeleri dışarıda kalır, iPhone'da düzenleme
   kullanılamazdı): çubuklar `ToolRow`, liste + ayrıntı ekranları `ListAndDetail` (`App/ToolRow.swift`) ile yazılır.
   Dosya kaydetme yalnız `.fileSaver` (`App/FileSaver.swift`) ile: önce "Netloom klasörüne / Konum seç…" sorar. Sistemin
