@@ -4,11 +4,6 @@
 // The board as a STEP file for mechanical CAD (kp_board_step).
 
 import SwiftUI
-import UniformTypeIdentifiers
-
-extension UTType {
-    static let stepModel = UTType(filenameExtension: "step") ?? .data
-}
 
 /// What stands on the board in the file (KP_STEP_PARTS_*).
 enum StepParts: Int {
@@ -129,8 +124,7 @@ struct StepSheet: View {
                         .disabled(output == nil || running)
                 }
             }
-            .fileExporter(isPresented: $showExporter, document: ExportFile(data: output?.data ?? Data()),
-                          contentType: .stepModel, defaultFilename: fileName) { result in
+            .fileSaver(isPresented: $showExporter, name: { fileName }, data: { output?.data ?? Data() }) { result in
                 store.fabExportFinished(result)
             }
             .task(id: settings) { await make() }

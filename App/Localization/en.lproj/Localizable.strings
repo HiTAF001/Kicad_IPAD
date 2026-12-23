@@ -430,6 +430,10 @@
 "Save…" = "Save…";
 "The hole must be smaller than the via diameter." = "The hole must be smaller than the via diameter.";
 "The hole must be smaller than the via diameter — check the values." = "The hole must be smaller than the via diameter — check the values.";
+"Where should it be saved?" = "Where should it be saved?";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”.";
+"In Netloom's folder" = "In Netloom's folder";
+"Choose a place…" = "Choose a place…";
 "All libraries" = "All libraries";
 "Examples" = "Examples";
 "No footprint libraries (.pretty folders) were found in this folder." = "No footprint libraries (.pretty folders) were found in this folder.";

@@ -412,11 +412,17 @@ struct ContentView: View {
                 }
                 .environmentObject(store)
             }
-            .fileExporter(isPresented: $store.showExporter,
-                          document: store.exportFile,
-                          contentType: .kicadPCB,
-                          defaultFilename: store.documentName + ".kicad_pcb") { result in
+            .fileSaver(isPresented: $store.showExporter, name: { store.documentName + ".kicad_pcb" },
+                       data: { store.exportData }) { result in
+                if case .success(let url) = result {
+                    locations.notePicked([url])
+                }
+
                 store.exportFinished(result)
+            }
+            // here and not at the edit bar: leaving a schematic asks for it too, when that bar is gone
+            .fileSaver(isPresented: $store.showSchematicExporter, job: { store.schematicExport }) { result in
+                store.schematicExportFinished(result)
             }
             .confirmationDialog("You have unsaved changes",
                                 isPresented: Binding(get: { store.pendingAction != nil },

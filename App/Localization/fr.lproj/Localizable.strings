@@ -430,6 +430,10 @@
 "Save…" = "Enregistrer…";
 "The hole must be smaller than the via diameter." = "Le perçage doit être plus petit que le diamètre du via.";
 "The hole must be smaller than the via diameter — check the values." = "Le perçage doit être plus petit que le diamètre du via — vérifiez les valeurs.";
+"Where should it be saved?" = "Où faut-il l’enregistrer ?";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "L’app Fichiers affiche le dossier de Netloom dans « Sur mon iPhone » ou « Sur mon iPad ».";
+"In Netloom's folder" = "Dans le dossier de Netloom";
+"Choose a place…" = "Choisir un emplacement…";
 "All libraries" = "Toutes les bibliothèques";
 "Examples" = "Exemples";
 "No footprint libraries (.pretty folders) were found in this folder." = "Aucune bibliothèque d’empreintes (dossier .pretty) n’a été trouvée dans ce dossier.";

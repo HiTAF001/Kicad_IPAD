@@ -362,7 +362,7 @@ final class BoardStore: ObservableObject {
     /// Waits until "Save as" has written the file; a cancelled "Save as" leaves it behind unused.
     private var actionAfterSaveAs: PendingAction?
     @Published var showExporter = false
-    @Published private(set) var exportFile = KiCadBoardFile(data: Data())
+    private(set) var exportData = Data()
 
     // pencil track drawing
     @Published var drawTool = false {
@@ -535,9 +535,8 @@ final class BoardStore: ObservableObject {
     @Published var partRequest: PartEditRequest?
     /// Contents the PDF sheet starts with (CI screenshots), nil = one page per layer.
     private(set) var pdfDemoKind: PdfKind?
-    @Published private(set) var fabExportFile = ExportFile(data: Data())
-    @Published private(set) var fabExportType: UTType = .zip
-    @Published private(set) var fabExportName = "board-fab.zip"
+    private(set) var fabExportData = Data()
+    private(set) var fabExportName = "board-fab.zip"
     private var fabBoard: ObjectIdentifier?
 
     private var document: BoardDocument?
@@ -587,7 +586,7 @@ final class BoardStore: ObservableObject {
     /// schematic edits that follow the current one, each after the rebuild of the one before
     private var pendingSchematicEdits: [(LoadedBoard, SchematicDocument) throws -> Void] = []
     @Published var showSchematicExporter = false
-    @Published private(set) var schematicExportFiles: [KiCadSchematicFile] = []
+    private(set) var schematicExport = SaveJob(files: [])
 
     // schematic wire drawing and tap-to-place tools
     @Published var schWireTool = false {
@@ -3672,8 +3671,7 @@ final class BoardStore: ObservableObject {
 
         guard !data.isEmpty else { return }
 
-        fabExportFile = ExportFile(data: data)
-        fabExportType = .zip
+        fabExportData = data
         fabExportName = documentName + (houseZip ? "-gerbers.zip" : "-fab.zip")
         showFabExporter = true
     }
@@ -3682,8 +3680,7 @@ final class BoardStore: ObservableObject {
     func exportFabFile(_ file: FabFileEntry) {
         guard let data = file.data else { return }
 
-        fabExportFile = ExportFile(data: data)
-        fabExportType = .commaSeparatedText
+        fabExportData = data
         fabExportName = file.name
         showFabExporter = true
     }
@@ -4299,7 +4296,9 @@ final class BoardStore: ObservableObject {
     private func saveSchematicAs() {
         guard let schDocument, !isRebuilding else { return }
 
-        schematicExportFiles = schDocument.allFiles().map { KiCadSchematicFile(name: $0.name, data: $0.data) }
+        let files = schDocument.allFiles().map { SaveFile(name: $0.name, data: $0.data) }
+        // sheets find each other by name: together in a folder
+        schematicExport = SaveJob(files: files, folder: files.count > 1 ? documentName : nil)
         showSchematicExporter = true
     }
 
@@ -4556,7 +4555,7 @@ final class BoardStore: ObservableObject {
 
         guard let document, !isRebuilding else { return }
 
-        exportFile = KiCadBoardFile(data: document.text())
+        exportData = document.text()
         showExporter = true
     }
 

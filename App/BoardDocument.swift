@@ -122,26 +122,6 @@ struct DocumentState: Equatable {
     }
 }
 
-/// File wrapper for "Save as" (fileExporter).
-struct KiCadBoardFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.kicadPCB] }
-    static var writableContentTypes: [UTType] { [.kicadPCB] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
 /// Writes a board back to a document the user opened, coordinating with file providers.
 enum FileWriter {
     static func write(_ data: Data, to url: URL) throws {

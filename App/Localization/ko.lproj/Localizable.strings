@@ -430,6 +430,10 @@
 "Save…" = "저장…";
 "The hole must be smaller than the via diameter." = "홀은 비아 지름보다 작아야 합니다.";
 "The hole must be smaller than the via diameter — check the values." = "홀은 비아 지름보다 작아야 합니다 — 값을 확인하세요.";
+"Where should it be saved?" = "어디에 저장할까요?";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Netloom 폴더는 파일 앱의 ‘나의 iPhone’ 또는 ‘나의 iPad’에 있습니다.";
+"In Netloom's folder" = "Netloom 폴더에";
+"Choose a place…" = "위치 선택…";
 "All libraries" = "모든 라이브러리";
 "Examples" = "예제";
 "No footprint libraries (.pretty folders) were found in this folder." = "이 폴더에서 풋프린트 라이브러리(.pretty 폴더)를 찾지 못했습니다.";

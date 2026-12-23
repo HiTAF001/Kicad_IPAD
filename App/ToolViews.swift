@@ -6,26 +6,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A fabrication zip, a BOM / placement CSV or a PDF written with the file exporter.
-struct ExportFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf, .stepModel] }
-    static var writableContentTypes: [UTType] { [.zip, .commaSeparatedText, .pdf, .stepModel] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
 private func swiftColor(_ c: SIMD4<Float>) -> Color {
     Color(red: Double(c.x), green: Double(c.y), blue: Double(c.z))
 }
@@ -749,8 +729,8 @@ struct FabView: View {
                     .disabled(store.fabPackage?.zip.isEmpty ?? true || store.fabRunning || store.zoneFillRunning)
                 }
             }
-            .fileExporter(isPresented: $store.showFabExporter, document: store.fabExportFile,
-                          contentType: store.fabExportType, defaultFilename: store.fabExportName) { result in
+            .fileSaver(isPresented: $store.showFabExporter, name: { store.fabExportName },
+                       data: { store.fabExportData }) { result in
                 store.fabExportFinished(result)
             }
             .onChange(of: store.fabPreset) { _ in

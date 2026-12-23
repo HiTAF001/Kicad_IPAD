@@ -107,28 +107,3 @@ final class SchematicDocument: @unchecked Sendable {
     /// Edits of an earlier session (Recovery.swift).
     func markUnsaved(_ file: Int) { kp_sch_doc_mark_unsaved(handle, Int32(file)) }
 }
-
-/// One schematic file for "Save as" (fileExporter with several documents).
-struct KiCadSchematicFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.kicadSchematic] }
-    static var writableContentTypes: [UTType] { [.kicadSchematic] }
-
-    var name: String
-    var data: Data
-
-    init(name: String, data: Data) {
-        self.name = name
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        name = configuration.file.preferredFilename ?? ""
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        let wrapper = FileWrapper(regularFileWithContents: data)
-        wrapper.preferredFilename = (name as NSString).lastPathComponent
-        return wrapper
-    }
-}

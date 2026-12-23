@@ -281,27 +281,6 @@ final class ProjectRulesModel: ObservableObject {
     }
 }
 
-/// A `.kicad_pro` document for the file exporter when the board was opened without its folder.
-struct ProjectRulesFile: FileDocument {
-    static let fileType = UTType(filenameExtension: "kicad_pro", conformingTo: .json) ?? .plainText
-    static var readableContentTypes: [UTType] { [fileType] }
-    static var writableContentTypes: [UTType] { [fileType] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
 private struct ConstraintFieldSpec: Identifiable {
     let key: String
     let label: String
@@ -438,7 +417,6 @@ private struct BoardSetupContent: View {
     @State private var constraintErrors: [String: String] = [:]
     @State private var constraintsReady = false
     @State private var showDiscardAlert = false
-    @State private var exportFile: ProjectRulesFile?
     @State private var showExporter = false
     @FocusState private var focusedConstraint: String?
 
@@ -511,9 +489,7 @@ private struct BoardSetupContent: View {
         } message: {
             Text("Discard your changes to board setup?")
         }
-        .fileExporter(isPresented: $showExporter, document: exportFile,
-                      contentType: ProjectRulesFile.fileType,
-                      defaultFilename: store.projectRulesFileName) { result in
+        .fileSaver(isPresented: $showExporter, name: { store.projectRulesFileName }, data: { model.text() }) { result in
             if case .success = result {
                 model.markSaved()
             }
@@ -647,7 +623,6 @@ private struct BoardSetupContent: View {
     private func triggerExport() {
         focusedConstraint = nil
         guard commitAllConstraints() else { return }
-        exportFile = ProjectRulesFile(data: model.text())
         showExporter = true
     }
 }

@@ -68,11 +68,17 @@ final class ProjectFileTests: NetloomTests {
         picture("sheet")
         note("one file: enabled \(one.isEnabled)")
         touch(one)
-        let place = app.navigationBars.buttons["Save"].firstMatch
-        let asked = place.waitForExistence(timeout: 20)
-        note("one file: \(asked ? "asks where" : "DOES NOTHING")")
-        picture("where")
-        XCTAssertTrue(asked)
+        XCTAssertTrue(saveHere("one-file"))
+        XCTAssertTrue(button("Search").waitForExistence(timeout: 30), "the new file does not open")
+        sleep(2)
+        picture("one-file-open")
+
+        openMenu("Project in one file")
+        let folder = button("Save as a KiCad folder")
+        XCTAssertTrue(folder.waitForExistence(timeout: 20))
+        sleep(4)
+        touch(folder)
+        saveHere("kicad-folder")
     }
 
     /// A zip from a computer opens as the project it holds; saving asks for a file of its own.

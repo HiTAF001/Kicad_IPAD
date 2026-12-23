@@ -105,9 +105,8 @@ final class TouchTests: NetloomTests {
         guard made else { return }
 
         save.tap()
-        sleep(8)
-        picture("step-save")
-        note("after Save: app state \(app.state.rawValue), bars \(app.navigationBars.count), buttons \(app.buttons.count)")
+        saveHere("step")
+        XCTAssertTrue(app.navigationBars["3D model (STEP)"].exists, "the sheet is gone")
     }
 
     func test2DStep() {

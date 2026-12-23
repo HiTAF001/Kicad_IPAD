@@ -409,10 +409,6 @@ struct SchematicEditBar: View {
         .padding(.vertical, 4)
         .floatingBarSurface()
         .padding(.horizontal, 8)
-        .fileExporter(isPresented: $store.showSchematicExporter, documents: store.schematicExportFiles,
-                      contentType: .kicadSchematic) { result in
-            store.schematicExportFinished(result)
-        }
     }
 
     private var separator: some View {

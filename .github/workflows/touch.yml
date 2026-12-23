@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         device: [iPhone 17, iPad]
-        part: [bars, screens]
+        part: [bars, screens, files]
         include:
           - device: iPhone 17
             short: iphone
@@ -34,7 +34,9 @@ jobs:
           - part: bars
             classes: TouchTests RecoveryTests
           - part: screens
-            classes: ScreenTests ProjectFileTests
+            classes: ScreenTests
+          - part: files
+            classes: SaveTests ProjectFileTests
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +88,8 @@ jobs:
           APP=$(find dd/Build/Products -maxdepth 2 -name Netloom.app | head -1)
           RUN=$(find dd/Build/Products -maxdepth 1 -name '*.xctestrun' | head -1)
           xcrun simctl bootstatus "$UDID" -b
+          # the telephone dark, the tablet light: both are looked at
+          [ "${{ matrix.short }}" = iphone ] && xcrun simctl ui "$UDID" appearance dark
           xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
@@ -101,9 +105,9 @@ jobs:
           mkdir -p shots
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
           cp test.log shots/
-          # the project files the tests made, to look into them with other programs
+          # the files the tests saved, to look into them with other programs
           DATA=$(xcrun simctl get_app_container "$UDID" io.github.hitaf001.netloom data 2>/dev/null || true)
-          [ -n "$DATA" ] && cp "$DATA"/Documents/*.netloom "$DATA"/Documents/*.zip shots/ 2>/dev/null || true
+          [ -n "$DATA" ] && mkdir -p shots/files && cp -R "$DATA"/Documents/. shots/files/ 2>/dev/null || true
           cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
           exit $failed
 

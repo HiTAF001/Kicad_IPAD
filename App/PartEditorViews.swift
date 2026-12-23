@@ -7,26 +7,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A .kicad_mod or .kicad_sym file for the save panel.
-struct LibraryTextFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.kicadFootprint, .kicadSymbols] }
-    static var writableContentTypes: [UTType] { [.kicadFootprint, .kicadSymbols] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
 /// What the side of the editor shows.
 private enum PartPage: String, CaseIterable, Identifiable {
     case properties, items, check
@@ -43,7 +23,6 @@ struct PartEditorView: View {
     @State private var page = PartPage.properties
     @State private var showDiscard = false
     @State private var showExporter = false
-    @State private var exportFile = LibraryTextFile(data: Data())
     @State private var showLibraryName = false
     @State private var showFolderPicker = false
     @State private var libraryName = "Netloom"
@@ -79,8 +58,8 @@ struct PartEditorView: View {
                     install(into: url)
                 }
             }
-            .fileExporter(isPresented: $showExporter, document: exportFile, contentType: model.kind.contentType,
-                          defaultFilename: model.fileName + "." + model.kind.fileExtension) { result in
+            .fileSaver(isPresented: $showExporter, name: { model.fileName + "." + model.kind.fileExtension },
+                       data: { model.text() }) { result in
                 model.exportFinished(result)
             }
         }
@@ -283,7 +262,6 @@ struct PartEditorView: View {
 
             Button {
                 model.commitDraft()
-                exportFile = LibraryTextFile(data: model.text())
                 showExporter = true
             } label: {
                 Label("Save as…", systemImage: "square.and.arrow.up")

@@ -59,6 +59,70 @@ class NetloomTests: XCTestCase {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: seconds)
     }
 
+    /// Answers "Where should it be saved?" and says whether the file was written.
+    @discardableResult
+    func saveHere(_ what: String) -> Bool {
+        let here = app.alerts.buttons["In Netloom's folder"].firstMatch
+        let asked = here.waitForExistence(timeout: 15)
+        picture("\(what)-asks")
+        XCTAssertTrue(asked, "\(what): it does not ask where")
+
+        guard asked else {
+            note("\(what): DOES NOT ASK WHERE")
+            return false
+        }
+
+        let before = saved()
+        here.tap()
+        var written = false
+
+        for _ in 0..<40 where !written {
+            usleep(250_000)
+            written = saved().count > before.count
+        }
+
+        // over a sheet a message says so, else the board's screen does
+        let told = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Saved'")).firstMatch
+        let seen = told.waitForExistence(timeout: 5)
+        picture("\(what)-saved")
+
+        if app.alerts.buttons["OK"].exists {
+            app.alerts.buttons["OK"].firstMatch.tap()
+        }
+
+        if NetloomTests.documents == nil {
+            written = seen
+        }
+
+        XCTAssertTrue(seen, "\(what): nothing says that it was saved")
+        note("\(what): \(written ? "saved as \(saved().subtracting(before).sorted())" : "NOT SAVED")")
+        XCTAssertTrue(written, "\(what) was not saved")
+        return written
+    }
+
+    /// The names in Netloom's folder. In the simulator the test sees the app's files.
+    private func saved() -> Set<String> {
+        guard let folder = NetloomTests.documents else { return [] }
+
+        return Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+    }
+
+    /// The app's Documents folder, looked up once: beside the test's own container.
+    private static let documents: URL? = {
+        let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
+        let all = (try? FileManager.default.contentsOfDirectory(at: containers, includingPropertiesForKeys: nil)) ?? []
+
+        for container in all {
+            let about = container.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist")
+
+            if NSDictionary(contentsOf: about)?["MCMMetadataIdentifier"] as? String == "io.github.hitaf001.netloom" {
+                return container.appendingPathComponent("Documents")
+            }
+        }
+
+        return nil
+    }()
+
     func note(_ text: String) {
         print("TOUCH \(name) \(text)")
     }

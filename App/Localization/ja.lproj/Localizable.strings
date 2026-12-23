@@ -430,6 +430,10 @@
 "Save…" = "保存…";
 "The hole must be smaller than the via diameter." = "穴はビアの直径より小さくしてください。";
 "The hole must be smaller than the via diameter — check the values." = "穴はビアの直径より小さくしてください — 値を確認してください。";
+"Where should it be saved?" = "どこに保存しますか？";
+"The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Netloomのフォルダは「ファイル」アプリの「このiPhone内」または「このiPad内」にあります。";
+"In Netloom's folder" = "Netloomのフォルダ";
+"Choose a place…" = "場所を選択…";
 "All libraries" = "すべてのライブラリ";
 "Examples" = "サンプル";
 "No footprint libraries (.pretty folders) were found in this folder." = "このフォルダにフットプリントライブラリ (.pretty フォルダ) が見つかりませんでした。";

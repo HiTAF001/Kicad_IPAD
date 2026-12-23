@@ -1,0 +1,89 @@
+// Netloom - PCB design for iPad
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+import XCTest
+
+/// Everything that is written to a file gets there: into Netloom's folder at once, or to a place chosen
+/// in the system's window. That window belongs to another program and fills late in the simulator.
+final class SaveTests: NetloomTests {
+    private var unsaved: XCUIElement { button("Save (unsaved changes)") }
+
+    private func press(_ element: XCUIElement, _ what: String) -> Bool {
+        let ready = expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: element)
+
+        guard XCTWaiter().wait(for: [ready], timeout: 90) == .completed else {
+            note("\(what): THE BUTTON IS NOT READY")
+            picture("\(what)-not-ready")
+            XCTFail("\(what): nothing to press")
+            return false
+        }
+
+        element.tap()
+        return true
+    }
+
+    func testPdf() {
+        launch()
+        openMenu("PDF output")
+
+        if press(app.navigationBars["PDF output"].buttons["Save"].firstMatch, "pdf") {
+            saveHere("pdf")
+        }
+    }
+
+    func testFabrication() {
+        launch()
+        openMenu("Fabrication files")
+
+        if press(app.navigationBars["Fabrication files"].buttons.matching(NSPredicate(format: "label BEGINSWITH 'Save'")).firstMatch, "fabrication") {
+            saveHere("fabrication")
+        }
+    }
+
+    /// An edited sample has no file of its own: Save asks where, and afterwards nothing is unsaved.
+    func testBoard() {
+        launch("pic_programmer", ["-NetloomDemo", "edit"])
+
+        guard press(unsaved, "board") else { return }
+
+        saveHere("board")
+        XCTAssertTrue(unsaved.waitForNonExistence(timeout: 10), "still unsaved")
+    }
+
+    /// Leaving a schematic with unsaved edits, when its edit bar is already gone.
+    func testLeaveSchematic() {
+        launch("pic_programmer_sch", ["-NetloomDemo", "schedit"])
+        XCTAssertTrue(unsaved.waitForExistence(timeout: 30), "no edit was made")
+        button("Finish editing").tap()
+        XCTAssertTrue(button("Edit").waitForExistence(timeout: 10))
+        button("Start screen").tap()
+
+        guard press(button("Save"), "schematic") else { return }
+
+        saveHere("schematic")
+        let left = button("New board").waitForExistence(timeout: 20)
+        note("schematic: \(left ? "saved, then left" : "STAYS")")
+        XCTAssertTrue(left)
+    }
+
+    func testChosenPlace() {
+        launch("pic_programmer", ["-NetloomDemo", "edit"])
+
+        guard press(unsaved, "place"), press(app.alerts.buttons["Choose a place…"].firstMatch, "place") else { return }
+
+        let save = app.navigationBars.buttons["Save"].firstMatch
+        let came = save.waitForExistence(timeout: 90)
+        picture("place")
+        note("place: the system's window \(came ? "is there" : "STAYS EMPTY")")
+        XCTAssertTrue(came)
+
+        guard came else { return }
+
+        sleep(3)
+        save.tap()
+        let saved = unsaved.waitForNonExistence(timeout: 30)
+        note("place: \(saved ? "saved" : "NOT SAVED")")
+        picture("place-saved")
+        XCTAssertTrue(saved)
+    }
+}

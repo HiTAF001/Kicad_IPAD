@@ -78,29 +78,6 @@ final class NetClassImpedance: ObservableObject {
     }
 }
 
-
-/// A .kicad_dru for the file exporter (a board opened on its own, outside a project folder).
-struct DesignRulesFile: FileDocument {
-    static let fileType = UTType(filenameExtension: "kicad_dru", conformingTo: .plainText) ?? .plainText
-    static var readableContentTypes: [UTType] { [fileType] }
-    static var writableContentTypes: [UTType] { [fileType] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
-
 /// The net classes of the open board's project with their impedance targets.
 struct NetClassImpedanceView: View {
     @EnvironmentObject private var store: BoardStore
@@ -129,7 +106,7 @@ struct NetClassImpedanceView: View {
 private struct NetClassImpedanceList: View {
     @EnvironmentObject private var store: BoardStore
     @ObservedObject var model: NetClassImpedance
-    @State private var exportFile: DesignRulesFile?
+    @State private var exportData = Data()
     @State private var showExporter = false
     @State private var skippedNote = ""
     @State private var demoClass = false
@@ -175,7 +152,7 @@ private struct NetClassImpedanceList: View {
                 } else {
                     Button {
                         let rules = model.designRules()
-                        exportFile = DesignRulesFile(data: rules.text)
+                        exportData = rules.text
                         skippedNote = rules.skipped
                         showExporter = true
                     } label: {
@@ -197,8 +174,7 @@ private struct NetClassImpedanceList: View {
                 }
             }
         }
-        .fileExporter(isPresented: $showExporter, document: exportFile, contentType: DesignRulesFile.fileType,
-                      defaultFilename: store.designRulesFileName) { result in
+        .fileSaver(isPresented: $showExporter, name: { store.designRulesFileName }, data: { exportData }) { result in
             if case .success = result {
                 model.markSaved()
             }

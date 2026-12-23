@@ -168,8 +168,7 @@ struct PdfSheet: View {
                         .disabled(output == nil || running)
                 }
             }
-            .fileExporter(isPresented: $showExporter, document: ExportFile(data: output?.data ?? Data()),
-                          contentType: .pdf, defaultFilename: fileName) { result in
+            .fileSaver(isPresented: $showExporter, name: { fileName }, data: { output?.data ?? Data() }) { result in
                 store.fabExportFinished(result)
             }
             .onAppear(perform: prepare)

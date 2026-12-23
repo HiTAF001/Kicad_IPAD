@@ -201,64 +201,6 @@ final class ProjectContainer: @unchecked Sendable {
     }
 }
 
-/// The project file for "Save as" (fileExporter).
-struct NetloomProjectFile: FileDocument {
-    static var readableContentTypes: [UTType] { [.netloomProject] }
-
-    var data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-
-/// The project as a folder of KiCad files (fileExporter).
-struct KiCadProjectFolder: FileDocument {
-    static var readableContentTypes: [UTType] { [.folder] }
-
-    var files: [ProjectArchive.File]
-
-    init(files: [ProjectArchive.File]) {
-        self.files = files
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        files = []
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        let root = FileWrapper(directoryWithFileWrappers: [:])
-
-        for file in files {
-            var folder = root
-            let parts = file.name.split(separator: "/").map(String.init)
-
-            for part in parts.dropLast() {
-                if let known = folder.fileWrappers?[part] {
-                    folder = known
-                } else {
-                    let new = FileWrapper(directoryWithFileWrappers: [:])
-                    new.preferredFilename = part
-                    folder.addFileWrapper(new)
-                    folder = new
-                }
-            }
-
-            folder.addRegularFile(withContents: file.data, preferredFilename: parts.last ?? file.name)
-        }
-
-        return root
-    }
-}
-
 /// The open project as one file, or as a folder for KiCad on a computer.
 struct ProjectFileSheet: View {
     @EnvironmentObject private var store: BoardStore
@@ -268,11 +210,15 @@ struct ProjectFileSheet: View {
     @State private var problems: [String] = []
     @State private var reading = true
     @State private var errorText: String?
-    @State private var packed = NetloomProjectFile(data: Data())
+    @State private var packed = Data()
     @State private var showFile = false
     @State private var showFolder = false
 
     private var size: Int64 { files.reduce(0) { $0 + Int64($1.data.count) } }
+
+    private var folderJob: SaveJob {
+        SaveJob(files: files.map { SaveFile(name: $0.name, data: $0.data) }, folder: store.documentName, isFolder: true)
+    }
 
     var body: some View {
         NavigationStack {
@@ -310,7 +256,7 @@ struct ProjectFileSheet: View {
                 Section {
                     Button {
                         do {
-                            packed = NetloomProjectFile(data: try ProjectArchive.pack(files))
+                            packed = try ProjectArchive.pack(files)
                             showFile = true
                         } catch {
                             errorText = error.localizedDescription
@@ -335,33 +281,24 @@ struct ProjectFileSheet: View {
                 }
             }
         }
-        // one exporter per view: two on the same one shadow each other
-        .background {
-            Color.clear
-                .fileExporter(isPresented: $showFile, document: packed, contentType: .netloomProject,
-                              defaultFilename: store.documentName) { result in
-                    switch result {
-                    case .success(let url):
-                        dismiss()
-                        locations.notePicked([url])
-                        store.projectFileSaved(url)
-                    case .failure(let error):
-                        errorText = error.localizedDescription
-                    }
-                }
+        .fileSaver(isPresented: $showFile, name: { store.documentName + ".netloom" }, data: { packed }) { result in
+            switch result {
+            case .success(let url):
+                dismiss()
+                locations.notePicked([url])
+                store.projectFileSaved(url)
+            case .failure(let error):
+                errorText = error.localizedDescription
+            }
         }
-        .background {
-            Color.clear
-                .fileExporter(isPresented: $showFolder, document: KiCadProjectFolder(files: files), contentType: .folder,
-                              defaultFilename: store.documentName) { result in
-                    switch result {
-                    case .success(let url):
-                        dismiss()
-                        store.showToast(String(localized: "Saved: \(url.lastPathComponent)"))
-                    case .failure(let error):
-                        errorText = error.localizedDescription
-                    }
-                }
+        .fileSaver(isPresented: $showFolder, job: { folderJob }) { result in
+            switch result {
+            case .success(let urls):
+                dismiss()
+                store.showToast(String(localized: "Saved: \(urls.first?.lastPathComponent ?? "")"))
+            case .failure(let error):
+                errorText = error.localizedDescription
+            }
         }
         .task {
             do {
