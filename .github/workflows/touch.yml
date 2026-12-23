@@ -6,8 +6,7 @@ name: Touch
 on:
   workflow_dispatch:
   push:
-    branches: ["phase*"]
-    paths: ["App/**", "core/**", "UITests/**", "project.yml", ".github/workflows/touch.yml"]
+    branches: ["kaydet-deneme"]
 
 permissions:
   contents: write
@@ -26,9 +25,11 @@ jobs:
       matrix:
         include:
           - device: iPhone 17
-            short: iphone
-          - device: iPad
-            short: ipad
+            short: iphone26
+            sdk: "26.2"
+          - device: iPhone 17
+            short: iphone27
+            sdk: "27.2"
     steps:
       - uses: actions/checkout@v4
 
@@ -80,19 +81,25 @@ jobs:
           APP=$(find dd/Build/Products -maxdepth 2 -name Netloom.app | head -1)
           RUN=$(find dd/Build/Products -maxdepth 1 -name '*.xctestrun' | head -1)
           xcrun simctl bootstatus "$UDID" -b
-          xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
+          xcrun vtool -set-build-version iossim 16.0 ${{ matrix.sdk }} -replace -output "$APP/Netloom.new" "$APP/Netloom"
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
           codesign -f -s - "$APP"
           xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
           failed=0
           xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" \
+            -only-testing:NetloomTouchTests/SaveTests -only-testing:NetloomTouchTests/ProjectFileTests \
             -resultBundlePath result.xcresult > test.log 2>&1 || failed=1
           lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" test.log | uniq | head -120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::notice title=Taps, ${{ matrix.device }}::${lines}"
           mkdir -p shots
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
           cp test.log shots/
+          xcrun simctl spawn "$UDID" log show --last 25m --style compact \
+            --predicate 'process == "Netloom" OR process CONTAINS "DocumentManager" OR process CONTAINS "filepicker" OR process == "FileProviderUI" OR process CONTAINS "com.apple.Document"' \
+            2>/dev/null | grep -iE "error|fail|fault|denied|invalid|entitle|DocumentManager|picker|remote" | cut -c1-400 | tail -3000 | gzip > shots/system.log.gz || true
+          ls ~/Library/Logs/DiagnosticReports > shots/reports.txt 2>/dev/null || true
+          cp $(ls ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -5) shots/ 2>/dev/null || true
           # the project files the tests made, to look into them with other programs
           DATA=$(xcrun simctl get_app_container "$UDID" io.github.hitaf001.netloom data 2>/dev/null || true)
           [ -n "$DATA" ] && cp "$DATA"/Documents/*.netloom "$DATA"/Documents/*.zip shots/ 2>/dev/null || true

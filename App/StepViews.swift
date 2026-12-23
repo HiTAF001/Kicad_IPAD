@@ -125,7 +125,13 @@ struct StepSheet: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { showExporter = true }
+                    Button("Save") {
+                        if UserDefaults.standard.string(forKey: "NetloomSaver") == "uikit" {
+                            FileSaver.save([(name: fileName, data: output?.data ?? Data())]) { _ in }
+                        } else {
+                            showExporter = true
+                        }
+                    }
                         .disabled(output == nil || running)
                 }
             }

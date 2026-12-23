@@ -4547,6 +4547,11 @@ final class BoardStore: ObservableObject {
 
         guard let document, !isRebuilding else { return }
 
+        if UserDefaults.standard.string(forKey: "NetloomSaver") == "uikit" {
+            FileSaver.save([(name: "board.kicad_pcb", data: document.text())]) { _ in }
+            return
+        }
+
         exportFile = KiCadBoardFile(data: document.text())
         showExporter = true
     }
