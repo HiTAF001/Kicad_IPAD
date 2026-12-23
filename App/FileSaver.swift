@@ -163,11 +163,17 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
         }
     }
 
-    /// Presents on what is in front. What asked for it (a menu, a question) may still be going away,
-    /// and UIKit presents nothing meanwhile.
-    private static func present(_ controller: UIViewController, tries: Int = 30, finished: @escaping Finished) {
-        if let top = topController() {
+    /// Presents on what is in front. What asked for it (a menu, a question) may still be going away. UIKit keeps
+    /// a window it gets meanwhile for the end of that, and does not say so: given the same one again it presents
+    /// it twice, which ends the app. So nothing is presented while something moves.
+    private static func present(_ controller: UIViewController, tries: Int = 100, finished: @escaping Finished) {
+        guard controller.presentingViewController == nil else { return }
+
+        var asked = false
+
+        if let top = topController(), top.transitionCoordinator == nil {
             top.present(controller, animated: true)
+            asked = true
         }
 
         guard controller.presentingViewController == nil else { return }
@@ -178,8 +184,8 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
         }
 
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 100_000_000)
-            present(controller, tries: tries - 1, finished: finished)
+            try? await Task.sleep(nanoseconds: asked ? 1_000_000_000 : 100_000_000)
+            present(controller, tries: tries - (asked ? 10 : 1), finished: finished)
         }
     }
 

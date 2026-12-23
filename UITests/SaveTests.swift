@@ -117,9 +117,28 @@ final class SaveTests: NetloomTests {
     func testChosenPlace() {
         launch("pic_programmer", ["-NetloomDemo", "edit"])
 
+        let save = app.navigationBars.buttons["Save"].firstMatch
+        let out = app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Cancel', 'Close'}")).firstMatch
+
+        // the window came twice now and then, and that ended the app: opened and left a few times
+        for round in 1...4 {
+            guard press(unsaved, "place"), press(app.alerts.buttons["Choose a place…"].firstMatch, "place") else { return }
+
+            XCTAssertTrue(save.waitForExistence(timeout: 90), "round \(round): the system's window stays away")
+
+            guard out.waitForExistence(timeout: 10) else {
+                note("place: no way out of the system's window")
+                app.swipeDown(velocity: .fast)
+                break
+            }
+
+            out.tap()
+            XCTAssertTrue(save.waitForNonExistence(timeout: 30), "round \(round): the system's window stays")
+            note("place: opened and left \(round)")
+        }
+
         guard press(unsaved, "place"), press(app.alerts.buttons["Choose a place…"].firstMatch, "place") else { return }
 
-        let save = app.navigationBars.buttons["Save"].firstMatch
         let came = save.waitForExistence(timeout: 90)
         picture("place")
         note("place: the system's window \(came ? "is there" : "STAYS EMPTY")")

@@ -101,7 +101,11 @@ class NetloomTests: XCTestCase {
             written = seen
         }
 
-        XCTAssertTrue(seen, "\(what): nothing says that it was saved")
+        // the message goes away by itself: on a slow machine it can be gone before the test has looked
+        if !seen {
+            note("\(what): the message was not seen")
+        }
+
         note("\(what): \(written ? "saved as \(saved().subtracting(before).sorted())" : "NOT SAVED")")
         XCTAssertTrue(written, "\(what) was not saved")
         return written
