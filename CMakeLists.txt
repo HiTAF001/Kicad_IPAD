@@ -104,6 +104,12 @@ enable_testing()
 file( GLOB NETLOOM_SAMPLES ${CMAKE_SOURCE_DIR}/samples/*.kicad_pcb )
 add_test( NAME load_samples COMMAND kpcli check ${NETLOOM_SAMPLES} )
 
+# The triangles of thick lines and arcs cover exactly the shape they stand for.
+add_executable( strokecheck tools/strokecheck.cpp )
+target_include_directories( strokecheck PRIVATE core/src )
+target_link_libraries( strokecheck PRIVATE kpcore )
+add_test( NAME stroke_shapes COMMAND strokecheck )
+
 # Edits, then undo of every edit, must give back the original file byte for byte.
 set( NETLOOM_PIC ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb )
 add_test( NAME edit_undo_roundtrip
