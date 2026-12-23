@@ -466,6 +466,10 @@ class LoadedBoard private constructor(
         }
     }
 
+    fun setPage(page: PageSettings, document: BoardDocument) {
+        runEdit(document) { doc, board -> NativeCore.editSetPage(doc, board, page.texts, page.width, page.height) }
+    }
+
     fun moveFootprint(index: Int, dx: Double, dy: Double, document: BoardDocument) {
         runEdit(document) { doc, board ->
             NativeCore.editMoveFootprint(doc, board, index, dx, dy)

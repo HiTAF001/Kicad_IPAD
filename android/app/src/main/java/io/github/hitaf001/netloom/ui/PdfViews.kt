@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.core.LayerKind
+import io.github.hitaf001.netloom.core.LoadedBoard
 import io.github.hitaf001.netloom.core.PdfHoles
 import io.github.hitaf001.netloom.core.PdfKind
 import io.github.hitaf001.netloom.core.PdfOutput
@@ -102,6 +103,7 @@ private fun renderPage(context: Context, data: ByteArray, page: Int): PreviewPag
 fun PdfPanel(
     state: BoardUiState,
     startKind: PdfKind,
+    attachProject: (LoadedBoard) -> Unit,
     onSave: (String, ByteArray) -> Unit,
     onShare: (String, ByteArray) -> Unit,
     onClose: () -> Unit,
@@ -139,6 +141,7 @@ fun PdfPanel(
         // A moment, so that quick taps make one file.
         delay(150)
         running = true
+        attachProject(board)
         val result = withContext(Dispatchers.Default) {
             runCatching { board.makePdf(state.documentName, settings) }
         }

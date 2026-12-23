@@ -1284,6 +1284,84 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    // MARK: Page settings
+
+    /// KiCad's paper sizes, the size of one's own last.
+    static let paperNames: [String] = {
+        var names: [String] = []
+
+        while let name = kp_paper_name(Int32(names.count)) {
+            names.append(String(cString: name))
+        }
+
+        return names
+    }()
+
+    /// mm, on its long side; nil for a size of one's own.
+    static func paperSize(_ name: String) -> (width: Double, height: Double)? {
+        var w = 0.0, h = 0.0
+        return kp_paper_size(name, &w, &h) != 0 ? (w, h) : nil
+    }
+
+    /// Paper and title block of the board or the open sheet.
+    var pageSettings: PageSettings {
+        func text(_ k: Int) -> String { kp_board_page_text(handle, Int32(k)).map { String(cString: $0) } ?? "" }
+
+        var page = PageSettings()
+        page.paper = text(Int(KP_PAGE_PAPER))
+        kp_board_page_size(handle, &page.width, &page.height)
+        page.title = text(Int(KP_PAGE_TITLE))
+        page.date = text(Int(KP_PAGE_DATE))
+        page.revision = text(Int(KP_PAGE_REVISION))
+        page.company = text(Int(KP_PAGE_COMPANY))
+        page.comments = page.comments.indices.map { text(Int(KP_PAGE_COMMENT1) + $0) }
+        return page
+    }
+
+    /// The project file and drawing sheets of a board, for the border and title block of its pages.
+    func setProject(_ files: [(name: String, data: Data)], name: String) {
+        guard let input = kp_fab_input_new() else { return }
+
+        defer { kp_fab_input_free(input) }
+
+        for file in files {
+            file.data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                guard let base = raw.baseAddress, raw.count > 0 else { return }
+                kp_fab_input_add(input, file.name, base.assumingMemoryBound(to: CChar.self), raw.count)
+            }
+        }
+
+        kp_board_set_project(handle, input, name)
+    }
+
+    /// The drawing sheet file of the project ("": KiCad's own), and why it is not used.
+    var drawingSheetName: String { kp_board_drawing_sheet(handle).map { String(cString: $0) } ?? "" }
+    var drawingSheetNote: String { kp_board_drawing_sheet_note(handle).map { String(cString: $0) } ?? "" }
+
+    private func withPageTexts<T>(_ page: PageSettings, _ body: (UnsafePointer<UnsafePointer<CChar>?>?) throws -> T) rethrows -> T {
+        // C strings live until the edit returns, in the order of KP_PAGE_*
+        let texts = ([page.paper, page.title, page.date, page.revision, page.company] + page.comments).map { strdup($0) }
+        defer { texts.forEach { free($0) } }
+        return try texts.map { UnsafePointer<CChar>($0) }.withUnsafeBufferPointer { try body($0.baseAddress) }
+    }
+
+    func setPage(_ page: PageSettings, in document: BoardDocument) throws {
+        try withPageTexts(page) { texts in
+            try edit(document) { doc, board, err, size in
+                kp_edit_set_page(doc, board, texts, page.width, page.height, err, size)
+            }
+        }
+    }
+
+    /// everySheet: what is changed on the open sheet is changed on the others too.
+    func schSetPage(_ page: PageSettings, everySheet: Bool, in document: SchematicDocument) throws {
+        try withPageTexts(page) { texts in
+            try schEdit(document) { doc, board, err, size in
+                kp_sch_edit_set_page(doc, board, texts, page.width, page.height, everySheet ? 1 : 0, err, size)
+            }
+        }
+    }
+
     /// Moves items; wires on their connection points follow.
     func schMove(_ items: [PickedItem], by delta: SIMD2<Double>, in document: SchematicDocument) throws {
         let c = items.map { $0.cItem }

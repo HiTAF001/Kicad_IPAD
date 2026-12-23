@@ -353,6 +353,10 @@ struct ContentView: View {
                 BomSheet()
                     .environmentObject(store)
             }
+            .sheet(isPresented: $store.showPageSettings) {
+                PageSettingsSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $store.showProjectFile) {
                 ProjectFileSheet()
                     .environmentObject(store)
@@ -848,6 +852,15 @@ struct ContentView: View {
                     } label: {
                         Label("Bill of materials", systemImage: "list.number")
                     }
+                }
+
+                if store.canSetPage {
+                    Button {
+                        store.openPageSettings()
+                    } label: {
+                        Label("Page settings", systemImage: "doc.badge.gearshape")
+                    }
+                    .disabled(store.isRebuilding || store.isLoading)
                 }
 
                 if store.board?.isSchematic == false {

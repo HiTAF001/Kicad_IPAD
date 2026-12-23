@@ -250,6 +250,7 @@
 "PDF output" = "PDF output";
 "3D model (STEP)" = "3D model (STEP)";
 "Electrical Rules Check" = "Electrical Rules Check";
+"Page settings" = "Page settings";
 "Measure" = "Measure";
 "Open a KiCad file or project folder" = "Open a KiCad file or project folder";
 "Continue without saving" = "Continue without saving";
@@ -589,6 +590,19 @@
 "No reference plane" = "No reference plane";
 "Out of range" = "Out of range";
 "Save to %@" = "Save to %@";
+"Only what you change here is changed on the other sheets." = "Only what you change here is changed on the other sheets.";
+"Custom size" = "Custom size";
+"Title block" = "Title block";
+"Comments" = "Comments";
+"Drawing sheet" = "Drawing sheet";
+"KiCad's own" = "KiCad's own";
+"The border and title block around the page. The project file says which one." = "The border and title block around the page. The project file says which one.";
+"The border and title block of the board show in its PDF." = "The border and title block of the board show in its PDF.";
+"Today" = "Today";
+"More comments" = "More comments";
+"Comment %lld" = "Comment %lld";
+"Change on every sheet" = "Change on every sheet";
+"Portrait" = "Portrait";
 "Pad" = "Pad";
 "Tap where the pad goes; numbers count on" = "Tap where the pad goes; numbers count on";
 "Tap where a wire meets the pin; numbers count on" = "Tap where a wire meets the pin; numbers count on";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Lead length (mm)";
 "Lead width (mm)" = "Lead width (mm)";
 "Tab pin number" = "Tab pin number";
-"Custom size" = "Custom size";
 "Terminal length (mm)" = "Terminal length (mm)";
 "Pitch (mm)" = "Pitch (mm)";
 "Lead pad (mm)" = "Lead pad (mm)";

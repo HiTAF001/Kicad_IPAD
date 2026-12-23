@@ -250,6 +250,7 @@
 "PDF output" = "PDF 出力";
 "3D model (STEP)" = "3Dモデル (STEP)";
 "Electrical Rules Check" = "電気ルールチェック";
+"Page settings" = "ページ設定";
 "Measure" = "測定";
 "Open a KiCad file or project folder" = "KiCad ファイルまたはプロジェクトフォルダを開く";
 "Continue without saving" = "保存せずに続ける";
@@ -589,6 +590,19 @@
 "No reference plane" = "基準プレーンなし";
 "Out of range" = "範囲外";
 "Save to %@" = "%@ に保存";
+"Only what you change here is changed on the other sheets." = "ほかのシートでは、ここで変更した内容だけが変わります。";
+"Custom size" = "カスタムサイズ";
+"Title block" = "表題欄";
+"Comments" = "コメント";
+"Drawing sheet" = "図面枠";
+"KiCad's own" = "KiCad 標準";
+"The border and title block around the page. The project file says which one." = "ページを囲む枠と表題欄です。どれを使うかはプロジェクトファイルで決まります。";
+"The border and title block of the board show in its PDF." = "基板の枠と表題欄は PDF に表示されます。";
+"Today" = "今日";
+"More comments" = "コメントを増やす";
+"Comment %lld" = "コメント %lld";
+"Change on every sheet" = "すべてのシートで変更";
+"Portrait" = "縦向き";
 "Pad" = "パッド";
 "Tap where the pad goes; numbers count on" = "パッドを置く場所をタップします。番号は自動で連番になります";
 "Tap where a wire meets the pin; numbers count on" = "ワイヤーがピンに接続する場所をタップします。番号は自動で連番になります";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "リード長 (mm)";
 "Lead width (mm)" = "リード幅 (mm)";
 "Tab pin number" = "タブのピン番号";
-"Custom size" = "カスタムサイズ";
 "Terminal length (mm)" = "端子長 (mm)";
 "Pitch (mm)" = "ピッチ (mm)";
 "Lead pad (mm)" = "リードパッド (mm)";

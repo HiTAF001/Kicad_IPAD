@@ -11,6 +11,7 @@
  * Coordinates are compared in KiCad's schematic internal units (100 nm).
  */
 #include "sch_edit.h"
+#include "page_settings.h"
 #include "edit.h"
 #include "i18n.h"
 #include "sexpr.h"
@@ -6927,8 +6928,8 @@ bool SchAddSheet( SchEditTarget& t, const NewSheet& aSheet, std::string& err, st
         const std::string  dir = sl == std::string::npos ? std::string() : parent.substr( 0, sl + 1 );
         t.doc.AddFile( dir + file, "(kicad_sch\n\t(version " + std::to_string( c.style.version )
                                            + ")\n\t(generator \"netloom\")\n\t(generator_version \"0.11\")\n\t(uuid \"" + newUuid()
-                                           + "\")\n\t(paper " + QuoteString( c.sc->paper.empty() ? "A4" : c.sc->paper )
-                                           + ")\n\t(lib_symbols)\n)\n" );
+                                           + "\")\n\t" + PaperText( ReadPageSettings( t.doc.Doc( (size_t) c.file ) ) )
+                                           + "\n\t(lib_symbols)\n)\n" );
     }
     else
     {

@@ -861,6 +861,15 @@ object NetloomIcons {
         }
     }
 
+    /** A page with its title block. */
+    val Page: ImageVector by lazy {
+        strokeIcon("Page") {
+            rect(3.5f, 5f, 20.5f, 19f)
+            moveTo(12f, 19f); lineTo(12f, 14.5f); lineTo(20.5f, 14.5f)
+            moveTo(12f, 16.8f); lineTo(20.5f, 16.8f)
+        }
+    }
+
     val RuleList: ImageVector by lazy {
         strokeIcon("RuleList") {
             rect(3.5f, 4.5f, 20.5f, 19.5f)

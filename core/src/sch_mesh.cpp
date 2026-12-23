@@ -14,6 +14,7 @@
  * emitted top-most first: outlines are then drawn over fills, as in KiCad.
  */
 #include "schematic.h"
+#include "drawing_sheet.h"
 #include "i18n.h"
 #include "mesh.h"
 #include "mesh_acc.h"
@@ -23,6 +24,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <ctime>
 #include <deque>
 #include <functional>
 #include <map>
@@ -755,6 +757,12 @@ private:
         if( !m_paint )
             draw( L_DRAWINGSHEET, S_FILL, C_PAGELIMITS, [&]( Acc& a ) { a.polyline( { Pt( 0, 0 ), Pt( W, 0 ), Pt( W, H ), Pt( 0, H ) }, 0.1, true ); } );
 
+        if( m_sch.page && m_sch.page->sheet )
+        {
+            ownDrawingSheet( *m_sch.page->sheet );
+            return;
+        }
+
         draw( L_DRAWINGSHEET, S_LINE, c, [&]( Acc& a )
               {
                   for( int k = 0; k < 2; ++k )
@@ -831,6 +839,115 @@ private:
                   tb( "${COMMENT3}", 109, 29, 1.5, false, false );
                   tb( "${COMMENT4}", 109, 32, 1.5, false, false );
               } );
+    }
+
+    /// The project's own drawing sheet (.kicad_wks).
+    void ownDrawingSheet( const DrawingSheet& aSheet )
+    {
+        const double W = m_screen.paperW, H = m_screen.paperH;
+        const bool   first = &m_node == &m_sch.sheets[0];
+
+        for( const SheetItem& item : aSheet.items )
+        {
+            if( ( item.pages == SheetItem::Pages::FIRST_ONLY && !first )
+                || ( item.pages == SheetItem::Pages::NOT_FIRST && first ) )
+                continue;
+
+            std::string shown;
+            SchTextAttr attr = item.attr;
+            double      pen = item.lineWidth > 0 ? item.lineWidth
+                                                 : item.kind == SheetItem::TEXT ? aSheet.textWidth : aSheet.lineWidth;
+
+            if( item.kind == SheetItem::TEXT )
+            {
+                shown = lineBreaks( resolve( item.text ) );
+
+                if( attr.sizeX == 0 )
+                    attr.sizeX = aSheet.textSizeX;
+
+                if( attr.sizeY == 0 )
+                    attr.sizeY = aSheet.textSizeY;
+
+                if( item.maxWidth > 0 || item.maxHeight > 0 )
+                {
+                    Pt box = extents( shown, attr, 0 );
+
+                    if( item.maxWidth > 0 && box.x > item.maxWidth )
+                        attr.sizeX *= item.maxWidth / box.x;
+
+                    // KiCad's box of a text is higher than its letters
+                    double height = attr.sizeY * ( 1.6 + 1.62 * (double) std::count( shown.begin(), shown.end(), '\n' ) );
+
+                    if( item.maxHeight > 0 && height > item.maxHeight )
+                        attr.sizeY *= item.maxHeight / height;
+                }
+
+                if( attr.bold )
+                    pen = std::min( attr.sizeX, attr.sizeY ) / 5;
+            }
+
+            for( int step = 0; step < item.repeat; ++step )
+            {
+                if( !aSheet.Drawn( item, step, W, H ) )
+                    continue;
+
+                Pt p = aSheet.Place( item.start, item, step, W, H );
+
+                switch( item.kind )
+                {
+                case SheetItem::LINE:
+                {
+                    Pt q = aSheet.Place( item.end, item, step, W, H );
+                    draw( L_DRAWINGSHEET, S_LINE, C_DRAWINGSHEET, [&]( Acc& a ) { a.capsule( p, q, pen ); } );
+                    break;
+                }
+                case SheetItem::RECT:
+                {
+                    Pt q = aSheet.Place( item.end, item, step, W, H );
+                    draw( L_DRAWINGSHEET, S_LINE, C_DRAWINGSHEET,
+                          [&]( Acc& a ) { a.polyline( { p, Pt( q.x, p.y ), q, Pt( p.x, q.y ) }, pen, true ); } );
+                    break;
+                }
+                case SheetItem::TEXT:
+                {
+                    std::string label = shown.find( '\n' ) == std::string::npos ? SheetLabel( shown, step * item.stepLabel ) : shown;
+                    draw( L_DRAWINGSHEET, S_TEXT, pick( attr.color, C_DRAWINGSHEET ),
+                          [&]( Acc& a ) { text( a, label, p, item.angle, attr, attr.hAlign, attr.vAlign, pen ); } );
+                    break;
+                }
+                case SheetItem::POLYGON:
+                    for( const Path& path : item.polygons )
+                    {
+                        Path outline;
+
+                        for( const Pt& corner : path )
+                            outline.push_back( p + rotate( corner, item.angle ) );
+
+                        draw( L_DRAWINGSHEET, S_FILL2, C_DRAWINGSHEET, [&]( Acc& a ) { a.polygon( { outline } ); } );
+                    }
+
+                    break;
+                case SheetItem::BITMAP:
+                    break; // pictures are not drawn yet
+                }
+            }
+        }
+    }
+
+    /// "\n" written out in a drawing sheet's text is a line break.
+    static std::string lineBreaks( const std::string& aText )
+    {
+        std::string out;
+
+        for( size_t i = 0; i < aText.size(); ++i )
+        {
+            if( aText[i] == '\\' && i + 1 < aText.size() && ( aText[i + 1] == 'n' || aText[i + 1] == '\\' ) )
+                out += aText[++i] == 'n' ? '\n' : '\\';
+            else
+                out += aText[i];
+        }
+
+        return out;
     }
 
     // ---- symbols -----------------------------------------------------------------------
@@ -1622,12 +1739,71 @@ std::vector<int> SchematicPinBase( const Schematic& aSch, const SchScreen& aScre
 
 namespace
 {
+std::string today()
+{
+    std::time_t now = std::time( nullptr );
+    char        out[16] = { 0 };
+
+    if( const std::tm* t = std::localtime( &now ) )
+        std::strftime( out, sizeof( out ), "%Y-%m-%d", t );
+
+    return out;
+}
+
+
+/// A text variable of the project (Project settings > Text variables); false when it is unknown.
+bool projectVariable( const Schematic& aSch, const std::string& aName, std::string& aValue )
+{
+    if( !aSch.page )
+        return false;
+
+    if( aName == "PROJECTNAME" )
+    {
+        aValue = aSch.page->name;
+        return true;
+    }
+
+    auto it = aSch.page->variables.find( aName );
+
+    if( it == aSch.page->variables.end() )
+        return false;
+
+    aValue = it->second;
+    return true;
+}
+
+
+/// aText with its ${...} replaced; aLookup( name, value ) is false for unknown names, which stay.
+template <typename LOOKUP>
+std::string expand( const std::string& aText, LOOKUP aLookup )
+{
+    std::string out;
+    size_t      i = 0;
+
+    while( i < aText.size() )
+    {
+        size_t open = aText.find( "${", i );
+        size_t close = open == std::string::npos ? open : aText.find( '}', open );
+
+        if( close == std::string::npos )
+            break;
+
+        out += aText.substr( i, open - i );
+        std::string value;
+        bool        found = aLookup( aText.substr( open + 2, close - open - 2 ), value );
+        out += found ? value : aText.substr( open, close - open + 1 );
+        i = close + 1;
+    }
+
+    return out + aText.substr( i );
+}
+
+
 /// Value of a text variable on a sheet; false when it is unknown.
 bool textVariable( const Schematic& aSch, const SheetNode& aNode, const std::string& var, const SchSymbol* sym,
                    std::string& val )
 {
-    const SchScreen&  screen = aSch.screens[(size_t) aNode.screen];
-    const TitleBlock& tb = aSch.screens[0].titleBlock;
+    const SchScreen& screen = aSch.screens[(size_t) aNode.screen];
 
     if( sym )
     {
@@ -1662,8 +1838,7 @@ bool textVariable( const Schematic& aSch, const SheetNode& aNode, const std::str
         }
     }
 
-    const TitleBlock& own = screen.titleBlock;
-    const TitleBlock& t = own.title.empty() && own.company.empty() ? tb : own;
+    const TitleBlock& t = screen.titleBlock; // every sheet has its own, as in KiCad
 
     if( var == "TITLE" ) val = t.title;
     else if( var == "ISSUE_DATE" ) val = t.date;
@@ -1679,7 +1854,7 @@ bool textVariable( const Schematic& aSch, const SheetNode& aNode, const std::str
         size_t slash = screen.fileName.find_last_of( "/\\" );
         val = slash == std::string::npos ? screen.fileName : screen.fileName.substr( slash + 1 );
     }
-    else if( var == "SHEETNAME" ) val = aNode.name.empty() ? "/" : aNode.name;
+    else if( var == "SHEETNAME" ) val = &aNode == &aSch.sheets[0] ? "Root" : aNode.name;
     else if( var == "SHEETPATH" )
     {
         std::vector<std::string> names;
@@ -1696,8 +1871,14 @@ bool textVariable( const Schematic& aSch, const SheetNode& aNode, const std::str
         val = "KiCad E.D.A. " + ( aSch.screens[0].generatorVersion.empty() ? std::string() : aSch.screens[0].generatorVersion );
     else if( var == "INTERSHEET_REFS" )
         val = "";
+    else if( var == "CURRENT_DATE" )
+        val = today();
     else
-        return false;
+        return projectVariable( aSch, var, val );
+
+    // the fields of the title block may name variables of the project themselves
+    if( val.find( "${" ) != std::string::npos )
+        val = expand( val, [&]( const std::string& name, std::string& out ) { return projectVariable( aSch, name, out ); } );
 
     return true;
 }
@@ -1710,35 +1891,8 @@ std::string SchematicResolveText( const Schematic& aSch, const SheetNode& aSheet
     if( aText.find( "${" ) == std::string::npos )
         return aText;
 
-    std::string out;
-    size_t      i = 0;
-
-    while( i < aText.size() )
-    {
-        size_t open = aText.find( "${", i );
-
-        if( open == std::string::npos )
-        {
-            out += aText.substr( i );
-            break;
-        }
-
-        size_t close = aText.find( '}', open );
-
-        if( close == std::string::npos )
-        {
-            out += aText.substr( i );
-            break;
-        }
-
-        out += aText.substr( i, open - i );
-        std::string var = aText.substr( open + 2, close - open - 2 ), val;
-        bool        found = textVariable( aSch, aSheet, var, aSymbol, val );
-        out += found ? val : aText.substr( open, close - open + 1 );
-        i = close + 1;
-    }
-
-    return out;
+    return expand( aText, [&]( const std::string& aName, std::string& aValue )
+                   { return textVariable( aSch, aSheet, aName, aSymbol, aValue ); } );
 }
 
 

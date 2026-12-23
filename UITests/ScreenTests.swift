@@ -401,6 +401,28 @@ final class ScreenTests: NetloomTests {
         close("Board setup")
     }
 
+    /// Another title and paper on every sheet; the form shows them again.
+    func testPageSettings() {
+        launch("pic_programmer_sch", ["-NetloomDemo", "page"])
+        XCTAssertTrue(bar("Page settings").waitForExistence(timeout: 30), "no page settings")
+
+        let title = app.textFields["Title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "no field for the title")
+        title.tap()
+        title.typeText(" two")
+        button("Today").tap()
+        picture("page-settings")
+        bar("Page settings").buttons["Apply"].firstMatch.tap()
+        XCTAssertTrue(begins("Undo:").waitForExistence(timeout: 10), "no edit was made")
+
+        if tap(button("More"), "More", brings: button("Page settings")) {
+            button("Page settings").tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 10), "the page settings do not open again")
+            XCTAssertTrue((title.value as? String ?? "").contains("two"), "the title is \(title.value ?? "nothing")")
+            close("Page settings")
+        }
+    }
+
     // MARK: Held sideways
 
     func testSideways() {

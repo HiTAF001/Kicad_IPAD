@@ -28,6 +28,8 @@ add_library( kpcore STATIC
     core/src/shove.cpp
     core/src/gerber.cpp
     core/src/sch_parser.cpp
+    core/src/drawing_sheet.cpp
+    core/src/page_settings.cpp
     core/src/sch_mesh.cpp
     core/src/sch_connectivity.cpp
     core/src/sch_bom.cpp
@@ -190,6 +192,12 @@ add_test( NAME sch_sheet_bus
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${CMAKE_SOURCE_DIR}/samples/calc/sym/kicad8.kicad_sch
                   -DPARTS=${CMAKE_SOURCE_DIR}/samples/calc/sym/Parts.kicad_sym -DOUT=${CMAKE_BINARY_DIR}/sch_sheet_bus
                   -P ${CMAKE_SOURCE_DIR}/tools/sch_sheet_bus.cmake )
+
+# Page settings of sheets and boards, and the drawing sheet and variables of the project.
+add_test( NAME page_settings
+          COMMAND ${CMAKE_COMMAND}
+                  -DKPCLI=$<TARGET_FILE:kpcli> -DSAMPLES=${CMAKE_SOURCE_DIR}/samples -DOUT=${CMAKE_BINARY_DIR}/page_settings
+                  -P ${CMAKE_SOURCE_DIR}/tools/page_settings.cmake )
 
 # Library symbols: KiCad's layout, derived symbols, and placing them on sheets of KiCad 8 to 10. The
 # expected files were checked against KiCad 10 (tools/oracle/sch_add_symbol.py).

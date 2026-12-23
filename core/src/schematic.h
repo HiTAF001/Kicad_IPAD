@@ -348,6 +348,8 @@ struct SchNet
     int         pinCount = 0;    ///< pins of real (not power) symbols
 };
 
+struct ProjectPage;
+
 struct Schematic
 {
     std::vector<SchScreen> screens;
@@ -356,6 +358,7 @@ struct Schematic
     std::vector<std::string> missingFiles; ///< sub-sheet files that were not provided
 
     bool drawingSheet = true; ///< draw the border and title block of the page
+    std::shared_ptr<const ProjectPage> page; ///< the project's own drawing sheet and text variables, may be null
 
     std::vector<SchNet>    nets;     ///< filled by BuildSchematicNets
     std::vector<SheetNets> sheetNets; ///< per sheets[] entry

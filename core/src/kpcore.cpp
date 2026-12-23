@@ -19,7 +19,9 @@
 #include "drc.h"
 #include "custom_rules.h"
 #include "fab.h"
+#include "page_settings.h"
 #include "pdf.h"
+#include "drawing_sheet.h"
 #include "gerber.h"
 #include "schematic.h"
 #include "sch_bom.h"
@@ -3123,6 +3125,187 @@ extern "C" const char* kp_bom_csv( const kp_bom* bom, size_t* length )
 }
 
 
+// ---- page settings ---------------------------------------------------------------------------
+
+/// The field of a page a KP_PAGE_* text stands for.
+static std::string* pageText( kp::PageSettings& aPage, int32_t aText )
+{
+    switch( aText )
+    {
+    case KP_PAGE_PAPER: return &aPage.paper;
+    case KP_PAGE_TITLE: return &aPage.title;
+    case KP_PAGE_DATE: return &aPage.date;
+    case KP_PAGE_REVISION: return &aPage.revision;
+    case KP_PAGE_COMPANY: return &aPage.company;
+    default:
+        return aText >= KP_PAGE_COMMENT1 && aText < KP_PAGE_TEXT_COUNT ? &aPage.comments[(size_t) ( aText - KP_PAGE_COMMENT1 )]
+                                                                       : nullptr;
+    }
+}
+
+
+/// The page of a document with the caller's changes.
+static kp::PageSettings changedPage( const kp::PageSettings& aBefore, const char* const* aTexts, double aWidth, double aHeight )
+{
+    kp::PageSettings p = aBefore;
+
+    for( int32_t k = 0; aTexts && k < KP_PAGE_TEXT_COUNT; ++k )
+    {
+        if( aTexts[k] )
+            *pageText( p, k ) = aTexts[k];
+    }
+
+    if( aWidth > 0 && aHeight > 0 )
+    {
+        p.width = aWidth;
+        p.height = aHeight;
+        p.portrait = p.paper != "User" && aHeight > aWidth;
+    }
+
+    return p;
+}
+
+
+extern "C" const char* kp_board_page_text( const kp_board* board, int32_t text )
+{
+    if( !board )
+        return "";
+
+    if( board->sch )
+    {
+        const kp::SchScreen&  sc = board->sch->screens[(size_t) board->sch->sheets[(size_t) board->sheet].screen];
+        const kp::TitleBlock& t = sc.titleBlock;
+
+        switch( text )
+        {
+        case KP_PAGE_PAPER: return sc.paper.c_str();
+        case KP_PAGE_TITLE: return t.title.c_str();
+        case KP_PAGE_DATE: return t.date.c_str();
+        case KP_PAGE_REVISION: return t.rev.c_str();
+        case KP_PAGE_COMPANY: return t.company.c_str();
+        default:
+            return text >= KP_PAGE_COMMENT1 && text < KP_PAGE_TEXT_COUNT ? t.comments[(size_t) ( text - KP_PAGE_COMMENT1 )].c_str() : "";
+        }
+    }
+
+    if( text == KP_PAGE_PAPER )
+        return board->board.paper.c_str();
+
+    static const char* const KEYS[] = { "", "TITLE", "ISSUE_DATE", "REVISION", "COMPANY" };
+
+    if( text < KP_PAGE_TITLE || text >= KP_PAGE_TEXT_COUNT )
+        return "";
+
+    auto it = board->board.titleBlock.find( text < KP_PAGE_COMMENT1 ? std::string( KEYS[text] )
+                                                                    : "COMMENT" + std::to_string( text - KP_PAGE_COMMENT1 + 1 ) );
+    return it == board->board.titleBlock.end() ? "" : it->second.c_str();
+}
+
+
+extern "C" void kp_board_page_size( const kp_board* board, double* width, double* height )
+{
+    double w = 0, h = 0;
+
+    if( board && board->sch )
+    {
+        const kp::SchScreen& sc = board->sch->screens[(size_t) board->sch->sheets[(size_t) board->sheet].screen];
+        w = sc.paperW;
+        h = sc.paperH;
+    }
+    else if( board )
+    {
+        w = board->board.paperW;
+        h = board->board.paperH;
+    }
+
+    if( width )
+        *width = w;
+
+    if( height )
+        *height = h;
+}
+
+
+extern "C" const char* kp_paper_name( int32_t index ) { return kp::PaperName( index ); }
+
+
+extern "C" int32_t kp_paper_size( const char* name, double* width, double* height )
+{
+    double w = 0, h = 0;
+
+    if( !name || !kp::PaperSize( name, w, h ) )
+        return 0;
+
+    if( width )
+        *width = w;
+
+    if( height )
+        *height = h;
+
+    return 1;
+}
+
+
+extern "C" int32_t kp_edit_set_page( kp_doc* doc, const kp_board* board, const char* const* texts, double width, double height,
+                                     char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    {
+                        const kp::PageSettings before = kp::ReadPageSettings( t.doc );
+                        const kp::PageSettings after = changedPage( before, texts, width, height );
+
+                        if( kp::SamePage( before, after ) )
+                            return true;
+
+                        if( !kp::CheckPage( after, err ) )
+                            return false;
+
+                        t.doc.Begin( kp::Tr( "Page settings" ) );
+                        kp::WritePageSettings( t.doc, after );
+                        t.doc.Commit();
+                        return true;
+                    } );
+}
+
+
+extern "C" void kp_board_set_project( kp_board* board, const kp_fab_input* files, const char* name )
+{
+    if( !board || board->sch )
+        return;
+
+    std::vector<kp::SchFile> list;
+
+    if( files )
+    {
+        for( const kp::FabInput& f : files->files )
+            list.push_back( { f.name, f.data } );
+    }
+
+    board->board.page = std::make_shared<kp::ProjectPage>( kp::ReadProjectPage( list, name ? name : "", "pcbnew" ) );
+}
+
+
+static const kp::ProjectPage* projectPage( const kp_board* board )
+{
+    return !board ? nullptr : board->sch ? board->sch->page.get() : board->board.page.get();
+}
+
+
+extern "C" const char* kp_board_drawing_sheet( const kp_board* board )
+{
+    const kp::ProjectPage* p = projectPage( board );
+    return p ? p->fileName.c_str() : "";
+}
+
+
+extern "C" const char* kp_board_drawing_sheet_note( const kp_board* board )
+{
+    const kp::ProjectPage* p = projectPage( board );
+    return p ? p->note.c_str() : "";
+}
+
+
 extern "C" kp_pdf* kp_sch_pdf( const kp_board* board, int32_t sheet, const kp_pdf_options* options, char* error,
                                size_t error_size )
 {
@@ -3601,6 +3784,42 @@ extern "C" int32_t kp_sch_edit_set_label_text( kp_sch_doc* doc, const kp_board* 
     return runSchEdit( doc, board, error, error_size,
                        [&]( kp::SchEditTarget& t, std::string& err )
                        { return kp::SchSetLabelText( t, label, text ? text : "", err ); } );
+}
+
+
+extern "C" int32_t kp_sch_edit_set_page( kp_sch_doc* doc, const kp_board* board, const char* const* texts, double width,
+                                         double height, int32_t all_sheets, char* error, size_t error_size )
+{
+    return runSchEdit( doc, board, error, error_size,
+                       [&]( kp::SchEditTarget& t, std::string& err )
+                       {
+                           const int              file = t.sch.screens[(size_t) t.sch.sheets[(size_t) t.sheet].screen].file;
+                           const kp::PageSettings before = kp::ReadPageSettings( t.doc.Doc( (size_t) file ) );
+                           const kp::PageSettings after = changedPage( before, texts, width, height );
+
+                           if( kp::SamePage( before, after ) )
+                               return true;
+
+                           if( !kp::CheckPage( after, err ) )
+                               return false;
+
+                           t.doc.Begin( kp::Tr( "Page settings" ) );
+
+                           for( const kp::SchScreen& sc : t.sch.screens )
+                           {
+                               if( ( !all_sheets && sc.file != file ) || !t.doc.FileEditable( (size_t) sc.file ) )
+                                   continue;
+
+                               const kp::PageSettings old = kp::ReadPageSettings( t.doc.Doc( (size_t) sc.file ) );
+                               const kp::PageSettings now = kp::WithChanges( old, before, after );
+
+                               if( !kp::SamePage( old, now ) )
+                                   kp::WritePageSettings( t.doc.Edit( sc.file ), now );
+                           }
+
+                           t.doc.Commit();
+                           return true;
+                       } );
 }
 
 

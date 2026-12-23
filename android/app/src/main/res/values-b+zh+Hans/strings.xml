@@ -852,4 +852,17 @@
     <string name="t_select_all">全选</string>
     <string name="t_import_pins">导入引脚 (%1$d)</string>
     <string name="t_pins_added">已添加引脚：%1$d</string>
+    <string name="t_page_settings">页面设置</string>
+    <string name="t_portrait">纵向</string>
+    <string name="t_title_block">标题栏</string>
+    <string name="t_today">今天</string>
+    <string name="t_comments">注释</string>
+    <string name="t_comment">注释 %1$d</string>
+    <string name="t_more_comments">更多注释</string>
+    <string name="t_change_on_every_sheet">在所有图纸上更改</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">其他图纸上只会更改你在这里修改的内容。</string>
+    <string name="t_drawing_sheet">图框</string>
+    <string name="t_kicad_s_own">KiCad 默认</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">页面四周的边框和标题栏。使用哪一个由项目文件决定。</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">电路板的边框和标题栏显示在其 PDF 中。</string>
 </resources>

@@ -852,4 +852,17 @@
     <string name="t_select_all">Seleziona tutto</string>
     <string name="t_import_pins">Importa pin (%1$d)</string>
     <string name="t_pins_added">Pin aggiunti: %1$d</string>
+    <string name="t_page_settings">Impostazioni pagina</string>
+    <string name="t_portrait">Verticale</string>
+    <string name="t_title_block">Cartiglio</string>
+    <string name="t_today">Oggi</string>
+    <string name="t_comments">Commenti</string>
+    <string name="t_comment">Commento %1$d</string>
+    <string name="t_more_comments">Altri commenti</string>
+    <string name="t_change_on_every_sheet">Modifica su tutti i fogli</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Sugli altri fogli cambia solo ciò che modifichi qui.</string>
+    <string name="t_drawing_sheet">Foglio di disegno</string>
+    <string name="t_kicad_s_own">Quello di KiCad</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Il bordo e il cartiglio della pagina. Il file di progetto dice quale.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Il bordo e il cartiglio della scheda compaiono nel suo PDF.</string>
 </resources>

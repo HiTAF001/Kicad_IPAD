@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "sch_document.h"
+#include "drawing_sheet.h"
 #include "i18n.h"
 #include "sexpr.h"
 
@@ -17,10 +18,17 @@ void SchDocument::Load( const std::vector<SchFile>& aFiles, size_t aRoot )
 {
     *this = SchDocument();
 
-    if( aRoot >= aFiles.size() )
+    size_t count = aFiles.size();
+
+    while( count > 0 && ProjectPageFile( aFiles[count - 1].name ) )
+        --count;
+
+    if( aRoot >= count )
         throw ParseError( Tr( "No schematic file" ), 0 );
 
-    for( size_t i = 0; i < aFiles.size(); ++i )
+    m_pageFiles.assign( aFiles.begin() + (std::ptrdiff_t) count, aFiles.end() );
+
+    for( size_t i = 0; i < count; ++i )
     {
         File f;
         f.name = aFiles[i].name;
@@ -80,6 +88,7 @@ std::shared_ptr<const Schematic> SchDocument::Build()
     for( size_t i = 0; i < m_files.size(); ++i )
         files.push_back( { m_files[i].name, FileText( i ) } );
 
+    files.insert( files.end(), m_pageFiles.begin(), m_pageFiles.end() );
     LoadSchematic( *sch, files, m_root );
     m_built = sch;
     m_builtState = m_state;

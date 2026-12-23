@@ -250,6 +250,7 @@
 "PDF output" = "Вывод в PDF";
 "3D model (STEP)" = "3D-модель (STEP)";
 "Electrical Rules Check" = "Проверка электрических правил";
+"Page settings" = "Параметры страницы";
 "Measure" = "Измерить";
 "Open a KiCad file or project folder" = "Открыть файл или папку проекта KiCad";
 "Continue without saving" = "Продолжить без сохранения";
@@ -589,6 +590,19 @@
 "No reference plane" = "Нет опорного слоя";
 "Out of range" = "Вне диапазона";
 "Save to %@" = "Сохранить в %@";
+"Only what you change here is changed on the other sheets." = "На других листах изменится только то, что вы меняете здесь.";
+"Custom size" = "Свой размер";
+"Title block" = "Основная надпись";
+"Comments" = "Комментарии";
+"Drawing sheet" = "Рамка чертежа";
+"KiCad's own" = "Стандартная KiCad";
+"The border and title block around the page. The project file says which one." = "Рамка и основная надпись страницы. Какая именно, указано в файле проекта.";
+"The border and title block of the board show in its PDF." = "Рамка и основная надпись платы видны в её PDF.";
+"Today" = "Сегодня";
+"More comments" = "Ещё комментарии";
+"Comment %lld" = "Комментарий %lld";
+"Change on every sheet" = "Изменить на всех листах";
+"Portrait" = "Книжная";
 "Pad" = "Площадка";
 "Tap where the pad goes; numbers count on" = "Коснитесь места для площадки; номера увеличиваются автоматически";
 "Tap where a wire meets the pin; numbers count on" = "Коснитесь места подключения провода к выводу; номера увеличиваются автоматически";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Длина вывода (мм)";
 "Lead width (mm)" = "Ширина вывода (мм)";
 "Tab pin number" = "Номер вывода теплоотвода";
-"Custom size" = "Свой размер";
 "Terminal length (mm)" = "Длина контакта (мм)";
 "Pitch (mm)" = "Шаг (мм)";
 "Lead pad (mm)" = "Площадка вывода (мм)";

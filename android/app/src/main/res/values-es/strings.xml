@@ -852,4 +852,17 @@
     <string name="t_select_all">Seleccionar todo</string>
     <string name="t_import_pins">Importar pines (%1$d)</string>
     <string name="t_pins_added">Pines añadidos: %1$d</string>
+    <string name="t_page_settings">Ajustes de página</string>
+    <string name="t_portrait">Vertical</string>
+    <string name="t_title_block">Cajetín</string>
+    <string name="t_today">Hoy</string>
+    <string name="t_comments">Comentarios</string>
+    <string name="t_comment">Comentario %1$d</string>
+    <string name="t_more_comments">Más comentarios</string>
+    <string name="t_change_on_every_sheet">Cambiar en todas las hojas</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">En las demás hojas solo cambia lo que cambies aquí.</string>
+    <string name="t_drawing_sheet">Hoja de dibujo</string>
+    <string name="t_kicad_s_own">La de KiCad</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">El marco y el cajetín de la página. El archivo del proyecto dice cuál.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">El marco y el cajetín de la placa aparecen en su PDF.</string>
 </resources>

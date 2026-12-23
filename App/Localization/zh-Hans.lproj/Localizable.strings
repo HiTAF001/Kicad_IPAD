@@ -250,6 +250,7 @@
 "PDF output" = "PDF 输出";
 "3D model (STEP)" = "3D 模型 (STEP)";
 "Electrical Rules Check" = "电气规则检查";
+"Page settings" = "页面设置";
 "Measure" = "测量";
 "Open a KiCad file or project folder" = "打开 KiCad 文件或项目文件夹";
 "Continue without saving" = "不保存并继续";
@@ -589,6 +590,19 @@
 "No reference plane" = "无参考平面";
 "Out of range" = "超出范围";
 "Save to %@" = "保存到 %@";
+"Only what you change here is changed on the other sheets." = "其他图纸上只会更改你在这里修改的内容。";
+"Custom size" = "自定义尺寸";
+"Title block" = "标题栏";
+"Comments" = "注释";
+"Drawing sheet" = "图框";
+"KiCad's own" = "KiCad 默认";
+"The border and title block around the page. The project file says which one." = "页面四周的边框和标题栏。使用哪一个由项目文件决定。";
+"The border and title block of the board show in its PDF." = "电路板的边框和标题栏显示在其 PDF 中。";
+"Today" = "今天";
+"More comments" = "更多注释";
+"Comment %lld" = "注释 %lld";
+"Change on every sheet" = "在所有图纸上更改";
+"Portrait" = "纵向";
 "Pad" = "焊盘";
 "Tap where the pad goes; numbers count on" = "轻点放置焊盘的位置，编号会自动递增";
 "Tap where a wire meets the pin; numbers count on" = "轻点导线与引脚相接的位置，编号会自动递增";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "引脚长度 (mm)";
 "Lead width (mm)" = "引脚宽度 (mm)";
 "Tab pin number" = "散热片引脚编号";
-"Custom size" = "自定义尺寸";
 "Terminal length (mm)" = "端子长度 (mm)";
 "Pitch (mm)" = "间距 (mm)";
 "Lead pad (mm)" = "引脚焊盘 (mm)";

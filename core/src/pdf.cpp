@@ -817,6 +817,7 @@ Schematic frameFor( const Board& b, const std::string& aName, size_t aPages )
     sc.paper = b.paper;
     sc.paperW = b.paperW;
     sc.paperH = b.paperH;
+    s.page = b.page;
 
     auto entry = [&]( const std::string& aKey )
     {

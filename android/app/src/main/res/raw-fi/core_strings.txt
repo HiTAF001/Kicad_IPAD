@@ -55,6 +55,9 @@ a value of {0}	arvo {0}
 Change	Muutos
 Delete	Poista
 Add	Lisää
+Not a KiCad drawing sheet file	Ei ole KiCadin piirustuspohja
+Drawing sheet not available: {0}	Piirustuspohja ei ole saatavilla: {0}
+{0} could not be read: {1}	Tiedostoa {0} ei voitu lukea: {1}
 Clearance violation	Eristysvälin rikkomus
 Items shorting two nets	Kaksi nettiä oikosulkevat kohteet
 Tracks crossing	Risteävät johtimet
@@ -248,6 +251,7 @@ Draw track	Piirrä johdin
 The custom rules (.kicad_dru) could not be read ({0}).	Mukautettuja sääntöjä (.kicad_dru) ei voitu lukea ({0}).
 Custom rules not applied by Netloom: {0}.	Netloomin soveltamatta jättämät mukautetut säännöt: {0}.
 Tune length ({0})	Säädä pituutta ({0})
+Page settings	Sivun asetukset
 Not a board	Ei piirilevy
 The board has no layer {0}	Piirilevyllä ei ole kerrosta {0}
 The schematic view is not up to date yet; wait a moment and try again	Piirikaavionäkymä ei ole vielä ajan tasalla; odota hetki ja yritä uudelleen
@@ -260,6 +264,8 @@ The library file is damaged.	Kirjastotiedosto on vioittunut.
 Hole walls	Reikien seinämät
 Holes	Reiät
 Labels ({0})	Nimiöt ({0})
+The page must be between {0} and {1} mm wide and high	Sivun leveyden ja korkeuden on oltava {0}–{1} mm
+Unknown paper size {0}	Tuntematon paperikoko {0}
 "{0}" is not a valid number here	"{0}" ei ole kelvollinen luku tässä
 Text style	Tekstityyli
 Text height	Tekstin korkeus
@@ -672,8 +678,6 @@ Buses	Väylät
 Pin names and numbers	Nastojen nimet ja numerot
 Symbol fields	Symbolin kentät
 Labels	Nimiöt
-Unknown paper size {0}	Tuntematon paperikoko {0}
-{0} could not be read: {1}	Tiedostoa {0} ei voitu lukea: {1}
 Dot	Piste
 Round	Pyöreä
 Diamond	Vinoneliö

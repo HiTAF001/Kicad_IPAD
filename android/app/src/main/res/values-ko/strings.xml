@@ -852,4 +852,17 @@
     <string name="t_select_all">모두 선택</string>
     <string name="t_import_pins">핀 가져오기 (%1$d)</string>
     <string name="t_pins_added">추가된 핀: %1$d</string>
+    <string name="t_page_settings">페이지 설정</string>
+    <string name="t_portrait">세로 방향</string>
+    <string name="t_title_block">표제란</string>
+    <string name="t_today">오늘</string>
+    <string name="t_comments">주석</string>
+    <string name="t_comment">주석 %1$d</string>
+    <string name="t_more_comments">주석 더 보기</string>
+    <string name="t_change_on_every_sheet">모든 시트에서 변경</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">다른 시트에서는 여기서 바꾼 내용만 바뀝니다.</string>
+    <string name="t_drawing_sheet">도면 양식</string>
+    <string name="t_kicad_s_own">KiCad 기본</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">페이지 테두리와 표제란입니다. 어느 것을 쓸지는 프로젝트 파일에 있습니다.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">보드의 테두리와 표제란은 PDF에 표시됩니다.</string>
 </resources>

@@ -15,7 +15,7 @@ struct RecoveryInfo: Codable, Identifiable, Equatable {
     }
 
     enum Role: String, Codable {
-        case board, sheet, project, part
+        case board, sheet, project, part, drawingSheet
     }
 
     struct Entry: Codable, Equatable {
@@ -288,6 +288,7 @@ struct RecoveredDesign: @unchecked Sendable {
         if info.kind == .project {
             project = ProjectFiles(name: info.name, board: boardFile.map { (name: $0.entry.name, data: $0.data) }, schematic: sheetFiles)
             project?.projectFile = files.first { $0.entry.role == .project }.map { (name: $0.entry.name, data: $0.data) }
+            project?.drawingSheets = files.filter { $0.entry.role == .drawingSheet }.map { (name: $0.entry.name, data: $0.data) }
         }
 
         // a view without edits that was not shown is read again when it is wanted
@@ -305,7 +306,7 @@ struct RecoveredDesign: @unchecked Sendable {
         }
 
         if sheets.contains(where: { $0.entry.modified }) {
-            let document = try SchematicDocument.create(files: sheetFiles)
+            let document = try SchematicDocument.create(files: project?.schematicFiles ?? sheetFiles)
             let changed = Set(sheets.filter { $0.entry.modified }.map { $0.entry.name })
 
             for i in 0..<document.fileCount where changed.contains(document.fileName(i)) {
@@ -315,7 +316,7 @@ struct RecoveredDesign: @unchecked Sendable {
             schematic = ParkedView(board: try LoadedBoard.load(schematic: document, sheet: info.sheet, name: info.name),
                                    document: nil, fileURL: nil, docState: DocumentState(document), schDocument: document)
         } else if info.onSchematic, !sheets.isEmpty {
-            schematic = ParkedView(board: try LoadedBoard.loadSchematic(files: sheetFiles, name: info.name),
+            schematic = ParkedView(board: try LoadedBoard.loadSchematic(files: project?.schematicFiles ?? sheetFiles, name: info.name),
                                    document: nil, fileURL: nil, docState: DocumentState())
         }
     }

@@ -250,6 +250,7 @@
 "PDF output" = "PDF 출력";
 "3D model (STEP)" = "3D 모델 (STEP)";
 "Electrical Rules Check" = "전기 규칙 검사";
+"Page settings" = "페이지 설정";
 "Measure" = "측정";
 "Open a KiCad file or project folder" = "KiCad 파일 또는 프로젝트 폴더 열기";
 "Continue without saving" = "저장하지 않고 계속";
@@ -589,6 +590,19 @@
 "No reference plane" = "기준 평면 없음";
 "Out of range" = "범위 밖";
 "Save to %@" = "%@에 저장";
+"Only what you change here is changed on the other sheets." = "다른 시트에서는 여기서 바꾼 내용만 바뀝니다.";
+"Custom size" = "사용자 지정 크기";
+"Title block" = "표제란";
+"Comments" = "주석";
+"Drawing sheet" = "도면 양식";
+"KiCad's own" = "KiCad 기본";
+"The border and title block around the page. The project file says which one." = "페이지 테두리와 표제란입니다. 어느 것을 쓸지는 프로젝트 파일에 있습니다.";
+"The border and title block of the board show in its PDF." = "보드의 테두리와 표제란은 PDF에 표시됩니다.";
+"Today" = "오늘";
+"More comments" = "주석 더 보기";
+"Comment %lld" = "주석 %lld";
+"Change on every sheet" = "모든 시트에서 변경";
+"Portrait" = "세로 방향";
 "Pad" = "패드";
 "Tap where the pad goes; numbers count on" = "패드를 놓을 위치를 탭하세요. 번호는 자동으로 증가합니다";
 "Tap where a wire meets the pin; numbers count on" = "와이어가 핀과 만나는 위치를 탭하세요. 번호는 자동으로 증가합니다";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "리드 길이 (mm)";
 "Lead width (mm)" = "리드 폭 (mm)";
 "Tab pin number" = "탭 핀 번호";
-"Custom size" = "사용자 지정 크기";
 "Terminal length (mm)" = "단자 길이 (mm)";
 "Pitch (mm)" = "피치 (mm)";
 "Lead pad (mm)" = "리드 패드 (mm)";

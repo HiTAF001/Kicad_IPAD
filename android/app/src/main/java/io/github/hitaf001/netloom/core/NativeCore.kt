@@ -884,6 +884,44 @@ object NativeCore {
     @JvmStatic
     external fun schEditAddWire(doc: Long, board: Long, xy: DoubleArray)
 
+    // ---- Page settings (kp_board_page_*, kp_*_edit_set_page) ------------------------------------
+
+    @JvmStatic
+    external fun paperNames(): Array<String>
+
+    /** `[width, height]` in mm on its long side; null for unknown names and a size of one's own. */
+    @JvmStatic
+    external fun paperSize(name: String): DoubleArray?
+
+    /** Texts of the board or the open sheet in the order of KP_PAGE_*. */
+    @JvmStatic
+    external fun pageTexts(board: Long): Array<String>
+
+    /** `[width, height]` in mm as the page lies. */
+    @JvmStatic
+    external fun pageSize(board: Long): DoubleArray
+
+    /** `[file, why it is not used]` of the project's drawing sheet. */
+    @JvmStatic
+    external fun drawingSheet(board: Long): Array<String>
+
+    /** The .kicad_pro and .kicad_wks files of a board's project; [name]: the board file. */
+    @JvmStatic
+    external fun setProject(board: Long, names: Array<String>, datas: Array<ByteArray>, name: String)
+
+    @JvmStatic
+    external fun editSetPage(doc: Long, board: Long, texts: Array<String>, width: Double, height: Double)
+
+    @JvmStatic
+    external fun schEditSetPage(
+        doc: Long,
+        board: Long,
+        texts: Array<String>,
+        width: Double,
+        height: Double,
+        everySheet: Boolean,
+    )
+
     /** Adds a bus polyline from interleaved `x, y` pairs (mm). */
     @JvmStatic
     external fun schEditAddBus(doc: Long, board: Long, xy: DoubleArray)

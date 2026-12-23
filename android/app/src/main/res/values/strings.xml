@@ -853,4 +853,17 @@
     <string name="t_select_all">Select all</string>
     <string name="t_import_pins">Import pins (%1$d)</string>
     <string name="t_pins_added">Pins added: %1$d</string>
+    <string name="t_page_settings">Page settings</string>
+    <string name="t_portrait">Portrait</string>
+    <string name="t_title_block">Title block</string>
+    <string name="t_today">Today</string>
+    <string name="t_comments">Comments</string>
+    <string name="t_comment">Comment %1$d</string>
+    <string name="t_more_comments">More comments</string>
+    <string name="t_change_on_every_sheet">Change on every sheet</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Only what you change here is changed on the other sheets.</string>
+    <string name="t_drawing_sheet">Drawing sheet</string>
+    <string name="t_kicad_s_own">KiCad\'s own</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">The border and title block around the page. The project file says which one.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">The border and title block of the board show in its PDF.</string>
 </resources>

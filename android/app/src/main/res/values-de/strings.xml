@@ -852,4 +852,17 @@
     <string name="t_select_all">Alle auswählen</string>
     <string name="t_import_pins">Pins importieren (%1$d)</string>
     <string name="t_pins_added">Hinzugefügte Pins: %1$d</string>
+    <string name="t_page_settings">Seite einrichten</string>
+    <string name="t_portrait">Hochformat</string>
+    <string name="t_title_block">Schriftfeld</string>
+    <string name="t_today">Heute</string>
+    <string name="t_comments">Kommentare</string>
+    <string name="t_comment">Kommentar %1$d</string>
+    <string name="t_more_comments">Weitere Kommentare</string>
+    <string name="t_change_on_every_sheet">Auf jedem Blatt ändern</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Auf den anderen Blättern ändert sich nur, was du hier änderst.</string>
+    <string name="t_drawing_sheet">Zeichnungsrahmen</string>
+    <string name="t_kicad_s_own">Der von KiCad</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Rahmen und Schriftfeld um die Seite. Welcher es ist, steht in der Projektdatei.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Rahmen und Schriftfeld der Platine erscheinen im PDF.</string>
 </resources>

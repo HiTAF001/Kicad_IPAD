@@ -858,5 +858,18 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Select all" -> R.string.t_select_all
     "Import pins (%lld)" -> R.string.t_import_pins
     "Pins added: %lld" -> R.string.t_pins_added
+    "Page settings" -> R.string.t_page_settings
+    "Portrait" -> R.string.t_portrait
+    "Title block" -> R.string.t_title_block
+    "Today" -> R.string.t_today
+    "Comments" -> R.string.t_comments
+    "Comment %lld" -> R.string.t_comment
+    "More comments" -> R.string.t_more_comments
+    "Change on every sheet" -> R.string.t_change_on_every_sheet
+    "Only what you change here is changed on the other sheets." -> R.string.t_only_what_you_change_here_is_changed_on_the_othe
+    "Drawing sheet" -> R.string.t_drawing_sheet
+    "KiCad's own" -> R.string.t_kicad_s_own
+    "The border and title block around the page. The project file says which one." -> R.string.t_the_border_and_title_block_around_the_page_the_p
+    "The border and title block of the board show in its PDF." -> R.string.t_the_border_and_title_block_of_the_board_show_in_
     else -> null
 }

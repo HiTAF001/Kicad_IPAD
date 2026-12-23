@@ -849,7 +849,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
                                     panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF ||
                                     panel == ActivePanel.STEP || panel == ActivePanel.PROJECT_FILE ||
-                                    panel == ActivePanel.BOM
+                                    panel == ActivePanel.BOM || panel == ActivePanel.PAGE
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1221,8 +1221,17 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.PAGE -> PageSettingsPanel(
+            state = state,
+            sheetCount = viewModel.pageSheetCount(),
+            onApply = viewModel::setPage,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
         ActivePanel.PDF -> PdfPanel(
             state = state,
+            attachProject = viewModel::attachProject,
             startKind = state.pdfStartKind,
             onSave = viewModel::exportPdf,
             onShare = viewModel::sharePdf,
@@ -1564,6 +1573,21 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Impedance,
                                 contentDescription = impedanceLabel,
                                 tint = if (state.activePanel == ActivePanel.IMPEDANCE) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canSetPage) {
+                        val pageLabel = tr("Page settings")
+                        NamedIconButton(name = pageLabel, onClick = { onOpenPanel(ActivePanel.PAGE) }) {
+                            Icon(
+                                imageVector = NetloomIcons.Page,
+                                contentDescription = pageLabel,
+                                tint = if (state.activePanel == ActivePanel.PAGE) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -2088,6 +2112,19 @@ private fun NetloomTopBar(
                                     onAntenna()
                                 },
                             )
+
+                            if (state.canSetPage) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Page settings")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.Page, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.PAGE)
+                                    },
+                                )
+                            }
 
                             if (state.canMakePdf) {
                                 DropdownMenuItem(

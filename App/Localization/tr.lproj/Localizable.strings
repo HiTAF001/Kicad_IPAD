@@ -250,6 +250,7 @@
 "PDF output" = "PDF çıktısı";
 "3D model (STEP)" = "3B model (STEP)";
 "Electrical Rules Check" = "Elektrik Kuralları Denetimi";
+"Page settings" = "Sayfa ayarları";
 "Measure" = "Ölç";
 "Open a KiCad file or project folder" = "KiCad dosyası ya da proje klasörü aç";
 "Continue without saving" = "Kaydetmeden devam et";
@@ -589,6 +590,19 @@
 "No reference plane" = "Referans düzlemi yok";
 "Out of range" = "Aralık dışında";
 "Save to %@" = "%@ dosyasına kaydet";
+"Only what you change here is changed on the other sheets." = "Diğer sayfalarda yalnız burada değiştirdiklerin değişir.";
+"Custom size" = "Özel boyut";
+"Title block" = "Antet";
+"Comments" = "Açıklamalar";
+"Drawing sheet" = "Çizim sayfası";
+"KiCad's own" = "KiCad'in kendisi";
+"The border and title block around the page. The project file says which one." = "Sayfanın çevresindeki çerçeve ve antet. Hangisinin kullanılacağı proje dosyasında yazar.";
+"The border and title block of the board show in its PDF." = "Kartın çerçevesi ve anteti PDF çıktısında görünür.";
+"Today" = "Bugün";
+"More comments" = "Diğer açıklamalar";
+"Comment %lld" = "Açıklama %lld";
+"Change on every sheet" = "Her sayfada değiştir";
+"Portrait" = "Dikey";
 "Pad" = "Pad";
 "Tap where the pad goes; numbers count on" = "Pad'in yerine dokun; numaralar sırayla artar";
 "Tap where a wire meets the pin; numbers count on" = "Telin pine bağlanacağı yere dokun; numaralar sırayla artar";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Bacak boyu (mm)";
 "Lead width (mm)" = "Bacak genişliği (mm)";
 "Tab pin number" = "Tab pin numarası";
-"Custom size" = "Özel boyut";
 "Terminal length (mm)" = "Uç boyu (mm)";
 "Pitch (mm)" = "Adım (mm)";
 "Lead pad (mm)" = "Bacak padi (mm)";

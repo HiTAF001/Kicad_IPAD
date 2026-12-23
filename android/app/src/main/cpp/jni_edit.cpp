@@ -1110,6 +1110,119 @@ JNI_FN( void, schEditAddLabel )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard,
 }
 
 
+// ---- Page settings -----------------------------------------------------------------------
+
+JNI_FN( jobjectArray, paperNames )( JNIEnv* aEnv, jclass )
+{
+    std::vector<std::string> names;
+
+    while( const char* name = kp_paper_name( static_cast<int32_t>( names.size() ) ) )
+        names.emplace_back( name );
+
+    return toJStringArray( aEnv, names );
+}
+
+
+JNI_FN( jdoubleArray, paperSize )( JNIEnv* aEnv, jclass, jstring aName )
+{
+    double size[2] = {};
+
+    if( !kp_paper_size( fromJString( aEnv, aName ).c_str(), &size[0], &size[1] ) )
+        return nullptr;
+
+    jdoubleArray out = aEnv->NewDoubleArray( 2 );
+
+    if( out )
+        aEnv->SetDoubleArrayRegion( out, 0, 2, size );
+
+    return out;
+}
+
+
+JNI_FN( jobjectArray, pageTexts )( JNIEnv* aEnv, jclass, jlong aBoard )
+{
+    const kp_board*          b = boardPtr( aBoard );
+    std::vector<std::string> texts;
+
+    for( int32_t i = 0; i < KP_PAGE_TEXT_COUNT; ++i )
+        texts.emplace_back( kp_board_page_text( b, i ) );
+
+    return toJStringArray( aEnv, texts );
+}
+
+
+JNI_FN( jdoubleArray, pageSize )( JNIEnv* aEnv, jclass, jlong aBoard )
+{
+    double size[2] = {};
+    kp_board_page_size( boardPtr( aBoard ), &size[0], &size[1] );
+    jdoubleArray out = aEnv->NewDoubleArray( 2 );
+
+    if( out )
+        aEnv->SetDoubleArrayRegion( out, 0, 2, size );
+
+    return out;
+}
+
+
+JNI_FN( jobjectArray, drawingSheet )( JNIEnv* aEnv, jclass, jlong aBoard )
+{
+    const kp_board* b = boardPtr( aBoard );
+    return toJStringArray( aEnv, { kp_board_drawing_sheet( b ), kp_board_drawing_sheet_note( b ) } );
+}
+
+
+JNI_FN( void, setProject )( JNIEnv* aEnv, jclass, jlong aBoard, jobjectArray aNames, jobjectArray aDatas, jstring aName )
+{
+    FileSet files( aEnv, aNames, aDatas );
+
+    if( kp_board* b = boardPtr( aBoard ) )
+        kp_board_set_project( b, files.get(), fromJString( aEnv, aName ).c_str() );
+}
+
+
+/// The texts of a page as the core takes them.
+struct PageTexts
+{
+    std::vector<std::string> strings;
+    std::vector<const char*> pointers = std::vector<const char*>( KP_PAGE_TEXT_COUNT );
+
+    PageTexts( JNIEnv* aEnv, jobjectArray aTexts ) : strings( fromJStringArray( aEnv, aTexts ) )
+    {
+        for( size_t i = 0; i < pointers.size() && i < strings.size(); ++i )
+            pointers[i] = strings[i].c_str();
+    }
+};
+
+
+JNI_FN( void, editSetPage )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jobjectArray aTexts, jdouble aWidth,
+                             jdouble aHeight )
+{
+    kp_doc*         doc = ptr<kp_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+    const PageTexts texts( aEnv, aTexts );
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_edit_set_page( doc, b, texts.pointers.data(), aWidth, aHeight, aErr, aSize ) : 0; } );
+}
+
+
+JNI_FN( void, schEditSetPage )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jobjectArray aTexts, jdouble aWidth,
+                                jdouble aHeight, jboolean aEverySheet )
+{
+    kp_sch_doc*     doc = ptr<kp_sch_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+    const PageTexts texts( aEnv, aTexts );
+
+    edit( aEnv,
+          [&]( char* aErr, size_t aSize )
+          {
+              return doc && b ? kp_sch_edit_set_page( doc, b, texts.pointers.data(), aWidth, aHeight, aEverySheet ? 1 : 0, aErr,
+                                                      aSize )
+                              : 0;
+          } );
+}
+
+
 JNI_FN( void, schEditAddBus )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jdoubleArray aXy )
 {
     kp_sch_doc*               doc = ptr<kp_sch_doc>( aDoc );

@@ -56,6 +56,9 @@
 "Change" = "Modifica";
 "Delete" = "Elimina";
 "Add" = "Aggiungi";
+"Not a KiCad drawing sheet file" = "Non è un file di foglio di disegno KiCad";
+"Drawing sheet not available: {0}" = "Foglio di disegno non disponibile: {0}";
+"{0} could not be read: {1}" = "Impossibile leggere {0}: {1}";
 "Clearance violation" = "Violazione di isolamento";
 "Items shorting two nets" = "Elementi che cortocircuitano due net";
 "Tracks crossing" = "Piste che si incrociano";
@@ -249,6 +252,7 @@
 "The custom rules (.kicad_dru) could not be read ({0})." = "Impossibile leggere le regole personalizzate (.kicad_dru) ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Regole personalizzate non applicate da Netloom: {0}.";
 "Tune length ({0})" = "Regola lunghezza ({0})";
+"Page settings" = "Impostazioni pagina";
 "Not a board" = "Non è una scheda";
 "The board has no layer {0}" = "La scheda non ha lo strato {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "La vista dello schema non è ancora aggiornata; attendi un momento e riprova";
@@ -261,6 +265,8 @@
 "Hole walls" = "Pareti dei fori";
 "Holes" = "Fori";
 "Labels ({0})" = "Etichette ({0})";
+"The page must be between {0} and {1} mm wide and high" = "Larghezza e altezza della pagina devono essere tra {0} e {1} mm";
+"Unknown paper size {0}" = "Formato carta sconosciuto {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" non è un numero valido qui";
 "Text style" = "Stile testo";
 "Text height" = "Altezza testo";
@@ -673,8 +679,6 @@
 "Pin names and numbers" = "Nomi e numeri dei pin";
 "Symbol fields" = "Campi del simbolo";
 "Labels" = "Etichette";
-"Unknown paper size {0}" = "Formato carta sconosciuto {0}";
-"{0} could not be read: {1}" = "Impossibile leggere {0}: {1}";
 "Dot" = "Punto";
 "Round" = "Tondo";
 "Diamond" = "Rombo";

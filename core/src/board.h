@@ -413,6 +413,8 @@ struct LegacyRules
     double holeToHoleMin = -1, traceClearance = -1, edgeWidth = -1;
 };
 
+struct ProjectPage;
+
 class Board
 {
 public:
@@ -422,6 +424,7 @@ public:
     std::map<std::string, std::string> titleBlock;
     std::string paper = "A4";               ///< KiCad page size name
     double      paperW = 297.0, paperH = 210.0; ///< mm, after portrait
+    std::shared_ptr<const ProjectPage> page; ///< drawing sheet of the project, may be null
     double      thickness = 1.6;
 
     std::vector<Layer>     layers;

@@ -56,6 +56,9 @@
 "Change" = "更改";
 "Delete" = "删除";
 "Add" = "添加";
+"Not a KiCad drawing sheet file" = "不是 KiCad 图框文件";
+"Drawing sheet not available: {0}" = "图框不可用：{0}";
+"{0} could not be read: {1}" = "无法读取 {0}：{1}";
 "Clearance violation" = "间距违规";
 "Items shorting two nets" = "短路两个网络的对象";
 "Tracks crossing" = "走线交叉";
@@ -249,6 +252,7 @@
 "The custom rules (.kicad_dru) could not be read ({0})." = "无法读取自定义规则 (.kicad_dru) ({0})。";
 "Custom rules not applied by Netloom: {0}." = "Netloom 未应用的自定义规则：{0}。";
 "Tune length ({0})" = "调整长度 ({0})";
+"Page settings" = "页面设置";
 "Not a board" = "不是电路板";
 "The board has no layer {0}" = "电路板没有 {0} 层";
 "The schematic view is not up to date yet; wait a moment and try again" = "原理图视图尚未更新；请稍候再试";
@@ -261,6 +265,8 @@
 "Hole walls" = "孔壁";
 "Holes" = "孔";
 "Labels ({0})" = "标签（{0}）";
+"The page must be between {0} and {1} mm wide and high" = "页面的宽和高必须在 {0} 到 {1} mm 之间";
+"Unknown paper size {0}" = "未知纸张尺寸 {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" 在此处不是有效数字";
 "Text style" = "文字样式";
 "Text height" = "文字高度";
@@ -673,8 +679,6 @@
 "Pin names and numbers" = "引脚名称和编号";
 "Symbol fields" = "符号字段";
 "Labels" = "标签";
-"Unknown paper size {0}" = "未知纸张尺寸 {0}";
-"{0} could not be read: {1}" = "无法读取 {0}：{1}";
 "Dot" = "圆点";
 "Round" = "圆形";
 "Diamond" = "菱形";

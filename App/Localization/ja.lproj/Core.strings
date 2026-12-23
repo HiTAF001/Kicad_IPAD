@@ -56,6 +56,9 @@
 "Change" = "変更";
 "Delete" = "削除";
 "Add" = "追加";
+"Not a KiCad drawing sheet file" = "KiCad の図面枠ファイルではありません";
+"Drawing sheet not available: {0}" = "図面枠が見つかりません: {0}";
+"{0} could not be read: {1}" = "{0} を読み込めませんでした: {1}";
 "Clearance violation" = "クリアランス違反";
 "Items shorting two nets" = "2つのネットを短絡しているアイテム";
 "Tracks crossing" = "交差している配線";
@@ -249,6 +252,7 @@
 "The custom rules (.kicad_dru) could not be read ({0})." = "カスタムルール (.kicad_dru) を読み込めませんでした ({0})。";
 "Custom rules not applied by Netloom: {0}." = "Netloom で適用されなかったカスタムルール: {0}。";
 "Tune length ({0})" = "長さを調整 ({0})";
+"Page settings" = "ページ設定";
 "Not a board" = "基板ではありません";
 "The board has no layer {0}" = "基板にレイヤー {0} がありません";
 "The schematic view is not up to date yet; wait a moment and try again" = "回路図の表示がまだ更新されていません。少し待ってからもう一度お試しください";
@@ -261,6 +265,8 @@
 "Hole walls" = "穴の壁面";
 "Holes" = "穴";
 "Labels ({0})" = "ラベル ({0})";
+"The page must be between {0} and {1} mm wide and high" = "ページの幅と高さは {0}～{1} mm にしてください";
+"Unknown paper size {0}" = "不明な用紙サイズ {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" はここでは有効な数値ではありません";
 "Text style" = "文字スタイル";
 "Text height" = "文字の高さ";
@@ -673,8 +679,6 @@
 "Pin names and numbers" = "ピン名と番号";
 "Symbol fields" = "シンボルフィールド";
 "Labels" = "ラベル";
-"Unknown paper size {0}" = "不明な用紙サイズ {0}";
-"{0} could not be read: {1}" = "{0} を読み込めませんでした: {1}";
 "Dot" = "ドット";
 "Round" = "丸";
 "Diamond" = "ひし形";

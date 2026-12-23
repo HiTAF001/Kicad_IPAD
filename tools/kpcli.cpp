@@ -37,6 +37,8 @@
 #include "json.h"
 #include "model_pack.h"
 #include "render3d.h"
+#include "schematic.h"
+#include "vec_list.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -97,7 +99,9 @@ static kp_board* loadSchematic( const char* aPath )
 
         const fs::path& p = it->path();
 
-        if( p.extension() != ".kicad_sch" || fs::equivalent( p, root, ec ) )
+        // the project file and drawing sheets as well: border, title block, text variables
+        if( ( p.extension() != ".kicad_sch" && p.extension() != ".kicad_pro" && p.extension() != ".kicad_wks" )
+            || fs::equivalent( p, root, ec ) )
             continue;
 
         if( readFile( p.string().c_str(), data ) )
@@ -115,6 +119,76 @@ static kp_board* loadSchematic( const char* aPath )
         fprintf( stderr, "%s: %s\n", aPath, err );
 
     return b;
+}
+
+
+/// sheetframe <root.kicad_sch>: every line, fill and text of the pages, for tools/oracle/wks_check.py
+/// (made for schematics that are empty but for their border and title block).
+static int cmdSheetFrame( const char* aPath )
+{
+    namespace fs = std::filesystem;
+    std::error_code          ec;
+    std::vector<kp::SchFile> files;
+    std::string              data;
+    const fs::path           root = fs::absolute( aPath, ec );
+
+    if( !readFile( root.string().c_str(), data ) )
+        return 1;
+
+    files.push_back( { root.filename().string(), data } );
+
+    for( const auto& e : fs::directory_iterator( root.parent_path(), ec ) )
+    {
+        if( e.is_regular_file() && !fs::equivalent( e.path(), root, ec ) && readFile( e.path().string().c_str(), data ) )
+            files.push_back( { e.path().filename().string(), data } );
+    }
+
+    kp::Schematic sch;
+    kp::LoadSchematic( sch, files, 0 );
+
+    for( size_t s = 0; s < sch.sheets.size(); ++s )
+    {
+        printf( "page %s\n", sch.sheets[s].name.c_str() );
+        std::vector<kp::VecPaint> paint;
+        kp::PaintSchematicSheet( sch, (int) s, true, paint );
+
+        for( const kp::VecPaint& p : paint )
+        {
+            for( const kp::VecPrim& v : p.prims )
+            {
+                if( v.kind == kp::VecPrim::Kind::TEXT )
+                {
+                    const kp::TextLayout& l = v.layout;
+                    const char* const     h[] = { "left", "center", "right" };
+                    const char* const     a[] = { "top", "center", "bottom" };
+                    std::string           shown = v.text;
+
+                    for( size_t at = 0; ( at = shown.find( '\n', at ) ) != std::string::npos; at += 2 )
+                        shown.replace( at, 1, "\\n" );
+
+                    printf( "text %.4f %.4f %.4f %.4f %.4f %.1f %s %s %d %s\n", l.pos.x, l.pos.y, l.sizeX, l.sizeY, l.thickness, l.angle,
+                            h[l.hAlign == kp::HAlign::LEFT ? 0 : l.hAlign == kp::HAlign::CENTER ? 1 : 2],
+                            a[l.vAlign == kp::VAlign::TOP ? 0 : l.vAlign == kp::VAlign::CENTER ? 1 : 2], l.italic ? 1 : 0, shown.c_str() );
+                    continue;
+                }
+
+                for( const kp::Path& ring : v.rings )
+                {
+                    printf( v.kind == kp::VecPrim::Kind::FILL ? "fill" : v.closed ? "loop %.4f" : "line %.4f", v.width );
+
+                    for( const kp::Pt& q : ring )
+                        printf( " %.4f %.4f", q.x, q.y );
+
+                    printf( "\n" );
+                }
+            }
+        }
+    }
+
+    for( const std::string& w : sch.warnings )
+        fprintf( stderr, "%s\n", w.c_str() );
+
+    return 0;
 }
 
 
@@ -1249,6 +1323,55 @@ static int cmdCopy( int argc, char** argv )
 }
 
 
+/// "paper=A3;portrait=1;title=...;date=...;rev=...;company=...;c1=..." or "paper=User;size=300x200"
+/// as the values of kp_edit_set_page.
+struct PageSpec
+{
+    std::vector<std::string> values = std::vector<std::string>( KP_PAGE_TEXT_COUNT );
+    const char*              texts[KP_PAGE_TEXT_COUNT] = {};
+    double                   width = 0, height = 0;
+
+    PageSpec( const kp_board* aBoard, std::string aSpec )
+    {
+        // "@file": UTF-8 whatever the command line of the system can carry
+        if( std::string text; !aSpec.empty() && aSpec[0] == '@' && readFile( aSpec.c_str() + 1, text ) )
+            aSpec = text;
+
+        static const char* const NAMES[] = { "paper", "title", "date", "rev", "company" };
+        kp_board_page_size( aBoard, &width, &height );
+        int portrait = height > width;
+
+        for( size_t s = 0; s < aSpec.size(); )
+        {
+            const size_t      e = std::min( aSpec.find( ';', s ), aSpec.size() ), eq = aSpec.find( '=', s );
+            const std::string name = aSpec.substr( s, eq - s );
+            const std::string value = eq < e ? aSpec.substr( eq + 1, e - eq - 1 ) : std::string();
+            int               text = name.size() == 2 && name[0] == 'c' ? KP_PAGE_COMMENT1 + name[1] - '1' : -1;
+
+            for( int k = 0; k < 5; ++k )
+                text = name == NAMES[k] ? k : text;
+
+            if( name == "portrait" )
+                portrait = atoi( value.c_str() );
+            else if( name == "size" )
+                sscanf( value.c_str(), "%lfx%lf", &width, &height );
+            else if( text >= 0 && text < KP_PAGE_TEXT_COUNT )
+            {
+                values[(size_t) text] = value;
+                texts[text] = values[(size_t) text].c_str();
+            }
+
+            s = e + 1;
+        }
+
+        const char* paper = texts[KP_PAGE_PAPER] ? texts[KP_PAGE_PAPER] : kp_board_page_text( aBoard, KP_PAGE_PAPER );
+
+        if( strcmp( paper, "User" ) && kp_paper_size( paper, &width, &height ) && portrait )
+            std::swap( width, height );
+    }
+};
+
+
 static int cmdEdit( int argc, char** argv )
 {
     const char* inPath = argv[0];
@@ -1818,6 +1941,14 @@ static int cmdEdit( int argc, char** argv )
         {
             ok = kp_doc_undo( doc );
             printf( "undo: %s\n", ok ? "ok" : "nothing to undo" );
+        }
+        else if( op == "page" && i < argc )
+        {
+            // page "paper=A3;title=..."
+            PageSpec page( b, argv[i] );
+            ok = kp_edit_set_page( doc, b, page.texts, page.width, page.height, err, sizeof( err ) );
+            printf( "page %s: %s %s\n", argv[i], ok ? "ok" : "FAILED", err );
+            i += 1;
         }
         else if( op == "redo" )
         {
@@ -2780,6 +2911,26 @@ static int cmdPdf( int argc, char** argv )
     base = base.substr( base.find_last_of( "/\\" ) + 1 );
     base = base.substr( 0, base.rfind( '.' ) );
 
+    if( kp_sch_sheet_count( b ) == 0 )
+    {
+        // the project's drawing sheet for the border and title block
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        fs::path        board = fs::absolute( argv[0], ec );
+        kp_fab_input*   files = kp_fab_input_new();
+        std::string     data;
+
+        for( const auto& e : fs::directory_iterator( board.parent_path(), ec ) )
+        {
+            if( ( e.path().extension() == ".kicad_pro" || e.path().extension() == ".kicad_wks" )
+                && readFile( e.path().string().c_str(), data ) )
+                kp_fab_input_add( files, e.path().filename().string().c_str(), data.data(), data.size() );
+        }
+
+        kp_board_set_project( b, files, board.filename().string().c_str() );
+        kp_fab_input_free( files );
+    }
+
     char    error[512] = "";
     kp_pdf* pdf = kp_sch_sheet_count( b ) > 0 ? kp_sch_pdf( b, sheet, &o, error, sizeof( error ) )
                                               : kp_board_pdf( b, base.c_str(), layers.c_str(), &o, error, sizeof( error ) );
@@ -3078,6 +3229,7 @@ static kp_sch_doc* loadSchDoc( const char* aRootPath, char* aErr, size_t aErrSiz
     }
 
     kp_fab_input_add( in, root.filename().string().c_str(), data.data(), data.size() );
+    std::vector<fs::path> pageFiles; // go last
 
     for( auto it = fs::recursive_directory_iterator( dir, ec ); it != fs::recursive_directory_iterator();
          it.increment( ec ) )
@@ -3087,9 +3239,18 @@ static kp_sch_doc* loadSchDoc( const char* aRootPath, char* aErr, size_t aErrSiz
 
         const fs::path& p = it->path();
 
+        if( p.extension() == ".kicad_pro" || p.extension() == ".kicad_wks" )
+            pageFiles.push_back( p );
+
         if( p.extension() != ".kicad_sch" || fs::equivalent( p, root, ec ) )
             continue;
 
+        if( readFile( p.string().c_str(), data ) )
+            kp_fab_input_add( in, fs::relative( p, dir, ec ).generic_string().c_str(), data.data(), data.size() );
+    }
+
+    for( const fs::path& p : pageFiles )
+    {
         if( readFile( p.string().c_str(), data ) )
             kp_fab_input_add( in, fs::relative( p, dir, ec ).generic_string().c_str(), data.data(), data.size() );
     }
@@ -3773,6 +3934,14 @@ static int cmdSchEdit( int argc, char** argv )
                                         atof( argv[i + 3] ), argv[i + 4], strcmp( argv[i + 5], "-" ) ? argv[i + 5] : "", err,
                                         sizeof( err ) );
             i += 6;
+        }
+        else if( op == "page" && need( 2 ) )
+        {
+            // page one|all "paper=A3;title=..."
+            PageSpec page( b, argv[i + 1] );
+            desc += std::string( " " ) + argv[i] + " " + argv[i + 1];
+            ok = kp_sch_edit_set_page( doc, b, page.texts, page.width, page.height, !strcmp( argv[i], "all" ), err, sizeof( err ) );
+            i += 2;
         }
         else if( op == "sheetname" && need( 2 ) )
         {
@@ -6769,6 +6938,9 @@ int main( int argc, char** argv )
 
     if( argc >= 4 && !strcmp( argv[1], "convert" ) )
         return cmdConvert( argv[2], argv[3] );
+
+    if( argc >= 3 && !strcmp( argv[1], "sheetframe" ) )
+        return cmdSheetFrame( argv[2] );
 
     if( argc >= 3 && !strcmp( argv[1], "bom" ) )
         return cmdBom( argc - 2, argv + 2 );

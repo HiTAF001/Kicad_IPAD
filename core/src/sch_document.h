@@ -28,8 +28,8 @@ namespace kp
 class SchDocument
 {
 public:
-    /// Keep the files; aFiles[aRoot] is the root sheet. Throws kp::ParseError when the root
-    /// sheet cannot be read.
+    /// Keep the files; aFiles[aRoot] is the root sheet. Project files and drawing sheets come
+    /// last: they are only read. Throws kp::ParseError when the root sheet cannot be read.
     void Load( const std::vector<SchFile>& aFiles, size_t aRoot );
 
     size_t             FileCount() const { return m_files.size(); }
@@ -95,6 +95,7 @@ private:
     };
 
     std::vector<File>     m_files;
+    std::vector<SchFile>  m_pageFiles; ///< project file and drawing sheets, only read
     size_t                m_root = 0;
     std::vector<Step>     m_undo, m_redo;
     std::string           m_label;

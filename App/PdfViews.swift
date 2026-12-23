@@ -393,6 +393,7 @@ struct PdfSheet: View {
         running = true
         let wanted = settings
         let name = store.documentName
+        store.attachProject()
         let result = await Task.detached(priority: .userInitiated) {
             Result { try board.makePdf(baseName: name, settings: wanted) }
         }.value

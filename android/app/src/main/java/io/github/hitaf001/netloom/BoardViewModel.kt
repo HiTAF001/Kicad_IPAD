@@ -52,6 +52,7 @@ import io.github.hitaf001.netloom.core.NamedFile
 import io.github.hitaf001.netloom.core.NativeCore
 import io.github.hitaf001.netloom.core.NetloomException
 import io.github.hitaf001.netloom.core.ObjectCategory
+import io.github.hitaf001.netloom.core.PageSettings
 import io.github.hitaf001.netloom.core.PartEditRequest
 import io.github.hitaf001.netloom.core.PartEditorModel
 import io.github.hitaf001.netloom.core.PartKind
@@ -113,6 +114,7 @@ import io.github.hitaf001.netloom.core.TuneOverlay
 import io.github.hitaf001.netloom.core.TuneSession
 import io.github.hitaf001.netloom.core.makeTuner
 import io.github.hitaf001.netloom.core.trackLengthOfNet
+import io.github.hitaf001.netloom.core.setProject
 import io.github.hitaf001.netloom.core.zoneSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -186,6 +188,7 @@ enum class ActivePanel {
     BOM,
     FAB,
     PDF,
+    PAGE,
     STEP,
     IMPEDANCE,
     BOARD_SETUP,
@@ -547,6 +550,9 @@ data class BoardUiState(
     /** Schematics, boards and imported designs; Gerber files have no layers to choose from. */
     val canMakePdf: Boolean get() = board != null && !isFabricationView
     val canMakeStep: Boolean get() = canMakePdf && !isSchematicView
+    /** KiCad boards and schematics that can be edited have page settings. */
+    val canSetPage: Boolean
+        get() = board != null && !isFabricationView && !isImportedView && if (isSchematicView) canEditSchematic else hasDocument
     val canMakeProjectFile: Boolean
         get() = board != null && !isFabricationView && !isImportedView && !isLoading && !isRebuilding
     val canOpenBoardSetup: Boolean get() = board != null && board.kind == BoardKind.PCB && !isViewOnly && project?.isEagle != true
@@ -913,6 +919,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val files: List<NamedFile>,
         val uris: Map<String, Uri>,
         val writable: Boolean,
+        /** Project file and drawing sheets: read with them, never written. */
+        val pageFiles: List<NamedFile> = emptyList(),
     )
 
     private sealed interface Reselect {
@@ -1007,6 +1015,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** CI screenshots: "schwire", "schlabel" or "annotate" once the schematic can be edited. */
     private var schematicToolDemo: String? = null
     private var demoTapAfterEdits: PointD? = null
+    /** The page settings of a schematic wait for its files to become a document. */
+    private var openPageAfterEditing = false
 
     /** Line the impedance panel starts with (launch extra of the CI screenshots). */
     var impedanceLine: String? = null
@@ -1092,6 +1102,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         project?.projectRules?.let { add(it.name, RecoveryInfo.Role.PROJECT, false, projectRules ?: it.data) }
         project?.designRules?.let { add(it.name, RecoveryInfo.Role.RULES, false, designRulesText ?: it.data) }
+        for (file in project?.drawingSheets.orEmpty()) add(file.name, RecoveryInfo.Role.DRAWING_SHEET, false, file.data)
 
         // an empty text of an edited file: the document is on its way out
         if (entries.isEmpty() || entries.indices.any { entries[it].modified && files[it].isEmpty() }) return null
@@ -1192,6 +1203,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         info.files.indices.filter { info.files[it].role == RecoveryInfo.Role.SHEET }
             .map { NamedFile(info.files[it].name, files[it]) }
 
+    /** The project file and drawing sheets among them. */
+    private fun pageFiles(info: RecoveryInfo, files: List<ByteArray>): List<NamedFile> =
+        listOf(RecoveryInfo.Role.PROJECT, RecoveryInfo.Role.DRAWING_SHEET).flatMap { role ->
+            info.files.indices.filter { info.files[it].role == role }.map { NamedFile(info.files[it].name, files[it]) }
+        }
+
     private fun recoverDesign(info: RecoveryInfo, files: List<ByteArray>): RecoveredDesign {
         var board: ParkedView? = null
         var schematic: ParkedView? = null
@@ -1220,11 +1237,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             val sheets = sheetFiles(info, files)
+            val all = sheets + pageFiles(info, files)
             val changed = info.files.filter { it.role == RecoveryInfo.Role.SHEET && it.modified }.map { it.name }.toSet()
             if (changed.isNotEmpty()) {
                 val doc = SchematicDocument.create(
-                    names = Array(sheets.size) { sheets[it].name },
-                    datas = Array(sheets.size) { sheets[it].data },
+                    names = Array(all.size) { all[it].name },
+                    datas = Array(all.size) { all[it].data },
                     root = -1,
                 )
                 val loaded = try {
@@ -1238,7 +1256,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 schematic = ParkedView(loaded, null, null, false, doc.state(), schDocument = doc)
             } else if (info.onSchematic && sheets.isNotEmpty()) {
-                val loaded = LoadedBoard.loadSchematic(sheets, root = -1, name = info.name)
+                val loaded = LoadedBoard.loadSchematic(all, root = -1, name = info.name)
                 schematic = ParkedView(loaded, null, null, false, DocumentState())
             }
             return RecoveredDesign(board, schematic)
@@ -1272,6 +1290,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             schematic = sheets,
             projectRules = named(RecoveryInfo.Role.PROJECT),
             designRules = named(RecoveryInfo.Role.RULES),
+            drawingSheets = info.files.indices.filter { info.files[it].role == RecoveryInfo.Role.DRAWING_SHEET }
+                .map { NamedFile(info.files[it].name, files[it]) },
         )
 
         // the kept copy stays until this is saved
@@ -1292,7 +1312,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (projectTreeUri != null) projectFolderUri else projectFolderUri?.let(SafTree::root),
         )
         projectFileUris = if (project != null) uris else emptyMap()
-        schematicSource = if (sheets.isEmpty()) null else SchematicSource(sheets, sheetUris, sheetsWritable)
+        schematicSource = if (sheets.isEmpty()) null else SchematicSource(sheets, sheetUris, sheetsWritable, project?.pageFiles.orEmpty())
         presentView(view = shown, project = project, keepLayers = false, resetRules = true)
 
         // the versions the edits were made on, not today's: a change made since is noticed
@@ -1452,6 +1472,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "drc" -> ActivePanel.DRC
         "erc" -> ActivePanel.ERC
         "bom" -> ActivePanel.BOM
+        "page" -> ActivePanel.PAGE
         "fab" -> ActivePanel.FAB
         "impedance" -> ActivePanel.IMPEDANCE
         "boardsetup" -> ActivePanel.BOARD_SETUP
@@ -1659,6 +1680,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
             "step" -> openPanel(ActivePanel.STEP)
             "bom" -> openPanel(ActivePanel.BOM)
+            "page" -> openPageSettings()
             "save" -> save()
 
             "pcbupdate" -> planPcbUpdate()
@@ -2167,7 +2189,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 LoadedPayload(board, doc)
             }
             else ->
-                LoadedPayload(LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name), null)
+                LoadedPayload(LoadedBoard.loadSchematic(project.schematicFiles, root = -1, name = project.name), null)
         }
     }
 
@@ -2314,6 +2336,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         files = project.schematic,
                         uris = fileUris.filterKeys { name -> project.schematic.any { it.name == name } },
                         writable = false, // asked for when editing starts
+                        pageFiles = project.pageFiles,
                     )
                 else -> null
             }
@@ -2478,6 +2501,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 state.activePanel == ActivePanel.FAB ||
                 state.activePanel == ActivePanel.PDF ||
                 state.activePanel == ActivePanel.BOM ||
+                state.activePanel == ActivePanel.PAGE ||
                 state.activePanel == ActivePanel.STEP ||
                 state.activePanel == ActivePanel.BOARD_SETUP ||
                 (!keepLayers && state.activePanel == ActivePanel.ERC)
@@ -2622,7 +2646,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val result = loadOnBackground {
                 if (toSchematic) {
                     LoadedPayload(
-                        LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name),
+                        LoadedBoard.loadSchematic(project.schematicFiles, root = -1, name = project.name),
                         null,
                     )
                 } else {
@@ -3430,6 +3454,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (panel == ActivePanel.PDF && !state.canMakePdf) {
             return
         }
+        if (panel == ActivePanel.PAGE && !state.canSetPage) {
+            return
+        }
         if (panel == ActivePanel.STEP && !state.canMakeStep) {
             return
         }
@@ -3453,6 +3480,46 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         triggerPanelWork(panel)
     }
 
+    // ---- Page settings ------------------------------------------------------------------------
+
+    /** The page of a board or schematic; a schematic becomes a document first. */
+    fun openPageSettings() {
+        val state = _uiState.value
+        if (!state.canSetPage || state.isLoading || state.isRebuilding) return
+        if (state.isSchematicView && schDocument == null) {
+            openPageAfterEditing = true
+            setEditMode(true)
+            return
+        }
+        state.board?.let(::attachProject)
+        setEditMode(true)
+        openPanel(ActivePanel.PAGE)
+    }
+
+    /** Files of the schematic, for "every sheet"; 1 for a board. */
+    fun pageSheetCount(): Int = if (_uiState.value.isSchematicView) schDocument?.fileCount ?: 1 else 1
+
+    /** The border and title block of a board's pages come from its project. */
+    fun attachProject(board: LoadedBoard) {
+        if (board.kind != BoardKind.PCB) return
+        val state = _uiState.value
+        val project = state.project
+        val rules = projectRules?.let { NamedFile(project?.projectRules?.name ?: state.projectRulesFileName, it) }
+        val stem = project?.board?.name ?: "${ProjectFiles.fileStem(state.projectRulesFileName)}.kicad_pcb"
+        board.setProject(listOfNotNull(rules ?: project?.projectRules) + project?.drawingSheets.orEmpty(), stem)
+    }
+
+    /** One undo step; [everySheet]: what is changed here is changed on the other sheets too. */
+    fun setPage(page: PageSettings, everySheet: Boolean) {
+        val done = if (_uiState.value.isSchematicView) {
+            performSchematic(Reselect.None) { board, doc -> SchematicEdit.setPage(doc, board, page, everySheet) }
+        } else {
+            perform(Reselect.None, keepsZones = true) { board, doc -> board.setPage(page, doc) }
+        }
+        // a size KiCad does not take keeps the panel open, with the reason
+        if (done) closePanel()
+    }
+
     fun openBoardSetup(page: BoardSetupPage = BoardSetupPage.CONSTRAINTS) {
         if (!_uiState.value.canOpenBoardSetup) return
         closePcbUpdate()
@@ -3474,6 +3541,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePanel(panel: ActivePanel) {
         val state = _uiState.value
         val opening = state.activePanel != panel
+        if (opening && panel == ActivePanel.PAGE) {
+            openPageSettings()
+            return
+        }
         if (opening && (panel == ActivePanel.DRC || panel == ActivePanel.FAB) &&
             (state.board == null || state.isViewOnly)
         ) {
@@ -4152,6 +4223,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private fun perform(
         reselect: Reselect,
         isZoneFill: Boolean = false,
+        keepsZones: Boolean = false,
         op: (LoadedBoard, BoardDocument) -> Unit,
     ): Boolean {
         val state = _uiState.value
@@ -4168,9 +4240,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
         lastEditDepthBeforeRebuild = boardEditDepth
         lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths.toSet()
+        val zonesStayClean = keepsZones && boardEditDepth in zonesCleanDepths
         boardEditDepth += 1
         zonesCleanDepths.removeAll { it >= boardEditDepth }
-        if (isZoneFill) {
+        if (isZoneFill || zonesStayClean) {
             zonesCleanDepths.add(boardEditDepth)
         }
 
@@ -5204,6 +5277,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val source = schematicSource ?: return
         if (state.isLoading || state.isRebuilding || state.isSaving) return
 
+        val files = source.files + source.pageFiles
         val sheet = current.sheetIndex
         val name = current.name
         startLoad(name)
@@ -5215,8 +5289,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     source.uris[file.name]?.let { FileWriter.canWrite(app, it) } == true
                 }
                 val doc = SchematicDocument.create(
-                    names = Array(source.files.size) { source.files[it].name },
-                    datas = Array(source.files.size) { source.files[it].data },
+                    names = Array(files.size) { files[it].name },
+                    datas = Array(files.size) { files[it].data },
                     root = -1,
                 )
                 val board = try {
@@ -5228,7 +5302,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 LoadedPayload(board, null, doc)
             }
             result.onSuccess { payload ->
-                schematicSource = SchematicSource(source.files, source.uris, writable)
+                schematicSource = SchematicSource(source.files, source.uris, writable, source.pageFiles)
                 presentView(
                     view = ParkedView(
                         board = payload.board,
@@ -5256,7 +5330,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     schematicToolDemo = null
                     runSchematicToolDemo(it)
                 }
+                if (openPageAfterEditing) {
+                    openPageAfterEditing = false
+                    openPanel(ActivePanel.PAGE)
+                }
             }.onFailure { error ->
+                openPageAfterEditing = false
                 schematicDemo = false
                 symbolDemo = null
                 schematicToolDemo = null
@@ -6034,7 +6113,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val own = if (parkedSchematic == null) {
-                        LoadedBoard.loadSchematic(project.schematic, root = -1, name = project.name)
+                        LoadedBoard.loadSchematic(project.schematicFiles, root = -1, name = project.name)
                     } else {
                         null
                     }
@@ -7908,7 +7987,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
             val denied = outcome.exceptionOrNull() is WriteAccessDeniedException
             if (denied || fresh.isNotEmpty()) {
-                schematicSource = SchematicSource(source.files, source.uris + places, writable = !denied)
+                schematicSource = SchematicSource(source.files, source.uris + places, writable = !denied, source.pageFiles)
             }
             schematicSaved(doc, isParked)
 

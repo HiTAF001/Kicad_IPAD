@@ -250,6 +250,7 @@
 "PDF output" = "Sortie PDF";
 "3D model (STEP)" = "Modèle 3D (STEP)";
 "Electrical Rules Check" = "Vérification des règles électriques";
+"Page settings" = "Réglages de la page";
 "Measure" = "Mesurer";
 "Open a KiCad file or project folder" = "Ouvrir un fichier ou un dossier de projet KiCad";
 "Continue without saving" = "Continuer sans enregistrer";
@@ -589,6 +590,19 @@
 "No reference plane" = "Pas de plan de référence";
 "Out of range" = "Hors plage";
 "Save to %@" = "Enregistrer dans %@";
+"Only what you change here is changed on the other sheets." = "Seul ce que vous modifiez ici change sur les autres feuilles.";
+"Custom size" = "Taille personnalisée";
+"Title block" = "Cartouche";
+"Comments" = "Commentaires";
+"Drawing sheet" = "Cadre de dessin";
+"KiCad's own" = "Celui de KiCad";
+"The border and title block around the page. The project file says which one." = "Le cadre et le cartouche autour de la page. Le fichier de projet indique lequel.";
+"The border and title block of the board show in its PDF." = "Le cadre et le cartouche de la carte apparaissent dans son PDF.";
+"Today" = "Aujourd’hui";
+"More comments" = "Plus de commentaires";
+"Comment %lld" = "Commentaire %lld";
+"Change on every sheet" = "Modifier sur toutes les feuilles";
+"Portrait" = "Portrait";
 "Pad" = "Pastille";
 "Tap where the pad goes; numbers count on" = "Touchez où placer la pastille ; les numéros s'incrémentent";
 "Tap where a wire meets the pin; numbers count on" = "Touchez où un fil rejoint la broche ; les numéros s'incrémentent";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Longueur des broches (mm)";
 "Lead width (mm)" = "Largeur des broches (mm)";
 "Tab pin number" = "Numéro de broche de la languette";
-"Custom size" = "Taille personnalisée";
 "Terminal length (mm)" = "Longueur des plots (mm)";
 "Pitch (mm)" = "Pas (mm)";
 "Lead pad (mm)" = "Pastille de broche (mm)";

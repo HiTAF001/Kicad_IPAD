@@ -91,6 +91,11 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   şemalarda netler `kicad-cli` netlistiyle aynı mı, ERC'de boşta uç var mı, KiCad kaydedince korunuyor mu,
   geri alma bayt bayt mı (2026-12-23: 60/60). Yeni sayfanın dosyası kaydederken proje klasöründe oluşur;
   tek dosya açıkken "Farklı kaydet" bir klasör ister.
+- `wks_check.py` — çizim sayfası (`.kicad_wks`, `core/src/drawing_sheet.*`): KiCad'in şablonları ve
+  projelerin kendi sayfaları `kicad-cli` SVG'siyle aynı yerde mi (2026-12-23: 42/42).
+- `page_check.py` — Sayfa ayarları (`kpcli edit|schedit ... page`, `core/src/page_settings.*`): KiCad'in
+  python.exe'siyle çalışır; kâğıt ve antet KiCad'de aynı okunuyor mu, geri alma bayt bayt mı (2026-12-23:
+  64/64; KiCad özel boyutu mil'e yuvarlar, pay 0,03 mm). ctest `page_settings`.
 - `tune_check.py` — uzunluk ayarı (`kpcli edit ... tune|untune`): KiCad 10 net uzunluğunu 1 µm'ye kadar aynı buluyor mu,
   DRC'de yeni ihlal var mı, `generated` deseni KiCad kaydında duruyor mu; `--patterns` KiCad'in kendi desenlerini yeniden
   ayarlar (2026-12-23: 5 kart, hepsi tamam). KiCad'in python.exe'siyle.
@@ -204,8 +209,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `pdf_check.py` — PDF çıktısı KiCad 10'un PDF'iyle (400 dpi, 1 piksel pay; pypdfium2 + numpy olan bir
   Python'la, yazılar KiCad'in python.exe'siyle silinir, çünkü KiCad PDF'te başka bir yazı tipi kullanır).
   2026-12-22: 17 demo kartının 15'i, 35 demo şemasının 32'si aynı. Kalanlar: KiCad çapı çizgisinden ince
-  daireleri PDF'te fazla büyük basıyor (iki kart; Gerber'i bizimkiyle aynı); şemada resimler, net sınıfı
-  renkleri ve özel çizim sayfası (`.kicad_wks`) Netloom'da yok. Bakırsız deliği KiCad bakır sayfasında
+  daireleri PDF'te fazla büyük basıyor (iki kart; Gerber'i bizimkiyle aynı); şemada resimler ve net
+  sınıfı renkleri Netloom'da yok. Bakırsız deliği KiCad bakır sayfasında
   dolu basar, Netloom (Gerber gibi) boş bırakır.
 - `step_check.py` — STEP çıktısı KiCad 10'unkiyle; iki dosya da OpenCASCADE (`OCP` paketi olan bir Python)
   ile okunur. Çıplak kart: alan, merkez, atalet, kutu, geçerlilik (`--vias` via delikleriyle);
@@ -700,7 +705,8 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
 
 - KiCad 5 `.sch` (eski biçim) desteklenmiyor; şema KiCad 6–10.
 - Şemadaki resimler yer tutucu olarak çiziliyor; yazı tipi KiCad'inkinden farklı (piksel farklarının çoğu bu).
-- Şemada net sınıfı renkleri (`schematic_color`) ve özel çizim sayfası (`.kicad_wks`) uygulanmıyor.
+- Şemada net sınıfı renkleri (`schematic_color`) uygulanmıyor. Çizim sayfasındaki (`.kicad_wks`) resimler
+  çizilmiyor, `kicad-embed://` sayfaları "bulunamadı" sayılıyor, sayfa dosyası uygulamada düzenlenemiyor.
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
 - `.kicad_dru`'dan iz genişliği / via çapı / delik kuralları ile çift aralığı / bağlanmamış uzunluk

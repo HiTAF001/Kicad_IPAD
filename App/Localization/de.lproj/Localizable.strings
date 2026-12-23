@@ -250,6 +250,7 @@
 "PDF output" = "PDF-Ausgabe";
 "3D model (STEP)" = "3D-Modell (STEP)";
 "Electrical Rules Check" = "Elektrische Regelprüfung";
+"Page settings" = "Seite einrichten";
 "Measure" = "Messen";
 "Open a KiCad file or project folder" = "KiCad-Datei oder Projektordner öffnen";
 "Continue without saving" = "Ohne Speichern fortfahren";
@@ -589,6 +590,19 @@
 "No reference plane" = "Keine Bezugsebene";
 "Out of range" = "Außerhalb des Bereichs";
 "Save to %@" = "In %@ sichern";
+"Only what you change here is changed on the other sheets." = "Auf den anderen Blättern ändert sich nur, was du hier änderst.";
+"Custom size" = "Eigene Größe";
+"Title block" = "Schriftfeld";
+"Comments" = "Kommentare";
+"Drawing sheet" = "Zeichnungsrahmen";
+"KiCad's own" = "Der von KiCad";
+"The border and title block around the page. The project file says which one." = "Rahmen und Schriftfeld um die Seite. Welcher es ist, steht in der Projektdatei.";
+"The border and title block of the board show in its PDF." = "Rahmen und Schriftfeld der Platine erscheinen im PDF.";
+"Today" = "Heute";
+"More comments" = "Weitere Kommentare";
+"Comment %lld" = "Kommentar %lld";
+"Change on every sheet" = "Auf jedem Blatt ändern";
+"Portrait" = "Hochformat";
 "Pad" = "Pad";
 "Tap where the pad goes; numbers count on" = "Tippe, wo das Pad hin soll; Nummern zählen weiter";
 "Tap where a wire meets the pin; numbers count on" = "Tippe, wo eine Leitung auf den Pin trifft; Nummern zählen weiter";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Anschlusslänge (mm)";
 "Lead width (mm)" = "Anschlussbreite (mm)";
 "Tab pin number" = "Pinnummer der Kühlfahne";
-"Custom size" = "Eigene Größe";
 "Terminal length (mm)" = "Länge der Anschlussfläche (mm)";
 "Pitch (mm)" = "Rastermaß (mm)";
 "Lead pad (mm)" = "Anschluss-Pad (mm)";

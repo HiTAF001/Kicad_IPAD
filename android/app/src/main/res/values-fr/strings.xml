@@ -852,4 +852,17 @@
     <string name="t_select_all">Tout sélectionner</string>
     <string name="t_import_pins">Importer les broches (%1$d)</string>
     <string name="t_pins_added">Broches ajoutées : %1$d</string>
+    <string name="t_page_settings">Réglages de la page</string>
+    <string name="t_portrait">Portrait</string>
+    <string name="t_title_block">Cartouche</string>
+    <string name="t_today">Aujourd’hui</string>
+    <string name="t_comments">Commentaires</string>
+    <string name="t_comment">Commentaire %1$d</string>
+    <string name="t_more_comments">Plus de commentaires</string>
+    <string name="t_change_on_every_sheet">Modifier sur toutes les feuilles</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Seul ce que vous modifiez ici change sur les autres feuilles.</string>
+    <string name="t_drawing_sheet">Cadre de dessin</string>
+    <string name="t_kicad_s_own">Celui de KiCad</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Le cadre et le cartouche autour de la page. Le fichier de projet indique lequel.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Le cadre et le cartouche de la carte apparaissent dans son PDF.</string>
 </resources>

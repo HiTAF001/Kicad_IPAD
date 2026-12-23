@@ -9,6 +9,7 @@
  * Reader for KiCad 6 .. 10 schematic files (.kicad_sch) and the sheet hierarchy.
  */
 #include "schematic.h"
+#include "drawing_sheet.h"
 #include "base64.h"
 #include "i18n.h"
 #include "sexpr.h"
@@ -1664,6 +1665,11 @@ void LoadSchematic( Schematic& aSch, const std::vector<SchFile>& aFiles, size_t 
             }
         }
     }
+
+    aSch.page = std::make_shared<ProjectPage>( ReadProjectPage( aFiles, aFiles[aRoot].name, "schematic" ) );
+
+    if( !aSch.page->note.empty() )
+        aSch.warnings.push_back( aSch.page->note );
 
     BuildSchematicNets( aSch );
 }

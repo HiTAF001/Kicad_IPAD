@@ -56,6 +56,9 @@
 "Change" = "Change";
 "Delete" = "Delete";
 "Add" = "Add";
+"Not a KiCad drawing sheet file" = "Not a KiCad drawing sheet file";
+"Drawing sheet not available: {0}" = "Drawing sheet not available: {0}";
+"{0} could not be read: {1}" = "{0} could not be read: {1}";
 "Clearance violation" = "Clearance violation";
 "Items shorting two nets" = "Items shorting two nets";
 "Tracks crossing" = "Tracks crossing";
@@ -249,6 +252,7 @@
 "The custom rules (.kicad_dru) could not be read ({0})." = "The custom rules (.kicad_dru) could not be read ({0}).";
 "Custom rules not applied by Netloom: {0}." = "Custom rules not applied by Netloom: {0}.";
 "Tune length ({0})" = "Tune length ({0})";
+"Page settings" = "Page settings";
 "Not a board" = "Not a board";
 "The board has no layer {0}" = "The board has no layer {0}";
 "The schematic view is not up to date yet; wait a moment and try again" = "The schematic view is not up to date yet; wait a moment and try again";
@@ -261,6 +265,8 @@
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";
+"The page must be between {0} and {1} mm wide and high" = "The page must be between {0} and {1} mm wide and high";
+"Unknown paper size {0}" = "Unknown paper size {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" is not a valid number here";
 "Text style" = "Text style";
 "Text height" = "Text height";
@@ -673,8 +679,6 @@
 "Pin names and numbers" = "Pin names and numbers";
 "Symbol fields" = "Symbol fields";
 "Labels" = "Labels";
-"Unknown paper size {0}" = "Unknown paper size {0}";
-"{0} could not be read: {1}" = "{0} could not be read: {1}";
 "Dot" = "Dot";
 "Round" = "Round";
 "Diamond" = "Diamond";

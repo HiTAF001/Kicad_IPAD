@@ -16,7 +16,13 @@ data class ProjectFiles(
     val isEagle: Boolean = false,
     val projectRules: NamedFile? = null,
     val designRules: NamedFile? = null,
+    /** Drawing sheets (.kicad_wks): the border and title block the project can ask for. */
+    val drawingSheets: List<NamedFile> = emptyList(),
 ) {
+    /** What the core reads for the page: the project file and the drawing sheets. */
+    val pageFiles: List<NamedFile> get() = listOfNotNull(projectRules) + drawingSheets
+    /** The sheets, then the files for their page. */
+    val schematicFiles: List<NamedFile> get() = if (isEagle) schematic else schematic + pageFiles
     val hasBoard: Boolean get() = board != null
     val hasSchematic: Boolean get() = schematic.isNotEmpty()
 
@@ -99,6 +105,7 @@ data class ProjectFiles(
                 isEagle = isEagle,
                 projectRules = projectRules,
                 designRules = designRules,
+                drawingSheets = files.filter { pathExtension(it.name) == "kicad_wks" },
             )
         }
 

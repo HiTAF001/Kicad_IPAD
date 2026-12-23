@@ -26,7 +26,7 @@ data class ProjectReadResult(
 object FileReader {
     private const val SIZE_LIMIT_BYTES: Long = 512L * 1024L * 1024L
     private const val MAX_DEPTH: Int = 4
-    private val PROJECT_EXTENSIONS = setOf("kicad_sch", "kicad_pcb", "kicad_pro", "kicad_dru", "brd", "sch")
+    private val PROJECT_EXTENSIONS = setOf("kicad_sch", "kicad_pcb", "kicad_pro", "kicad_dru", "kicad_wks", "brd", "sch")
 
     fun displayName(context: Context, uri: Uri): String {
         try {

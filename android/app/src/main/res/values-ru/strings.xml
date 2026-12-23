@@ -852,4 +852,17 @@
     <string name="t_select_all">Выбрать все</string>
     <string name="t_import_pins">Импорт выводов (%1$d)</string>
     <string name="t_pins_added">Добавлено выводов: %1$d</string>
+    <string name="t_page_settings">Параметры страницы</string>
+    <string name="t_portrait">Книжная</string>
+    <string name="t_title_block">Основная надпись</string>
+    <string name="t_today">Сегодня</string>
+    <string name="t_comments">Комментарии</string>
+    <string name="t_comment">Комментарий %1$d</string>
+    <string name="t_more_comments">Ещё комментарии</string>
+    <string name="t_change_on_every_sheet">Изменить на всех листах</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">На других листах изменится только то, что вы меняете здесь.</string>
+    <string name="t_drawing_sheet">Рамка чертежа</string>
+    <string name="t_kicad_s_own">Стандартная KiCad</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Рамка и основная надпись страницы. Какая именно, указано в файле проекта.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Рамка и основная надпись платы видны в её PDF.</string>
 </resources>

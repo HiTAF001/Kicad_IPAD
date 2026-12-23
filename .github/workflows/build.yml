@@ -342,6 +342,7 @@ jobs:
           shoot 79-tune-length -NetloomOpenSample pic_programmer -NetloomDemo tune
           shoot 81-add-sheet -NetloomOpenSample pic_programmer_sch -NetloomDemo schsheet
           shoot 82-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
+          shoot 84-page-settings -NetloomOpenSample pic_programmer_sch -NetloomDemo page
           shoot 65-pdf-film -NetloomOpenSample pic_programmer -NetloomDemo pdfhome
           shoot 66-step -NetloomOpenSample pic_programmer -NetloomDemo step
           shoot 67-footprint-editor -NetloomFootprint "Package_DIP:DIP-8_W7.62mm" -NetloomPartDemo select

@@ -852,4 +852,17 @@
     <string name="t_select_all">Valitse kaikki</string>
     <string name="t_import_pins">Tuo nastat (%1$d)</string>
     <string name="t_pins_added">Lisättyjä nastoja: %1$d</string>
+    <string name="t_page_settings">Sivun asetukset</string>
+    <string name="t_portrait">Pysty</string>
+    <string name="t_title_block">Otsikkotaulu</string>
+    <string name="t_today">Tänään</string>
+    <string name="t_comments">Kommentit</string>
+    <string name="t_comment">Kommentti %1$d</string>
+    <string name="t_more_comments">Lisää kommentteja</string>
+    <string name="t_change_on_every_sheet">Muuta joka arkilla</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Muilla arkeilla muuttuu vain se, mitä muutat tässä.</string>
+    <string name="t_drawing_sheet">Piirustuspohja</string>
+    <string name="t_kicad_s_own">KiCadin oma</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Sivun kehys ja otsikkotaulu. Projektitiedosto kertoo, mikä niistä.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Piirilevyn kehys ja otsikkotaulu näkyvät sen PDF-tiedostossa.</string>
 </resources>

@@ -852,4 +852,17 @@
     <string name="t_select_all">Tümünü seç</string>
     <string name="t_import_pins">Pinleri al (%1$d)</string>
     <string name="t_pins_added">Eklenen pin: %1$d</string>
+    <string name="t_page_settings">Sayfa ayarları</string>
+    <string name="t_portrait">Dikey</string>
+    <string name="t_title_block">Antet</string>
+    <string name="t_today">Bugün</string>
+    <string name="t_comments">Açıklamalar</string>
+    <string name="t_comment">Açıklama %1$d</string>
+    <string name="t_more_comments">Diğer açıklamalar</string>
+    <string name="t_change_on_every_sheet">Her sayfada değiştir</string>
+    <string name="t_only_what_you_change_here_is_changed_on_the_othe">Diğer sayfalarda yalnız burada değiştirdiklerin değişir.</string>
+    <string name="t_drawing_sheet">Çizim sayfası</string>
+    <string name="t_kicad_s_own">KiCad\'in kendisi</string>
+    <string name="t_the_border_and_title_block_around_the_page_the_p">Sayfanın çevresindeki çerçeve ve antet. Hangisinin kullanılacağı proje dosyasında yazar.</string>
+    <string name="t_the_border_and_title_block_of_the_board_show_in_">Kartın çerçevesi ve anteti PDF çıktısında görünür.</string>
 </resources>

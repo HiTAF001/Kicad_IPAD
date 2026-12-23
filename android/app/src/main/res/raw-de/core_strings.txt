@@ -55,6 +55,9 @@ a value of {0}	ein Wert von {0}
 Change	Änderung
 Delete	Löschen
 Add	Hinzufügen
+Not a KiCad drawing sheet file	Keine KiCad-Zeichnungsrahmendatei
+Drawing sheet not available: {0}	Zeichnungsrahmen nicht verfügbar: {0}
+{0} could not be read: {1}	{0} konnte nicht gelesen werden: {1}
 Clearance violation	Abstandsverletzung
 Items shorting two nets	Elemente schließen zwei Netze kurz
 Tracks crossing	Sich kreuzende Leiterbahnen
@@ -248,6 +251,7 @@ Draw track	Leiterbahn zeichnen
 The custom rules (.kicad_dru) could not be read ({0}).	Die benutzerdefinierten Regeln (.kicad_dru) konnten nicht gelesen werden ({0}).
 Custom rules not applied by Netloom: {0}.	Von Netloom nicht angewendete benutzerdefinierte Regeln: {0}.
 Tune length ({0})	Länge anpassen ({0})
+Page settings	Seite einrichten
 Not a board	Keine Platine
 The board has no layer {0}	Die Platine hat keine Lage {0}
 The schematic view is not up to date yet; wait a moment and try again	Die Schaltplanansicht ist noch nicht aktuell; kurz warten und erneut versuchen
@@ -260,6 +264,8 @@ The library file is damaged.	Die Bibliotheksdatei ist beschädigt.
 Hole walls	Bohrungswände
 Holes	Bohrungen
 Labels ({0})	Beschriftungen ({0})
+The page must be between {0} and {1} mm wide and high	Breite und Höhe der Seite müssen zwischen {0} und {1} mm liegen
+Unknown paper size {0}	Unbekanntes Papierformat {0}
 "{0}" is not a valid number here	"{0}" ist hier keine gültige Zahl
 Text style	Textstil
 Text height	Texthöhe
@@ -672,8 +678,6 @@ Buses	Busse
 Pin names and numbers	Pinnamen und -nummern
 Symbol fields	Symbolfelder
 Labels	Labels
-Unknown paper size {0}	Unbekanntes Papierformat {0}
-{0} could not be read: {1}	{0} konnte nicht gelesen werden: {1}
 Dot	Punkt
 Round	Rund
 Diamond	Raute

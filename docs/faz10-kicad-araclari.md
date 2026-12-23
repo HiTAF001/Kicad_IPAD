@@ -163,17 +163,15 @@ yayımlanmış modellerden (Hammerstad-Jensen, Kirschning-Jansen, Wheeler vb.) y
 test vektörleri `pcb_calculator.exe`'den elle. **M**
 Formüller standarttan ve KiCad kaynağından okunarak (davranış için) yeniden yazılır.
 
-### 8. Çizim Sayfası Düzenleyici — yok
+### 8. Çizim Sayfası Düzenleyici — okuma ve Sayfa Ayarları var (2026-12-23), düzenleyici yok
 
-Var: `.kicad_sch` / `.kicad_pcb` içindeki `title_block` okunuyor; şemada KiCad'in **varsayılan**
-çizim sayfası çiziliyor (`sch_mesh.cpp`). `.kicad_wks` okuyucu yok, projenin özel çizim sayfası
-yok, kartta sayfa yok.
+Var: projenin `.kicad_wks` dosyası (`.kicad_pro` → `page_layout_descr_file`) ya da KiCad'in varsayılanı
+şemada ve PDF'te çiziliyor (`core/src/drawing_sheet.*`, oracle `wks_check.py`). "Sayfa ayarları" kâğıt
+boyutunu ve anteti kayıpsız yazıyor (`core/src/page_settings.*`, oracle `page_check.py`).
 
-Plan:
-1. `.kicad_wks` okuyucu + çizici (çizgi, dikdörtgen, metin, çokgen, resim; tekrar / artım;
-   köşe referansları; `${...}` metin değişkenleri), şemada ve kartta. **M**
-2. Sayfa Ayarları: başlık bloğu alanlarını (başlık, tarih, revizyon, şirket, yorumlar) ve kâğıt
-   boyutunu düzenleme, belgeye kayıpsız yazma. **S**
+Açık:
+1. ~~`.kicad_wks` okuyucu + çizici~~ (resimler ve gömülü `kicad-embed://` sayfalar hariç).
+2. ~~Sayfa Ayarları~~; projenin kullanacağı `.kicad_wks` dosyasını seçme yok. **S**
 3. `.kicad_wks` düzenleyici (öğe ekle / taşı / sil, kaydet). **M**
 
 ### 9. Fabrika çıktıları (Eklenti ve İçerik Yöneticisi yerine) — var, genel biçimde
@@ -310,7 +308,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
 4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), ~~alt sayfa ve veriyolu~~ (2026-12-23),
-   çizim sayfası, hesap araçları, resimden serigrafiye.
+   ~~çizim sayfası ve sayfa ayarları~~ (2026-12-23), hesap araçları, resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
    **Anten hesabı ekran kartında** (Fatih istedi, 2026-12-22): iPad'de Metal, Android'de karşılığı. `ems`

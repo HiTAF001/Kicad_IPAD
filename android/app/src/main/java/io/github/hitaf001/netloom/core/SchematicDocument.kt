@@ -454,6 +454,11 @@ object SchematicEdit {
         }
     }
 
+    /** [everySheet]: what is changed on the open sheet is changed on the others too. */
+    fun setPage(doc: SchematicDocument, board: LoadedBoard, page: PageSettings, everySheet: Boolean) {
+        runEdit(doc, board) { dh, bh -> NativeCore.schEditSetPage(dh, bh, page.texts, page.width, page.height, everySheet) }
+    }
+
     /** Adds a bus polyline from interleaved `x, y` pairs (mm). */
     fun addBus(doc: SchematicDocument, board: LoadedBoard, xy: DoubleArray) {
         runEdit(doc, board) { dh, bh -> NativeCore.schEditAddBus(dh, bh, xy) }

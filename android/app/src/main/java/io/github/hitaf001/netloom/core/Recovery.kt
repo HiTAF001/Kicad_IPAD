@@ -56,7 +56,8 @@ data class RecoveryInfo(
     }
 
     enum class Role(val raw: String) {
-        BOARD("board"), SHEET("sheet"), PROJECT("project"), RULES("rules"), PART("part");
+        BOARD("board"), SHEET("sheet"), PROJECT("project"), RULES("rules"), PART("part"),
+        DRAWING_SHEET("drawingSheet");
 
         companion object {
             fun of(raw: String): Role? = entries.firstOrNull { it.raw == raw }

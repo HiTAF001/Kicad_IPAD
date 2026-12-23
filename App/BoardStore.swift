@@ -43,6 +43,13 @@ struct ProjectFiles {
     var isEagle = false
     /// Project settings file (.kicad_pro) in the folder, if present.
     var projectFile: (name: String, data: Data)? = nil
+    /// Drawing sheets (.kicad_wks): the border and title block the project can ask for.
+    var drawingSheets: [(name: String, data: Data)] = []
+
+    /// What the core reads for the page: the project file and the drawing sheets.
+    var pageFiles: [(name: String, data: Data)] { (projectFile.map { [$0] } ?? []) + drawingSheets }
+    /// The sheets, then the files for their page.
+    var schematicFiles: [(name: String, data: Data)] { schematic + (isEagle ? [] : pageFiles) }
 
     var hasBoard: Bool { board != nil }
     var hasSchematic: Bool { !schematic.isEmpty }
@@ -89,7 +96,7 @@ struct ProjectFiles {
         )
 
         return ProjectFiles(name: title, board: board, schematic: schematics, isEagle: isEagle,
-                            projectFile: projectFile)
+                            projectFile: projectFile, drawingSheets: files.filter { ext($0.name) == "kicad_wks" })
     }
 }
 
@@ -549,6 +556,9 @@ final class BoardStore: ObservableObject {
     // PDF output
     @Published var showPdf = false
     @Published var showBom = false
+    @Published var showPageSettings = false
+    /// The page settings of a schematic wait for its files to become a document.
+    private var openPageAfterEditing = false
     @Published var showStep = false
     /// The footprint and symbol editor over the open document; nil = closed.
     @Published var partRequest: PartEditRequest?
@@ -1071,6 +1081,9 @@ final class BoardStore: ObservableObject {
         case "bom":
             showBom = true
 
+        case "page":
+            openPageSettings()
+
         case "sheet":
             // the first sub-sheet of a schematic
             if let child = board.sheets.first(where: { $0.parent == board.sheetIndex }) {
@@ -1317,7 +1330,7 @@ final class BoardStore: ObservableObject {
                         let loaded = try LoadedBoard.load(document: doc, name: found.name, fileSize: board.data.count)
                         outcome = .success((doc, loaded))
                     } else {
-                        outcome = .success((nil, try LoadedBoard.loadSchematic(files: found.schematic, name: found.name)))
+                        outcome = .success((nil, try LoadedBoard.loadSchematic(files: found.schematicFiles, name: found.name)))
                     }
                 } else {
                     let loaded = try LoadedBoard.loadFabrication(files: try FileReader.readAll(urls: urls), name: name)
@@ -1594,6 +1607,7 @@ final class BoardStore: ObservableObject {
         showFab = false
         showPdf = false
         showBom = false
+        showPageSettings = false
         showStep = false
         drawTool = false
         zoneDrawTool = false
@@ -1642,6 +1656,10 @@ final class BoardStore: ObservableObject {
 
         if let settings = project?.projectFile {
             add(settings.name, .project, false, settings.data)
+        }
+
+        for file in project?.drawingSheets ?? [] {
+            add(file.name, .drawingSheet, false, file.data)
         }
 
         guard !entries.isEmpty else { return nil }
@@ -1785,7 +1803,7 @@ final class BoardStore: ObservableObject {
 
             do {
                 if toSchematic {
-                    outcome = .success(ParkedView(board: try LoadedBoard.loadSchematic(files: project.schematic, name: project.name),
+                    outcome = .success(ParkedView(board: try LoadedBoard.loadSchematic(files: project.schematicFiles, name: project.name),
                                                   document: nil, fileURL: nil, docState: DocumentState()))
                 } else if let boardFile = project.board, project.isEagle {
                     outcome = .success(ParkedView(board: try LoadedBoard.load(data: boardFile.data, name: project.name),
@@ -2383,7 +2401,7 @@ final class BoardStore: ObservableObject {
 
     /// Runs one edit against the current board, then rebuilds it in the background.
     @discardableResult
-    private func perform(_ reselect: Reselect, isZoneFill: Bool = false,
+    private func perform(_ reselect: Reselect, isZoneFill: Bool = false, keepsZones: Bool = false,
                          _ op: (LoadedBoard, BoardDocument) throws -> Void) -> Bool {
         guard let board, let document, !isRebuilding, !zoneFillRunning else { return false }
 
@@ -2396,10 +2414,11 @@ final class BoardStore: ObservableObject {
 
         lastEditDepthBeforeRebuild = boardEditDepth
         lastZonesCleanDepthsBeforeRebuild = zonesCleanDepths
+        let zonesStayClean = keepsZones && zonesCleanDepths.contains(boardEditDepth)
         boardEditDepth += 1
         zonesCleanDepths = zonesCleanDepths.filter { $0 < boardEditDepth }
 
-        if isZoneFill {
+        if isZoneFill || zonesStayClean {
             zonesCleanDepths.insert(boardEditDepth)
         }
 
@@ -3800,6 +3819,55 @@ final class BoardStore: ObservableObject {
         board != nil && !isFabricationView
     }
 
+    // MARK: - Page settings
+
+    /// KiCad boards and schematics that can be edited.
+    var canSetPage: Bool {
+        guard let board, !isFabricationView, !isImportedView else { return false }
+
+        return board.isSchematic ? canEditSchematic : document != nil
+    }
+
+    /// Files of the schematic, for "every sheet"; 1 for a board.
+    var pageSheetCount: Int {
+        board?.isSchematic == true ? schDocument?.fileCount ?? 1 : 1
+    }
+
+    /// The border and title block of a board's pages come from its project.
+    func attachProject() {
+        guard let board, board.kind == .pcb else { return }
+
+        let settings = projectRules.map { [(name: projectRulesFileName, data: $0)] } ?? []
+        board.setProject(project?.pageFiles ?? settings, name: project?.board?.name ?? fileURL?.lastPathComponent ?? board.name + ".kicad_pcb")
+    }
+
+    func openPageSettings() {
+        guard canSetPage, let board else { return }
+
+        attachProject()
+
+        if board.isSchematic, schDocument == nil {
+            openPageAfterEditing = true
+            editMode = true
+            return
+        }
+
+        editMode = true
+        showPageSettings = true
+    }
+
+    /// One undo step; false (with a message) when it could not.
+    @discardableResult
+    func setPage(_ page: PageSettings, everySheet: Bool) -> Bool {
+        guard let board else { return false }
+
+        if board.isSchematic {
+            return performSchematic(.none) { board, doc in try board.schSetPage(page, everySheet: everySheet, in: doc) }
+        }
+
+        return perform(.none, keepsZones: true) { board, doc in try board.setPage(page, in: doc) }
+    }
+
     /// KiCad boards and schematics; not Gerber files or designs of other programs.
     var canMakeProjectFile: Bool {
         board != nil && !isFabricationView && !isImportedView && !isLoading && !isRebuilding
@@ -3868,7 +3936,7 @@ final class BoardStore: ObservableObject {
     private func beginSchematicEditing() {
         guard schDocument == nil, let current = board, current.isSchematic, !isLoading else { return }
 
-        let files = project?.hasSchematic == true ? project?.schematic : nil
+        let files = project?.hasSchematic == true ? project?.schematicFiles : nil
         let fileURL = schematicFileURL
         let sheet = current.sheetIndex
         let name = current.name
@@ -3914,7 +3982,13 @@ final class BoardStore: ObservableObject {
                 runSymbolDemo(demo)
             }
 
+            if openPageAfterEditing {
+                openPageAfterEditing = false
+                showPageSettings = true
+            }
+
         case .failure(let error):
+            openPageAfterEditing = false
             editMode = false
             showToast(error.localizedDescription, isError: true)
         }
@@ -4697,7 +4771,7 @@ final class BoardStore: ObservableObject {
             let outcome: Result<PcbUpdatePlan, Error>
 
             do {
-                let schematic = try parkedSchematic ?? LoadedBoard.loadSchematic(files: project.schematic, name: project.name)
+                let schematic = try parkedSchematic ?? LoadedBoard.loadSchematic(files: project.schematicFiles, name: project.name)
 
                 guard let plan = board.planUpdate(from: schematic) else {
                     throw NetloomError.message(String(localized: "The schematic could not be compared with the board."))
@@ -5099,7 +5173,7 @@ enum FileReader {
     /// below the picked folders, named relative to their folder. nil when there is no board
     /// or schematic among them.
     static func readProject(urls: [URL]) throws -> [(name: String, data: Data)]? {
-        let wanted: Set<String> = ["kicad_sch", "kicad_pcb", "kicad_pro", "brd", "sch"]
+        let wanted: Set<String> = ["kicad_sch", "kicad_pcb", "kicad_pro", "kicad_wks", "brd", "sch"]
         var files: [(name: String, data: Data)] = []
         var total = 0
         let limit = 512 * 1024 * 1024

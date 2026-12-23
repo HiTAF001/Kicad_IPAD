@@ -250,6 +250,7 @@
 "PDF output" = "PDF-tuloste";
 "3D model (STEP)" = "3D-malli (STEP)";
 "Electrical Rules Check" = "Sähköisten sääntöjen tarkistus";
+"Page settings" = "Sivun asetukset";
 "Measure" = "Mittaa";
 "Open a KiCad file or project folder" = "Avaa KiCad-tiedosto tai projektikansio";
 "Continue without saving" = "Jatka tallentamatta";
@@ -589,6 +590,19 @@
 "No reference plane" = "Ei referenssitasoa";
 "Out of range" = "Alueen ulkopuolella";
 "Save to %@" = "Tallenna tiedostoon %@";
+"Only what you change here is changed on the other sheets." = "Muilla arkeilla muuttuu vain se, mitä muutat tässä.";
+"Custom size" = "Oma koko";
+"Title block" = "Otsikkotaulu";
+"Comments" = "Kommentit";
+"Drawing sheet" = "Piirustuspohja";
+"KiCad's own" = "KiCadin oma";
+"The border and title block around the page. The project file says which one." = "Sivun kehys ja otsikkotaulu. Projektitiedosto kertoo, mikä niistä.";
+"The border and title block of the board show in its PDF." = "Piirilevyn kehys ja otsikkotaulu näkyvät sen PDF-tiedostossa.";
+"Today" = "Tänään";
+"More comments" = "Lisää kommentteja";
+"Comment %lld" = "Kommentti %lld";
+"Change on every sheet" = "Muuta joka arkilla";
+"Portrait" = "Pysty";
 "Pad" = "Padi";
 "Tap where the pad goes; numbers count on" = "Napauta padin paikkaa; numerot kasvavat automaattisesti";
 "Tap where a wire meets the pin; numbers count on" = "Napauta kohtaa, jossa johdin kohtaa nastan; numerot kasvavat automaattisesti";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Liittimen pituus (mm)";
 "Lead width (mm)" = "Liittimen leveys (mm)";
 "Tab pin number" = "Kielekkeen pinninumero";
-"Custom size" = "Oma koko";
 "Terminal length (mm)" = "Liitinalueen pituus (mm)";
 "Pitch (mm)" = "Jakoväli (mm)";
 "Lead pad (mm)" = "Liittimen padi (mm)";

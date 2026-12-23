@@ -55,6 +55,9 @@ a value of {0}	une valeur de {0}
 Change	Modification
 Delete	Supprimer
 Add	Ajouter
+Not a KiCad drawing sheet file	Pas un fichier de cadre de dessin KiCad
+Drawing sheet not available: {0}	Cadre de dessin indisponible : {0}
+{0} could not be read: {1}	Impossible de lire {0} : {1}
 Clearance violation	Violation d'isolement
 Items shorting two nets	Éléments court-circuitant deux nets
 Tracks crossing	Pistes qui se croisent
@@ -248,6 +251,7 @@ Draw track	Tracer une piste
 The custom rules (.kicad_dru) could not be read ({0}).	Impossible de lire les règles personnalisées (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Règles personnalisées non appliquées par Netloom : {0}.
 Tune length ({0})	Ajuster la longueur ({0})
+Page settings	Réglages de la page
 Not a board	Ce n'est pas une carte
 The board has no layer {0}	La carte n'a pas de couche {0}
 The schematic view is not up to date yet; wait a moment and try again	La vue du schéma n’est pas encore à jour ; patientez un instant et réessayez
@@ -260,6 +264,8 @@ The library file is damaged.	Le fichier de bibliothèque est endommagé.
 Hole walls	Parois des trous
 Holes	Trous
 Labels ({0})	Étiquettes ({0})
+The page must be between {0} and {1} mm wide and high	La largeur et la hauteur de la page doivent être comprises entre {0} et {1} mm
+Unknown paper size {0}	Format de papier inconnu {0}
 "{0}" is not a valid number here	"{0}" n'est pas un nombre valide ici
 Text style	Style de texte
 Text height	Hauteur du texte
@@ -672,8 +678,6 @@ Buses	Bus
 Pin names and numbers	Noms et numéros des broches
 Symbol fields	Champs des symboles
 Labels	Étiquettes
-Unknown paper size {0}	Format de papier inconnu {0}
-{0} could not be read: {1}	Impossible de lire {0} : {1}
 Dot	Point
 Round	Rond
 Diamond	Losange

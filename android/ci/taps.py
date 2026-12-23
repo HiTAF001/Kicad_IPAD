@@ -393,6 +393,16 @@ def sheets_and_buses():
         tap("Close", "Finish editing", "stop the bus")
 
 
+def page_settings():
+    start("page", *sample("pic_programmer_sch", "--es", "demo", "page"), until="Title block")
+    inside("page settings")
+
+    if tap("Portrait", "Portrait", "turn the page"):
+        picture("page")
+        tap("Apply", "Undo: Page settings*", "apply the page")
+        picture("page-applied")
+
+
 FOLDER = "/sdcard/Documents/sheettest"
 
 
@@ -532,8 +542,8 @@ def main():
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, sheets_and_buses, project_folder,
-                 parts, recovery):
+    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, sheets_and_buses, page_settings,
+                 project_folder, parts, recovery):
         try:
             part()
         except Exception as error:  # the other parts still have something to say

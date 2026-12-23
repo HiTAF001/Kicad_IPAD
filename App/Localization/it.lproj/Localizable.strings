@@ -250,6 +250,7 @@
 "PDF output" = "Output PDF";
 "3D model (STEP)" = "Modello 3D (STEP)";
 "Electrical Rules Check" = "Verifica delle regole elettriche";
+"Page settings" = "Impostazioni pagina";
 "Measure" = "Misura";
 "Open a KiCad file or project folder" = "Apri un file o una cartella di progetto KiCad";
 "Continue without saving" = "Continua senza salvare";
@@ -589,6 +590,19 @@
 "No reference plane" = "Nessun piano di riferimento";
 "Out of range" = "Fuori intervallo";
 "Save to %@" = "Salva in %@";
+"Only what you change here is changed on the other sheets." = "Sugli altri fogli cambia solo ciò che modifichi qui.";
+"Custom size" = "Dimensione personalizzata";
+"Title block" = "Cartiglio";
+"Comments" = "Commenti";
+"Drawing sheet" = "Foglio di disegno";
+"KiCad's own" = "Quello di KiCad";
+"The border and title block around the page. The project file says which one." = "Il bordo e il cartiglio della pagina. Il file di progetto dice quale.";
+"The border and title block of the board show in its PDF." = "Il bordo e il cartiglio della scheda compaiono nel suo PDF.";
+"Today" = "Oggi";
+"More comments" = "Altri commenti";
+"Comment %lld" = "Commento %lld";
+"Change on every sheet" = "Modifica su tutti i fogli";
+"Portrait" = "Verticale";
 "Pad" = "Piazzola";
 "Tap where the pad goes; numbers count on" = "Tocca dove posizionare la piazzola; i numeri proseguono";
 "Tap where a wire meets the pin; numbers count on" = "Tocca dove un filo incontra il pin; i numeri proseguono";
@@ -649,7 +663,6 @@
 "Lead length (mm)" = "Lunghezza del terminale (mm)";
 "Lead width (mm)" = "Larghezza del terminale (mm)";
 "Tab pin number" = "Numero di pin della linguetta";
-"Custom size" = "Dimensione personalizzata";
 "Terminal length (mm)" = "Lunghezza del terminale (mm)";
 "Pitch (mm)" = "Passo (mm)";
 "Lead pad (mm)" = "Piazzola del terminale (mm)";

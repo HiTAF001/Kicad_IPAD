@@ -608,6 +608,43 @@ const char* kp_bom_line_field( const kp_bom* bom, int32_t line, int32_t field );
 const char* kp_bom_csv( const kp_bom* bom, size_t* length );
 
 /* ------------------------------------------------------------------------------------------
+ * Page settings: paper and title block, of a board or of the open sheet of a schematic.
+ * ------------------------------------------------------------------------------------------ */
+enum
+{
+    KP_PAGE_PAPER = 0, /**< "A4", ..., "User" = its own width and height */
+    KP_PAGE_TITLE = 1,
+    KP_PAGE_DATE = 2,
+    KP_PAGE_REVISION = 3,
+    KP_PAGE_COMPANY = 4,
+    KP_PAGE_COMMENT1 = 5, /**< up to 9 comments */
+    KP_PAGE_TEXT_COUNT = 14
+};
+
+const char* kp_board_page_text( const kp_board* board, int32_t text );
+/** Page size in mm as it lies. */
+void        kp_board_page_size( const kp_board* board, double* width, double* height );
+
+/** The paper names to choose from; NULL after the last. */
+const char* kp_paper_name( int32_t index );
+/** Size of a paper lying on its long side; 0 for "User" and unknown names. */
+int32_t     kp_paper_size( const char* name, double* width, double* height );
+
+/** Change them in the file, one undo step. texts: KP_PAGE_TEXT_COUNT strings, NULL = as it is;
+ *  width, height (mm, as the page lies): for "User", else height > width means portrait. */
+int32_t     kp_edit_set_page( kp_doc* doc, const kp_board* board, const char* const* texts, double width, double height,
+                              char* error, size_t error_size );
+
+/** The .kicad_pro and .kicad_wks files of a board's project, for the border and title block of its
+ *  PDF pages. name: the board file's name in the project. Schematics take these files from their
+ *  own list (kp_board_load_sch, kp_sch_doc_create: after the schematic files). */
+void        kp_board_set_project( kp_board* board, const kp_fab_input* files, const char* name );
+/** The drawing sheet file the project sets, "" = KiCad's default. */
+const char* kp_board_drawing_sheet( const kp_board* board );
+/** Why that file is not used, "" when it is. */
+const char* kp_board_drawing_sheet_note( const kp_board* board );
+
+/* ------------------------------------------------------------------------------------------
  * PDF output: schematic sheets, or board layers true to scale. Lines, not pictures; the texts can
  * be searched.
  * ------------------------------------------------------------------------------------------ */
@@ -737,6 +774,10 @@ int32_t kp_sch_edit_set_field( kp_sch_doc* doc, const kp_board* board, int32_t s
                                const char* value, char* error, size_t error_size );
 int32_t kp_sch_edit_set_label_text( kp_sch_doc* doc, const kp_board* board, int32_t label, const char* text,
                                     char* error, size_t error_size );
+/** Paper and title block of the open sheet, as kp_edit_set_page. all_sheets: what is changed here is
+ *  changed on every sheet. */
+int32_t kp_sch_edit_set_page( kp_sch_doc* doc, const kp_board* board, const char* const* texts, double width,
+                              double height, int32_t all_sheets, char* error, size_t error_size );
 /** A wire polyline, xy = x0,y0,x1,y1,...; splits wires its ends land on, adds junctions. */
 int32_t kp_sch_edit_add_wire( kp_sch_doc* doc, const kp_board* board, const double* xy, int32_t point_count,
                               char* error, size_t error_size );
