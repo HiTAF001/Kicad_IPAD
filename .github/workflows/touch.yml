@@ -87,8 +87,9 @@ jobs:
       # a job that finds no Mac within a quarter of an hour is cancelled, and there is often only one
       max-parallel: 1
       matrix:
-        device: [iPhone 17, iPad]
-        part: [bars, screens, files]
+        # the later ones are those that find no Mac: the tablet and saving come first
+        device: [iPad, iPhone 17]
+        part: [files, screens, bars]
         include:
           - device: iPhone 17
             short: iphone
