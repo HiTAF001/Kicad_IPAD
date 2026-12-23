@@ -73,19 +73,19 @@ jobs:
             xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
             xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" \
               -resultBundlePath "result-$1.xcresult" > "test-$1.log" 2>&1 || failed=1
-            lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" "test-$1.log" | sort -u | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" "test-$1.log" | uniq | head -90 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::notice title=Taps, SDK $1::${lines}"
             mkdir -p "shots/$1"
             xcrun xcresulttool export attachments --path "result-$1.xcresult" --output-path "shots/$1" || true
           }
 
-          tap 27
           xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
           codesign -f -s - "$APP"
           tap 26
           cp test-*.log shots/
+          cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
           xcrun simctl spawn "$UDID" log show --last 40m --predicate 'process == "Netloom" AND eventMessage CONTAINS "TOUCHLOG"' --style compact > shots/touchlog.txt 2>&1 || true
           exit $failed
 
