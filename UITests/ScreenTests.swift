@@ -94,13 +94,33 @@ final class ScreenTests: NetloomTests {
         let item = button(entry)
         XCTAssertTrue(item.waitForExistence(timeout: 5), "\(entry) is not in the menu")
 
-        // iOS 27 does not report the open menu as still, and looking the entry up again
-        // can take minutes: touch the place where it was found
-        let place = item.frame
+        // iOS 27 does not report the open menu as still
+        touch(item)
+    }
+
+    /// Touches the place where something was found: looking it up again can take minutes on a busy Mac.
+    private func touch(_ element: XCUIElement) {
+        let place = element.frame
         let origin = app.frame.origin
         app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: place.midX - origin.x, dy: place.midY - origin.y))
             .tap()
+    }
+
+    /// A button under a field that is still being typed in: the keyboard goes and the sheet of an iPad moves,
+    /// and the first touch has to count all the same.
+    private func touchWhileTyping(_ element: XCUIElement, _ title: String, works: () -> Bool) {
+        touch(element)
+
+        if works() {
+            note("\(title): the first touch counts")
+            return
+        }
+
+        picture("\(title)-first-touch")
+        touch(element)
+        note("\(title): the first touch is LOST, the second \(works() ? "works" : "is lost too")")
+        XCTFail("\(title): the first touch is lost")
     }
 
     // MARK: The start screen
@@ -657,9 +677,17 @@ final class ScreenTests: NetloomTests {
 
         let title = app.textFields["Title"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 5), "no field for the title")
+        let date = app.textFields["Date"].firstMatch
+        let before = date.value as? String ?? ""
         title.tap()
         title.typeText(" two")
-        button("Today").tap()
+        touchWhileTyping(button("Today"), "Today") {
+            for _ in 0..<8 where (date.value as? String ?? "") == before {
+                sleep(1)
+            }
+
+            return (date.value as? String ?? "") != before
+        }
         picture("page-settings")
         bar("Page settings").buttons["Apply"].firstMatch.tap()
         XCTAssertTrue(begins("Undo:").waitForExistence(timeout: 10), "no edit was made")
@@ -725,7 +753,10 @@ final class ScreenTests: NetloomTests {
             app.swipeUp()
         }
 
-        guard tap(place, "Place on the board", brings: begins("Undo:")) else { return }
+        XCTAssertTrue(place.waitForExistence(timeout: 8), "no way onto the board")
+        touchWhileTyping(place, "Place on the board") { begins("Undo:").waitForExistence(timeout: 12) }
+
+        guard begins("Undo:").exists else { return }
 
         picture("picture-placed")
         XCTAssertFalse(bar("Picture on the board").exists, "the sheet stays")
