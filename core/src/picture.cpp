@@ -497,7 +497,7 @@ double Picture::ThinShare( double aWidth ) const
 
     // what a pen of that width can still draw; a little less, for lines that are just as wide
     const double r = 0.49 * aWidth * 1e6;
-    const NmPaths wide = Offset( Offset( all, -r, Corners::ROUND ), r, Corners::ROUND );
+    const NmPaths wide = Offset( Offset( all, -r, Corners::SQUARED ), r, Corners::ROUND, 15000.0 );
     const NmPaths lost = Offset( Subtract( all, wide ), -0.1 * r, Corners::SQUARED );
     return std::clamp( Clipper2Lib::Area( lost ) / area, 0.0, 1.0 );
 }

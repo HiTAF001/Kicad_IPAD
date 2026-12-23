@@ -1,7 +1,9 @@
 # Netloom — Claude Code devir notu
 
-Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-12-08,
-sürüm 0.9.0: Faz 7–9, Projeler ve konumlar, Eagle görüntüleme, Faz 10 üretici ön ayarları `main`'de.
+Bu dosya Claude Code'a yeni oturumda bağlam verir (otomatik okunur). Son güncelleme: 2026-12-23.
+Yayındaki sürüm 0.10.0 (`main`); 0.11.0 `phase-library`'de (haftalık planın yedi adımı) ve `phase-library-editors`'ta
+(sağlamlık, tek dosyalı proje, KiCad'den kalan eksikler) hazırlanıyor, notları `docs/release-notes/v0.11.0.md`. Android
+uygulaması `android/` altında, aynı çekirdek. Hedef sırası `docs/faz10-kicad-araclari.md` bölüm 5.
 Yön: Fatih'in isteği, Allegro'ya denklik = **yüksek hızlı kart tasarımı** (`docs/allegro-denklik.md`,
 aşamalar YH0–YH5). Bakır dolgu, 3B, itmeli yönlendirici "temel" işler (Faz 10 planı), Allegro'nun farkı değil.
 
@@ -38,7 +40,7 @@ tools/i18n/        ui.tsv + core.tsv (çeviri tablosu), generate.py, deepseek_re
 tools/oracle/      KiCad'e karşı doğrulama betikleri (aşağıda)
 samples/           pic_programmer.{kicad_pcb,kicad_sch}, pic_sockets.kicad_sch, ecc83-pp.kicad_pcb
 server/license/    Netloom Pro lisans sunucusu (Cloudflare Worker + D1, TypeScript; kendi README'si)
-project.yml        XcodeGen tanımı (MARKETING_VERSION 0.9.0); Xcode projesi CI'da üretilir
+project.yml        XcodeGen tanımı (`MARKETING_VERSION` = sürüm); Xcode projesi CI'da üretilir
 ```
 
 ## Derleme ve test
@@ -270,7 +272,7 @@ sonra): üst çubuk dar ekrana sığmalı.
 - **Sürüm yayınlama:** `project.yml` `MARKETING_VERSION` + `docs/release-notes/v<sürüm>.md`, sonra
   `v<sürüm>` etiketini push et → `build.yml` kalıcı sürümü `Netloom-<sürüm>.ipa` ve SHA-256 ile
   yayınlar (etiket ≠ MARKETING_VERSION ise hata; etikette ekran görüntüsü işi çalışmaz).
-  Etiket push'u da dışa dönük: önce Fatih'e sor. İlk sürüm v0.8.0 (2026-11-28), sonra v0.9.0 (2026-12-08). `kp_core_version` (`core/src/kpcore.cpp`) da aynı numara.
+  Etiket push'u da dışa dönük: önce Fatih'e sor. İlk sürüm v0.8.0 (2026-11-28), sonra v0.9.0 (2026-12-08), v0.10.0. `kp_core_version` (`core/src/kpcore.cpp`) da aynı numara.
 - `appstore.yml`: elle çalıştırılır. 4 sır (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_P8`) varsa bulut imzalı arşiv + App Store Connect'e yükleme (varsayılan yalnız iPad);
   yoksa, ve `project.yml` / `Support/` değişen main push'larında, imzasız arşiv + paket kontrolü.
