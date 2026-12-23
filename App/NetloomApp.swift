@@ -9,6 +9,10 @@ struct NetloomApp: App {
     @StateObject private var licence = LicenseStore()
     @StateObject private var locations = LocationStore()
 
+    init() {
+        TouchDebug.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

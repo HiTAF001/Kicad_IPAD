@@ -34,8 +34,28 @@ schemes:
       storeKitConfiguration: Support/Netloom.storekit
     archive:
       config: Release
+  # taps on the bars in a simulator (.github/workflows/touch.yml)
+  NetloomTouch:
+    build:
+      targets:
+        Netloom: [test]
+        NetloomTouchTests: [test]
+    test:
+      config: Debug
+      targets: [NetloomTouchTests]
 
 targets:
+  NetloomTouchTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Netloom
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hitaf001.netloom.touchtests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
   Netloom:
     type: application
     platform: iOS
