@@ -511,9 +511,17 @@ int CmdRender3D( int argc, char** argv, kp_board* ( *aLoad )( const char* aPath 
 
     int ok = stbi_write_png( outPath, width, height, 3, img.data(), width * 3 );
 
-    printf( "%s: parts=%d boxes=%d meshes=%d triangles=%zu (drawn %zu) memory=%.1fMB outline=%s build=%.0fms -> %s\n", path,
+    size_t faceTriangles[2] = { 0, 0 };
+
+    for( int back = 0; back < 2; ++back )
+    {
+        for( int32_t k = 0; k < kp_scene3d_pass_count( scene, back ); ++k )
+            faceTriangles[back] += kp_scene3d_pass( scene, back, k ).index_count / 3;
+    }
+
+    printf( "%s: parts=%d boxes=%d meshes=%d triangles=%zu (drawn %zu) memory=%.1fMB faces=%zu/%zu outline=%s build=%.0fms -> %s\n", path,
             kp_scene3d_part_count( scene ), kp_scene3d_missing_count( scene ), kp_scene3d_mesh_count( scene ), unique, triangles,
-            double( bytes ) / 1048576, kp_scene3d_outline_closed( scene ) ? "closed" : "open", ms, ok ? outPath : "WRITE FAILED" );
+            double( bytes ) / 1048576, faceTriangles[0], faceTriangles[1], kp_scene3d_outline_closed( scene ) ? "closed" : "open", ms, ok ? outPath : "WRITE FAILED" );
 
     for( int32_t k = 0; list && k < kp_scene3d_missing_count( scene ); ++k )
         printf( "box\t%s\n", kp_scene3d_missing_reference( scene, k ) );

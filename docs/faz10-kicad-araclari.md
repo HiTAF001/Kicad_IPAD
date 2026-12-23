@@ -293,7 +293,10 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
 ### Hafta planından sonraki sıra (Fatih'in kararı, 2026-12-23)
 
 1. **Sağlamlık:** iPhone, iPad ve Android'de her ekran gerçek dokunuşla denenir (`UITests`, `touch.yml`);
-   uygulama kapansa da kaydedilmemiş iş kaybolmaz.
+   uygulama kapansa da kaydedilmemiş iş kaybolmaz. Android'de 88 MB'lık kart (Jetson) kaydedilebiliyor
+   (256 MB'lık yığında; 2026-12-23). Kalan: çok büyük kartta 3B akıcılığı. Jetson'da yük parçalarda değil,
+   kart yüzünde: yüz başına 0,8–1 milyon üçgen, bütün parçalar 0,25 milyon (`kpcli render3d` `faces=`);
+   TECNO Spark 20C'de 15 kare/s. Çare: uzaktan bakınca yuvarlak uçları kaba çizmek.
 2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
    sürüm çıkmaz.
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
