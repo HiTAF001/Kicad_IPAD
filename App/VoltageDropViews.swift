@@ -273,9 +273,9 @@ final class FlowModel: ObservableObject {
             error = answer.error
             result = answer.result
 
-            guard let result else { return }
+            guard let layers = answer.result?.layers else { return }
 
-            layer = result.layers.indices.max { result.layers[$0].area < result.layers[$1].area } ?? 0
+            layer = layers.indices.max(by: { layers[$0].area < layers[$1].area }) ?? 0
             draw()
             whenDone()
         }
@@ -331,7 +331,10 @@ final class FlowModel: ObservableObject {
 private func volts(_ v: Double) -> String { v < 1 ? String(format: "%.2f mV", v * 1000) : String(format: "%.3f V", v) }
 private func ohms(_ r: Double) -> String { r < 1 ? String(format: "%.2f mΩ", r * 1000) : String(format: "%.3f Ω", r) }
 private func watts(_ p: Double) -> String { p < 1 ? String(format: "%.2f mW", p * 1000) : String(format: "%.3f W", p) }
-private func density(_ j: Double) -> String { String(format: "%.3g A/mm²", j) }
+private func density(_ j: Double) -> String { threeDigits(j) + " A/mm²" }
+
+/// Three digits that count, without an exponent.
+private func threeDigits(_ v: Double) -> String { String(format: v >= 100 ? "%.0f" : v >= 10 ? "%.1f" : "%.2f", v) }
 
 /// Where the current comes from and goes to.
 struct FlowSheet: View {
@@ -430,10 +433,10 @@ struct FlowSheet: View {
 
     private var loadSection: some View {
         Section("Current goes to") {
-            ForEach($model.loads) { $load in
+            ForEach(model.loads) { load in
                 HStack {
                     Text(verbatim: load.name)
-                    TextField("", text: $load.text)
+                    TextField("", text: amps(of: load.name))
                         .multilineTextAlignment(.trailing)
                         .keyboardType(.decimalPad)
                         .foregroundStyle(load.amps == nil ? Color.red : Color.primary)
@@ -445,6 +448,17 @@ struct FlowSheet: View {
             }
 
             addPad { model.loads.append(FlowLoad(name: $0, text: "1")) }
+        }
+    }
+
+    /// By name: a field that ends its work after its row was taken out finds nothing to change.
+    private func amps(of name: String) -> Binding<String> {
+        Binding {
+            model.loads.first(where: { $0.name == name })?.text ?? ""
+        } set: { text in
+            if let index = model.loads.firstIndex(where: { $0.name == name }) {
+                model.loads[index].text = text
+            }
         }
     }
 
@@ -518,7 +532,7 @@ struct FlowSheet: View {
             resultRow("Largest current density, without sharp corners", density(result.usualDensity))
 
             if result.holes > 0 {
-                resultRow("Largest current through one plated hole", String(format: "%.3g A", result.holeAmps))
+                resultRow("Largest current through one plated hole", threeDigits(result.holeAmps) + " A")
             }
 
             Button("Show on the board") { dismiss() }
