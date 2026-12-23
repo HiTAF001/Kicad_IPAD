@@ -269,15 +269,23 @@ final class FlowModel: ObservableObject {
 
             guard this == job else { return }
 
+            if let layers = answer.result?.layers {
+                let largest = layers.indices.max(by: { layers[$0].area < layers[$1].area }) ?? 0
+                let map = await solver.overlay(layer: largest, shown: shown)
+
+                guard this == job else { return }
+
+                layer = largest
+                overlay = map
+            }
+
             running = false
             error = answer.error
             result = answer.result
 
-            guard let layers = answer.result?.layers else { return }
-
-            layer = layers.indices.max(by: { layers[$0].area < layers[$1].area }) ?? 0
-            draw()
-            whenDone()
+            if answer.result != nil {
+                whenDone()
+            }
         }
     }
 

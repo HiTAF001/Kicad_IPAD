@@ -722,6 +722,12 @@ struct ContentView: View {
     private var flowBar: some View {
         if let result = flow.result, flow.isShown(on: store.board), !store.show3D {
             FlowBar(model: flow, result: result) { showFlow = true }
+                .background(
+                    // a new map: the board makes room for its bar
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: TopBarMaxYKey.self, value: proxy.frame(in: .global).maxY)
+                    }
+                )
                 .zIndex(2)
                 .transition(.move(edge: .top).combined(with: .opacity))
         }

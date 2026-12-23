@@ -219,13 +219,15 @@ class FlowModel(private val scope: CoroutineScope) : AutoCloseable {
                     )
                 }
             }
+            val next = answer.getOrNull()
+            if (next != null) {
+                layer = next.layers.indices.maxByOrNull { next.layers[it].area } ?: 0
+                draw()
+            }
             running = false
             error = answer.exceptionOrNull()?.message.orEmpty()
-            val next = answer.getOrNull() ?: return@launch
             result = next
-            layer = next.layers.indices.maxByOrNull { next.layers[it].area } ?: 0
-            whenDone()
-            draw()
+            if (next != null) whenDone()
         }
     }
 

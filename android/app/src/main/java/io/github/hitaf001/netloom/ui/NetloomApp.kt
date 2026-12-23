@@ -370,10 +370,14 @@ fun NetloomApp(viewModel: BoardViewModel) {
             val sideEndPadding = if (isWide && hasSideContent) 380.dp else 0.dp
             val showStatusBar = !state.isFullScreen && !state.show3D &&
                 (isWide || (!showSelectionCard && !showGroupCard && !hasSideContent))
+            val flowResult = viewModel.flow.result?.takeIf { !state.show3D && viewModel.flow.isShownOn(state.board) }
+            // a new map: the board makes room for its bar
+            var flowBarHeightPx by remember { mutableIntStateOf(0) }
+            val flowInsetPx = if (flowResult != null && !state.editMode && !state.measureMode) flowBarHeightPx else 0
             val fitTopInsetPx = if (state.isFullScreen) {
                 0f
             } else {
-                with(density) { innerPadding.calculateTopPadding().toPx() }
+                with(density) { innerPadding.calculateTopPadding().toPx() } + flowInsetPx
             }
             val fitBottomInsetPx = if (state.isFullScreen) {
                 0f
@@ -475,14 +479,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             )
                         }
 
-                        val flowResult = viewModel.flow.result?.takeIf { !state.show3D && viewModel.flow.isShownOn(board) }
-
                         if (!state.isFullScreen && !state.editMode && !state.measureMode && flowResult != null) {
                             VoltageDropBar(
                                 model = viewModel.flow,
                                 result = flowResult,
                                 onValues = { viewModel.openPlacement(PlacementSheet.VOLTAGE_DROP) },
-                                modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp, end = sideEndPadding),
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .onGloballyPositioned { flowBarHeightPx = it.size.height }
+                                    .padding(top = 10.dp, end = sideEndPadding),
                             )
                         }
 
