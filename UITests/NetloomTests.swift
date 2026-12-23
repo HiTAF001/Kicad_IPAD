@@ -33,8 +33,15 @@ class NetloomTests: XCTestCase {
     /// Taps an entry of the More menu. The menu is longer than a telephone's screen; what is below
     /// is only there once it is scrolled to.
     func openMenu(_ entry: String) {
-        button("More").tap()
         let item = button(entry)
+
+        // an iPad has room for some of them in the bar itself
+        if item.exists, item.isHittable {
+            item.tap()
+            return
+        }
+
+        button("More").tap()
 
         for _ in 0..<4 where !item.waitForExistence(timeout: 2) {
             app.collectionViews.firstMatch.swipeUp(velocity: .slow)
