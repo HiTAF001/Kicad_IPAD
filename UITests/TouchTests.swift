@@ -12,11 +12,11 @@ final class TouchTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    private func launch(_ more: [String] = []) {
+    private func launch(_ sample: String = "pic_programmer") {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
                                "-NetloomTouchLog", "YES",
-                               "-NetloomOpenSample", "pic_programmer"] + more
+                               "-NetloomOpenSample", sample]
         app.launch()
         XCTAssertTrue(button("Search").waitForExistence(timeout: 60), "the sample did not open")
         sleep(3)
@@ -88,15 +88,29 @@ final class TouchTests: XCTestCase {
         check(title, result())
     }
 
+    /// This sample has a schematic too, and opens with it.
+    private func schematic(in3D: Bool) {
+        launch("pic_programmer_sch")
+        check("Board", button("Schematic"))
+        sleep(2)
+
+        if in3D {
+            enter3D()
+        }
+
+        picture("Schematic-before")
+        check("Schematic", button("Board"))
+    }
+
     func test2DSearch() { checkAll(in3D: false, "Search", app.navigationBars["Search"]) }
     func test2DLayers() { checkAll(in3D: false, "Layers", app.navigationBars["Layers"]) }
     func test2DEdit() { checkAll(in3D: false, "Edit", button("Finish editing")) }
-    func test2DSchematic() { checkAll(in3D: false, "Schematic", button("Board")) }
+    func test2DSchematic() { schematic(in3D: false) }
 
     func test3DSearch() { checkAll(in3D: true, "Search", app.navigationBars["Search"]) }
     func test3DLayers() { checkAll(in3D: true, "Layers", app.navigationBars["Layers"]) }
     func test3DEdit() { checkAll(in3D: true, "Edit", button("Finish editing")) }
-    func test3DSchematic() { checkAll(in3D: true, "Schematic", button("Board")) }
+    func test3DSchematic() { schematic(in3D: true) }
     func test3DStartScreen() { checkAll(in3D: true, "Start screen", button("New board")) }
     func test3DMore() { checkAll(in3D: true, "More", button("Full screen")) }
 
