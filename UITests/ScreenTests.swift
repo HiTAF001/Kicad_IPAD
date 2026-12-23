@@ -170,9 +170,8 @@ final class ScreenTests: NetloomTests {
         updateToBoard(out)
     }
 
-    /// Where long level lines in the colour of symbols are on the screen, a LED with its two pins being one:
-    /// their left ends in points, from the top.
-    private func symbolLines(below top: CGFloat) -> [CGPoint] {
+    /// What is on the screen, four bytes for a pixel, and the pixels of a point.
+    private func screenPixels() -> (pixels: [UInt8], width: Int, height: Int, scale: CGFloat) {
         let shot = app.windows.firstMatch.screenshot().image
         let width = Int(shot.size.width * shot.scale), height = Int(shot.size.height * shot.scale)
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
@@ -190,10 +189,40 @@ final class ScreenTests: NetloomTests {
             UIGraphicsPopContext()
         }
 
-        var found: [CGPoint] = []
-        let shortest = Int(40 * shot.scale)
+        return (pixels, width, height, shot.scale)
+    }
 
-        for y in stride(from: Int(top * shot.scale), to: height * 9 / 10, by: 2) {
+    /// The middle of the green socket of the sample board in 3D: the only thing of its colour.
+    private func socket() -> CGPoint? {
+        let (pixels, width, height, scale) = screenPixels()
+        var xs: [Int] = [], ys: [Int] = []
+
+        for y in stride(from: height / 6, to: height * 5 / 6, by: 3) {
+            for x in stride(from: 0, to: width, by: 3) {
+                let at = (y * width + x) * 4
+
+                if pixels[at] < 60, pixels[at + 1] > 150, pixels[at + 2] < 130 {
+                    xs.append(x)
+                    ys.append(y)
+                }
+            }
+        }
+
+        guard xs.count > 50 else { return nil }
+
+        xs.sort()
+        ys.sort()
+        return CGPoint(x: CGFloat(xs[xs.count / 2]) / scale, y: CGFloat(ys[ys.count / 2]) / scale)
+    }
+
+    /// Where long level lines in the colour of symbols are on the screen, a LED with its two pins being one:
+    /// their left ends in points, from the top.
+    private func symbolLines(below top: CGFloat) -> [CGPoint] {
+        let (pixels, width, height, scale) = screenPixels()
+        var found: [CGPoint] = []
+        let shortest = Int(40 * scale)
+
+        for y in stride(from: Int(top * scale), to: height * 9 / 10, by: 2) {
             var run = 0
 
             for x in 0..<width {
@@ -202,7 +231,7 @@ final class ScreenTests: NetloomTests {
                 run = isSymbol ? run + 1 : 0
 
                 if run == shortest {
-                    let start = CGPoint(x: CGFloat(x - run + 1) / shot.scale, y: CGFloat(y) / shot.scale)
+                    let start = CGPoint(x: CGFloat(x - run + 1) / scale, y: CGFloat(y) / scale)
 
                     if found.last.map({ start.y - $0.y > 20 }) ?? true {
                         found.append(start)
@@ -512,10 +541,18 @@ final class ScreenTests: NetloomTests {
         }
 
         inside("3D", ["Start screen", "More", "Close the 3D view"])
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.45)).tap()
+
+        guard let part = socket() else {
+            picture("no-socket")
+            XCTFail("the green socket is not on the screen")
+            return
+        }
+
+        app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: part.x, dy: part.y)).tap()
         let selected = button("Focus").waitForExistence(timeout: 6)
         note("tap on a part: \(selected ? "selects" : "SELECTS NOTHING")")
         picture("part")
+        XCTAssertTrue(selected, "a tap on a part selects nothing in 3D")
     }
 
     // MARK: Parts
