@@ -4518,6 +4518,15 @@ final class BoardStore: ObservableObject {
         }
     }
 
+    /// The selected symbol goes on the board but has no footprint yet.
+    var schematicNeedsFootprint: Bool {
+        guard editMode, canEdit, let board, let item = schematicEditItem, item.itemType == .schSymbol,
+              Int(item.index) < board.footprints.count else { return false }
+
+        let index = Int(item.index)
+        return !board.footprints[index].reference.hasPrefix("#") && board.symbolField(index, name: "Footprint").isEmpty
+    }
+
     /// The selected sheet box or label, whose name can change.
     var schematicRenameItem: (item: PickedItem, name: String)? {
         guard editMode, canEdit, let board, let item = schematicEditItem else { return nil }

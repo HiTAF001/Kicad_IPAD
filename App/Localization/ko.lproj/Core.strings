@@ -908,7 +908,7 @@
 "Scope" = "범위";
 "Global" = "글로벌";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "회로도가 불완전합니다: 하위 시트 파일 {0}이(가) 없습니다.";
-"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "심볼 {0}에 아직 풋프린트가 없습니다. 회로도의 ‘레퍼런스와 값’에서 선택하세요.";
+"Symbol {0} has no footprint yet: select it in the schematic, then Choose footprint." = "심볼 {0}에 아직 풋프린트가 없습니다. 회로도에서 선택한 다음 ‘풋프린트 선택’을(를) 누르세요.";
 "Symbol {0} has no footprint on the board ({1})." = "심볼 {0}의 풋프린트가 보드에 없습니다 ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "풋프린트 {0}은(는) 레퍼런스로 심볼과 연결되었습니다.";
 "Change {0} reference designator to {1}." = "{0}의 레퍼런스를 {1}(으)로 변경합니다.";

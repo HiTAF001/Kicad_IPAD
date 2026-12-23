@@ -204,6 +204,16 @@ struct SchematicItemButtons: View {
 
     var body: some View {
         FlowLayout {
+            if store.schematicNeedsFootprint {
+                Button {
+                    store.activeSheet = .fields
+                } label: {
+                    Label("Choose footprint", systemImage: "square.grid.3x3")
+                        .font(.callout)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+
             if store.schematicRenameItem != nil {
                 Button {
                     store.activeSheet = .schRename

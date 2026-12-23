@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.BoardUiState
 import io.github.hitaf001.netloom.BoardViewModel
+import io.github.hitaf001.netloom.EditSheet
 import io.github.hitaf001.netloom.SchematicDialog
 import io.github.hitaf001.netloom.core.SchematicEdit
 import io.github.hitaf001.netloom.tr
@@ -265,6 +266,10 @@ fun SchematicItemButtons(state: BoardUiState, viewModel: BoardViewModel, padding
     val board = state.board ?: return
     val item = state.schematicEditItem ?: return
     if (!state.editMode || !state.canEdit) return
+
+    if (state.schematicNeedsFootprint) {
+        CardButton(tr("Choose footprint"), NetloomIcons.Cpu, padding) { viewModel.openEditSheet(EditSheet.FIELDS) }
+    }
 
     val info = remember(board, item) { SchematicEdit.itemInfo(board, item) } ?: return
 

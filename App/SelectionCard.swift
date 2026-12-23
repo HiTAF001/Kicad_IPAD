@@ -161,7 +161,7 @@ struct SelectionCard: View {
                 ShowInOtherViewButton()
             }
 
-            if store.schematicRenameItem != nil || store.schematicBus != nil {
+            if store.schematicRenameItem != nil || store.schematicBus != nil || store.schematicNeedsFootprint {
                 SchematicItemButtons()
             }
 

@@ -908,7 +908,7 @@
 "Scope" = "范围";
 "Global" = "全局";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "原理图不完整：缺少子图纸文件 {0}。";
-"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "符号 {0} 还没有封装：请在原理图的“位号和值”中选择。";
+"Symbol {0} has no footprint yet: select it in the schematic, then Choose footprint." = "符号 {0} 还没有封装：请在原理图中选中它，然后点“选择封装”。";
 "Symbol {0} has no footprint on the board ({1})." = "符号 {0} 在电路板上没有封装（{1}）。";
 "Footprint {0} was matched to its symbol by reference designator." = "封装 {0} 通过位号与其符号匹配。";
 "Change {0} reference designator to {1}." = "将 {0} 的位号改为 {1}。";

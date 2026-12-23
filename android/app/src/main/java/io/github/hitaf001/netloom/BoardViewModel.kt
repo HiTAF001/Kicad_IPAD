@@ -601,6 +601,14 @@ data class BoardUiState(
             return type == ItemType.SCH_SYMBOL || type == ItemType.SCH_LABEL
         }
 
+    /** The selected symbol goes on the board but has no footprint yet. */
+    val schematicNeedsFootprint: Boolean
+        get() {
+            val item = schematicEditItem?.takeIf { it.itemType == ItemType.SCH_SYMBOL } ?: return false
+            val symbol = board?.footprints?.getOrNull(item.index) ?: return false
+            return !symbol.reference.startsWith("#") && board.symbolField(item.index, "Footprint").isBlank()
+        }
+
     /** The project has both files, and one of them is on screen. */
     val canUpdatePcb: Boolean
         get() = canUpdateFromSchematic || (canSwitchView && isSchematicView && project?.isEagle == false)

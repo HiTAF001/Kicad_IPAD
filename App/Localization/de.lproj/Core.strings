@@ -908,7 +908,7 @@
 "Scope" = "Geltungsbereich";
 "Global" = "Global";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "Der Schaltplan ist unvollständig: Die Unterblatt-Datei {0} fehlt.";
-"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "Symbol {0} hat noch keinen Footprint: im Schaltplan unter „Referenz und Wert“ auswählen.";
+"Symbol {0} has no footprint yet: select it in the schematic, then Choose footprint." = "Symbol {0} hat noch keinen Footprint: im Schaltplan auswählen, dann „Footprint wählen“.";
 "Symbol {0} has no footprint on the board ({1})." = "Symbol {0} hat keinen Footprint auf der Platine ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "Footprint {0} wurde über die Referenz mit seinem Symbol verknüpft.";
 "Change {0} reference designator to {1}." = "Referenz von {0} in {1} ändern.";
