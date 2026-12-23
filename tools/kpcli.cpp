@@ -5661,6 +5661,10 @@ static int partSweep( kp_part* aPart, const std::string& aWhat, bool aVerbose )
         }
 
         bool derived = false;
+        int  corners = 0;
+
+        for( const kp::JValue& f : fields.arr )
+            corners += f.Get( "key" )->s.compare( 0, 7, "corner." ) == 0 && f.Get( "value" )->s == "1";
 
         for( const kp::JValue& f : fields.arr )
         {
@@ -5683,6 +5687,16 @@ static int partSweep( kp_part* aPart, const std::string& aWhat, bool aVerbose )
 
             err[0] = 0;
             const bool changed = kp_part_set( aPart, item, count, key.c_str(), other.c_str(), err, sizeof( err ) ) != 0;
+
+            // the last cut corner of a chamfered pad has to stay
+            if( key.compare( 0, 7, "corner." ) == 0 && value == "1" && corners == 1 )
+            {
+                if( changed || !same() )
+                    tell( "the last cut corner of item " + std::to_string( i ) + " went" );
+
+                back();
+                continue;
+            }
 
             if( !changed || same() )
                 tell( "set " + key + " = " + other + " of item " + std::to_string( i ) + ": no change" );
