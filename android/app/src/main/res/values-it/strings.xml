@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Confronto dello schema con la scheda…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Mancano alcuni file di sottofogli; apri l’intera cartella del progetto per aggiornare la scheda.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">La scheda è aggiornata rispetto allo schema.</string>
+    <string name="t_symbols_without_a_footprint">Simboli senza footprint: %1$d</string>
     <string name="t_changes_to_make">Modifiche da fare: %1$d</string>
     <string name="t_symbols_2">Simboli: %1$d</string>
     <string name="t_footprints_on_the_board">Footprint sulla scheda: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Unità</string>
     <string name="t_pick_a_symbol_from_the_list">Scegli un simbolo dall’elenco.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La libreria di simboli di KiCad non è inclusa in questa build.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Viene posizionato al centro del foglio; trascinalo al suo posto.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Viene posizionato in un punto libero vicino al centro del foglio; trascinalo al suo posto.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Sono elencati i primi %1$d simboli; cerca per trovarne altri.</string>
     <string name="t_symbol_fields">Campi del simbolo</string>
     <string name="t_library_footprint_empty_for_none">Libreria:Footprint (vuoto se nessuno)</string>

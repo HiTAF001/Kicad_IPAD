@@ -1455,6 +1455,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (demo == "newboard") {
                 runNewBoardDemo()
                 return
+            } else if (demo == "newproject") {
+                newProject("Amplifier")
+                return
             } else if (demo == "schwire" || demo == "schlabel" || demo == "annotate" || demo == "schpaste" ||
                 demo == "schsheet" || demo == "schbus"
             ) {
@@ -1522,7 +1525,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun parsePlacementSheet(raw: String?): PlacementSheet? = when (raw?.lowercase(Locale.ROOT)) {
-        "newboard" -> PlacementSheet.NEW_PROJECT
+        "newproject" -> PlacementSheet.NEW_PROJECT
         "outline" -> PlacementSheet.OUTLINE
         "library" -> PlacementSheet.LIBRARY
         "newpart" -> PlacementSheet.NEW_PART
@@ -6545,7 +6548,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         placeSymbol(preview.id.library, preview.text, unit.coerceIn(1, preview.units), angle)
     }
 
-    /** A symbol in the middle of the sheet on KiCad's 1.27 mm grid, selected; new symbols come after the others. */
+    /** A symbol in the middle of the sheet, or beside what is there, on KiCad's 1.27 mm grid, selected; new symbols come after the others. */
     private fun placeSymbol(library: String, text: ByteArray, unit: Int, angle: Int) {
         val board = _uiState.value.board ?: return
         val grid = 1.27

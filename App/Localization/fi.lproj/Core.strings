@@ -908,7 +908,7 @@
 "Scope" = "Laajuus";
 "Global" = "Globaali";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "Piirikaavio on epätäydellinen: alilehden tiedosto {0} puuttuu.";
-"Symbol {0} has no footprint on the board." = "Symbolilla {0} ei ole footprintia piirilevyllä.";
+"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "Symbolilla {0} ei ole vielä footprintia: valitse se piirikaaviossa kohdassa ”Viite ja arvo”.";
 "Symbol {0} has no footprint on the board ({1})." = "Symbolilla {0} ei ole footprintia piirilevyllä ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "Footprint {0} yhdistettiin symboliinsa viitteen perusteella.";
 "Change {0} reference designator to {1}." = "Vaihda kohteen {0} viitteeksi {1}.";

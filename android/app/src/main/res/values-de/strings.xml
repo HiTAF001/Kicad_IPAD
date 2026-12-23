@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Schaltplan wird mit der Platine verglichen…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Einige Unterblatt-Dateien fehlen; öffnen Sie den ganzen Projektordner, um die Platine zu aktualisieren.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">Die Platine ist auf dem Stand des Schaltplans.</string>
+    <string name="t_symbols_without_a_footprint">Symbole ohne Footprint: %1$d</string>
     <string name="t_changes_to_make">Anstehende Änderungen: %1$d</string>
     <string name="t_symbols_2">Symbole: %1$d</string>
     <string name="t_footprints_on_the_board">Footprints auf der Platine: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Einheit</string>
     <string name="t_pick_a_symbol_from_the_list">Wählen Sie ein Symbol aus der Liste.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">Die Symbolbibliothek von KiCad ist in diesem Build nicht enthalten.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Wird in der Blattmitte platziert; ziehen Sie es an seinen Platz.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Wird nahe der Blattmitte an einer freien Stelle platziert; ziehen Sie es an seinen Platz.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Die ersten %1$d Symbole werden angezeigt; suchen Sie nach weiteren.</string>
     <string name="t_symbol_fields">Symbolfelder</string>
     <string name="t_library_footprint_empty_for_none">Bibliothek:Footprint (leer für keinen)</string>

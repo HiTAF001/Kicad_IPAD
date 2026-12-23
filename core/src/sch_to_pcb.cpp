@@ -1436,7 +1436,8 @@ void PlanPcbUpdate( const Schematic& aSch, const Board& aBoard, PcbUpdate& aPlan
 
             if( comp.footprint.empty() )
                 add( UpdateKind::MISSING_FOOTPRINT, UpdateSeverity::INFO, -1,
-                     TrF( "Symbol {0} has no footprint on the board.", { comp.ref } ) );
+                     TrF( "Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value.",
+                          { comp.ref } ) );
             else
                 add( UpdateKind::MISSING_FOOTPRINT, UpdateSeverity::INFO, -1,
                      TrF( "Symbol {0} has no footprint on the board ({1}).", { comp.ref, comp.footprint } ) );

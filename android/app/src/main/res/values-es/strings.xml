@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Comparando el esquema con la placa…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Faltan archivos de subhojas; abra la carpeta completa del proyecto para actualizar la placa.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">La placa está al día con el esquema.</string>
+    <string name="t_symbols_without_a_footprint">Símbolos sin huella: %1$d</string>
     <string name="t_changes_to_make">Cambios pendientes: %1$d</string>
     <string name="t_symbols_2">Símbolos: %1$d</string>
     <string name="t_footprints_on_the_board">Huellas en la placa: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Unidad</string>
     <string name="t_pick_a_symbol_from_the_list">Elija un símbolo de la lista.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La biblioteca de símbolos de KiCad no está en esta compilación.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Se coloca en el centro de la hoja; arrástrelo a su sitio.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Se coloca en un lugar libre cerca del centro de la hoja; arrástrelo a su sitio.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Se muestran los primeros %1$d símbolos; busque para encontrar otros.</string>
     <string name="t_symbol_fields">Campos del símbolo</string>
     <string name="t_library_footprint_empty_for_none">Biblioteca:Huella (vacío si no hay)</string>

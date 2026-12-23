@@ -106,6 +106,7 @@ struct NewSymbol
     std::string reference; ///< "U3"; empty = the next free number
     std::string value;     ///< empty = the library's
     std::string footprint; ///< empty = the library's
+    bool        findPlace = false; ///< pos is only a wish: the free place nearest to it is taken
 };
 
 /// Place a symbol. The sheet keeps a copy of the library symbol like KiCad does (KiCad 8 and

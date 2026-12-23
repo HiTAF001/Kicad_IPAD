@@ -907,7 +907,7 @@ Text box	Zone de texte
 Scope	Portée
 Global	Global
 The schematic is incomplete: sub-sheet file {0} is missing.	Le schéma est incomplet : le fichier de sous-feuille {0} est manquant.
-Symbol {0} has no footprint on the board.	Le symbole {0} n’a pas d’empreinte sur la carte.
+Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value.	Le symbole {0} n’a pas encore d’empreinte : choisissez-en une dans le schéma, sous « Référence et valeur ».
 Symbol {0} has no footprint on the board ({1}).	Le symbole {0} n’a pas d’empreinte sur la carte ({1}).
 Footprint {0} was matched to its symbol by reference designator.	L’empreinte {0} a été associée à son symbole par sa référence.
 Change {0} reference designator to {1}.	Changer la référence de {0} en {1}.

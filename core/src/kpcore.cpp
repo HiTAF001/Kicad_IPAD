@@ -4099,7 +4099,7 @@ extern "C" int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* 
 
 extern "C" int32_t kp_sch_edit_add_symbol( kp_sch_doc* doc, const kp_board* board, const char* library,
                                            const char* symbol, size_t length, int32_t unit, double x, double y,
-                                           int32_t angle, const char* reference, char* placed, size_t placed_size,
+                                           int32_t find_place, int32_t angle, const char* reference, char* placed, size_t placed_size,
                                            char* error, size_t error_size )
 {
     std::string got;
@@ -4112,6 +4112,7 @@ extern "C" int32_t kp_sch_edit_add_symbol( kp_sch_doc* doc, const kp_board* boar
                                      s.unit = unit;
                                      s.pos = kp::Pt( x, y );
                                      s.angle = angle;
+                                     s.findPlace = find_place != 0;
                                      s.reference = reference ? reference : "";
                                      return kp::SchAddSymbol( t, s, err, &got );
                                  } );

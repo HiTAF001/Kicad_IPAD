@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Comparaison du schéma avec la carte…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Des fichiers de sous-feuilles manquent ; ouvrez tout le dossier du projet pour mettre à jour la carte.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">La carte est à jour par rapport au schéma.</string>
+    <string name="t_symbols_without_a_footprint">Symboles sans empreinte : %1$d</string>
     <string name="t_changes_to_make">Modifications à faire : %1$d</string>
     <string name="t_symbols_2">Symboles : %1$d</string>
     <string name="t_footprints_on_the_board">Empreintes sur la carte : %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Unité</string>
     <string name="t_pick_a_symbol_from_the_list">Choisissez un symbole dans la liste.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">La bibliothèque de symboles de KiCad n’est pas incluse dans cette version.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Placé au milieu de la feuille ; faites-le glisser à sa place.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Placé à un endroit libre près du milieu de la feuille ; faites-le glisser à sa place.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Les %1$d premiers symboles sont affichés ; recherchez pour trouver les autres.</string>
     <string name="t_symbol_fields">Champs du symbole</string>
     <string name="t_library_footprint_empty_for_none">Bibliothèque:Empreinte (vide si aucune)</string>

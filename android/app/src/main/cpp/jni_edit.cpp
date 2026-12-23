@@ -1365,7 +1365,7 @@ JNI_FN( jstring, schEditAddSymbol )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBo
           [&]( char* aErr, size_t aSize )
           {
               return doc && b ? kp_sch_edit_add_symbol( doc, b, library.c_str(), symbol.data(), symbol.size(), aUnit, aX,
-                                                        aY, aAngle, reference.c_str(), placed, sizeof( placed ), aErr,
+                                                        aY, 1, aAngle, reference.c_str(), placed, sizeof( placed ), aErr,
                                                         aSize )
                               : 0;
           } );

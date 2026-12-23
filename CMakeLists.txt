@@ -137,7 +137,7 @@ add_test( NAME edit_undo_roundtrip
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
 
 # A project from scratch: names, files, an empty schematic and board, then the board's layers and outline.
-add_test( NAME new_project COMMAND kpcli newprojecttest )
+add_test( NAME new_project COMMAND kpcli newprojecttest ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_Amp.kicad_sym )
 
 # A project in one file (.netloom): byte for byte there and back, damaged archives refused.
 add_test( NAME project_archive COMMAND kpcli projecttest ${CMAKE_SOURCE_DIR}/samples/calc/dp )

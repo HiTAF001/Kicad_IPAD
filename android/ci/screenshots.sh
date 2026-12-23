@@ -61,8 +61,9 @@ shoot_set() {
     shoot "${prefix}22-gerber" --es openSample pic_programmer --es demo gerber
     shoot "${prefix}24-schematic-edit" --es openSample pic_programmer_sch --es demo schedit
     shoot "${prefix}25-pcb-update" --es openSample pic_programmer --es demo pcbupdate
-    shoot "${prefix}27-new-board" --es panel newboard
+    shoot "${prefix}27-new-project-form" --es panel newproject
     shoot "${prefix}28-new-board-placed" --es demo newboard
+    shoot "${prefix}94-new-project" --es demo newproject
     shoot "${prefix}29-library" --es openSample pic_programmer --es panel library
     shoot "${prefix}31-new-part" --es panel newpart
     shoot "${prefix}32-locations" --es panel locations --ez demoLocation true

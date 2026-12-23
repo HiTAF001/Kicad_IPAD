@@ -98,6 +98,8 @@ fun LocationsDialog(
         },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        ShrinkForKeyboard()
+
         Surface(
             modifier = if (isWide) {
                 Modifier

@@ -769,6 +769,7 @@
 "Choose library folder" = "Elegir carpeta de bibliotecas";
 "Edit a copy" = "Editar una copia";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "Faltan archivos de subhojas; abra la carpeta completa del proyecto para actualizar la placa.";
+"Symbols without a footprint: %lld" = "Símbolos sin huella: %lld";
 "The board is up to date with the schematic." = "La placa está al día con el esquema.";
 "Create" = "Crear";
 "Choose" = "Elegir";
@@ -888,7 +889,7 @@
 "Holes of vias" = "Taladros de las vías";
 "KiCad's symbol library is not in this build." = "La biblioteca de símbolos de KiCad no está en esta compilación.";
 "The first %lld symbols are listed; search to find others." = "Se muestran los primeros %lld símbolos; busque para encontrar otros.";
-"Placed in the middle of the sheet; drag it into place." = "Se coloca en el centro de la hoja; arrástrelo a su sitio.";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "Se coloca en un lugar libre cerca del centro de la hoja; arrástrelo a su sitio.";
 "Pick a symbol from the list." = "Elija un símbolo de la lista.";
 "Checking…" = "Comprobando…";
 "Custom rules: %@" = "Reglas personalizadas: %@";

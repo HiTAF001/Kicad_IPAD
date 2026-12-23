@@ -12,7 +12,7 @@ final class RecoveryTests: NetloomTests {
     /// Nothing of another test in the way.
     private func clean() {
         start()
-        XCTAssertTrue(button("New board").waitForExistence(timeout: 30))
+        XCTAssertTrue(button("New project").waitForExistence(timeout: 30))
         sleep(2)
 
         for _ in 0..<6 where card.exists {
@@ -66,7 +66,7 @@ final class RecoveryTests: NetloomTests {
         picture("\(way)-deleted")
         app.terminate()
         start()
-        XCTAssertTrue(button("New board").waitForExistence(timeout: 30))
+        XCTAssertTrue(button("New project").waitForExistence(timeout: 30))
         sleep(3)
         note("\(way): deleted, \(card.exists ? "STILL THERE" : "gone")")
         XCTAssertFalse(card.exists)
@@ -106,7 +106,7 @@ final class RecoveryTests: NetloomTests {
         let question = button("Continue without saving")
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         question.tap()
-        XCTAssertTrue(button("New board").waitForExistence(timeout: 10))
+        XCTAssertTrue(button("New project").waitForExistence(timeout: 10))
         sleep(2)
         note("discarded: \(card.exists ? "STILL OFFERED" : "gone")")
         XCTAssertFalse(card.exists)

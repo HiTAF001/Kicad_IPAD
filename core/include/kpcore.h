@@ -851,12 +851,13 @@ int32_t kp_sch_edit_add_no_connect( kp_sch_doc* doc, const kp_board* board, doub
 /**
  * Place a library symbol (KiCad 8 and later files). symbol: the text kp_symlib_symbol or
  * kp_libpack_symbol gave; library: the library's name in KiCad ("Device"), may be ""; angle: 0,
- * 90, 180 or 270; reference: NULL or "" for the next free number. placed (may be NULL) receives
+ * 90, 180 or 270; find_place: 1 = the free place nearest to x, y is taken, so that parts do not come to lie on
+ * each other; reference: NULL or "" for the next free number. placed (may be NULL) receives
  * the reference.
  */
 int32_t kp_sch_edit_add_symbol( kp_sch_doc* doc, const kp_board* board, const char* library, const char* symbol,
-                                size_t length, int32_t unit, double x, double y, int32_t angle,
-                                const char* reference, char* placed, size_t placed_size, char* error,
+                                size_t length, int32_t unit, double x, double y, int32_t find_place,
+                                int32_t angle, const char* reference, char* placed, size_t placed_size, char* error,
                                 size_t error_size );
 int32_t kp_sch_edit_add_junction( kp_sch_doc* doc, const kp_board* board, double x, double y, char* error,
                                   size_t error_size );

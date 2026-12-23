@@ -103,6 +103,8 @@ fun PictureDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        ShrinkForKeyboard()
+
         Surface(
             modifier = if (isWide) {
                 Modifier.widthIn(max = 640.dp).fillMaxWidth(0.9f).fillMaxHeight(0.92f)

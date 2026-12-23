@@ -82,6 +82,8 @@ fun SymbolBrowserDialog(state: BoardUiState, viewModel: BoardViewModel, isWide: 
         onDismissRequest = viewModel::closePlacement,
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        ShrinkForKeyboard()
+
         Surface(
             modifier = if (isWide) {
                 Modifier.widthIn(max = 960.dp).fillMaxWidth(0.9f).fillMaxHeight(0.92f)
@@ -333,7 +335,7 @@ private fun SymbolDetail(
                 }
             }
             Text(
-                text = tr("Placed in the middle of the sheet; drag it into place."),
+                text = tr("Placed in a free spot near the middle of the sheet; drag it into place."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

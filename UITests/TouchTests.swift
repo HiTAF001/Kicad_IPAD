@@ -65,7 +65,7 @@ final class TouchTests: NetloomTests {
     func test3DLayers() { checkAll(in3D: true, "Layers", app.navigationBars["Layers"]) }
     func test3DEdit() { checkAll(in3D: true, "Edit", button("Finish editing")) }
     func test3DSchematic() { schematic(in3D: true) }
-    func test3DStartScreen() { checkAll(in3D: true, "Start screen", button("New board")) }
+    func test3DStartScreen() { checkAll(in3D: true, "Start screen", button("New project")) }
     func test3DMore() { checkAll(in3D: true, "More", button("Impedance")) }
 
     /// Touch and hold shows the name and does nothing else.

@@ -217,6 +217,8 @@ fun PartMakerDialog(
             dismissOnClickOutside = false,
         ),
     ) {
+        ShrinkForKeyboard()
+
         Surface(
             modifier = if (isWide) {
                 Modifier

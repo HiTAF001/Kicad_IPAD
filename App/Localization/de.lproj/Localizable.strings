@@ -769,6 +769,7 @@
 "Choose library folder" = "Bibliotheksordner wählen";
 "Edit a copy" = "Kopie bearbeiten";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "Einige Unterblatt-Dateien fehlen; öffnen Sie den ganzen Projektordner, um die Platine zu aktualisieren.";
+"Symbols without a footprint: %lld" = "Symbole ohne Footprint: %lld";
 "The board is up to date with the schematic." = "Die Platine ist auf dem Stand des Schaltplans.";
 "Create" = "Erstellen";
 "Choose" = "Wählen";
@@ -888,7 +889,7 @@
 "Holes of vias" = "Bohrungen der Vias";
 "KiCad's symbol library is not in this build." = "Die Symbolbibliothek von KiCad ist in diesem Build nicht enthalten.";
 "The first %lld symbols are listed; search to find others." = "Die ersten %lld Symbole werden angezeigt; suchen Sie nach weiteren.";
-"Placed in the middle of the sheet; drag it into place." = "Wird in der Blattmitte platziert; ziehen Sie es an seinen Platz.";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "Wird nahe der Blattmitte an einer freien Stelle platziert; ziehen Sie es an seinen Platz.";
 "Pick a symbol from the list." = "Wählen Sie ein Symbol aus der Liste.";
 "Checking…" = "Wird geprüft …";
 "Custom rules: %@" = "Benutzerdefinierte Regeln: %@";

@@ -115,6 +115,8 @@ fun AntennaDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        ShrinkForKeyboard()
+
         val scroll = rememberScrollState()
         var resultTop by remember { mutableIntStateOf(0) }
         val view = LocalView.current

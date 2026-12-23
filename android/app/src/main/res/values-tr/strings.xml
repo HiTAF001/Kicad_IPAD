@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Şema kartla karşılaştırılıyor…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Bazı alt sayfa dosyaları eksik; kartı güncellemek için proje klasörünün tamamını açın.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">Kart şemayla güncel.</string>
+    <string name="t_symbols_without_a_footprint">Footprint\'i olmayan semboller: %1$d</string>
     <string name="t_changes_to_make">Yapılacak değişiklik: %1$d</string>
     <string name="t_symbols_2">Semboller: %1$d</string>
     <string name="t_footprints_on_the_board">Karttaki footprint\'ler: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Birim</string>
     <string name="t_pick_a_symbol_from_the_list">Listeden bir sembol seçin.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCad\'in sembol kütüphanesi bu derlemede yok.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sayfanın ortasına konur; yerine sürükleyin.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Sayfanın ortasında, boş bir yere konur; istediğin yere sürükle.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">İlk %1$d sembol listelendi; diğerleri için arayın.</string>
     <string name="t_symbol_fields">Sembol alanları</string>
     <string name="t_library_footprint_empty_for_none">Kütüphane:Footprint (yoksa boş)</string>

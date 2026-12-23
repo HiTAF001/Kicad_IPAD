@@ -769,6 +769,7 @@
 "Choose library folder" = "ライブラリフォルダを選択";
 "Edit a copy" = "コピーを編集";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "一部のサブシートファイルがありません。基板を更新するにはプロジェクトフォルダ全体を開いてください。";
+"Symbols without a footprint: %lld" = "フットプリントのないシンボル: %lld";
 "The board is up to date with the schematic." = "基板は回路図と一致しています。";
 "Create" = "作成";
 "Choose" = "選択";
@@ -888,7 +889,7 @@
 "Holes of vias" = "ビアの穴";
 "KiCad's symbol library is not in this build." = "このビルドには KiCad のシンボルライブラリが含まれていません。";
 "The first %lld symbols are listed; search to find others." = "最初の %lld 個のシンボルを表示しています。他は検索してください。";
-"Placed in the middle of the sheet; drag it into place." = "シートの中央に置かれます。目的の場所までドラッグしてください。";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "シートの中央付近の空いている場所に置かれます。目的の場所までドラッグしてください。";
 "Pick a symbol from the list." = "リストからシンボルを選んでください。";
 "Checking…" = "チェック中…";
 "Custom rules: %@" = "カスタムルール: %@";

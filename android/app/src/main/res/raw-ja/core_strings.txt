@@ -907,7 +907,7 @@ Text box	テキストボックス
 Scope	スコープ
 Global	グローバル
 The schematic is incomplete: sub-sheet file {0} is missing.	回路図が不完全です: サブシートのファイル {0} がありません。
-Symbol {0} has no footprint on the board.	シンボル {0} に対応するフットプリントが基板にありません。
+Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value.	シンボル {0} にはまだフットプリントがありません。回路図の「リファレンスと定数」で選んでください。
 Symbol {0} has no footprint on the board ({1}).	シンボル {0} に対応するフットプリントが基板にありません ({1})。
 Footprint {0} was matched to its symbol by reference designator.	フットプリント {0} はリファレンスによってシンボルに対応付けられました。
 Change {0} reference designator to {1}.	{0} のリファレンスを {1} に変更します。

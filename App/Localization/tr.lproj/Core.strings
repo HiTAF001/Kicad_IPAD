@@ -908,7 +908,7 @@
 "Scope" = "Kapsam";
 "Global" = "Genel";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "Şema eksik: {0} alt sayfa dosyası bulunamadı.";
-"Symbol {0} has no footprint on the board." = "{0} sembolünün kartta footprint'i yok.";
+"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "{0} sembolünün footprint'i yok: şemada, Referans ve değer penceresinde seç.";
 "Symbol {0} has no footprint on the board ({1})." = "{0} sembolünün kartta footprint'i yok ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "{0} footprint'i sembolüyle referans üzerinden eşleştirildi.";
 "Change {0} reference designator to {1}." = "{0} referansını {1} olarak değiştir.";

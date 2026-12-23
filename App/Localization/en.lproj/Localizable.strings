@@ -769,6 +769,7 @@
 "Choose library folder" = "Choose library folder";
 "Edit a copy" = "Edit a copy";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "Some sub-sheet files are missing; open the whole project folder to update the board.";
+"Symbols without a footprint: %lld" = "Symbols without a footprint: %lld";
 "The board is up to date with the schematic." = "The board is up to date with the schematic.";
 "Create" = "Create";
 "Choose" = "Choose";
@@ -888,7 +889,7 @@
 "Holes of vias" = "Holes of vias";
 "KiCad's symbol library is not in this build." = "KiCad's symbol library is not in this build.";
 "The first %lld symbols are listed; search to find others." = "The first %lld symbols are listed; search to find others.";
-"Placed in the middle of the sheet; drag it into place." = "Placed in the middle of the sheet; drag it into place.";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "Placed in a free spot near the middle of the sheet; drag it into place.";
 "Pick a symbol from the list." = "Pick a symbol from the list.";
 "Checking…" = "Checking…";
 "Custom rules: %@" = "Custom rules: %@";

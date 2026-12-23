@@ -908,7 +908,7 @@
 "Scope" = "Scope";
 "Global" = "Global";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "The schematic is incomplete: sub-sheet file {0} is missing.";
-"Symbol {0} has no footprint on the board." = "Symbol {0} has no footprint on the board.";
+"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value.";
 "Symbol {0} has no footprint on the board ({1})." = "Symbol {0} has no footprint on the board ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "Footprint {0} was matched to its symbol by reference designator.";
 "Change {0} reference designator to {1}." = "Change {0} reference designator to {1}.";

@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Сравнение схемы с платой…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Некоторые файлы вложенных листов отсутствуют; откройте всю папку проекта, чтобы обновить плату.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">Плата соответствует схеме.</string>
+    <string name="t_symbols_without_a_footprint">Символы без посадочного места: %1$d</string>
     <string name="t_changes_to_make">Изменений: %1$d</string>
     <string name="t_symbols_2">Символы: %1$d</string>
     <string name="t_footprints_on_the_board">Посадочных мест на плате: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Элемент</string>
     <string name="t_pick_a_symbol_from_the_list">Выберите символ в списке.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">Библиотеки символов KiCad нет в этой сборке.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Ставится в центр листа; перетащите его на место.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Ставится на свободное место возле центра листа; перетащите его на место.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Показаны первые %1$d символов; воспользуйтесь поиском, чтобы найти другие.</string>
     <string name="t_symbol_fields">Поля символа</string>
     <string name="t_library_footprint_empty_for_none">Библиотека:Посадочное_место (пусто, если нет)</string>

@@ -291,6 +291,7 @@ jobs:
           shoot 26-schematic-info -NetloomOpenSample pic_programmer_sch -NetloomPanel info
           shoot 27-schematic-search -NetloomOpenSample pic_programmer_sch -NetloomPanel search -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 28-new-board -NetloomDemo newboard
+          shoot 94-new-project -NetloomDemo newproject
           shoot 29-footprint-library -NetloomDemo newboard -NetloomPanel library
           shoot 30-pcb-update -NetloomOpenSample pic_programmer -NetloomDemo pcbupdate
           shoot 31-turkish-library -NetloomDemo newboard -NetloomPanel library -AppleLanguages "(tr)" -AppleLocale tr_TR
@@ -380,6 +381,7 @@ jobs:
           shoot 83-iphone-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
           shoot 87-iphone-calculators -NetloomPanel calculators
           shoot 88-iphone-calculator-regulator -NetloomPanel calculators -NetloomCalculator regulator
+          shoot 95-iphone-new-project -NetloomDemo newproject -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 90-iphone-picture -NetloomOpenSample pic_programmer -NetloomPanel picture -NetloomPictureDemo YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 93-iphone-voltage-drop-map -NetloomOpenSample ecc83-pp -NetloomPanel voltagedrop -NetloomFlowDemo map -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 77-iphone-unsaved-work

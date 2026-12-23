@@ -908,7 +908,7 @@
 "Scope" = "Alcance";
 "Global" = "Global";
 "The schematic is incomplete: sub-sheet file {0} is missing." = "El esquema está incompleto: falta el archivo de subhoja {0}.";
-"Symbol {0} has no footprint on the board." = "El símbolo {0} no tiene huella en la placa.";
+"Symbol {0} has no footprint yet: choose one in the schematic, under Reference and value." = "El símbolo {0} aún no tiene huella: elige una en el esquema, en «Referencia y valor».";
 "Symbol {0} has no footprint on the board ({1})." = "El símbolo {0} no tiene huella en la placa ({1}).";
 "Footprint {0} was matched to its symbol by reference designator." = "La huella {0} se asoció a su símbolo por la referencia.";
 "Change {0} reference designator to {1}." = "Cambiar la referencia de {0} a {1}.";

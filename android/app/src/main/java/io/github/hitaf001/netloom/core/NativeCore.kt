@@ -1090,7 +1090,7 @@ object NativeCore {
     )
 
     /**
-     * Places a library symbol ([symbol] from [libpackSymbol]) of [library] ("Device") at (x, y) mm;
+     * Places a library symbol ([symbol] from [libpackSymbol]) of [library] ("Device") in the free place nearest to (x, y) mm;
      * [angle] 0, 90, 180 or 270; [reference] "" = the next free number. Returns the reference it got.
      */
     @JvmStatic

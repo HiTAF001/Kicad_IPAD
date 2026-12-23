@@ -899,7 +899,9 @@ final class BoardStore: ObservableObject {
         } else if defaults.string(forKey: "NetloomDemo") == "newboard" {
             pendingPanel = defaults.string(forKey: "NetloomPanel")
             pendingActions.append("newboard")
-            newBoard(layers: 2, width: 60, height: 40)
+            newBoard(name: "", layers: 2, width: 60, height: 40)
+        } else if defaults.string(forKey: "NetloomDemo") == "newproject" {
+            newProject(name: "Amplifier")
         }
     }
 

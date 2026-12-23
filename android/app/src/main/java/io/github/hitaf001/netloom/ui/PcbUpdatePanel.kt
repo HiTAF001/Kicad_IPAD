@@ -151,6 +151,11 @@ private fun PcbUpdateReportList(
                         text = tr("Some sub-sheet files are missing; open the whole project folder to update the board."),
                         tint = NetloomWarningOrange,
                     )
+                    report.changes == 0 && report.missingFootprints > 0 -> PanelNote(
+                        icon = NetloomIcons.Warning,
+                        text = tr("Symbols without a footprint: %lld", report.missingFootprints),
+                        tint = NetloomWarningOrange,
+                    )
                     report.changes == 0 -> PanelNote(
                         icon = NetloomIcons.CheckCircle,
                         text = tr("The board is up to date with the schematic."),

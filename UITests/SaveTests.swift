@@ -109,7 +109,7 @@ final class SaveTests: NetloomTests {
         guard press(button("Save"), "schematic") else { return }
 
         saveHere("schematic")
-        let left = button("New board").waitForExistence(timeout: 20)
+        let left = button("New project").waitForExistence(timeout: 20)
         note("schematic: \(left ? "saved, then left" : "STAYS")")
         XCTAssertTrue(left)
     }

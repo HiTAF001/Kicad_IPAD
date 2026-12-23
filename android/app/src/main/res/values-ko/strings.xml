@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">회로도와 보드를 비교하는 중…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">일부 하위 시트 파일이 없습니다. 보드를 업데이트하려면 프로젝트 폴더 전체를 여세요.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">보드가 회로도와 일치합니다.</string>
+    <string name="t_symbols_without_a_footprint">풋프린트가 없는 심볼: %1$d</string>
     <string name="t_changes_to_make">변경할 항목: %1$d</string>
     <string name="t_symbols_2">심볼: %1$d</string>
     <string name="t_footprints_on_the_board">보드의 풋프린트: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">유닛</string>
     <string name="t_pick_a_symbol_from_the_list">목록에서 심볼을 선택하세요.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">이 빌드에는 KiCad 심볼 라이브러리가 없습니다.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">시트 가운데에 놓입니다. 원하는 위치로 끌어 옮기세요.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">시트 가운데 근처의 빈 자리에 놓입니다. 원하는 위치로 끌어 옮기세요.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">처음 %1$d개의 심볼이 표시됩니다. 다른 심볼은 검색하세요.</string>
     <string name="t_symbol_fields">심볼 필드</string>
     <string name="t_library_footprint_empty_for_none">라이브러리:풋프린트 (없으면 비움)</string>

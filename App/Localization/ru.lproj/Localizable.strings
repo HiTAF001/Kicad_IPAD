@@ -769,6 +769,7 @@
 "Choose library folder" = "Выбрать папку библиотек";
 "Edit a copy" = "Редактировать копию";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "Некоторые файлы вложенных листов отсутствуют; откройте всю папку проекта, чтобы обновить плату.";
+"Symbols without a footprint: %lld" = "Символы без посадочного места: %lld";
 "The board is up to date with the schematic." = "Плата соответствует схеме.";
 "Create" = "Создать";
 "Choose" = "Выбрать";
@@ -888,7 +889,7 @@
 "Holes of vias" = "Отверстия переходных";
 "KiCad's symbol library is not in this build." = "Библиотеки символов KiCad нет в этой сборке.";
 "The first %lld symbols are listed; search to find others." = "Показаны первые %lld символов; воспользуйтесь поиском, чтобы найти другие.";
-"Placed in the middle of the sheet; drag it into place." = "Ставится в центр листа; перетащите его на место.";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "Ставится на свободное место возле центра листа; перетащите его на место.";
 "Pick a symbol from the list." = "Выберите символ в списке.";
 "Checking…" = "Проверка…";
 "Custom rules: %@" = "Пользовательские правила: %@";

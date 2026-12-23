@@ -769,6 +769,7 @@
 "Choose library folder" = "选择库文件夹";
 "Edit a copy" = "编辑副本";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "缺少部分子图纸文件；请打开整个项目文件夹以更新电路板。";
+"Symbols without a footprint: %lld" = "没有封装的符号：%lld";
 "The board is up to date with the schematic." = "电路板与原理图一致。";
 "Create" = "创建";
 "Choose" = "选择";
@@ -888,7 +889,7 @@
 "Holes of vias" = "过孔的孔";
 "KiCad's symbol library is not in this build." = "此版本不包含 KiCad 符号库。";
 "The first %lld symbols are listed; search to find others." = "已列出前 %lld 个符号；搜索以查找其他符号。";
-"Placed in the middle of the sheet; drag it into place." = "放置在图纸中央；请拖动到所需位置。";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "放置在图纸中央附近的空白处；请拖动到所需位置。";
 "Pick a symbol from the list." = "从列表中选择一个符号。";
 "Checking…" = "正在检查…";
 "Custom rules: %@" = "自定义规则：%@";

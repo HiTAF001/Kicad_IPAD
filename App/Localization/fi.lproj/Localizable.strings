@@ -769,6 +769,7 @@
 "Choose library folder" = "Valitse kirjastokansio";
 "Edit a copy" = "Muokkaa kopiota";
 "Some sub-sheet files are missing; open the whole project folder to update the board." = "Joitakin alisivutiedostoja puuttuu; avaa koko projektikansio piirilevyn päivittämiseksi.";
+"Symbols without a footprint: %lld" = "Symbolit ilman footprintia: %lld";
 "The board is up to date with the schematic." = "Piirilevy on ajan tasalla piirikaavion kanssa.";
 "Create" = "Luo";
 "Choose" = "Valitse";
@@ -888,7 +889,7 @@
 "Holes of vias" = "Vian reiät";
 "KiCad's symbol library is not in this build." = "KiCadin symbolikirjasto ei ole tässä koontiversiossa.";
 "The first %lld symbols are listed; search to find others." = "Ensimmäiset %lld symbolia näytetään; hae löytääksesi muita.";
-"Placed in the middle of the sheet; drag it into place." = "Sijoitetaan sivun keskelle; vedä se paikalleen.";
+"Placed in a free spot near the middle of the sheet; drag it into place." = "Sijoitetaan vapaaseen kohtaan lähelle sivun keskustaa; vedä se paikalleen.";
 "Pick a symbol from the list." = "Valitse symboli luettelosta.";
 "Checking…" = "Tarkistetaan…";
 "Custom rules: %@" = "Mukautetut säännöt: %@";

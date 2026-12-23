@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Verrataan piirikaaviota piirilevyyn…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Joitakin alisivutiedostoja puuttuu; avaa koko projektikansio piirilevyn päivittämiseksi.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">Piirilevy on ajan tasalla piirikaavion kanssa.</string>
+    <string name="t_symbols_without_a_footprint">Symbolit ilman footprintia: %1$d</string>
     <string name="t_changes_to_make">Tehtäviä muutoksia: %1$d</string>
     <string name="t_symbols_2">Symbolit: %1$d</string>
     <string name="t_footprints_on_the_board">Footprintit piirilevyllä: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">Yksikkö</string>
     <string name="t_pick_a_symbol_from_the_list">Valitse symboli luettelosta.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCadin symbolikirjasto ei ole tässä koontiversiossa.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Sijoitetaan sivun keskelle; vedä se paikalleen.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Sijoitetaan vapaaseen kohtaan lähelle sivun keskustaa; vedä se paikalleen.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">Ensimmäiset %1$d symbolia näytetään; hae löytääksesi muita.</string>
     <string name="t_symbol_fields">Symbolin kentät</string>
     <string name="t_library_footprint_empty_for_none">Kirjasto:Footprint (tyhjä, jos ei ole)</string>

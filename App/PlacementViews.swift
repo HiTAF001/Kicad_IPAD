@@ -622,6 +622,9 @@ struct PcbUpdateSheet: View {
                     Label("Some sub-sheet files are missing; open the whole project folder to update the board.",
                           systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange)
+                } else if r.changes == 0, r.missingFootprints > 0 {
+                    Label("Symbols without a footprint: \(Int(r.missingFootprints))", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
                 } else if r.changes == 0 {
                     Label("The board is up to date with the schematic.", systemImage: "checkmark.circle")
                         .foregroundStyle(.green)

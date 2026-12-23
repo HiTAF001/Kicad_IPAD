@@ -104,7 +104,7 @@ Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programm
 | 4 | Design rule check with `.kicad_pro` / `.kicad_dru` | done, seen in the emulator (CI); not tried on a device |
 | 5 | Fabrication files with JLCPCB / PCBWay presets, opening them as Gerber | done, seen in the emulator (CI); not tried on a device |
 | 6 | Schematic editing, "Update PCB from schematic" | done, seen in the emulator (CI); not tried on a device |
-| 7 | New board, outline, footprint library, new part, projects and locations | done, seen in the emulator (CI); not tried on a device |
+| 7 | New project, new board, outline, footprint library, new part, projects and locations | done, seen in the emulator (CI); not tried on a device |
 | 8 | Impedance calculator, net class impedance, stackup editor | done, seen in the emulator (CI); not tried on a device |
 | 9 | Parity pass: text parity, GPU memory errors, phone edit bar, preview bounds, SAF tree permission release, bottom sheet insets, missing CI shots | done, seen in the emulator (CI); not tried on a device |
 | 10 | Safe overwrite (backup, read back, restore) and the save check in CI | done, checked in the emulator (CI); not tried on a device |
@@ -191,7 +191,8 @@ Counterparts of every iPad simulator shot (`33-netloom-pro` is omitted because N
 | 25-schematic-subsheet | p14-schematic-sheet, t14-schematic-sheet |
 | 26-schematic-info | p41-schematic-info, t41-schematic-info |
 | 27-schematic-search | p42-schematic-search, t42-schematic-search |
-| 28-new-board | p27-new-board, t27-new-board, p28-new-board-placed, t28-new-board-placed |
+| 28-new-board | p28-new-board-placed, t28-new-board-placed |
+| 94-new-project, 95-iphone-new-project | p94-new-project, t94-new-project, p27-new-project-form, t27-new-project-form |
 | 29-footprint-library | p29-library, t29-library |
 | 30-pcb-update | p25-pcb-update, t25-pcb-update, t26-turkish-pcb-update |
 | 31-turkish-library | t30-turkish-library |

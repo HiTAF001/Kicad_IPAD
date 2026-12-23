@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">回路図と基板を比較しています…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">一部のサブシートファイルがありません。基板を更新するにはプロジェクトフォルダ全体を開いてください。</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">基板は回路図と一致しています。</string>
+    <string name="t_symbols_without_a_footprint">フットプリントのないシンボル: %1$d</string>
     <string name="t_changes_to_make">変更数: %1$d</string>
     <string name="t_symbols_2">シンボル: %1$d</string>
     <string name="t_footprints_on_the_board">基板上のフットプリント: %1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">ユニット</string>
     <string name="t_pick_a_symbol_from_the_list">リストからシンボルを選んでください。</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">このビルドには KiCad のシンボルライブラリが含まれていません。</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">シートの中央に置かれます。目的の場所までドラッグしてください。</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">シートの中央付近の空いている場所に置かれます。目的の場所までドラッグしてください。</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">最初の %1$d 個のシンボルを表示しています。他は検索してください。</string>
     <string name="t_symbol_fields">シンボルのフィールド</string>
     <string name="t_library_footprint_empty_for_none">ライブラリ:フットプリント（なしは空欄）</string>

@@ -388,6 +388,8 @@ private fun FootprintBrowserDialog(
         onDismissRequest = { if (detailOnly) showDetail = false else viewModel.closePlacement() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        ShrinkForKeyboard()
+
         Surface(
             modifier = if (isWide) {
                 Modifier

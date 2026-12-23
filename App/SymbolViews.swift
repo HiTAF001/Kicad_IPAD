@@ -195,7 +195,7 @@ struct SymbolBrowserSheet: View {
                         }
                         .pickerStyle(.segmented)
                     } footer: {
-                        Text("Placed in the middle of the sheet; drag it into place.")
+                        Text("Placed in a free spot near the middle of the sheet; drag it into place.")
                     }
 
                     Section {

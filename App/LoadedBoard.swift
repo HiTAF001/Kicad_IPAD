@@ -1644,7 +1644,7 @@ final class LoadedBoard: @unchecked Sendable {
                 library.withCString { lib in
                     placed.withUnsafeMutableBufferPointer { out in
                         kp_sch_edit_add_symbol(doc, board, lib, raw.baseAddress?.assumingMemoryBound(to: CChar.self),
-                                               raw.count, Int32(unit), position.x, position.y, Int32(angle), nil,
+                                               raw.count, Int32(unit), position.x, position.y, 1, Int32(angle), nil,
                                                out.baseAddress, out.count, err, size)
                     }
                 }

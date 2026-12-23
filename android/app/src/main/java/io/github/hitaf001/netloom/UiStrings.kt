@@ -321,6 +321,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Comparing the schematic with the board…" -> R.string.t_comparing_the_schematic_with_the_board
     "Some sub-sheet files are missing; open the whole project folder to update the board." -> R.string.t_some_sub_sheet_files_are_missing_open_the_whole_
     "The board is up to date with the schematic." -> R.string.t_the_board_is_up_to_date_with_the_schematic
+    "Symbols without a footprint: %lld" -> R.string.t_symbols_without_a_footprint
     "Changes to make: %lld" -> R.string.t_changes_to_make
     "Symbols: %lld" -> R.string.t_symbols_2
     "Footprints on the board: %lld" -> R.string.t_footprints_on_the_board
@@ -554,7 +555,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Unit" -> R.string.t_unit
     "Pick a symbol from the list." -> R.string.t_pick_a_symbol_from_the_list
     "KiCad's symbol library is not in this build." -> R.string.t_kicad_s_symbol_library_is_not_in_this_build
-    "Placed in the middle of the sheet; drag it into place." -> R.string.t_placed_in_the_middle_of_the_sheet_drag_it_into_p
+    "Placed in a free spot near the middle of the sheet; drag it into place." -> R.string.t_placed_in_a_free_spot_near_the_middle_of_the_she
     "The first %lld symbols are listed; search to find others." -> R.string.t_the_first_symbols_are_listed_search_to_find_othe
     "Symbol fields" -> R.string.t_symbol_fields
     "Library:Footprint (empty for none)" -> R.string.t_library_footprint_empty_for_none

@@ -316,6 +316,7 @@
     <string name="t_comparing_the_schematic_with_the_board">Comparing the schematic with the board…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">Some sub-sheet files are missing; open the whole project folder to update the board.</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">The board is up to date with the schematic.</string>
+    <string name="t_symbols_without_a_footprint">Symbols without a footprint: %1$d</string>
     <string name="t_changes_to_make">Changes to make: %1$d</string>
     <string name="t_symbols_2">Symbols: %1$d</string>
     <string name="t_footprints_on_the_board">Footprints on the board: %1$d</string>
@@ -549,7 +550,7 @@
     <string name="t_unit">Unit</string>
     <string name="t_pick_a_symbol_from_the_list">Pick a symbol from the list.</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">KiCad\'s symbol library is not in this build.</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">Placed in the middle of the sheet; drag it into place.</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">Placed in a free spot near the middle of the sheet; drag it into place.</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">The first %1$d symbols are listed; search to find others.</string>
     <string name="t_symbol_fields">Symbol fields</string>
     <string name="t_library_footprint_empty_for_none">Library:Footprint (empty for none)</string>

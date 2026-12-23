@@ -3507,8 +3507,9 @@ static int cmdNewProject( const char* aFolder, const char* aName )
 }
 
 
-/// kpcli newprojecttest: a project from scratch, up to the board's layers and outline.
-static int cmdNewProjectTest()
+/// kpcli newprojecttest <symbols.kicad_sym>: a project from scratch, parts placed on its sheet, up to the
+/// board's layers and outline.
+static int cmdNewProjectTest( const char* aSymbols )
 {
     int  failed = 0;
     char err[512] = { 0 };
@@ -3543,6 +3544,48 @@ static int cmdNewProjectTest()
     kp_board* sheet = kp_board_load_sch( sheets, 0, 0, err, sizeof( err ) );
     check( sheet && kp_board_is_blank( sheet ), "an empty schematic" );
     kp_board_free( sheet );
+
+    // part after part at the same place: each one finds room beside the others
+    std::string symbols;
+    check( readFile( aSymbols, symbols ), "symbols to place" );
+    kp_symlib*  lib = kp_symlib_open( symbols.data(), symbols.size(), err, sizeof( err ) );
+    char*       symbol = kp_symlib_symbol( lib, 0, &length, err, sizeof( err ) );
+    kp_sch_doc* sch = kp_sch_doc_create( sheets, 0, err, sizeof( err ) );
+
+    for( int i = 0; i < 12; ++i )
+    {
+        sheet = kp_sch_doc_board( sch, 0, err, sizeof( err ) );
+        check( symbol && kp_sch_edit_add_symbol( sch, sheet, "Parts", symbol, length, 1, 148.59, 105.41, 1, i % 4 * 90, "",
+                                                 nullptr, 0, err, sizeof( err ) ),
+               "place symbol " + std::to_string( i + 1 ) );
+        kp_board_free( sheet );
+    }
+
+    sheet = kp_sch_doc_board( sch, 0, err, sizeof( err ) );
+    const int32_t count = kp_board_footprint_count( sheet );
+    check( count == 12 && !kp_board_is_blank( sheet ), "twelve symbols" );
+    std::vector<std::array<double, 4>> boxes;
+
+    for( int32_t i = 0; i < count; ++i )
+    {
+        kp_item item {};
+        item.type = KP_ITEM_SCH_SYMBOL;
+        item.index = i;
+        item.net = -1;
+        std::array<double, 4> a {};
+        check( kp_board_item_bounds( sheet, &item, 0, &a[0], &a[1], &a[2], &a[3] ) != 0, "the symbol's place" );
+
+        for( const std::array<double, 4>& b : boxes )
+            check( a[0] >= b[2] || a[2] <= b[0] || a[1] >= b[3] || a[3] <= b[1], "symbol " + std::to_string( i + 1 ) + " lies on another" );
+
+        boxes.push_back( a );
+    }
+
+    check( count > 0 && boxes[0][0] < 148.59 && boxes[0][2] > 148.59, "the first one in the middle" );
+    kp_board_free( sheet );
+    kp_sch_doc_free( sch );
+    kp_libpack_text_free( symbol );
+    kp_symlib_free( lib );
     kp_fab_input_free( sheets );
 
     text = kp_fab_input_data( files, 2, &length );
@@ -4245,7 +4288,7 @@ static int cmdSchEdit( int argc, char** argv )
                                                                : kp_sch_edit_add_no_connect( doc, b, x, y, err, sizeof( err ) );
             i += 2;
         }
-        else if( op == "symbol" && need( 4 ) )
+        else if( ( op == "symbol" || op == "placesymbol" ) && need( 4 ) )
         {
             const fs::path    file = argv[i];
             const std::string name = argv[i + 1];
@@ -4277,8 +4320,8 @@ static int cmdSchEdit( int argc, char** argv )
 
             size_t length = 0;
             char*  one = kp_symlib_symbol( lib, index, &length, err, sizeof( err ) );
-            ok = one && kp_sch_edit_add_symbol( doc, b, file.stem().string().c_str(), one, length, unit, x, y, angle,
-                                                ref.c_str(), placed, sizeof( placed ), err, sizeof( err ) );
+            ok = one && kp_sch_edit_add_symbol( doc, b, file.stem().string().c_str(), one, length, unit, x, y,
+                                                op == "placesymbol", angle, ref.c_str(), placed, sizeof( placed ), err, sizeof( err ) );
             desc += std::string( " = " ) + placed;
             kp_libpack_text_free( one );
             kp_symlib_free( lib );
@@ -7627,8 +7670,8 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "newproject" ) )
         return cmdNewProject( argv[2], argv[3] );
 
-    if( argc >= 2 && !strcmp( argv[1], "newprojecttest" ) )
-        return cmdNewProjectTest();
+    if( argc >= 3 && !strcmp( argv[1], "newprojecttest" ) )
+        return cmdNewProjectTest( argv[2] );
 
     if( argc >= 3 && !strcmp( argv[1], "newboard" ) )
     {

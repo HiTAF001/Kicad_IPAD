@@ -315,6 +315,7 @@
     <string name="t_comparing_the_schematic_with_the_board">正在比较原理图与电路板…</string>
     <string name="t_some_sub_sheet_files_are_missing_open_the_whole_">缺少部分子图纸文件；请打开整个项目文件夹以更新电路板。</string>
     <string name="t_the_board_is_up_to_date_with_the_schematic">电路板与原理图一致。</string>
+    <string name="t_symbols_without_a_footprint">没有封装的符号：%1$d</string>
     <string name="t_changes_to_make">待更改：%1$d</string>
     <string name="t_symbols_2">符号：%1$d</string>
     <string name="t_footprints_on_the_board">电路板上的封装：%1$d</string>
@@ -548,7 +549,7 @@
     <string name="t_unit">单元</string>
     <string name="t_pick_a_symbol_from_the_list">从列表中选择一个符号。</string>
     <string name="t_kicad_s_symbol_library_is_not_in_this_build">此版本不包含 KiCad 符号库。</string>
-    <string name="t_placed_in_the_middle_of_the_sheet_drag_it_into_p">放置在图纸中央；请拖动到所需位置。</string>
+    <string name="t_placed_in_a_free_spot_near_the_middle_of_the_she">放置在图纸中央附近的空白处；请拖动到所需位置。</string>
     <string name="t_the_first_symbols_are_listed_search_to_find_othe">已列出前 %1$d 个符号；搜索以查找其他符号。</string>
     <string name="t_symbol_fields">符号字段</string>
     <string name="t_library_footprint_empty_for_none">库:封装（无则留空）</string>

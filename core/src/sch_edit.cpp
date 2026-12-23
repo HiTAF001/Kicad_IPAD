@@ -2419,15 +2419,12 @@ bool itemShown( const LibSymbol& aLib, int aUnit, int aBodyStyle, int aItemUnit,
 
 
 /// Bounding box of a symbol's body (graphics and pins, without fields).
-BBox symbolBounds( const Ctx& aCtx, int aSymbol )
+BBox symbolBounds( const SchSymbol& sym, const LibSymbol* lib, int unit )
 {
-    const SchSymbol& sym = aCtx.sc->symbols[(size_t) aSymbol];
-    const LibSymbol* lib = aCtx.sch.Lib( *aCtx.sc, sym );
-    BBox             b;
+    BBox b;
 
     if( lib )
     {
-        const int unit = aCtx.unitOf( aSymbol );
         auto      add = [&]( const Pt& p ) { b.add( roundIU( sym.pos + sym.transform.apply( p ) ) ); };
 
         for( const SchGraphic& g : lib->graphics )
@@ -2468,6 +2465,80 @@ BBox symbolBounds( const Ctx& aCtx, int aSymbol )
         b.add( roundIU( sym.pos ) );
 
     return b;
+}
+
+
+BBox symbolBounds( const Ctx& aCtx, int aSymbol )
+{
+    const SchSymbol& sym = aCtx.sc->symbols[(size_t) aSymbol];
+    return symbolBounds( sym, aCtx.sch.Lib( *aCtx.sc, sym ), aCtx.unitOf( aSymbol ) );
+}
+
+
+/// The place nearest to aWish where a symbol with the body aBody (around its own origin) lies on nothing,
+/// with room for the texts; rather beside what is there than below it. aWish itself if the page is full.
+Pt freePlace( const Ctx& aCtx, const BBox& aBody, const Pt& aWish )
+{
+    constexpr double STEP = 2.54, ROOM_X = 7.62, ROOM_Y = 5.08, BORDER = 12.0;
+    std::vector<BBox> taken;
+
+    for( size_t i = 0; i < aCtx.sc->symbols.size(); ++i )
+        taken.push_back( symbolBounds( aCtx, (int) i ) );
+
+    for( const SchSheet& s : aCtx.sc->sheets )
+    {
+        taken.emplace_back();
+        taken.back().add( s.pos );
+        taken.back().add( s.pos + s.size );
+    }
+
+    for( const SchLine& l : aCtx.sc->lines )
+    {
+        taken.emplace_back();
+        taken.back().add( l.a );
+        taken.back().add( l.b );
+    }
+
+    for( const SchLabel& l : aCtx.sc->labels )
+    {
+        taken.emplace_back();
+        taken.back().add( l.pos );
+    }
+
+    auto isFree = [&]( const Pt& p )
+    {
+        return std::none_of( taken.begin(), taken.end(), [&]( const BBox& b )
+        {
+            return b.maxX > p.x + aBody.minX - ROOM_X && b.minX < p.x + aBody.maxX + ROOM_X
+                   && b.maxY > p.y + aBody.minY - ROOM_Y && b.minY < p.y + aBody.maxY + ROOM_Y;
+        } );
+    };
+
+    Pt     best = aWish;
+    double bestCost = 1e300;
+    const int nx = (int) ( aCtx.sc->paperW / STEP ), ny = (int) ( aCtx.sc->paperH / STEP );
+
+    for( int iy = -ny; iy <= ny; ++iy )
+    {
+        for( int ix = -nx; ix <= nx; ++ix )
+        {
+            // to the right before to the left, below before above
+            const Pt     p = aWish + Pt( ix * STEP, iy * STEP );
+            const double cost = std::hypot( (double) ix, 1.5 * iy ) + ( ix < 0 ? 0.02 : 0.0 ) + ( iy < 0 ? 0.01 : 0.0 );
+
+            if( cost >= bestCost || p.x + aBody.minX < BORDER || p.y + aBody.minY < BORDER
+                || p.x + aBody.maxX > aCtx.sc->paperW - BORDER || p.y + aBody.maxY > aCtx.sc->paperH - BORDER
+                || !isFree( p ) )
+            {
+                continue;
+            }
+
+            best = p;
+            bestCost = cost;
+        }
+    }
+
+    return best;
 }
 
 
@@ -3668,8 +3739,19 @@ bool SchAddSymbol( SchEditTarget& t, const NewSymbol& aNew, std::string& err, st
             used.insert( std::strtol( reference.c_str() + prefix.size(), nullptr, 10 ) );
 
         // ---- the symbol on the sheet
-        const Pt  pos = roundIU( aNew.pos );
         const int angle = ( ( aNew.angle % 360 + 360 ) % 360 + 45 ) / 90 * 90 % 360;
+        Pt        pos = aNew.pos;
+
+        if( aNew.findPlace )
+        {
+            const Pt  x = turned( Pt( 1, 0 ), angle ), y = turned( Pt( 0, 1 ), angle );
+            SchSymbol there;
+            there.transform = { (int) x.x, (int) y.x, (int) x.y, (int) y.y };
+            pos = freePlace( c, symbolBounds( there, &shape, aNew.unit ), pos );
+        }
+
+        pos = roundIU( pos );
+
         auto      yesNo = [&]( const char* aKey, bool aDefault )
         {
             const Tokens*     k = lib.find( aKey );
