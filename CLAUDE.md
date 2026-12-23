@@ -237,7 +237,8 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 testleri (`license-server` işi: npm test, typecheck, `wrangler deploy --dry-run`); macOS'ta
 imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 51 ekran görüntüsü
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
-33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`).
+33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`). 72–75 iPhone simülatöründe çekilir (iPad kapatıldıktan
+sonra): üst çubuk dar ekrana sığmalı.
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
 - CI `main`'e ve `phase*` dallarına push'ta çalışır; faz dalının görüntüleri `ci-screenshots-<dal>`
   dalına gider (`latest` sürümü yalnız main'den). Yerelde `gh` yok: durum için REST
