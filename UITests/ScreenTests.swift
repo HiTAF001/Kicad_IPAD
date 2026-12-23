@@ -721,7 +721,7 @@ final class ScreenTests: NetloomTests {
 
         picture("picture-placed")
         XCTAssertFalse(bar("Picture on the board").exists, "the sheet stays")
-        button("Undo").tap()
+        begins("Undo:").tap()
     }
 
     /// Calculated from the sheet; the map then stands on the board with its bar.
