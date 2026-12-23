@@ -259,7 +259,25 @@ sonra): üst çubuk dar ekrana sığmalı.
   `PRIVACY.md` + `Support/PrivacyInfo.xcprivacy` (yeni "required reason" API kullanırsan ekle).
 - `translations.yml`: elle çalıştırılan DeepSeek çeviri incelemesi (`DEEPSEEK_API_KEY` sırrı **yok**, şu an çalışmaz).
 
+- `touch.yml` (2026-12-23): `UITests/` testlerini iPhone 17 ve iPad'de, **iOS 27** simülatöründe gerçek
+  dokunuşlarla çalıştırır (`xcode-27` çalıştırıcısı; uygulama iOS 26 SDK'sıyla derlenmiş gibi işaretlenir,
+  çünkü iOS davranışı derlenen SDK'ya göre seçer). Resimler, `test.log`, çökme raporları ve testlerin yazdığı
+  `.netloom` dosyaları `ci-touch-<dal>-iphone|ipad` dallarına gider. Ekran görüntüsü bir düğmenin
+  **göründüğünü** gösterir, çalıştığını göstermez: yeni düğme / ekran → bir dokunma testi de.
+
 ## Durum
+
+### Sağlamlık ve tek dosyalı proje (dal `phase-library-editors`, 2026-12-23)
+
+- **Kaydedilmemiş iş kaybolmaz:** `App/Recovery.swift` / Android `core/Recovery.kt`. Son düzenlemeden 2 sn
+  sonra ve arka plana geçerken bütün açık dosyaların kopyası uygulamanın kendi klasörüne yazılır (önce `.new`,
+  sonra yer değiştirme); kaydedince ya da "Kaydetmeden devam et" denince silinir. Başlangıç ekranında "Kaydedilmemiş
+  iş" kartı. Geri gelen belge `kp_doc_mark_unsaved` ile kaydedilmemiş sayılır; ctest `unsaved_work`.
+- **`.netloom`:** `core/src/archive.*` (`kp_project_unpack|pack|check`, `kpcli project`, ctest `project_archive`).
+  Okuyucu katıdır: ya her dosya ya hata (CRC, şifreli, klasör dışına çıkan ad, tekrar eden ad reddedilir).
+  iOS `App/ProjectFile.swift`: dosya uygulamanın çalışma klasörüne açılır, `projectFolderURL` orasıdır, her
+  kayıttan sonra tek dosya yeniden yazılır. KiCad projesi içeren ZIP de proje olarak açılır; kaydederken kendi
+  dosyası sorulur, ZIP'e dokunulmaz.
 
 **Faz 6** (`83df3e2`): tamam — şema görüntüleyici, KiCad master kurallarıyla şema netleri,
 seçim/vurgu/arama, alt sayfalar, proje modu (klasörde hem kart hem şema varsa geçiş; diğer görünüm

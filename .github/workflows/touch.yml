@@ -93,6 +93,9 @@ jobs:
           mkdir -p shots
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
           cp test.log shots/
+          # the project files the tests made, to look into them with other programs
+          DATA=$(xcrun simctl get_app_container "$UDID" io.github.hitaf001.netloom data 2>/dev/null || true)
+          [ -n "$DATA" ] && cp "$DATA"/Documents/*.netloom "$DATA"/Documents/*.zip shots/ 2>/dev/null || true
           cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
           exit $failed
 

@@ -290,6 +290,20 @@ yeni ekran için CI'de `shoot` satırı; Netloom'un satış sitesine bağlantı 
 sitelerine bağlantı fiziksel ürün olduğu için 3.1.1 kapsamında görünmüyor (3.1.3(e)), ama ilk
 sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metniyle başlamak en güvenlisi.
 
+### Hafta planından sonraki sıra (Fatih'in kararı, 2026-12-23)
+
+1. **Sağlamlık:** iPhone, iPad ve Android'de her ekran gerçek dokunuşla denenir (`UITests`, `touch.yml`);
+   uygulama kapansa da kaydedilmemiş iş kaybolmaz.
+2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
+   sürüm çıkmaz.
+3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
+4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, şemadan BOM, alt sayfa ve veri yolu,
+   çizim sayfası, hesap araçları, resimden serigrafiye.
+5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
+   antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
+
+App Store ve HarmonyOS şimdilik beklemede.
+
 ### Uygulama hazır olduktan sonraki büyük işler (Fatih'in kararları, 2026-12-22)
 
 Önce hafta planı ve uygulamanın yayına hazır olması; aşağıdakilere ondan önce başlanmaz. İstisna:

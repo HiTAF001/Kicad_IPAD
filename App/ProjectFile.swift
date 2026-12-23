@@ -42,12 +42,6 @@ enum ProjectArchive {
         return message.isEmpty ? String(localized: "The file could not be opened.") : message
     }
 
-    static func isZip(_ data: Data) -> Bool {
-        data.withUnsafeBytes { raw in
-            kp_data_is_zip(raw.baseAddress?.assumingMemoryBound(to: CChar.self), raw.count) != 0
-        }
-    }
-
     static func unpack(_ data: Data) throws -> [File] {
         var error = [CChar](repeating: 0, count: 512)
         let input = data.withUnsafeBytes { raw in

@@ -838,7 +838,9 @@ final class BoardStore: ObservableObject {
         launchHandled = true
         let defaults = UserDefaults.standard
 
-        if let id = defaults.string(forKey: "NetloomOpenSample"),
+        if let name = defaults.string(forKey: "NetloomProjectFile") {
+            openDemoProjectFile(name)
+        } else if let id = defaults.string(forKey: "NetloomOpenSample"),
            let sample = samples.first(where: { $0.id == id }) {
             pendingFlip = defaults.bool(forKey: "NetloomFlip")
             pendingFullScreen = defaults.bool(forKey: "NetloomFullScreen")
@@ -858,6 +860,34 @@ final class BoardStore: ObservableObject {
             pendingActions.append("newboard")
             newBoard(layers: 2, width: 60, height: 40)
         }
+    }
+
+    /// -NetloomProjectFile <name>.netloom|<name>.zip (touch tests): the PIC programmer as a project in
+    /// one file in the app's Documents, made when it is not there yet, and opened.
+    private func openDemoProjectFile(_ name: String) {
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent((name as NSString).lastPathComponent)
+
+        if let demo = UserDefaults.standard.string(forKey: "NetloomDemo") {
+            pendingActions.append(demo)
+        }
+
+        if !FileManager.default.fileExists(atPath: url.path) {
+            var files: [ProjectArchive.File] = [(name: "pic_programmer/pic_programmer.kicad_pro", data: Data("{}\n".utf8))]
+
+            for (part, ext) in [("pic_programmer", "kicad_pcb"), ("pic_programmer", "kicad_sch"), ("pic_sockets", "kicad_sch")] {
+                guard let source = Bundle.main.url(forResource: part, withExtension: ext),
+                      let data = try? Data(contentsOf: source) else { return }
+
+                files.append((name: "pic_programmer/\(part).\(ext)", data: data))
+            }
+
+            guard let packed = try? ProjectArchive.pack(files) else { return }
+
+            try? packed.write(to: url)
+        }
+
+        open(url: url)
     }
 
     private func runDemo(_ demo: String) {
