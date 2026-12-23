@@ -200,8 +200,11 @@ jobs:
   screenshots:
     name: iPad simulator screenshots
     runs-on: macos-15
-    needs: core
-    if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+    # after the IPA, whatever became of it: asked for at the same time GitHub often has a Mac for only one of them
+    needs: [core, ios]
+    if: >-
+      !cancelled() && needs.core.result == 'success'
+      && github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v4
 
