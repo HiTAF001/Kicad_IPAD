@@ -297,8 +297,9 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    (256 MB'lık yığında; 2026-12-23). Kalan: çok büyük kartta 3B akıcılığı. Jetson'da yük parçalarda değil,
    kart yüzünde: yüz başına 0,8–1 milyon üçgen, bütün parçalar 0,25 milyon (`kpcli render3d` `faces=`);
    TECNO Spark 20C'de 15 kare/s. Üçgenler görüntü değişmeden yarıya indi (2026-12-23: 1.007.667 → 514.181;
-   çizginin ek yerlerinde üst üste binen yarım daireler kalktı, ctest `stroke_shapes`); telefonda yeniden
-   ölçülecek. Yetmezse: uzaktan bakınca yuvarlak uçları kaba çizmek.
+   çizginin ek yerlerinde üst üste binen yarım daireler kalktı, ctest `stroke_shapes`). PC'de (RTX 4070
+   Laptop, OpenGL, 720 × 1400, 4x MSAA) yüzün çizimi 0,26 → 0,20 ms; telefondaki kazanç daha ölçülmedi.
+   Yetmezse: uzaktan bakınca yuvarlak uçları kaba çizmek.
 2. **0.11.0 sürümü:** GitHub'ın ürettiği IPA'da da tam 3B model paketi. Hatalı sürüm yüklenmez: 1 bitmeden
    sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
