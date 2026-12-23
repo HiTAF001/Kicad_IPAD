@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PIC 编程器 (2 层)";
 "PIC programmer schematic (2 sheets)" = "PIC 编程器原理图（2 张图纸）";
 "ECC83 tube amplifier (2 layers)" = "ECC83 电子管放大器 (2 层)";
+"The file could not be read." = "无法读取文件。";
+"The folder is empty." = "文件夹为空。";
+"Saved: %@" = "已保存：%@";
 "Gerber files" = "Gerber 文件";
 "The sample file is missing from the app." = "应用中缺少示例文件。";
 "Your unsaved work is back. Save it to keep it." = "未保存的工作已恢复。请保存以保留它。";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "与其他铜的距离小于 0.2 mm";
 "Pushed aside: %lld" = "已推开：%lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil 用于绘制，手指用于移动电路板";
-"Saved: %@" = "已保存：%@";
 "Could not save: %@" = "无法保存：%@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "项目文件已在 Netloom 外部被修改。请重新打开电路板以进行编辑。";
 "The zones could not be filled." = "无法填充区域。";
@@ -187,9 +189,7 @@
 "New board" = "新建电路板";
 "The schematic could not be compared with the board." = "无法将原理图与电路板进行比较。";
 "The board was updated from the schematic." = "已从原理图更新电路板。";
-"The file could not be read." = "无法读取文件。";
 "The selected files are too large." = "所选文件太大。";
-"The folder is empty." = "文件夹为空。";
 "Moved to the back side" = "已移至底面";
 "Moved to the front side" = "已移至顶面";
 "%lld items deleted" = "已删除 %lld 个项目";
@@ -223,6 +223,7 @@
 "Core version %@" = "内核版本 %@";
 "Open" = "打开";
 "Projects and locations" = "项目和位置";
+"Project in one file" = "单文件项目";
 "From package dimensions" = "根据封装尺寸";
 "Empty footprint" = "空封装";
 "Empty symbol" = "空符号";
@@ -762,6 +763,11 @@
 "Free plan" = "免费版";
 "Continue with Google" = "使用 Google 继续";
 "Continue with GitHub" = "使用 GitHub 继续";
+"%lld files" = "%lld 个文件";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = ".netloom 文件原样包含整个 KiCad 项目：电路板、图纸、设置和库保存在一起。它是 ZIP 文件，任何电脑都能解压。";
+"Save as one file" = "存为单个文件";
+"Save as a KiCad folder" = "存为 KiCad 文件夹";
+"KiCad would miss this" = "KiCad 会缺少这些内容";
 "The folder could not be linked." = "无法链接该文件夹。";
 "Opened from the Files app" = "从“文件”App 打开";
 "The folder could not be read." = "无法读取该文件夹。";

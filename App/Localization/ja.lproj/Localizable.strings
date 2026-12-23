@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PICプログラマ (2層)";
 "PIC programmer schematic (2 sheets)" = "PIC プログラマの回路図（2 シート）";
 "ECC83 tube amplifier (2 layers)" = "ECC83真空管アンプ (2層)";
+"The file could not be read." = "ファイルを読み込めませんでした。";
+"The folder is empty." = "フォルダーが空です。";
+"Saved: %@" = "保存しました: %@";
 "Gerber files" = "Gerber ファイル";
 "The sample file is missing from the app." = "サンプルファイルがアプリにありません。";
 "Your unsaved work is back. Save it to keep it." = "未保存の作業を復元しました。残すには保存してください。";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "他の銅箔まで 0.2 mm 未満";
 "Pushed aside: %lld" = "押しのけた配線: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil で描画、指で基板を移動";
-"Saved: %@" = "保存しました: %@";
 "Could not save: %@" = "保存できませんでした: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "プロジェクトファイルが Netloom の外部で変更されました。編集するには基板を開き直してください。";
 "The zones could not be filled." = "ゾーンを塗りつぶせませんでした。";
@@ -187,9 +189,7 @@
 "New board" = "新しい基板";
 "The schematic could not be compared with the board." = "回路図を基板と比較できませんでした。";
 "The board was updated from the schematic." = "回路図から基板を更新しました。";
-"The file could not be read." = "ファイルを読み込めませんでした。";
 "The selected files are too large." = "選択したファイルが大きすぎます。";
-"The folder is empty." = "フォルダーが空です。";
 "Moved to the back side" = "裏面に移動しました";
 "Moved to the front side" = "表面に移動しました";
 "%lld items deleted" = "%lld 個の項目を削除しました";
@@ -223,6 +223,7 @@
 "Core version %@" = "コアバージョン %@";
 "Open" = "開く";
 "Projects and locations" = "プロジェクトと場所";
+"Project in one file" = "1つのファイルのプロジェクト";
 "From package dimensions" = "パッケージ寸法から";
 "Empty footprint" = "空のフットプリント";
 "Empty symbol" = "空のシンボル";
@@ -762,6 +763,11 @@
 "Free plan" = "無料プラン";
 "Continue with Google" = "Google で続ける";
 "Continue with GitHub" = "GitHub で続ける";
+"%lld files" = "%lld 個のファイル";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = ".netloom ファイルには KiCad プロジェクト全体がそのまま入ります。基板、シート、設定、ライブラリがまとまります。ZIP ファイルなので、どのコンピューターでも展開できます。";
+"Save as one file" = "1つのファイルとして保存";
+"Save as a KiCad folder" = "KiCad フォルダーとして保存";
+"KiCad would miss this" = "KiCad で不足するもの";
 "The folder could not be linked." = "フォルダをリンクできませんでした。";
 "Opened from the Files app" = "「ファイル」App から開いた項目";
 "The folder could not be read." = "フォルダを読み込めませんでした。";

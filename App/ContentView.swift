@@ -273,7 +273,7 @@ struct ContentView: View {
             .statusBarHidden(store.isFullScreen)
             .persistentSystemOverlays(store.isFullScreen ? .hidden : .automatic)
             .fileImporter(isPresented: $showImporter,
-                          allowedContentTypes: [.kicadPCB, .kicadSchematic, .eagleBoard, .eagleSchematic, .zip, .folder, .data],
+                          allowedContentTypes: [.netloomProject, .kicadPCB, .kicadSchematic, .eagleBoard, .eagleSchematic, .zip, .folder, .data],
                           allowsMultipleSelection: true) { result in
                 switch result {
                 case .success(let urls):
@@ -337,6 +337,11 @@ struct ContentView: View {
             .sheet(isPresented: $store.showPdf) {
                 PdfSheet()
                     .environmentObject(store)
+            }
+            .sheet(isPresented: $store.showProjectFile) {
+                ProjectFileSheet()
+                    .environmentObject(store)
+                    .environmentObject(locations)
             }
             .sheet(isPresented: $store.showStep) {
                 StepSheet()
@@ -560,6 +565,14 @@ struct ContentView: View {
             store.showNewBoard = true
         } label: {
             Label("New board", systemImage: "doc.badge.plus")
+        }
+
+        if store.canMakeProjectFile {
+            Button {
+                store.showProjectFile = true
+            } label: {
+                Label("Project in one file", systemImage: "doc.zipper")
+            }
         }
 
         Menu {

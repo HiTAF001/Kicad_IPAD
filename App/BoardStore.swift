@@ -727,6 +727,14 @@ final class BoardStore: ObservableObject {
     // changes made elsewhere: the open files with the modification dates read or saved here
     @Published var externalChange: ExternalChange?
     private var watchedFiles: [URL: Date] = [:]
+    /// The one file (.netloom) the open project came from; projectFolderURL is its working folder then.
+    private var container: ProjectContainer?
+    private var pendingContainer: ProjectContainer?
+    /// Something was written into the working folder of a project that has no file yet.
+    private var containerPending = false {
+        didSet { recovery.changed() }
+    }
+    @Published var showProjectFile = false
     /// Bookmarks for the recovery copy, made once per document and place.
     private var recoveryPlace: (id: UUID, file: URL?, folderMark: Data?, fileMark: Data?)?
     private var announcedChanges: [URL: Date] = [:]
@@ -813,7 +821,7 @@ final class BoardStore: ObservableObject {
     var show3D: Bool { view3D && canShow3D }
 
     /// Unsaved edits, also of a board kept aside while its schematic is shown.
-    var unsavedEdits: Bool { docState.modified || parkedView?.docState.modified == true }
+    var unsavedEdits: Bool { docState.modified || parkedView?.docState.modified == true || containerPending }
 
     /// The project has both a board and a schematic.
     var canSwitchView: Bool {
@@ -1028,9 +1036,134 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        if ["netloom", "zip"].contains(url.pathExtension.lowercased()) {
+            openProjectFile(url)
+            return
+        }
+
         let name = url.deletingPathExtension().lastPathComponent
         load(name: name, url: url) {
             try FileReader.read(url: url)
+        }
+    }
+
+    /// A project in one file; a zip can hold a KiCad project too, or Gerber files.
+    private func openProjectFile(_ url: URL) {
+        guard !isLoading else { return }
+
+        let name = url.deletingPathExtension().lastPathComponent
+        let isOurs = url.pathExtension.lowercased() == ProjectContainer.fileExtension
+        isLoading = true
+        loadingName = name
+        errorMessage = nil
+
+        Task.detached(priority: .userInitiated) {
+            let outcome = Result<ProjectContainer?, Error> {
+                let data = try FileReader.read(url: url)
+
+                do {
+                    return try ProjectContainer(data, url: isOurs ? url : nil, name: name)
+                } catch {
+                    if isOurs {
+                        throw error
+                    }
+
+                    return nil
+                }
+            }
+
+            await self.projectFileOpened(outcome, url: url, name: name)
+        }
+    }
+
+    private func projectFileOpened(_ outcome: Result<ProjectContainer?, Error>, url: URL, name: String) {
+        isLoading = false
+
+        switch outcome {
+        case .success(let opened?):
+            pendingContainer = opened
+            openFolderOrFiles(urls: [opened.folder], name: name)
+        case .success(.none):
+            load(name: name, url: url) {
+                try FileReader.read(url: url)
+            }
+        case .failure(let error):
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// The project's files as they are now, with the edits: for one file or a folder of its own.
+    func projectFiles() async throws -> [ProjectArchive.File] {
+        let folder = projectFolderURL
+        let name = documentName
+        var snapshot = recoverySnapshot()
+
+        // while the board is being built again its text cannot be read
+        for _ in 0..<100 where snapshot == nil {
+            try await Task.sleep(nanoseconds: 100_000_000)
+            snapshot = recoverySnapshot()
+        }
+
+        guard let (info, texts) = snapshot else {
+            throw NetloomError.message(String(localized: "The file could not be read."))
+        }
+
+        let current: [ProjectArchive.File] = zip(info.files, texts).map { (name: $0.name, data: $1) }
+        let project = folder == nil ? projectRules : nil, rules = folder == nil ? designRulesText : nil
+
+        return try await Task.detached(priority: .userInitiated) {
+            var files = try folder.map { try ProjectArchive.files(in: $0) } ?? []
+
+            for file in current {
+                if let i = files.firstIndex(where: { $0.name == file.name }) {
+                    files[i].data = file.data
+                } else {
+                    files.append(file)
+                }
+            }
+
+            guard !files.isEmpty else {
+                throw NetloomError.message(String(localized: "The folder is empty."))
+            }
+
+            // KiCad opens a project by this file
+            let board = files.first { $0.name.lowercased().hasSuffix(".kicad_pcb") }?.name
+            let stem = ((board ?? files.first?.name ?? name) as NSString).deletingPathExtension
+
+            if !files.contains(where: { $0.name.lowercased().hasSuffix(".kicad_pro") }) {
+                files.append((name: stem + ".kicad_pro", data: project ?? Data("{}\n".utf8)))
+            }
+
+            if let rules, !files.contains(where: { $0.name.lowercased().hasSuffix(".kicad_dru") }) {
+                files.append((name: stem + ".kicad_dru", data: rules))
+            }
+
+            return files
+        }.value
+    }
+
+    /// The project has a file of its own now: work goes on in it.
+    func projectFileSaved(_ url: URL) {
+        dropEdits()
+        open(url: url)
+        showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+    }
+
+    /// What was changed counts as saved or dropped; the document is replaced next.
+    private func dropEdits() {
+        parkedView = nil
+        containerPending = false
+        docState.modified = false
+    }
+
+    /// After something was written into the project folder: into the one file as well.
+    private func containerWritten() throws {
+        guard let container else { return }
+
+        if container.url == nil {
+            containerPending = true
+        } else {
+            try container.write()
         }
     }
 
@@ -1081,10 +1214,10 @@ final class BoardStore: ObservableObject {
 
     /// Folders and several files: a KiCad project (board and / or schematic) when they hold
     /// one, otherwise a set of Gerber and drill files.
-    private func openFolderOrFiles(urls: [URL]) {
+    private func openFolderOrFiles(urls: [URL], name given: String? = nil) {
         guard !isLoading else { return }
 
-        let name = Self.fabricationName(urls)
+        let name = given ?? Self.fabricationName(urls)
         isLoading = true
         loadingName = name
         errorMessage = nil
@@ -1266,6 +1399,7 @@ final class BoardStore: ObservableObject {
         switch outcome {
         case .success(let (doc, loaded)):
             recovery.begin()
+            replaceContainer(with: project != nil ? pendingContainer : nil)
             self.project = project
             parkedView = nil
             projectFolderURL = project != nil ? pendingFolderURL : nil
@@ -1312,8 +1446,20 @@ final class BoardStore: ObservableObject {
             }
 
         case .failure(let error):
+            pendingContainer?.removeFolder()
+            pendingContainer = nil
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func replaceContainer(with new: ProjectContainer?) {
+        if container?.work != new?.work {
+            container?.removeFolder()
+        }
+
+        container = new
+        pendingContainer = nil
+        containerPending = false
     }
 
     /// Shows a board, schematic sheet or Gerber set with fresh view state.
@@ -1426,14 +1572,17 @@ final class BoardStore: ObservableObject {
         guard !entries.isEmpty else { return nil }
 
         if recoveryPlace?.id != recovery.id || recoveryPlace?.file != (fileURL ?? schematicFileURL) {
-            recoveryPlace = (recovery.id, fileURL ?? schematicFileURL, RecoveryStore.bookmark(projectFolderURL),
-                             projectFolderURL == nil ? RecoveryStore.bookmark(fileURL ?? schematicFileURL) : nil)
+            // the working folder of a project file is known by its name, only its file needs a bookmark
+            let file = container != nil ? container?.url : projectFolderURL == nil ? fileURL ?? schematicFileURL : nil
+            recoveryPlace = (recovery.id, fileURL ?? schematicFileURL,
+                             container == nil ? RecoveryStore.bookmark(projectFolderURL) : nil, RecoveryStore.bookmark(file))
         }
 
         let schematicBoard = board.isSchematic ? board : parkedView?.board
         var info = RecoveryInfo(id: recovery.id, kind: project != nil ? .project : doc != nil ? .board : .schematic,
                                 name: project?.name ?? board.name, files: entries,
                                 folder: recoveryPlace?.folderMark, file: recoveryPlace?.fileMark)
+        info.work = container?.work
         info.onSchematic = board.isSchematic
         info.zonesStale = document != nil ? zonesStale
             : parkedView.map { !$0.zonesCleanDepths.contains($0.boardEditDepth) } ?? false
@@ -1453,6 +1602,11 @@ final class BoardStore: ObservableObject {
         Task {
             let found = await Task.detached(priority: .userInitiated) { RecoveryStore.all() }.value
             recoverable = found.filter { $0.id != recovery.id }
+
+            // nothing is open or being opened: the other working folders are of no use any more
+            if board == nil, !isLoading, pendingContainer == nil {
+                ProjectContainer.removeOthers(than: Set(found.compactMap { $0.work }))
+            }
         }
     }
 
@@ -1490,6 +1644,7 @@ final class BoardStore: ObservableObject {
 
             // the kept copy stays until this is saved
             recovery.begin(info.id)
+            replaceContainer(with: design.container)
             project = design.project
             projectFolderURL = design.project != nil ? design.folder : nil
             schematicFileURL = design.project == nil && design.board == nil ? design.file : nil
@@ -1514,6 +1669,7 @@ final class BoardStore: ObservableObject {
             }
 
             recoverable.removeAll { $0.id == info.id }
+            containerPending = design.container != nil && design.container?.url == nil
             editMode = true
             showToast(String(localized: "Your unsaved work is back. Save it to keep it."))
             checkExternalChanges()
@@ -1706,6 +1862,7 @@ final class BoardStore: ObservableObject {
 
         recovery.drop()
         recovery.begin()
+        replaceContainer(with: nil)
         abortZoneFill()
         fillZonesAfterRebuild = false
         boardEditDepth = 0
@@ -1762,8 +1919,7 @@ final class BoardStore: ObservableObject {
         guard let action = pendingAction else { return }
 
         pendingAction = nil
-        parkedView = nil
-        docState.modified = false // lets the action through; the document is replaced anyway
+        dropEdits() // lets the action through; the document is replaced anyway
 
         switch action {
         case .open(let url): open(url: url)
@@ -2132,7 +2288,7 @@ final class BoardStore: ObservableObject {
         showToast(text, isError: true)
     }
 
-    private func showToast(_ text: String, isError: Bool = false, offersUndo: Bool = false) {
+    func showToast(_ text: String, isError: Bool = false, offersUndo: Bool = false) {
         toastCounter += 1
         let id = toastCounter
         toast = Toast(id: id, text: text, isError: isError, offersUndo: offersUndo)
@@ -2846,6 +3002,7 @@ final class BoardStore: ObservableObject {
 
         do {
             try FileWriter.write(text, to: url)
+            try containerWritten()
             designRulesText = text
             designRulesSourceName = url.lastPathComponent
             showToast(String(localized: "Saved: \(url.lastPathComponent)"))
@@ -2926,6 +3083,7 @@ final class BoardStore: ObservableObject {
 
         do {
             try FileWriter.write(text, to: url)
+            try containerWritten()
             projectRules = text
             projectRulesName = url.lastPathComponent
 
@@ -3502,6 +3660,11 @@ final class BoardStore: ObservableObject {
         board != nil && !isFabricationView
     }
 
+    /// KiCad boards and schematics; not Gerber files or designs of other programs.
+    var canMakeProjectFile: Bool {
+        board != nil && !isFabricationView && !isImportedView && !isLoading && !isRebuilding
+    }
+
     var canMakeStep: Bool {
         canMakePdf && !isSchematicView
     }
@@ -4072,15 +4235,26 @@ final class BoardStore: ObservableObject {
         }
 
         do {
-            for file in 0..<schDocument.fileCount where schDocument.isFileModified(file) {
+            let changed = (0..<schDocument.fileCount).filter { schDocument.isFileModified($0) }
+
+            for file in changed {
                 let url = target.isFolder ? target.url.appendingPathComponent(schDocument.fileName(file)) : target.url
                 try FileWriter.write(schDocument.fileText(file), to: url)
+
+                if container == nil {
+                    schDocument.markSaved(file)
+                }
+            }
+
+            try containerWritten()
+
+            for file in changed {
                 schDocument.markSaved(file)
             }
 
             docState = DocumentState(schDocument)
             watch(watchList())
-            showToast(String(localized: "Saved: \(target.url.lastPathComponent)"))
+            showToast(String(localized: "Saved: \((container?.url ?? target.url).lastPathComponent)"))
         } catch {
             docState = DocumentState(schDocument)
             showToast(String(localized: "Could not save: \(error.localizedDescription). Use \"Save as\" to save it somewhere else."),
@@ -4280,6 +4454,12 @@ final class BoardStore: ObservableObject {
 
     /// Saves in place; unless `overwrite`, it first asks when the files changed elsewhere.
     func save(overwrite: Bool) {
+        // a zip from KiCad stays as it is: the project gets a file of its own
+        if let container, container.url == nil {
+            showProjectFile = true
+            return
+        }
+
         if !overwrite, saveConflict() {
             return
         }
@@ -4307,10 +4487,11 @@ final class BoardStore: ObservableObject {
 
         do {
             try FileWriter.write(document.text(), to: url)
+            try containerWritten()
             document.markSaved()
             docState = DocumentState(document)
             watch(watchList())
-            showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+            showToast(String(localized: "Saved: \((container?.url ?? url).lastPathComponent)"))
         } catch {
             showToast(String(localized: "Could not save: \(error.localizedDescription). Use \"Save as\" to save it somewhere else."),
                       isError: true)
@@ -4364,6 +4545,10 @@ final class BoardStore: ObservableObject {
 
     /// The files behind what is open: the project's files in its folder, else the one file.
     private func watchList() -> [URL] {
+        if let container {
+            return [container.url].compactMap { $0 }
+        }
+
         if let folder = projectFolderURL, let project {
             var names = project.schematic.map { $0.name }
 
@@ -4467,10 +4652,9 @@ final class BoardStore: ObservableObject {
     func reloadExternalChange() {
         externalChange = nil
 
-        guard let source = projectFolderURL ?? fileURL ?? schematicFileURL else { return }
+        guard let source = container?.url ?? projectFolderURL ?? fileURL ?? schematicFileURL else { return }
 
-        parkedView = nil
-        docState.modified = false
+        dropEdits()
         open(url: source)
     }
 

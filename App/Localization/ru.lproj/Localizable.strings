@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "Программатор PIC (2 слоя)";
 "PIC programmer schematic (2 sheets)" = "Схема программатора PIC (2 листа)";
 "ECC83 tube amplifier (2 layers)" = "Ламповый усилитель ECC83 (2 слоя)";
+"The file could not be read." = "Не удалось прочитать файл.";
+"The folder is empty." = "Папка пуста.";
+"Saved: %@" = "Сохранено: %@";
 "Gerber files" = "Файлы Gerber";
 "The sample file is missing from the app." = "Файл примера отсутствует в приложении.";
 "Your unsaved work is back. Save it to keep it." = "Несохранённая работа восстановлена. Сохраните её, чтобы не потерять.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "Ближе 0,2 мм к другой меди";
 "Pushed aside: %lld" = "Отодвинуто: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil рисует, пальцы двигают плату";
-"Saved: %@" = "Сохранено: %@";
 "Could not save: %@" = "Не удалось сохранить: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "Файл проекта был изменён вне Netloom. Откройте плату снова, чтобы редактировать его.";
 "The zones could not be filled." = "Не удалось заполнить зоны.";
@@ -187,9 +189,7 @@
 "New board" = "Новая плата";
 "The schematic could not be compared with the board." = "Не удалось сравнить схему с платой.";
 "The board was updated from the schematic." = "Плата обновлена по схеме.";
-"The file could not be read." = "Не удалось прочитать файл.";
 "The selected files are too large." = "Выбранные файлы слишком велики.";
-"The folder is empty." = "Папка пуста.";
 "Moved to the back side" = "Перемещено на нижнюю сторону";
 "Moved to the front side" = "Перемещено на верхнюю сторону";
 "%lld items deleted" = "Удалено элементов: %lld";
@@ -223,6 +223,7 @@
 "Core version %@" = "Версия ядра %@";
 "Open" = "Открыть";
 "Projects and locations" = "Проекты и расположения";
+"Project in one file" = "Проект в одном файле";
 "From package dimensions" = "По размерам корпуса";
 "Empty footprint" = "Пустое посадочное место";
 "Empty symbol" = "Пустой символ";
@@ -762,6 +763,11 @@
 "Free plan" = "Бесплатный план";
 "Continue with Google" = "Продолжить с Google";
 "Continue with GitHub" = "Продолжить с GitHub";
+"%lld files" = "Файлов: %lld";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = "Файл .netloom содержит весь проект KiCad без изменений: плата, листы, настройки и библиотеки остаются вместе. Это ZIP-файл, его распакует любой компьютер.";
+"Save as one file" = "Сохранить одним файлом";
+"Save as a KiCad folder" = "Сохранить как папку KiCad";
+"KiCad would miss this" = "KiCad этого не найдёт";
 "The folder could not be linked." = "Не удалось подключить папку.";
 "Opened from the Files app" = "Открыто из приложения «Файлы»";
 "The folder could not be read." = "Не удалось прочитать папку.";

@@ -33,6 +33,8 @@ struct RecoveryInfo: Codable, Identifiable, Equatable {
     /// Bookmarks of where "Save" writes: the project folder, or the one file.
     var folder: Data?
     var file: Data?
+    /// The working folder of a project in one file (ProjectFile.swift).
+    var work: String?
     /// The schematic was shown, and which sheet of it.
     var onSchematic = false
     var sheet = 0
@@ -256,11 +258,18 @@ struct RecoveredDesign: @unchecked Sendable {
     var board: ParkedView?
     var schematic: ParkedView?
     var part: PartEditRequest?
+    var container: ProjectContainer?
 
     init(_ info: RecoveryInfo) throws {
         let files = zip(info.files, try RecoveryStore.read(info)).map { (entry: $0, data: $1) }
         folder = RecoveryStore.resolve(info.folder)
         file = RecoveryStore.resolve(info.file)
+
+        if let work = info.work, let opened = ProjectContainer(work: work, url: file, name: info.name) {
+            container = opened
+            folder = opened.folder
+            file = nil
+        }
 
         if info.kind == .footprint || info.kind == .symbol {
             guard let text = files.first?.data else {

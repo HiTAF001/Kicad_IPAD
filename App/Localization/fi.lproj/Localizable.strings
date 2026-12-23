@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PIC-ohjelmointilaite (2 kerrosta)";
 "PIC programmer schematic (2 sheets)" = "PIC-ohjelmoijan piirikaavio (2 arkkia)";
 "ECC83 tube amplifier (2 layers)" = "ECC83-putkivahvistin (2 kerrosta)";
+"The file could not be read." = "Tiedostoa ei voitu lukea.";
+"The folder is empty." = "Kansio on tyhjä.";
+"Saved: %@" = "Tallennettu: %@";
 "Gerber files" = "Gerber-tiedostot";
 "The sample file is missing from the app." = "Esimerkkitiedosto puuttuu sovelluksesta.";
 "Your unsaved work is back. Save it to keep it." = "Tallentamaton työsi on palautettu. Säilytä se tallentamalla.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "Alle 0,2 mm päässä muusta kuparista";
 "Pushed aside: %lld" = "Sivuun työnnetyt: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil piirtää, sormet siirtävät piirilevyä";
-"Saved: %@" = "Tallennettu: %@";
 "Could not save: %@" = "Tallennus epäonnistui: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "Projektitiedostoa muutettiin Netloomin ulkopuolella. Avaa piirilevy uudelleen muokataksesi sitä.";
 "The zones could not be filled." = "Alueita ei voitu täyttää.";
@@ -187,9 +189,7 @@
 "New board" = "Uusi piirilevy";
 "The schematic could not be compared with the board." = "Piirikaaviota ei voitu verrata piirilevyyn.";
 "The board was updated from the schematic." = "Piirilevy päivitettiin piirikaaviosta.";
-"The file could not be read." = "Tiedostoa ei voitu lukea.";
 "The selected files are too large." = "Valitut tiedostot ovat liian suuria.";
-"The folder is empty." = "Kansio on tyhjä.";
 "Moved to the back side" = "Siirretty takapuolelle";
 "Moved to the front side" = "Siirretty etupuolelle";
 "%lld items deleted" = "%lld kohdetta poistettu";
@@ -223,6 +223,7 @@
 "Core version %@" = "Ytimen versio %@";
 "Open" = "Avaa";
 "Projects and locations" = "Projektit ja sijainnit";
+"Project in one file" = "Projekti yhdessä tiedostossa";
 "From package dimensions" = "Kotelon mitoista";
 "Empty footprint" = "Tyhjä footprint";
 "Empty symbol" = "Tyhjä symboli";
@@ -762,6 +763,11 @@
 "Free plan" = "Ilmainen taso";
 "Continue with Google" = "Jatka Googlella";
 "Continue with GitHub" = "Jatka GitHubilla";
+"%lld files" = "%lld tiedostoa";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = ".netloom-tiedosto sisältää koko KiCad-projektin muuttumattomana: piirilevy, sivut, asetukset ja kirjastot pysyvät yhdessä. Se on ZIP-tiedosto, jonka mikä tahansa tietokone voi purkaa.";
+"Save as one file" = "Tallenna yhtenä tiedostona";
+"Save as a KiCad folder" = "Tallenna KiCad-kansiona";
+"KiCad would miss this" = "KiCadilta puuttuisi tämä";
 "The folder could not be linked." = "Kansiota ei voitu linkittää.";
 "Opened from the Files app" = "Avattu Tiedostot-apista";
 "The folder could not be read." = "Kansiota ei voitu lukea.";

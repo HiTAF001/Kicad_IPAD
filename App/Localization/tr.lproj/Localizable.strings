@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PIC programlayıcı (2 katman)";
 "PIC programmer schematic (2 sheets)" = "PIC programlayıcı şeması (2 sayfa)";
 "ECC83 tube amplifier (2 layers)" = "ECC83 tüp amfi (2 katman)";
+"The file could not be read." = "Dosya okunamadı.";
+"The folder is empty." = "Klasör boş.";
+"Saved: %@" = "Kaydedildi: %@";
 "Gerber files" = "Gerber dosyaları";
 "The sample file is missing from the app." = "Örnek dosya uygulamada bulunamadı.";
 "Your unsaved work is back. Save it to keep it." = "Kaydedilmemiş işin geri geldi. Kalıcı olması için kaydet.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "Başka bakıra 0,2 mm'den yakın";
 "Pushed aside: %lld" = "Kenara itilen: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil çizer; parmaklar kartı kaydırır";
-"Saved: %@" = "Kaydedildi: %@";
 "Could not save: %@" = "Kaydedilemedi: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "Proje dosyası Netloom dışında değiştirildi. Düzenlemek için kartı yeniden aç.";
 "The zones could not be filled." = "Bölgeler doldurulamadı.";
@@ -187,9 +189,7 @@
 "New board" = "Yeni kart";
 "The schematic could not be compared with the board." = "Şema kartla karşılaştırılamadı.";
 "The board was updated from the schematic." = "Kart şemadan güncellendi.";
-"The file could not be read." = "Dosya okunamadı.";
 "The selected files are too large." = "Seçilen dosyalar çok büyük.";
-"The folder is empty." = "Klasör boş.";
 "Moved to the back side" = "Arka yüze taşındı";
 "Moved to the front side" = "Ön yüze taşındı";
 "%lld items deleted" = "%lld öğe silindi";
@@ -223,6 +223,7 @@
 "Core version %@" = "Çekirdek sürümü %@";
 "Open" = "Aç";
 "Projects and locations" = "Projeler ve konumlar";
+"Project in one file" = "Tek dosyalı proje";
 "From package dimensions" = "Kılıf ölçülerinden";
 "Empty footprint" = "Boş footprint";
 "Empty symbol" = "Boş sembol";
@@ -762,6 +763,11 @@
 "Free plan" = "Ücretsiz plan";
 "Continue with Google" = "Google ile devam et";
 "Continue with GitHub" = "GitHub ile devam et";
+"%lld files" = "%lld dosya";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = "Bir .netloom dosyası KiCad projesinin tamamını değiştirmeden tutar: kart, sayfalar, ayarlar ve kütüphaneler bir arada kalır. Aslında bir ZIP dosyasıdır, her bilgisayar açabilir.";
+"Save as one file" = "Tek dosya olarak kaydet";
+"Save as a KiCad folder" = "KiCad klasörü olarak kaydet";
+"KiCad would miss this" = "KiCad bunları bulamaz";
 "The folder could not be linked." = "Klasör bağlanamadı.";
 "Opened from the Files app" = "Dosyalar uygulamasından açıldı";
 "The folder could not be read." = "Klasör okunamadı.";

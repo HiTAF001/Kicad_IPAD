@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PIC-Programmiergerät (2 Lagen)";
 "PIC programmer schematic (2 sheets)" = "PIC-Programmer-Schaltplan (2 Blätter)";
 "ECC83 tube amplifier (2 layers)" = "ECC83-Röhrenverstärker (2 Lagen)";
+"The file could not be read." = "Die Datei konnte nicht gelesen werden.";
+"The folder is empty." = "Der Ordner ist leer.";
+"Saved: %@" = "Gespeichert: %@";
 "Gerber files" = "Gerber-Dateien";
 "The sample file is missing from the app." = "Die Beispieldatei fehlt in der App.";
 "Your unsaved work is back. Save it to keep it." = "Die nicht gespeicherte Arbeit ist wieder da. Zum Behalten speichern.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "Näher als 0,2 mm an anderem Kupfer";
 "Pushed aside: %lld" = "Beiseitegeschoben: %lld";
 "Apple Pencil draws; fingers move the board" = "Der Apple Pencil zeichnet, die Finger bewegen die Platine";
-"Saved: %@" = "Gespeichert: %@";
 "Could not save: %@" = "Speichern fehlgeschlagen: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "Die Projektdatei wurde außerhalb von Netloom geändert. Öffne die Platine erneut, um sie zu bearbeiten.";
 "The zones could not be filled." = "Die Flächen konnten nicht gefüllt werden.";
@@ -187,9 +189,7 @@
 "New board" = "Neue Platine";
 "The schematic could not be compared with the board." = "Der Schaltplan konnte nicht mit der Platine verglichen werden.";
 "The board was updated from the schematic." = "Die Platine wurde aus dem Schaltplan aktualisiert.";
-"The file could not be read." = "Die Datei konnte nicht gelesen werden.";
 "The selected files are too large." = "Die ausgewählten Dateien sind zu groß.";
-"The folder is empty." = "Der Ordner ist leer.";
 "Moved to the back side" = "Auf die Unterseite verschoben";
 "Moved to the front side" = "Auf die Oberseite verschoben";
 "%lld items deleted" = "%lld Objekte gelöscht";
@@ -223,6 +223,7 @@
 "Core version %@" = "Kernversion %@";
 "Open" = "Öffnen";
 "Projects and locations" = "Projekte und Orte";
+"Project in one file" = "Projekt in einer Datei";
 "From package dimensions" = "Aus Gehäusemaßen";
 "Empty footprint" = "Leerer Footprint";
 "Empty symbol" = "Leeres Symbol";
@@ -762,6 +763,11 @@
 "Free plan" = "Kostenloser Tarif";
 "Continue with Google" = "Weiter mit Google";
 "Continue with GitHub" = "Weiter mit GitHub";
+"%lld files" = "%lld Dateien";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = "Eine .netloom-Datei enthält das ganze KiCad-Projekt unverändert: Platine, Blätter, Einstellungen und Bibliotheken bleiben zusammen. Sie ist eine ZIP-Datei, jeder Computer kann sie entpacken.";
+"Save as one file" = "Als eine Datei sichern";
+"Save as a KiCad folder" = "Als KiCad-Ordner sichern";
+"KiCad would miss this" = "Das würde KiCad fehlen";
 "The folder could not be linked." = "Der Ordner konnte nicht verknüpft werden.";
 "Opened from the Files app" = "Aus der Dateien-App geöffnet";
 "The folder could not be read." = "Der Ordner konnte nicht gelesen werden.";

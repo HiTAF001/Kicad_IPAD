@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "PIC programmer (2 layers)";
 "PIC programmer schematic (2 sheets)" = "PIC programmer schematic (2 sheets)";
 "ECC83 tube amplifier (2 layers)" = "ECC83 tube amplifier (2 layers)";
+"The file could not be read." = "The file could not be read.";
+"The folder is empty." = "The folder is empty.";
+"Saved: %@" = "Saved: %@";
 "Gerber files" = "Gerber files";
 "The sample file is missing from the app." = "The sample file is missing from the app.";
 "Your unsaved work is back. Save it to keep it." = "Your unsaved work is back. Save it to keep it.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "Closer than 0.2 mm to other copper";
 "Pushed aside: %lld" = "Pushed aside: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil draws; fingers move the board";
-"Saved: %@" = "Saved: %@";
 "Could not save: %@" = "Could not save: %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "The project file was changed outside Netloom. Open the board again to edit it.";
 "The zones could not be filled." = "The zones could not be filled.";
@@ -187,9 +189,7 @@
 "New board" = "New board";
 "The schematic could not be compared with the board." = "The schematic could not be compared with the board.";
 "The board was updated from the schematic." = "The board was updated from the schematic.";
-"The file could not be read." = "The file could not be read.";
 "The selected files are too large." = "The selected files are too large.";
-"The folder is empty." = "The folder is empty.";
 "Moved to the back side" = "Moved to the back side";
 "Moved to the front side" = "Moved to the front side";
 "%lld items deleted" = "%lld items deleted";
@@ -223,6 +223,7 @@
 "Core version %@" = "Core version %@";
 "Open" = "Open";
 "Projects and locations" = "Projects and locations";
+"Project in one file" = "Project in one file";
 "From package dimensions" = "From package dimensions";
 "Empty footprint" = "Empty footprint";
 "Empty symbol" = "Empty symbol";
@@ -762,6 +763,11 @@
 "Free plan" = "Free plan";
 "Continue with Google" = "Continue with Google";
 "Continue with GitHub" = "Continue with GitHub";
+"%lld files" = "%lld files";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = "A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it.";
+"Save as one file" = "Save as one file";
+"Save as a KiCad folder" = "Save as a KiCad folder";
+"KiCad would miss this" = "KiCad would miss this";
 "The folder could not be linked." = "The folder could not be linked.";
 "Opened from the Files app" = "Opened from the Files app";
 "The folder could not be read." = "The folder could not be read.";

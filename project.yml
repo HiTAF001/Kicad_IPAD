@@ -232,7 +232,21 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension:
                 - sch
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.hitaf001.netloom.project
+            UTTypeDescription: Netloom project
+            UTTypeConformsTo:
+              - public.data
+              - public.content
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - netloom
         CFBundleDocumentTypes:
+          - CFBundleTypeName: Netloom project
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes:
+              - io.github.hitaf001.netloom.project
           - CFBundleTypeName: KiCad PCB
             CFBundleTypeRole: Editor
             LSHandlerRank: Alternate

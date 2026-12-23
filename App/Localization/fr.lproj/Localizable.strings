@@ -159,6 +159,9 @@
 "PIC programmer (2 layers)" = "Programmateur PIC (2 couches)";
 "PIC programmer schematic (2 sheets)" = "Schéma du programmateur PIC (2 feuilles)";
 "ECC83 tube amplifier (2 layers)" = "Amplificateur à tubes ECC83 (2 couches)";
+"The file could not be read." = "Impossible de lire le fichier.";
+"The folder is empty." = "Le dossier est vide.";
+"Saved: %@" = "Enregistré : %@";
 "Gerber files" = "Fichiers Gerber";
 "The sample file is missing from the app." = "Le fichier d’exemple est absent de l’app.";
 "Your unsaved work is back. Save it to keep it." = "Votre travail non enregistré est de retour. Enregistrez-le pour le conserver.";
@@ -175,7 +178,6 @@
 "Closer than 0.2 mm to other copper" = "À moins de 0,2 mm d’un autre cuivre";
 "Pushed aside: %lld" = "Écartées : %lld";
 "Apple Pencil draws; fingers move the board" = "L’Apple Pencil dessine ; les doigts déplacent la carte";
-"Saved: %@" = "Enregistré : %@";
 "Could not save: %@" = "Échec de l’enregistrement : %@";
 "The project file was changed outside Netloom. Open the board again to edit it." = "Le fichier projet a été modifié hors de Netloom. Rouvrez la carte pour le modifier.";
 "The zones could not be filled." = "Impossible de remplir les zones.";
@@ -187,9 +189,7 @@
 "New board" = "Nouvelle carte";
 "The schematic could not be compared with the board." = "Impossible de comparer le schéma avec la carte.";
 "The board was updated from the schematic." = "La carte a été mise à jour depuis le schéma.";
-"The file could not be read." = "Impossible de lire le fichier.";
 "The selected files are too large." = "Les fichiers sélectionnés sont trop volumineux.";
-"The folder is empty." = "Le dossier est vide.";
 "Moved to the back side" = "Déplacé vers la face arrière";
 "Moved to the front side" = "Déplacé vers la face avant";
 "%lld items deleted" = "%lld éléments supprimés";
@@ -223,6 +223,7 @@
 "Core version %@" = "Version du noyau %@";
 "Open" = "Ouvrir";
 "Projects and locations" = "Projets et emplacements";
+"Project in one file" = "Projet en un seul fichier";
 "From package dimensions" = "À partir des dimensions du boîtier";
 "Empty footprint" = "Empreinte vide";
 "Empty symbol" = "Symbole vide";
@@ -762,6 +763,11 @@
 "Free plan" = "Formule gratuite";
 "Continue with Google" = "Continuer avec Google";
 "Continue with GitHub" = "Continuer avec GitHub";
+"%lld files" = "%lld fichiers";
+"A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." = "Un fichier .netloom contient tout le projet KiCad, sans modification : carte, feuilles, réglages et bibliothèques restent ensemble. C'est un fichier ZIP que tout ordinateur peut décompresser.";
+"Save as one file" = "Enregistrer en un seul fichier";
+"Save as a KiCad folder" = "Enregistrer comme dossier KiCad";
+"KiCad would miss this" = "Ce qui manquerait à KiCad";
 "The folder could not be linked." = "Impossible de lier le dossier.";
 "Opened from the Files app" = "Ouvert depuis l’app Fichiers";
 "The folder could not be read." = "Impossible de lire le dossier.";
