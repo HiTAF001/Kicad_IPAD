@@ -677,6 +677,35 @@ JNI_FN( jboolean, dataIsZip )( JNIEnv* aEnv, jclass, jbyteArray aData )
 }
 
 
+/** Name and content of every file in turn; the files are freed. */
+static jobjectArray toJFiles( JNIEnv* aEnv, kp_fab_input* aFiles )
+{
+    const int32_t count = std::max( kp_fab_input_count( aFiles ), 0 );
+    jclass        object = aEnv->FindClass( "java/lang/Object" );
+    jobjectArray  out = object ? aEnv->NewObjectArray( count * 2, object, nullptr ) : nullptr;
+
+    for( int32_t i = 0; out && i < count; i++ )
+    {
+        size_t      len = 0;
+        const char* data = kp_fab_input_data( aFiles, i, &len );
+        jstring     name = toJString( aEnv, kp_fab_input_name( aFiles, i ) );
+        jbyteArray  content = toJByteArray( aEnv, data, data ? len : 0 );
+
+        // out of memory: the exception is on its way
+        if( aEnv->ExceptionCheck() )
+            break;
+
+        aEnv->SetObjectArrayElement( out, i * 2, name );
+        aEnv->SetObjectArrayElement( out, i * 2 + 1, content );
+        aEnv->DeleteLocalRef( name );
+        aEnv->DeleteLocalRef( content );
+    }
+
+    kp_fab_input_free( aFiles );
+    return out;
+}
+
+
 /** Every file of the project: its path (String) and its content (byte[]) in turn. */
 JNI_FN( jobjectArray, projectUnpack )( JNIEnv* aEnv, jclass, jbyteArray aData )
 {
@@ -690,29 +719,15 @@ JNI_FN( jobjectArray, projectUnpack )( JNIEnv* aEnv, jclass, jbyteArray aData )
         return nullptr;
     }
 
-    const int32_t count = std::max( kp_fab_input_count( files ), 0 );
-    jclass        object = aEnv->FindClass( "java/lang/Object" );
-    jobjectArray  out = object ? aEnv->NewObjectArray( count * 2, object, nullptr ) : nullptr;
+    return toJFiles( aEnv, files );
+}
 
-    for( int32_t i = 0; out && i < count; i++ )
-    {
-        size_t      len = 0;
-        const char* data = kp_fab_input_data( files, i, &len );
-        jstring     name = toJString( aEnv, kp_fab_input_name( files, i ) );
-        jbyteArray  content = toJByteArray( aEnv, data, data ? len : 0 );
 
-        // out of memory: the exception is on its way
-        if( aEnv->ExceptionCheck() )
-            break;
-
-        aEnv->SetObjectArrayElement( out, i * 2, name );
-        aEnv->SetObjectArrayElement( out, i * 2 + 1, content );
-        aEnv->DeleteLocalRef( name );
-        aEnv->DeleteLocalRef( content );
-    }
-
-    kp_fab_input_free( files );
-    return out;
+/** The files of a project from scratch. */
+JNI_FN( jobjectArray, projectNew )( JNIEnv* aEnv, jclass, jstring aName, jstring aFallback )
+{
+    const std::string name = fromJString( aEnv, aName ), fallback = fromJString( aEnv, aFallback );
+    return toJFiles( aEnv, kp_project_new( name.c_str(), fallback.c_str() ) );
 }
 
 

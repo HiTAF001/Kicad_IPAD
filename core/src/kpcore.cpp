@@ -9,6 +9,7 @@
 #include "kpcore.h"
 #include "antenna.h"
 #include "archive.h"
+#include "new_project.h"
 #include "calc_tools.h"
 #include "copper_flow.h"
 #include "picture.h"
@@ -359,6 +360,14 @@ extern "C" kp_fab_input* kp_project_unpack( const char* data, size_t length, cha
 
     copyError( error, error_size, text );
     return nullptr;
+}
+
+
+extern "C" kp_fab_input* kp_project_new( const char* name, const char* fallback )
+{
+    auto out = std::make_unique<kp_fab_input>();
+    out->files = kp::NewProjectFiles( kp::ProjectFileName( name ? name : "", fallback && *fallback ? fallback : "Project" ) );
+    return out.release();
 }
 
 
@@ -4352,6 +4361,24 @@ extern "C" kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, 
 {
     std::string text = kp::NewBoardText( copper_layers );
     return kp_doc_create( text.data(), text.size(), error, error_size );
+}
+
+
+extern "C" int32_t kp_board_is_blank( const kp_board* board )
+{
+    if( !board )
+        return 0;
+
+    return ( board->sch ? kp::IsBlank( *board->sch ) : kp::IsBlank( board->board ) ) ? 1 : 0;
+}
+
+
+extern "C" int32_t kp_edit_start_board( kp_doc* doc, const kp_board* board, int32_t copper_layers, double width, double height,
+                                        char* error, size_t error_size )
+{
+    return runEdit( doc, board, error, error_size,
+                    [&]( kp::EditTarget& t, std::string& err )
+                    { return kp::StartBoard( t, copper_layers, width, height, err ); } );
 }
 
 

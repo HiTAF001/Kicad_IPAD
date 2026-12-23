@@ -65,7 +65,7 @@ fun WelcomeScreen(
     recents: List<RecentItem>,
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
-    onNewBoard: () -> Unit,
+    onNewProject: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
     onOpenCalculators: () -> Unit,
@@ -129,7 +129,7 @@ fun WelcomeScreen(
                     WelcomeActionsColumn(
                         onOpenFiles = onOpenFiles,
                         onOpenFolder = onOpenFolder,
-                        onNewBoard = onNewBoard,
+                        onNewProject = onNewProject,
                         onNewPart = onNewPart,
                         onOpenLocations = onOpenLocations,
                         onOpenCalculators = onOpenCalculators,
@@ -157,7 +157,7 @@ fun WelcomeScreen(
                 WelcomeActionsColumn(
                     onOpenFiles = onOpenFiles,
                     onOpenFolder = onOpenFolder,
-                    onNewBoard = onNewBoard,
+                    onNewProject = onNewProject,
                     onNewPart = onNewPart,
                     onOpenLocations = onOpenLocations,
                     onOpenCalculators = onOpenCalculators,
@@ -235,7 +235,7 @@ fun WelcomeScreen(
 private fun WelcomeActionsColumn(
     onOpenFiles: () -> Unit,
     onOpenFolder: () -> Unit,
-    onNewBoard: () -> Unit,
+    onNewProject: () -> Unit,
     onNewPart: () -> Unit,
     onOpenLocations: () -> Unit,
     onOpenCalculators: () -> Unit,
@@ -272,7 +272,7 @@ private fun WelcomeActionsColumn(
         }
 
         OutlinedButton(
-            onClick = onNewBoard,
+            onClick = onNewProject,
             modifier = Modifier.fillMaxWidth().height(44.dp),
         ) {
             Icon(
@@ -281,7 +281,7 @@ private fun WelcomeActionsColumn(
                 modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(tr("New board"))
+            Text(tr("New project"))
         }
 
         OutlinedButton(

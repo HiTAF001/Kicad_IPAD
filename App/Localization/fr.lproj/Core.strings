@@ -470,6 +470,9 @@
 "Hole walls" = "Parois des trous";
 "Holes" = "Trous";
 "Labels ({0})" = "Étiquettes ({0})";
+"The board is not empty any more" = "La carte n’est plus vide";
+"A board is 1 to 1000 mm wide and high" = "Une carte mesure de 1 à 1000 mm en largeur et en hauteur";
+"Start board" = "Commencer la carte";
 "The page must be between {0} and {1} mm wide and high" = "La largeur et la hauteur de la page doivent être comprises entre {0} et {1} mm";
 "Unknown paper size {0}" = "Format de papier inconnu {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" n'est pas un nombre valide ici";

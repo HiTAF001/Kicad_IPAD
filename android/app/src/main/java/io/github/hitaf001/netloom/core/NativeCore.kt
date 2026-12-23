@@ -72,6 +72,10 @@ object NativeCore {
 
     // ---- Board queries & picking (jni_board.cpp) --------------------------------------------
 
+    /** Nothing is on the board, or on any sheet of the schematic, yet. */
+    @JvmStatic
+    external fun boardIsBlank(board: Long): Boolean
+
     /** Returns `KP_KIND_*`: 0 PCB, 1 Gerber, 2 schematic. */
     @JvmStatic
     external fun boardKind(board: Long): Int
@@ -376,6 +380,10 @@ object NativeCore {
 
     @JvmStatic
     external fun editAddRoute(doc: Long, board: Long, route: Long)
+
+    /** Copper layers and an outline (mm) for a board that is still blank. */
+    @JvmStatic
+    external fun editStartBoard(doc: Long, board: Long, copperLayers: Int, width: Double, height: Double)
 
     /** Adds an Edge.Cuts outline: [xy] holds interleaved `x, y` pairs (2 points = rectangle, >=3 = polygon). */
     @JvmStatic
@@ -1614,6 +1622,10 @@ object NativeCore {
     /** Path (`String`) and content (`ByteArray`) of every file in turn. Throws [NetloomException]. */
     @JvmStatic
     external fun projectUnpack(data: ByteArray): Array<Any>
+
+    /** Path and content of the files of a project from scratch, as [projectUnpack] gives them. */
+    @JvmStatic
+    external fun projectNew(name: String, fallback: String): Array<Any>
 
     /** The files as one `.netloom` file; [date] is `YYYY-MM-DDThh:mm:ss`. Throws [NetloomException]. */
     @JvmStatic

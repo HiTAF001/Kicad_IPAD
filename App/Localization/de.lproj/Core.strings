@@ -470,6 +470,9 @@
 "Hole walls" = "Bohrungswände";
 "Holes" = "Bohrungen";
 "Labels ({0})" = "Beschriftungen ({0})";
+"The board is not empty any more" = "Die Platine ist nicht mehr leer";
+"A board is 1 to 1000 mm wide and high" = "Eine Platine ist 1 bis 1000 mm breit und hoch";
+"Start board" = "Platine beginnen";
 "The page must be between {0} and {1} mm wide and high" = "Breite und Höhe der Seite müssen zwischen {0} und {1} mm liegen";
 "Unknown paper size {0}" = "Unbekanntes Papierformat {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" ist hier keine gültige Zahl";

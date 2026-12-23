@@ -211,7 +211,8 @@ enum PendingAction {
     case open(URL)
     case openFiles([URL])
     case openSample(SampleBoard)
-    case newBoard(layers: Int, width: Double, height: Double)
+    case newProject(name: String)
+    case newBoard(name: String, layers: Int, width: Double, height: Double)
     case close
 }
 
@@ -581,7 +582,9 @@ final class BoardStore: ObservableObject {
     @Published var autoPanel: String?
 
     // boards from scratch and library footprints
-    @Published var showNewBoard = false
+    @Published var showNewProject = false
+    /// The next project to be shown was just made: drawing starts at once.
+    private var startsNewProject = false
     @Published var showOutline = false
     @Published var showLibrary = false
     /// The symbol library over a schematic being edited.
@@ -591,6 +594,11 @@ final class BoardStore: ObservableObject {
 
     // update PCB from schematic
     @Published var showPcbUpdate = false
+    /// Nothing is on the board yet: its layers and outline are asked for before the parts go on it.
+    @Published private(set) var pcbNeedsStart = false
+    private var symbolsWhenEditing = false
+    private var updatePcbAfterSwitch = false
+    private var updatePcbAfterRebuild = false
     @Published private(set) var pcbUpdate: PcbUpdateReport?
     @Published private(set) var pcbUpdateRunning = false
     @Published private(set) var pcbUpdateError: String?
@@ -1322,13 +1330,23 @@ final class BoardStore: ObservableObject {
                    let found = ProjectFiles.from(files: files, name: name) {
                     project = found
 
+                    // work on a project starts in the schematic: a board that nothing is on yet can wait
+                    func startsInSchematic(_ loaded: LoadedBoard) -> Bool {
+                        found.hasSchematic && loaded.isBlank
+                    }
+
                     if let board = found.board, found.isEagle {
                         outcome = .success((nil, try LoadedBoard.load(data: board.data, name: found.name)))
                     } else if let board = found.board {
                         boardURL = folder?.appendingPathComponent(board.name)
                         let doc = try BoardDocument.create(data: board.data)
                         let loaded = try LoadedBoard.load(document: doc, name: found.name, fileSize: board.data.count)
-                        outcome = .success((doc, loaded))
+
+                        if startsInSchematic(loaded) {
+                            outcome = .success((nil, try LoadedBoard.loadSchematic(files: found.schematicFiles, name: found.name)))
+                        } else {
+                            outcome = .success((doc, loaded))
+                        }
                     } else {
                         outcome = .success((nil, try LoadedBoard.loadSchematic(files: found.schematicFiles, name: found.name)))
                     }
@@ -1520,6 +1538,12 @@ final class BoardStore: ObservableObject {
                 loadSiblingRules(for: nil)
             }
 
+            if startsNewProject {
+                startsNewProject = false
+                containerPending = true // it has no file yet
+                editMode = true
+            }
+
             if let panel = pendingPanel {
                 pendingPanel = nil
                 autoPanel = panel
@@ -1533,6 +1557,7 @@ final class BoardStore: ObservableObject {
             }
 
         case .failure(let error):
+            startsNewProject = false
             pendingContainer?.removeFolder()
             pendingContainer = nil
             errorMessage = error.localizedDescription
@@ -1789,6 +1814,7 @@ final class BoardStore: ObservableObject {
         if let other = parkedView {
             parkedView = parked
             present(other)
+            continuePcbUpdate()
             return
         }
 
@@ -1830,7 +1856,9 @@ final class BoardStore: ObservableObject {
         case .success(let view):
             parkedView = parked
             present(view)
+            continuePcbUpdate()
         case .failure(let error):
+            updatePcbAfterSwitch = false
             dropCrossProbe()
             errorMessage = error.localizedDescription
         }
@@ -2018,7 +2046,9 @@ final class BoardStore: ObservableObject {
         case .open(let url): open(url: url)
         case .openFiles(let urls): open(urls: urls)
         case .openSample(let sample): openSample(sample)
-        case .newBoard(let layers, let width, let height): newBoard(layers: layers, width: width, height: height)
+        case .newProject(let name): newProject(name: name)
+        case .newBoard(let name, let layers, let width, let height):
+            newBoard(name: name, layers: layers, width: width, height: height)
         case .close: close()
         }
     }
@@ -2495,7 +2525,11 @@ final class BoardStore: ObservableObject {
             let shouldFillZones = fillZonesAfterRebuild && !loaded.isSchematic
             fillZonesAfterRebuild = false
 
-            if shouldFillZones {
+            if updatePcbAfterRebuild {
+                updatePcbAfterRebuild = false
+                pcbUpdateRunning = false
+                planPcbUpdate()
+            } else if shouldFillZones {
                 fillZones()
             } else if showFab && !loaded.isSchematic {
                 makeFabrication()
@@ -2527,6 +2561,13 @@ final class BoardStore: ObservableObject {
             pendingSchematicEdits = []
             openErcAfterRebuild = false
             fillZonesAfterRebuild = false
+
+            if updatePcbAfterRebuild {
+                updatePcbAfterRebuild = false
+                pcbUpdateRunning = false
+                showPcbUpdate = false
+            }
+
             let undone = retryAfterFailure
                 && (board?.isSchematic == true ? (schDocument?.undo() ?? false) : (document?.undo() ?? false))
 
@@ -3933,6 +3974,17 @@ final class BoardStore: ObservableObject {
     }
 
     /// Turns the shown schematic into an editable document, staying on the same sheet.
+    /// The symbol browser, as soon as the schematic can be edited.
+    func addSymbol() {
+        editMode = true
+
+        if schDocument != nil {
+            showSymbols = true
+        } else {
+            symbolsWhenEditing = editMode
+        }
+    }
+
     private func beginSchematicEditing() {
         guard schDocument == nil, let current = board, current.isSchematic, !isLoading else { return }
 
@@ -3971,6 +4023,11 @@ final class BoardStore: ObservableObject {
             present(ParkedView(board: loaded, document: nil, fileURL: nil, docState: DocumentState(doc),
                                schDocument: doc), keepLayers: true)
             editMode = true
+
+            if symbolsWhenEditing {
+                symbolsWhenEditing = false
+                showSymbols = true
+            }
 
             if schematicDemo {
                 schematicDemo = false
@@ -4662,18 +4719,51 @@ final class BoardStore: ObservableObject {
         }
     }
 
-    // MARK: - Boards from scratch and library footprints
+    // MARK: - Projects and boards from scratch, library footprints
 
-    /// Starts a new KiCad 10 board with a rectangular outline in the middle of the A4 page.
-    func newBoard(layers: Int, width: Double, height: Double) {
+    /// Starts a project as KiCad does, with an empty schematic and an empty board, and opens the schematic.
+    func newProject(name: String) {
         if unsavedEdits {
-            pendingAction = .newBoard(layers: layers, width: width, height: height)
+            pendingAction = .newProject(name: name)
             return
         }
 
         guard !isLoading else { return }
 
-        let name = String(localized: "New board")
+        isLoading = true
+        loadingName = name
+        errorMessage = nil
+
+        Task.detached(priority: .userInitiated) {
+            let outcome = Result<ProjectContainer, Error> { try ProjectContainer(newProject: name) }
+            await self.newProjectMade(outcome)
+        }
+    }
+
+    private func newProjectMade(_ outcome: Result<ProjectContainer, Error>) {
+        isLoading = false
+
+        switch outcome {
+        case .success(let made):
+            pendingContainer = made
+            startsNewProject = true
+            openFolderOrFiles(urls: [made.folder], name: made.name)
+        case .failure(let error):
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Starts a new KiCad 10 board with a rectangular outline in the middle of the A4 page.
+    func newBoard(name typed: String, layers: Int, width: Double, height: Double) {
+        if unsavedEdits {
+            pendingAction = .newBoard(name: typed, layers: layers, width: width, height: height)
+            return
+        }
+
+        guard !isLoading else { return }
+
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = trimmed.isEmpty ? String(localized: "New board") : trimmed
         isLoading = true
         loadingName = name
         errorMessage = nil
@@ -4756,6 +4846,48 @@ final class BoardStore: ObservableObject {
         project?.hasSchematic == true && document != nil && board?.isSchematic == false
     }
 
+    /// The project has both files, and one of them is on screen.
+    var canUpdatePcb: Bool {
+        canUpdateFromSchematic || (canSwitchView && isSchematicView && project?.isEagle == false)
+    }
+
+    /// "Update PCB from schematic" from either view. A board that nothing is on yet gets its layers and its
+    /// outline first.
+    func updatePcb() {
+        guard canUpdatePcb, let board else { return }
+
+        if board.isSchematic {
+            updatePcbAfterSwitch = true
+            switchView()
+        } else if board.isBlank {
+            pcbUpdateError = nil
+            pcbNeedsStart = true
+            showPcbUpdate = true
+        } else {
+            planPcbUpdate()
+        }
+    }
+
+    private func continuePcbUpdate() {
+        guard updatePcbAfterSwitch else { return }
+
+        updatePcbAfterSwitch = false
+        updatePcb()
+    }
+
+    /// The layers and the outline of a blank board, then the comparison with the schematic.
+    func startBoard(layers: Int, width: Double, height: Double) {
+        pcbNeedsStart = false
+        pcbUpdateRunning = true
+        updatePcbAfterRebuild = true
+
+        if !perform(.none, { board, doc in try board.start(copperLayers: layers, width: width, height: height, in: doc) }) {
+            updatePcbAfterRebuild = false
+            pcbUpdateRunning = false
+            showPcbUpdate = false
+        }
+    }
+
     /// Compares the project's schematic with the open board; missing footprints come from the library folder.
     func planPcbUpdate() {
         guard canUpdateFromSchematic, let project, let board, !pcbUpdateRunning, !isRebuilding else { return }
@@ -4815,6 +4947,7 @@ final class BoardStore: ObservableObject {
         if perform(.none, { board, doc in try board.apply(plan, in: doc) }) {
             showPcbUpdate = false
             closePcbUpdate()
+            editMode = true // the parts are dragged to their places next
             showToast(String(localized: "The board was updated from the schematic."), offersUndo: true)
         }
     }
@@ -4825,6 +4958,7 @@ final class BoardStore: ObservableObject {
         pcbPlan = nil
         pcbUpdate = nil
         pcbUpdateError = nil
+        pcbNeedsStart = false
     }
 
     func save() {

@@ -1,53 +1,87 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 //
-// Boards from scratch: a new board, its outline, footprints placed from a library, and
+// From scratch: a new project or board, its outline, footprints placed from a library, and
 // "Update PCB from Schematic" for a project that has both files.
 
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Layer count and outline size of a new board.
-struct NewBoardSheet: View {
-    @EnvironmentObject private var store: BoardStore
-    @Environment(\.dismiss) private var dismiss
-    @State private var layers = 2
-    @State private var width = "100"
-    @State private var height = "80"
+/// Copper layers and outline of a board that is about to begin.
+struct BoardStart {
+    var layers = 2
+    var width = "100"
+    var height = "80"
 
-    private var size: (width: Double, height: Double)? {
+    /// In mm; nil while a number is missing or out of range.
+    var size: (width: Double, height: Double)? {
         guard let w = parseMillimetres(width), let h = parseMillimetres(height),
               w >= 1, h >= 1, w <= 1000, h <= 1000 else { return nil }
 
         return (w, h)
     }
+}
+
+/// The form sections for a `BoardStart`.
+struct BoardStartFields: View {
+    @Binding var start: BoardStart
+
+    var body: some View {
+        Section {
+            Picker("Copper layers", selection: $start.layers) {
+                ForEach([2, 4, 6], id: \.self) { n in
+                    Text(verbatim: "\(n)").tag(n)
+                }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("Copper layers")
+        }
+
+        Section {
+            TextField("Width (mm)", text: $start.width)
+                .keyboardType(.decimalPad)
+            TextField("Height (mm)", text: $start.height)
+                .keyboardType(.decimalPad)
+        } header: {
+            Text("Board outline")
+        } footer: {
+            Text("A rectangle on Edge.Cuts, in the middle of the page.")
+        }
+    }
+}
+
+/// A project from scratch: its name is enough. The schematic is drawn first, the board follows from it.
+struct NewProjectSheet: View {
+    @EnvironmentObject private var store: BoardStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var boardOnly = false
+    @State private var start = BoardStart()
+    @FocusState private var naming: Bool
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Copper layers", selection: $layers) {
-                        ForEach([2, 4, 6], id: \.self) { n in
-                            Text(verbatim: "\(n)").tag(n)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    TextField("Project name", text: $name)
+                        .focused($naming)
+                        .submitLabel(.done)
                 } footer: {
-                    Text("The board is saved in KiCad 10 format.")
+                    if !boardOnly {
+                        Text("Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers.")
+                    }
                 }
 
                 Section {
-                    TextField("Width (mm)", text: $width)
-                        .keyboardType(.decimalPad)
-                    TextField("Height (mm)", text: $height)
-                        .keyboardType(.decimalPad)
-                } header: {
-                    Text("Board outline")
-                } footer: {
-                    Text("A rectangle on Edge.Cuts, in the middle of the page.")
+                    Toggle("Board only, without a schematic", isOn: $boardOnly)
+                }
+
+                if boardOnly {
+                    BoardStartFields(start: $start)
                 }
             }
-            .navigationTitle("New board")
+            .navigationTitle("New project")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -55,15 +89,67 @@ struct NewBoardSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
-                        if let size {
-                            store.newBoard(layers: layers, width: size.width, height: size.height)
+                        if !boardOnly {
+                            store.newProject(name: name)
+                        } else if let size = start.size {
+                            store.newBoard(name: name, layers: start.layers, width: size.width, height: size.height)
                         }
                         dismiss()
                     }
-                    .disabled(size == nil)
+                    .disabled(boardOnly && start.size == nil)
+                }
+            }
+            .onAppear { naming = true }
+        }
+    }
+}
+
+/// What comes next while nothing is on the sheet or on the board yet.
+struct BlankHint: View {
+    @EnvironmentObject private var store: BoardStore
+
+    private var toolIsOut: Bool {
+        store.schWireTool || store.schPlaceTool != nil || store.drawTool || store.zoneDrawTool || store.shapeDrawTool != nil
+            || store.measureMode
+    }
+
+    var body: some View {
+        if store.isSchematicView {
+            if store.canEditSchematic, !toolIsOut {
+                card(Text("The schematic is empty"), Text("Place the parts, then join their pins with wires.")) {
+                    Button {
+                        store.addSymbol()
+                    } label: {
+                        Label("Add symbol", systemImage: "plus.square.on.square")
+                    }
+                }
+            }
+        } else if store.canUpdatePcb, !toolIsOut {
+            card(Text("The board is empty"), Text("The parts come from the schematic.")) {
+                Button {
+                    store.updatePcb()
+                } label: {
+                    Label("Update PCB from schematic", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
         }
+    }
+
+    private func card(_ title: Text, _ text: Text, @ViewBuilder button: () -> some View) -> some View {
+        VStack(spacing: 10) {
+            title
+                .font(.headline)
+            text
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            button()
+                .buttonStyle(.borderedProminent)
+        }
+        .padding(18)
+        .frame(maxWidth: 320)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .padding(24)
     }
 }
 
@@ -471,11 +557,16 @@ struct PcbUpdateSheet: View {
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
     @State private var showFolderPicker = false
+    @State private var start = BoardStart()
 
     var body: some View {
         NavigationStack {
             Group {
-                if store.pcbUpdateRunning {
+                if store.pcbNeedsStart {
+                    Form {
+                        BoardStartFields(start: $start)
+                    }
+                } else if store.pcbUpdateRunning {
                     VStack(spacing: 12) {
                         ProgressView()
                         Text("Comparing the schematic with the board…")
@@ -497,10 +588,19 @@ struct PcbUpdateSheet: View {
                     Button("Close") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Update PCB") {
-                        store.applyPcbUpdate()
+                    if store.pcbNeedsStart {
+                        Button("Continue") {
+                            if let size = start.size {
+                                store.startBoard(layers: start.layers, width: size.width, height: size.height)
+                            }
+                        }
+                        .disabled(start.size == nil || !store.canEdit)
+                    } else {
+                        Button("Update PCB") {
+                            store.applyPcbUpdate()
+                        }
+                        .disabled(!(store.pcbUpdate.map { $0.changes > 0 && !$0.incomplete } ?? false) || !store.canEdit)
                     }
-                    .disabled(!(store.pcbUpdate.map { $0.changes > 0 && !$0.incomplete } ?? false) || !store.canEdit)
                 }
             }
             .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in

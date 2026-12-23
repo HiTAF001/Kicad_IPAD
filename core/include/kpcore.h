@@ -196,6 +196,10 @@ int32_t       kp_data_is_zip( const char* data, size_t length );
 kp_fab_input* kp_project_unpack( const char* data, size_t length, char* error, size_t error_size );
 /** The files as one .netloom file; date is "YYYY-MM-DDThh:mm:ss". Lives as long as files. */
 const char*   kp_project_pack( kp_fab_input* files, const char* date, size_t* length, char* error, size_t error_size );
+/** A project from scratch: <name>.kicad_pro, an empty <name>.kicad_sch and an empty <name>.kicad_pcb with
+ * two copper layers. What a file name cannot hold is taken out of the name; fallback stands in for an empty
+ * one. Free with kp_fab_input_free. */
+kp_fab_input* kp_project_new( const char* name, const char* fallback );
 /** What KiCad would miss in these files (sheets, libraries, models, names), one line each; "" when
  * nothing. Lives as long as files. */
 const char*   kp_project_check( kp_fab_input* files );
@@ -984,6 +988,13 @@ int32_t kp_edit_update_from_schematic( kp_doc* doc, const kp_board* board, const
  * text; the app reads the files). Placing works on KiCad 8, 9 and 10 boards.
  */
 kp_doc* kp_doc_create_new_board( int32_t copper_layers, char* error, size_t error_size );
+
+/** 1 while nothing is on the board, or on any sheet of the schematic. */
+int32_t kp_board_is_blank( const kp_board* board );
+/** The copper layers (2..32) and a width x height mm outline in the middle of the page, for a board that is
+ *  still blank; one undo step. */
+int32_t kp_edit_start_board( kp_doc* doc, const kp_board* board, int32_t copper_layers, double width, double height,
+                             char* error, size_t error_size );
 
 /** Board outline: 2 points (x0 y0 x1 y1) = rectangle, 3 or more = closed polygon. */
 int32_t kp_edit_add_outline( kp_doc* doc, const kp_board* board, const double* xy, int32_t point_count,

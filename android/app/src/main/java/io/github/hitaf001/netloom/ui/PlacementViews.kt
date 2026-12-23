@@ -23,10 +23,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -50,15 +52,18 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -90,8 +95,9 @@ fun PlacementDialog(
     onChooseLibraryFolder: () -> Unit,
 ) {
     when (state.placementSheet) {
-        PlacementSheet.NEW_BOARD -> NewBoardDialog(
-            onCreate = viewModel::newBoard,
+        PlacementSheet.NEW_PROJECT -> NewProjectDialog(
+            onProject = viewModel::newProject,
+            onBoard = viewModel::newBoard,
             onCancel = viewModel::closePlacement,
         )
         PlacementSheet.OUTLINE -> OutlineDialog(viewModel = viewModel)
@@ -170,52 +176,102 @@ private fun FormNote(text: String) {
     )
 }
 
-/** Layer count and outline size of a new board. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Copper layers and outline of a board that is about to begin. */
+class BoardStart(layers: Int = 2, width: String = "100", height: String = "80") {
+    var layers by mutableIntStateOf(layers)
+    var width by mutableStateOf(width)
+    var height by mutableStateOf(height)
+
+    /** In mm; null while a number is missing or out of range. */
+    val size: Pair<Double, Double>?
+        get() {
+            val w = parseMillimetres(width)?.takeIf { it in 1.0..1000.0 } ?: return null
+            val h = parseMillimetres(height)?.takeIf { it in 1.0..1000.0 } ?: return null
+            return w to h
+        }
+
+    companion object {
+        val Saver = listSaver<BoardStart, String>(
+            save = { listOf(it.layers.toString(), it.width, it.height) },
+            restore = { BoardStart(it[0].toInt(), it[1], it[2]) },
+        )
+    }
+}
+
+/** The form fields for a [BoardStart]. */
 @Composable
-private fun NewBoardDialog(onCreate: (Int, Double, Double) -> Unit, onCancel: () -> Unit) {
-    var layers by rememberSaveable { mutableIntStateOf(2) }
-    var width by rememberSaveable { mutableStateOf("100") }
-    var height by rememberSaveable { mutableStateOf("80") }
-    val w = parseMillimetres(width)?.takeIf { it in 1.0..1000.0 }
-    val h = parseMillimetres(height)?.takeIf { it in 1.0..1000.0 }
+fun BoardStartFields(start: BoardStart) {
+    Text(tr("Copper layers"), style = MaterialTheme.typography.labelLarge)
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        COPPER_LAYER_CHOICES.forEachIndexed { i, n ->
+            SegmentedButton(
+                selected = start.layers == n,
+                onClick = { start.layers = n },
+                shape = SegmentedButtonDefaults.itemShape(index = i, count = COPPER_LAYER_CHOICES.size),
+            ) {
+                Text("$n")
+            }
+        }
+    }
+    Text(
+        text = tr("Board outline"),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(top = 6.dp),
+    )
+    MillimetreField(tr("Width (mm)"), start.width) { start.width = it }
+    MillimetreField(tr("Height (mm)"), start.height) { start.height = it }
+    FormNote(tr("A rectangle on Edge.Cuts, in the middle of the page."))
+}
+
+/** A project from scratch: its name is enough. The schematic is drawn first, the board follows from it. */
+@Composable
+private fun NewProjectDialog(
+    onProject: (String) -> Unit,
+    onBoard: (String, Int, Double, Double) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var boardOnly by rememberSaveable { mutableStateOf(false) }
+    val start = rememberSaveable(saver = BoardStart.Saver) { BoardStart() }
+    val size = start.size
 
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(tr("New board")) },
+        title = { Text(tr("New project")) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(tr("Copper layers"), style = MaterialTheme.typography.labelLarge)
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    COPPER_LAYER_CHOICES.forEachIndexed { i, n ->
-                        SegmentedButton(
-                            selected = layers == n,
-                            onClick = { layers = n },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = COPPER_LAYER_CHOICES.size),
-                        ) {
-                            Text("$n")
-                        }
-                    }
-                }
-                FormNote(tr("The board is saved in KiCad 10 format."))
-
-                Text(
-                    text = tr("Board outline"),
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(top = 6.dp),
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(tr("Project name")) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                MillimetreField(tr("Width (mm)"), width) { width = it }
-                MillimetreField(tr("Height (mm)"), height) { height = it }
-                FormNote(tr("A rectangle on Edge.Cuts, in the middle of the page."))
+                if (!boardOnly) {
+                    FormNote(
+                        tr("Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers."),
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = boardOnly, role = Role.Switch) { boardOnly = it },
+                ) {
+                    Text(tr("Board only, without a schematic"), modifier = Modifier.weight(1f))
+                    Switch(checked = boardOnly, onCheckedChange = null)
+                }
+                if (boardOnly) BoardStartFields(start)
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { if (w != null && h != null) onCreate(layers, w, h) },
-                enabled = w != null && h != null,
+                onClick = { if (!boardOnly) onProject(name) else if (size != null) onBoard(name, start.layers, size.first, size.second) },
+                enabled = !boardOnly || size != null,
             ) {
                 Text(tr("Create"))
             }
@@ -224,6 +280,41 @@ private fun NewBoardDialog(onCreate: (Int, Double, Double) -> Unit, onCancel: ()
             TextButton(onClick = onCancel) { Text(tr("Cancel")) }
         },
     )
+}
+
+/** What comes next while nothing is on the sheet or on the board yet. */
+@Composable
+fun BlankHint(state: BoardUiState, onAddSymbol: () -> Unit, onUpdatePcb: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
+        shadowElevation = 4.dp,
+        modifier = modifier.padding(24.dp).widthIn(max = 320.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(18.dp),
+        ) {
+            Text(
+                text = if (state.isSchematicView) tr("The schematic is empty") else tr("The board is empty"),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = if (state.isSchematicView) {
+                    tr("Place the parts, then join their pins with wires.")
+                } else {
+                    tr("The parts come from the schematic.")
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Button(onClick = if (state.isSchematicView) onAddSymbol else onUpdatePcb) {
+                Text(if (state.isSchematicView) tr("Add symbol") else tr("Update PCB from schematic"))
+            }
+        }
+    }
 }
 
 /** A rectangular board outline added to the open board. */

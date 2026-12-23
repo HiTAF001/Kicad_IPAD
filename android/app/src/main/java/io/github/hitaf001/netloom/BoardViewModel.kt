@@ -242,7 +242,7 @@ data class ShapeSheetState(
 
 /** Dialogs for boards from scratch, new parts and locations. */
 enum class PlacementSheet {
-    NEW_BOARD,
+    NEW_PROJECT,
     OUTLINE,
     LIBRARY,
     NEW_PART,
@@ -386,7 +386,8 @@ sealed interface PendingAction {
     ) : PendingAction
     data class OpenSample(val sample: SampleBoard) : PendingAction
     class OpenGerber(val name: String, val zipBytes: ByteArray) : PendingAction
-    data class NewBoard(val layers: Int, val width: Double, val height: Double) : PendingAction
+    data class NewProject(val name: String) : PendingAction
+    data class NewBoard(val name: String, val layers: Int, val width: Double, val height: Double) : PendingAction
     data object CloseProject : PendingAction
 }
 
@@ -516,6 +517,8 @@ data class BoardUiState(
     /** Asks the UI for a folder (`OpenDocumentTree`) that takes every sheet file. */
     val saveFolderRequest: Int? = null,
     val pcbUpdateShown: Boolean = false,
+    /** Nothing is on the board yet: its layers and outline are asked for before the parts go on it. */
+    val pcbNeedsStart: Boolean = false,
     val pcbUpdateRunning: Boolean = false,
     val pcbUpdate: PcbUpdateReport? = null,
     val pcbUpdateError: String? = null,
@@ -597,6 +600,16 @@ data class BoardUiState(
             val type = schematicEditItem?.itemType ?: return false
             return type == ItemType.SCH_SYMBOL || type == ItemType.SCH_LABEL
         }
+
+    /** The project has both files, and one of them is on screen. */
+    val canUpdatePcb: Boolean
+        get() = canUpdateFromSchematic || (canSwitchView && isSchematicView && project?.isEagle == false)
+
+    /** What comes next while nothing is on the sheet or on the board yet; out of the way of a tool in use. */
+    val showsBlankHint: Boolean
+        get() = board?.isBlank == true && !isLoading && !isRebuilding && !measureMode && !drawTool && !zoneDrawTool &&
+            shapeDrawTool == null && !schematicWireTool && schematicPlaceTool == null &&
+            (if (isSchematicView) canEditSchematic else canUpdatePcb)
 
     val canSwitchView: Boolean
         get() = project?.hasBoard == true && project.hasSchematic && board != null &&
@@ -986,6 +999,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     private var activeZoneFill: ZoneFillHandle? = null
     private var zoneFillCancelled: Boolean = false
     private var fillZonesAfterRebuild: Boolean = false
+    private var updatePcbAfterSwitch: Boolean = false
+    private var updatePcbAfterRebuild: Boolean = false
+    private var symbolsWhenEditing: Boolean = false
 
     // DRC and fabrication rules / export state
     private var projectRules: ByteArray? = null
@@ -1506,7 +1522,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun parsePlacementSheet(raw: String?): PlacementSheet? = when (raw?.lowercase(Locale.ROOT)) {
-        "newboard" -> PlacementSheet.NEW_BOARD
+        "newboard" -> PlacementSheet.NEW_PROJECT
         "outline" -> PlacementSheet.OUTLINE
         "library" -> PlacementSheet.LIBRARY
         "newpart" -> PlacementSheet.NEW_PART
@@ -1864,9 +1880,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             return null
         }
 
+        return openedFolder(opened)
+    }
+
+    /** Reads the project in a working folder; the folder goes when that fails. Background thread. */
+    private fun openedFolder(opened: ProjectContainer): OpenedFolder {
         try {
             val read = FileReader.readProjectTreeWithUris(app, opened.folderUri)
-            val project = read?.let { ProjectFiles.from(it.files, name) }
+            val project = read?.let { ProjectFiles.from(it.files, opened.name) }
                 ?: throw NetloomException(app.tr("The file could not be opened."))
             return OpenedFolder(
                 container = opened,
@@ -2204,7 +2225,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     doc.close()
                     throw t
                 }
-                LoadedPayload(board, doc)
+                // work on a project starts in the schematic: a board that nothing is on yet can wait
+                if (board.isBlank && project.hasSchematic) {
+                    board.close()
+                    doc.close()
+                    LoadedPayload(LoadedBoard.loadSchematic(project.schematicFiles, root = -1, name = project.name), null)
+                } else {
+                    LoadedPayload(board, doc)
+                }
             }
             else ->
                 LoadedPayload(LoadedBoard.loadSchematic(project.schematicFiles, root = -1, name = project.name), null)
@@ -2652,6 +2680,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (other != null) {
             parkedView = parked
             presentView(other, project = project, keepLayers = false)
+            continuePcbUpdate()
             return
         }
 
@@ -2701,7 +2730,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     docState = payload.document?.state() ?: DocumentState(),
                 )
                 presentView(nextView, project = project, keepLayers = false)
+                continuePcbUpdate()
             }.onFailure { error ->
+                updatePcbAfterSwitch = false
                 pendingCross = null
                 _uiState.update {
                     it.copy(
@@ -3360,7 +3391,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
             is PendingAction.OpenSample -> openSample(action.sample)
             is PendingAction.OpenGerber -> openGerberZip(action.name, action.zipBytes)
-            is PendingAction.NewBoard -> newBoard(action.layers, action.width, action.height)
+            is PendingAction.NewProject -> newProject(action.name)
+            is PendingAction.NewBoard -> newBoard(action.name, action.layers, action.width, action.height)
             PendingAction.CloseProject -> closeProject()
         }
     }
@@ -4394,6 +4426,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             if (shouldFillZones) {
                 fillZones()
             }
+            if (updatePcbAfterRebuild) {
+                updatePcbAfterRebuild = false
+                _uiState.update { it.copy(pcbUpdateRunning = false) }
+                planPcbUpdate()
+            }
 
             val nextEdit = pendingSchematicEdits.removeFirstOrNull()
             if (nextEdit != null) {
@@ -4412,6 +4449,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             openErcAfterRebuild = false
             fillZonesAfterRebuild = false
             _uiState.update { it.copy(isRebuilding = false, dragPreview = null) }
+            if (updatePcbAfterRebuild) {
+                updatePcbAfterRebuild = false
+                closePcbUpdate()
+            }
             val msg = localizeError(error, app.tr("The board could not be built."))
             showToast(app.tr("The board could not be updated: %@", msg), isError = true)
 
@@ -5336,6 +5377,10 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 current.close()
                 setEditMode(true)
 
+                if (symbolsWhenEditing) {
+                    symbolsWhenEditing = false
+                    openPlacement(PlacementSheet.SYMBOLS)
+                }
                 if (schematicDemo) {
                     schematicDemo = false
                     runSchematicDemo()
@@ -6105,6 +6150,52 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Update PCB from schematic (Phase 6) ------------------------------------------------
 
+    /**
+     * "Update PCB from schematic" from either view. A board that nothing is on yet gets its layers and its
+     * outline first.
+     */
+    fun updatePcb() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        if (!state.canUpdatePcb) return
+        when {
+            board.isSchematic -> {
+                updatePcbAfterSwitch = true
+                switchView()
+            }
+            board.isBlank -> {
+                dropPcbPlan()
+                _uiState.update {
+                    it.copy(
+                        pcbUpdateShown = true,
+                        pcbNeedsStart = true,
+                        pcbUpdate = null,
+                        pcbUpdateError = null,
+                        activePanel = null,
+                        activeEditSheet = null,
+                    )
+                }
+            }
+            else -> planPcbUpdate()
+        }
+    }
+
+    private fun continuePcbUpdate() {
+        if (!updatePcbAfterSwitch) return
+        updatePcbAfterSwitch = false
+        updatePcb()
+    }
+
+    /** The layers and the outline of a blank board, then the comparison with the schematic. */
+    fun startBoard(layers: Int, width: Double, height: Double) {
+        updatePcbAfterRebuild = true
+        if (perform(Reselect.None) { board, doc -> board.start(layers, width, height, doc) }) {
+            _uiState.update { it.copy(pcbNeedsStart = false, pcbUpdateRunning = true) }
+        } else {
+            updatePcbAfterRebuild = false
+        }
+    }
+
     /** Compares the project's schematic (with its unsaved edits) with the open board. */
     fun planPcbUpdate() {
         val state = _uiState.value
@@ -6194,7 +6285,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     fun closePcbUpdate() {
         dropPcbPlan()
         _uiState.update {
-            it.copy(pcbUpdateShown = false, pcbUpdateRunning = false, pcbUpdate = null, pcbUpdateError = null)
+            it.copy(
+                pcbUpdateShown = false,
+                pcbNeedsStart = false,
+                pcbUpdateRunning = false,
+                pcbUpdate = null,
+                pcbUpdateError = null,
+            )
         }
     }
 
@@ -6462,16 +6559,54 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (!placed) focusAfterRebuild = false
     }
 
-    /** A new board with a rectangular outline in the middle of the page, opened for editing. */
-    fun newBoard(layers: Int, width: Double, height: Double) {
+    /** A project as KiCad starts one, with an empty schematic and an empty board; the schematic opens for editing. */
+    fun newProject(typed: String) {
         closePlacement()
         if (_uiState.value.unsavedEdits) {
-            _uiState.update { it.copy(pendingAction = PendingAction.NewBoard(layers, width, height)) }
+            _uiState.update { it.copy(pendingAction = PendingAction.NewProject(typed)) }
             return
         }
         if (_uiState.value.isLoading || _uiState.value.isSaving) return
 
-        val name = app.tr("New board")
+        startLoad(typed.ifBlank { app.tr("New project") })
+        viewModelScope.launch {
+            var opened: OpenedFolder? = null
+            val result = loadOnBackground {
+                val made = openedFolder(ProjectContainer.newProject(app, typed))
+                opened = made
+                made.payload
+            }
+            finishLoad(
+                result = result,
+                fileUri = opened?.boardUri,
+                fileWritable = opened?.boardUri != null,
+                project = opened?.project,
+                folderUri = opened?.container?.folderUri,
+                fileUris = opened?.uris.orEmpty(),
+                newContainer = opened?.container,
+            )
+            if (result.isSuccess && _uiState.value.board != null) {
+                noteProjectWritten() // it has no file yet
+                setEditMode(true)
+            }
+        }
+    }
+
+    /** The symbol browser, as soon as the schematic can be edited. */
+    fun openSymbolsWhenReady() {
+        if (schDocument != null) openPlacement(PlacementSheet.SYMBOLS) else symbolsWhenEditing = true
+    }
+
+    /** A new board with a rectangular outline in the middle of the page, opened for editing. */
+    fun newBoard(typed: String, layers: Int, width: Double, height: Double) {
+        closePlacement()
+        if (_uiState.value.unsavedEdits) {
+            _uiState.update { it.copy(pendingAction = PendingAction.NewBoard(typed, layers, width, height)) }
+            return
+        }
+        if (_uiState.value.isLoading || _uiState.value.isSaving) return
+
+        val name = typed.trim().ifEmpty { app.tr("New board") }
         startLoad(name)
         viewModelScope.launch {
             val result = loadOnBackground {
@@ -6669,7 +6804,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     /** CI screenshot: a new board with one of the bundled footprints placed on it. */
     private fun runNewBoardDemo() {
-        newBoard(layers = 2, width = 60.0, height = 40.0)
+        newBoard(typed = "", layers = 2, width = 60.0, height = 40.0)
         viewModelScope.launch {
             val footprint = withContext(Dispatchers.IO) {
                 val examples = library.state().libraries.first { it.origin == FootprintOrigin.EXAMPLES }

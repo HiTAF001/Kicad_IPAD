@@ -470,6 +470,9 @@
 "Hole walls" = "Hole walls";
 "Holes" = "Holes";
 "Labels ({0})" = "Labels ({0})";
+"The board is not empty any more" = "The board is not empty any more";
+"A board is 1 to 1000 mm wide and high" = "A board is 1 to 1000 mm wide and high";
+"Start board" = "Start board";
 "The page must be between {0} and {1} mm wide and high" = "The page must be between {0} and {1} mm wide and high";
 "Unknown paper size {0}" = "Unknown paper size {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" is not a valid number here";

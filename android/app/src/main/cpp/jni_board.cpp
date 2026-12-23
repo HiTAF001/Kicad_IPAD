@@ -150,6 +150,13 @@ JNI_FN( void, freeBoard )( JNIEnv*, jclass, jlong aBoard )
 }
 
 
+JNI_FN( jboolean, boardIsBlank )( JNIEnv*, jclass, jlong aBoard )
+{
+    const kp_board* b = boardPtr( aBoard );
+    return b && kp_board_is_blank( b ) ? JNI_TRUE : JNI_FALSE;
+}
+
+
 JNI_FN( jint, boardKind )( JNIEnv*, jclass, jlong aBoard )
 {
     const kp_board* b = boardPtr( aBoard );

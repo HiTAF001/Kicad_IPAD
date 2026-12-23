@@ -155,6 +155,11 @@ struct ContentView: View {
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
 
+                    if let board = store.board, !board.isFabrication, board.isBlank, !store.isLoading {
+                        BlankHint()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+
                     if store.isGroup, !store.measureMode, !store.show3D {
                         GroupCard()
                             .padding(12)
@@ -253,7 +258,7 @@ struct ContentView: View {
                         .zIndex(5)
                     }
                 } else {
-                    WelcomeView(openFile: { showImporter = true }, newBoard: { store.showNewBoard = true },
+                    WelcomeView(openFile: { showImporter = true }, newProject: { store.showNewProject = true },
                                 openLocations: { showLocations = true }, openCalculators: { showCalculators = true })
                 }
 
@@ -392,8 +397,8 @@ struct ContentView: View {
                 StepSheet()
                     .environmentObject(store)
             }
-            .sheet(isPresented: $store.showNewBoard) {
-                NewBoardSheet()
+            .sheet(isPresented: $store.showNewProject) {
+                NewProjectSheet()
                     .environmentObject(store)
             }
             .fullScreenCover(item: $store.partRequest) { request in
@@ -642,9 +647,9 @@ struct ContentView: View {
         }
 
         Button {
-            store.showNewBoard = true
+            store.showNewProject = true
         } label: {
-            Label("New board", systemImage: "doc.badge.plus")
+            Label("New project", systemImage: "doc.badge.plus")
         }
 
         if store.canMakeProjectFile {
@@ -765,12 +770,12 @@ struct ContentView: View {
 
             Spacer(minLength: 8)
 
-            if store.canUpdateFromSchematic, !isNarrow {
+            if store.canUpdatePcb, !isNarrow {
                 NamedIconButton(String(localized: "Update PCB from schematic"),
                                 systemImage: "arrow.triangle.2.circlepath") {
-                    store.planPcbUpdate()
+                    store.updatePcb()
                 }
-                .disabled(!store.canEdit)
+                .disabled(!store.isSchematicView && !store.canEdit)
             }
 
             if !store.isViewOnly || store.canEditSchematic {
@@ -860,13 +865,13 @@ struct ContentView: View {
             }
 
             Section("Tools") {
-                if store.canUpdateFromSchematic, isNarrow {
+                if store.canUpdatePcb, isNarrow {
                     Button {
-                        store.planPcbUpdate()
+                        store.updatePcb()
                     } label: {
                         Label("Update PCB from schematic", systemImage: "arrow.triangle.2.circlepath")
                     }
-                    .disabled(!store.canEdit)
+                    .disabled(!store.isSchematicView && !store.canEdit)
                 }
 
                 if !store.isViewOnly {
@@ -1142,7 +1147,7 @@ struct WelcomeView: View {
     @EnvironmentObject private var store: BoardStore
     @EnvironmentObject private var locations: LocationStore
     let openFile: () -> Void
-    let newBoard: () -> Void
+    let newProject: () -> Void
     let openLocations: () -> Void
     let openCalculators: () -> Void
 
@@ -1174,8 +1179,8 @@ struct WelcomeView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Button(action: newBoard) {
-                    Label("New board", systemImage: "doc.badge.plus")
+                Button(action: newProject) {
+                    Label("New project", systemImage: "doc.badge.plus")
                         .frame(maxWidth: 360)
                 }
                 .buttonStyle(.bordered)

@@ -470,6 +470,9 @@
 "Hole walls" = "Delik duvarları";
 "Holes" = "Delikler";
 "Labels ({0})" = "Etiketler ({0})";
+"The board is not empty any more" = "Kart artık boş değil";
+"A board is 1 to 1000 mm wide and high" = "Kartın eni ve boyu 1 ile 1000 mm arasında olur";
+"Start board" = "Kartı başlat";
 "The page must be between {0} and {1} mm wide and high" = "Sayfanın eni ve boyu {0} ile {1} mm arasında olmalı";
 "Unknown paper size {0}" = "Bilinmeyen kâğıt boyutu {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" burada geçerli bir sayı değil";

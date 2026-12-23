@@ -469,6 +469,9 @@ The library file is damaged.	El archivo de biblioteca está dañado.
 Hole walls	Paredes de taladros
 Holes	Taladros
 Labels ({0})	Etiquetas ({0})
+The board is not empty any more	La placa ya no está vacía
+A board is 1 to 1000 mm wide and high	Una placa mide de 1 a 1000 mm de ancho y de alto
+Start board	Empezar la placa
 The page must be between {0} and {1} mm wide and high	El ancho y el alto de la página deben estar entre {0} y {1} mm
 Unknown paper size {0}	Tamaño de papel desconocido {0}
 "{0}" is not a valid number here	"{0}" no es un número válido aquí

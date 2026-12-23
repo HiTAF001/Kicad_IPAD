@@ -237,6 +237,7 @@
 "Core version %@" = "코어 버전 %@";
 "Open" = "열기";
 "Projects and locations" = "프로젝트 및 위치";
+"New project" = "새 프로젝트";
 "Project in one file" = "한 파일로 된 프로젝트";
 "From package dimensions" = "패키지 치수에서";
 "Empty footprint" = "빈 풋프린트";
@@ -743,8 +744,12 @@
 "Bare copper" = "노출된 동박";
 "Opening in the solder mask" = "솔더 마스크 개구부";
 "Leave out specks under" = "이보다 작은 점 제외";
-"The board is saved in KiCad 10 format." = "보드는 KiCad 10 형식으로 저장됩니다.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "페이지 가운데 Edge.Cuts 위의 사각형입니다.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "빈 회로도에서 시작합니다. 부품을 배치하고 배선하세요. 그런 다음 ‘회로도에서 보드 업데이트’가 부품을 보드에 올리고 보드의 크기와 레이어를 묻습니다.";
+"The schematic is empty" = "회로도가 비어 있습니다";
+"Place the parts, then join their pins with wires." = "부품을 배치한 다음 핀을 와이어로 연결하세요.";
+"The board is empty" = "보드가 비어 있습니다";
+"The parts come from the schematic." = "부품은 회로도에서 가져옵니다.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts에 사각형을 추가합니다. 기존 외곽선을 바꾸려면 먼저 선택해서 삭제하세요.";
 "Choose footprint" = "풋프린트 선택";
 "Folder: %@" = "폴더: %@";
@@ -768,13 +773,16 @@
 "Create" = "만들기";
 "Choose" = "선택";
 "Place" = "배치";
+"Continue" = "계속";
 "Update PCB" = "보드 업데이트";
 "Width (mm)" = "너비 (mm)";
 "Height (mm)" = "높이 (mm)";
+"Project name" = "프로젝트 이름";
 "Left edge X (mm)" = "왼쪽 가장자리 X (mm)";
 "Top edge Y (mm)" = "위쪽 가장자리 Y (mm)";
 "Search footprints" = "풋프린트 검색";
 "Rotation" = "회전";
+"Board only, without a schematic" = "보드만 (회로도 없음)";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "이메일 주소와 세션이 이 계정으로 받은 라이선스와 함께 라이선스 서버에서 삭제됩니다. App Store 구입에는 영향이 없습니다.";
 "Buy Netloom Pro" = "Netloom Pro 구입";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "한 파일로 저장";
 "Save as a KiCad folder" = "KiCad 폴더로 저장";
 "KiCad would miss this" = "KiCad에서 빠지는 항목";
+"Project" = "프로젝트";
 "The folder could not be linked." = "폴더를 연결할 수 없습니다.";
 "Opened from the Files app" = "파일 앱에서 열림";
 "The folder could not be read." = "폴더를 읽을 수 없습니다.";

@@ -38,6 +38,8 @@ class LoadedBoard private constructor(
     val slots: List<LayerSlot>
     val bounds: BoardBounds
     val hasContent: Boolean
+    /** Nothing is on the board, or on any sheet of the schematic, yet. */
+    val isBlank: Boolean
     val vertexBytes: Long
     val indexBytes: Long
     val warnings: List<String>
@@ -67,6 +69,7 @@ class LoadedBoard private constructor(
         try {
             kind = BoardKind.fromRaw(NativeCore.boardKind(handle))
             isFabrication = kind == BoardKind.GERBER
+            isBlank = !isFabrication && NativeCore.boardIsBlank(handle)
             background = NativeCore.background(handle)
             stats = BoardStats.fromArray(NativeCore.boardStats(handle))
 
@@ -549,6 +552,13 @@ class LoadedBoard private constructor(
             first = NativeCore.editPaste(doc, board, text, at.x, at.y)?.getOrNull(1) ?: -1
         }
         return first
+    }
+
+    /** Copper layers and a rectangular outline (mm) for a board that is still blank; one undo step. */
+    fun start(copperLayers: Int, width: Double, height: Double, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            NativeCore.editStartBoard(doc, board, copperLayers, width, height)
+        }
     }
 
     /** Adds an Edge.Cuts outline: two points are the corners of a rectangle, more are a polygon. */

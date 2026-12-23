@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -20,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,12 +45,14 @@ private val UpToDateGreen = Color(0xFF2E7D32)
 @Composable
 fun PcbUpdatePanel(
     state: BoardUiState,
+    onStart: (Int, Double, Double) -> Unit,
     onApply: () -> Unit,
     onClose: () -> Unit,
     onChooseLibraryFolder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val report = state.pcbUpdate
+    val start = rememberSaveable(saver = BoardStart.Saver) { BoardStart() }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -69,17 +74,37 @@ fun PcbUpdatePanel(
                     .weight(1f)
                     .padding(horizontal = 8.dp),
             )
-            TextButton(
-                onClick = onApply,
-                enabled = report != null && report.changes > 0 && !report.incomplete && state.canEdit,
-            ) {
-                Text(tr("Update PCB"))
+            if (state.pcbNeedsStart) {
+                val size = start.size
+                TextButton(
+                    onClick = { if (size != null) onStart(start.layers, size.first, size.second) },
+                    enabled = size != null && state.canEdit,
+                ) {
+                    Text(tr("Continue"))
+                }
+            } else {
+                TextButton(
+                    onClick = onApply,
+                    enabled = report != null && report.changes > 0 && !report.incomplete && state.canEdit,
+                ) {
+                    Text(tr("Update PCB"))
+                }
             }
         }
         HorizontalDivider()
 
         val error = state.pcbUpdateError
         when {
+            state.pcbNeedsStart -> Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                BoardStartFields(start)
+            }
+
             state.pcbUpdateRunning -> Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -470,6 +470,9 @@
 "Hole walls" = "Стенки отверстий";
 "Holes" = "Отверстия";
 "Labels ({0})" = "Подписи ({0})";
+"The board is not empty any more" = "Плата уже не пуста";
+"A board is 1 to 1000 mm wide and high" = "Ширина и высота платы — от 1 до 1000 мм";
+"Start board" = "Начать плату";
 "The page must be between {0} and {1} mm wide and high" = "Ширина и высота страницы должны быть от {0} до {1} мм";
 "Unknown paper size {0}" = "Неизвестный размер листа {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" здесь не является допустимым числом";

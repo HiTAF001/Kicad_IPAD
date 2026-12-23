@@ -470,6 +470,9 @@
 "Hole walls" = "Pareti dei fori";
 "Holes" = "Fori";
 "Labels ({0})" = "Etichette ({0})";
+"The board is not empty any more" = "La scheda non è più vuota";
+"A board is 1 to 1000 mm wide and high" = "Una scheda misura da 1 a 1000 mm in larghezza e altezza";
+"Start board" = "Inizia la scheda";
 "The page must be between {0} and {1} mm wide and high" = "Larghezza e altezza della pagina devono essere tra {0} e {1} mm";
 "Unknown paper size {0}" = "Formato carta sconosciuto {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" non è un numero valido qui";

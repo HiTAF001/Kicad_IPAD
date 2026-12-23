@@ -24,10 +24,13 @@ object ProjectArchive {
 
     fun isZip(data: ByteArray): Boolean = NativeCore.dataIsZip(data)
 
-    fun unpack(data: ByteArray): List<NamedFile> {
-        val flat = NativeCore.projectUnpack(data)
-        return List(flat.size / 2) { i -> NamedFile(name = flat[i * 2] as String, data = flat[i * 2 + 1] as ByteArray) }
-    }
+    fun unpack(data: ByteArray): List<NamedFile> = named(NativeCore.projectUnpack(data))
+
+    /** The files of a project from scratch: settings, an empty schematic and an empty board. */
+    fun newProject(name: String, fallback: String): List<NamedFile> = named(NativeCore.projectNew(name, fallback))
+
+    private fun named(flat: Array<Any>): List<NamedFile> =
+        List(flat.size / 2) { i -> NamedFile(name = flat[i * 2] as String, data = flat[i * 2 + 1] as ByteArray) }
 
     fun pack(files: List<NamedFile>): ByteArray {
         val date = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date())
@@ -108,8 +111,16 @@ class ProjectContainer private constructor(
         fun isProjectFile(name: String): Boolean = name.lowercase(Locale.ROOT).endsWith(".$EXTENSION")
 
         /** Unpacks a file into a new working folder. */
-        fun unpack(context: Context, data: ByteArray, uri: Uri?, name: String): ProjectContainer {
-            val files = ProjectArchive.unpack(data)
+        fun unpack(context: Context, data: ByteArray, uri: Uri?, name: String): ProjectContainer =
+            create(context, ProjectArchive.unpack(data), uri, name)
+
+        /** A project from scratch; it gets a file of its own when it is saved. */
+        fun newProject(context: Context, typed: String): ProjectContainer {
+            val files = ProjectArchive.newProject(typed, context.tr("Project"))
+            return create(context, files, null, ProjectFiles.fileStem(files.first().name))
+        }
+
+        private fun create(context: Context, files: List<NamedFile>, uri: Uri?, name: String): ProjectContainer {
             val work = UUID.randomUUID().toString()
             val folder = File(root(context), work)
 

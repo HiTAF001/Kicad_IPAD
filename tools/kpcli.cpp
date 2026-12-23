@@ -1682,6 +1682,15 @@ static int cmdEdit( int argc, char** argv )
                     argv[i + 5], argv[i + 6], ok ? "ok" : "FAILED", err );
             i += 7;
         }
+        else if( op == "startboard" && i + 2 < argc )
+        {
+            // startboard LAYERS WIDTH HEIGHT (of a board that nothing is on yet)
+            const int    count = atoi( argv[i] );
+            const double w = atof( argv[i + 1] ), h = atof( argv[i + 2] );
+            i += 3;
+            ok = kp_edit_start_board( doc, b, count, w, h, err, sizeof( err ) );
+            printf( "startboard %d layers %g x %g: %s %s\n", count, w, h, ok ? "ok" : "FAILED", err );
+        }
         else if( op == "outline" && i < argc )
         {
             // outline N x0 y0 x1 y1 ... (2 points = rectangle)
@@ -3474,6 +3483,94 @@ static int cmdProject( int argc, char** argv )
 
     kp_fab_input_free( files );
     return result;
+}
+
+
+/// kpcli newproject <folder> <name>: writes the files of a new project into the folder.
+static int cmdNewProject( const char* aFolder, const char* aName )
+{
+    kp_fab_input* files = kp_project_new( aName, "Project" );
+
+    for( int32_t i = 0; i < kp_fab_input_count( files ); ++i )
+    {
+        size_t                      length = 0;
+        const char*                 content = kp_fab_input_data( files, i, &length );
+        const std::filesystem::path path = std::filesystem::path( aFolder ) / std::filesystem::u8path( kp_fab_input_name( files, i ) );
+
+        std::filesystem::create_directories( path.parent_path() );
+        std::ofstream( path, std::ios::binary ).write( content, (std::streamsize) length );
+        printf( "%s\n", kp_fab_input_name( files, i ) );
+    }
+
+    kp_fab_input_free( files );
+    return 0;
+}
+
+
+/// kpcli newprojecttest: a project from scratch, up to the board's layers and outline.
+static int cmdNewProjectTest()
+{
+    int  failed = 0;
+    char err[512] = { 0 };
+
+    auto check = [&]( bool aOk, const std::string& aWhat )
+    {
+        if( !aOk )
+        {
+            printf( "FAILED: %s %s\n", aWhat.c_str(), err );
+            ++failed;
+        }
+    };
+
+    static const char* names[][2] = { { "Lamp", "Lamp" }, { "  my/board:2. ", "my_board_2" }, { "", "Proje" }, { "///", "Proje" },
+                                      { "..", "Proje" }, { "\xC4\xB1\xC5\x9F\xC4\xB1k", "\xC4\xB1\xC5\x9F\xC4\xB1k" }, { "a\"b\nc", "a_b_c" } };
+
+    for( const auto& [typed, wanted] : names )
+    {
+        kp_fab_input*     files = kp_project_new( typed, "Proje" );
+        const std::string got = kp_fab_input_name( files, 0 );
+        check( got == std::string( wanted ) + ".kicad_pro", "name [" + std::string( typed ) + "] gives [" + got + "]" );
+        kp_fab_input_free( files );
+    }
+
+    kp_fab_input* files = kp_project_new( "Lamp", "" );
+    check( kp_fab_input_count( files ) == 3 && !*kp_project_check( files ), "three files that KiCad misses nothing in" );
+
+    size_t        length = 0;
+    const char*   text = kp_fab_input_data( files, 1, &length );
+    kp_fab_input* sheets = kp_fab_input_new();
+    kp_fab_input_add( sheets, kp_fab_input_name( files, 1 ), text, length );
+    kp_board* sheet = kp_board_load_sch( sheets, 0, 0, err, sizeof( err ) );
+    check( sheet && kp_board_is_blank( sheet ), "an empty schematic" );
+    kp_board_free( sheet );
+    kp_fab_input_free( sheets );
+
+    text = kp_fab_input_data( files, 2, &length );
+    kp_doc* doc = kp_doc_create( text, length, err, sizeof( err ) );
+
+    for( int layers : { 6, 4, 2 } )
+    {
+        kp_board* board = kp_board_load_doc( doc, err, sizeof( err ) );
+        kp_stats  s {};
+        kp_board_stats( board, &s );
+        check( board && kp_board_is_blank( board ) && s.copper_layers == 2, "an empty board" );
+        check( kp_edit_start_board( doc, board, layers, 50, 30, err, sizeof( err ) ) != 0, "start the board" );
+
+        kp_board* started = kp_board_load_doc( doc, err, sizeof( err ) );
+        kp_board_stats( started, &s );
+        check( started && !kp_board_is_blank( started ) && s.copper_layers == layers && std::fabs( s.width_mm - 50 ) < 0.1
+                       && std::fabs( s.height_mm - 30 ) < 0.1,
+               "layers and outline for " + std::to_string( layers ) );
+        check( !kp_edit_start_board( doc, started, 2, 50, 30, err, sizeof( err ) ), "started only once" );
+        check( kp_doc_undo( doc ) && !kp_doc_can_undo( doc ), "one step back" );
+        kp_board_free( board );
+        kp_board_free( started );
+    }
+
+    kp_doc_free( doc );
+    kp_fab_input_free( files );
+    printf( failed ? "%d checks failed\n" : "new project ok\n", failed );
+    return failed ? 1 : 0;
 }
 
 
@@ -7527,6 +7624,12 @@ int main( int argc, char** argv )
     if( argc >= 4 && !strcmp( argv[1], "cross" ) )
         return cmdCross( argc - 2, argv + 2 );
 
+    if( argc >= 4 && !strcmp( argv[1], "newproject" ) )
+        return cmdNewProject( argv[2], argv[3] );
+
+    if( argc >= 2 && !strcmp( argv[1], "newprojecttest" ) )
+        return cmdNewProjectTest();
+
     if( argc >= 3 && !strcmp( argv[1], "newboard" ) )
     {
         char    err[512] = { 0 };
@@ -7704,6 +7807,7 @@ int main( int argc, char** argv )
                      "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
                      "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
                      "             undo | redo)\n"
+                     "  kpcli newproject <folder> <name>\n"
                      "  kpcli newboard <out.kicad_pcb> [copper layers]\n"
                      "  kpcli copy <board> <spec> <x> <y> <out.txt>\n"
                      "  kpcli drawings <board>   (properties of its texts and graphic shapes, one JSON line each)\n"

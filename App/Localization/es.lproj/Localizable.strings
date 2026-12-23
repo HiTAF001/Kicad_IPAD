@@ -237,6 +237,7 @@
 "Core version %@" = "Versión del núcleo %@";
 "Open" = "Abrir";
 "Projects and locations" = "Proyectos y ubicaciones";
+"New project" = "Nuevo proyecto";
 "Project in one file" = "Proyecto en un solo archivo";
 "From package dimensions" = "Desde las dimensiones del encapsulado";
 "Empty footprint" = "Huella vacía";
@@ -743,8 +744,12 @@
 "Bare copper" = "Cobre desnudo";
 "Opening in the solder mask" = "Abertura en la máscara de soldadura";
 "Leave out specks under" = "Omitir motas de menos de";
-"The board is saved in KiCad 10 format." = "La placa se guarda en formato KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Un rectángulo en Edge.Cuts, en el centro de la página.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "Empieza con un esquema vacío: coloca los componentes y conéctalos. «Actualizar placa desde el esquema» los pone después en la placa y pregunta su tamaño y sus capas.";
+"The schematic is empty" = "El esquema está vacío";
+"Place the parts, then join their pins with wires." = "Coloca los componentes y luego une sus pines con cables.";
+"The board is empty" = "La placa está vacía";
+"The parts come from the schematic." = "Los componentes vienen del esquema.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Añade un rectángulo en Edge.Cuts. Para sustituir el contorno anterior, selecciónelo y elimínelo primero.";
 "Choose footprint" = "Elegir huella";
 "Folder: %@" = "Carpeta: %@";
@@ -768,13 +773,16 @@
 "Create" = "Crear";
 "Choose" = "Elegir";
 "Place" = "Colocar";
+"Continue" = "Continuar";
 "Update PCB" = "Actualizar placa";
 "Width (mm)" = "Ancho (mm)";
 "Height (mm)" = "Alto (mm)";
+"Project name" = "Nombre del proyecto";
 "Left edge X (mm)" = "Borde izquierdo X (mm)";
 "Top edge Y (mm)" = "Borde superior Y (mm)";
 "Search footprints" = "Buscar huellas";
 "Rotation" = "Rotación";
+"Board only, without a schematic" = "Solo placa, sin esquema";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Tu dirección de correo y tus sesiones se eliminan del servidor de licencias, junto con cualquier licencia obtenida a través de la cuenta. Las compras en App Store no se ven afectadas.";
 "Buy Netloom Pro" = "Comprar Netloom Pro";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "Guardar como un solo archivo";
 "Save as a KiCad folder" = "Guardar como carpeta de KiCad";
 "KiCad would miss this" = "Esto le faltaría a KiCad";
+"Project" = "Proyecto";
 "The folder could not be linked." = "No se pudo vincular la carpeta.";
 "Opened from the Files app" = "Abierto desde la app Archivos";
 "The folder could not be read." = "No se pudo leer la carpeta.";

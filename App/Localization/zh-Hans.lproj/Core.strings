@@ -470,6 +470,9 @@
 "Hole walls" = "孔壁";
 "Holes" = "孔";
 "Labels ({0})" = "标签（{0}）";
+"The board is not empty any more" = "电路板已不为空";
+"A board is 1 to 1000 mm wide and high" = "电路板的宽和高为 1 至 1000 毫米";
+"Start board" = "开始电路板";
 "The page must be between {0} and {1} mm wide and high" = "页面的宽和高必须在 {0} 到 {1} mm 之间";
 "Unknown paper size {0}" = "未知纸张尺寸 {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" 在此处不是有效数字";

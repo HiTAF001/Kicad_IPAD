@@ -343,8 +343,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onToggle3D = { viewModel.setView3D(!state.show3D) },
                             onFit = viewModel::requestFit,
                             onOpenPanel = viewModel::togglePanel,
-                            onUpdatePcb = viewModel::planPcbUpdate,
-                            onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onUpdatePcb = viewModel::updatePcb,
+                            onNewProject = { viewModel.openPlacement(PlacementSheet.NEW_PROJECT) },
                             onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onAntenna = { viewModel.openPlacement(PlacementSheet.ANTENNA) },
                             onPicture = { viewModel.openPlacement(PlacementSheet.PICTURE) },
@@ -687,6 +687,18 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             )
                         }
 
+                        if (state.showsBlankHint) {
+                            BlankHint(
+                                state = state,
+                                onAddSymbol = {
+                                    viewModel.setEditMode(true)
+                                    viewModel.openSymbolsWhenReady()
+                                },
+                                onUpdatePcb = viewModel::updatePcb,
+                                modifier = Modifier.align(Alignment.Center),
+                            )
+                        }
+
                         if (showGroupCard) {
                             GroupCard(
                                 state = state,
@@ -761,7 +773,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             recents = state.locationsState.recents,
                             onOpenFiles = openFiles,
                             onOpenFolder = openFolder,
-                            onNewBoard = { viewModel.openPlacement(PlacementSheet.NEW_BOARD) },
+                            onNewProject = { viewModel.openPlacement(PlacementSheet.NEW_PROJECT) },
                             onNewPart = { viewModel.openPlacement(PlacementSheet.PART_KIND) },
                             onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
                             onOpenCalculators = { viewModel.openPanel(ActivePanel.CALCULATORS) },
@@ -796,6 +808,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 state.pcbUpdateShown -> PcbUpdatePanel(
                                     state = state,
                                     onApply = viewModel::applyPcbUpdate,
+                                    onStart = viewModel::startBoard,
                                     onClose = viewModel::closePcbUpdate,
                                     onChooseLibraryFolder = chooseLibraryFolder,
                                 )
@@ -850,6 +863,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                     state.pcbUpdateShown -> PcbUpdatePanel(
                         state = state,
                         onApply = viewModel::applyPcbUpdate,
+                        onStart = viewModel::startBoard,
                         onClose = viewModel::closePcbUpdate,
                         onChooseLibraryFolder = chooseLibraryFolder,
                         // A fixed height: the sheet stays too low when its content grows while it opens.
@@ -1329,7 +1343,7 @@ private fun NetloomTopBar(
     onFit: () -> Unit,
     onOpenPanel: (ActivePanel) -> Unit,
     onUpdatePcb: () -> Unit,
-    onNewBoard: () -> Unit,
+    onNewProject: () -> Unit,
     onNewPart: () -> Unit,
     onAntenna: () -> Unit,
     onPicture: () -> Unit,
@@ -1424,13 +1438,13 @@ private fun NetloomTopBar(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(tr("New board")) },
+                            text = { Text(tr("New project")) },
                             leadingIcon = {
                                 Icon(NetloomIcons.NewBoard, contentDescription = null, modifier = Modifier.size(20.dp))
                             },
                             onClick = {
                                 showOpenMenu = false
-                                onNewBoard()
+                                onNewProject()
                             },
                         )
                         DropdownMenuItem(
@@ -1547,9 +1561,13 @@ private fun NetloomTopBar(
                         }
                     }
 
-                    if (state.canUpdateFromSchematic) {
+                    if (state.canUpdatePcb) {
                         val updatePcbLabel = tr("Update PCB from schematic")
-                        NamedIconButton(name = updatePcbLabel, onClick = onUpdatePcb, enabled = state.canEdit) {
+                        NamedIconButton(
+                            name = updatePcbLabel,
+                            onClick = onUpdatePcb,
+                            enabled = state.isSchematicView || state.canEdit,
+                        ) {
                             Icon(
                                 imageVector = NetloomIcons.UpdatePcb,
                                 contentDescription = updatePcbLabel,
@@ -1947,7 +1965,7 @@ private fun NetloomTopBar(
                                 )
                             }
 
-                            if (state.canUpdateFromSchematic) {
+                            if (state.canUpdatePcb) {
                                 DropdownMenuItem(
                                     text = { Text(tr("Update PCB from schematic")) },
                                     leadingIcon = {
@@ -1957,7 +1975,7 @@ private fun NetloomTopBar(
                                             modifier = Modifier.size(20.dp),
                                         )
                                     },
-                                    enabled = state.canEdit,
+                                    enabled = state.isSchematicView || state.canEdit,
                                     onClick = {
                                         showOverflowMenu = false
                                         onUpdatePcb()
@@ -2146,13 +2164,13 @@ private fun NetloomTopBar(
                             )
 
                             DropdownMenuItem(
-                                text = { Text(tr("New board")) },
+                                text = { Text(tr("New project")) },
                                 leadingIcon = {
                                     Icon(NetloomIcons.NewBoard, contentDescription = null, modifier = Modifier.size(20.dp))
                                 },
                                 onClick = {
                                     showOverflowMenu = false
-                                    onNewBoard()
+                                    onNewProject()
                                 },
                             )
 

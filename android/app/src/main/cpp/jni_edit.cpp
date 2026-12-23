@@ -295,6 +295,16 @@ JNI_FN( void, editAddOutline )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, 
 }
 
 
+JNI_FN( void, editStartBoard )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jint aCopperLayers, jdouble aWidth, jdouble aHeight )
+{
+    kp_doc*         doc = ptr<kp_doc>( aDoc );
+    const kp_board* b = boardPtr( aBoard );
+
+    edit( aEnv, [&]( char* aErr, size_t aSize )
+          { return doc && b ? kp_edit_start_board( doc, b, aCopperLayers, aWidth, aHeight, aErr, aSize ) : 0; } );
+}
+
+
 JNI_FN( void, editAddFootprint )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, jbyteArray aLibBytes, jstring aFpid,
                                   jdouble aX, jdouble aY, jdouble aAngle, jstring aReference, jstring aValue )
 {

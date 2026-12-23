@@ -237,6 +237,7 @@
 "Core version %@" = "Версия ядра %@";
 "Open" = "Открыть";
 "Projects and locations" = "Проекты и расположения";
+"New project" = "Новый проект";
 "Project in one file" = "Проект в одном файле";
 "From package dimensions" = "По размерам корпуса";
 "Empty footprint" = "Пустое посадочное место";
@@ -743,8 +744,12 @@
 "Bare copper" = "Открытая медь";
 "Opening in the solder mask" = "Вскрытие в паяльной маске";
 "Leave out specks under" = "Пропускать пятна меньше";
-"The board is saved in KiCad 10 format." = "Плата сохраняется в формате KiCad 10.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Прямоугольник на слое Edge.Cuts в центре листа.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "Начинается с пустой схемы: разместите компоненты и соедините их. Затем «Обновить плату по схеме» перенесёт их на плату и спросит её размер и слои.";
+"The schematic is empty" = "Схема пуста";
+"Place the parts, then join their pins with wires." = "Разместите компоненты, затем соедините их выводы проводами.";
+"The board is empty" = "Плата пуста";
+"The parts come from the schematic." = "Компоненты берутся из схемы.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Добавляет прямоугольник на слой Edge.Cuts. Чтобы заменить старый контур, сначала выделите и удалите его.";
 "Choose footprint" = "Выбрать посадочное место";
 "Folder: %@" = "Папка: %@";
@@ -768,13 +773,16 @@
 "Create" = "Создать";
 "Choose" = "Выбрать";
 "Place" = "Разместить";
+"Continue" = "Продолжить";
 "Update PCB" = "Обновить плату";
 "Width (mm)" = "Ширина (мм)";
 "Height (mm)" = "Высота (мм)";
+"Project name" = "Название проекта";
 "Left edge X (mm)" = "Левый край X (мм)";
 "Top edge Y (mm)" = "Верхний край Y (мм)";
 "Search footprints" = "Поиск посадочных мест";
 "Rotation" = "Поворот";
+"Board only, without a schematic" = "Только плата, без схемы";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Адрес электронной почты и сеансы будут удалены с сервера лицензий вместе со всеми лицензиями, полученными через эту учётную запись. Покупки в App Store это не затронет.";
 "Buy Netloom Pro" = "Купить Netloom Pro";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "Сохранить одним файлом";
 "Save as a KiCad folder" = "Сохранить как папку KiCad";
 "KiCad would miss this" = "KiCad этого не найдёт";
+"Project" = "Проект";
 "The folder could not be linked." = "Не удалось подключить папку.";
 "Opened from the Files app" = "Открыто из приложения «Файлы»";
 "The folder could not be read." = "Не удалось прочитать папку.";

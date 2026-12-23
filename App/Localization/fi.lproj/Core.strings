@@ -470,6 +470,9 @@
 "Hole walls" = "Reikien seinämät";
 "Holes" = "Reiät";
 "Labels ({0})" = "Nimiöt ({0})";
+"The board is not empty any more" = "Piirilevy ei ole enää tyhjä";
+"A board is 1 to 1000 mm wide and high" = "Piirilevyn leveys ja korkeus ovat 1–1000 mm";
+"Start board" = "Aloita piirilevy";
 "The page must be between {0} and {1} mm wide and high" = "Sivun leveyden ja korkeuden on oltava {0}–{1} mm";
 "Unknown paper size {0}" = "Tuntematon paperikoko {0}";
 "\"{0}\" is not a valid number here" = "\"{0}\" ei ole kelvollinen luku tässä";

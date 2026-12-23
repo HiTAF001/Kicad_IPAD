@@ -469,6 +469,9 @@ The library file is damaged.	라이브러리 파일이 손상되었습니다.
 Hole walls	홀 벽면
 Holes	홀
 Labels ({0})	레이블 ({0})
+The board is not empty any more	보드가 더 이상 비어 있지 않습니다
+A board is 1 to 1000 mm wide and high	보드의 너비와 높이는 1~1000 mm입니다
+Start board	보드 시작
 The page must be between {0} and {1} mm wide and high	페이지의 너비와 높이는 {0}~{1} mm여야 함
 Unknown paper size {0}	알 수 없는 용지 크기 {0}
 "{0}" is not a valid number here	"{0}"은(는) 여기에 유효한 숫자가 아닙니다

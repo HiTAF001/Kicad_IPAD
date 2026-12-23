@@ -469,6 +469,9 @@ The library file is damaged.	ライブラリファイルが壊れています。
 Hole walls	穴の壁面
 Holes	穴
 Labels ({0})	ラベル ({0})
+The board is not empty any more	基板はもう空ではありません
+A board is 1 to 1000 mm wide and high	基板の幅と高さは 1～1000 mm です
+Start board	基板を開始
 The page must be between {0} and {1} mm wide and high	ページの幅と高さは {0}～{1} mm にしてください
 Unknown paper size {0}	不明な用紙サイズ {0}
 "{0}" is not a valid number here	"{0}" はここでは有効な数値ではありません

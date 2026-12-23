@@ -237,6 +237,7 @@
 "Core version %@" = "Çekirdek sürümü %@";
 "Open" = "Aç";
 "Projects and locations" = "Projeler ve konumlar";
+"New project" = "Yeni proje";
 "Project in one file" = "Tek dosyalı proje";
 "From package dimensions" = "Kılıf ölçülerinden";
 "Empty footprint" = "Boş footprint";
@@ -743,8 +744,12 @@
 "Bare copper" = "Çıplak bakır";
 "Opening in the solder mask" = "Lehim maskesinde açıklık";
 "Leave out specks under" = "Şundan küçük lekeleri atla";
-"The board is saved in KiCad 10 format." = "Kart KiCad 10 biçiminde kaydedilir.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Edge.Cuts katmanında, sayfanın ortasında bir dikdörtgen.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "Boş bir şemayla başlar: parçaları yerleştir, telle bağla. Sonra Kartı şemadan güncelle onları karta koyar; kartın ölçüsünü ve katmanlarını o zaman sorar.";
+"The schematic is empty" = "Şema boş";
+"Place the parts, then join their pins with wires." = "Önce parçaları yerleştir, sonra pinlerini telle bağla.";
+"The board is empty" = "Kart boş";
+"The parts come from the schematic." = "Parçalar şemadan gelir.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Edge.Cuts katmanına bir dikdörtgen ekler. Eski kenarı değiştirmek için önce onu seçip silin.";
 "Choose footprint" = "Footprint seç";
 "Folder: %@" = "Klasör: %@";
@@ -768,13 +773,16 @@
 "Create" = "Oluştur";
 "Choose" = "Seç";
 "Place" = "Yerleştir";
+"Continue" = "Devam";
 "Update PCB" = "Kartı güncelle";
 "Width (mm)" = "Genişlik (mm)";
 "Height (mm)" = "Yükseklik (mm)";
+"Project name" = "Proje adı";
 "Left edge X (mm)" = "Sol kenar X (mm)";
 "Top edge Y (mm)" = "Üst kenar Y (mm)";
 "Search footprints" = "Footprint ara";
 "Rotation" = "Döndürme";
+"Board only, without a schematic" = "Yalnız kart, şemasız";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "E-posta adresin ve oturumların, hesap üzerinden gelen lisanslarla birlikte lisans sunucusundan silinir. App Store satın almaları etkilenmez.";
 "Buy Netloom Pro" = "Netloom Pro satın al";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "Tek dosya olarak kaydet";
 "Save as a KiCad folder" = "KiCad klasörü olarak kaydet";
 "KiCad would miss this" = "KiCad bunları bulamaz";
+"Project" = "Proje";
 "The folder could not be linked." = "Klasör bağlanamadı.";
 "Opened from the Files app" = "Dosyalar uygulamasından açıldı";
 "The folder could not be read." = "Klasör okunamadı.";

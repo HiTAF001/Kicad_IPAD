@@ -61,6 +61,18 @@ enum ProjectArchive {
         }
     }
 
+    /// The files of a project from scratch: settings, an empty schematic and an empty board.
+    static func newProject(name: String) -> [File] {
+        let input = kp_project_new(name, String(localized: "Project"))
+        defer { kp_fab_input_free(input) }
+
+        return (0..<kp_fab_input_count(input)).map { i in
+            var length = 0
+            let content = kp_fab_input_data(input, i, &length)
+            return (name: String(cString: kp_fab_input_name(input, i)), data: content.map { Data(bytes: $0, count: length) } ?? Data())
+        }
+    }
+
     static func pack(_ files: [File]) throws -> Data {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
@@ -149,13 +161,23 @@ final class ProjectContainer: @unchecked Sendable {
     var folder: URL { Self.root.appendingPathComponent(work, isDirectory: true) }
 
     /// Unpacks a file into a new working folder.
-    init(_ data: Data, url: URL?, name: String) throws {
+    convenience init(_ data: Data, url: URL?, name: String) throws {
+        try self.init(files: try ProjectArchive.unpack(data), url: url, name: name)
+    }
+
+    /// A project from scratch; it gets a file of its own when it is saved.
+    convenience init(newProject typed: String) throws {
+        let files = ProjectArchive.newProject(name: typed)
+        try self.init(files: files, url: nil, name: ((files.first?.name ?? typed) as NSString).deletingPathExtension)
+    }
+
+    private init(files: [ProjectArchive.File], url: URL?, name: String) throws {
         self.url = url
         self.name = name
         work = UUID().uuidString
 
         do {
-            for file in try ProjectArchive.unpack(data) {
+            for file in files {
                 let place = folder.appendingPathComponent(file.name)
                 try FileManager.default.createDirectory(at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try file.data.write(to: place)

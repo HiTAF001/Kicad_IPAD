@@ -237,6 +237,7 @@
 "Core version %@" = "Core version %@";
 "Open" = "Open";
 "Projects and locations" = "Projects and locations";
+"New project" = "New project";
 "Project in one file" = "Project in one file";
 "From package dimensions" = "From package dimensions";
 "Empty footprint" = "Empty footprint";
@@ -743,8 +744,12 @@
 "Bare copper" = "Bare copper";
 "Opening in the solder mask" = "Opening in the solder mask";
 "Leave out specks under" = "Leave out specks under";
-"The board is saved in KiCad 10 format." = "The board is saved in KiCad 10 format.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "A rectangle on Edge.Cuts, in the middle of the page.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers.";
+"The schematic is empty" = "The schematic is empty";
+"Place the parts, then join their pins with wires." = "Place the parts, then join their pins with wires.";
+"The board is empty" = "The board is empty";
+"The parts come from the schematic." = "The parts come from the schematic.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.";
 "Choose footprint" = "Choose footprint";
 "Folder: %@" = "Folder: %@";
@@ -768,13 +773,16 @@
 "Create" = "Create";
 "Choose" = "Choose";
 "Place" = "Place";
+"Continue" = "Continue";
 "Update PCB" = "Update PCB";
 "Width (mm)" = "Width (mm)";
 "Height (mm)" = "Height (mm)";
+"Project name" = "Project name";
 "Left edge X (mm)" = "Left edge X (mm)";
 "Top edge Y (mm)" = "Top edge Y (mm)";
 "Search footprints" = "Search footprints";
 "Rotation" = "Rotation";
+"Board only, without a schematic" = "Board only, without a schematic";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected.";
 "Buy Netloom Pro" = "Buy Netloom Pro";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "Save as one file";
 "Save as a KiCad folder" = "Save as a KiCad folder";
 "KiCad would miss this" = "KiCad would miss this";
+"Project" = "Project";
 "The folder could not be linked." = "The folder could not be linked.";
 "Opened from the Files app" = "Opened from the Files app";
 "The folder could not be read." = "The folder could not be read.";

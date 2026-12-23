@@ -237,6 +237,7 @@
 "Core version %@" = "内核版本 %@";
 "Open" = "打开";
 "Projects and locations" = "项目和位置";
+"New project" = "新建工程";
 "Project in one file" = "单文件项目";
 "From package dimensions" = "根据封装尺寸";
 "Empty footprint" = "空封装";
@@ -743,8 +744,12 @@
 "Bare copper" = "裸露铜箔";
 "Opening in the solder mask" = "阻焊层开窗";
 "Leave out specks under" = "忽略小于此值的斑点";
-"The board is saved in KiCad 10 format." = "电路板以 KiCad 10 格式保存。";
 "A rectangle on Edge.Cuts, in the middle of the page." = "页面中央 Edge.Cuts 层上的矩形。";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "从空白原理图开始：放置元件并连线。之后“从原理图更新电路板”会把元件放到电路板上，并询问板子的尺寸和层数。";
+"The schematic is empty" = "原理图为空";
+"Place the parts, then join their pins with wires." = "先放置元件，再用导线连接它们的引脚。";
+"The board is empty" = "电路板为空";
+"The parts come from the schematic." = "元件来自原理图。";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "在 Edge.Cuts 上添加一个矩形。要替换旧外形，请先选中并删除它。";
 "Choose footprint" = "选择封装";
 "Folder: %@" = "文件夹：%@";
@@ -768,13 +773,16 @@
 "Create" = "创建";
 "Choose" = "选择";
 "Place" = "放置";
+"Continue" = "继续";
 "Update PCB" = "更新电路板";
 "Width (mm)" = "宽度 (mm)";
 "Height (mm)" = "高度 (mm)";
+"Project name" = "工程名称";
 "Left edge X (mm)" = "左边缘 X (mm)";
 "Top edge Y (mm)" = "上边缘 Y (mm)";
 "Search footprints" = "搜索封装";
 "Rotation" = "旋转";
+"Board only, without a schematic" = "仅电路板，无原理图";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "你的电子邮件地址和会话将从许可证服务器删除，通过该账户获得的许可证也会一并删除。App Store 购买不受影响。";
 "Buy Netloom Pro" = "购买 Netloom Pro";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "存为单个文件";
 "Save as a KiCad folder" = "存为 KiCad 文件夹";
 "KiCad would miss this" = "KiCad 会缺少这些内容";
+"Project" = "工程";
 "The folder could not be linked." = "无法链接该文件夹。";
 "Opened from the Files app" = "从“文件”App 打开";
 "The folder could not be read." = "无法读取该文件夹。";

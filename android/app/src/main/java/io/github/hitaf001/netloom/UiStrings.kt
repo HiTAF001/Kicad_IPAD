@@ -284,8 +284,17 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "No schematic file was found." -> R.string.t_no_schematic_file_was_found
     "The sheet could not be opened." -> R.string.t_the_sheet_could_not_be_opened
     "New board" -> R.string.t_new_board
+    "New project" -> R.string.t_new_project
+    "Project" -> R.string.t_project
+    "Project name" -> R.string.t_project_name
+    "Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." -> R.string.t_begins_with_an_empty_schematic_place_the_parts_a
+    "Board only, without a schematic" -> R.string.t_board_only_without_a_schematic
+    "The schematic is empty" -> R.string.t_the_schematic_is_empty
+    "Place the parts, then join their pins with wires." -> R.string.t_place_the_parts_then_join_their_pins_with_wires
+    "The board is empty" -> R.string.t_the_board_is_empty
+    "The parts come from the schematic." -> R.string.t_the_parts_come_from_the_schematic
+    "Continue" -> R.string.t_continue
     "Create" -> R.string.t_create
-    "The board is saved in KiCad 10 format." -> R.string.t_the_board_is_saved_in_kicad_10_format
     "Width (mm)" -> R.string.t_width_mm
     "Height (mm)" -> R.string.t_height_mm
     "Board outline" -> R.string.t_board_outline

@@ -1178,6 +1178,16 @@ final class LoadedBoard: @unchecked Sendable {
     }
 
     /// Board outline on Edge.Cuts: two corners = rectangle, three or more points = polygon.
+    /// Nothing is on the board, or on any sheet of the schematic, yet.
+    var isBlank: Bool { kp_board_is_blank(handle) != 0 }
+
+    /// Copper layers and a rectangular outline for a board that is still blank; one undo step.
+    func start(copperLayers: Int, width: Double, height: Double, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            kp_edit_start_board(doc, board, Int32(copperLayers), width, height, err, size)
+        }
+    }
+
     func addOutline(_ points: [SIMD2<Double>], in document: BoardDocument) throws {
         let xy = points.flatMap { [$0.x, $0.y] }
 

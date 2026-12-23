@@ -237,6 +237,7 @@
 "Core version %@" = "Ytimen versio %@";
 "Open" = "Avaa";
 "Projects and locations" = "Projektit ja sijainnit";
+"New project" = "Uusi projekti";
 "Project in one file" = "Projekti yhdessä tiedostossa";
 "From package dimensions" = "Kotelon mitoista";
 "Empty footprint" = "Tyhjä footprint";
@@ -743,8 +744,12 @@
 "Bare copper" = "Paljas kupari";
 "Opening in the solder mask" = "Aukko juotteenestopinnoitteessa";
 "Leave out specks under" = "Jätä pois täplät alle";
-"The board is saved in KiCad 10 format." = "Piirilevy tallennetaan KiCad 10 -muodossa.";
 "A rectangle on Edge.Cuts, in the middle of the page." = "Suorakulmio Edge.Cuts-kerroksella sivun keskellä.";
+"Begins with an empty schematic: place the parts and wire them. Update PCB from schematic then puts them on the board, and asks for its size and layers." = "Alkaa tyhjästä piirikaaviosta: sijoita komponentit ja johdota ne. ”Päivitä piirilevy piirikaaviosta” vie ne sitten piirilevylle ja kysyy sen koon ja kerrokset.";
+"The schematic is empty" = "Piirikaavio on tyhjä";
+"Place the parts, then join their pins with wires." = "Sijoita komponentit ja yhdistä sitten niiden nastat johtimilla.";
+"The board is empty" = "Piirilevy on tyhjä";
+"The parts come from the schematic." = "Komponentit tulevat piirikaaviosta.";
 "Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first." = "Lisää suorakulmion Edge.Cuts-kerrokselle. Jos haluat korvata vanhan ääriviivan, valitse ja poista se ensin.";
 "Choose footprint" = "Valitse footprint";
 "Folder: %@" = "Kansio: %@";
@@ -768,13 +773,16 @@
 "Create" = "Luo";
 "Choose" = "Valitse";
 "Place" = "Sijoita";
+"Continue" = "Jatka";
 "Update PCB" = "Päivitä piirilevy";
 "Width (mm)" = "Leveys (mm)";
 "Height (mm)" = "Korkeus (mm)";
+"Project name" = "Projektin nimi";
 "Left edge X (mm)" = "Vasen reuna X (mm)";
 "Top edge Y (mm)" = "Yläreuna Y (mm)";
 "Search footprints" = "Hae footprinteja";
 "Rotation" = "Kierto";
+"Board only, without a schematic" = "Vain piirilevy, ilman piirikaaviota";
 "Your email address and sessions are deleted from the licence server, with any licence that came through the account. App Store purchases are not affected." = "Sähköpostiosoitteesi ja istuntosi poistetaan lisenssipalvelimelta yhdessä tilin kautta saatujen lisenssien kanssa. App Store -ostot eivät muutu.";
 "Buy Netloom Pro" = "Osta Netloom Pro";
 "App Store" = "App Store";
@@ -817,6 +825,7 @@
 "Save as one file" = "Tallenna yhtenä tiedostona";
 "Save as a KiCad folder" = "Tallenna KiCad-kansiona";
 "KiCad would miss this" = "KiCadilta puuttuisi tämä";
+"Project" = "Projekti";
 "The folder could not be linked." = "Kansiota ei voitu linkittää.";
 "Opened from the Files app" = "Avattu Tiedostot-apista";
 "The folder could not be read." = "Kansiota ei voitu lukea.";
