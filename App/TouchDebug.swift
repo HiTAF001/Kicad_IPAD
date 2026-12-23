@@ -4,6 +4,8 @@ import UIKit
 enum TouchDebug {
     static let on = UserDefaults.standard.bool(forKey: "NetloomTouchLog")
 
+    static let oldButtons = UserDefaults.standard.bool(forKey: "NetloomOldButtons")
+
     static func log(_ text: @autoclosure () -> String) {
         if on { NSLog("%@", "TOUCHLOG " + text()) }
     }

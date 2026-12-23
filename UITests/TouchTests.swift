@@ -5,8 +5,11 @@ import XCTest
 
 /// Taps the buttons of the floating bars like a finger does, over the 2D board and over the 3D view:
 /// a screenshot shows a button, only a tap shows that it does something.
-final class TouchTests: XCTestCase {
+class TouchTests: XCTestCase {
     private var app: XCUIApplication!
+
+    /// The buttons as they were in 0.10.0, to compare.
+    var oldButtons: String { "NO" }
 
     override func setUp() {
         continueAfterFailure = true
@@ -15,7 +18,7 @@ final class TouchTests: XCTestCase {
     private func launch(_ sample: String = "pic_programmer") {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                               "-NetloomTouchLog", "YES",
+                               "-NetloomTouchLog", "YES", "-NetloomOldButtons", oldButtons,
                                "-NetloomOpenSample", sample]
         app.launch()
         XCTAssertTrue(button("Search").waitForExistence(timeout: 60), "the sample did not open")
@@ -114,6 +117,18 @@ final class TouchTests: XCTestCase {
     func test3DStartScreen() { checkAll(in3D: true, "Start screen", button("New board")) }
     func test3DMore() { checkAll(in3D: true, "More", button("Full screen")) }
 
+    /// Touch and hold shows the name and does nothing else.
+    func test2DHold() {
+        launch()
+        touch(button("Search"), 0.9)
+        usleep(400_000)
+        picture("Search-held")
+        let opened = app.navigationBars["Search"].waitForExistence(timeout: 2)
+        note("hold: \(opened ? "OPENS SEARCH" : "only the name")")
+        XCTAssertFalse(opened)
+        check("Search", app.navigationBars["Search"])
+    }
+
     /// Opens an entry of the More menu and waits for its sheet.
     private func open(_ entry: String, _ title: String? = nil) -> Bool {
         button("More").tap()
@@ -205,4 +220,8 @@ final class TouchTests: XCTestCase {
         note("Close the 3D view: \(gone ? "works" : "DOES NOTHING")")
         XCTAssertTrue(gone)
     }
+}
+
+final class OldButtonTests: TouchTests {
+    override var oldButtons: String { "YES" }
 }

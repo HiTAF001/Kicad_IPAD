@@ -53,6 +53,7 @@ struct NamedIconButton: View {
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
+    @State private var held = false
     @State private var showBubble = false
     @State private var hideTask: Task<Void, Never>?
 
@@ -91,20 +92,13 @@ struct NamedIconButton: View {
     }
 
     var body: some View {
-        Button(role: role, action: { TouchDebug.log("action \(name)"); action() }) {
-            Image(systemName: systemImage)
-                .foregroundStyle(iconColor)
-                .frame(width: 44, height: 44)
-                .background {
-                    if isActive && isEnabled {
-                        Circle()
-                            .fill(Color.accentColor.opacity(0.16))
-                            .padding(4)
-                    }
-                }
-                .contentShape(Rectangle())
+        Group {
+            if TouchDebug.oldButtons {
+                button.buttonStyle(OldIconButtonStyle(onLongPress: revealBubble))
+            } else {
+                button.buttonStyle(NamedIconButtonStyle(held: $held, onHold: revealBubble))
+            }
         }
-        .buttonStyle(NamedIconButtonStyle(onLongPress: revealBubble))
         .hoverEffect()
         .help(name)
         .accessibilityLabel(name)
@@ -124,6 +118,29 @@ struct NamedIconButton: View {
             hideTask?.cancel()
             hideTask = nil
             showBubble = false
+        }
+    }
+
+    private var button: some View {
+        Button(role: role) {
+            TouchDebug.log("action \(name) held \(held)")
+
+            // the finger stayed to read the name
+            guard !held else { return }
+
+            action()
+        } label: {
+            Image(systemName: systemImage)
+                .foregroundStyle(iconColor)
+                .frame(width: 44, height: 44)
+                .background {
+                    if isActive && isEnabled {
+                        Circle()
+                            .fill(Color.accentColor.opacity(0.16))
+                            .padding(4)
+                    }
+                }
+                .contentShape(Rectangle())
         }
     }
 
@@ -155,17 +172,60 @@ struct NamedIconButton: View {
     }
 }
 
-/// Separates a short tap (which triggers the button) from a 0.5 s touch-and-hold (which reveals
-/// the button's name without triggering it).
-private struct NamedIconButtonStyle: PrimitiveButtonStyle {
-    let onLongPress: () -> Void
+/// Dims the icon while it is touched and reports a 0.5 s touch-and-hold, which shows the name.
+/// The tap itself is the system button's own.
+private struct NamedIconButtonStyle: ButtonStyle {
+    @Binding var held: Bool
+    let onHold: () -> Void
 
     func makeBody(configuration: Configuration) -> some View {
-        NamedIconButtonBody(configuration: configuration, onLongPress: onLongPress)
+        NamedIconButtonBody(configuration: configuration, held: $held, onHold: onHold)
     }
 }
 
 private struct NamedIconButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Binding var held: Bool
+    let onHold: () -> Void
+    @State private var holdTask: Task<Void, Never>?
+
+    var body: some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.45 : 1.0)
+            .onChange(of: configuration.isPressed) { pressed in
+                holdTask?.cancel()
+
+                if pressed {
+                    held = false
+                    holdTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        guard !Task.isCancelled else { return }
+                        held = true
+                        onHold()
+                    }
+                } else if held {
+                    // the button's action comes with the release; it has been skipped by then
+                    holdTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 300_000_000)
+                        guard !Task.isCancelled else { return }
+                        held = false
+                    }
+                }
+            }
+    }
+}
+
+/// Separates a short tap (which triggers the button) from a 0.5 s touch-and-hold (which reveals
+/// the button's name without triggering it).
+private struct OldIconButtonStyle: PrimitiveButtonStyle {
+    let onLongPress: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        OldIconButtonBody(configuration: configuration, onLongPress: onLongPress)
+    }
+}
+
+private struct OldIconButtonBody: View {
     let configuration: PrimitiveButtonStyleConfiguration
     let onLongPress: () -> Void
     @Environment(\.isEnabled) private var isEnabled

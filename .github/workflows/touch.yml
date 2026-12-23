@@ -83,7 +83,7 @@ jobs:
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
           codesign -f -s - "$APP"
-          tap 26
+          tap 26 -only-testing:NetloomTouchTests
           cp test-*.log shots/
           cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
           xcrun simctl spawn "$UDID" log show --last 40m --predicate 'process == "Netloom" AND eventMessage CONTAINS "TOUCHLOG"' --style compact > shots/touchlog.txt 2>&1 || true
