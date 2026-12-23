@@ -21,8 +21,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Netloom">
 
+        <!-- singleTask: a file from another app opens in the window that is there, which asks about unsaved work;
+             a second window would keep the first board in memory -->
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

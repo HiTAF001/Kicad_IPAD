@@ -251,6 +251,19 @@ def start_screen():
     tap("Start screen", "Open files")
 
 
+def one_window():
+    """A board that another app opens takes the place of the one that is there."""
+    start("one window", *sample("pic_programmer"))
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-n", ACT, *sample("ecc83-pp"))
+
+    if not wait("ecc83-pp", 20):
+        note("the second board does not come", bad=True)
+
+    found = re.search(r"Activities:\s+(\d+)", adb("shell", "dumpsys", "meminfo", PKG).decode("utf-8", "replace"))
+    count = found.group(1) if found else "?"
+    note(f"windows: {count}", bad=count != "1")
+
+
 def bars():
     start("board", *sample("pic_programmer"))
     tap("Search", "Net", "search")
@@ -592,8 +605,8 @@ def main():
     adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, tune_length, logo, voltage_drop, schematic_tools, sheets_and_buses,
-                 page_settings, project_folder, parts, recovery):
+    for part in (start_screen, one_window, bars, view_3d, board_tools, tune_length, logo, voltage_drop, schematic_tools,
+                 sheets_and_buses, page_settings, project_folder, parts, recovery):
         try:
             part()
         except Exception as error:  # the other parts still have something to say
