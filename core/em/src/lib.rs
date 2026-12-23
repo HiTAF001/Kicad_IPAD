@@ -196,11 +196,14 @@ fn run(m: &Model, points: usize, tell: &mut Tell) -> std::result::Result<Option<
     };
 
     let mut stopped = false;
+    let mut done: f64 = 0.0;
+    // the energy falls only after the pulse, which takes this long
+    let pulse = 3.6 / width.max(0.2 * f0);
     let result = sim.run_with(|p| {
-        // before the pulse is over the energy has not begun to fall
-        let part = (-p.energy_db / m.end_db).clamp(0.0, 1.0);
+        let part = 0.25 * (p.time / pulse).min(1.0) + 0.75 * (-p.energy_db / m.end_db).clamp(0.0, 1.0);
+        done = done.max(part);
 
-        if tell(part) {
+        if tell(done) {
             ControlFlow::Continue(())
         } else {
             stopped = true;

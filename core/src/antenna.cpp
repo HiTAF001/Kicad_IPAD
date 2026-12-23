@@ -167,11 +167,11 @@ void Antenna::Design()
         m_trace = std::clamp( wave / 120.0, 0.3, 3.0 );
         m_height = f ? wave / 20.0 : 0.0;
         m_feedAt = f ? wave / 70.0 : 0.0;
-        // along the middle of the strip, from the ground to the open end; the board makes it shorter. For the
-        // inverted F this fits what tuning found on boards of 0.8 to 1.6 mm from 868 to 5800 MHz
-        const double shorter = f ? 0.945 - 4.26 * std::min( ( er - 1.0 ) * h / wave, 0.06 )
-                                 : 0.97 - 0.01 * ( er - 1.0 ) * std::min( h / 0.8, 2.0 );
-        m_length = f ? 0.25 * wave * shorter - m_height + m_trace : 0.25 * wave * ( shorter - 0.08 );
+        // along the middle of the strip, from the ground to the open end; the board makes it shorter. The slopes
+        // fit what tuning found on boards of 0.8 to 1.6 mm from 868 to 5800 MHz
+        const double board = std::min( ( er - 1.0 ) * h / wave, 0.07 );
+        m_length = f ? 0.25 * wave * ( 0.945 - 4.26 * board ) - m_height + m_trace
+                     : 0.25 * wave * ( 0.945 - 2.5 * board );
         m_groundWidth = f ? std::max( 0.25 * wave, m_length + 6.0 ) : 0.25 * wave;
         m_groundLength = 0.5 * wave;
         m_offset = f ? std::min( 3.0, 0.5 * ( m_groundWidth - m_length ) ) : 0.5 * ( m_groundWidth - m_trace );
@@ -421,7 +421,7 @@ AntennaShape Antenna::Shape() const
 }
 
 
-bool Antenna::solve( const Tell& aTell, bool aFar, double aQuality, int aThreads, AntennaResult& aOut,
+bool Antenna::solve( const Tell& aTell, double aQuality, int aThreads, AntennaResult& aOut,
                      std::string& aError ) const
 {
 #ifdef NETLOOM_STEP
@@ -454,7 +454,7 @@ bool Antenna::solve( const Tell& aTell, bool aFar, double aQuality, int aThreads
     m.impedance = Z0;
     m.f_min = m_freq * ( 1.0 - BAND );
     m.f_max = m_freq * ( 1.0 + BAND );
-    m.f_far = aFar ? m_freq : 0.0;
+    m.f_far = m_freq;
     m.quality = aQuality;
     m.end_db = 30.0;
     m.threads = aThreads;
@@ -538,21 +538,13 @@ bool Antenna::solve( const Tell& aTell, bool aFar, double aQuality, int aThreads
         aOut.cells = n[2];
         aOut.steps = n[3];
         aOut.seconds = n[4];
-
-        if( aFar )
-        {
-            aOut.directivity = n[0];
-            aOut.efficiency = std::clamp( n[1], 0.0, 1.0 );
-            aOut.gain = n[0] + 10.0 * std::log10( std::max( aOut.efficiency, 1e-6 ) );
-        }
+        aOut.directivity = n[0];
+        aOut.efficiency = std::clamp( n[1], 0.0, 1.0 );
+        aOut.gain = n[0] + 10.0 * std::log10( std::max( aOut.efficiency, 1e-6 ) );
     }
 
-    if( aFar )
-    {
-        const double* p = nem_values( r, NEM_PATTERN, &count );
-        aOut.pattern.assign( p, p + count );
-    }
-
+    const double* pattern = nem_values( r, NEM_PATTERN, &count );
+    aOut.pattern.assign( pattern, pattern + count );
     nem_free( r );
     aOut.valid = true;
     return true;
@@ -724,55 +716,42 @@ void Antenna::tune( const AntennaResult& aFound, Tuning& aTuning )
 
 bool Antenna::Run( bool aTune, double aQuality, int aThreads, const Tell& aTell, std::string& aError )
 {
-    constexpr int TRIES = 6;
+    const int     tries = aTune ? 6 : 1;
     const double  quality = std::clamp( aQuality, 0.5, 3.0 );
     const Antenna before = *this;
     Antenna       best = *this;
-    double        bestDb = 1.0;
     double        done = 0.0; // of the whole work
     Tuning        tuning;
     AntennaResult found;
 
-    if( aTune )
+    for( int i = 0; i < tries; ++i )
     {
-        for( int i = 0; i < TRIES; ++i )
+        // two or three tries are usual: each gets half of what is left of the progress
+        const double share = i + 1 < tries ? 0.5 * ( 1.0 - done ) : 1.0 - done;
+        const Tell   part = [&]( double p ) { return aTell( done + share * p ); };
+
+        if( !solve( part, quality, aThreads, found, aError ) )
         {
-            const Tell part = [&]( double p ) { return aTell( done + 0.13 * p ); };
-
-            if( !solve( part, false, quality, aThreads, found, aError ) )
-            {
-                *this = before;
-                return false;
-            }
-
-            done += 0.13;
-
-            if( found.atDb < bestDb )
-            {
-                bestDb = found.atDb;
-                best = *this;
-            }
-
-            if( found.atDb < -20.0 || ( found.atDb < -14.0 && std::fabs( found.best / m_freq - 1.0 ) < 0.004 ) )
-                break;
-
-            if( i + 1 < TRIES )
-                tune( found, tuning );
+            *this = before;
+            return false;
         }
 
-        *this = best;
+        done += share;
+
+        if( i == 0 || found.atDb < best.m_result.atDb )
+        {
+            best = *this;
+            best.m_result = found;
+        }
+
+        if( found.atDb < -20.0 || ( found.atDb < -14.0 && std::fabs( found.best / m_freq - 1.0 ) < 0.004 ) )
+            break;
+
+        if( i + 1 < tries )
+            tune( found, tuning );
     }
 
-    const double from = done;
-    const Tell   last = [&]( double p ) { return aTell( from + ( 1.0 - from ) * p ); };
-
-    if( !solve( last, true, quality, aThreads, found, aError ) )
-    {
-        *this = before;
-        return false;
-    }
-
-    m_result = found;
+    *this = best;
     return true;
 }
 

@@ -115,7 +115,7 @@ private:
     };
 
     std::vector<Size> sizes() const;
-    bool              solve( const Tell& aTell, bool aFar, double aQuality, int aThreads, AntennaResult& aOut,
+    bool              solve( const Tell& aTell, double aQuality, int aThreads, AntennaResult& aOut,
                              std::string& aError ) const;
     /// What tuning an inverted F has learned: how its two sizes move the resonance and the match.
     struct Tuning

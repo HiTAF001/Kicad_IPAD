@@ -144,7 +144,7 @@ Validation (using KiCad 7's own Python API as reference):
   untuned antennas were also calculated by openEMS from the same shapes: inverted F 2,467 MHz here and 2,441 MHz there
   (1 %), monopole 2,493 to 2,519 MHz (fine to normal grid) and 2,449 MHz (2 to 3 %), impedances within 8 ohms at 2,450 MHz.
   Tuned: the inverted F ends at -18 dB or better on 12 boards (433 MHz to 5.8 GHz, 0.2 to 3.2 mm thick, dielectric
-  constant 3 to 10), the patch at -17 dB or better on three, the monopole, which has no size for the match, at -14 dB or
+  constant 3 to 10; -13 dB at 10 and 1.6 mm, where the feed cannot come closer to the short), the patch at -17 dB or better on three, the monopole, which has no size for the match, at -14 dB or
   better on three. A phone (arm64) gives the same numbers as the PC. KiCad loads the footprints, its DRC
   finds no errors on boards made with them, and its zone fill keeps the clearance area free. This is a first design: a
   case or a battery moves the frequency, so a finished device has to be measured. ctest: `antenna_*`.
