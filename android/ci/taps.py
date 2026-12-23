@@ -51,13 +51,15 @@ def picture(name):
 
 
 def touch(*what):
-    """Input for the app alone. On somebody's own telephone the drawer with the notifications can come down at
-    any time: the app stays the focused one then, but its window is not, and a tap would open a message."""
+    """Input for the app alone. On somebody's own telephone the drawer with the notifications, or one of them
+    over the top bar, can come down at any time, and a tap would open a message: asked in the same breath."""
     if not sys.argv[2:]:
         return adb("shell", "input", *what)
 
     line = " ".join(shlex.quote(word) for word in what)
-    said = adb("shell", f"if dumpsys window | grep mCurrentFocus | grep -q '{PKG}/'; then input {line}; else echo OTHER; fi")
+    said = adb("shell", f"w=$(dumpsys window); if echo \"$w\" | grep mCurrentFocus | grep -q ' {PKG}/' && "
+               f"echo \"$w\" | grep -A45 'Window #.* NotificationShade}}' | grep -m1 isVisible= | grep -q false; "
+               f"then input {line}; else echo OTHER; fi")
 
     if b"OTHER" in said:
         sys.exit("something else is in front: stopped")
