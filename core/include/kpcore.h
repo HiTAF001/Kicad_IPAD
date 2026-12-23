@@ -353,6 +353,8 @@ kp_board*   kp_board_load_doc( kp_doc* doc, char* error, size_t error_size );
 const char* kp_doc_text( kp_doc* doc, size_t* length ); /**< valid until the next call */
 int32_t     kp_doc_modified( const kp_doc* doc );
 void        kp_doc_mark_saved( kp_doc* doc );
+/** Work recovered from an earlier session: modified until it is saved, also with nothing to undo. */
+void        kp_doc_mark_unsaved( kp_doc* doc );
 int32_t     kp_doc_can_undo( const kp_doc* doc );
 int32_t     kp_doc_can_redo( const kp_doc* doc );
 const char* kp_doc_undo_label( kp_doc* doc );
@@ -622,6 +624,7 @@ const char* kp_sch_doc_file_text( kp_sch_doc* doc, int32_t file, size_t* length 
 int32_t     kp_sch_doc_file_modified( const kp_sch_doc* doc, int32_t file );
 int32_t     kp_sch_doc_modified( const kp_sch_doc* doc );                /**< any file */
 void        kp_sch_doc_mark_saved( kp_sch_doc* doc, int32_t file );     /**< file -1 = all files */
+void        kp_sch_doc_mark_unsaved( kp_sch_doc* doc, int32_t file );   /**< see kp_doc_mark_unsaved */
 int32_t     kp_sch_doc_can_undo( const kp_sch_doc* doc );
 int32_t     kp_sch_doc_can_redo( const kp_sch_doc* doc );
 const char* kp_sch_doc_undo_label( kp_sch_doc* doc );
@@ -1599,6 +1602,7 @@ const char* kp_part_name( kp_part* part );
 const char* kp_part_text( kp_part* part, size_t* length );
 int32_t     kp_part_modified( const kp_part* part );
 void        kp_part_mark_saved( kp_part* part );
+void        kp_part_mark_unsaved( kp_part* part );  /**< see kp_doc_mark_unsaved */
 int32_t     kp_part_undo( kp_part* part );
 int32_t     kp_part_redo( kp_part* part );
 /** What undo / redo would undo, NULL if there is nothing. */

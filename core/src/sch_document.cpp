@@ -227,4 +227,11 @@ void SchDocument::MarkSaved( int aFile )
     }
 }
 
+
+void SchDocument::MarkUnsaved( int aFile )
+{
+    if( aFile >= 0 && (size_t) aFile < m_files.size() && m_files[aFile].editable )
+        m_files[aFile].doc.MarkUnsaved();
+}
+
 } // namespace kp

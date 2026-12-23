@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "ECC83 tüp amfi (2 katman)";
 "Gerber files" = "Gerber dosyaları";
 "The sample file is missing from the app." = "Örnek dosya uygulamada bulunamadı.";
+"Your unsaved work is back. Save it to keep it." = "Kaydedilmemiş işin geri geldi. Kalıcı olması için kaydet.";
 "The board could not be updated: %@" = "Kart güncellenemedi: %@";
 "Footprint" = "Footprint";
 "Track" = "Pist";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "Klasör bağlanamadı.";
 "Opened from the Files app" = "Dosyalar uygulamasından açıldı";
 "The folder could not be read." = "Klasör okunamadı.";
+"Netloom ended before these changes were saved." = "Bu değişiklikler kaydedilmeden Netloom kapandı.";
+"Unsaved work" = "Kaydedilmemiş iş";
+"Restore" = "Geri getir";
+"Delete the unsaved changes? They cannot be restored afterwards." = "Kaydedilmemiş değişiklikler silinsin mi? Sonra geri getirilemez.";
 "No matching footprint" = "Eşleşen footprint yok";
 "back" = "arka";
 "No matching symbol" = "Eşleşen sembol yok";

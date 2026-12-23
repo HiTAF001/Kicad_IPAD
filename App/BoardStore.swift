@@ -344,7 +344,13 @@ final class BoardStore: ObservableObject {
             }
         }
     }
-    @Published private(set) var docState = DocumentState()
+    @Published private(set) var docState = DocumentState() {
+        didSet { recovery.changed() }
+    }
+    /// Keeps a copy of unsaved work for the case that the app is ended (Recovery.swift).
+    let recovery = RecoveryKeeper()
+    /// Unsaved work of earlier sessions, offered on the start screen.
+    @Published private(set) var recoverable: [RecoveryInfo] = []
     @Published private(set) var isRebuilding = false
     @Published private(set) var dragPreview: SIMD2<Double>?
     @Published var gridStep: Double = 1.27 {
@@ -721,6 +727,8 @@ final class BoardStore: ObservableObject {
     // changes made elsewhere: the open files with the modification dates read or saved here
     @Published var externalChange: ExternalChange?
     private var watchedFiles: [URL: Date] = [:]
+    /// Bookmarks for the recovery copy, made once per document and place.
+    private var recoveryPlace: (id: UUID, file: URL?, folderMark: Data?, fileMark: Data?)?
     private var announcedChanges: [URL: Date] = [:]
     private var watchGeneration = 0
     private var checkingChanges = false
@@ -743,6 +751,9 @@ final class BoardStore: ObservableObject {
 
     init() {
         CoreLocalization.install()
+
+        recovery.isUnsaved = { [weak self] in self?.unsavedEdits == true }
+        recovery.snapshot = { [weak self] in self?.recoverySnapshot() }
 
         let saved = UserDefaults.standard.double(forKey: "NetloomGridStep")
 
@@ -1254,6 +1265,7 @@ final class BoardStore: ObservableObject {
 
         switch outcome {
         case .success(let (doc, loaded)):
+            recovery.begin()
             self.project = project
             parkedView = nil
             projectFolderURL = project != nil ? pendingFolderURL : nil
@@ -1372,6 +1384,143 @@ final class BoardStore: ObservableObject {
         fitToken += 1
         watch(watchList())
         applyCrossProbe()
+    }
+
+    // MARK: - Unsaved work of an earlier session
+
+    /// The open design with its edits, for the recovery copy. nil: it cannot be read just now.
+    private func recoverySnapshot() -> (info: RecoveryInfo, files: [Data])? {
+        // a background task reads the documents meanwhile
+        guard !isRebuilding, !isLoading, let board else { return nil }
+
+        let doc = document ?? parkedView?.document
+        let sch = schDocument ?? parkedView?.schDocument
+        var entries: [RecoveryInfo.Entry] = [], files: [Data] = []
+
+        func add(_ name: String, _ role: RecoveryInfo.Role, _ modified: Bool, _ data: Data) {
+            entries.append(RecoveryInfo.Entry(name: name, role: role, modified: modified))
+            files.append(data)
+        }
+
+        if let doc {
+            let name = project?.board?.name ?? fileURL?.lastPathComponent ?? "\(board.name).kicad_pcb"
+            add(name, .board, doc.isModified, doc.text())
+        } else if let known = project?.board {
+            add(known.name, .board, false, known.data)
+        }
+
+        if let sch {
+            for file in 0..<sch.fileCount {
+                add(sch.fileName(file), .sheet, sch.isFileModified(file), sch.fileText(file))
+            }
+        } else {
+            for file in project?.schematic ?? [] {
+                add(file.name, .sheet, false, file.data)
+            }
+        }
+
+        if let settings = project?.projectFile {
+            add(settings.name, .project, false, settings.data)
+        }
+
+        guard !entries.isEmpty else { return nil }
+
+        if recoveryPlace?.id != recovery.id || recoveryPlace?.file != (fileURL ?? schematicFileURL) {
+            recoveryPlace = (recovery.id, fileURL ?? schematicFileURL, RecoveryStore.bookmark(projectFolderURL),
+                             projectFolderURL == nil ? RecoveryStore.bookmark(fileURL ?? schematicFileURL) : nil)
+        }
+
+        let schematicBoard = board.isSchematic ? board : parkedView?.board
+        var info = RecoveryInfo(id: recovery.id, kind: project != nil ? .project : doc != nil ? .board : .schematic,
+                                name: project?.name ?? board.name, files: entries,
+                                folder: recoveryPlace?.folderMark, file: recoveryPlace?.fileMark)
+        info.onSchematic = board.isSchematic
+        info.zonesStale = document != nil ? zonesStale
+            : parkedView.map { !$0.zonesCleanDepths.contains($0.boardEditDepth) } ?? false
+        info.sheet = schematicBoard?.isSchematic == true ? schematicBoard?.sheetIndex ?? 0 : 0
+
+        for (url, date) in watchedFiles {
+            let name = projectFolderURL.flatMap { folder in
+                entries.first { folder.appendingPathComponent($0.name) == url }?.name
+            } ?? url.lastPathComponent
+            info.known[name] = date
+        }
+
+        return (info, files)
+    }
+
+    func lookForRecovery() {
+        Task {
+            let found = await Task.detached(priority: .userInitiated) { RecoveryStore.all() }.value
+            recoverable = found.filter { $0.id != recovery.id }
+        }
+    }
+
+    func forgetRecovery(_ info: RecoveryInfo) {
+        RecoveryStore.remove(info.id)
+        recoverable.removeAll { $0.id == info.id }
+    }
+
+    /// Opens the unsaved work again: still unsaved, and "Save" writes where it would have written.
+    func recover(_ info: RecoveryInfo) {
+        guard !isLoading, !unsavedEdits else { return }
+
+        isLoading = true
+        loadingName = info.name
+        errorMessage = nil
+
+        Task.detached(priority: .userInitiated) {
+            let outcome = Result { try RecoveredDesign(info) }
+            await self.finishRecovery(info, outcome)
+        }
+    }
+
+    private func finishRecovery(_ info: RecoveryInfo, _ outcome: Result<RecoveredDesign, Error>) {
+        isLoading = false
+
+        switch outcome {
+        case .success(let design):
+            if let part = design.part {
+                recoverable.removeAll { $0.id == info.id }
+                partRequest = part
+                return
+            }
+
+            guard let shown = info.onSchematic ? design.schematic ?? design.board : design.board ?? design.schematic else { return }
+
+            // the kept copy stays until this is saved
+            recovery.begin(info.id)
+            project = design.project
+            projectFolderURL = design.project != nil ? design.folder : nil
+            schematicFileURL = design.project == nil && design.board == nil ? design.file : nil
+            parkedView = design.board != nil && design.schematic != nil ? (info.onSchematic ? design.board : design.schematic) : nil
+            present(shown)
+            loadSiblingRules(for: design.board?.fileURL)
+
+            if projectRules == nil, let settings = design.project?.projectFile, !settings.data.isEmpty {
+                projectRules = settings.data
+                projectRulesName = (settings.name as NSString).lastPathComponent
+            }
+
+            // the versions the edits were made on, not today's: a change made since is noticed
+            watchGeneration += 1
+            watchedFiles = [:]
+
+            for url in watchList() {
+                let name = design.folder.flatMap { folder in
+                    info.files.first { folder.appendingPathComponent($0.name) == url }?.name
+                } ?? url.lastPathComponent
+                watchedFiles[url] = info.known[name]
+            }
+
+            recoverable.removeAll { $0.id == info.id }
+            editMode = true
+            showToast(String(localized: "Your unsaved work is back. Save it to keep it."))
+            checkExternalChanges()
+
+        case .failure(let error):
+            errorMessage = error.localizedDescription
+        }
     }
 
     // MARK: - Board and schematic of a project
@@ -1555,6 +1704,8 @@ final class BoardStore: ObservableObject {
             return
         }
 
+        recovery.drop()
+        recovery.begin()
         abortZoneFill()
         fillZonesAfterRebuild = false
         boardEditDepth = 0
@@ -1603,6 +1754,7 @@ final class BoardStore: ObservableObject {
         designRulesText = nil
         designRulesURL = nil
         watch([])
+        lookForRecovery()
     }
 
     /// The user chose to drop the unsaved edits.
@@ -1610,8 +1762,8 @@ final class BoardStore: ObservableObject {
         guard let action = pendingAction else { return }
 
         pendingAction = nil
-        docState.modified = false // lets the action through; the document is replaced anyway
         parkedView = nil
+        docState.modified = false // lets the action through; the document is replaced anyway
 
         switch action {
         case .open(let url): open(url: url)
@@ -4317,8 +4469,8 @@ final class BoardStore: ObservableObject {
 
         guard let source = projectFolderURL ?? fileURL ?? schematicFileURL else { return }
 
-        docState.modified = false
         parkedView = nil
+        docState.modified = false
         open(url: source)
     }
 

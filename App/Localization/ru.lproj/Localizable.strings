@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "Ламповый усилитель ECC83 (2 слоя)";
 "Gerber files" = "Файлы Gerber";
 "The sample file is missing from the app." = "Файл примера отсутствует в приложении.";
+"Your unsaved work is back. Save it to keep it." = "Несохранённая работа восстановлена. Сохраните её, чтобы не потерять.";
 "The board could not be updated: %@" = "Не удалось обновить плату: %@";
 "Footprint" = "Посадочное место";
 "Track" = "Дорожка";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "Не удалось подключить папку.";
 "Opened from the Files app" = "Открыто из приложения «Файлы»";
 "The folder could not be read." = "Не удалось прочитать папку.";
+"Netloom ended before these changes were saved." = "Netloom закрылся до сохранения этих изменений.";
+"Unsaved work" = "Несохранённая работа";
+"Restore" = "Восстановить";
+"Delete the unsaved changes? They cannot be restored afterwards." = "Удалить несохранённые изменения? Восстановить их потом будет нельзя.";
 "No matching footprint" = "Посадочных мест не найдено";
 "back" = "снизу";
 "No matching symbol" = "Нет подходящих символов";

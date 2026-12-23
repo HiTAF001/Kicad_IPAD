@@ -3037,6 +3037,85 @@ static kp_sch_doc* loadSchDoc( const char* aRootPath, char* aErr, size_t aErrSiz
 }
 
 
+/// kpcli unsaved <board> <schematic> <footprint>: work of an earlier session is modified until it is
+/// saved, whatever is undone, and its text is the one that was kept.
+static int cmdUnsaved( char** argv )
+{
+    std::string data;
+    char        err[512] = { 0 };
+    size_t      length = 0;
+    int         bad = 0;
+
+    auto expect = [&]( bool aOk, const char* aWhat )
+    {
+        printf( "%s: %s\n", aOk ? "ok" : "FAILED", aWhat );
+        bad += aOk ? 0 : 1;
+    };
+
+    if( !readFile( argv[0], data ) )
+        return 1;
+
+    if( kp_doc* doc = kp_doc_create( data.data(), data.size(), err, sizeof( err ) ) )
+    {
+        kp_board* b = kp_board_load_doc( doc, err, sizeof( err ) );
+
+        expect( !kp_doc_modified( doc ), "a board just opened is not modified" );
+        kp_doc_mark_unsaved( doc );
+        expect( kp_doc_modified( doc ) && !kp_doc_can_undo( doc ), "a recovered board is modified, with nothing to undo" );
+
+        const char* text = kp_doc_text( doc, &length );
+        expect( std::string( text, length ) == data, "its text is the kept one" );
+
+        expect( b && kp_edit_rotate_footprint( doc, b, 0, 90, err, sizeof( err ) ), "it can be edited" );
+        expect( kp_doc_undo( doc ) && kp_doc_modified( doc ), "undo does not make it saved" );
+        kp_doc_mark_saved( doc );
+        expect( !kp_doc_modified( doc ), "saving does" );
+        kp_board_free( b );
+        kp_doc_free( doc );
+    }
+    else
+    {
+        expect( false, err );
+    }
+
+    if( kp_sch_doc* doc = loadSchDoc( argv[1], err, sizeof( err ) ) )
+    {
+        const int32_t last = kp_sch_doc_file_count( doc ) - 1;
+
+        expect( !kp_sch_doc_modified( doc ), "a schematic just opened is not modified" );
+        kp_sch_doc_mark_unsaved( doc, last );
+        expect( kp_sch_doc_modified( doc ) && kp_sch_doc_file_modified( doc, last ), "a recovered sheet is modified" );
+        expect( last < 1 || !kp_sch_doc_file_modified( doc, 0 ), "the other sheets are not" );
+        kp_sch_doc_mark_saved( doc, -1 );
+        expect( !kp_sch_doc_modified( doc ), "saving makes it saved" );
+        kp_sch_doc_free( doc );
+    }
+    else
+    {
+        expect( false, err );
+    }
+
+    if( !readFile( argv[2], data ) )
+        return 1;
+
+    if( kp_part* part = kp_part_open( KP_PART_FOOTPRINT, data.data(), data.size(), "", err, sizeof( err ) ) )
+    {
+        expect( !kp_part_modified( part ), "a footprint just opened is not modified" );
+        kp_part_mark_unsaved( part );
+        expect( kp_part_modified( part ) != 0, "a recovered footprint is modified" );
+        kp_part_mark_saved( part );
+        expect( !kp_part_modified( part ), "saving makes it saved" );
+        kp_part_free( part );
+    }
+    else
+    {
+        expect( false, err );
+    }
+
+    return bad ? 1 : 0;
+}
+
+
 static bool parseSchItemsSpec( kp_board* b, const std::string& aSpec, std::vector<kp_item>& aOut )
 {
     aOut.clear();
@@ -6377,6 +6456,9 @@ int main( int argc, char** argv )
         return cmdSchPickRect( argv[2], atoi( argv[3] ), atof( argv[4] ), atof( argv[5] ), atof( argv[6] ),
                                atof( argv[7] ), !strcmp( argv[8], "inside" ) );
     }
+
+    if( argc >= 5 && !strcmp( argv[1], "unsaved" ) )
+        return cmdUnsaved( argv + 2 );
 
     if( argc >= 3 && !strcmp( argv[1], "check" ) )
         return cmdCheck( argc - 2, argv + 2 );

@@ -451,9 +451,12 @@ struct ContentView: View {
             .onChange(of: scenePhase) { phase in
                 if phase == .active {
                     store.checkExternalChanges()
+                } else {
+                    store.recovery.keepNow()
                 }
             }
             .task {
+                store.lookForRecovery()
                 store.handleLaunchArguments()
                 licence.start()
 
@@ -990,6 +993,10 @@ struct WelcomeView: View {
                     Text("PCB viewer and editor for KiCad files")
                         .font(.title3)
                         .foregroundStyle(.secondary)
+                }
+
+                if !store.recoverable.isEmpty {
+                    RecoveryCard()
                 }
 
                 Button(action: openFile) {

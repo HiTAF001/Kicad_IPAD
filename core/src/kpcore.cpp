@@ -1831,6 +1831,7 @@ extern "C" const char* kp_doc_text( kp_doc* doc, size_t* length )
 
 extern "C" int32_t kp_doc_modified( const kp_doc* doc ) { return doc && doc->doc.Modified() ? 1 : 0; }
 extern "C" void    kp_doc_mark_saved( kp_doc* doc ) { if( doc ) doc->doc.MarkSaved(); }
+extern "C" void    kp_doc_mark_unsaved( kp_doc* doc ) { if( doc ) doc->doc.MarkUnsaved(); }
 extern "C" int32_t kp_doc_can_undo( const kp_doc* doc ) { return doc && doc->doc.CanUndo() ? 1 : 0; }
 extern "C" int32_t kp_doc_can_redo( const kp_doc* doc ) { return doc && doc->doc.CanRedo() ? 1 : 0; }
 extern "C" int32_t kp_doc_undo( kp_doc* doc ) { return doc && doc->doc.Undo() ? 1 : 0; }
@@ -3019,6 +3020,7 @@ extern "C" int32_t kp_sch_doc_file_modified( const kp_sch_doc* doc, int32_t file
 
 extern "C" int32_t kp_sch_doc_modified( const kp_sch_doc* doc ) { return doc && doc->doc.Modified() ? 1 : 0; }
 extern "C" void    kp_sch_doc_mark_saved( kp_sch_doc* doc, int32_t file ) { if( doc ) doc->doc.MarkSaved( file ); }
+extern "C" void    kp_sch_doc_mark_unsaved( kp_sch_doc* doc, int32_t file ) { if( doc ) doc->doc.MarkUnsaved( file ); }
 extern "C" int32_t kp_sch_doc_can_undo( const kp_sch_doc* doc ) { return doc && doc->doc.CanUndo() ? 1 : 0; }
 extern "C" int32_t kp_sch_doc_can_redo( const kp_sch_doc* doc ) { return doc && doc->doc.CanRedo() ? 1 : 0; }
 extern "C" int32_t kp_sch_doc_undo( kp_sch_doc* doc ) { return doc && doc->doc.Undo() ? 1 : 0; }
@@ -6546,6 +6548,13 @@ extern "C" void kp_part_mark_saved( kp_part* part )
 {
     if( part )
         part->editor->MarkSaved();
+}
+
+
+extern "C" void kp_part_mark_unsaved( kp_part* part )
+{
+    if( part )
+        part->editor->MarkUnsaved();
 }
 
 

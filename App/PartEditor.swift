@@ -41,6 +41,8 @@ struct PartEditRequest: Identifiable {
     let name: String
     /// The file "Save" writes to; nil: a new part, or a copy from a library.
     var file: URL?
+    /// Unsaved work of an earlier session: its copy (Recovery.swift).
+    var recovered: UUID?
 }
 
 /// One item of a part: a pad, a pin, a text, a shape (kp_part_entries_json).
@@ -219,7 +221,12 @@ final class PartEditorModel: ObservableObject {
     @Published private(set) var problems: [PartProblem] = []
     @Published private(set) var selection: [PickedItem] = []
     @Published private(set) var openError: String?
-    @Published private(set) var modified = false
+    @Published private(set) var modified = false {
+        didSet { recovery.changed() }
+    }
+    /// Keeps a copy of unsaved work for the case that the app is ended.
+    let recovery = RecoveryKeeper()
+    private var recoveryMark: Data?
     @Published private(set) var undoLabel: String?
     @Published private(set) var redoLabel: String?
     @Published private(set) var unit = 1
@@ -281,8 +288,26 @@ final class PartEditorModel: ObservableObject {
             symbolNames = Self.names(in: text())
         }
 
+        recoveryMark = RecoveryStore.bookmark(fileURL)
+        recovery.isUnsaved = { [weak self] in self?.modified == true }
+        recovery.snapshot = { [weak self] in self?.recoverySnapshot() }
+
+        if let recovered = request.recovered, let part {
+            kp_part_mark_unsaved(part.pointer)
+            recovery.begin(recovered)
+        }
+
         refresh()
         fitToken += 1
+    }
+
+    private func recoverySnapshot() -> (info: RecoveryInfo, files: [Data])? {
+        guard part != nil else { return nil }
+
+        let title = fileURL?.lastPathComponent ?? name
+        let info = RecoveryInfo(id: recovery.id, kind: kind == .footprint ? .footprint : .symbol, name: name,
+                                files: [RecoveryInfo.Entry(name: title, role: .part, modified: true)], file: recoveryMark)
+        return (info, [text()])
     }
 
     // MARK: Reading the part

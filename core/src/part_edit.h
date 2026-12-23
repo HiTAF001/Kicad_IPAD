@@ -101,6 +101,7 @@ public:
 
     bool         Modified() const { return m_doc.Modified(); }
     void         MarkSaved() { m_doc.MarkSaved(); }
+    void         MarkUnsaved() { m_doc.MarkUnsaved(); }
     const Document& Doc() const { return m_doc; }
     bool         Undo();
     bool         Redo();

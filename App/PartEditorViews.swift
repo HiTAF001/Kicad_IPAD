@@ -39,6 +39,7 @@ struct PartEditorView: View {
     @StateObject private var model: PartEditorModel
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var page = PartPage.properties
     @State private var showDiscard = false
     @State private var showExporter = false
@@ -84,6 +85,13 @@ struct PartEditorView: View {
             }
         }
         .interactiveDismissDisabled()
+        .onChange(of: scenePhase) { phase in
+            if phase != .active {
+                model.recovery.keepNow()
+            }
+        }
+        // closed by the user: saved, or dropped knowingly
+        .onDisappear { model.recovery.drop() }
         .confirmationDialog("You have unsaved changes", isPresented: $showDiscard, titleVisibility: .visible) {
             if model.fileURL != nil {
                 Button("Save") {

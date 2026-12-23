@@ -86,6 +86,9 @@ public:
     bool Modified() const { return m_state != m_savedState; }
     void MarkSaved() { m_savedState = m_state; }
 
+    /// Edits of an earlier session: no state of this document is on disk.
+    void MarkUnsaved() { m_savedState = 0; }
+
 private:
     struct Change
     {

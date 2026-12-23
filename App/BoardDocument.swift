@@ -82,6 +82,8 @@ final class BoardDocument: @unchecked Sendable {
     func undo() -> Bool { kp_doc_undo(handle) != 0 }
     func redo() -> Bool { kp_doc_redo(handle) != 0 }
     func markSaved() { kp_doc_mark_saved(handle) }
+    /// Edits of an earlier session (Recovery.swift).
+    func markUnsaved() { kp_doc_mark_unsaved(handle) }
 
     /// The whole file as it would be saved now.
     func text() -> Data {

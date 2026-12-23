@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "ECC83-putkivahvistin (2 kerrosta)";
 "Gerber files" = "Gerber-tiedostot";
 "The sample file is missing from the app." = "Esimerkkitiedosto puuttuu sovelluksesta.";
+"Your unsaved work is back. Save it to keep it." = "Tallentamaton työsi on palautettu. Säilytä se tallentamalla.";
 "The board could not be updated: %@" = "Piirilevyä ei voitu päivittää: %@";
 "Footprint" = "Footprint";
 "Track" = "Johdin";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "Kansiota ei voitu linkittää.";
 "Opened from the Files app" = "Avattu Tiedostot-apista";
 "The folder could not be read." = "Kansiota ei voitu lukea.";
+"Netloom ended before these changes were saved." = "Netloom sulkeutui ennen kuin nämä muutokset tallennettiin.";
+"Unsaved work" = "Tallentamaton työ";
+"Restore" = "Palauta";
+"Delete the unsaved changes? They cannot be restored afterwards." = "Poistetaanko tallentamattomat muutokset? Niitä ei voi palauttaa jälkeenpäin.";
 "No matching footprint" = "Ei vastaavaa footprintiä";
 "back" = "alapuoli";
 "No matching symbol" = "Ei vastaavaa symbolia";

@@ -69,6 +69,8 @@ public:
     bool Modified() const;
     /// Mark one file (or all files for aFile < 0) as saved.
     void MarkSaved( int aFile = -1 );
+    /// One file holds edits of an earlier session that were never written.
+    void MarkUnsaved( int aFile );
 
 private:
     struct File

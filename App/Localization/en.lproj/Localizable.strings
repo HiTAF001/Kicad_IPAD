@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "ECC83 tube amplifier (2 layers)";
 "Gerber files" = "Gerber files";
 "The sample file is missing from the app." = "The sample file is missing from the app.";
+"Your unsaved work is back. Save it to keep it." = "Your unsaved work is back. Save it to keep it.";
 "The board could not be updated: %@" = "The board could not be updated: %@";
 "Footprint" = "Footprint";
 "Track" = "Track";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "The folder could not be linked.";
 "Opened from the Files app" = "Opened from the Files app";
 "The folder could not be read." = "The folder could not be read.";
+"Netloom ended before these changes were saved." = "Netloom ended before these changes were saved.";
+"Unsaved work" = "Unsaved work";
+"Restore" = "Restore";
+"Delete the unsaved changes? They cannot be restored afterwards." = "Delete the unsaved changes? They cannot be restored afterwards.";
 "No matching footprint" = "No matching footprint";
 "back" = "back";
 "No matching symbol" = "No matching symbol";

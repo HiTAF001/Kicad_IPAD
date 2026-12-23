@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "Amplificador de válvulas ECC83 (2 capas)";
 "Gerber files" = "Archivos Gerber";
 "The sample file is missing from the app." = "Falta el archivo de ejemplo en la app.";
+"Your unsaved work is back. Save it to keep it." = "Tu trabajo sin guardar está de vuelta. Guárdalo para conservarlo.";
 "The board could not be updated: %@" = "No se pudo actualizar la placa: %@";
 "Footprint" = "Huella";
 "Track" = "Pista";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "No se pudo vincular la carpeta.";
 "Opened from the Files app" = "Abierto desde la app Archivos";
 "The folder could not be read." = "No se pudo leer la carpeta.";
+"Netloom ended before these changes were saved." = "Netloom se cerró antes de guardar estos cambios.";
+"Unsaved work" = "Trabajo sin guardar";
+"Restore" = "Restaurar";
+"Delete the unsaved changes? They cannot be restored afterwards." = "¿Eliminar los cambios sin guardar? Después no se podrán restaurar.";
 "No matching footprint" = "Ninguna huella coincide";
 "back" = "inferior";
 "No matching symbol" = "Ningún símbolo coincide";

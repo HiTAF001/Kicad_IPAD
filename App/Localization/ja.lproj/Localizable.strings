@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "ECC83真空管アンプ (2層)";
 "Gerber files" = "Gerber ファイル";
 "The sample file is missing from the app." = "サンプルファイルがアプリにありません。";
+"Your unsaved work is back. Save it to keep it." = "未保存の作業を復元しました。残すには保存してください。";
 "The board could not be updated: %@" = "基板を更新できませんでした: %@";
 "Footprint" = "フットプリント";
 "Track" = "配線";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "フォルダをリンクできませんでした。";
 "Opened from the Files app" = "「ファイル」App から開いた項目";
 "The folder could not be read." = "フォルダを読み込めませんでした。";
+"Netloom ended before these changes were saved." = "これらの変更が保存される前に Netloom が終了しました。";
+"Unsaved work" = "未保存の作業";
+"Restore" = "復元";
+"Delete the unsaved changes? They cannot be restored afterwards." = "未保存の変更を削除しますか？後から復元することはできません。";
 "No matching footprint" = "一致するフットプリントはありません";
 "back" = "裏面";
 "No matching symbol" = "一致するシンボルがありません";

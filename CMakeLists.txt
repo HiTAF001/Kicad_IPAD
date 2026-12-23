@@ -110,6 +110,11 @@ add_test( NAME edit_undo_roundtrip
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${NETLOOM_PIC} -DOUT=${CMAKE_BINARY_DIR}/undo_roundtrip.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/edit_roundtrip.cmake )
 
+# Work recovered from an earlier session stays unsaved until it is saved.
+add_test( NAME unsaved_work
+          COMMAND kpcli unsaved ${NETLOOM_PIC} ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_sch
+                  ${CMAKE_SOURCE_DIR}/samples/netloom_test.kicad_mod )
+
 # Selection edits (move, rotate, delete several items): one undo step each, byte for byte.
 add_test( NAME group_edit_roundtrip
           COMMAND ${CMAKE_COMMAND}

@@ -104,6 +104,8 @@ final class SchematicDocument: @unchecked Sendable {
 
     /// file -1 = every file.
     func markSaved(_ file: Int = -1) { kp_sch_doc_mark_saved(handle, Int32(file)) }
+    /// Edits of an earlier session (Recovery.swift).
+    func markUnsaved(_ file: Int) { kp_sch_doc_mark_unsaved(handle, Int32(file)) }
 }
 
 /// One schematic file for "Save as" (fileExporter with several documents).

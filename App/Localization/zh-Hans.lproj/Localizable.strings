@@ -161,6 +161,7 @@
 "ECC83 tube amplifier (2 layers)" = "ECC83 电子管放大器 (2 层)";
 "Gerber files" = "Gerber 文件";
 "The sample file is missing from the app." = "应用中缺少示例文件。";
+"Your unsaved work is back. Save it to keep it." = "未保存的工作已恢复。请保存以保留它。";
 "The board could not be updated: %@" = "无法更新电路板：%@";
 "Footprint" = "封装";
 "Track" = "走线";
@@ -764,6 +765,10 @@
 "The folder could not be linked." = "无法链接该文件夹。";
 "Opened from the Files app" = "从“文件”App 打开";
 "The folder could not be read." = "无法读取该文件夹。";
+"Netloom ended before these changes were saved." = "在保存这些更改之前，Netloom 已关闭。";
+"Unsaved work" = "未保存的工作";
+"Restore" = "恢复";
+"Delete the unsaved changes? They cannot be restored afterwards." = "删除未保存的更改？之后将无法恢复。";
 "No matching footprint" = "没有匹配的封装";
 "back" = "底面";
 "No matching symbol" = "没有匹配的符号";
