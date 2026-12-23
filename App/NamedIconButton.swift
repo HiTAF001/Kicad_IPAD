@@ -53,6 +53,7 @@ struct NamedIconButton: View {
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
+    @State private var held = false
     @State private var showBubble = false
     @State private var hideTask: Task<Void, Never>?
 
@@ -91,7 +92,37 @@ struct NamedIconButton: View {
     }
 
     var body: some View {
-        Button(role: role, action: action) {
+        button
+            .buttonStyle(NamedIconButtonStyle(held: $held, onHold: revealBubble))
+            .hoverEffect()
+            .help(name)
+            .accessibilityLabel(name)
+            .overlay(alignment: Alignment(horizontal: bubbleAlignment,
+                                          vertical: bubbleEdge == .bottom ? .bottom : .top)) {
+                if showBubble {
+                    bubble
+                        .alignmentGuide(bubbleEdge == .bottom ? .bottom : .top) { d in
+                            bubbleEdge == .bottom ? d[.top] - 6 : d[.bottom] + 6
+                        }
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                        .allowsHitTesting(false)
+                }
+            }
+            .zIndex(showBubble ? 100 : 0)
+            .onDisappear {
+                hideTask?.cancel()
+                hideTask = nil
+                showBubble = false
+            }
+    }
+
+    private var button: some View {
+        Button(role: role) {
+            // the finger stayed to read the name
+            guard !held else { return }
+
+            action()
+        } label: {
             Image(systemName: systemImage)
                 .foregroundStyle(iconColor)
                 .frame(width: 44, height: 44)
@@ -103,27 +134,6 @@ struct NamedIconButton: View {
                     }
                 }
                 .contentShape(Rectangle())
-        }
-        .buttonStyle(NamedIconButtonStyle(onLongPress: revealBubble))
-        .hoverEffect()
-        .help(name)
-        .accessibilityLabel(name)
-        .overlay(alignment: Alignment(horizontal: bubbleAlignment,
-                                      vertical: bubbleEdge == .bottom ? .bottom : .top)) {
-            if showBubble {
-                bubble
-                    .alignmentGuide(bubbleEdge == .bottom ? .bottom : .top) { d in
-                        bubbleEdge == .bottom ? d[.top] - 6 : d[.bottom] + 6
-                    }
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                    .allowsHitTesting(false)
-            }
-        }
-        .zIndex(showBubble ? 100 : 0)
-        .onDisappear {
-            hideTask?.cancel()
-            hideTask = nil
-            showBubble = false
         }
     }
 
@@ -155,40 +165,45 @@ struct NamedIconButton: View {
     }
 }
 
-/// Separates a short tap (which triggers the button) from a 0.5 s touch-and-hold (which reveals
-/// the button's name without triggering it).
-private struct NamedIconButtonStyle: PrimitiveButtonStyle {
-    let onLongPress: () -> Void
+/// Dims the icon while it is touched and reports a 0.5 s touch-and-hold, which shows the name.
+/// The tap itself is the system button's own.
+private struct NamedIconButtonStyle: ButtonStyle {
+    @Binding var held: Bool
+    let onHold: () -> Void
 
     func makeBody(configuration: Configuration) -> some View {
-        NamedIconButtonBody(configuration: configuration, onLongPress: onLongPress)
+        NamedIconButtonBody(configuration: configuration, held: $held, onHold: onHold)
     }
 }
 
 private struct NamedIconButtonBody: View {
-    let configuration: PrimitiveButtonStyleConfiguration
-    let onLongPress: () -> Void
-    @Environment(\.isEnabled) private var isEnabled
-    @GestureState private var isPressed = false
+    let configuration: ButtonStyleConfiguration
+    @Binding var held: Bool
+    let onHold: () -> Void
+    @State private var holdTask: Task<Void, Never>?
 
     var body: some View {
-        let longPress = LongPressGesture(minimumDuration: 0.5)
-            .updating($isPressed) { value, state, _ in
-                state = value
-            }
-        let gesture = longPress.exclusively(before: TapGesture())
-            .onEnded { value in
-                guard isEnabled else { return }
-                switch value {
-                case .first:
-                    onLongPress()
-                case .second:
-                    configuration.trigger()
+        configuration.label
+            .opacity(configuration.isPressed ? 0.45 : 1.0)
+            .onChange(of: configuration.isPressed) { pressed in
+                holdTask?.cancel()
+
+                if pressed {
+                    held = false
+                    holdTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        guard !Task.isCancelled else { return }
+                        held = true
+                        onHold()
+                    }
+                } else if held {
+                    // the button's action comes with the release; it has been skipped by then
+                    holdTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 300_000_000)
+                        guard !Task.isCancelled else { return }
+                        held = false
+                    }
                 }
             }
-
-        configuration.label
-            .opacity(isPressed ? 0.45 : 1.0)
-            .highPriorityGesture(gesture)
     }
 }

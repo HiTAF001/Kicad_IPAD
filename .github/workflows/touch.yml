@@ -1,0 +1,119 @@
+name: Touch
+
+# Taps through the app like a finger does (UITests/), on a telephone and on a tablet with the iOS
+# version most of them have now. A screenshot shows a button, only a tap shows that it does something.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["phase*"]
+    paths: ["App/**", "core/**", "UITests/**", "project.yml", ".github/workflows/touch.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: touch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  touch:
+    name: Taps (${{ matrix.device }}, iOS 27)
+    runs-on: xcode-27
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 17
+            short: iphone
+          - device: iPad
+            short: ipad
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          rustup target add aarch64-apple-ios-sim
+          brew install xcodegen
+          # the models of the sample boards are enough here
+          mkdir -p library-packs && cp samples/calc/models.nlpack library-packs/
+
+      # the simulator takes minutes to start the first time
+      - name: Start the simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          d = json.load(sys.stdin)["devices"]
+          name = os.environ["DEVICE"]
+          found = [x for rt, devs in d.items() if rt.endswith("iOS-27-2") for x in devs if x["name"].startswith(name)]
+          print(([x for x in found if x["name"] == name] or found)[0]["udid"])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+
+      - name: Build
+        run: |
+          xcodegen generate
+          set +e
+          xcodebuild build-for-testing -project Netloom.xcodeproj -scheme NetloomTouch \
+            -destination "id=$UDID" -derivedDataPath dd ONLY_ACTIVE_ARCH=YES ENABLE_DEBUG_DYLIB=NO \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > build.log 2>&1
+          status=$?
+          if [ $status -ne 0 ]; then
+            grep -E "error: " build.log | sort -u | head -30 | while IFS= read -r line; do
+              echo "::error title=build::${line//'%'/'%25'}"
+            done
+            tail -60 build.log
+            exit $status
+          fi
+
+      # The released app is built with the iOS 26 SDK, and iOS treats an app by the SDK it was built with:
+      # that number is written into the binary.
+      - name: Tap
+        run: |
+          APP=$(find dd/Build/Products -maxdepth 2 -name Netloom.app | head -1)
+          RUN=$(find dd/Build/Products -maxdepth 1 -name '*.xctestrun' | head -1)
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
+          mv "$APP/Netloom.new" "$APP/Netloom"
+          chmod +x "$APP/Netloom"
+          codesign -f -s - "$APP"
+          xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
+          failed=0
+          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" \
+            -resultBundlePath result.xcresult > test.log 2>&1 || failed=1
+          lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" test.log | uniq | head -120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=Taps, ${{ matrix.device }}::${lines}"
+          mkdir -p shots
+          xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
+          cp test.log shots/
+          cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
+          exit $failed
+
+      - name: Push the pictures
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          python3 - <<'PY'
+          import json, os
+          if os.path.exists("manifest.json"):
+              for t in json.load(open("manifest.json")):
+                  test = t["testIdentifier"].split("/")[-1].strip("()")
+                  for a in t["attachments"]:
+                      src = a["exportedFileName"]
+                      if os.path.exists(src):
+                          os.rename(src, test + "-" + a["suggestedHumanReadableName"].split("_0_")[0] + os.path.splitext(src)[1])
+          PY
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Taps for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"ci-touch-$GITHUB_REF_NAME-${{ matrix.short }}"

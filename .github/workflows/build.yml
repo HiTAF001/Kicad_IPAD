@@ -364,6 +364,9 @@ jobs:
           shoot 73-iphone-3d -NetloomOpenSample pic_programmer -NetloomDemo view3d
           SETTLE=40 shoot 74-iphone-antenna -NetloomOpenSample pic_programmer -NetloomPanel antenna -NetloomAntennaDemo run
           shoot 75-iphone-footprint-editor -NetloomFootprint "Package_DIP:DIP-8_W7.62mm" -NetloomPartDemo select
+          # an edit, the end of the app without saving, and the start after it
+          shoot 76-iphone-edit -NetloomOpenSample pic_programmer -NetloomDemo edit
+          shoot 77-iphone-unsaved-work
           xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "Netloom"' --style compact > shots/app-log-iphone.txt 2>&1 || true
           ls -la shots
 
