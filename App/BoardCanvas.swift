@@ -39,6 +39,8 @@ struct BoardCanvas: UIViewRepresentable {
     /// Polygon corners shown while drawing a copper zone (empty = off).
     var zonePolygon: [SIMD2<Double>] = []
     var zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1)
+    /// Planned meanders over the line they replace (nil = none).
+    var tune: TuneOverlay? = nil
     /// Top and bottom insets (in points) reserved for floating bars when fitting the board.
     var fitTopInset: CGFloat = 0
     var fitBottomInset: CGFloat = 0
@@ -90,6 +92,7 @@ struct BoardCanvas: UIViewRepresentable {
                         demoStroke: demoStroke,
                         zonePolygon: zonePolygon,
                         zoneColor: zoneColor,
+                        tune: tune,
                         fitTopInset: fitTopInset,
                         fitBottomInset: fitBottomInset,
                         schematicWire: schematicWire,

@@ -106,6 +106,17 @@ struct EditBar: View {
                 barButton(String(localized: "Track width"), "line.horizontal.3.decrease", enabled: true) {
                     store.activeSheet = .trackWidth
                 }
+
+                NamedIconButton(String(localized: "Tune length"),
+                                systemImage: "scribble",
+                                isActive: store.activeTune != nil) {
+                    if store.activeTune != nil {
+                        store.endTune()
+                    } else {
+                        store.startTune()
+                    }
+                }
+                .disabled(!store.canTune)
             } else if selectedType == .via {
                 barButton(String(localized: "Via diameter and hole"), "circle.circle", enabled: true) {
                     store.activeSheet = .via

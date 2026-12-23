@@ -646,6 +646,45 @@ object NetloomIcons {
         }
     }
 
+    /** A track with meanders. */
+    val Meander: ImageVector by lazy {
+        strokeIcon("Meander") {
+            moveTo(3f, 14f); lineTo(6f, 14f); lineTo(6f, 7f); lineTo(10f, 7f); lineTo(10f, 17f); lineTo(14f, 17f)
+            lineTo(14f, 7f); lineTo(18f, 7f); lineTo(18f, 14f); lineTo(21f, 14f)
+        }
+    }
+
+    val Equal: ImageVector by lazy {
+        strokeIcon("Equal") {
+            moveTo(6f, 9.5f); lineTo(18f, 9.5f)
+            moveTo(6f, 14.5f); lineTo(18f, 14.5f)
+        }
+    }
+
+    val SideBoth: ImageVector by lazy {
+        strokeIcon("SideBoth") {
+            moveTo(12f, 4f); lineTo(12f, 20f)
+            moveTo(8.5f, 7.5f); lineTo(12f, 4f); lineTo(15.5f, 7.5f)
+            moveTo(8.5f, 16.5f); lineTo(12f, 20f); lineTo(15.5f, 16.5f)
+        }
+    }
+
+    val SideRight: ImageVector by lazy {
+        strokeIcon("SideRight") {
+            moveTo(5f, 4f); lineTo(5f, 20f)
+            moveTo(9f, 12f); lineTo(19f, 12f)
+            moveTo(15f, 8f); lineTo(19f, 12f); lineTo(15f, 16f)
+        }
+    }
+
+    val SideLeft: ImageVector by lazy {
+        strokeIcon("SideLeft") {
+            moveTo(19f, 4f); lineTo(19f, 20f)
+            moveTo(15f, 12f); lineTo(5f, 12f)
+            moveTo(9f, 8f); lineTo(5f, 12f); lineTo(9f, 16f)
+        }
+    }
+
     val TrackWidth: ImageVector by lazy {
         strokeIcon("TrackWidth") {
             moveTo(4f, 7f); lineTo(20f, 7f)

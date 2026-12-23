@@ -2543,7 +2543,8 @@ struct kp_tuner
 
 
 extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index,
-                                      const char* project_json, size_t project_length, char* error, size_t error_size )
+                                      const char* project_json, size_t project_length, const char* dru,
+                                      size_t dru_length, char* error, size_t error_size )
 {
     if( !board )
         return nullptr;
@@ -2554,7 +2555,7 @@ extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, 
         std::string               note;
         t->board = board;
         t->boardState = board->docState;
-        t->rules = designRules( board, project_json, project_length, nullptr, 0, note );
+        t->rules = designRules( board, project_json, project_length, dru, dru_length, note );
         t->tuner.reset( new kp::Tuner( board->board, t->rules, (kp::ItemType) item_type, item_index ) );
 
         if( t->tuner->Error().empty() )

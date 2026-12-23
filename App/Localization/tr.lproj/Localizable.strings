@@ -174,6 +174,7 @@
 "Graphic" = "Çizim";
 "Text" = "Yazı";
 "%@ deleted" = "%@ silindi";
+"New length: %@" = "Yeni uzunluk: %@";
 "Undone: %@" = "Geri alındı: %@";
 "Redone: %@" = "Yinelendi: %@";
 "Closer than 0.2 mm to other copper" = "Başka bakıra 0,2 mm'den yakın";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "90° sağa döndür";
 "Flip to the other side" = "Diğer yüze çevir";
 "Delete %lld items" = "%lld öğeyi sil";
+"Tune length" = "Uzunluğu ayarla";
 "Via diameter and hole" = "Via çapı ve deliği";
 "Zone properties" = "Bölge özellikleri";
 "Add footprint" = "Footprint ekle";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "Tasarım kontrolü: %@ hata";
 "Save ZIP…" = "ZIP'i kaydet…";
 "Save Gerber ZIP…" = "Gerber ZIP'ini kaydet…";
+"Length now: %@" = "Şimdiki uzunluk: %@";
+"Enter the wanted length of the net" = "Netin istediğin uzunluğunu yaz";
+"Both sides" = "İki yan";
+"Same length as…" = "Şununla aynı uzunluk…";
+"Spacing" = "Aralık";
+"Remove meanders" = "Kıvrımları kaldır";
 "Filling zones…" = "Bölgeler dolduruluyor…";
 "Select at least one copper layer." = "En az bir bakır katman seç.";
 "Thermal relief" = "Termal bağlantı";

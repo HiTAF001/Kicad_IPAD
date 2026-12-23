@@ -1338,14 +1338,17 @@ static int cmdEdit( int argc, char** argv )
             // index of an arc of a pattern); untune ITEM: the plain line again
             const bool  arc = argv[i][0] == 'a';
             const char* what = argv[i];
-            std::string pro, path = inPath;
+            std::string pro, dru, path = inPath;
             auto        t0 = std::chrono::steady_clock::now();
 
             if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
+            {
                 readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
+                readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_dru" ).c_str(), dru );
+            }
 
             kp_tuner* t = kp_tuner_create( b, arc ? KP_ITEM_ARC : KP_ITEM_TRACK, atoi( argv[i] + ( arc ? 1 : 0 ) ),
-                                           pro.data(), pro.size(), err, sizeof( err ) );
+                                           pro.data(), pro.size(), dru.data(), dru.size(), err, sizeof( err ) );
             kp_tune_info info = {};
 
             if( t )

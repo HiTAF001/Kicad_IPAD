@@ -487,7 +487,8 @@ typedef struct
 /** Tuner for a track (or a track or arc of a tuning pattern); rules as in kp_board_drc_rules, for the
  *  clearances. NULL with the reason in error if the item cannot be tuned. The board must outlive it. */
 kp_tuner*    kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index, const char* project_json,
-                              size_t project_length, char* error, size_t error_size );
+                              size_t project_length, const char* dru, size_t dru_length, char* error,
+                              size_t error_size );
 void         kp_tuner_free( kp_tuner* tuner );
 void         kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out ); /**< target = the length now */
 /** Plan meanders; the result stays in the tuner until the next plan. */

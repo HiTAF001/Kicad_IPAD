@@ -831,4 +831,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d parts have no number yet. Annotate the schematic first.</string>
     <string name="t_there_are_no_parts_to_list">There are no parts to list.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Tap a line to find its parts on the schematic.</string>
+    <string name="t_tune_length">Tune length</string>
+    <string name="t_length_now">Length now: %1$s</string>
+    <string name="t_new_length">New length: %1$s</string>
+    <string name="t_same_length_as">Same length as…</string>
+    <string name="t_both_sides">Both sides</string>
+    <string name="t_spacing">Spacing</string>
+    <string name="t_remove_meanders">Remove meanders</string>
+    <string name="t_enter_the_wanted_length_of_the_net">Enter the wanted length of the net</string>
 </resources>

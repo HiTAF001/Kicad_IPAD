@@ -109,6 +109,7 @@ struct ContentView: View {
                                 demoStroke: store.demoStroke,
                                 zonePolygon: store.zonePreviewPoints,
                                 zoneColor: store.zonePreviewColor,
+                                tune: store.tuneOverlay,
                                 fitTopInset: fitTopInset,
                                 fitBottomInset: fitBottomInset,
                                 schematicWire: store.schematicWireToolConfig,
@@ -193,6 +194,13 @@ struct ContentView: View {
                                             .transition(.move(edge: .top).combined(with: .opacity))
                                     }
 
+                                    if let tune = store.activeTune {
+                                        TuneBar(session: tune)
+                                            .id(tune.item)
+                                            .zIndex(2)
+                                            .transition(.move(edge: .top).combined(with: .opacity))
+                                    }
+
                                     if store.zoneDrawTool {
                                         ZoneDrawBar()
                                             .zIndex(1)
@@ -265,6 +273,7 @@ struct ContentView: View {
             .animation(.easeOut(duration: 0.2), value: store.schWireTool)
             .animation(.easeOut(duration: 0.2), value: store.schPlaceTool)
             .animation(.easeOut(duration: 0.2), value: store.zoneDrawTool)
+            .animation(.easeOut(duration: 0.2), value: store.activeTune != nil)
             .animation(.easeOut(duration: 0.2), value: store.zoneFillRunning)
             .animation(.easeOut(duration: 0.2), value: store.toast)
             .animation(.easeOut(duration: 0.2), value: store.isFullScreen)

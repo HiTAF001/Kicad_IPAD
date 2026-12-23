@@ -174,6 +174,7 @@
 "Graphic" = "图形";
 "Text" = "文字";
 "%@ deleted" = "已删除 %@";
+"New length: %@" = "新长度：%@";
 "Undone: %@" = "已撤销：%@";
 "Redone: %@" = "已重做：%@";
 "Closer than 0.2 mm to other copper" = "与其他铜的距离小于 0.2 mm";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "向右旋转 90°";
 "Flip to the other side" = "翻转到另一面";
 "Delete %lld items" = "删除 %lld 个项目";
+"Tune length" = "调整长度";
 "Via diameter and hole" = "过孔直径和孔径";
 "Zone properties" = "区域属性";
 "Add footprint" = "添加封装";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "设计检查：%@ 个错误";
 "Save ZIP…" = "保存 ZIP…";
 "Save Gerber ZIP…" = "保存 Gerber ZIP…";
+"Length now: %@" = "当前长度：%@";
+"Enter the wanted length of the net" = "输入网络的目标长度";
+"Both sides" = "两侧";
+"Same length as…" = "与此网络等长…";
+"Spacing" = "间距";
+"Remove meanders" = "移除蛇形走线";
 "Filling zones…" = "正在填充区域…";
 "Select at least one copper layer." = "请至少选择一个铜层。";
 "Thermal relief" = "热焊盘连接";

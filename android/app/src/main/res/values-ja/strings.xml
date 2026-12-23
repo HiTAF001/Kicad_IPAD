@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">番号のない部品が %1$d 個あります。先に回路図に番号を付けてください。</string>
     <string name="t_there_are_no_parts_to_list">一覧にする部品がありません。</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">行をタップすると、その部品を回路図で表示します。</string>
+    <string name="t_tune_length">長さを調整</string>
+    <string name="t_length_now">現在の長さ: %1$s</string>
+    <string name="t_new_length">新しい長さ: %1$s</string>
+    <string name="t_same_length_as">同じ長さにするネット…</string>
+    <string name="t_both_sides">両側</string>
+    <string name="t_spacing">間隔</string>
+    <string name="t_remove_meanders">蛇行を削除</string>
+    <string name="t_enter_the_wanted_length_of_the_net">ネットの希望の長さを入力</string>
 </resources>

@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">Компонентов без номера: %1$d. Сначала аннотируйте схему.</string>
     <string name="t_there_are_no_parts_to_list">Нет компонентов для списка.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Коснитесь строки, чтобы найти её компоненты на схеме.</string>
+    <string name="t_tune_length">Настроить длину</string>
+    <string name="t_length_now">Текущая длина: %1$s</string>
+    <string name="t_new_length">Новая длина: %1$s</string>
+    <string name="t_same_length_as">Такая же длина, как у…</string>
+    <string name="t_both_sides">Обе стороны</string>
+    <string name="t_spacing">Шаг</string>
+    <string name="t_remove_meanders">Убрать изгибы</string>
+    <string name="t_enter_the_wanted_length_of_the_net">Введите нужную длину цепи</string>
 </resources>

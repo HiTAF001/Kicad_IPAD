@@ -580,6 +580,38 @@ object NativeCore {
     @JvmStatic
     external fun bomFree(bom: Long)
 
+    // ---- Length tuning (Tune.kt) ----
+
+    @JvmStatic
+    external fun tunerCreate(board: Long, type: Int, index: Int, project: ByteArray?, designRules: ByteArray?): Long
+
+    @JvmStatic
+    external fun tunerFree(tuner: Long)
+
+    /** Target, lowest and highest bump, spacing, corner percent, side. */
+    @JvmStatic
+    external fun tunerDefaults(tuner: Long): DoubleArray
+
+    /**
+     * Options as in [tunerDefaults], null = the plain line without the pattern. Returns ok, reached, net, has
+     * pattern, bumps, length now, length without the pattern, new length, track width.
+     */
+    @JvmStatic
+    external fun tunerPlan(tuner: Long, options: DoubleArray?): DoubleArray
+
+    @JvmStatic
+    external fun tunerMessage(tuner: Long): String
+
+    /** x, y per point of the planned line, or of the plain line it replaces. */
+    @JvmStatic
+    external fun tunerPoints(tuner: Long, plain: Boolean): FloatArray
+
+    @JvmStatic
+    external fun editApplyTune(doc: Long, board: Long, tuner: Long)
+
+    @JvmStatic
+    external fun netTrackLength(board: Long, net: Int): Double
+
     /** Parts, parts without a number, lines. */
     @JvmStatic
     external fun bomCounts(bom: Long): IntArray

@@ -174,6 +174,7 @@
 "Graphic" = "그래픽";
 "Text" = "텍스트";
 "%@ deleted" = "%@ 삭제됨";
+"New length: %@" = "새 길이: %@";
 "Undone: %@" = "실행 취소됨: %@";
 "Redone: %@" = "다시 실행됨: %@";
 "Closer than 0.2 mm to other copper" = "다른 구리와 0.2 mm 미만";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "오른쪽으로 90° 회전";
 "Flip to the other side" = "반대 면으로 뒤집기";
 "Delete %lld items" = "%lld개 항목 삭제";
+"Tune length" = "길이 조정";
 "Via diameter and hole" = "비아 지름과 홀";
 "Zone properties" = "영역 속성";
 "Add footprint" = "풋프린트 추가";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "설계 검사: 오류 %@개";
 "Save ZIP…" = "ZIP 저장…";
 "Save Gerber ZIP…" = "Gerber ZIP 저장…";
+"Length now: %@" = "현재 길이: %@";
+"Enter the wanted length of the net" = "원하는 넷 길이를 입력하세요";
+"Both sides" = "양쪽";
+"Same length as…" = "같은 길이로 맞출 넷…";
+"Spacing" = "간격";
+"Remove meanders" = "굴곡 제거";
 "Filling zones…" = "영역 채우는 중…";
 "Select at least one copper layer." = "구리 레이어를 하나 이상 선택하세요.";
 "Thermal relief" = "써멀 릴리프";

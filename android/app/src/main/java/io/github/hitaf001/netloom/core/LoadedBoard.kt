@@ -656,6 +656,13 @@ class LoadedBoard private constructor(
         }
     }
 
+    fun applyTune(tuner: TuneHandle, document: BoardDocument) {
+        runEdit(document) { doc, board ->
+            tuner.withHandleOrNull { t -> NativeCore.editApplyTune(doc, board, t) }
+                ?: throw NetloomException("The edit could not be made.")
+        }
+    }
+
     fun setVia(index: Int, size: Double, drill: Double, document: BoardDocument) {
         runEdit(document) { doc, board ->
             NativeCore.editSetVia(doc, board, index, size, drill)

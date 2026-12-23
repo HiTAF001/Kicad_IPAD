@@ -780,11 +780,12 @@ private fun <T> ZoneDropdownRow(
 }
 
 @Composable
-private fun ZoneNetPickerDialog(
+internal fun ZoneNetPickerDialog(
     nets: List<NetEntry>,
     selectedNet: Int,
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
+    allowsNoNet: Boolean = true,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val noNetLabel = tr("No net")
@@ -796,7 +797,8 @@ private fun ZoneNetPickerDialog(
             nets.filter { it.name.lowercase(Locale.ROOT).contains(needle) }.take(NET_PICKER_LIMIT)
         }
     }
-    val showNoNet = query.isBlank() || noNetLabel.lowercase(Locale.ROOT).contains(query.trim().lowercase(Locale.ROOT))
+    val showNoNet = allowsNoNet &&
+        (query.isBlank() || noNetLabel.lowercase(Locale.ROOT).contains(query.trim().lowercase(Locale.ROOT)))
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(

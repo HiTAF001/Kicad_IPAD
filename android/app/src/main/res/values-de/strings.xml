@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d Bauteile haben noch keine Nummer. Annotiere zuerst den Schaltplan.</string>
     <string name="t_there_are_no_parts_to_list">Es gibt keine Bauteile aufzulisten.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Tippe auf eine Zeile, um ihre Bauteile im Schaltplan zu finden.</string>
+    <string name="t_tune_length">Länge anpassen</string>
+    <string name="t_length_now">Länge jetzt: %1$s</string>
+    <string name="t_new_length">Neue Länge: %1$s</string>
+    <string name="t_same_length_as">Gleiche Länge wie…</string>
+    <string name="t_both_sides">Beide Seiten</string>
+    <string name="t_spacing">Abstand</string>
+    <string name="t_remove_meanders">Mäander entfernen</string>
+    <string name="t_enter_the_wanted_length_of_the_net">Gib die gewünschte Länge des Netzes ein</string>
 </resources>

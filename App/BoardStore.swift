@@ -235,7 +235,13 @@ func gridTitle(_ step: Double) -> String {
 
 @MainActor
 final class BoardStore: ObservableObject {
-    @Published private(set) var board: LoadedBoard?
+    @Published private(set) var board: LoadedBoard? {
+        didSet {
+            if let t = tune, t.handle.board !== board {
+                tune = nil
+            }
+        }
+    }
     @Published private(set) var isLoading = false
     @Published private(set) var loadingName = ""
     @Published var errorMessage: String?
@@ -250,7 +256,15 @@ final class BoardStore: ObservableObject {
     @Published var cursorText: String?
 
     // selection & highlight
-    @Published private(set) var selection: Selection?
+    @Published private(set) var selection: Selection? {
+        didSet {
+            if let t = tune, !t.committed, selection?.item != t.item {
+                tune = nil
+            }
+        }
+    }
+    /// Length tuning of the selected track (TuneViews.swift).
+    @Published private(set) var tune: TuneSession?
     @Published var highlightWholeNet = false
 
     // several items at once (week plan step 3; see the extension at the end of this file)
@@ -927,6 +941,20 @@ final class BoardStore: ObservableObject {
             editMode = true
             selectFootprint(target)
             rotateSelection(by: 90)
+
+        case "tune":
+            // a track made longer by meanders, before it is applied
+            editMode = true
+            let track = PickedItem(type: ItemType.track.rawValue, index: 40)
+            select(track, candidates: [], tapPoint: nil)
+            startTune()
+            updateTune { $0.target += 12.5 }
+
+            if let path = tuneOverlay?.path {
+                let xs = path.map(\.x), ys = path.map(\.y)
+                focus(on: BoardBounds(minX: (xs.min() ?? 0) - 4, minY: (ys.min() ?? 0) - 6,
+                                      maxX: (xs.max() ?? 0) + 4, maxY: (ys.max() ?? 0) + 2), minSize: 10)
+            }
 
         case "route":
             // a wobbly stroke from a pad of the busiest footprint, shown with its clean track
@@ -2415,6 +2443,7 @@ final class BoardStore: ObservableObject {
         isRebuilding = false
         dragPreview = nil
         pendingSchWire = nil
+        tune = nil
 
         switch outcome {
         case .success(let loaded):
@@ -2604,6 +2633,68 @@ final class BoardStore: ObservableObject {
         perform(currentReselect) { board, doc in
             try board.setTrackWidth(sel.item, width: width, in: doc)
         }
+    }
+
+    // MARK: Length tuning (TuneViews.swift)
+
+    func startTune() {
+        guard canTune, let board, let item = selection?.item else { return }
+
+        do {
+            let handle = try board.makeTuner(for: item, project: projectRules, designRules: designRulesText)
+            let options = LoadedBoard.tuneDefaults(handle)
+            let plan = LoadedBoard.tunePlan(handle, options)
+            let name = board.nets.first(where: { $0.id == plan.net })?.name ?? ""
+            tune = TuneSession(handle: handle, item: item, netName: name, options: options, plan: plan)
+        } catch {
+            showToast(error.localizedDescription, isError: true)
+        }
+    }
+
+    func updateTune(_ change: (inout TuneOptions) -> Void) {
+        guard var t = activeTune else { return }
+
+        change(&t.options)
+
+        guard t.options != tune?.options else { return }
+
+        t.plan = LoadedBoard.tunePlan(t.handle, t.options)
+        tune = t
+    }
+
+    func applyTune() {
+        guard let t = activeTune, t.plan.ok else { return }
+
+        commitTune(t)
+    }
+
+    /// The plain line again in place of the pattern.
+    func removeTune() {
+        guard var t = activeTune else { return }
+
+        t.plan = LoadedBoard.tunePlan(t.handle, nil)
+        commitTune(t)
+    }
+
+    private func commitTune(_ session: TuneSession) {
+        var t = session
+        t.committed = true
+
+        if perform(.none, { board, doc in try board.applyTune(t.handle, in: doc) }) {
+            tune = t
+            let length = String(format: "%.3f mm", t.plan.lengthNew)
+            showToast(String(localized: "New length: \(length)"), offersUndo: true)
+        }
+    }
+
+    func endTune() {
+        tune = nil
+    }
+
+    func trackLength(ofNet net: Int) -> Double? {
+        guard let board, net > 0 else { return nil }
+        let length = board.trackLength(ofNet: net)
+        return length > 0 ? length : nil
     }
 
     func setVia(size: Double, drill: Double) {

@@ -71,6 +71,33 @@ final class SaveTests: NetloomTests {
         XCTAssertTrue(unsaved.waitForNonExistence(timeout: 10), "still unsaved")
     }
 
+    /// Meanders on a track: another length is typed, its plan is applied, and the board is unsaved then.
+    func testTuneLength() {
+        launch("pic_programmer", ["-NetloomDemo", "tune"])
+        let planned = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New length'")).firstMatch
+        XCTAssertTrue(planned.waitForExistence(timeout: 20), "nothing is planned")
+        picture("tune")
+
+        let field = app.textFields["Target"].firstMatch
+        field.tap()
+        field.press(forDuration: 1.2)
+
+        if app.menuItems["Select All"].waitForExistence(timeout: 5) {
+            app.menuItems["Select All"].tap()
+        }
+
+        field.typeText("45")
+        XCTAssertTrue(app.staticTexts["New length: 45.000 mm"].waitForExistence(timeout: 5), "the typed length is not planned")
+        picture("tune-typed")
+
+        guard press(app.buttons["Apply"].firstMatch, "tune") else { return }
+
+        let kept = unsaved.waitForExistence(timeout: 20)
+        note("tune: \(kept ? "applied" : "NOT APPLIED")")
+        picture("tune-applied")
+        XCTAssertTrue(kept)
+    }
+
     /// Leaving a schematic with unsaved edits, when its edit bar is already gone.
     func testLeaveSchematic() {
         launch("pic_programmer_sch", ["-NetloomDemo", "schedit"])

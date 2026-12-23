@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d osalla ei ole vielä numeroa. Numeroi ensin piirikaavio.</string>
     <string name="t_there_are_no_parts_to_list">Luetteloitavia osia ei ole.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Napauta riviä löytääksesi sen osat piirikaaviosta.</string>
+    <string name="t_tune_length">Säädä pituutta</string>
+    <string name="t_length_now">Pituus nyt: %1$s</string>
+    <string name="t_new_length">Uusi pituus: %1$s</string>
+    <string name="t_same_length_as">Sama pituus kuin…</string>
+    <string name="t_both_sides">Molemmat puolet</string>
+    <string name="t_spacing">Väli</string>
+    <string name="t_remove_meanders">Poista mutkat</string>
+    <string name="t_enter_the_wanted_length_of_the_net">Anna verkon haluttu pituus</string>
 </resources>

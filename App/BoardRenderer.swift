@@ -235,6 +235,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
 
     // copper zone polygon preview
     private var zonePolygon: [SIMD2<Double>] = []
+    private var tune: TuneOverlay?
     private var selectRect: SelectRect?
     private var zoneColor = SIMD4<Float>(0.78, 0.2, 0.2, 1)
 
@@ -402,7 +403,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 measureB: SIMD2<Double>?, focus: FocusRequest?, dragPreview: SIMD2<Double>?,
                 route: RouteToolConfig?, drcMarkers: [DRCMarker], drcFocus: SIMD2<Double>?,
                 demoStroke: [SIMD2<Double>]?, zonePolygon: [SIMD2<Double>] = [],
-                zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1),
+                zoneColor: SIMD4<Float> = SIMD4<Float>(0.78, 0.2, 0.2, 1), tune: TuneOverlay? = nil,
                 fitTopInset: CGFloat = 0, fitBottomInset: CGFloat = 0,
                 schematicWire: SchematicWireToolConfig? = nil,
                 pendingSchematicWire: SchematicWirePreview? = nil,
@@ -451,6 +452,11 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         if drcMarkers != self.drcMarkers || drcFocus != self.drcFocus {
             self.drcMarkers = drcMarkers
             self.drcFocus = drcFocus
+            requestDraw()
+        }
+
+        if tune != self.tune {
+            self.tune = tune
             requestDraw()
         }
 
@@ -1148,6 +1154,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
                 encoder.setDepthStencilState(overlayState)
                 drawRouteOverlay(encoder: encoder, uniforms: u)
                 drawSchematicWireOverlay(encoder: encoder, uniforms: u)
+                drawTuneOverlay(encoder: encoder, uniforms: u)
                 drawZoneOverlay(encoder: encoder, uniforms: u)
                 drawSelectRect(encoder: encoder, uniforms: u)
                 drawDRCMarkers(encoder: encoder, uniforms: u)
@@ -1419,6 +1426,34 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         let colour = rect.inside ? SIMD4<Float>(0.35, 0.62, 1.0, 1) : SIMD4<Float>(0.35, 0.85, 0.45, 1)
         drawTriangles(dark, color: SIMD4<Float>(0, 0, 0, 0.7), encoder: encoder, uniforms: uniforms)
         drawTriangles(bright, color: colour, encoder: encoder, uniforms: uniforms)
+    }
+
+    /// The line that goes, darkened, and the planned one over it.
+    private func drawTuneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {
+        guard let tune else { return }
+
+        let px = Double(view?.contentScaleFactor ?? 2) / zoom
+        let width = max(tune.width, 1.5 * px)
+
+        func stroke(_ points: [SIMD2<Double>], width: Double) -> [SIMD2<Float>] {
+            var out: [SIMD2<Float>] = []
+
+            for i in points.indices.dropLast() {
+                appendSegment(&out, points[i], points[i + 1], width: width)
+                appendDisc(&out, points[i], radius: width / 2)
+            }
+
+            if let last = points.last {
+                appendDisc(&out, last, radius: width / 2)
+            }
+
+            return out
+        }
+
+        drawTriangles(stroke(tune.line, width: width + 1.5 * px), color: SIMD4<Float>(0, 0, 0, 0.72), encoder: encoder,
+                      uniforms: uniforms)
+        drawTriangles(stroke(tune.path, width: width), color: SIMD4<Float>(0.36, 0.95, 0.55, 0.96), encoder: encoder,
+                      uniforms: uniforms)
     }
 
     private func drawZoneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {

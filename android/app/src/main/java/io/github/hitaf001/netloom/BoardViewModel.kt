@@ -106,6 +106,12 @@ import io.github.hitaf001.netloom.core.openZRules
 import io.github.hitaf001.netloom.core.runZoneFill
 import io.github.hitaf001.netloom.core.setStackup
 import io.github.hitaf001.netloom.core.setZoneSettings
+import io.github.hitaf001.netloom.core.TuneHandle
+import io.github.hitaf001.netloom.core.TuneOptions
+import io.github.hitaf001.netloom.core.TuneOverlay
+import io.github.hitaf001.netloom.core.TuneSession
+import io.github.hitaf001.netloom.core.makeTuner
+import io.github.hitaf001.netloom.core.trackLengthOfNet
 import io.github.hitaf001.netloom.core.zoneSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -443,6 +449,8 @@ data class BoardUiState(
     val zoneDrawTool: Boolean = false,
     val zoneOutlinePoints: List<PointD> = emptyList(),
     val zoneSheetMode: ZoneSheetMode? = null,
+    /** Length tuning of the selected track (ui/TuneViews.kt). */
+    val tune: TuneSession? = null,
     // Texts and graphic shapes
     val textSheetMode: TextSheetMode? = null,
     val shapeSheetState: ShapeSheetState? = null,
@@ -644,6 +652,17 @@ data class BoardUiState(
             if (b.zoneSettings(item.index) == null) return null
             return item.index
         }
+
+    /** The length tuner, while the track it is for stays selected and no other tool is on. */
+    val activeTune: TuneSession?
+        get() = tune?.takeIf {
+            !it.committed && editMode && !show3D && it.boardGeneration == boardGeneration &&
+                selection?.item == it.item && !drawTool && !zoneDrawTool && shapeDrawTool == null
+        }
+
+    val tuneOverlay: TuneOverlay?
+        get() = tune?.takeIf { it.boardGeneration == boardGeneration && (it.committed || activeTune != null) }
+            ?.plan?.overlay
 
     /** Polygon corners shown on the canvas while drawing a shape, a zone, or configuring a zone. */
     val zonePreviewPoints: List<PointD>
@@ -939,6 +958,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // DRC and fabrication rules / export state
     private var projectRules: ByteArray? = null
+    private var tuner: TuneHandle? = null
     private var designRulesText: ByteArray? = null
     private var drcRunGeneration: Int = 0
     private var ercRunGeneration: Int = 0
@@ -1284,6 +1304,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         super.onCleared()
         abortZoneFill()
         dropPcbPlan()
+        endTune()
         partModels.close()
         antenna.close()
         _uiState.value.partEditor?.close()
@@ -1497,6 +1518,28 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 setEditMode(true)
                 selectFootprint(target)
                 rotateSelection(90.0)
+            }
+
+            // A track made longer by meanders, before it is applied.
+            "tune" -> {
+                setEditMode(true)
+                val track = PickedItem(type = ItemType.TRACK.raw, index = 40)
+                selectItem(board, track, emptyList(), tapPoint = null)
+                startTune()
+                updateTune { it.copy(target = it.target + 12.5) }
+                val path = _uiState.value.tuneOverlay?.path.orEmpty()
+                if (path.isNotEmpty()) {
+                    focus(
+                        bounds = BoardBounds(
+                            minX = path.minOf { it.x } - 4.0,
+                            minY = path.minOf { it.y } - 6.0,
+                            maxX = path.maxOf { it.x } + 4.0,
+                            maxY = path.maxOf { it.y } + 2.0,
+                        ),
+                        minSize = 10.0,
+                        reserveRight = false,
+                    )
+                }
             }
 
             "route" -> {
@@ -4344,6 +4387,73 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         perform(Reselect.Item(sel.item)) { board, doc ->
             board.setTrackWidth(sel.item, width, doc)
         }
+    }
+
+    // ---- Length tuning (ui/TuneViews.kt) ----
+
+    fun toggleTune() {
+        if (_uiState.value.activeTune != null) endTune() else startTune()
+    }
+
+    fun startTune() {
+        val state = _uiState.value
+        val board = state.board ?: return
+        val item = state.selection?.item ?: return
+        if (!state.canEdit || (item.itemType != ItemType.TRACK && item.itemType != ItemType.ARC)) return
+
+        endTune()
+        try {
+            val handle = board.makeTuner(item, projectRules, designRulesText) ?: return
+            tuner = handle
+            val options = handle.defaults() ?: return
+            val plan = handle.plan(options) ?: return
+            val name = board.nets.firstOrNull { it.id == plan.net }?.name.orEmpty()
+            _uiState.update {
+                it.copy(tune = TuneSession(it.boardGeneration, item, name, options, plan))
+            }
+        } catch (t: Throwable) {
+            showToast(localizeError(t, app.tr("The edit could not be made.")), isError = true)
+        }
+    }
+
+    fun updateTune(change: (TuneOptions) -> TuneOptions) {
+        val session = _uiState.value.activeTune ?: return
+        val options = change(session.options)
+        if (options == session.options) return
+        val plan = tuner?.plan(options) ?: return
+        _uiState.update { it.copy(tune = session.copy(options = options, plan = plan)) }
+    }
+
+    fun applyTune() {
+        val session = _uiState.value.activeTune ?: return
+        if (session.plan.ok) commitTune(session)
+    }
+
+    /** The plain line again in place of the pattern. */
+    fun removeTune() {
+        val session = _uiState.value.activeTune ?: return
+        val plan = tuner?.plan(null) ?: return
+        commitTune(session.copy(plan = plan))
+    }
+
+    private fun commitTune(session: TuneSession) {
+        val handle = tuner ?: return
+        if (perform(Reselect.None) { board, doc -> board.applyTune(handle, doc) }) {
+            _uiState.update { it.copy(tune = session.copy(committed = true)) }
+            val length = String.format(Locale.ROOT, "%.3f mm", session.plan.lengthNew)
+            showToast(app.tr("New length: %@", length), offersUndo = true)
+        }
+    }
+
+    fun endTune() {
+        tuner?.close()
+        tuner = null
+        _uiState.update { if (it.tune == null) it else it.copy(tune = null) }
+    }
+
+    fun trackLengthOfNet(net: Int): Double? {
+        val board = _uiState.value.board ?: return null
+        return if (net > 0) board.trackLengthOfNet(net).takeIf { it > 0.0 } else null
     }
 
     fun setVia(size: Double, drill: Double) {

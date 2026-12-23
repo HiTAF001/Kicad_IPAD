@@ -1078,6 +1078,76 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
+    // MARK: Length tuning (TuneViews.swift)
+
+    /// A tuner for the line of a track; throws the reason when it cannot be tuned.
+    func makeTuner(for item: PickedItem, project: Data?, designRules: Data?) throws -> TuneHandle {
+        let projectBytes = project ?? Data()
+        let ruleBytes = designRules ?? Data()
+        let errorSize = 512
+        var error = [CChar](repeating: 0, count: errorSize)
+        let pointer: OpaquePointer? = projectBytes.withUnsafeBytes { pro -> OpaquePointer? in
+            ruleBytes.withUnsafeBytes { dru -> OpaquePointer? in
+                kp_tuner_create(handle, item.type, item.index,
+                                pro.count > 0 ? pro.baseAddress?.assumingMemoryBound(to: CChar.self) : nil, pro.count,
+                                dru.count > 0 ? dru.baseAddress?.assumingMemoryBound(to: CChar.self) : nil, dru.count,
+                                &error, errorSize)
+            }
+        }
+
+        guard let pointer else { throw NetloomError.message(String(cString: error)) }
+
+        return TuneHandle(pointer, board: self)
+    }
+
+    static func tuneDefaults(_ tuner: TuneHandle) -> TuneOptions {
+        var o = kp_tune_options()
+        kp_tuner_defaults(tuner.pointer, &o)
+        return TuneOptions(target: o.target, minAmplitude: o.min_amplitude, maxAmplitude: o.max_amplitude,
+                           spacing: o.spacing, cornerPercent: Int(o.corner_percent), side: Int(o.side))
+    }
+
+    /// Plans meanders, or the plain line without them (options nil). The plan stays in the tuner.
+    static func tunePlan(_ tuner: TuneHandle, _ options: TuneOptions?) -> TunePlan {
+        var info = kp_tune_info()
+
+        if let options {
+            var o = kp_tune_options(target: options.target, min_amplitude: options.minAmplitude,
+                                    max_amplitude: options.maxAmplitude, spacing: options.spacing,
+                                    corner_percent: Int32(options.cornerPercent), side: Int32(options.side))
+            kp_tuner_plan(tuner.pointer, &o, &info)
+        } else {
+            kp_tuner_straighten(tuner.pointer, &info)
+        }
+
+        func points(_ xy: [Float]) -> [SIMD2<Double>] {
+            stride(from: 0, to: xy.count - 1, by: 2).map { SIMD2(Double(xy[$0]), Double(xy[$0 + 1])) }
+        }
+
+        var pathCount = 0, lineCount = 0
+        let path = kp_tuner_path(tuner.pointer, &pathCount)
+        let line = kp_tuner_line(tuner.pointer, &lineCount)
+        var plan = TunePlan(ok: info.ok != 0, reached: info.reached != 0, hasPattern: info.has_pattern != 0,
+                            net: Int(info.net), lengthNow: info.length_now, lengthStraight: info.length_straight,
+                            lengthNew: info.length_new, message: String(cString: kp_tuner_message(tuner.pointer)))
+
+        if plan.ok {
+            plan.overlay = TuneOverlay(line: points(floats(line, lineCount)), path: points(floats(path, pathCount)),
+                                       width: kp_tuner_width(tuner.pointer))
+        }
+
+        return plan
+    }
+
+    func applyTune(_ tuner: TuneHandle, in document: BoardDocument) throws {
+        try edit(document) { doc, board, err, size in
+            kp_edit_apply_tune(doc, board, tuner.pointer, err, size)
+        }
+    }
+
+    /// Length of a net's tracks and arcs, mm.
+    func trackLength(ofNet net: Int) -> Double { kp_board_net_track_length(handle, Int32(net)) }
+
     func setTrackWidth(_ item: PickedItem, width: Double, in document: BoardDocument) throws {
         var c = item.cItem
         try edit(document) { doc, board, err, size in

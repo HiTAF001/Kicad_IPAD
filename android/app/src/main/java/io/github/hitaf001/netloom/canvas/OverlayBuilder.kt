@@ -7,6 +7,7 @@ import io.github.hitaf001.netloom.core.DRCMarker
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.RouteOverlayData
 import io.github.hitaf001.netloom.core.SelectRect
+import io.github.hitaf001.netloom.core.TuneOverlay
 
 /**
  * Packs overlay shapes into the 12-double-per-shape format expected by `NativeCore.rendererSetOverlay`,
@@ -76,11 +77,12 @@ object OverlayBuilder {
         zoneColorArgb: Int = 0xFFC73333.toInt(),
         lightBackground: Boolean = false,
         selectRect: SelectRect? = null,
+        tune: TuneOverlay? = null,
     ): DoubleArray? {
         val strokeAlpha = 0.6 * (1.0 - settle.coerceIn(0.0, 1.0))
         val hasStroke = strokePoints.size >= 2 && strokeAlpha > 1e-3
         if (measureA == null && route == null && !hasStroke && drcMarkers.isEmpty() && drcFocus == null &&
-            zonePolygon.isEmpty() && selectRect == null
+            zonePolygon.isEmpty() && selectRect == null && tune == null
         ) {
             return null
         }
@@ -117,6 +119,9 @@ object OverlayBuilder {
             shapeCount += (if (measureB != null) 2 else 0) + pointCount * 3
         }
         shapeCount += rectEdges.size * 2
+        if (tune != null) {
+            shapeCount += (tune.line.size - 1).coerceAtLeast(0) + (tune.path.size - 1).coerceAtLeast(0)
+        }
         if (shapeCount == 0) return null
 
         val out = DoubleArray(shapeCount * STRIDE)
@@ -149,6 +154,20 @@ object OverlayBuilder {
             out[offset + 10] = width
             out[offset + 11] = extra
             offset += STRIDE
+        }
+
+        // ---- Length tuning: the line that goes, darkened, and the planned one over it
+        if (tune != null) {
+            for (i in 0 until tune.line.size - 1) {
+                val a = tune.line[i]
+                val b = tune.line[i + 1]
+                put(SHAPE_SEGMENT, false, 0.0, 0.0, 0.0, 0.72, a.x, a.y, b.x, b.y, tune.width * 1.25, 3.0)
+            }
+            for (i in 0 until tune.path.size - 1) {
+                val a = tune.path[i]
+                val b = tune.path[i + 1]
+                put(SHAPE_SEGMENT, false, 0.36, 0.95, 0.55, 1.0, a.x, a.y, b.x, b.y, tune.width, 1.5)
+            }
         }
 
         // ---- Route preview (pushed tracks -> clean tracks -> vias -> anchors -> conflicts)

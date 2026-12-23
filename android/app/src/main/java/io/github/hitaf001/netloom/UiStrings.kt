@@ -836,5 +836,13 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "%lld parts have no number yet. Annotate the schematic first." -> R.string.t_parts_have_no_number_yet_annotate_the_schematic_
     "There are no parts to list." -> R.string.t_there_are_no_parts_to_list
     "Tap a line to find its parts on the schematic." -> R.string.t_tap_a_line_to_find_its_parts_on_the_schematic
+    "Tune length" -> R.string.t_tune_length
+    "Length now: %@" -> R.string.t_length_now
+    "New length: %@" -> R.string.t_new_length
+    "Same length as…" -> R.string.t_same_length_as
+    "Both sides" -> R.string.t_both_sides
+    "Spacing" -> R.string.t_spacing
+    "Remove meanders" -> R.string.t_remove_meanders
+    "Enter the wanted length of the net" -> R.string.t_enter_the_wanted_length_of_the_net
     else -> null
 }

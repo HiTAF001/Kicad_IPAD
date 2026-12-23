@@ -529,10 +529,11 @@ struct ZonePropertiesSheet: View {
 }
 
 /// Searchable net list for the Zone properties sheet.
-private struct ZoneNetPickerView: View {
+struct ZoneNetPickerView: View {
     @Environment(\.dismiss) private var dismiss
     let nets: [NetEntry]
     @Binding var selectedNet: Int
+    var allowsNoNet = true
     @State private var query = ""
 
     private static let limit = 400
@@ -546,6 +547,7 @@ private struct ZoneNetPickerView: View {
     }
 
     private var showNoNet: Bool {
+        guard allowsNoNet else { return false }
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
         if needle.isEmpty { return true }
         return String(localized: "No net").lowercased().contains(needle)

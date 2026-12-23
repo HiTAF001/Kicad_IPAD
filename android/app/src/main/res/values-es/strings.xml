@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">%1$d componentes aún no tienen número. Anota primero el esquema.</string>
     <string name="t_there_are_no_parts_to_list">No hay componentes que listar.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">Toca una línea para encontrar sus componentes en el esquema.</string>
+    <string name="t_tune_length">Ajustar longitud</string>
+    <string name="t_length_now">Longitud actual: %1$s</string>
+    <string name="t_new_length">Nueva longitud: %1$s</string>
+    <string name="t_same_length_as">Misma longitud que…</string>
+    <string name="t_both_sides">Ambos lados</string>
+    <string name="t_spacing">Separación</string>
+    <string name="t_remove_meanders">Quitar meandros</string>
+    <string name="t_enter_the_wanted_length_of_the_net">Escribe la longitud deseada de la red</string>
 </resources>

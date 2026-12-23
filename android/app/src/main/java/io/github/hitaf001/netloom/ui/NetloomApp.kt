@@ -286,6 +286,12 @@ fun NetloomApp(viewModel: BoardViewModel) {
         onBack = viewModel::goBack,
     )
 
+    // The tuner of a track that is no longer selected goes.
+    val tuneLeft = state.tune != null && state.tuneOverlay == null && state.activeTune == null
+    LaunchedEffect(tuneLeft) {
+        if (tuneLeft) viewModel.endTune()
+    }
+
     // System back exits full-screen mode first.
     BackHandler(
         enabled = state.isFullScreen,
@@ -417,6 +423,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                         zonePolygon = state.zonePreviewPoints,
                         zoneColorArgb = state.previewColorArgb,
                         selectRect = state.selectRect,
+                        tune = state.tuneOverlay,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -514,6 +521,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     onUndo = viewModel::undo,
                                     onRedo = viewModel::redo,
                                     onToggleDrawTool = viewModel::toggleDrawTool,
+                                    onTuneLength = viewModel::toggleTune,
                                     onToggleZoneDrawTool = viewModel::toggleZoneDrawTool,
                                     onFillZones = viewModel::fillZones,
                                     onAddText = viewModel::openAddText,
@@ -540,6 +548,17 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onSelectVia = viewModel::setRouteVia,
                                         onToggleShove = viewModel::toggleRouteShove,
                                         onToggleFinger = viewModel::toggleFingerDrawing,
+                                    )
+                                }
+                                state.activeTune?.let { tune ->
+                                    TuneBar(
+                                        session = tune,
+                                        nets = state.board?.nets.orEmpty(),
+                                        onChange = viewModel::updateTune,
+                                        netLength = viewModel::trackLengthOfNet,
+                                        onApply = viewModel::applyTune,
+                                        onRemove = viewModel::removeTune,
+                                        onClose = viewModel::endTune,
                                     )
                                 }
                                 if (state.zoneDrawTool) {

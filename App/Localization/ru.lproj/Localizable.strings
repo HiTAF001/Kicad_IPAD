@@ -174,6 +174,7 @@
 "Graphic" = "Графика";
 "Text" = "Текст";
 "%@ deleted" = "%@ удалено";
+"New length: %@" = "Новая длина: %@";
 "Undone: %@" = "Отменено: %@";
 "Redone: %@" = "Повторено: %@";
 "Closer than 0.2 mm to other copper" = "Ближе 0,2 мм к другой меди";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "Повернуть на 90° вправо";
 "Flip to the other side" = "Перевернуть на другую сторону";
 "Delete %lld items" = "Удалить элементы: %lld";
+"Tune length" = "Настроить длину";
 "Via diameter and hole" = "Диаметр и отверстие переходного отверстия";
 "Zone properties" = "Свойства зоны";
 "Add footprint" = "Добавить посадочное место";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "Проверка: ошибок — %@";
 "Save ZIP…" = "Сохранить ZIP…";
 "Save Gerber ZIP…" = "Сохранить Gerber ZIP…";
+"Length now: %@" = "Текущая длина: %@";
+"Enter the wanted length of the net" = "Введите нужную длину цепи";
+"Both sides" = "Обе стороны";
+"Same length as…" = "Такая же длина, как у…";
+"Spacing" = "Шаг";
+"Remove meanders" = "Убрать изгибы";
 "Filling zones…" = "Заполнение зон…";
 "Select at least one copper layer." = "Выберите хотя бы один слой меди.";
 "Thermal relief" = "Термобарьер";

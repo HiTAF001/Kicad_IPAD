@@ -174,6 +174,7 @@
 "Graphic" = "Graphisme";
 "Text" = "Texte";
 "%@ deleted" = "%@ supprimé";
+"New length: %@" = "Nouvelle longueur : %@";
 "Undone: %@" = "Annulé : %@";
 "Redone: %@" = "Rétabli : %@";
 "Closer than 0.2 mm to other copper" = "À moins de 0,2 mm d’un autre cuivre";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "Pivoter de 90° à droite";
 "Flip to the other side" = "Retourner sur l'autre face";
 "Delete %lld items" = "Supprimer %lld éléments";
+"Tune length" = "Ajuster la longueur";
 "Via diameter and hole" = "Diamètre et perçage du via";
 "Zone properties" = "Propriétés de la zone";
 "Add footprint" = "Ajouter une empreinte";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "Vérification : %@ erreurs";
 "Save ZIP…" = "Enregistrer le ZIP…";
 "Save Gerber ZIP…" = "Enregistrer le ZIP Gerber…";
+"Length now: %@" = "Longueur actuelle : %@";
+"Enter the wanted length of the net" = "Saisis la longueur voulue du net";
+"Both sides" = "Les deux côtés";
+"Same length as…" = "Même longueur que…";
+"Spacing" = "Espacement";
+"Remove meanders" = "Retirer les méandres";
 "Filling zones…" = "Remplissage des zones…";
 "Select at least one copper layer." = "Sélectionnez au moins une couche de cuivre.";
 "Thermal relief" = "Frein thermique";

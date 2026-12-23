@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">有 %1$d 个元件还没有编号。请先标注原理图。</string>
     <string name="t_there_are_no_parts_to_list">没有可列出的元件。</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">轻点一行即可在原理图中找到其元件。</string>
+    <string name="t_tune_length">调整长度</string>
+    <string name="t_length_now">当前长度：%1$s</string>
+    <string name="t_new_length">新长度：%1$s</string>
+    <string name="t_same_length_as">与此网络等长…</string>
+    <string name="t_both_sides">两侧</string>
+    <string name="t_spacing">间距</string>
+    <string name="t_remove_meanders">移除蛇形走线</string>
+    <string name="t_enter_the_wanted_length_of_the_net">输入网络的目标长度</string>
 </resources>

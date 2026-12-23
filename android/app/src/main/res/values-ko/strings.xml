@@ -830,4 +830,12 @@
     <string name="t_parts_have_no_number_yet_annotate_the_schematic_">번호가 없는 부품이 %1$d개 있습니다. 먼저 회로도에 주석을 지정하세요.</string>
     <string name="t_there_are_no_parts_to_list">나열할 부품이 없습니다.</string>
     <string name="t_tap_a_line_to_find_its_parts_on_the_schematic">줄을 탭하면 해당 부품을 회로도에서 찾습니다.</string>
+    <string name="t_tune_length">길이 조정</string>
+    <string name="t_length_now">현재 길이: %1$s</string>
+    <string name="t_new_length">새 길이: %1$s</string>
+    <string name="t_same_length_as">같은 길이로 맞출 넷…</string>
+    <string name="t_both_sides">양쪽</string>
+    <string name="t_spacing">간격</string>
+    <string name="t_remove_meanders">굴곡 제거</string>
+    <string name="t_enter_the_wanted_length_of_the_net">원하는 넷 길이를 입력하세요</string>
 </resources>

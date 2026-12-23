@@ -174,6 +174,7 @@
 "Graphic" = "Grafik";
 "Text" = "Text";
 "%@ deleted" = "%@ gelöscht";
+"New length: %@" = "Neue Länge: %@";
 "Undone: %@" = "Rückgängig: %@";
 "Redone: %@" = "Wiederholt: %@";
 "Closer than 0.2 mm to other copper" = "Näher als 0,2 mm an anderem Kupfer";
@@ -424,6 +425,7 @@
 "Rotate 90° right" = "90° nach rechts drehen";
 "Flip to the other side" = "Auf die andere Seite umdrehen";
 "Delete %lld items" = "%lld Objekte löschen";
+"Tune length" = "Länge anpassen";
 "Via diameter and hole" = "Via-Durchmesser und Bohrung";
 "Zone properties" = "Flächeneigenschaften";
 "Add footprint" = "Footprint hinzufügen";
@@ -872,6 +874,12 @@
 "Design check: %@ errors" = "Designprüfung: %@ Fehler";
 "Save ZIP…" = "ZIP sichern …";
 "Save Gerber ZIP…" = "Gerber-ZIP sichern …";
+"Length now: %@" = "Länge jetzt: %@";
+"Enter the wanted length of the net" = "Gib die gewünschte Länge des Netzes ein";
+"Both sides" = "Beide Seiten";
+"Same length as…" = "Gleiche Länge wie…";
+"Spacing" = "Abstand";
+"Remove meanders" = "Mäander entfernen";
 "Filling zones…" = "Flächen werden gefüllt…";
 "Select at least one copper layer." = "Mindestens eine Kupferlage wählen.";
 "Thermal relief" = "Thermal-Relief";

@@ -24,6 +24,7 @@ import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteToolConfig
 import io.github.hitaf001.netloom.core.SchematicWirePreview
 import io.github.hitaf001.netloom.core.SelectRect
+import io.github.hitaf001.netloom.core.TuneOverlay
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -108,6 +109,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
 
     // Zone drawing polygon preview
     private var zonePolygon: List<PointD> = emptyList()
+    private var tune: TuneOverlay? = null
     private var selectRect: SelectRect? = null
     private var zoneColorArgb: Int = DEFAULT_ROUTE_COLOR
 
@@ -248,6 +250,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         zonePolygon: List<PointD> = emptyList(),
         zoneColorArgb: Int = DEFAULT_ROUTE_COLOR,
         selectRect: SelectRect? = null,
+        tune: TuneOverlay? = null,
     ) {
         keepFitted = fitBounds != null
         val boardChanged = board !== currentBoard
@@ -278,6 +281,12 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
 
         if (selectRect != this.selectRect) {
             this.selectRect = selectRect
+            overlayDirty = true
+            renderDirty = true
+        }
+
+        if (tune != this.tune) {
+            this.tune = tune
             overlayDirty = true
             renderDirty = true
         }
@@ -472,6 +481,7 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
             zoneColorArgb = zoneColorArgb,
             lightBackground = currentBoard?.isSchematic == true,
             selectRect = selectRect,
+            tune = tune,
         )
         withRenderer { r -> NativeCore.rendererSetOverlay(r, shapes) }
     }

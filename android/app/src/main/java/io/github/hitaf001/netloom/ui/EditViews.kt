@@ -111,6 +111,7 @@ fun EditBar(
     onToggleSelectTool: () -> Unit,
     onCopy: () -> Unit,
     onPaste: () -> Unit,
+    onTuneLength: () -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
     onOpenPlacement: (PlacementSheet) -> Unit,
     onSelectGrid: (Double) -> Unit,
@@ -429,6 +430,15 @@ fun EditBar(
                             buttonHeight = buttonHeight,
                             iconSize = iconSize,
                             onClick = { onOpenSheet(EditSheet.TRACK_WIDTH) },
+                        )
+                        EditBarButton(
+                            icon = NetloomIcons.Meander,
+                            description = tr("Tune length"),
+                            enabled = state.canEdit,
+                            buttonWidth = buttonWidth,
+                            buttonHeight = buttonHeight,
+                            iconSize = iconSize,
+                            onClick = onTuneLength,
                         )
                     }
                     selectedType == ItemType.VIA -> {
