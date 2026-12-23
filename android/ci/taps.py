@@ -328,6 +328,24 @@ def board_tools():
     tap("Finish editing", "Edit")
 
 
+def tune_length():
+    """Meanders on a track: changed, applied, taken out again."""
+    start("tune length", *sample("pic_programmer", "--es", "demo", "tune"), until="New length:*")
+    picture("tune")
+    inside("tune", ["Close", "Same length as…", "Side", "Apply"])
+
+    if tap("Side", "Both sides"):
+        tap("Right", "New length:*", "meanders on one side")
+
+    if tap("Same length as…", "Net"):
+        tap("Close", "Apply", "close the nets")
+
+    tap("Apply", "Undo: Tune length*", "apply the meanders")
+    time.sleep(2)
+    picture("tune-applied")
+    tap("Undo: Tune length*", "Redo: Tune length*", "undo the meanders")
+
+
 def schematic_tools():
     start("schematic tools", *sample("pic_programmer_sch", "--es", "demo", "schedit"), until="Finish editing")
     inside("editing")
@@ -409,9 +427,11 @@ def recovery():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    # Android explains full screen once, in a window of its own that lies before the app's
+    adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     fresh()
 
-    for part in (start_screen, bars, view_3d, board_tools, schematic_tools, parts, recovery):
+    for part in (start_screen, bars, view_3d, board_tools, tune_length, schematic_tools, parts, recovery):
         try:
             part()
         except Exception as error:  # the other parts still have something to say

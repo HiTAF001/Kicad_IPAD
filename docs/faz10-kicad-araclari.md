@@ -90,7 +90,8 @@ Eksik (öneri sırasıyla):
 2. Arka yüze yerleştirme (flip). **S–M**
 3. Grafik ve metin çizme (serigrafi, Fab, User katmanları). **M**
 4. Footprint değiştirme (kütüphane kimliği değişince), KiCad 11 (affine) kartlara yerleştirme. **M**
-5. **Seçilen yolun uzunluğunu ayarlama** (Fatih istedi, 2026-12-01): KiCad'in "Tune Length"
+5. ~~Seçilen yolun uzunluğunu ayarlama~~ (tek uçlu yol, 2026-12-23: `tune.*`, `kp_tuner_*`, `kpcli edit ... tune`,
+   uygulamalarda "Uzunluğu ayarla"; oracle `tune_check.py`). Açık: çift uzunluğu ve kayma. İlk plan: KiCad'in "Tune Length"
    aracı gibi. Seçili izin / netin şimdiki uzunluğu zaten görünüyor (`netTrackLength`, seçim
    bilgisinde "Net track length"); eklenecek: hedef uzunluk (elle ya da başka bir netin uzunluğu),
    seçili parçaya menderes (genlik, aralık, köşe biçimi) DRC boşluğunu koruyarak, kalan fark ve
@@ -305,7 +306,7 @@ sürümde bağlantı koymadan, yalnız "zip'i üreticinin sitesine yükle" metni
    sürüm çıkmaz. Anten hesabı adım sınırında yarım kalırsa sonuçla birlikte uyarı çıkar (`settled`),
    kararsızlaşırsa sonuç yerine hata verir (2026-12-23, ctest `antenna_unfinished`).
 3. **Tek dosyalı proje (`.netloom`):** KiCad dosyaları değişmeden bir ZIP'in içinde; dosya düzeni bozulamaz.
-4. **KiCad eksikleri (kesin):** seçilen yolun uzunluğunu ayarlama, ~~şemadan BOM~~ (2026-12-23), alt sayfa ve veri yolu,
+4. **KiCad eksikleri (kesin):** ~~seçilen yolun uzunluğunu ayarlama~~ (2026-12-23), ~~şemadan BOM~~ (2026-12-23), alt sayfa ve veri yolu,
    çizim sayfası, hesap araçları, resimden serigrafiye.
 5. **İlk denemeler:** ngspice ile devre benzetimi; akım ve gerilim düşümü haritası; sonra filtreler ve
    antenin kalanı. (ngspice kaynağını indirmeden önce Fatih'e sorulur.)
