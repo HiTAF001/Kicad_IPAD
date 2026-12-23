@@ -91,8 +91,16 @@ final class ScreenTests: NetloomTests {
 
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "no New part")
         menu.tap()
-        XCTAssertTrue(button(entry).waitForExistence(timeout: 5), "\(entry) is not in the menu")
-        button(entry).tap()
+        let item = button(entry)
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(entry) is not in the menu")
+
+        // iOS 27 does not report the open menu as still, and looking the entry up again
+        // can take minutes: touch the place where it was found
+        let place = item.frame
+        let origin = app.frame.origin
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: place.midX - origin.x, dy: place.midY - origin.y))
+            .tap()
     }
 
     // MARK: The start screen
