@@ -793,6 +793,17 @@ object NetloomIcons {
         }
     }
 
+    /** A project in one file: a document with a zip. */
+    val ProjectFile: ImageVector by lazy {
+        strokeIcon("ProjectFile") {
+            moveTo(6f, 3.5f); lineTo(14f, 3.5f); lineTo(18.5f, 8f); lineTo(18.5f, 20.5f)
+            lineTo(6f, 20.5f); close()
+            moveTo(11f, 11f); lineTo(13f, 11f)
+            moveTo(11f, 13.5f); lineTo(13f, 13.5f)
+            moveTo(11f, 16f); lineTo(13f, 16f); lineTo(13f, 18.5f); lineTo(11f, 18.5f); close()
+        }
+    }
+
     val Document: ImageVector by lazy {
         strokeIcon("Document") {
             moveTo(6f, 3.5f); lineTo(14f, 3.5f); lineTo(18.5f, 8f); lineTo(18.5f, 20.5f)

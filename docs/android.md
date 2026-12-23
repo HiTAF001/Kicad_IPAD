@@ -90,8 +90,9 @@ same text; a text only Android has gets a new row in all 11 languages. The iPad'
 ## Debug launch arguments
 
 Debug builds read intent extras, for CI screenshots: `openSample` (`pic_programmer`, `pic_programmer_sch`,
-`ecc83-pp`), `demo` (`select`, `net`, `measure`, `labels`, `sheet`, later `edit`, `route`, `drc`, `fab`, `gerber` ...),
-`panel` (`layers`, `info`, `search`, `help` ...), `flip` (boolean). They do what `-NetloomOpenSample` etc. do on the iPad.
+`ecc83-pp`), `demo` (`select`, `net`, `measure`, `labels`, `sheet`, `edit`, `schedit`, `save`, `route`, `drc`, `fab`, `gerber` ...; without
+`openSample` they act on what is open),
+`panel` (`layers`, `info`, `search`, `help`, `projectfile` ...), `flip` (boolean). They do what `-NetloomOpenSample` etc. do on the iPad.
 
 ## Phases
 
@@ -121,7 +122,9 @@ Before a file is overwritten, its old content is kept in the app's private stora
 
 On a phone (Tecno Spark 20C, Android 13, 2026-12-17) the app opens the sample boards, searches KiCad's
 built-in footprint library, places a footprint from it, and "Update PCB from schematic" brings a deleted
-part back from it. Everything else has only the emulator screenshots and the save check in CI. In
+part back from it. On the same phone (2026-12-23): unsaved work comes back after the system ended the app
+(restore, save, delete), and a project is saved as one `.netloom` file, reopened, edited and saved again, opened
+from a ZIP made by Windows, and saved as a KiCad folder; only the edited files differed. Everything else has only the emulator screenshots and the save check in CI. In
 particular, the following have not been checked one by one on real hardware:
 
 - Touch gestures (pan, pinch zoom, double tap, two-finger tap, footprint dragging, finger track drawing)

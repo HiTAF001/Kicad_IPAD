@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">İlk ölçüler formüllerden gelir. Hesap, antenin bu kartta nasıl çalıştığını gösterir; ayarlama, anten istenen frekansta çalışana kadar ölçüleri değiştirir.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Hesap çıplak kart içindir. Yakındaki kasa, pil ya da el frekansı kaydırır; bitmiş cihazı ölç.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Pad 1 besleme, pad 2 topraktır. User.Drawings katmanındaki çerçeve, ölçülerin hesaplandığı toprak düzlemidir.</string>
+    <string name="t_unsaved_work">Kaydedilmemiş iş</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">Bu değişiklikler kaydedilmeden Netloom kapandı.</string>
+    <string name="t_restore">Geri getir</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">Kaydedilmemiş değişiklikler silinsin mi? Sonra geri getirilemez.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">Kaydedilmemiş işin geri geldi. Kalıcı olması için kaydet.</string>
+    <string name="t_project_in_one_file">Tek dosyalı proje</string>
+    <string name="t_files_2">%1$d dosya</string>
+    <string name="t_save_as_one_file">Tek dosya olarak kaydet</string>
+    <string name="t_save_as_a_kicad_folder">KiCad klasörü olarak kaydet</string>
+    <string name="t_kicad_would_miss_this">KiCad bunları bulamaz</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Bir .netloom dosyası KiCad projesinin tamamını değiştirmeden tutar: kart, sayfalar, ayarlar ve kütüphaneler bir arada kalır. Aslında bir ZIP dosyasıdır, her bilgisayar açabilir.</string>
 </resources>

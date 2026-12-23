@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">初始尺寸来自公式。计算可显示天线在此电路板上的表现；调谐会改变尺寸，直到天线工作在该频率。</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">计算仅针对裸板。附近的外壳、电池或手会使频率偏移，请对成品进行测量。</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">焊盘 1 为馈电，焊盘 2 为地。User.Drawings 层上的轮廓是计算尺寸时所用的地平面。</string>
+    <string name="t_unsaved_work">未保存的工作</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">在保存这些更改之前，Netloom 已关闭。</string>
+    <string name="t_restore">恢复</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">删除未保存的更改？之后将无法恢复。</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">未保存的工作已恢复。请保存以保留它。</string>
+    <string name="t_project_in_one_file">单文件项目</string>
+    <string name="t_files_2">%1$d 个文件</string>
+    <string name="t_save_as_one_file">存为单个文件</string>
+    <string name="t_save_as_a_kicad_folder">存为 KiCad 文件夹</string>
+    <string name="t_kicad_would_miss_this">KiCad 会缺少这些内容</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">.netloom 文件原样包含整个 KiCad 项目：电路板、图纸、设置和库保存在一起。它是 ZIP 文件，任何电脑都能解压。</string>
 </resources>

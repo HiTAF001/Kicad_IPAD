@@ -529,7 +529,7 @@ ByteView::~ByteView()
 }
 
 
-FileSet::FileSet( JNIEnv* aEnv, jobjectArray aNames, jobjectArray aDatas )
+FileSet::FileSet( JNIEnv* aEnv, jobjectArray aNames, jobjectArray aDatas, bool aKeepEmpty )
     : m_input( kp_fab_input_new() )
 {
     if( !m_input || !aNames || !aDatas )
@@ -549,6 +549,8 @@ FileSet::FileSet( JNIEnv* aEnv, jobjectArray aNames, jobjectArray aDatas )
 
             if( !bytes.empty() )
                 kp_fab_input_add( m_input, name.c_str(), bytes.data(), bytes.size() );
+            else if( aKeepEmpty )
+                kp_fab_input_add( m_input, name.c_str(), "", 0 );
         }
 
         if( jname )

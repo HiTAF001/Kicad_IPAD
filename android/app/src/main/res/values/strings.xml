@@ -811,4 +811,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">The calculation is for the bare board. A case, a battery or a hand nearby moves the frequency, so measure the finished device.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for.</string>
+    <string name="t_unsaved_work">Unsaved work</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">Netloom ended before these changes were saved.</string>
+    <string name="t_restore">Restore</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">Delete the unsaved changes? They cannot be restored afterwards.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">Your unsaved work is back. Save it to keep it.</string>
+    <string name="t_project_in_one_file">Project in one file</string>
+    <string name="t_files_2">%1$d files</string>
+    <string name="t_save_as_one_file">Save as one file</string>
+    <string name="t_save_as_a_kicad_folder">Save as a KiCad folder</string>
+    <string name="t_kicad_would_miss_this">KiCad would miss this</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it.</string>
 </resources>

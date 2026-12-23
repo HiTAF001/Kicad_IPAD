@@ -3,6 +3,7 @@
 
 package io.github.hitaf001.netloom.ui
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,16 +21,23 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.R
 import io.github.hitaf001.netloom.core.RecentItem
+import io.github.hitaf001.netloom.core.RecoveryInfo
 import io.github.hitaf001.netloom.core.SampleBoard
 import io.github.hitaf001.netloom.tr
 
@@ -62,6 +71,9 @@ fun WelcomeScreen(
     onOpenRecent: (RecentItem) -> Unit,
     onOpenSample: (SampleBoard) -> Unit,
     modifier: Modifier = Modifier,
+    recoverable: List<RecoveryInfo> = emptyList(),
+    onRecover: (RecoveryInfo) -> Unit = {},
+    onForgetRecovery: (RecoveryInfo) -> Unit = {},
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isWide = maxWidth >= 700.dp
@@ -95,6 +107,15 @@ fun WelcomeScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
+                )
+            }
+
+            if (recoverable.isNotEmpty()) {
+                RecoveryCard(
+                    items = recoverable,
+                    onRecover = onRecover,
+                    onForget = onForgetRecovery,
+                    modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
                 )
             }
 
@@ -284,6 +305,69 @@ private fun WelcomeActionsColumn(
             Spacer(modifier = Modifier.width(8.dp))
             Text(tr("Projects and locations"))
         }
+    }
+}
+
+/** What was open and not saved when the app was ended. */
+@Composable
+private fun RecoveryCard(
+    items: List<RecoveryInfo>,
+    onRecover: (RecoveryInfo) -> Unit,
+    onForget: (RecoveryInfo) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var deleting by remember { mutableStateOf<RecoveryInfo?>(null) }
+    val context = LocalContext.current
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(tr("Unsaved work"), style = MaterialTheme.typography.titleMedium)
+            Text(tr("Netloom ended before these changes were saved."), style = MaterialTheme.typography.bodySmall)
+
+            for (item in items) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = DateUtils.formatDateTime(
+                                context,
+                                item.date,
+                                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Button(onClick = { onRecover(item) }) { Text(tr("Restore")) }
+                    IconButton(onClick = { deleting = item }) {
+                        Icon(NetloomIcons.Delete, contentDescription = tr("Delete"), modifier = Modifier.size(22.dp))
+                    }
+                }
+            }
+        }
+    }
+
+    deleting?.let { item ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            text = { Text(tr("Delete the unsaved changes? They cannot be restored afterwards.")) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deleting = null
+                        onForget(item)
+                    },
+                ) { Text(tr("Delete")) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr("Cancel")) } },
+        )
     }
 }
 

@@ -131,6 +131,11 @@ class BoardDocument private constructor(handle: Long) : AutoCloseable {
         withHandleOrNull { NativeCore.docMarkSaved(it) }
     }
 
+    /** Edits of an earlier session (Recovery.kt). */
+    fun markUnsaved() {
+        withHandleOrNull { NativeCore.docMarkUnsaved(it) }
+    }
+
     /** Full file contents serialized to memory, ready to be written to an output stream. */
     fun text(): ByteArray = withHandleOrNull { NativeCore.docText(it) } ?: ByteArray(0)
 
@@ -260,6 +265,7 @@ object FileWriter {
 
     /** Returns true when the SAF URI grants write permission and advertises write support. */
     fun canWrite(context: Context, uri: Uri): Boolean {
+        if (SafTree.isLocal(uri)) return uri.path?.let { File(it).canWrite() } == true
         return try {
             DocumentFile.fromSingleUri(context, uri)?.canWrite() == true
         } catch (_: Exception) {
@@ -444,17 +450,24 @@ object FileWriter {
     /**
      * Writes [files] (names relative to the folder, `/` between directories) below the picked folder
      * [treeUri] and returns where each one went. Nothing is overwritten: when one of the files is there
-     * already, all of them go into a new folder [folderName] beside it.
+     * already, all of them go into a new folder [folderName] beside it; with [ownFolder] always.
      */
-    fun writeToTree(context: Context, treeUri: Uri, files: List<NamedFile>, folderName: String): Map<String, Uri> {
+    fun writeToTree(
+        context: Context,
+        treeUri: Uri,
+        files: List<NamedFile>,
+        folderName: String,
+        ownFolder: Boolean = false,
+    ): Map<String, Uri> {
         val failed = context.tr("The file could not be written.")
         val root = DocumentFile.fromTreeUri(context, treeUri) ?: throw IOException(failed)
         val paths = files.map { file -> file.name.split('/').filter { it.isNotEmpty() && it != "." && it != ".." } }
-        if (files.isEmpty() || paths.any { it.isEmpty() } || files.any { it.data.isEmpty() }) {
+        // a whole project may have empty files, a schematic of the app's own making has none
+        if (files.isEmpty() || paths.any { it.isEmpty() } || (!ownFolder && files.any { it.data.isEmpty() })) {
             throw IOException(failed)
         }
 
-        val taken = paths.any { path ->
+        val taken = ownFolder || paths.any { path ->
             var at: DocumentFile? = root
             for (part in path) {
                 at = at?.findFile(part)
@@ -471,7 +484,7 @@ object FileWriter {
                     ?: throw IOException(failed)
             }
             val created = dir.createFile("application/octet-stream", paths[i].last()) ?: throw IOException(failed)
-            write(context, created.uri, file.data)
+            write(context, created.uri, file.data, allowEmpty = ownFolder)
             written[file.name] = created.uri
         }
         return written

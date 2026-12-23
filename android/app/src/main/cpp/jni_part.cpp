@@ -108,6 +108,13 @@ JNI_FN( void, partMarkSaved )( JNIEnv*, jclass, jlong aPart )
 }
 
 
+JNI_FN( void, partMarkUnsaved )( JNIEnv*, jclass, jlong aPart )
+{
+    if( auto* part = ptr<kp_part>( aPart ) )
+        kp_part_mark_unsaved( part );
+}
+
+
 JNI_FN( jboolean, partUndo )( JNIEnv*, jclass, jlong aPart )
 {
     auto* part = ptr<kp_part>( aPart );

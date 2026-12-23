@@ -61,11 +61,17 @@ import io.github.hitaf001.netloom.core.PdfKind
 import io.github.hitaf001.netloom.core.PickedItem
 import io.github.hitaf001.netloom.core.PointD
 import io.github.hitaf001.netloom.core.ProjectEntry
+import io.github.hitaf001.netloom.core.ProjectArchive
+import io.github.hitaf001.netloom.core.ProjectContainer
 import io.github.hitaf001.netloom.core.ProjectFiles
 import io.github.hitaf001.netloom.core.ProjectLocation
 import io.github.hitaf001.netloom.core.ProjectLocationsStore
 import io.github.hitaf001.netloom.core.ProjectRulesHandle
 import io.github.hitaf001.netloom.core.RecentItem
+import io.github.hitaf001.netloom.core.RecoveryInfo
+import io.github.hitaf001.netloom.core.RecoveryKeeper
+import io.github.hitaf001.netloom.core.RecoverySnapshot
+import io.github.hitaf001.netloom.core.RecoveryStore
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteSettings
 import io.github.hitaf001.netloom.core.RouteToolConfig
@@ -107,7 +113,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -172,6 +180,7 @@ enum class ActivePanel {
     STEP,
     IMPEDANCE,
     BOARD_SETUP,
+    PROJECT_FILE,
 }
 
 /** Active page inside [ActivePanel.BOARD_SETUP]. */
@@ -388,6 +397,10 @@ data class BoardUiState(
     val hasDocument: Boolean = false,
     val docState: DocumentState = DocumentState(),
     val hasParkedUnsavedEdits: Boolean = false,
+    /** A zipped project was changed and has no file of its own yet. */
+    val containerPending: Boolean = false,
+    /** Unsaved work of earlier sessions, for the start screen. */
+    val recoverable: List<RecoveryInfo> = emptyList(),
     val canSaveInPlace: Boolean = false,
     val isRebuilding: Boolean = false,
     val isSaving: Boolean = false,
@@ -511,8 +524,10 @@ data class BoardUiState(
     /** Schematics, boards and imported designs; Gerber files have no layers to choose from. */
     val canMakePdf: Boolean get() = board != null && !isFabricationView
     val canMakeStep: Boolean get() = canMakePdf && !isSchematicView
+    val canMakeProjectFile: Boolean
+        get() = board != null && !isFabricationView && !isImportedView && !isLoading && !isRebuilding
     val canOpenBoardSetup: Boolean get() = board != null && board.kind == BoardKind.PCB && !isViewOnly && project?.isEagle != true
-    val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits
+    val unsavedEdits: Boolean get() = docState.modified || hasParkedUnsavedEdits || containerPending
 
     /** Every view with unsaved edits can be written back to the files it came from. */
     val canSaveAllInPlace: Boolean
@@ -892,8 +907,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     /** 3D models inside the open board and in its project folder. */
     private var partModels = PartModels(null, null)
     private var projectTreeUri: Uri? = null
+
+    /** The open project came out of one file; [projectFolderUri] is its working folder then. */
+    private var container: ProjectContainer? = null
     private var projectFileUris: Map<String, Uri> = emptyMap()
     private var parkedView: ParkedView? = null
+
+    /** Keeps a copy of unsaved work for the case that the app is ended. */
+    private val recoveryStore = RecoveryStore.of(application)
+    private val recovery = RecoveryKeeper(recoveryStore, viewModelScope)
 
     private var focusCounter: Int = 0
     private var toastCounter: Int = 0
@@ -966,6 +988,288 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 checkExternalChanges()
             }
         }
+
+        recovery.isUnsaved = { _uiState.value.unsavedEdits }
+        recovery.snapshot = { recoverySnapshot() }
+        viewModelScope.launch {
+            // the generation too: a second edit of the same kind leaves the document's state as it was
+            _uiState.map { listOf(it.docState, it.hasParkedUnsavedEdits, it.boardGeneration, it.containerPending) }
+                .distinctUntilChanged()
+                .collect { recovery.changed() }
+        }
+        lookForRecovery()
+
+        // working folders of one-file projects that no kept copy needs
+        val started = System.currentTimeMillis()
+        viewModelScope.launch {
+            val wanted = recoveryStore.all().mapNotNull { it.work }.toSet()
+            withContext(Dispatchers.IO) { ProjectContainer.removeOthers(app, wanted, started) }
+        }
+    }
+
+    // ---- Unsaved work that survives the end of the app (core/Recovery.kt) -------------------
+
+    /** The app goes to the background, from where it can be ended without another word. */
+    fun keepUnsavedWork() {
+        recovery.keepNow()
+        _uiState.value.partEditor?.recovery?.keepNow()
+    }
+
+    /** Everything that is open, as it is now; null while it cannot be read. */
+    private fun recoverySnapshot(): RecoverySnapshot? {
+        val state = _uiState.value
+        // a background task reads the documents meanwhile
+        if (state.isRebuilding || state.isLoading) return null
+        val board = state.board ?: return null
+        val project = state.project
+        val parked = parkedView
+        val doc = document ?: parked?.document
+        val sch = schDocument ?: parked?.schDocument
+        val boardUri = if (document != null) fileUri else parked?.fileUri
+        val entries = ArrayList<RecoveryInfo.Entry>()
+        val files = ArrayList<ByteArray>()
+
+        fun add(name: String, role: RecoveryInfo.Role, modified: Boolean, data: ByteArray) {
+            entries.add(RecoveryInfo.Entry(name, role, modified))
+            files.add(data)
+        }
+
+        if (doc != null) {
+            val name = project?.board?.name
+                ?: boardUri?.let { FileReader.displayName(app, it) }
+                ?: "${board.name}.kicad_pcb"
+            add(name, RecoveryInfo.Role.BOARD, doc.state().modified, doc.text())
+        } else {
+            project?.board?.let { add(it.name, RecoveryInfo.Role.BOARD, false, it.data) }
+        }
+
+        if (sch != null) {
+            for (i in 0 until sch.fileCount) {
+                add(sch.fileName(i), RecoveryInfo.Role.SHEET, sch.isFileModified(i), sch.fileText(i))
+            }
+        } else {
+            for (file in project?.schematic ?: schematicSource?.files.orEmpty()) {
+                add(file.name, RecoveryInfo.Role.SHEET, false, file.data)
+            }
+        }
+
+        project?.projectRules?.let { add(it.name, RecoveryInfo.Role.PROJECT, false, projectRules ?: it.data) }
+        project?.designRules?.let { add(it.name, RecoveryInfo.Role.RULES, false, designRulesText ?: it.data) }
+
+        // an empty text of an edited file: the document is on its way out
+        if (entries.isEmpty() || entries.indices.any { entries[it].modified && files[it].isEmpty() }) return null
+
+        val sheetBoard = if (board.isSchematic) board else parked?.board?.takeIf { it.isSchematic }
+        val info = RecoveryInfo(
+            id = recovery.id,
+            kind = when {
+                project != null -> RecoveryInfo.Kind.PROJECT
+                doc != null -> RecoveryInfo.Kind.BOARD
+                else -> RecoveryInfo.Kind.SCHEMATIC
+            },
+            name = project?.name ?: board.name,
+            files = entries,
+            folder = projectFolderUri?.toString(),
+            tree = projectTreeUri?.toString(),
+            file = boardUri?.toString(),
+            work = container?.work,
+            container = container?.uri?.toString(),
+            uris = (projectFileUris + schematicSource?.uris.orEmpty()).mapValues { it.value.toString() },
+            onSchematic = board.isSchematic,
+            sheet = sheetBoard?.sheetIndex ?: 0,
+            zonesStale = when {
+                document != null -> boardEditDepth !in zonesCleanDepths
+                parked?.document != null -> parked.boardEditDepth !in parked.zonesCleanDepths
+                else -> false
+            },
+            known = watchedFiles.entries.associate { it.key.toString() to it.value },
+        )
+        return RecoverySnapshot(info, files)
+    }
+
+    private fun lookForRecovery() {
+        viewModelScope.launch {
+            val found = recoveryStore.all()
+            _uiState.update { state ->
+                val open = setOfNotNull(recovery.id, state.partEditor?.recovery?.id)
+                state.copy(recoverable = found.filter { it.id !in open })
+            }
+        }
+    }
+
+    fun forgetRecovery(info: RecoveryInfo) {
+        recoveryStore.remove(info.id)
+        _uiState.update { state -> state.copy(recoverable = state.recoverable.filter { it.id != info.id }) }
+    }
+
+    /** What a kept copy opens as. */
+    private class RecoveredDesign(val board: ParkedView?, val schematic: ParkedView?) {
+        fun close() {
+            board?.close()
+            schematic?.close()
+        }
+    }
+
+    /** Opens the unsaved work again: still unsaved, and "Save" writes where it would have written. */
+    fun recover(info: RecoveryInfo) {
+        val state = _uiState.value
+        if (state.isLoading || state.isSaving || state.board != null) return
+        startLoad(info.name)
+
+        viewModelScope.launch {
+            val outcome = runCatching {
+                val files = recoveryStore.read(info)
+                if (info.kind == RecoveryInfo.Kind.FOOTPRINT || info.kind == RecoveryInfo.Kind.SYMBOL) {
+                    recoverPart(info, files.first())
+                } else {
+                    finishRecovery(info, files, withContext(Dispatchers.Default) { recoverDesign(info, files) })
+                }
+            }
+            val error = outcome.exceptionOrNull() ?: return@launch
+            if (error is CancellationException) throw error
+            _uiState.update {
+                it.copy(isLoading = false, errorMessage = localizeError(error, app.tr("The file could not be opened.")))
+            }
+        }
+    }
+
+    private suspend fun recoverPart(info: RecoveryInfo, text: ByteArray) {
+        val uri = info.file?.let(Uri::parse)
+        val writable = uri != null && withContext(Dispatchers.IO) { FileWriter.canWrite(app, uri) }
+        _uiState.update { state ->
+            state.copy(isLoading = false, recoverable = state.recoverable.filter { it.id != info.id })
+        }
+        openPartEditor(
+            PartEditRequest(
+                kind = if (info.kind == RecoveryInfo.Kind.FOOTPRINT) PartKind.FOOTPRINT else PartKind.SYMBOL,
+                text = text,
+                name = info.name.takeIf { info.kind == RecoveryInfo.Kind.SYMBOL },
+                uri = uri.takeIf { writable },
+                fileName = info.files.first().name,
+                recovered = info.id,
+            ),
+        )
+    }
+
+    private fun sheetFiles(info: RecoveryInfo, files: List<ByteArray>): List<NamedFile> =
+        info.files.indices.filter { info.files[it].role == RecoveryInfo.Role.SHEET }
+            .map { NamedFile(info.files[it].name, files[it]) }
+
+    private fun recoverDesign(info: RecoveryInfo, files: List<ByteArray>): RecoveredDesign {
+        var board: ParkedView? = null
+        var schematic: ParkedView? = null
+
+        try {
+            // a view without edits that was not shown is read again when it is wanted
+            val b = info.files.indexOfFirst { it.role == RecoveryInfo.Role.BOARD }
+            if (b >= 0 && (info.files[b].modified || !info.onSchematic)) {
+                val doc = BoardDocument.create(files[b])
+                if (info.files[b].modified) doc.markUnsaved()
+                val loaded = try {
+                    LoadedBoard.load(doc, name = info.name, fileSize = files[b].size)
+                } catch (t: Throwable) {
+                    doc.close()
+                    throw t
+                }
+                val uri = (info.uris[info.files[b].name] ?: info.file)?.let(Uri::parse)
+                board = ParkedView(
+                    board = loaded,
+                    document = doc,
+                    fileUri = uri,
+                    fileWritable = uri != null && FileWriter.canWrite(app, uri),
+                    docState = doc.state(),
+                    zonesCleanDepths = if (info.zonesStale) emptySet() else setOf(0),
+                )
+            }
+
+            val sheets = sheetFiles(info, files)
+            val changed = info.files.filter { it.role == RecoveryInfo.Role.SHEET && it.modified }.map { it.name }.toSet()
+            if (changed.isNotEmpty()) {
+                val doc = SchematicDocument.create(
+                    names = Array(sheets.size) { sheets[it].name },
+                    datas = Array(sheets.size) { sheets[it].data },
+                    root = -1,
+                )
+                val loaded = try {
+                    for (i in 0 until doc.fileCount) {
+                        if (doc.fileName(i) in changed) doc.markUnsaved(i)
+                    }
+                    LoadedBoard.load(doc, sheet = info.sheet, name = info.name, fileSize = sheets.sumOf { it.data.size })
+                } catch (t: Throwable) {
+                    doc.close()
+                    throw t
+                }
+                schematic = ParkedView(loaded, null, null, false, doc.state(), schDocument = doc)
+            } else if (info.onSchematic && sheets.isNotEmpty()) {
+                val loaded = LoadedBoard.loadSchematic(sheets, root = -1, name = info.name)
+                schematic = ParkedView(loaded, null, null, false, DocumentState())
+            }
+            return RecoveredDesign(board, schematic)
+        } catch (t: Throwable) {
+            board?.close()
+            schematic?.close()
+            throw t
+        }
+    }
+
+    private suspend fun finishRecovery(info: RecoveryInfo, files: List<ByteArray>, design: RecoveredDesign) {
+        val shown = if (info.onSchematic) design.schematic ?: design.board else design.board ?: design.schematic
+        val problem = shown?.let { checkGraphicsMemory(it.board) }
+        if (shown == null || problem != null || _uiState.value.board != null) {
+            design.close()
+            throw NetloomException(problem ?: app.tr("The file could not be opened."))
+        }
+
+        fun named(role: RecoveryInfo.Role): NamedFile? =
+            info.files.indexOfFirst { it.role == role }.takeIf { it >= 0 }?.let { NamedFile(info.files[it].name, files[it]) }
+
+        val sheets = sheetFiles(info, files)
+        val uris = info.uris.mapValues { Uri.parse(it.value) }
+        val sheetUris = uris.filterKeys { name -> sheets.any { it.name == name } }
+        val sheetsWritable = sheets.isNotEmpty() && withContext(Dispatchers.IO) {
+            sheets.all { file -> sheetUris[file.name]?.let { FileWriter.canWrite(app, it) } == true }
+        }
+        val project = if (info.kind != RecoveryInfo.Kind.PROJECT) null else ProjectFiles(
+            name = info.name,
+            board = named(RecoveryInfo.Role.BOARD),
+            schematic = sheets,
+            projectRules = named(RecoveryInfo.Role.PROJECT),
+            designRules = named(RecoveryInfo.Role.RULES),
+        )
+
+        // the kept copy stays until this is saved
+        recovery.begin(info.id)
+        val kept = info.work?.let { ProjectContainer.existing(app, it, info.container?.let(Uri::parse), info.name) }
+        replaceContainer(kept)
+        parkedView = if (design.board != null && design.schematic != null) {
+            if (info.onSchematic) design.board else design.schematic
+        } else {
+            null
+        }
+        // a working folder that is gone: the project needs a new place
+        projectFolderUri = if (info.work != null) kept?.folderUri else info.folder?.let(Uri::parse)
+        projectTreeUri = info.tree?.let(Uri::parse)
+        partModels.close()
+        partModels = PartModels(
+            projectTreeUri ?: projectFolderUri,
+            if (projectTreeUri != null) projectFolderUri else projectFolderUri?.let(SafTree::root),
+        )
+        projectFileUris = if (project != null) uris else emptyMap()
+        schematicSource = if (sheets.isEmpty()) null else SchematicSource(sheets, sheetUris, sheetsWritable)
+        presentView(view = shown, project = project, keepLayers = false, resetRules = true)
+
+        // the versions the edits were made on, not today's: a change made since is noticed
+        watchGeneration += 1
+        watchedFiles.clear()
+        for (uri in watchList()) {
+            info.known[uri.toString()]?.let { watchedFiles[uri] = it }
+        }
+
+        _uiState.update { state -> state.copy(recoverable = state.recoverable.filter { it.id != info.id }) }
+        if (kept != null && kept.uri == null) _uiState.update { it.copy(containerPending = true) }
+        if (document != null || schDocument != null) setEditMode(true)
+        showToast(app.tr("Your unsaved work is back. Save it to keep it."))
+        checkExternalChanges()
     }
 
     private fun loadSavedGridStep(): Double {
@@ -993,10 +1297,22 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Launch arguments and intents -------------------------------------------------------
 
-    fun handleInitialIntent(intent: Intent?) {
+    /**
+     * [again]: the app was ended in the background and comes back with an old intent. Unsaved work is offered
+     * first then: the file as it was before the edits would look as if they were lost.
+     */
+    fun handleInitialIntent(intent: Intent?, again: Boolean = false) {
         if (launchHandled) return
         launchHandled = true
-        processIntent(intent)
+
+        if (!again) {
+            processIntent(intent)
+            return
+        }
+
+        viewModelScope.launch {
+            if (recoveryStore.all().isEmpty() && _uiState.value.board == null) processIntent(intent)
+        }
     }
 
     fun handleNewIntent(intent: Intent?) {
@@ -1072,6 +1388,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             } else if (panel != null) {
                 openPanel(panel)
                 return
+            } else if (demo != null && intent.data == null && _uiState.value.board != null) {
+                runDemo(demo) // on what is open
+                return
             }
         }
 
@@ -1097,6 +1416,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         "boardsetup" -> ActivePanel.BOARD_SETUP
         "pdf" -> ActivePanel.PDF
         "step" -> ActivePanel.STEP
+        "projectfile" -> ActivePanel.PROJECT_FILE
         else -> null
     }
 
@@ -1275,6 +1595,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             "step" -> openPanel(ActivePanel.STEP)
+            "save" -> save()
 
             "pcbupdate" -> planPcbUpdate()
 
@@ -1358,9 +1679,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             var writable = false
             var sheetFile: NamedFile? = null
+            var folder: OpenedFolder? = null
             val result = loadOnBackground {
                 val named = FileReader.read(app, uri)
                 val name = ProjectFiles.fileStem(named.name)
+                val opened = unpackProject(named, uri, name)
+                if (opened != null) {
+                    folder = opened
+                    return@loadOnBackground opened.payload
+                }
                 when {
                     LoadedBoard.looksLikeSchematic(named.data) -> {
                         sheetFile = named
@@ -1384,6 +1711,19 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
+            val opened = folder
+            if (opened != null) {
+                finishLoad(
+                    result = result,
+                    fileUri = opened.boardUri,
+                    fileWritable = opened.boardUri != null,
+                    project = opened.project,
+                    folderUri = opened.container.folderUri,
+                    fileUris = opened.uris,
+                    newContainer = opened.container,
+                )
+                return@launch
+            }
             finishLoad(
                 result = result,
                 fileUri = uri,
@@ -1394,6 +1734,167 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 sheetFile = sheetFile,
             )
         }
+    }
+
+    // ---- Projects in one file (core/ProjectContainer.kt) --------------------------------------
+
+    /** A one-file project, unpacked and loaded. */
+    private class OpenedFolder(
+        val container: ProjectContainer,
+        val payload: LoadedPayload,
+        val project: ProjectFiles,
+        val boardUri: Uri?,
+        val uris: Map<String, Uri>,
+    )
+
+    /** null: not a project in one file (a zip may hold fabrication files). Background thread. */
+    private fun unpackProject(file: NamedFile, uri: Uri, name: String): OpenedFolder? {
+        val isOurs = ProjectContainer.isProjectFile(file.name)
+        if (!isOurs && !ProjectArchive.isZip(file.data)) return null
+
+        val opened = try {
+            // a zip from KiCad stays as it is, and so does a file that may only be read
+            ProjectContainer.unpack(app, file.data, uri.takeIf { isOurs && FileWriter.canWrite(app, it) }, name)
+        } catch (e: NetloomException) {
+            if (isOurs) throw e
+            return null
+        }
+
+        try {
+            val read = FileReader.readProjectTreeWithUris(app, opened.folderUri)
+            val project = read?.let { ProjectFiles.from(it.files, name) }
+                ?: throw NetloomException(app.tr("The file could not be opened."))
+            return OpenedFolder(
+                container = opened,
+                payload = loadProjectInitial(project),
+                project = project,
+                boardUri = project.board?.takeIf { !project.isEagle }?.let { read.urisByName[it.name] },
+                uris = read.urisByName,
+            )
+        } catch (t: Throwable) {
+            opened.removeFolder()
+            throw t
+        }
+    }
+
+    private fun replaceContainer(new: ProjectContainer?) {
+        val old = container
+        container = new
+        _uiState.update { it.copy(containerPending = false) }
+        if (old != null && old.work != new?.work) {
+            viewModelScope.launch { withContext(Dispatchers.IO) { old.removeFolder() } }
+        }
+    }
+
+    /** Writes into the project's folder, and the one file it came from with it. Background thread. */
+    private fun writeToProject(write: () -> Unit) {
+        write()
+        container?.write(app)
+    }
+
+    /** After [writeToProject]: a project without a file of its own still has to get one. */
+    private fun noteProjectWritten() {
+        if (container != null && container?.uri == null) _uiState.update { it.copy(containerPending = true) }
+    }
+
+    /** What the user knows as the saved file. */
+    private fun savedName(uri: Uri): String = FileReader.displayName(app, container?.uri ?: uri)
+
+    /** The project's files as they are now, with the edits: for one file or a folder of its own. */
+    suspend fun projectFiles(): List<NamedFile> {
+        val folder = projectFolderUri
+        val tree = projectTreeUri ?: folder
+        val name = _uiState.value.documentName
+        val rules = projectRules.takeIf { folder == null }
+        val designRules = designRulesText.takeIf { folder == null }
+        var snapshot = recoverySnapshot()
+
+        // while the board is being built again its text cannot be read
+        repeat(100) {
+            if (snapshot != null) return@repeat
+            delay(100L)
+            snapshot = recoverySnapshot()
+        }
+        val current = snapshot ?: throw NetloomException(app.tr("The file could not be read."))
+
+        return withContext(Dispatchers.IO) {
+            val files = LinkedHashMap<String, NamedFile>()
+            if (folder != null && tree != null) {
+                val root = if (projectTreeUri != null) folder else SafTree.root(folder)
+                for (file in ProjectArchive.filesIn(app, tree, root)) files[file.name] = file
+            }
+            // what was not changed here is newest in the folder
+            for ((i, entry) in current.info.files.withIndex()) {
+                if (entry.modified || entry.name !in files) files[entry.name] = NamedFile(entry.name, current.files[i])
+            }
+            if (files.isEmpty()) throw NetloomException(app.tr("The folder is empty."))
+
+            // KiCad opens a project by this file
+            val board = files.keys.firstOrNull { it.lowercase(Locale.ROOT).endsWith(".kicad_pcb") }
+            val stem = (board ?: files.keys.firstOrNull() ?: name).substringBeforeLast('.')
+            if (files.keys.none { it.lowercase(Locale.ROOT).endsWith(".kicad_pro") }) {
+                files["$stem.kicad_pro"] = NamedFile("$stem.kicad_pro", rules ?: "{}\n".toByteArray())
+            }
+            if (designRules != null && files.keys.none { it.lowercase(Locale.ROOT).endsWith(".kicad_dru") }) {
+                files["$stem.kicad_dru"] = NamedFile("$stem.kicad_dru", designRules)
+            }
+            files.values.toList()
+        }
+    }
+
+    /** Writes the project into one file the user chose, and goes on working in that. */
+    fun saveProjectFile(uri: Uri?) {
+        val state = _uiState.value
+        if (uri == null || state.isSaving || state.isLoading) return
+        _uiState.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val outcome = runCatching {
+                val files = projectFiles()
+                withContext(Dispatchers.IO) { FileWriter.write(app, uri, ProjectArchive.pack(files)) }
+            }
+            _uiState.update { it.copy(isSaving = false) }
+            outcome.onSuccess {
+                recovery.drop()
+                parkedView?.close()
+                parkedView = null
+                _uiState.update {
+                    it.copy(
+                        docState = it.docState.copy(modified = false),
+                        hasParkedUnsavedEdits = false,
+                        containerPending = false,
+                    )
+                }
+                closePanel()
+                showToast(app.tr("Saved: %@", FileReader.displayName(app, uri)))
+                openUri(uri)
+            }.onFailure { showSaveError(it) }
+        }
+    }
+
+    /** Writes the project as a folder of KiCad files into the folder the user chose. */
+    fun saveProjectFolder(treeUri: Uri?) {
+        val state = _uiState.value
+        if (treeUri == null || state.isSaving || state.isLoading) return
+        val name = state.documentName
+        _uiState.update { it.copy(isSaving = true) }
+
+        viewModelScope.launch {
+            val outcome = runCatching {
+                val files = projectFiles()
+                withContext(Dispatchers.IO) { FileWriter.writeToTree(app, treeUri, files, name, ownFolder = true) }
+            }
+            _uiState.update { it.copy(isSaving = false) }
+            outcome.onSuccess {
+                closePanel()
+                showToast(app.tr("Saved: %@", name))
+            }.onFailure { showSaveError(it) }
+        }
+    }
+
+    private fun showSaveError(error: Throwable) {
+        val msg = error.message?.takeIf { it.isNotBlank() } ?: app.tr("The file could not be written.")
+        showToast(app.tr("Could not save: %@", msg), isError = true)
     }
 
     fun openUris(uris: List<Uri>) {
@@ -1709,10 +2210,12 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         fileUris: Map<String, Uri>,
         sheetFile: NamedFile? = null,
         treeUri: Uri? = null,
+        newContainer: ProjectContainer? = null,
     ) {
         result.onSuccess { payload ->
             val memError = checkGraphicsMemory(payload.board)
             if (memError != null) {
+                newContainer?.removeFolder()
                 payload.close()
                 pendingPlacement = null
                 pendingPartDemo = false
@@ -1730,6 +2233,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val oldDocument = document
             val oldSchDocument = schDocument
             val oldParked = parkedView
+            recovery.begin()
+            replaceContainer(newContainer)
             parkedView = null
             projectFolderUri = folderUri
             projectTreeUri = treeUri
@@ -2598,6 +3103,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         document = null
         schDocument = null
         parkedView = null
+        recovery.drop()
+        recovery.begin()
+        replaceContainer(null)
         schematicSource = null
         fileUri = null
         fileWritable = false
@@ -2626,9 +3134,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 libraries = it.libraries,
                 browser = it.browser,
                 locationsState = it.locationsState,
+                recoverable = it.recoverable,
             )
         }
         watch(emptyList())
+        lookForRecovery()
 
         // Free the native handles only after the new state is published.
         board.close()
@@ -2677,6 +3187,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (state.isLoading || state.isSaving) return
         pendingActionAfterSave = null
 
+        recovery.drop()
         // Clear modified flags so the action proceeds; handles are closed when replaced.
         parkedView?.close()
         parkedView = null
@@ -2686,6 +3197,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 pendingAction = null,
                 docState = it.docState.copy(modified = false),
                 hasParkedUnsavedEdits = false,
+                containerPending = false,
             )
         }
 
@@ -2710,6 +3222,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         when {
             _uiState.value.docState.modified -> save(overwrite = false)
             parked != null && parked.docState.modified -> saveParked(parked, overwrite = false)
+            _uiState.value.containerPending -> askForProjectFile()
             else -> {
                 val next = pendingActionAfterSave
                 pendingActionAfterSave = null
@@ -2849,6 +3362,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (panel == ActivePanel.STEP && !state.canMakeStep) {
             return
         }
+        if (panel == ActivePanel.PROJECT_FILE && !state.canMakeProjectFile) {
+            return
+        }
         if (panel == ActivePanel.ERC && !state.isSchematicView) {
             return
         }
@@ -2899,6 +3415,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (opening && panel == ActivePanel.STEP && !state.canMakeStep) {
+            return
+        }
+        if (opening && panel == ActivePanel.PROJECT_FILE && !state.canMakeProjectFile) {
             return
         }
         if (opening && panel == ActivePanel.ERC && !state.isSchematicView) {
@@ -5393,6 +5912,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closePartEditor() {
         val old = _uiState.value.partEditor ?: return
+        old.recovery.drop() // saved, or given up in the editor's own dialog
         _uiState.update { it.copy(partEditor = null) }
         old.close()
     }
@@ -6446,7 +6966,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         relativePath = druRelPath,
                         fileName = druFileName,
                     )
-                    writeBytesAllowEmpty(targetUri, bytes)
+                    writeToProject { writeBytesAllowEmpty(targetUri, bytes) }
                     targetUri
                 }
             }
@@ -6458,6 +6978,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         (startBoard.lineage != 0 && current.lineage == startBoard.lineage)
                     )
                 if (sameBoard) {
+                    noteProjectWritten()
                     projectFileUris = projectFileUris + (druRelPath to writtenUri)
                     designRulesText = bytes.takeIf { it.isNotEmpty() }
                     val rerunDrc = _uiState.value.drcReport != null || _uiState.value.drcRunning
@@ -6595,7 +7116,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         relativePath = proRelPath,
                         fileName = proFileName,
                     )
-                    writeBytesAllowEmpty(targetUri, bytes)
+                    writeToProject { writeBytesAllowEmpty(targetUri, bytes) }
                     targetUri
                 }
             }
@@ -6607,6 +7128,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         (startBoard.lineage != 0 && current.lineage == startBoard.lineage)
                     )
                 if (sameBoard) {
+                    noteProjectWritten()
                     projectFileUris = projectFileUris + (proRelPath to writtenUri)
                     projectRules = bytes.takeIf { it.isNotEmpty() }
                     val rerunDrc = _uiState.value.drcReport != null || _uiState.value.drcRunning
@@ -6699,6 +7221,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             .firstOrNull { !it.isFolder && it.name == fileName }
             ?.uri
         if (existingInDir != null) return existingInDir
+        if (SafTree.isLocal(dirUri)) {
+            val file = File(dirUri.path ?: throw IOException(failed), fileName)
+            file.createNewFile()
+            return Uri.fromFile(file)
+        }
         return try {
             DocumentsContract.createDocument(
                 app.contentResolver,
@@ -6979,6 +7506,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Saving and Save as -----------------------------------------------------------------
 
     fun save(overwrite: Boolean = false) {
+        if (askForProjectFile()) return
         val schDoc = schDocument
         if (schDoc != null) {
             saveSchematic(schDoc, isParked = false, overwrite = overwrite)
@@ -6994,8 +7522,17 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    /** A zip from KiCad stays as it is: the project gets a file of its own. */
+    private fun askForProjectFile(): Boolean {
+        if (container == null || container?.uri != null) return false
+        pendingActionAfterSave = null
+        openPanel(ActivePanel.PROJECT_FILE)
+        return true
+    }
+
     /** Saves the project's other view without showing it. */
     private fun saveParked(parked: ParkedView, overwrite: Boolean) {
+        if (askForProjectFile()) return
         if (parked.schDocument != null) {
             saveSchematic(parked.schDocument, isParked = true, overwrite = overwrite)
         } else if (parked.document != null) {
@@ -7041,10 +7578,14 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val written = ArrayList<Int>()
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
-                    for (i in files.indices) {
-                        FileWriter.write(app, targets[i]!!, texts[i])
-                        written.add(files[i])
+                    writeToProject {
+                        for (i in files.indices) {
+                            FileWriter.write(app, targets[i]!!, texts[i])
+                            // one that is only in the working folder is not saved yet
+                            if (container == null) written.add(files[i])
+                        }
                     }
+                    if (container != null) written.addAll(files.toList())
                 }
             }
 
@@ -7058,7 +7599,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             schematicSaved(doc, isParked)
 
             outcome.onSuccess {
-                val name = targets.singleOrNull()?.let { FileReader.displayName(app, it) }
+                val name = (container?.uri ?: targets.singleOrNull())?.let { FileReader.displayName(app, it) }
                     ?: _uiState.value.documentName
                 showToast(app.tr("Saved: %@", name))
                 resumePendingAfterSaveIfReady()
@@ -7178,7 +7719,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             val writeOutcome = withContext(Dispatchers.IO) {
-                runCatching { FileWriter.write(app, uri, bytes) }
+                runCatching { writeToProject { FileWriter.write(app, uri, bytes) } }
             }
 
             _uiState.update { it.copy(isSaving = false) }
@@ -7197,7 +7738,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update { it.copy(docState = nextDocState) }
                     watch(watchList())
                 }
-                showToast(app.tr("Saved: %@", FileReader.displayName(app, uri)))
+                showToast(app.tr("Saved: %@", savedName(uri)))
                 resumePendingAfterSaveIfReady()
             }.onFailure { error ->
                 if (error is WriteAccessDeniedException) {
@@ -7244,6 +7785,13 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             doc?.withHandleOrNull { true } == true
         }
         if (!isOpen) return
+
+        // the board alone, saved elsewhere, would leave its project behind
+        if (container != null) {
+            pendingActionAfterSave = null
+            openPanel(ActivePanel.PROJECT_FILE)
+            return
+        }
 
         saveAsCounter += 1
         saveAsIsParked = isParked
@@ -7336,6 +7884,8 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
     // ---- External change watching -----------------------------------------------------------
 
     private fun watchList(): List<Uri> {
+        // the working folder is the app's own; only the one file can change elsewhere
+        container?.let { return listOfNotNull(it.uri) }
         val sheets = schematicSource?.uris?.values?.toList().orEmpty()
         val boards = listOfNotNull(fileUri, parkedView?.fileUri)
         if (projectFolderUri != null && projectFileUris.isNotEmpty()) {
@@ -7412,21 +7962,25 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         if (state.isLoading || state.isSaving) return
         _uiState.update { it.copy(externalChange = null) }
-        val folder = projectFolderUri
+        val folder = projectFolderUri.takeIf { container == null }
         val tree = projectTreeUri
-        val files = if (state.project != null && projectFileUris.size > 1) {
+        val files = if (container != null) {
+            listOfNotNull(container?.uri)
+        } else if (state.project != null && projectFileUris.size > 1) {
             projectFileUris.values.toList()
         } else {
             listOfNotNull(fileUri ?: parkedView?.fileUri ?: schematicSource?.uris?.values?.singleOrNull())
         }
         if (folder == null && files.isEmpty()) return
 
+        recovery.drop()
         parkedView?.close()
         parkedView = null
         _uiState.update {
             it.copy(
                 docState = it.docState.copy(modified = false),
                 hasParkedUnsavedEdits = false,
+                containerPending = false,
             )
         }
         if (tree != null && folder != null) {

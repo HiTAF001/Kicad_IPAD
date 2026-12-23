@@ -277,7 +277,10 @@ sonra): üst çubuk dar ekrana sığmalı.
   Okuyucu katıdır: ya her dosya ya hata (CRC, şifreli, klasör dışına çıkan ad, tekrar eden ad reddedilir).
   iOS `App/ProjectFile.swift`: dosya uygulamanın çalışma klasörüne açılır, `projectFolderURL` orasıdır, her
   kayıttan sonra tek dosya yeniden yazılır. KiCad projesi içeren ZIP de proje olarak açılır; kaydederken kendi
-  dosyası sorulur, ZIP'e dokunulmaz.
+  dosyası sorulur, ZIP'e dokunulmaz. Android `core/ProjectContainer.kt` + `ui/ProjectFileViews.kt`: aynı davranış,
+  çalışma klasörü `filesDir/work/<uuid>` (`file:` adresi; `SafTree` / `FileReader` / `FileWriter` onu da okur).
+  Telefonda denendi (2026-12-23): kaydet, aç, düzenle, üzerine yaz, uygulama kapanınca geri getir, Windows'un
+  `\` ayırıcılı ZIP'i, KiCad klasörü olarak kaydet; yalnız düzenlenen dosyalar değişti, gerisi bayt bayt aynı.
 
 **Faz 6** (`83df3e2`): tamam — şema görüntüleyici, KiCad master kurallarıyla şema netleri,
 seçim/vurgu/arama, alt sayfalar, proje modu (klasörde hem kart hem şema varsa geçiş; diğer görünüm

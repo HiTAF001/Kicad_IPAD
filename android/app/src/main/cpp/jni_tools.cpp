@@ -666,3 +666,77 @@ JNI_FN( jobjectArray, eagleConvert )( JNIEnv* aEnv, jclass, jbyteArray aData, js
     kp_fab_input_free( converted );
     return toJStringArray( aEnv, out );
 }
+
+
+// ---- One-file projects (kp_project_*) ----------------------------------------------------
+
+JNI_FN( jboolean, dataIsZip )( JNIEnv* aEnv, jclass, jbyteArray aData )
+{
+    ByteView bytes( aEnv, aData );
+    return !bytes.empty() && kp_data_is_zip( bytes.data(), bytes.size() );
+}
+
+
+/** Every file of the project: its path (String) and its content (byte[]) in turn. */
+JNI_FN( jobjectArray, projectUnpack )( JNIEnv* aEnv, jclass, jbyteArray aData )
+{
+    ByteView      bytes( aEnv, aData );
+    char          error[512] = "";
+    kp_fab_input* files = bytes.empty() ? nullptr : kp_project_unpack( bytes.data(), bytes.size(), error, sizeof( error ) );
+
+    if( !files )
+    {
+        throwNetloom( aEnv, error[0] ? error : "The file could not be opened." );
+        return nullptr;
+    }
+
+    const int32_t count = std::max( kp_fab_input_count( files ), 0 );
+    jclass        object = aEnv->FindClass( "java/lang/Object" );
+    jobjectArray  out = object ? aEnv->NewObjectArray( count * 2, object, nullptr ) : nullptr;
+
+    for( int32_t i = 0; out && i < count; i++ )
+    {
+        size_t      len = 0;
+        const char* data = kp_fab_input_data( files, i, &len );
+        jstring     name = toJString( aEnv, kp_fab_input_name( files, i ) );
+        jbyteArray  content = toJByteArray( aEnv, data, data ? len : 0 );
+
+        // out of memory: the exception is on its way
+        if( aEnv->ExceptionCheck() )
+            break;
+
+        aEnv->SetObjectArrayElement( out, i * 2, name );
+        aEnv->SetObjectArrayElement( out, i * 2 + 1, content );
+        aEnv->DeleteLocalRef( name );
+        aEnv->DeleteLocalRef( content );
+    }
+
+    kp_fab_input_free( files );
+    return out;
+}
+
+
+JNI_FN( jbyteArray, projectPack )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas, jstring aDate )
+{
+    FileSet           files( aEnv, aNames, aDatas, true );
+    const std::string date = fromJString( aEnv, aDate );
+    char              error[512] = "";
+    size_t            len = 0;
+    const char*       data = files.get() ? kp_project_pack( files.get(), date.c_str(), &len, error, sizeof( error ) ) : nullptr;
+
+    if( !data || !len )
+    {
+        throwNetloom( aEnv, error[0] ? error : "The file could not be written." );
+        return nullptr;
+    }
+
+    return toJByteArray( aEnv, data, len );
+}
+
+
+JNI_FN( jstring, projectCheck )( JNIEnv* aEnv, jclass, jobjectArray aNames, jobjectArray aDatas )
+{
+    FileSet     files( aEnv, aNames, aDatas, true );
+    const char* text = files.get() ? kp_project_check( files.get() ) : nullptr;
+    return toJString( aEnv, text ? text : "" );
+}

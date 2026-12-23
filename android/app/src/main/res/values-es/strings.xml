@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Las primeras medidas salen de fórmulas. El cálculo muestra cómo funciona la antena en esta placa; la sintonización cambia las medidas hasta que funciona a la frecuencia.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">El cálculo es para la placa sola. Una caja, una batería o una mano cerca desplaza la frecuencia; mide el dispositivo terminado.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">El pad 1 es la alimentación y el pad 2 la masa. El contorno en User.Drawings es el plano de masa para el que se calcularon las medidas.</string>
+    <string name="t_unsaved_work">Trabajo sin guardar</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">Netloom se cerró antes de guardar estos cambios.</string>
+    <string name="t_restore">Restaurar</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">¿Eliminar los cambios sin guardar? Después no se podrán restaurar.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">Tu trabajo sin guardar está de vuelta. Guárdalo para conservarlo.</string>
+    <string name="t_project_in_one_file">Proyecto en un solo archivo</string>
+    <string name="t_files_2">%1$d archivos</string>
+    <string name="t_save_as_one_file">Guardar como un solo archivo</string>
+    <string name="t_save_as_a_kicad_folder">Guardar como carpeta de KiCad</string>
+    <string name="t_kicad_would_miss_this">Esto le faltaría a KiCad</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Un archivo .netloom contiene todo el proyecto de KiCad sin cambios: placa, hojas, ajustes y bibliotecas permanecen juntos. Es un archivo ZIP que cualquier ordenador puede descomprimir.</string>
 </resources>

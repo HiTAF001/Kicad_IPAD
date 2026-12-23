@@ -125,6 +125,13 @@ JNI_FN( void, docMarkSaved )( JNIEnv*, jclass, jlong aDoc )
 }
 
 
+JNI_FN( void, docMarkUnsaved )( JNIEnv*, jclass, jlong aDoc )
+{
+    if( auto* doc = ptr<kp_doc>( aDoc ) )
+        kp_doc_mark_unsaved( doc );
+}
+
+
 JNI_FN( jboolean, docUndo )( JNIEnv*, jclass, jlong aDoc )
 {
     kp_doc* doc = ptr<kp_doc>( aDoc );
@@ -968,6 +975,13 @@ JNI_FN( void, schDocMarkSaved )( JNIEnv*, jclass, jlong aDoc, jint aFile )
 {
     if( auto* doc = ptr<kp_sch_doc>( aDoc ) )
         kp_sch_doc_mark_saved( doc, aFile );
+}
+
+
+JNI_FN( void, schDocMarkUnsaved )( JNIEnv*, jclass, jlong aDoc, jint aFile )
+{
+    if( auto* doc = ptr<kp_sch_doc>( aDoc ) )
+        kp_sch_doc_mark_unsaved( doc, aFile );
 }
 
 

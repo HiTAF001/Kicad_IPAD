@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Ensimmäiset mitat tulevat kaavoista. Laskenta näyttää, miten antenni toimii tällä piirilevyllä; viritys muuttaa mittoja, kunnes se toimii taajuudella.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Laskenta koskee paljasta piirilevyä. Kotelo, akku tai käsi lähellä siirtää taajuutta, joten mittaa valmis laite.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Nasta 1 on syöttö ja nasta 2 maa. User.Drawings-kerroksen ääriviiva on maataso, jolle mitat on laskettu.</string>
+    <string name="t_unsaved_work">Tallentamaton työ</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">Netloom sulkeutui ennen kuin nämä muutokset tallennettiin.</string>
+    <string name="t_restore">Palauta</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">Poistetaanko tallentamattomat muutokset? Niitä ei voi palauttaa jälkeenpäin.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">Tallentamaton työsi on palautettu. Säilytä se tallentamalla.</string>
+    <string name="t_project_in_one_file">Projekti yhdessä tiedostossa</string>
+    <string name="t_files_2">%1$d tiedostoa</string>
+    <string name="t_save_as_one_file">Tallenna yhtenä tiedostona</string>
+    <string name="t_save_as_a_kicad_folder">Tallenna KiCad-kansiona</string>
+    <string name="t_kicad_would_miss_this">KiCadilta puuttuisi tämä</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">.netloom-tiedosto sisältää koko KiCad-projektin muuttumattomana: piirilevy, sivut, asetukset ja kirjastot pysyvät yhdessä. Se on ZIP-tiedosto, jonka mikä tahansa tietokone voi purkaa.</string>
 </resources>

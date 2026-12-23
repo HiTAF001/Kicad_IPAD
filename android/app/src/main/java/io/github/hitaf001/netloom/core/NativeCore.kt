@@ -315,6 +315,10 @@ object NativeCore {
     @JvmStatic
     external fun docMarkSaved(doc: Long)
 
+    /** Work recovered from an earlier session: modified until it is saved, also with nothing to undo. */
+    @JvmStatic
+    external fun docMarkUnsaved(doc: Long)
+
     @JvmStatic
     external fun docUndo(doc: Long): Boolean
 
@@ -613,6 +617,10 @@ object NativeCore {
     @JvmStatic
     external fun partMarkSaved(part: Long)
 
+    /** See [docMarkUnsaved]. */
+    @JvmStatic
+    external fun partMarkUnsaved(part: Long)
+
     @JvmStatic
     external fun partUndo(part: Long): Boolean
 
@@ -775,6 +783,10 @@ object NativeCore {
     /** Marks one file saved, or all files when [file] is -1. */
     @JvmStatic
     external fun schDocMarkSaved(doc: Long, file: Int)
+
+    /** See [docMarkUnsaved]. */
+    @JvmStatic
+    external fun schDocMarkUnsaved(doc: Long, file: Int)
 
     @JvmStatic
     external fun schDocUndo(doc: Long): Boolean
@@ -1343,6 +1355,23 @@ object NativeCore {
     /** Converts an Eagle `.brd` or `.sch` to KiCad 10 files: 2 strings per file `[name, text]`. Throws [NetloomException]. */
     @JvmStatic
     external fun eagleConvert(data: ByteArray, baseName: String): Array<String>
+
+    // ---- One-file projects (jni_tools.cpp) ---------------------------------------------------
+
+    @JvmStatic
+    external fun dataIsZip(data: ByteArray): Boolean
+
+    /** Path (`String`) and content (`ByteArray`) of every file in turn. Throws [NetloomException]. */
+    @JvmStatic
+    external fun projectUnpack(data: ByteArray): Array<Any>
+
+    /** The files as one `.netloom` file; [date] is `YYYY-MM-DDThh:mm:ss`. Throws [NetloomException]. */
+    @JvmStatic
+    external fun projectPack(names: Array<String>, datas: Array<ByteArray>, date: String): ByteArray
+
+    /** What KiCad would miss in these files, one line each. */
+    @JvmStatic
+    external fun projectCheck(names: Array<String>, datas: Array<ByteArray>): String
 
     // ---- Copper zone filling and editing (jni_zones.cpp) ------------------------------------
 

@@ -1138,7 +1138,7 @@ final class BoardStore: ObservableObject {
             throw NetloomError.message(String(localized: "The file could not be read."))
         }
 
-        let current: [ProjectArchive.File] = zip(info.files, texts).map { (name: $0.name, data: $1) }
+        let current = zip(info.files, texts).map { (name: $0.name, modified: $0.modified, data: $1) }
         let project = folder == nil ? projectRules : nil, rules = folder == nil ? designRulesText : nil
 
         return try await Task.detached(priority: .userInitiated) {
@@ -1146,9 +1146,12 @@ final class BoardStore: ObservableObject {
 
             for file in current {
                 if let i = files.firstIndex(where: { $0.name == file.name }) {
-                    files[i].data = file.data
+                    // what was not changed here is newest in the folder
+                    if file.modified {
+                        files[i].data = file.data
+                    }
                 } else {
-                    files.append(file)
+                    files.append((name: file.name, data: file.data))
                 }
             }
 
@@ -4539,6 +4542,12 @@ final class BoardStore: ObservableObject {
 
     func saveAs() {
         actionAfterSaveAs = nil
+
+        // the board alone, saved elsewhere, would leave its project behind
+        if container != nil {
+            showProjectFile = true
+            return
+        }
 
         if schDocument != nil {
             saveSchematicAs()

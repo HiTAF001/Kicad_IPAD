@@ -816,5 +816,16 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency." -> R.string.t_the_first_sizes_come_from_formulas_the_calculati
     "The calculation is for the bare board. A case, a battery or a hand nearby moves the frequency, so measure the finished device." -> R.string.t_the_calculation_is_for_the_bare_board_a_case_a_b
     "Pad 1 is the feed, pad 2 the ground. The outline on User.Drawings is the ground plane the sizes were made for." -> R.string.t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o
+    "Unsaved work" -> R.string.t_unsaved_work
+    "Netloom ended before these changes were saved." -> R.string.t_netloom_ended_before_these_changes_were_saved
+    "Restore" -> R.string.t_restore
+    "Delete the unsaved changes? They cannot be restored afterwards." -> R.string.t_delete_the_unsaved_changes_they_cannot_be_restor
+    "Your unsaved work is back. Save it to keep it." -> R.string.t_your_unsaved_work_is_back_save_it_to_keep_it
+    "Project in one file" -> R.string.t_project_in_one_file
+    "%lld files" -> R.string.t_files_2
+    "Save as one file" -> R.string.t_save_as_one_file
+    "Save as a KiCad folder" -> R.string.t_save_as_a_kicad_folder
+    "KiCad would miss this" -> R.string.t_kicad_would_miss_this
+    "A .netloom file holds the whole KiCad project, unchanged: board, sheets, settings and libraries stay together. It is a ZIP file, so any computer can unpack it." -> R.string.t_a_netloom_file_holds_the_whole_kicad_project_unc
     else -> null
 }

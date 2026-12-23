@@ -53,6 +53,7 @@ object FileReader {
 
     /** Last modification time (ms since epoch) reported by the SAF provider, or `null` if unavailable. */
     fun lastModified(context: Context, uri: Uri): Long? {
+        if (SafTree.isLocal(uri)) return uri.path?.let { File(it).lastModified() }?.takeIf { it > 0L }
         try {
             context.contentResolver.query(
                 uri,

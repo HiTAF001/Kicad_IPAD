@@ -3,11 +3,14 @@
 
 package io.github.hitaf001.netloom.core
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import java.io.File
+import java.io.IOException
 
 /** One file or folder below a folder the user picked. */
 data class SafEntry(
@@ -34,12 +37,25 @@ object SafTree {
         Document.COLUMN_FLAGS,
     )
 
+    /** A folder or file of the app's own (`file:`), such as the unpacked files of a one-file project. */
+    fun isLocal(uri: Uri): Boolean = uri.scheme == ContentResolver.SCHEME_FILE
+
     /** The document of the picked folder itself. */
-    fun root(treeUri: Uri): Uri =
+    fun root(treeUri: Uri): Uri = if (isLocal(treeUri)) {
+        treeUri
+    } else {
         DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+    }
 
     /** What is directly in [folder], a document below [treeUri]; hidden files are left out. Throws on no access. */
     fun children(context: Context, treeUri: Uri, folder: Uri): List<SafEntry> {
+        if (isLocal(folder)) {
+            val files = folder.path?.let { File(it) }?.listFiles() ?: throw IOException("no folder $folder")
+            return files.filter { !it.name.startsWith('.') }.map {
+                SafEntry(Uri.fromFile(it), it.name, it.isDirectory, it.lastModified())
+            }
+        }
+
         val query = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, DocumentsContract.getDocumentId(folder))
         val out = ArrayList<SafEntry>()
         context.contentResolver.query(query, COLUMNS, null, null, null)?.use { c ->
@@ -63,7 +79,7 @@ object SafTree {
     }
 
     /** Display name of one document, or null when it cannot be read. */
-    fun name(context: Context, document: Uri): String? = try {
+    fun name(context: Context, document: Uri): String? = if (isLocal(document)) document.lastPathSegment else try {
         context.contentResolver.query(document, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }

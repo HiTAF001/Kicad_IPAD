@@ -121,6 +121,11 @@ class SchematicDocument private constructor(handle: Long) : AutoCloseable {
         withHandleOrNull { NativeCore.schDocMarkSaved(it, file) }
     }
 
+    /** Edits of an earlier session (Recovery.kt). */
+    fun markUnsaved(file: Int) {
+        withHandleOrNull { NativeCore.schDocMarkUnsaved(it, file) }
+    }
+
     /** Number of schematic files in this document (root + sub-sheets). */
     val fileCount: Int
         get() = withHandleOrNull { NativeCore.schDocFileNames(it).size } ?: 0

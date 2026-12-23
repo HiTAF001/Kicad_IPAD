@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">Die ersten Maße kommen aus Formeln. Die Berechnung zeigt, wie die Antenne auf dieser Platine arbeitet; beim Abstimmen werden die Maße geändert, bis sie bei der Frequenz arbeitet.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">Die Berechnung gilt für die nackte Platine. Ein Gehäuse, ein Akku oder eine Hand in der Nähe verschiebt die Frequenz; miss deshalb das fertige Gerät.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">Pad 1 ist die Speisung, Pad 2 die Masse. Der Umriss auf User.Drawings ist die Massefläche, für die die Maße gelten.</string>
+    <string name="t_unsaved_work">Nicht gespeicherte Arbeit</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">Netloom wurde beendet, bevor diese Änderungen gespeichert waren.</string>
+    <string name="t_restore">Wiederherstellen</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">Nicht gespeicherte Änderungen löschen? Sie lassen sich danach nicht wiederherstellen.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">Die nicht gespeicherte Arbeit ist wieder da. Zum Behalten speichern.</string>
+    <string name="t_project_in_one_file">Projekt in einer Datei</string>
+    <string name="t_files_2">%1$d Dateien</string>
+    <string name="t_save_as_one_file">Als eine Datei sichern</string>
+    <string name="t_save_as_a_kicad_folder">Als KiCad-Ordner sichern</string>
+    <string name="t_kicad_would_miss_this">Das würde KiCad fehlen</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">Eine .netloom-Datei enthält das ganze KiCad-Projekt unverändert: Platine, Blätter, Einstellungen und Bibliotheken bleiben zusammen. Sie ist eine ZIP-Datei, jeder Computer kann sie entpacken.</string>
 </resources>

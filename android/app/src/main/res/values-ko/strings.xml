@@ -810,4 +810,15 @@
     <string name="t_the_first_sizes_come_from_formulas_the_calculati">처음 치수는 공식에서 나옵니다. 계산하면 이 보드에서 안테나가 어떻게 동작하는지 알 수 있고, 조정하면 원하는 주파수에서 동작할 때까지 치수가 바뀝니다.</string>
     <string name="t_the_calculation_is_for_the_bare_board_a_case_a_b">계산은 보드만을 기준으로 합니다. 가까운 케이스, 배터리, 손 때문에 주파수가 달라지므로 완성된 기기에서 측정하세요.</string>
     <string name="t_pad_1_is_the_feed_pad_2_the_ground_the_outline_o">패드 1은 급전, 패드 2는 접지입니다. User.Drawings의 윤곽선은 치수 계산에 쓰인 접지면입니다.</string>
+    <string name="t_unsaved_work">저장되지 않은 작업</string>
+    <string name="t_netloom_ended_before_these_changes_were_saved">이 변경 사항이 저장되기 전에 Netloom이 종료되었습니다.</string>
+    <string name="t_restore">복원</string>
+    <string name="t_delete_the_unsaved_changes_they_cannot_be_restor">저장되지 않은 변경 사항을 삭제할까요? 이후에는 복원할 수 없습니다.</string>
+    <string name="t_your_unsaved_work_is_back_save_it_to_keep_it">저장되지 않은 작업을 되돌렸습니다. 유지하려면 저장하세요.</string>
+    <string name="t_project_in_one_file">한 파일로 된 프로젝트</string>
+    <string name="t_files_2">파일 %1$d개</string>
+    <string name="t_save_as_one_file">한 파일로 저장</string>
+    <string name="t_save_as_a_kicad_folder">KiCad 폴더로 저장</string>
+    <string name="t_kicad_would_miss_this">KiCad에서 빠지는 항목</string>
+    <string name="t_a_netloom_file_holds_the_whole_kicad_project_unc">.netloom 파일에는 KiCad 프로젝트 전체가 변경 없이 들어 있습니다. 보드, 시트, 설정, 라이브러리가 함께 보관됩니다. ZIP 파일이므로 어느 컴퓨터에서나 풀 수 있습니다.</string>
 </resources>

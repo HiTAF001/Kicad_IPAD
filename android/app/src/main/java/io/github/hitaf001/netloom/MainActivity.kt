@@ -27,7 +27,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         NetloomApplication.loadCoreTranslations(this)
         enableEdgeToEdge()
-        viewModel.handleInitialIntent(intent)
+        // the system brings an ended app back with the intent it was once started with
+        val again = savedInstanceState != null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        viewModel.handleInitialIntent(intent, again)
 
         setContent {
             NetloomTheme {
@@ -40,6 +42,11 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         viewModel.handleNewIntent(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.keepUnsavedWork()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

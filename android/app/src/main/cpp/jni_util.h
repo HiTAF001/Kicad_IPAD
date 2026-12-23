@@ -117,13 +117,15 @@ private:
 class FileSet
 {
 public:
-    FileSet( JNIEnv* aEnv, jobjectArray aNames, jobjectArray aDatas );
+    /** aKeepEmpty: files without content are part of it, too. */
+    FileSet( JNIEnv* aEnv, jobjectArray aNames, jobjectArray aDatas, bool aKeepEmpty = false );
     ~FileSet();
 
     FileSet( const FileSet& ) = delete;
     FileSet& operator=( const FileSet& ) = delete;
 
     const kp_fab_input* get() const { return m_input; }
+    kp_fab_input*       get() { return m_input; }
     /** Negative root uses kp_sch_guess_root(), falling back to 0. */
     int32_t             root( int32_t aRoot ) const;
 

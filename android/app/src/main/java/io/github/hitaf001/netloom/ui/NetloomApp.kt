@@ -717,6 +717,9 @@ fun NetloomApp(viewModel: BoardViewModel) {
                             onOpenLocations = { viewModel.openPlacement(PlacementSheet.LOCATIONS) },
                             onOpenRecent = { viewModel.openRecent(it) },
                             onOpenSample = viewModel::openSample,
+                            recoverable = state.recoverable,
+                            onRecover = viewModel::recover,
+                            onForgetRecovery = viewModel::forgetRecovery,
                         )
                     }
                 }
@@ -824,7 +827,7 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                 if (panel == ActivePanel.DRC || panel == ActivePanel.ERC ||
                                     panel == ActivePanel.FAB || panel == ActivePanel.IMPEDANCE ||
                                     panel == ActivePanel.BOARD_SETUP || panel == ActivePanel.PDF ||
-                                    panel == ActivePanel.STEP
+                                    panel == ActivePanel.STEP || panel == ActivePanel.PROJECT_FILE
                                 ) {
                                     Modifier.height(sheetMaxHeight)
                                 } else {
@@ -1199,6 +1202,13 @@ private fun PanelContent(
             modifier = modifier,
         )
 
+        ActivePanel.PROJECT_FILE -> ProjectFilePanel(
+            viewModel = viewModel,
+            documentName = state.documentName,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
+
         ActivePanel.BOARD_SETUP -> BoardSetupPanel(
             board = state.board,
             page = state.boardSetupPage,
@@ -1510,6 +1520,21 @@ private fun NetloomTopBar(
                                 imageVector = NetloomIcons.Document,
                                 contentDescription = pdfLabel,
                                 tint = if (state.activePanel == ActivePanel.PDF) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        }
+                    }
+
+                    if (state.canMakeProjectFile) {
+                        val fileLabel = tr("Project in one file")
+                        NamedIconButton(name = fileLabel, onClick = { onOpenPanel(ActivePanel.PROJECT_FILE) }) {
+                            Icon(
+                                imageVector = NetloomIcons.ProjectFile,
+                                contentDescription = fileLabel,
+                                tint = if (state.activePanel == ActivePanel.PROJECT_FILE) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurface
@@ -2003,6 +2028,19 @@ private fun NetloomTopBar(
                                     onClick = {
                                         showOverflowMenu = false
                                         onOpenPanel(ActivePanel.PDF)
+                                    },
+                                )
+                            }
+
+                            if (state.canMakeProjectFile) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Project in one file")) },
+                                    leadingIcon = {
+                                        Icon(NetloomIcons.ProjectFile, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        onOpenPanel(ActivePanel.PROJECT_FILE)
                                     },
                                 )
                             }

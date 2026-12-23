@@ -11,6 +11,10 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.hitaf001.netloom.tr
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.floor
@@ -47,6 +51,8 @@ class PartEditRequest(
     val name: String?,
     val uri: Uri? = null,
     val fileName: String = "",
+    /** Unsaved work of an earlier session: the id of its copy (Recovery.kt). */
+    val recovered: String? = null,
 )
 
 /** One item of a part: a pad, a pin, a text, a shape (kp_part_entries_json). */
@@ -220,6 +226,15 @@ class PartEditorModel(private val context: Context, request: PartEditRequest) : 
 
     private var part = 0L
 
+    /** Times the recovery copy; the store writes on its own. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Keeps a copy of unsaved work for the case that the app is ended. */
+    val recovery = RecoveryKeeper(RecoveryStore.of(context), scope).also { keeper ->
+        keeper.isUnsaved = { modified }
+        keeper.snapshot = { recoverySnapshot() }
+    }
+
     /** Another symbol of the file was changed before this one was opened. */
     private var othersModified = false
 
@@ -240,6 +255,10 @@ class PartEditorModel(private val context: Context, request: PartEditRequest) : 
             } else {
                 NativeCore.partOpen(kind.raw, request.text, request.name)
             }
+            if (request.recovered != null) {
+                NativeCore.partMarkUnsaved(part)
+                recovery.begin(request.recovered)
+            }
             readSymbolNames()
             refresh()
             fitToken += 1
@@ -249,6 +268,7 @@ class PartEditorModel(private val context: Context, request: PartEditRequest) : 
     }
 
     override fun close() {
+        scope.cancel()
         val p = part
         part = 0L
         if (p != 0L) NativeCore.partFree(p)
@@ -298,6 +318,20 @@ class PartEditorModel(private val context: Context, request: PartEditRequest) : 
         }
         selection = selection.filter { NativeCore.partHas(p, it.type, it.index) }
         readFields()
+        recovery.changed()
+    }
+
+    private fun recoverySnapshot(): RecoverySnapshot? {
+        if (part == 0L) return null
+        val title = savedName.ifEmpty { "$fileName.${kind.fileExtension}" }
+        val info = RecoveryInfo(
+            id = recovery.id,
+            kind = if (kind == PartKind.FOOTPRINT) RecoveryInfo.Kind.FOOTPRINT else RecoveryInfo.Kind.SYMBOL,
+            name = name,
+            files = listOf(RecoveryInfo.Entry(title, RecoveryInfo.Role.PART, modified = true)),
+            file = fileUri?.toString(),
+        )
+        return RecoverySnapshot(info, listOf(text()))
     }
 
     private fun readFields() {
@@ -692,6 +726,7 @@ class PartEditorModel(private val context: Context, request: PartEditRequest) : 
         if (part != 0L) NativeCore.partMarkSaved(part)
         othersModified = false
         modified = false
+        recovery.changed()
     }
 
     /** Writes over the file the part came from. */
