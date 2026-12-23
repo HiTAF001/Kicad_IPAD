@@ -37,8 +37,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,8 +58,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -85,6 +90,7 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /** Sizes, field calculation and footprint of an antenna; matches `AntennaSheet` in `App/AntennaViews.swift`. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,6 +115,23 @@ fun AntennaDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
+        val scroll = rememberScrollState()
+        var resultTop by remember { mutableIntStateOf(0) }
+        val view = LocalView.current
+
+        // minutes on a small device: a dark screen would stop the calculation
+        DisposableEffect(view, model.progress != null) {
+            view.keepScreenOn = model.progress != null
+            onDispose { view.keepScreenOn = false }
+        }
+        LaunchedEffect(model.finished) {
+            if (model.finished > 0) {
+                // (the new rows need a moment to be there)
+                delay(150L)
+                scroll.animateScrollTo(resultTop)
+            }
+        }
+
         Surface(
             modifier = if (isWide) {
                 Modifier.widthIn(max = 640.dp).fillMaxWidth(0.9f).fillMaxHeight(0.92f)
@@ -134,7 +157,7 @@ fun AntennaDialog(
                 HorizontalDivider()
 
                 Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+                    modifier = Modifier.weight(1f).verticalScroll(scroll).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -155,7 +178,14 @@ fun AntennaDialog(
                     )
 
                     Actions(model = model, onFootprint = onFootprint)
-                    model.result?.let { ResultRows(it) }
+                    model.result?.let { result ->
+                        Column(
+                            modifier = Modifier.onGloballyPositioned { resultTop = it.positionInParent().y.toInt() },
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            ResultRows(result)
+                        }
+                    }
 
                     for ((group, fields) in model.fields.groupBy { it.group }) {
                         if (group.isNotEmpty()) GroupHeading(group)

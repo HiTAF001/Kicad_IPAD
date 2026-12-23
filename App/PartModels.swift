@@ -54,8 +54,8 @@ final class PartModels: @unchecked Sendable {
         data.withUnsafeBytes { kp_part_models_add(handle, name, $0.baseAddress, $0.count) != 0 }
     }
 
-    /// The PIC programmer sample has two models of its own (samples/libs/3d_shapes); a sample has no project folder.
-    static let sampleModels = ["adjustable_rx2v4.wrl", "textool_40.wrl"]
+    /// The sample boards have models of their own (samples/**/3d_shapes); a sample has no project folder.
+    static let sampleModels = ["adjustable_rx2v4.wrl", "textool_40.wrl", "ecc83.wrl"]
 
     private static let largestFile = 128 * 1024 * 1024
 }

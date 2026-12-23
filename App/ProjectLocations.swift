@@ -345,7 +345,8 @@ final class LocationStore: ObservableObject {
             ("PIC programmer", "pic_sockets", "kicad_sch"),
             ("PIC programmer", "adjustable_rx2v4", "wrl"),
             ("PIC programmer", "textool_40", "wrl"),
-            ("ECC83 amplifier", "ecc83-pp", "kicad_pcb")
+            ("ECC83 amplifier", "ecc83-pp", "kicad_pcb"),
+            ("ECC83 amplifier", "ecc83", "wrl")
         ]
 
         for copy in copies {

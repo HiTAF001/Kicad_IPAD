@@ -81,13 +81,13 @@ private class AntennaHandle(private val pointer: Long) {
     @Synchronized
     fun <T> read(action: (Long) -> T): T? = if (closed) null else action(pointer)
 
-    fun run(tune: Boolean, threads: Int) {
+    fun run(tune: Boolean, threads: Int): Boolean {
         synchronized(this) {
-            if (closed) return
+            if (closed) return false
             busy = true
         }
         try {
-            NativeCore.antennaRun(pointer, tune, threads)
+            return NativeCore.antennaRun(pointer, tune, threads)
         } finally {
             synchronized(this) {
                 busy = false
@@ -122,6 +122,10 @@ class AntennaModel(private val scope: CoroutineScope) : AutoCloseable {
 
     /** 0 to 1 while it calculates. */
     var progress by mutableStateOf<Double?>(null)
+        private set
+
+    /** Counts the calculations that came to their end. */
+    var finished by mutableIntStateOf(0)
         private set
     var error by mutableStateOf<String?>(null)
         private set
@@ -223,15 +227,14 @@ class AntennaModel(private val scope: CoroutineScope) : AutoCloseable {
             }
         }
         scope.launch {
-            val failure = withContext(Dispatchers.Default) {
-                runCatching { running.run(tune, threads) }.exceptionOrNull()
-            }
+            val done = withContext(Dispatchers.Default) { runCatching { running.run(tune, threads) } }
             poll.cancel()
             // another antenna may have been started meanwhile
             if (running !== handle) return@launch
             progress = null
-            error = failure?.message
+            error = done.exceptionOrNull()?.message
             refresh()
+            if (done.getOrDefault(false)) finished++
         }
     }
 

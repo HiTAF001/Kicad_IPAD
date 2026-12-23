@@ -103,8 +103,8 @@ to a fine grid, and collected into one compressed file. The converted models sta
 ## Example boards and schematics
 
 `samples/pic_programmer.kicad_pcb`, `samples/pic_programmer.kicad_sch`,
-`samples/pic_sockets.kicad_sch`, the 3D models in `samples/libs/3d_shapes` and
-`samples/ecc83-pp.kicad_pcb` - KiCad demo projects,
+`samples/pic_sockets.kicad_sch`, `samples/ecc83-pp.kicad_pcb` and the 3D
+models in `samples/libs/3d_shapes` and `samples/3d_shapes` - KiCad demo projects,
 © KiCad developers, licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0,
 https://creativecommons.org/licenses/by-sa/4.0/). Bundled unchanged as example files.
 

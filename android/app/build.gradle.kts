@@ -70,6 +70,7 @@ abstract class SyncSamplesTask : DefaultTask() {
                     "netloom_test.kicad_mod",
                     "testlib/**",
                     "libs/**",
+                    "3d_shapes/**",
                 )
                 into("samples")
             }

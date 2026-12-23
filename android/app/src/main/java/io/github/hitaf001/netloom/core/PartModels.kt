@@ -68,9 +68,10 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
                 }
             }
         } else {
-            found = SAMPLE_MODELS.count { name ->
+            found = SAMPLE_MODELS.count { path ->
+                val name = path.substringAfterLast('/')
                 NativeCore.partModelsWants(handle, name) &&
-                    runCatching { context.assets.open("samples/libs/3d_shapes/$name").use { it.readBytes() } }
+                    runCatching { context.assets.open("samples/$path").use { it.readBytes() } }
                         .getOrNull()?.let { NativeCore.partModelsAdd(handle, name, it) } == true
             }
         }
@@ -79,8 +80,12 @@ class PartModels(private val treeUri: Uri?, private val folderUri: Uri?) : AutoC
     }
 
     private companion object {
-        /** The PIC programmer sample has two models of its own; a sample has no project folder. */
-        val SAMPLE_MODELS = listOf("adjustable_rx2v4.wrl", "textool_40.wrl")
+        /** The sample boards have models of their own; a sample has no project folder. */
+        val SAMPLE_MODELS = listOf(
+            "libs/3d_shapes/adjustable_rx2v4.wrl",
+            "libs/3d_shapes/textool_40.wrl",
+            "3d_shapes/ecc83.wrl",
+        )
 
         /** A project folder is small; a whole library below it is not searched to the end. */
         const val MAX_FOLDERS = 400

@@ -81,6 +81,8 @@ final class AntennaModel: ObservableObject {
     @Published private(set) var result: AntennaResult?
     /// 0...1 while it calculates.
     @Published private(set) var progress: Double?
+    /// Counts the calculations that came to their end.
+    @Published private(set) var finished = 0
     @Published private(set) var error: String?
     /// Grows with every change: text fields start again from the stored values.
     @Published private(set) var revision = 0
@@ -172,12 +174,12 @@ final class AntennaModel: ObservableObject {
                 }
             }
         }
-        let message = await Task.detached(priority: .userInitiated) { () -> String? in
+        let (done, message) = await Task.detached(priority: .userInitiated) { () -> (Bool, String?) in
             var text = [CChar](repeating: 0, count: 512)
             let done = text.withUnsafeMutableBufferPointer {
                 kp_antenna_run(handle.pointer, tune ? 1 : 0, 1, threads, $0.baseAddress, $0.count)
             }
-            return done < 0 ? String(cString: text) : nil
+            return (done == 1, done < 0 ? String(cString: text) : nil)
         }.value
         poll.cancel()
 
@@ -187,6 +189,10 @@ final class AntennaModel: ObservableObject {
         progress = nil
         error = message
         refresh()
+
+        if done {
+            finished += 1
+        }
     }
 
     func cancel() {
@@ -239,46 +245,55 @@ struct AntennaSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Picker("Antenna", selection: Binding(get: { model.kind }, set: { model.setKind($0) })) {
-                        ForEach(AntennaKind.allCases) { kind in
-                            Text(verbatim: kind.name).tag(kind)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-
-                    if let shape = model.shape {
-                        AntennaDrawing(shape: shape)
-                            .frame(height: 230)
-                    }
-                } footer: {
-                    Text("The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency.")
-                }
-
-                actions
-
-                if let result = model.result {
-                    AntennaResultSections(result: result)
-                }
-
-                ForEach(groups, id: \.self) { group in
+            ScrollViewReader { scroll in
+                Form {
                     Section {
-                        ForEach(model.fields.filter { $0.group == group }) { field in
-                            AntennaFieldRow(model: model, field: field)
+                        Picker("Antenna", selection: Binding(get: { model.kind }, set: { model.setKind($0) })) {
+                            ForEach(AntennaKind.allCases) { kind in
+                                Text(verbatim: kind.name).tag(kind)
+                            }
                         }
-                    } header: {
-                        if !group.isEmpty {
-                            Text(verbatim: group)
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+
+                        if let shape = model.shape {
+                            AntennaDrawing(shape: shape)
+                                .frame(height: 230)
+                        }
+                    } footer: {
+                        Text("The first sizes come from formulas. The calculation shows how the antenna works on this board; tuning changes the sizes until it works at the frequency.")
+                    }
+
+                    actions
+
+                    if let result = model.result {
+                        AntennaResultSections(result: result)
+                    }
+
+                    ForEach(groups, id: \.self) { group in
+                        Section {
+                            ForEach(model.fields.filter { $0.group == group }) { field in
+                                AntennaFieldRow(model: model, field: field)
+                            }
+                        } header: {
+                            if !group.isEmpty {
+                                Text(verbatim: group)
+                            }
                         }
                     }
-                }
-                .disabled(model.progress != nil)
+                    .disabled(model.progress != nil)
 
-                Section {
-                    Button("Sizes from the formulas") { model.design() }
-                        .disabled(model.progress != nil)
+                    Section {
+                        Button("Sizes from the formulas") { model.design() }
+                            .disabled(model.progress != nil)
+                    }
+                }
+                // (the new rows need a moment to be there)
+                .onChange(of: model.finished) { _ in
+                    Task {
+                        try? await Task.sleep(nanoseconds: 150_000_000)
+                        withAnimation { scroll.scrollTo(AntennaResultSections.top, anchor: .top) }
+                    }
                 }
             }
             .navigationTitle("Antenna")
@@ -297,7 +312,12 @@ struct AntennaSheet: View {
                 Task { await model.run(tune: demo == "tune") }
             }
         }
-        .onDisappear { model.cancel() }
+        // minutes on a small device: a dark screen would stop the calculation
+        .onChange(of: model.progress != nil) { UIApplication.shared.isIdleTimerDisabled = $0 }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            model.cancel()
+        }
     }
 
     private var groups: [String] {
@@ -445,6 +465,9 @@ private struct AntennaDrawing: View {
 }
 
 private struct AntennaResultSections: View {
+    /// The first row, for scrolling to the result.
+    static let top = "antenna-result"
+
     let result: AntennaResult
 
     private func mhz(_ v: Double) -> String { String(format: v < 1000 ? "%.1f" : "%.0f", v) }
@@ -457,6 +480,7 @@ private struct AntennaResultSections: View {
             if let x = result.mhz, let y = result.s11, x.count == y.count, x.count > 1 {
                 ReflectionChart(mhz: x, db: y, wanted: result.frequency ?? 0)
                     .frame(height: 210)
+                    .id(Self.top)
             }
 
             row(Text(verbatim: "\(mhz(result.frequency ?? 0)) MHz")) {
