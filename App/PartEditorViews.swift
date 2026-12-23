@@ -20,6 +20,7 @@ struct PartEditorView: View {
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var widthClass
     @State private var page = PartPage.properties
     @State private var showDiscard = false
     @State private var showExporter = false
@@ -196,18 +197,26 @@ struct PartEditorView: View {
             }
             .disabled(!model.canRedo)
 
-            Button {
-                model.fit()
-            } label: {
-                Label("Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
+            // a telephone has room for four, the system hides the rest behind "…": not the way to save
+            if widthClass == .compact {
+                saveMenu
             }
 
             if model.kind == .footprint {
                 layerMenu
             }
 
+            Button {
+                model.fit()
+            } label: {
+                Label("Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass")
+            }
+
             gridMenu
-            saveMenu
+
+            if widthClass != .compact {
+                saveMenu
+            }
         }
     }
 

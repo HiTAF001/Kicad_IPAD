@@ -33,8 +33,10 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.2.app
           rustup target add aarch64-apple-ios-sim
           brew install xcodegen
-          # the models of the sample boards are enough here
-          mkdir -p library-packs && cp samples/calc/models.nlpack library-packs/
+          command -v cmake || brew install cmake
+
+      # a new project takes its parts from them
+      - uses: ./.github/actions/library-packs
 
       - name: Build
         run: |

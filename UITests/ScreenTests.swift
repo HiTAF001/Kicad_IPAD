@@ -37,6 +37,13 @@ final class ScreenTests: NetloomTests {
         return came
     }
 
+    /// The rows further down a list are only made once they are scrolled to.
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<6 where !(element.exists && element.isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
+    }
+
     /// Closes the sheet in front.
     private func close(_ title: String) {
         for name in ["Cancel", "Close", "Done"] {
@@ -421,13 +428,34 @@ final class ScreenTests: NetloomTests {
             if tap(bar("Add sheet").buttons["Add"].firstMatch, "Add the sheet", brings: button("Open sheet")) {
                 tap(button("Rename"), "Rename", brings: bar("Rename"))
                 close("Rename")
-                tap(button("Open sheet"), "Open sheet", brings: button("Parent sheet"))
+
+                // nothing is selected on the sheet that comes
+                if tap(button("Open sheet"), "Open sheet", brings: app.staticTexts["Editing: select a symbol, label or wire"]) {
+                    // a telephone has the way up among the sheets
+                    if button("Parent sheet").exists {
+                        button("Parent sheet").tap()
+                    } else {
+                        button("Sheets").tap()
+                        let root = app.collectionViews.buttons.firstMatch
+                        XCTAssertTrue(root.waitForExistence(timeout: 5), "no list of the sheets")
+                        root.tap()
+                    }
+
+                    sleep(3)
+                    let new = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                    new.withOffset(CGVector(dx: 15, dy: 10)).tap()
+                    let back = button("Open sheet").waitForExistence(timeout: 8)
+                    note("up to the parent sheet: \(back ? "works" : "DOES NOTHING")")
+                    picture("parent-sheet")
+                    XCTAssertTrue(back, "no way back to the parent sheet")
+                }
             }
         }
 
         launch("pic_programmer_sch", ["-NetloomDemo", "schbus"])
 
         if tap(button("Take nets out"), "Take nets out", brings: bar("Take nets out")) {
+            scroll(to: button("D7"))
             button("D7").tap()
             tap(bar("Take nets out").buttons["Add"].firstMatch, "Take D7 out", brings: begins("Undo: Take D7"))
         }
@@ -626,14 +654,22 @@ final class ScreenTests: NetloomTests {
         launch("pic_programmer", ["-NetloomPanel", "picture", "-NetloomPictureDemo", "YES"])
         XCTAssertTrue(bar("Picture on the board").waitForExistence(timeout: 30), "no picture sheet")
 
-        let size = begins("Size")
-        XCTAssertTrue(size.waitForExistence(timeout: 20), "nothing was drawn")
-        let before = size.label
+        let size = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Size")).firstMatch
         let width = app.textFields["Width"].firstMatch
         XCTAssertTrue(width.waitForExistence(timeout: 5), "no field for the width")
+        sleep(3)
+        scroll(to: size)
+        XCTAssertTrue(size.waitForExistence(timeout: 20), "nothing was drawn")
+        let before = size.label
+
+        for _ in 0..<6 where !(width.exists && width.isHittable) {
+            app.swipeDown(velocity: .slow)
+        }
+
         width.tap()
         width.typeText("5")
         sleep(2)
+        scroll(to: size)
         picture("picture-wider")
         note("picture: \(before) -> \(size.label)")
         XCTAssertNotEqual(size.label, before, "the size does not follow the width")
