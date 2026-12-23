@@ -956,7 +956,7 @@ Too many tracks would have to be pushed aside	需要推开的走线太多
 The track of {0} in the way cannot be pushed aside	{0}的走线挡路，无法推开
 The board outline is not closed; the board in the file may be wrong.	电路板外形未闭合；文件中的电路板可能不正确。
 Very detailed models written as boxes: {0}	过于精细而写为方块的模型：{0}
-Parts without a 3D model, written as boxes of a guessed height: {0}	没有 3D 模型、以估计高度的方块写入的元件：{0}
+Parts without a 3D model, written as simple bodies of a guessed height: {0}	没有 3D 模型、以估计高度的简单实体写入的元件：{0}
 Not a valid symbol description: {0}	不是有效的符号描述：{0}
 The pin list is empty	引脚列表为空
 Pin {0} has no number	引脚 {0} 没有编号

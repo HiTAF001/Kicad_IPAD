@@ -2052,7 +2052,7 @@ std::string BoardStep( const Board& b, const Scene3D* aScene, const StepOptions&
         aNotes.push_back( TrF( "Very detailed models written as boxes: {0}", { std::to_string( coarse ) } ) );
 
     if( guessed )
-        aNotes.push_back( TrF( "Parts without a 3D model, written as boxes of a guessed height: {0}", { std::to_string( guessed ) } ) );
+        aNotes.push_back( TrF( "Parts without a 3D model, written as simple bodies of a guessed height: {0}", { std::to_string( guessed ) } ) );
 
     file.Assembly( aOptions.name, placed );
     return file.File( aOptions );

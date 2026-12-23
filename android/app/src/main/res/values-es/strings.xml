@@ -536,7 +536,7 @@
     <string name="t_this_board_cannot_be_shown_in_3d">Esta placa no se puede mostrar en 3D.</string>
     <string name="t_preparing_the_3d_view">Preparando la vista 3D…</string>
     <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">El contorno de la placa no está cerrado, por lo que se muestra como un rectángulo.</string>
-    <string name="t_parts_without_a_3d_model_shown_as_boxes">Componentes sin modelo 3D, mostrados como cajas: %1$d / %2$d</string>
+    <string name="t_parts_without_a_3d_model_drawn_from_their_footpr">Componentes sin modelo 3D, dibujados según su huella: %1$d / %2$d</string>
     <string name="t_3d_models_of_this_board_are_in_its_project_folde">%1$d modelos 3D de esta placa están en la carpeta del proyecto. Abre la carpeta, no solo el archivo, para verlos.</string>
     <string name="t_view_at_an_angle">Ver en ángulo</string>
     <string name="t_close_the_3d_view">Cerrar la vista 3D</string>

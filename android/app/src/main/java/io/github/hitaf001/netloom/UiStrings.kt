@@ -542,7 +542,7 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "This board cannot be shown in 3D." -> R.string.t_this_board_cannot_be_shown_in_3d
     "Preparing the 3D view…" -> R.string.t_preparing_the_3d_view
     "The board edge is not closed, so the board is shown as a rectangle." -> R.string.t_the_board_edge_is_not_closed_so_the_board_is_sho
-    "Parts without a 3D model, shown as boxes: %lld / %lld" -> R.string.t_parts_without_a_3d_model_shown_as_boxes
+    "Parts without a 3D model, drawn from their footprint: %lld / %lld" -> R.string.t_parts_without_a_3d_model_drawn_from_their_footpr
     "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." -> R.string.t_3d_models_of_this_board_are_in_its_project_folde
     "View at an angle" -> R.string.t_view_at_an_angle
     "Close the 3D view" -> R.string.t_close_the_3d_view

@@ -956,7 +956,7 @@ Too many tracks would have to be pushed aside	押しのける配線が多すぎ�
 The track of {0} in the way cannot be pushed aside	{0}の配線が邪魔で押しのけられません
 The board outline is not closed; the board in the file may be wrong.	基板外形が閉じていません。ファイル内の基板が正しくない可能性があります。
 Very detailed models written as boxes: {0}	非常に詳細なため箱として書き出したモデル: {0}
-Parts without a 3D model, written as boxes of a guessed height: {0}	3Dモデルがなく、推定の高さの箱として書き出した部品: {0}
+Parts without a 3D model, written as simple bodies of a guessed height: {0}	3Dモデルがなく、推定の高さの単純な形状として書き出した部品: {0}
 Not a valid symbol description: {0}	有効なシンボル記述ではありません: {0}
 The pin list is empty	ピンリストが空です
 Pin {0} has no number	ピン {0} に番号がありません

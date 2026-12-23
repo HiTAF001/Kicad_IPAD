@@ -39,7 +39,7 @@ portable C++17 core. Features are validated against KiCad's own output (see
 - **Selection & Inspector:** Tap any element to view net, dimensions, drill size, layer, footprint, pin function, and track length; tap repeatedly to cycle through overlapping items.
 - **Net Highlighting:** Highlights entire net connections while dimming unrelated elements; displays pad/via/track counts, total track length, and connected components.
 - **Search:** Find and jump directly to footprints (by reference or value) or nets, highlighting them instantly.
-- **3D View:** Turn the board with the 3D models of its parts, from KiCad's library in the app, from the board file or from the project folder (STEP, VRML, OBJ, STL); a part you tap is also selected on the board and in the schematic. Parts without a model are shown as boxes.
+- **3D View:** Turn the board with the 3D models of its parts, from KiCad's library in the app, from the board file or from the project folder (STEP, VRML, OBJ, STL); a part you tap is also selected on the board and in the schematic. A part without a model gets a simple body with leads, made from its footprint.
 - **Measurement Tool:** Snap to pad and via centers to measure point-to-point distance, ΔX, ΔY, and angle.
 - **Dynamic Pad & Net Labels:** Zooms in to display pad numbers and net names directly on pads and tracks, fully readable in flipped bottom view.
 - **Lossless Board Editing:** Drag footprints to snap to grid (0.1 – 2.54 mm), rotate 90°, edit reference/value, track width, and via size with unlimited undo/redo; preserves untouched file bytes exactly.

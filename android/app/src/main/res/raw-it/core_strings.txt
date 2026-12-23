@@ -956,7 +956,7 @@ Too many tracks would have to be pushed aside	Dovrebbero essere scostate troppe 
 The track of {0} in the way cannot be pushed aside	La pista di {0} intralcia e non può essere scostata
 The board outline is not closed; the board in the file may be wrong.	Il contorno della scheda non è chiuso; la scheda nel file può essere errata.
 Very detailed models written as boxes: {0}	Modelli molto dettagliati scritti come scatole: {0}
-Parts without a 3D model, written as boxes of a guessed height: {0}	Componenti senza modello 3D, scritti come scatole di altezza stimata: {0}
+Parts without a 3D model, written as simple bodies of a guessed height: {0}	Componenti senza modello 3D, scritti come corpi semplici di altezza stimata: {0}
 Not a valid symbol description: {0}	Descrizione del simbolo non valida: {0}
 The pin list is empty	L'elenco dei pin è vuoto
 Pin {0} has no number	Il pin {0} non ha un numero

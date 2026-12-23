@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "Эту плату невозможно показать в 3D.";
 "Preparing the 3D view…" = "Подготовка 3D-вида…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Контур платы не замкнут, поэтому плата отображается прямоугольником.";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "Компоненты без 3D-модели, показанные параллелепипедами: %lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "Компоненты без 3D-модели, нарисованные по посадочному месту: %lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld 3D-моделей этой платы лежат в папке проекта. Откройте папку, а не только файл, чтобы их увидеть.";
 "3D view" = "3D-вид";
 "Close" = "Закрыть";

@@ -759,7 +759,7 @@ struct Board3DScreen: View {
                 }
 
                 if !scene.missing.isEmpty {
-                    Text("Parts without a 3D model, shown as boxes: \(scene.missing.count) / \(scene.partCount)")
+                    Text("Parts without a 3D model, drawn from their footprint: \(scene.missing.count) / \(scene.partCount)")
                 }
 
                 if scene.needsFolder > 0 {

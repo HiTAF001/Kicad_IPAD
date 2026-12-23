@@ -51,6 +51,7 @@ add_library( kpcore STATIC
     core/src/model3d.cpp
     core/src/outline.cpp
     core/src/part_models.cpp
+    core/src/part_body.cpp
     core/src/vrml.cpp
     core/src/mesh_files.cpp
     core/src/triangle_sink.cpp
@@ -565,7 +566,14 @@ set_tests_properties( scene3d_sample2 PROPERTIES PASS_REGULAR_EXPRESSION
                       "instance.12.0.0.[^\n]*U1.*instance.12.1.0.[^\n]*U1.*boxes=0 .*outline=closed" )
 # without the library pack only the two models of the project itself (samples/libs) are there
 add_test( NAME scene3d_boxes COMMAND kpcli render3d ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/scene3d_boxes.png 160 )
-set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=54 meshes=4 .*outline=closed" )
+set_tests_properties( scene3d_boxes PROPERTIES PASS_REGULAR_EXPRESSION "parts=56 boxes=54 meshes=29 .*outline=closed" )
+# files that are nowhere: KiCad's resistor stands in on its pads (R1: not where the file had the lost one, R2: turned),
+# KiCad's LED for a footprint that spells its name another way (D1), and a body with leads for the rest (U1)
+add_test( NAME scene3d_lost_models
+          COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/lost/lost.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/scene3d_lost.png 160 --models ${NETLOOM_MODELS} --list )
+set_tests_properties( scene3d_lost_models PROPERTIES PASS_REGULAR_EXPRESSION
+                      "99.7000.-101.2500.-1.4000.110.4600.-98.7500.4.1000.R1.*114.7500.-106.4600.-1.4000.117.2500.-95.7000.4.1000.R2.*98.7700.-110.9000.-0.9000.104.1700.-105.1000.13.2000.D1.*121.5000.-103.2325.1.6000.126.5000.-96.7675.3.2300.U1.*parts=4 boxes=1 " )
 
 if( NETLOOM_STEP_FOUND )
     # STEP models inside the board and in the project's folder; one is nowhere, and PRJ2 also names a
@@ -574,7 +582,7 @@ if( NETLOOM_STEP_FOUND )
               COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/own_models.kicad_pcb
                       ${CMAKE_BINARY_DIR}/scene3d_own.png 160 --list )
     set_tests_properties( scene3d_own_models PROPERTIES PASS_REGULAR_EXPRESSION
-                          "parts=4 boxes=1 meshes=4 triangles=44 .drawn 56. .*outline=closed.*box.NONE1" )
+                          "parts=4 boxes=1 meshes=4 triangles=52 .drawn 64. .*outline=closed.*box.NONE1" )
     # the project's CP_Radial (a block) is another part than KiCad's; KiCad's LED stands in for a lost file
     add_test( NAME scene3d_same_name
               COMMAND kpcli render3d ${CMAKE_SOURCE_DIR}/samples/calc/step/same_name/same_name.kicad_pcb

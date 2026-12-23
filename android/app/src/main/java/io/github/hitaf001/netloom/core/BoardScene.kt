@@ -17,7 +17,7 @@ class BoardScene private constructor(private var handle: Long, val needsFolder: 
     /** False when the board edge has a gap: the board is shown as a rectangle then. */
     val outlineClosed: Boolean
 
-    /** References of the parts whose model is not in the app; they are shown as glassy boxes. */
+    /** References of the parts whose model is not in the app; they get a simple body made from the footprint. */
     val missing: List<String> = NativeCore.sceneMissing(handle).toList()
 
     init {

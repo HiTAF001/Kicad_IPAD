@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "Cette carte ne peut pas être affichée en 3D.";
 "Preparing the 3D view…" = "Préparation de la vue 3D…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Le contour de la carte n’est pas fermé, elle est donc affichée sous forme de rectangle.";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "Composants sans modèle 3D, affichés comme boîtes : %lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "Composants sans modèle 3D, dessinés d'après leur empreinte : %lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld modèles 3D de cette carte se trouvent dans le dossier du projet. Ouvrez le dossier, pas seulement le fichier, pour les voir.";
 "3D view" = "Vue 3D";
 "Close" = "Fermer";

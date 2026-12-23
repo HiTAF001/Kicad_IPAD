@@ -957,7 +957,7 @@
 "The track of {0} in the way cannot be pushed aside" = "Дорожка цепи {0} мешает, её нельзя отодвинуть";
 "The board outline is not closed; the board in the file may be wrong." = "Контур платы не замкнут; плата в файле может быть неверной.";
 "Very detailed models written as boxes: {0}" = "Очень подробные модели, записанные как параллелепипеды: {0}";
-"Parts without a 3D model, written as boxes of a guessed height: {0}" = "Компоненты без 3D-модели, записанные как параллелепипеды примерной высоты: {0}";
+"Parts without a 3D model, written as simple bodies of a guessed height: {0}" = "Компоненты без 3D-модели, записанные как простые тела примерной высоты: {0}";
 "Not a valid symbol description: {0}" = "Неверное описание символа: {0}";
 "The pin list is empty" = "Список выводов пуст";
 "Pin {0} has no number" = "У вывода {0} нет номера";

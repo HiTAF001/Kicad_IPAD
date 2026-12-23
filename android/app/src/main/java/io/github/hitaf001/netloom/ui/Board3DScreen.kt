@@ -163,7 +163,7 @@ fun Board3DScreen(
                     add(tr("The board edge is not closed, so the board is shown as a rectangle."))
                 }
                 if (shown != null && shown.missing.isNotEmpty()) {
-                    add(tr("Parts without a 3D model, shown as boxes: %lld / %lld", shown.missing.size, shown.partCount))
+                    add(tr("Parts without a 3D model, drawn from their footprint: %lld / %lld", shown.missing.size, shown.partCount))
                 }
                 if (shown != null && shown.needsFolder > 0) {
                     add(tr("%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them.", shown.needsFolder))

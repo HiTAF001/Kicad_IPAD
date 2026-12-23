@@ -33,7 +33,7 @@ final class BoardScene: @unchecked Sendable {
 
     /// Footprints that ask for a 3D model.
     let partCount: Int
-    /// References of the parts whose model is not in the app; they are shown as glassy boxes.
+    /// References of the parts whose model is not in the app; they get a simple body made from the footprint.
     let missing: [String]
     /// False when the board edge has a gap: the board is shown as a rectangle then.
     let outlineClosed: Bool

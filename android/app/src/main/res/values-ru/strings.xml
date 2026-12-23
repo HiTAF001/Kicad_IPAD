@@ -536,7 +536,7 @@
     <string name="t_this_board_cannot_be_shown_in_3d">Эту плату невозможно показать в 3D.</string>
     <string name="t_preparing_the_3d_view">Подготовка 3D-вида…</string>
     <string name="t_the_board_edge_is_not_closed_so_the_board_is_sho">Контур платы не замкнут, поэтому плата отображается прямоугольником.</string>
-    <string name="t_parts_without_a_3d_model_shown_as_boxes">Компоненты без 3D-модели, показанные параллелепипедами: %1$d / %2$d</string>
+    <string name="t_parts_without_a_3d_model_drawn_from_their_footpr">Компоненты без 3D-модели, нарисованные по посадочному месту: %1$d / %2$d</string>
     <string name="t_3d_models_of_this_board_are_in_its_project_folde">%1$d 3D-моделей этой платы лежат в папке проекта. Откройте папку, а не только файл, чтобы их увидеть.</string>
     <string name="t_view_at_an_angle">Вид под углом</string>
     <string name="t_close_the_3d_view">Закрыть 3D-вид</string>

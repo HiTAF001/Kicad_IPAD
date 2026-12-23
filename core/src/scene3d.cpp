@@ -9,6 +9,7 @@
  * The board in 3D, see scene3d.h.
  */
 #include "scene3d.h"
+#include "part_body.h"
 #include "part_models.h"
 
 #include "geom.h"
@@ -17,7 +18,10 @@
 #include "pick.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <map>
+#include <string>
 #include <unordered_map>
 #include <utility>
 
@@ -29,8 +33,8 @@ namespace
 
 constexpr double RAD = 3.14159265358979323846 / 180;
 
-/// How far the box of a part without a model is off the board (mm).
-constexpr double BOX_GAP = 0.05;
+/// A model of another file stands in for a lost one only when it meets the pads this well (see PadFit).
+constexpr double GOOD_FIT = 0.75;
 
 using Rgb = std::array<float, 3>;
 using Mat = std::array<double, 12>; ///< 3 rows of 4
@@ -678,7 +682,7 @@ private:
     void parts()
     {
         std::unordered_map<int32_t, int> loaded; // pack item -> mesh, -1 = damaged
-        int                              box = -1;
+        std::map<std::string, int>       bodies; // shape of a part -> mesh, -1 = there is nothing to draw
 
         for( size_t f = 0; f < m_board.footprints.size(); ++f )
         {
@@ -698,18 +702,19 @@ private:
 
                 wanted = true;
 
-                int mesh = modelMesh( ref.path, loaded );
-
-                if( mesh < 0 )
-                    continue;
-
-                Mat m = multiply( place, translation( ref.offset[0], ref.offset[1], ref.offset[2] ) );
+                Mat m = translation( ref.offset[0], ref.offset[1], ref.offset[2] );
 
                 for( int axis : { 2, 1, 0 } )
                     m = multiply( m, rotation( axis, -ref.rotate[axis] ) );
 
                 m = multiply( m, { ref.scale[0], 0, 0, 0, 0, ref.scale[1], 0, 0, 0, 0, ref.scale[2], 0 } );
-                addInstance( mesh, int( f ), m );
+
+                const int mesh = modelMesh( f, ref.path, loaded, m );
+
+                if( mesh < 0 )
+                    continue;
+
+                addInstance( mesh, int( f ), multiply( place, m ) );
                 shown = true;
             }
 
@@ -718,26 +723,146 @@ private:
             if( !wanted || shown )
                 continue;
 
-            // no model at hand: a glassy box as big as the part, its height is a guess
+            // no model at hand: a body as the footprint suggests it, its height is a guess
             m_out.missing.push_back( fp.reference );
 
-            if( box < 0 )
+            const PartShape& part = shape( f );
+            auto [body, first] = bodies.try_emplace( shapeKey( part ), -1 );
+
+            if( first )
             {
-                box = int( m_out.meshes.size() );
-                m_out.meshes.push_back( unitBox() );
+                if( Model3D made = LikelyBody( part, m_thickness ); !made.indices.empty() )
+                {
+                    body->second = int( m_out.meshes.size() );
+                    m_out.meshes.push_back( std::move( made ) );
+                }
             }
 
-            const BBox& b = fp.localBox;
-            double      w = std::max( 0.2, b.maxX - b.minX ), h = std::max( 0.2, b.maxY - b.minY );
-            double      tall = std::clamp( 0.4 * std::min( w, h ), 0.4, 6.0 );
-
-            // localBox is in the footprint's 2D frame, which the file keeps as seen from the front
-            // and it hovers a little: its lower face would flicker in the plane of the board's
-            double z = fp.back ? -tall - BOX_GAP : m_thickness + BOX_GAP;
-            Mat    flat = multiply( translation( fp.pos.x, -fp.pos.y, z ), rotation( 2, fp.angle ) );
-            addInstance( box, int( f ), multiply( flat, { w, 0, 0, b.minX, 0, h, 0, -b.maxY, 0, 0, tall, 0 } ) );
-            m_out.instances.back().translucent = m_out.instances.back().box = true;
+            if( body->second >= 0 )
+            {
+                addInstance( body->second, int( f ), place );
+                m_out.instances.back().box = true;
+            }
         }
+    }
+
+    /// What the footprint tells about its part, in the frame of its models.
+    const PartShape& shape( size_t aFootprint )
+    {
+        if( m_shapes.empty() )
+            readShapes();
+
+        return m_shapes[aFootprint];
+    }
+
+    void readShapes()
+    {
+        m_shapes.resize( m_board.footprints.size() );
+
+        // models look at the part from its own side with Y up; the file keeps it as seen from the front
+        auto local = [&]( int aFootprint, const Pt& p )
+        {
+            const Footprint& fp = m_board.footprints[size_t( aFootprint )];
+            const Pt         q = RotatePt( p - fp.pos, -fp.angle );
+            return Pt( q.x, fp.back ? q.y : -q.y );
+        };
+
+        for( size_t f = 0; f < m_shapes.size(); ++f )
+        {
+            const Footprint& fp = m_board.footprints[f];
+            const BBox&      b = fp.localBox;
+            m_shapes[f].name = fp.libId.substr( fp.libId.find( ':' ) + 1 );
+            m_shapes[f].reference = fp.reference;
+            m_shapes[f].outline.add( Pt( b.minX, fp.back ? b.minY : -b.minY ) );
+            m_shapes[f].outline.add( Pt( b.maxX, fp.back ? b.maxY : -b.maxY ) );
+        }
+
+        for( const Pad& p : m_board.pads )
+        {
+            if( p.footprint < 0 || size_t( p.footprint ) >= m_shapes.size() )
+                continue;
+
+            const Footprint& fp = m_board.footprints[size_t( p.footprint )];
+            PadSpot          spot;
+            spot.number = p.number;
+            spot.pos = local( p.footprint, p.pos + RotatePt( p.geom.offset, p.angle ) );
+            spot.angle = fp.back ? fp.angle - p.angle : p.angle - fp.angle;
+            spot.size = p.geom.size;
+            spot.drill = p.drill;
+            spot.copper = p.attr != PadAttr::NPTH;
+
+            // a pad of paste or mask only is a part of its neighbour, one on the other side is not met
+            const bool met = std::any_of( p.layers.begin(), p.layers.end(), [&]( int l ) {
+                const Layer& layer = m_board.layers[size_t( l )];
+                return layer.kind == LayerKind::COPPER && ( p.drill.x > 0 || layer.side == ( fp.back ? -1 : 1 ) );
+            } );
+
+            if( met || !spot.copper )
+                m_shapes[size_t( p.footprint )].pads.push_back( std::move( spot ) );
+        }
+
+        for( const Shape& s : m_board.shapes )
+        {
+            if( s.footprint < 0 || size_t( s.footprint ) >= m_shapes.size() || s.layer < 0 )
+                continue;
+
+            const LayerKind kind = m_board.layers[size_t( s.layer )].kind;
+
+            if( kind != LayerKind::FAB && kind != LayerKind::SILK )
+                continue;
+
+            PartShape& part = m_shapes[size_t( s.footprint )];
+            BBox&      box = kind == LayerKind::FAB ? part.fab : part.silk;
+
+            if( s.type == ShapeType::CIRCLE )
+            {
+                const double r = std::hypot( s.end.x - s.start.x, s.end.y - s.start.y );
+                box.add( local( s.footprint, s.start ), r );
+
+                if( kind == LayerKind::FAB )
+                    part.round = std::max( part.round, 2 * r );
+            }
+            else if( s.type == ShapeType::POLY || s.type == ShapeType::BEZIER )
+            {
+                for( const Pt& p : s.poly )
+                    box.add( local( s.footprint, p ) );
+            }
+            else
+            {
+                box.add( local( s.footprint, s.start ) );
+                box.add( local( s.footprint, s.end ) );
+
+                if( s.type == ShapeType::ARC )
+                    box.add( local( s.footprint, s.mid ) );
+            }
+        }
+    }
+
+    /// Parts of one key look the same.
+    static std::string shapeKey( const PartShape& aPart )
+    {
+        std::string key = aPart.name + '|' + aPart.reference.substr( 0, aPart.reference.find_first_of( "0123456789" ) );
+
+        auto add = [&]( double v ) { key += ' ' + std::to_string( std::lround( v * 100 ) ); };
+
+        for( const BBox* b : { &aPart.fab, &aPart.silk, &aPart.outline } )
+        {
+            if( !b->valid() )
+                continue;
+
+            for( double v : { b->minX, b->minY, b->maxX, b->maxY } )
+                add( v );
+        }
+
+        for( const PadSpot& p : aPart.pads )
+        {
+            key += '|' + p.number;
+
+            for( double v : { p.pos.x, p.pos.y, p.angle, p.size.x, p.size.y, p.drill.x } )
+                add( v );
+        }
+
+        return key;
     }
 
     /// Whether a model of KiCad's library that does not exist (any more) stands beside the project's own
@@ -759,8 +884,9 @@ private:
         } );
     }
 
-    /// The mesh of a model, unpacked on first use; -1 when there is none.
-    int modelMesh( const std::string& aPath, std::unordered_map<int32_t, int>& aLoaded )
+    /// The mesh of a model, unpacked on first use; -1 when there is none. aPlace (model -> footprint) is what
+    /// the file says; it is put right when another model stands in for the one it was made for.
+    int modelMesh( size_t aFootprint, const std::string& aPath, std::unordered_map<int32_t, int>& aLoaded, Mat& aPlace )
     {
         int32_t item = m_models ? FindLibraryModel( *m_models, aPath ) : -1;
 
@@ -776,12 +902,124 @@ private:
                 return own->second;
             }
 
-            item = m_models ? FindModel( *m_models, aPath ) : -1;
+            return m_models ? standIn( aFootprint, aPath, aLoaded, aPlace ) : -1;
         }
 
-        if( item < 0 )
-            return -1;
+        return packMesh( item, aLoaded );
+    }
 
+    /// A model of KiCad's library in place of a file that is not at hand. The offset and the turn in the board
+    /// belong to the lost file, whose origin may be elsewhere: the place at which it meets the pads best counts.
+    int standIn( size_t aFootprint, const std::string& aPath, std::unordered_map<int32_t, int>& aLoaded, Mat& aPlace )
+    {
+        const PartShape& part = shape( aFootprint );
+        std::string      key = shapeKey( part ) + '|' + aPath;
+
+        for( double v : aPlace )
+            key += ' ' + std::to_string( std::lround( v * 1000 ) );
+
+        auto [known, first] = m_standIns.try_emplace( std::move( key ), -1, aPlace );
+
+        if( first )
+        {
+            const int32_t        named = FindModel( *m_models, aPath );
+            std::vector<int32_t> items;
+
+            if( named >= 0 )
+                items.push_back( named );
+            else if( !part.pads.empty() )
+                items = alike( aPath, part.name );
+
+            double best = named >= 0 ? 0 : GOOD_FIT;
+
+            for( int32_t item : items )
+            {
+                const int mesh = packMesh( item, aLoaded );
+
+                if( mesh < 0 )
+                    continue;
+
+                // (without pads there is nothing to go by)
+                const Model3D& model = m_out.meshes[size_t( mesh )];
+                const double   given = part.pads.empty() ? 1 : PadFit( model, aPlace, part.pads );
+
+                if( known->second.first < 0 ? given >= best : given > best + 0.05 )
+                {
+                    known->second = { mesh, aPlace };
+                    best = given;
+                }
+
+                for( int quarter = 0; quarter < 4 && !part.pads.empty(); ++quarter )
+                {
+                    const Mat    turned = rotation( 2, 90 * quarter );
+                    const double fit = PadFit( model, turned, part.pads );
+
+                    if( fit > best + 0.05 )
+                    {
+                        known->second = { mesh, turned };
+                        best = fit;
+                    }
+                }
+            }
+        }
+
+        aPlace = known->second.second;
+        return known->second.first;
+    }
+
+    /// Models whose name says the same as the lost file's or the footprint's: "sot23-6" and "SOT-23-6",
+    /// "QFN-16-1EP_4x4mm_P0.65mm" and the same with the size of its thermal pad.
+    std::vector<int32_t> alike( const std::string& aPath, const std::string& aFootprint )
+    {
+        const auto& items = m_models->Items();
+
+        if( m_plain.empty() )
+        {
+            for( size_t i = 0; i < items.size(); ++i )
+                m_plain.emplace_back( PlainPartName( items[i].name ), int32_t( i ) );
+
+            std::sort( m_plain.begin(), m_plain.end() );
+        }
+
+        std::vector<int32_t> out;
+        const size_t         slash = aPath.find_last_of( "/\\" ) + 1; // npos + 1 = 0
+
+        for( std::string name : { aPath.substr( slash, aPath.rfind( '.' ) - slash ), aFootprint } )
+        {
+            // "C_0603_1608Metric_EIA": what follows the size is the owner's own
+            for( bool cut = false;; cut = true )
+            {
+                const std::string plain = PlainPartName( name );
+
+                if( plain.size() < 5 )
+                    break;
+
+                for( auto it = std::lower_bound( m_plain.begin(), m_plain.end(), std::pair( plain, int32_t( -1 ) ) );
+                     it != m_plain.end() && it->first.rfind( plain, 0 ) == 0 && out.size() < 12; ++it )
+                {
+                    // a digit more is another part: SOT-23-6 is not SOT-23-60
+                    if( it->first.size() > plain.size() && std::isdigit( (unsigned char) it->first[plain.size()] )
+                        && std::isdigit( (unsigned char) plain.back() ) )
+                        continue;
+
+                    if( std::find( out.begin(), out.end(), it->second ) == out.end() )
+                        out.push_back( it->second );
+                }
+
+                const size_t at = name.rfind( '_' );
+
+                if( cut || at == std::string::npos || name.find( "Metric" ) >= at )
+                    break;
+
+                name.resize( at );
+            }
+        }
+
+        return out;
+    }
+
+    int packMesh( int32_t item, std::unordered_map<int32_t, int>& aLoaded )
+    {
         auto [entry, added] = aLoaded.try_emplace( item, -1 );
 
         if( added )
@@ -799,24 +1037,6 @@ private:
         return entry->second;
     }
 
-    static Model3D unitBox()
-    {
-        static const uint32_t sides[6][4] = { { 0, 2, 3, 1 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 },
-                                              { 2, 6, 7, 3 }, { 0, 4, 6, 2 }, { 1, 3, 7, 5 } };
-        Soup soup;
-
-        for( int k = 0; k < 8; ++k )
-            soup.pos.insert( soup.pos.end(), { float( k & 1 ), float( k >> 1 & 1 ), float( k >> 2 ) } );
-
-        for( const auto& q : sides )
-            soup.idx.insert( soup.idx.end(), { q[0], q[1], q[2], q[0], q[2], q[3] } );
-
-        Model3D out;
-        AddSmoothTriangles( out, soup.pos, soup.idx, bytes( rgb( 150, 176, 200 ), 110 ).data() );
-        UpdateBounds( out );
-        return out;
-    }
-
     /// Clear faces of the models (the glass of a valve) get a mesh of their own: they are drawn last, blended.
     void splitClear()
     {
@@ -824,14 +1044,11 @@ private:
         m_out.clear.assign( meshes, -1 );
         std::vector<bool> all( meshes, false );
 
-        for( const Instance3D& i : m_out.instances )
-            all[size_t( i.mesh )] = i.box;
-
         for( size_t k = 0; k < meshes; ++k )
         {
             Model3D& mesh = m_out.meshes[k];
 
-            if( all[k] || std::none_of( mesh.vertices.begin(), mesh.vertices.end(),
+            if( std::none_of( mesh.vertices.begin(), mesh.vertices.end(),
                                         []( const Vertex3& v ) { return v.color[3] < 255; } ) )
                 continue;
 
@@ -948,6 +1165,10 @@ private:
     Scene3D&       m_out;
 
     std::unordered_map<const Model3D*, int> m_ownMeshes; ///< model of m_own -> mesh
+
+    std::vector<PartShape>                         m_shapes;   ///< per footprint, read on first use
+    std::map<std::string, std::pair<int, Mat>>     m_standIns; ///< mesh (-1 = none) and its place
+    std::vector<std::pair<std::string, int32_t>>   m_plain;    ///< plain name -> pack item, sorted
 
     double            m_thickness = 1.6;
     Rgb               m_bare {}, m_maskColor[2], m_silkColor[2];

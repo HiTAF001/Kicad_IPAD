@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "이 보드는 3D로 표시할 수 없습니다.";
 "Preparing the 3D view…" = "3D 뷰 준비 중…";
 "The board edge is not closed, so the board is shown as a rectangle." = "보드 외곽선이 닫혀 있지 않아 보드가 직사각형으로 표시됩니다.";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "3D 모델이 없어 상자로 표시된 부품: %lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "3D 모델이 없어 풋프린트를 보고 그린 부품: %lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "이 보드의 3D 모델 %lld개가 프로젝트 폴더에 있습니다. 보려면 파일만이 아니라 폴더를 여세요.";
 "3D view" = "3D 뷰";
 "Close" = "닫기";

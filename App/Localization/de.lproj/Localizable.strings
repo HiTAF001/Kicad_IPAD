@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "Diese Platine kann nicht in 3D angezeigt werden.";
 "Preparing the 3D view…" = "3D-Ansicht wird vorbereitet…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Der Platinenumriss ist nicht geschlossen, daher wird die Platine als Rechteck angezeigt.";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "Bauteile ohne 3D-Modell, als Quader dargestellt: %lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "Bauteile ohne 3D-Modell, nach ihrem Footprint gezeichnet: %lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld 3D-Modelle dieser Platine liegen in ihrem Projektordner. Öffne den Ordner, nicht nur die Datei, um sie zu sehen.";
 "3D view" = "3D-Ansicht";
 "Close" = "Schließen";

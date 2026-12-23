@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "无法以 3D 形式显示此电路板。";
 "Preparing the 3D view…" = "正在准备 3D 视图…";
 "The board edge is not closed, so the board is shown as a rectangle." = "电路板外形未闭合，因此电路板显示为矩形。";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "无 3D 模型且显示为盒子的元件：%lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "无 3D 模型、按封装绘制的元件：%lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "此电路板的 %lld 个 3D 模型位于项目文件夹中。要查看它们，请打开文件夹，而不只是文件。";
 "3D view" = "3D 视图";
 "Close" = "关闭";

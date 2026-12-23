@@ -53,7 +53,7 @@ struct Instance3D
     int                   mesh = 0;       ///< index into Scene3D::meshes
     int                   footprint = -1; ///< board footprint, -1 = the board itself
     bool                  translucent = false;
-    bool                  box = false;       ///< in place of a missing model
+    bool                  box = false;       ///< in place of a missing model: a body made from the footprint
     bool                  clearPart = false; ///< the clear faces of the instance before it, see Scene3D::clear
     std::array<float, 12> matrix { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 }; ///< 3 rows of 4, mesh -> world
 };
@@ -72,12 +72,12 @@ struct Scene3D
     bool                     outlineClosed = true; ///< false: the edge is not closed, its box is used
     uint32_t                 faceStart = 0, faceCount = 0; ///< the board's outline in flatIndices
     int                      parts = 0;            ///< footprints that ask for a 3D model
-    std::vector<std::string> missing;              ///< references of parts shown as a box
+    std::vector<std::string> missing;              ///< references of parts without a model at hand
 };
 
 class PartModels;
 
-/// aModels may be null: every part is a box then, but for those aOwn (may be null) has a model for.
+/// aModels may be null: every part is a likely body then, but for those aOwn (may be null) has a model for.
 /// aMesh is the 2D mesh of aBoard.
 void BuildScene3D( const Board& aBoard, const Mesh& aMesh, const LibPack* aModels, const PartModels* aOwn,
                    Scene3D& aOut );

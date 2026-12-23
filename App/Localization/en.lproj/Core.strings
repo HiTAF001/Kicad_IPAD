@@ -957,7 +957,7 @@
 "The track of {0} in the way cannot be pushed aside" = "The track of {0} in the way cannot be pushed aside";
 "The board outline is not closed; the board in the file may be wrong." = "The board outline is not closed; the board in the file may be wrong.";
 "Very detailed models written as boxes: {0}" = "Very detailed models written as boxes: {0}";
-"Parts without a 3D model, written as boxes of a guessed height: {0}" = "Parts without a 3D model, written as boxes of a guessed height: {0}";
+"Parts without a 3D model, written as simple bodies of a guessed height: {0}" = "Parts without a 3D model, written as simple bodies of a guessed height: {0}";
 "Not a valid symbol description: {0}" = "Not a valid symbol description: {0}";
 "The pin list is empty" = "The pin list is empty";
 "Pin {0} has no number" = "Pin {0} has no number";

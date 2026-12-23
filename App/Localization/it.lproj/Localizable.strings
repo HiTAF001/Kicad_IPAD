@@ -27,7 +27,7 @@
 "This board cannot be shown in 3D." = "Questa scheda non può essere mostrata in 3D.";
 "Preparing the 3D view…" = "Preparazione della vista 3D…";
 "The board edge is not closed, so the board is shown as a rectangle." = "Il contorno della scheda non è chiuso, quindi la scheda viene mostrata come un rettangolo.";
-"Parts without a 3D model, shown as boxes: %lld / %lld" = "Componenti senza modello 3D, mostrati come scatole: %lld / %lld";
+"Parts without a 3D model, drawn from their footprint: %lld / %lld" = "Componenti senza modello 3D, disegnati in base al footprint: %lld / %lld";
 "%lld 3D models of this board are in its project folder. Open the folder, not only the file, to see them." = "%lld modelli 3D di questa scheda sono nella cartella del progetto. Apri la cartella, non solo il file, per vederli.";
 "3D view" = "Vista 3D";
 "Close" = "Chiudi";

@@ -956,7 +956,7 @@ Too many tracks would have to be pushed aside	Liian monta johdinta pitäisi työ
 The track of {0} in the way cannot be pushed aside	{0}:n johdin on tiellä eikä sitä voi työntää sivuun
 The board outline is not closed; the board in the file may be wrong.	Piirilevyn ääriviiva ei ole suljettu; tiedoston piirilevy voi olla virheellinen.
 Very detailed models written as boxes: {0}	Hyvin yksityiskohtaiset mallit, kirjoitettu laatikkoina: {0}
-Parts without a 3D model, written as boxes of a guessed height: {0}	Osat ilman 3D-mallia, kirjoitettu laatikkoina, joiden korkeus on arvio: {0}
+Parts without a 3D model, written as simple bodies of a guessed height: {0}	Osat ilman 3D-mallia, kirjoitettu yksinkertaisina kappaleina, joiden korkeus on arvio: {0}
 Not a valid symbol description: {0}	Virheellinen symbolin kuvaus: {0}
 The pin list is empty	Nastaluettelo on tyhjä
 Pin {0} has no number	Nastalla {0} ei ole numeroa

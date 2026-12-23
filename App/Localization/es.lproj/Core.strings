@@ -957,7 +957,7 @@
 "The track of {0} in the way cannot be pushed aside" = "La pista de {0} estorba y no se puede apartar";
 "The board outline is not closed; the board in the file may be wrong." = "El contorno de la placa no está cerrado; la placa del archivo puede ser incorrecta.";
 "Very detailed models written as boxes: {0}" = "Modelos muy detallados escritos como cajas: {0}";
-"Parts without a 3D model, written as boxes of a guessed height: {0}" = "Componentes sin modelo 3D, escritos como cajas de altura estimada: {0}";
+"Parts without a 3D model, written as simple bodies of a guessed height: {0}" = "Componentes sin modelo 3D, escritos como cuerpos simples de altura estimada: {0}";
 "Not a valid symbol description: {0}" = "No es una descripción de símbolo válida: {0}";
 "The pin list is empty" = "La lista de pines está vacía";
 "Pin {0} has no number" = "El pin {0} no tiene número";

@@ -957,7 +957,7 @@
 "The track of {0} in the way cannot be pushed aside" = "{0} ağının pisti yolu kapatıyor ve kenara itilemiyor";
 "The board outline is not closed; the board in the file may be wrong." = "Kartın dış hattı kapalı değil; dosyadaki kart yanlış olabilir.";
 "Very detailed models written as boxes: {0}" = "Çok ayrıntılı olduğu için kutu olarak yazılan modeller: {0}";
-"Parts without a 3D model, written as boxes of a guessed height: {0}" = "3B modeli olmayan, yüksekliği tahminî kutu olarak yazılan parçalar: {0}";
+"Parts without a 3D model, written as simple bodies of a guessed height: {0}" = "3B modeli olmayan, yüksekliği tahminî sade gövdeyle yazılan parçalar: {0}";
 "Not a valid symbol description: {0}" = "Geçerli bir sembol tanımı değil: {0}";
 "The pin list is empty" = "Pin listesi boş";
 "Pin {0} has no number" = "{0} adlı pinin numarası yok";
