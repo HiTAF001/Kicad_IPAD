@@ -30,12 +30,26 @@ class NetloomTests: XCTestCase {
         app.buttons[name].firstMatch
     }
 
+    /// Taps an entry of the More menu. The menu is longer than a telephone's screen; what is below
+    /// is only there once it is scrolled to.
+    func openMenu(_ entry: String) {
+        button("More").tap()
+        let item = button(entry)
+
+        for _ in 0..<4 where !item.waitForExistence(timeout: 2) {
+            app.collectionViews.firstMatch.swipeUp(velocity: .slow)
+        }
+
+        XCTAssertTrue(item.exists, "\(entry) is not in the menu")
+
+        if item.exists {
+            item.tap()
+        }
+    }
+
     /// Into 3D the way a user goes: More, 3D view.
     func enter3D() {
-        button("More").tap()
-        let item = button("3D view")
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "no 3D view in the More menu")
-        item.tap()
+        openMenu("3D view")
         XCTAssertTrue(button("Close the 3D view").waitForExistence(timeout: 20), "the 3D view did not open")
         sleep(6)
     }

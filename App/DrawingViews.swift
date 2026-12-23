@@ -61,7 +61,7 @@ struct ShapeDrawBar: View {
                 return count == 0 ? shapeKindTitle(kind) : "\(shapeKindTitle(kind)) (\(count))"
             }()
 
-            HStack(spacing: 10) {
+            ToolRow(spacing: 10) {
                 Image(systemName: "square.on.circle")
                     .foregroundStyle(Color.accentColor)
 
@@ -127,11 +127,12 @@ struct ShapeDrawBar: View {
                     }
                     .buttonStyle(.plain)
                 }
-
+            } fixed: {
                 Button {
                     store.undoShapePoint()
                 } label: {
                     Label("Undo", systemImage: "arrow.uturn.left")
+                        .labelStyle(.iconOnly)
                         .font(.subheadline)
                 }
                 .disabled(store.shapeDrawPoints.isEmpty)
@@ -152,6 +153,7 @@ struct ShapeDrawBar: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .floatingBarSurface()
+            .padding(.horizontal, 8)
         }
     }
 }

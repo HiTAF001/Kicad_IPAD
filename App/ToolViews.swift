@@ -51,88 +51,110 @@ struct RouteToolBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Menu {
-                Picker("Layer", selection: $store.routeSettings.slot) {
-                    ForEach(store.copperSlots) { slot in
-                        Text(slot.title).tag(slot.id)
-                    }
+        // beside the tools, or below them on a telephone
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                tools
+                hint
+            }
+
+            VStack(alignment: .leading, spacing: 0) {
+                ToolRow(spacing: 10) { tools }
+
+                if store.routeHint != nil {
+                    hint
+                        .padding(.bottom, 8)
                 }
-            } label: {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(currentSlot.map { swiftColor($0.color) } ?? Color.gray)
-                        .frame(width: 12, height: 12)
-                    Text(currentSlot?.title ?? "—")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .foregroundStyle(Color.primary)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .hoverEffect()
-            .help(String(localized: "Copper layer"))
-            .accessibilityLabel("Copper layer")
-
-            Menu {
-                Picker("Track width", selection: $store.routeSettings.width) {
-                    ForEach(widths, id: \.self) { w in
-                        Text(String(format: "%g mm", w)).tag(w)
-                    }
-                }
-            } label: {
-                Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.primary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .hoverEffect()
-            .help(String(localized: "Track width"))
-            .accessibilityLabel("Track width")
-
-            Menu {
-                ForEach(vias, id: \.self) { v in
-                    Button(String(format: "%g / %g mm", v.size, v.drill)) {
-                        store.routeSettings.viaSize = v.size
-                        store.routeSettings.viaDrill = v.drill
-                    }
-                }
-            } label: {
-                Label(String(format: "%g/%g", store.routeSettings.viaSize, store.routeSettings.viaDrill),
-                      systemImage: "circle.circle")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.primary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .hoverEffect()
-            .help(String(localized: "Via diameter and hole"))
-            .accessibilityLabel("Via diameter and hole")
-
-            NamedIconButton(String(localized: "Push other tracks aside"),
-                            systemImage: "arrow.left.and.right",
-                            isActive: store.routeSettings.shove) {
-                store.routeSettings.shove.toggle()
-            }
-
-            NamedIconButton(String(localized: "Draw with a finger too"),
-                            systemImage: "hand.point.up.left",
-                            isActive: store.fingerDrawing) {
-                store.fingerDrawing.toggle()
-            }
-
-            if let hint = store.routeHint {
-                Text(hint)
-                    .font(.footnote)
-                    .foregroundStyle(store.routeHintIsProblem ? Color.red : Color.secondary)
-                    .lineLimit(1)
-                    .frame(maxWidth: 320, alignment: .leading)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 2)
-        .floatingBarSurface()
+        .floatingBarSurface(in: RoundedRectangle(cornerRadius: 24))
+        .padding(.horizontal, 8)
+    }
+
+    @ViewBuilder
+    private var hint: some View {
+        if let hint = store.routeHint {
+            Text(hint)
+                .font(.footnote)
+                .foregroundStyle(store.routeHintIsProblem ? Color.red : Color.secondary)
+                .lineLimit(1)
+                .frame(maxWidth: 320, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var tools: some View {
+        Menu {
+            Picker("Layer", selection: $store.routeSettings.slot) {
+                ForEach(store.copperSlots) { slot in
+                    Text(slot.title).tag(slot.id)
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(currentSlot.map { swiftColor($0.color) } ?? Color.gray)
+                    .frame(width: 12, height: 12)
+                Text(currentSlot?.title ?? "—")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .foregroundStyle(Color.primary)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .hoverEffect()
+        .help(String(localized: "Copper layer"))
+        .accessibilityLabel("Copper layer")
+
+        Menu {
+            Picker("Track width", selection: $store.routeSettings.width) {
+                ForEach(widths, id: \.self) { w in
+                    Text(String(format: "%g mm", w)).tag(w)
+                }
+            }
+        } label: {
+            Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.primary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .hoverEffect()
+        .help(String(localized: "Track width"))
+        .accessibilityLabel("Track width")
+
+        Menu {
+            ForEach(vias, id: \.self) { v in
+                Button(String(format: "%g / %g mm", v.size, v.drill)) {
+                    store.routeSettings.viaSize = v.size
+                    store.routeSettings.viaDrill = v.drill
+                }
+            }
+        } label: {
+            Label(String(format: "%g/%g", store.routeSettings.viaSize, store.routeSettings.viaDrill),
+                  systemImage: "circle.circle")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.primary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .hoverEffect()
+        .help(String(localized: "Via diameter and hole"))
+        .accessibilityLabel("Via diameter and hole")
+
+        NamedIconButton(String(localized: "Push other tracks aside"),
+                        systemImage: "arrow.left.and.right",
+                        isActive: store.routeSettings.shove) {
+            store.routeSettings.shove.toggle()
+        }
+
+        NamedIconButton(String(localized: "Draw with a finger too"),
+                        systemImage: "hand.point.up.left",
+                        isActive: store.fingerDrawing) {
+            store.fingerDrawing.toggle()
+        }
     }
 }
 

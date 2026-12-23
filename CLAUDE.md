@@ -262,8 +262,10 @@ sonra): üst çubuk dar ekrana sığmalı.
 - `touch.yml` (2026-12-23): `UITests/` testlerini iPhone 17 ve iPad'de, **iOS 27** simülatöründe gerçek
   dokunuşlarla çalıştırır (`xcode-27` çalıştırıcısı; uygulama iOS 26 SDK'sıyla derlenmiş gibi işaretlenir,
   çünkü iOS davranışı derlenen SDK'ya göre seçer). Resimler, `test.log`, çökme raporları ve testlerin yazdığı
-  `.netloom` dosyaları `ci-touch-<dal>-iphone|ipad` dallarına gider. Ekran görüntüsü bir düğmenin
+  `.netloom` dosyaları `ci-touch-<dal>-iphone|ipad-bars|screens` dallarına gider (her sınıf bir parçada). Ekran görüntüsü bir düğmenin
   **göründüğünü** gösterir, çalıştığını göstermez: yeni düğme / ekran → bir dokunma testi de.
+  Ekrandan geniş bir çubuk bütün ekranı yana iter (geri ve kaydet düğmeleri dışarıda kalır, iPhone'da düzenleme
+  kullanılamazdı): çubuklar `ToolRow`, liste + ayrıntı ekranları `ListAndDetail` (`App/ToolRow.swift`) ile yazılır.
 
 ## Durum
 

@@ -82,10 +82,7 @@ final class TouchTests: NetloomTests {
 
     /// Opens an entry of the More menu and waits for its sheet.
     private func open(_ entry: String, _ title: String? = nil) -> Bool {
-        button("More").tap()
-        let item = button(entry)
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(entry) is not in the menu")
-        item.tap()
+        openMenu(entry)
         let bar = title.map { app.navigationBars[$0].firstMatch } ?? app.navigationBars.firstMatch
         let came = bar.waitForExistence(timeout: 10)
         note("menu \(entry): \(came ? "opens" : "DOES NOT OPEN")")

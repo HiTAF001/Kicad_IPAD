@@ -18,17 +18,23 @@ concurrency:
 
 jobs:
   touch:
-    name: Taps (${{ matrix.device }}, iOS 27)
+    name: Taps (${{ matrix.device }}, iOS 27, ${{ matrix.part }})
     runs-on: xcode-27
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
+        device: [iPhone 17, iPad]
+        part: [bars, screens]
         include:
           - device: iPhone 17
             short: iphone
           - device: iPad
             short: ipad
+          - part: bars
+            classes: TouchTests RecoveryTests
+          - part: screens
+            classes: ScreenTests ProjectFileTests
     steps:
       - uses: actions/checkout@v4
 
@@ -86,10 +92,12 @@ jobs:
           codesign -f -s - "$APP"
           xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
           failed=0
-          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" \
+          only=()
+          for c in ${{ matrix.classes }}; do only+=("-only-testing:NetloomTouchTests/$c"); done
+          xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" "${only[@]}" \
             -resultBundlePath result.xcresult > test.log 2>&1 || failed=1
           lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" test.log | uniq | head -120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-          echo "::notice title=Taps, ${{ matrix.device }}::${lines}"
+          echo "::notice title=Taps, ${{ matrix.device }}, ${{ matrix.part }}::${lines}"
           mkdir -p shots
           xcrun xcresulttool export attachments --path result.xcresult --output-path shots || true
           cp test.log shots/
@@ -119,4 +127,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Taps for ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"ci-touch-$GITHUB_REF_NAME-${{ matrix.short }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"ci-touch-$GITHUB_REF_NAME-${{ matrix.short }}-${{ matrix.part }}"

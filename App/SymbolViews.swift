@@ -32,6 +32,7 @@ struct SymbolBrowserSheet: View {
     @State private var started = false
     /// A copy of the symbol, open in the editor.
     @State private var editing: PartEditRequest?
+    @FocusState private var searching: Bool
 
     private let pack = LibraryPack.symbols
     private static let maxListed = 500
@@ -45,12 +46,10 @@ struct SymbolBrowserSheet: View {
 
     var body: some View {
         NavigationStack {
-            HStack(spacing: 0) {
+            ListAndDetail(width: 260...360, share: searching ? 0.8 : 0.42) {
                 listColumn
-                    .frame(minWidth: 260, idealWidth: 320, maxWidth: 360)
-                Divider()
-                detailColumn
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } detail: { below in
+                detailColumn(canvasHeight: below ? 150 : 300)
             }
             .navigationTitle("Add symbol")
             .navigationBarTitleDisplayMode(.inline)
@@ -115,6 +114,7 @@ struct SymbolBrowserSheet: View {
             }
 
             TextField("Search symbols", text: $search)
+                .focused($searching)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -153,7 +153,7 @@ struct SymbolBrowserSheet: View {
     }
 
     @ViewBuilder
-    private var detailColumn: some View {
+    private func detailColumn(canvasHeight: CGFloat) -> some View {
         if let preview, let symbol {
             VStack(spacing: 0) {
                 BoardCanvas(board: preview,
@@ -172,7 +172,7 @@ struct SymbolBrowserSheet: View {
                             onDragEnd: { _ in },
                             keepFitted: true,
                             fitBounds: previewBounds)
-                    .frame(height: 300)
+                    .frame(height: canvasHeight)
 
                 Form {
                     Section {

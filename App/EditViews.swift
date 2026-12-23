@@ -12,7 +12,7 @@ struct EditBar: View {
     private var selectedType: ItemType { store.selection?.item.itemType ?? .nothing }
 
     var body: some View {
-        HStack(spacing: 2) {
+        ToolRow {
             barButton(store.docState.undoLabel.isEmpty ? String(localized: "Undo")
                                                        : String(localized: "Undo: \(store.docState.undoLabel)"),
                       "arrow.uturn.left", enabled: store.docState.canUndo) { store.undo() }
@@ -147,6 +147,7 @@ struct EditBar: View {
                     Image(systemName: "grid")
                     Text(store.gridStep > 0 ? String(format: "%g", store.gridStep) : "—")
                         .font(.caption.monospacedDigit())
+                        .fixedSize()
                 }
                 .foregroundStyle(Color.primary)
                 .frame(minWidth: 44, minHeight: 44)
@@ -155,7 +156,7 @@ struct EditBar: View {
             .hoverEffect()
             .help(String(localized: "Grid: \(gridTitle(store.gridStep))"))
             .accessibilityLabel("Grid: \(gridTitle(store.gridStep))")
-
+        } fixed: {
             separator
 
             Menu {
@@ -209,6 +210,7 @@ struct EditBar: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .floatingBarSurface()
+        .padding(.horizontal, 8)
     }
 
     private var separator: some View {
@@ -255,7 +257,7 @@ struct SchematicEditBar: View {
     @EnvironmentObject private var store: BoardStore
 
     var body: some View {
-        HStack(spacing: 2) {
+        ToolRow {
             barButton(store.docState.undoLabel.isEmpty ? String(localized: "Undo")
                                                        : String(localized: "Undo: \(store.docState.undoLabel)"),
                       "arrow.uturn.left", enabled: store.docState.canUndo) { store.undo() }
@@ -352,7 +354,7 @@ struct SchematicEditBar: View {
                     store.activeSheet = .fields
                 }
             }
-
+        } fixed: {
             separator
 
             Menu {
@@ -406,6 +408,7 @@ struct SchematicEditBar: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .floatingBarSurface()
+        .padding(.horizontal, 8)
         .fileExporter(isPresented: $store.showSchematicExporter, documents: store.schematicExportFiles,
                       contentType: .kicadSchematic) { result in
             store.schematicExportFinished(result)

@@ -114,8 +114,13 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"$TARGET"
 
   screenshots:
-    name: Android emulator screenshots
+    name: Android emulator ${{ matrix.task }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # taps: goes through the screens like a finger does (android/ci/taps.py)
+        task: [screenshots, taps]
     needs: apk
     if: github.event_name != 'pull_request'
     env:
@@ -170,7 +175,7 @@ jobs:
           fi
           rm -f shots/emulator-setup.log
 
-      - name: Boot emulator and capture screenshots
+      - name: Boot emulator, then ${{ matrix.task }}
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$PATH"
@@ -225,17 +230,23 @@ jobs:
           test -f "$APK"
           adb install -r "$APK"
 
-          bash android/ci/screenshots.sh shots
+          if [ "${{ matrix.task }}" = taps ]; then
+            set -o pipefail
+            python3 -u android/ci/taps.py shots | tee shots/taps.log
+          else
+            bash android/ci/screenshots.sh shots
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-screenshots
+          name: android-${{ matrix.task }}
           path: shots/
           if-no-files-found: ignore
 
       # main -> ci-screenshots-android, a phase branch -> ci-screenshots-android-<branch>
-      - name: Push screenshots to the ci-screenshots-android branch
+      # taps: ci-touch-android, ci-touch-android-<branch>
+      - name: Push the pictures to their branch
         if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase'))
         run: |
           if [ ! -d shots ] || [ -z "$(ls -A shots)" ]; then
@@ -243,11 +254,12 @@ jobs:
             exit 0
           fi
           TARGET=ci-screenshots-android
-          [ "$GITHUB_REF_NAME" = main ] || TARGET="ci-screenshots-android-$GITHUB_REF_NAME"
+          [ "${{ matrix.task }}" = screenshots ] || TARGET=ci-touch-android
+          [ "$GITHUB_REF_NAME" = main ] || TARGET="$TARGET-$GITHUB_REF_NAME"
           cd shots
           git init -q
           git config user.name "github-actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "Android emulator screenshots for ${GITHUB_SHA::7}"
+          git commit -qm "Android emulator ${{ matrix.task }} for ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"$TARGET"

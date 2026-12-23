@@ -61,10 +61,7 @@ final class ProjectFileTests: NetloomTests {
     /// The sheet that makes one file, or a KiCad folder, of what is open.
     func testMakeOne() {
         launch()
-        button("More").tap()
-        let item = button("Project in one file")
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "not in the More menu")
-        item.tap()
+        openMenu("Project in one file")
         let one = button("Save as one file")
         XCTAssertTrue(one.waitForExistence(timeout: 20))
         sleep(4)

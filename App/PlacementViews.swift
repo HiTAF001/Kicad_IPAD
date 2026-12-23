@@ -162,6 +162,7 @@ private struct FootprintBrowser: View {
     @State private var showFolderPicker = false
     /// A copy of the footprint, open in the editor.
     @State private var editing: PartEditRequest?
+    @FocusState private var searching: Bool
     let onPick: ((FootprintID) -> Void)?
 
     init(library: FootprintLibrary, onPick: ((FootprintID) -> Void)? = nil) {
@@ -184,12 +185,10 @@ private struct FootprintBrowser: View {
 
     var body: some View {
         NavigationStack {
-            HStack(spacing: 0) {
+            ListAndDetail(width: 260...360, share: searching ? 0.8 : 0.42) {
                 listColumn
-                    .frame(minWidth: 260, idealWidth: 320, maxWidth: 360)
-                Divider()
-                detailColumn
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } detail: { below in
+                detailColumn(canvasHeight: below ? 150 : 260)
             }
             .navigationTitle(onPick == nil ? Text("Add footprint") : Text("Choose footprint"))
             .navigationBarTitleDisplayMode(.inline)
@@ -295,6 +294,7 @@ private struct FootprintBrowser: View {
             }
 
             TextField("Search footprints", text: $search)
+                .focused($searching)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -333,7 +333,7 @@ private struct FootprintBrowser: View {
     }
 
     @ViewBuilder
-    private var detailColumn: some View {
+    private func detailColumn(canvasHeight: CGFloat) -> some View {
         if let preview {
             VStack(spacing: 0) {
                 BoardCanvas(board: preview,
@@ -352,7 +352,7 @@ private struct FootprintBrowser: View {
                             onDragEnd: { _ in },
                             keepFitted: true,
                             fitBounds: previewBounds)
-                    .frame(height: 260)
+                    .frame(height: canvasHeight)
 
                 Form {
                     Section {

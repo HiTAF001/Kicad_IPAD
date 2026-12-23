@@ -47,36 +47,55 @@ struct ZoneDrawBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "pentagon")
-                .foregroundStyle(Color.accentColor)
-
-            Text(statusText)
-                .font(.subheadline)
-                .lineLimit(1)
-
-            Button {
-                store.undoZoneCorner()
-            } label: {
-                Label("Undo", systemImage: "arrow.uturn.left")
-                    .font(.subheadline)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                status
+                actions
             }
-            .disabled(store.zoneOutlinePoints.isEmpty)
 
-            Button("Cancel") {
-                store.cancelZoneDraw()
+            ToolRow(spacing: 12) {
+                status
+            } fixed: {
+                actions
+                    .labelStyle(.iconOnly)
             }
-            .font(.subheadline)
-
-            Button("Done") {
-                store.finishZoneDraw()
-            }
-            .font(.subheadline.weight(.semibold))
-            .disabled(store.zoneOutlinePoints.count < 3)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .floatingBarSurface()
+        .padding(.horizontal, 8)
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        Image(systemName: "pentagon")
+            .foregroundStyle(Color.accentColor)
+
+        Text(statusText)
+            .font(.subheadline)
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button {
+            store.undoZoneCorner()
+        } label: {
+            Label("Undo", systemImage: "arrow.uturn.left")
+                .font(.subheadline)
+        }
+        .disabled(store.zoneOutlinePoints.isEmpty)
+
+        Button("Cancel") {
+            store.cancelZoneDraw()
+        }
+        .font(.subheadline)
+
+        Button("Done") {
+            store.finishZoneDraw()
+        }
+        .font(.subheadline.weight(.semibold))
+        .disabled(store.zoneOutlinePoints.count < 3)
     }
 }
 

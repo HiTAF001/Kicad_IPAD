@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+# Netloom - PCB design for Android
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+"""Taps through the app in the emulator like a finger does (UITests/ does the same on iOS).
+
+A screenshot shows a button, only a tap shows that it does something. After the steps that open tools, the
+buttons one gets out with have to be on the screen. Everything goes through what the system says about the
+screen (uiautomator), so a button without a name is found out too.
+
+    taps.py OUT_DIR
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = "io.github.hitaf001.netloom"
+ACT = PKG + "/.MainActivity"
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
+WAYS_OUT = ["Start screen", "More", "Save", "Finish editing"]
+
+failures = []
+section = ""
+
+
+def adb(*args, timeout=60):
+    return subprocess.run(["adb", *args], capture_output=True, timeout=timeout).stdout
+
+
+def note(text, bad=False):
+    line = f"{section}: {text}"
+    print(("::error title=Tap::" if bad else "TAP ") + line, flush=True)
+
+    if bad:
+        failures.append(line)
+        picture("failed-" + re.sub(r"[^A-Za-z0-9]+", "-", line)[:70])
+
+
+def picture(name):
+    (OUT / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+
+
+class Element:
+    def __init__(self, node, enabled):
+        self.name = node.get("text") or node.get("content-desc") or ""
+        self.enabled = enabled
+        self.box = [int(n) for n in re.findall(r"-?\d+", node.get("bounds", "[0,0][0,0]"))]
+
+    @property
+    def middle(self):
+        a, b, c, d = self.box
+        return (a + c) // 2, (b + d) // 2
+
+    @property
+    def shown(self):
+        a, b, c, d = self.box
+        return c - a >= 8 and d - b >= 8
+
+
+def elements_of(node, enabled=True):
+    """The named elements; the icon of a button that is off does not know it, the button does."""
+    enabled = enabled and node.get("enabled", "true") == "true"
+    element = Element(node, enabled)
+
+    if element.name and element.shown:
+        yield element
+
+    for child in node:
+        yield from elements_of(child, enabled)
+
+
+def screen():
+    """What is on the screen now; the system cannot say it while something moves."""
+    for _ in range(6):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        text = adb("exec-out", "cat", "/sdcard/ui.xml")
+
+        try:
+            return list(elements_of(ET.fromstring(text)))
+        except ET.ParseError:
+            time.sleep(0.5)
+
+    return []
+
+
+def named(name, elements=None):
+    """An element by its name; "Undo:*" finds the ones that begin so."""
+    elements = screen() if elements is None else elements
+
+    if name.endswith("*"):
+        return next((e for e in elements if e.name.startswith(name[:-1])), None)
+
+    return next((e for e in elements if e.name == name), None)
+
+
+def wait(name, seconds=12):
+    end = time.monotonic() + seconds
+
+    while True:
+        found = named(name)
+
+        if found or time.monotonic() > end:
+            return found
+
+
+def swipe(x1, y1, x2, y2):
+    adb("shell", "input", "swipe", *map(str, (x1, y1, x2, y2, 300)))
+    time.sleep(0.5)
+
+
+def reach(name):
+    """The edit bar scrolls sideways and the More menu upwards."""
+    elements = screen()
+    found = named(name, elements)
+
+    if found:
+        return found
+
+    tool = next((e for e in elements if e.name.startswith(("Undo", "Draw tracks", "Text", "Shape", "Annotate",
+                                                           "Rotate", "Board outline", "Fill zones", "Paste"))), None)
+
+    if named("Finish editing", elements) and tool:
+        y = tool.middle[1]
+
+        for a, b in [(700, 200)] * 5 + [(200, 700)] * 10:
+            swipe(a, y, b, y)
+            found = named(name)
+
+            if found:
+                return found
+    elif elements:
+        a, b, c, d = elements[len(elements) // 2].box
+
+        for _ in range(4):
+            swipe((a + c) // 2, 1700, (a + c) // 2, 900)
+            found = named(name)
+
+            if found:
+                return found
+
+    return None
+
+
+def press(element):
+    adb("shell", "input", "tap", *map(str, element.middle))
+    time.sleep(0.4)
+
+
+def tap(name, brings, title=None):
+    """Taps, and waits for what has to come of it."""
+    title = title or name
+    element = reach(name)
+
+    if element is None:
+        note(f"{title} is not there", bad=True)
+        return False
+
+    # an edit is still being worked in
+    end = time.monotonic() + 10
+
+    while element and not element.enabled and time.monotonic() < end:
+        time.sleep(0.5)
+        element = named(name)
+
+    if element is None or not element.enabled:
+        note(f"{title} is off", bad=True)
+        return False
+
+    press(element)
+    came = wait(brings) is not None
+    note(f"{title}: {'works' if came else 'does nothing'}", bad=not came)
+    return came
+
+
+def back(until):
+    adb("shell", "input", "keyevent", "BACK")
+    gone = wait(until) is not None
+    note(f"back to {until}: {'works' if gone else 'stays'}", bad=not gone)
+
+
+def inside(step, names=WAYS_OUT):
+    elements = screen()
+
+    for name in names:
+        if not named(name + "*", elements):
+            note(f"{step}: {name} is not on the screen", bad=True)
+
+    alive = adb("shell", "pidof", PKG).strip()
+
+    if not alive:
+        note(f"{step}: the app has ended", bad=True)
+
+
+def start(title, *extras, until="Search"):
+    global section
+    section = title
+    adb("shell", "am", "force-stop", PKG)
+    adb("shell", "am", "start", "-W", "-n", ACT, *extras)
+
+    if not wait(until, 40):
+        note(f"{until} does not come", bad=True)
+
+
+def sample(name, *more):
+    return ["--es", "openSample", name, *more]
+
+
+def menu(entry, brings):
+    if tap("More", "Info", f"More for {entry}"):
+        return tap(entry, brings)
+
+    return False
+
+
+# --- the screens
+
+def start_screen():
+    start("start", until="Open files")
+    picture("start")
+
+    if tap("New board", "Create"):
+        tap("Cancel", "Open files", "cancel the new board")
+
+    if tap("New part", "Empty footprint"):
+        tap("Cancel", "Open files", "cancel the new part")
+
+    if tap("Projects and locations", "Link a folder"):
+        tap("Done", "Open files", "close the locations")
+
+    if tap("Help", "Pinch"):
+        tap("Close", "Open files", "close the help")
+
+    tap("PIC programmer (2 layers)", "Search", "sample")
+    tap("Start screen", "Open files")
+
+
+def bars():
+    start("board", *sample("pic_programmer"))
+    tap("Search", "Net", "search")
+    tap("Close", "Layers", "close the search")
+    tap("Layers", "All layers")
+    tap("Close", "Search", "close the layers")
+
+    for entry, brings in [("Info", "Board info"), ("Design check", "Run again"), ("Fabrication files", "Close"),
+                          ("PDF output", "Close"), ("3D model (STEP)", "Close"), ("Impedance", "Close"),
+                          ("Board setup", "Net classes"), ("Project in one file", "Save as one file")]:
+        if menu(entry, brings):
+            picture("menu-" + re.sub(r"\W+", "-", entry).strip("-"))
+            out = named("Close") or named("Cancel")
+
+            if out:
+                press(out)
+                gone = wait("Search") is not None and wait("More") is not None
+                note(f"{entry} closes" if gone else f"{entry} stays", bad=not gone)
+            else:
+                back("More")
+
+    if menu("Measure", "Close measurement"):
+        inside("measure", ["Start screen", "More", "Close measurement"])
+        tap("Close measurement", "Search")
+
+    if menu("Full screen", "Exit full screen"):
+        tap("Exit full screen", "Search")
+
+
+def view_3d():
+    start("3d", *sample("pic_programmer"))
+
+    if not menu("3D view", "Close the 3D view"):
+        return
+
+    time.sleep(4)
+    picture("3d")
+
+    for name in ["View from bottom", "View from top", "View at an angle", "Fit"]:
+        tap(name, "Close the 3D view")
+
+    tap("Search", "Net", "search over 3d")
+    tap("Close", "Layers", "close the search over 3d")
+    tap("Layers", "All layers", "layers over 3d")
+    tap("Close", "Search", "close the layers over 3d")
+    inside("3d", ["Start screen", "More", "Close the 3D view"])
+    tap("Close the 3D view", "Search")
+
+
+def board_tools():
+    start("board tools", *sample("pic_programmer", "--es", "demo", "edit"), until="Finish editing")
+    inside("editing")
+    picture("editing")
+    tap("Undo:*", "Redo:*", "undo")
+    tap("Redo:*", "Undo:*", "redo")
+
+    if tap("Reference and value", "Cancel"):
+        tap("Cancel", "Finish editing", "cancel the fields")
+
+    tap("Flip to the other side", "Undo:*")
+    time.sleep(1)
+    tap("Delete:*", "Undo:*", "delete")
+    time.sleep(1)
+
+    for tool, stop in [("Draw tracks", "Stop drawing tracks"), ("Draw zone", "Stop drawing zone"),
+                       ("Select several items", "Stop selecting several items")]:
+        if tap(tool, stop):
+            inside(tool)
+            tap(stop, tool)
+
+    if tap("Text", "Cancel"):
+        tap("Cancel", "Finish editing", "cancel the text")
+
+    if tap("Shape", "Rectangle") and tap("Rectangle", "Cancel"):
+        inside("rectangle", WAYS_OUT + ["Cancel"])
+        tap("Cancel", "Finish editing", "cancel the shape")
+
+    if tap("Board outline", "Cancel"):
+        tap("Cancel", "Finish editing", "cancel the outline")
+
+    if tap("Add footprint", "Place"):
+        picture("library")
+        tap("Place", "Undo:*", "place a footprint")
+
+    tap("Finish editing", "Edit")
+
+
+def schematic_tools():
+    start("schematic tools", *sample("pic_programmer_sch", "--es", "demo", "schedit"), until="Finish editing")
+    inside("editing")
+    tap("Undo:*", "Redo:*", "undo")
+    tap("Redo:*", "Undo:*", "redo")
+
+    if tap("Add", "Add symbol") and tap("Add symbol", "Place"):
+        picture("symbols")
+        tap("Place", "Undo:*", "place a symbol")
+
+    if tap("Add", "Add label") and tap("Add label", "Tap where the label goes"):
+        inside("add label")
+        tap("Close", "Finish editing", "stop the label")
+
+    if tap("Annotate", "Numbering order"):
+        tap("Cancel", "Finish editing", "cancel the numbers")
+
+    tap("Finish editing", "Edit")
+    menu("Electrical Rules Check", "Run again")
+    back("More")
+    tap("More", "Info", "More for Board")
+    tap("Board", "Search", "to the board")
+
+
+def parts():
+    for entry, tool in [("Empty footprint", "Pad"), ("Empty symbol", "Pin")]:
+        start(entry.lower(), until="Open files")
+        tap("New part", entry)
+
+        if not tap(entry, tool):
+            continue
+
+        picture(entry.replace(" ", "-").lower())
+        inside(entry, ["Close", "Save", "Undo"])
+        tap(tool, tool)
+        adb("shell", "input", "tap", "400", "700")
+        time.sleep(1)
+        undo = named("Undo")
+        drawn = undo is not None and undo.enabled
+        note(f"{tool}: {'drawn' if drawn else 'draws nothing'}", bad=not drawn)
+        tap("Close", "Continue without saving", "leave")
+        tap("Continue without saving", "Open files")
+
+
+def recovery():
+    """Ended with unsaved work: it is offered, comes back, and is gone once it is deleted."""
+    start("recovery", *sample("pic_programmer", "--es", "demo", "edit"), until="Finish editing")
+    time.sleep(4)
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PKG)
+    time.sleep(1)
+    start("recovery", until="Unsaved work")
+    tap("Restore", "Save (unsaved changes)")
+    adb("shell", "input", "keyevent", "HOME")
+    time.sleep(2)
+    adb("shell", "am", "kill", PKG)
+    time.sleep(1)
+    start("recovery", until="Unsaved work")
+
+    if tap("Delete", "Cancel", "delete the unsaved work"):
+        questions = [e for e in screen() if e.name == "Delete"]
+        press(questions[-1])
+        time.sleep(2)
+        gone = named("Unsaved work") is None
+        note("deleted" if gone else "still offered", bad=not gone)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    adb("shell", "pm", "clear", PKG)
+    adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "current", "--locales", "en")
+
+    for part in (start_screen, bars, view_3d, board_tools, schematic_tools, parts, recovery):
+        try:
+            part()
+        except Exception as error:  # the other parts still have something to say
+            note(f"{part.__name__}: {error!r}", bad=True)
+
+    crash = adb("logcat", "-d", "-b", "crash").decode("utf-8", "replace")
+
+    if PKG in crash:
+        (OUT / "crash.txt").write_text(crash, encoding="utf-8")
+        note("the app crashed, see crash.txt", bad=True)
+
+    print(f"TAP {len(failures)} failures")
+    (OUT / "taps.txt").write_text("\n".join(failures) or "every tap works", encoding="utf-8")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

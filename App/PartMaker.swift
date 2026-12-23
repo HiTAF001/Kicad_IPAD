@@ -736,12 +736,10 @@ struct PartMakerSheet: View {
 
     var body: some View {
         NavigationStack {
-            HStack(spacing: 0) {
+            ListAndDetail(width: 340...480, share: 0.6) {
                 form
-                    .frame(minWidth: 340, idealWidth: 420, maxWidth: 480)
-                Divider()
+            } detail: { _ in
                 previews
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("New part")
             .navigationBarTitleDisplayMode(.inline)

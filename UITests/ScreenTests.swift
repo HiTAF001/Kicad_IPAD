@@ -1,0 +1,384 @@
+// Netloom - PCB design for iPad
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+
+import XCTest
+
+/// Goes through the screens the bars do not lead to at once: the start screen, a new board, the tools of
+/// both edit bars, the part editors, board setup. After every step the buttons one gets out with have to
+/// be on the screen: a bar that is too wide pushes everything out of it.
+final class ScreenTests: NetloomTests {
+    // MARK: Steps
+
+    private func begins(_ text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+    }
+
+    private func bar(_ title: String) -> XCUIElement {
+        app.navigationBars[title].firstMatch
+    }
+
+    /// Taps like a finger and waits for what has to come of it.
+    @discardableResult
+    private func tap(_ element: XCUIElement, _ title: String, brings result: XCUIElement) -> Bool {
+        guard element.waitForExistence(timeout: 8) else {
+            note("\(title): NOT THERE")
+            picture("\(title)-missing")
+            XCTFail("\(title) is not there")
+            return false
+        }
+
+        element.tap()
+        let came = result.waitForExistence(timeout: 12)
+        note("\(title): \(came ? "works" : "DOES NOTHING")")
+        usleep(700_000)
+        picture(title)
+        XCTAssertTrue(came, "\(title) does nothing")
+        return came
+    }
+
+    /// Closes the sheet in front.
+    private func close(_ title: String) {
+        for name in ["Cancel", "Close", "Done"] {
+            let out = app.navigationBars[title].buttons[name].firstMatch
+
+            if out.exists {
+                out.tap()
+                break
+            }
+        }
+
+        let gone = bar(title).waitForNonExistence(timeout: 8)
+        note("\(title): \(gone ? "closes" : "DOES NOT CLOSE")")
+        XCTAssertTrue(gone, "\(title) does not close")
+    }
+
+    /// The way out is on the screen, whatever tools are open.
+    private func inside(_ step: String, _ names: [String]) {
+        let screen = app.windows.firstMatch.frame
+
+        for name in names {
+            let element = begins(name)
+            let there = element.exists && screen.contains(element.frame)
+            note("\(step): \(name) \(there ? "on the screen" : "OUTSIDE \(element.exists ? "\(element.frame)" : "")")")
+            XCTAssertTrue(there, "\(step): \(name) is outside of the screen")
+        }
+    }
+
+    private func onTheStartScreen() {
+        start()
+        XCTAssertTrue(button("New board").waitForExistence(timeout: 40))
+        sleep(1)
+    }
+
+    /// The buttons of the start screen's bar; some are behind its "More" on a telephone.
+    private func startMenu(_ entry: String) {
+        let menu = button("New part")
+
+        if !menu.exists || !menu.isHittable {
+            for name in ["More", "overflow", "Show more"] where app.navigationBars.buttons[name].exists {
+                app.navigationBars.buttons[name].firstMatch.tap()
+                break
+            }
+        }
+
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "no New part")
+        menu.tap()
+        XCTAssertTrue(button(entry).waitForExistence(timeout: 5), "\(entry) is not in the menu")
+        button(entry).tap()
+    }
+
+    // MARK: The start screen
+
+    func testStartScreen() {
+        onTheStartScreen()
+        picture("start")
+
+        if tap(button("Projects and locations"), "Projects and locations", brings: bar("Projects and locations")) {
+            close("Projects and locations")
+        }
+
+        if tap(button("New board"), "New board", brings: bar("New board")) {
+            close("New board")
+        }
+
+        if tap(button("Help"), "Help", brings: bar("Help")) {
+            close("Help")
+        }
+    }
+
+    // MARK: A board from nothing
+
+    func testNewBoard() {
+        onTheStartScreen()
+
+        guard tap(button("New board"), "New board", brings: bar("New board")) else { return }
+
+        button("Create").tap()
+        XCTAssertTrue(button("Search").waitForExistence(timeout: 30), "no board")
+        sleep(2)
+
+        if !button("Finish editing").exists {
+            button("Edit").tap()
+        }
+
+        inside("new board", ["Start screen", "More", "Save", "Finish editing"])
+
+        guard tap(button("Add footprint"), "Add footprint", brings: bar("Add footprint")) else { return }
+
+        // the first one of the list is shown and can be placed
+        let place = app.navigationBars["Add footprint"].buttons["Place"].firstMatch
+        let ready = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: place)
+        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 20), .completed, "no footprint to place")
+        sleep(1)
+        picture("library")
+        place.tap()
+        let placed = begins("Undo:").waitForExistence(timeout: 15)
+        note("place: \(placed ? "works" : "DOES NOTHING")")
+        XCTAssertTrue(placed)
+        sleep(1)
+        picture("placed")
+        inside("placed", ["Start screen", "More", "Save", "Finish editing"])
+    }
+
+    // MARK: The edit bars
+
+    func testBoardTools() {
+        launch("pic_programmer", ["-NetloomDemo", "edit"])
+        let out = ["Start screen", "More", "Save", "Finish editing"]
+        inside("editing", out)
+
+        tap(begins("Undo:"), "Undo", brings: begins("Redo:"))
+        tap(begins("Redo:"), "Redo", brings: begins("Undo:"))
+        sleep(2)
+
+        if tap(button("Reference and value"), "Reference and value", brings: bar("Reference and value")) {
+            close("Reference and value")
+        }
+
+        tap(button("Flip to the other side"), "Flip", brings: begins("Undo:"))
+        sleep(2)
+        tap(begins("Delete:"), "Delete", brings: begins("Undo:"))
+        sleep(2)
+
+        for (tool, stop) in [("Draw tracks", "Stop drawing tracks"), ("Draw zone", "Stop drawing zone"),
+                             ("Select several items", "Stop selecting several items")] {
+            if tap(button(tool), tool, brings: button(stop)) {
+                inside(tool, out)
+                tap(button(stop), stop, brings: button(tool))
+            }
+        }
+
+        if tap(button("Text"), "Text", brings: bar("Add text")) {
+            close("Add text")
+        }
+
+        if tap(button("Shape"), "Shape", brings: button("Rectangle")) {
+            button("Rectangle").tap()
+            let cancel = button("Cancel")
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "no bar for the shape")
+            picture("Rectangle")
+            inside("Rectangle", out + ["Cancel"])
+            cancel.tap()
+        }
+
+        if tap(button("Board outline"), "Board outline", brings: bar("Board outline")) {
+            close("Board outline")
+        }
+
+        tap(button("Finish editing"), "Finish editing", brings: button("Edit"))
+    }
+
+    func testSchematicTools() {
+        launch("pic_programmer_sch", ["-NetloomDemo", "schedit"])
+        let out = ["Start screen", "More", "Save", "Finish editing"]
+        XCTAssertTrue(begins("Undo:").waitForExistence(timeout: 30), "no edit was made")
+        inside("editing", out)
+
+        tap(begins("Undo:"), "Undo", brings: begins("Redo:"))
+        tap(begins("Redo:"), "Redo", brings: begins("Undo:"))
+        sleep(2)
+
+        if tap(button("Add"), "Add", brings: button("Add symbol")) {
+            button("Add symbol").tap()
+            XCTAssertTrue(bar("Add symbol").waitForExistence(timeout: 10), "no symbols")
+            sleep(3)
+            picture("Add symbol")
+            close("Add symbol")
+        }
+
+        if tap(button("Add"), "Add again", brings: button("Add label")) {
+            button("Add label").tap()
+            let stop = button("Close")
+            XCTAssertTrue(stop.waitForExistence(timeout: 5), "no hint for the label")
+            picture("Add label")
+            stop.tap()
+        }
+
+        if tap(button("Annotate"), "Annotate", brings: bar("Annotate Schematic")) {
+            close("Annotate Schematic")
+        }
+
+        button("Draw wire").tap()
+        sleep(1)
+        picture("Draw wire")
+        inside("Draw wire", out)
+        button("Draw wire").tap()
+
+        tap(button("Finish editing"), "Finish editing", brings: button("Edit"))
+    }
+
+    // MARK: Looking
+
+    /// What is under the finger gets selected; pinching and measuring work.
+    func testBoardByHand() {
+        launch()
+        let middle = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        middle.tap()
+        let selected = button("Focus").waitForExistence(timeout: 6)
+        note("tap on the board: \(selected ? "selects" : "SELECTS NOTHING")")
+        picture("selected")
+        XCTAssertTrue(selected)
+
+        app.windows.firstMatch.pinch(withScale: 2.5, velocity: 2)
+        sleep(1)
+        picture("pinched")
+
+        openMenu("Measure")
+        XCTAssertTrue(button("Close measurement").waitForExistence(timeout: 5), "measuring does not start")
+        middle.tap()
+        middle.withOffset(CGVector(dx: 90, dy: 60)).tap()
+        sleep(1)
+        picture("measured")
+        inside("measure", ["Start screen", "More", "Close measurement"])
+        tap(button("Close measurement"), "Close measurement", brings: button("Search"))
+
+        openMenu("Full screen")
+        tap(button("Exit full screen"), "Exit full screen", brings: button("Search"))
+    }
+
+    /// The buttons under the 3D view.
+    func test3DButtons() {
+        launch()
+        enter3D()
+
+        for name in ["View from bottom", "View from top", "View at an angle", "Fit"] {
+            let element = button(name)
+            XCTAssertTrue(element.exists, "\(name) is not there")
+            touch(element)
+            sleep(2)
+            picture(name)
+        }
+
+        inside("3D", ["Start screen", "More", "Close the 3D view"])
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.45)).tap()
+        let selected = button("Focus").waitForExistence(timeout: 6)
+        note("tap on a part: \(selected ? "selects" : "SELECTS NOTHING")")
+        picture("part")
+    }
+
+    // MARK: Parts
+
+    func testPartFromDimensions() {
+        onTheStartScreen()
+        startMenu("From package dimensions")
+        let came = bar("New part").waitForExistence(timeout: 10)
+        note("new part: \(came ? "opens" : "DOES NOT OPEN")")
+        sleep(2)
+        picture("new-part")
+        XCTAssertTrue(came)
+        close("New part")
+    }
+
+    /// Draws a pad and a rectangle, takes one back, and leaves without saving.
+    func testEmptyFootprint() {
+        editPart("Empty footprint", ["Pad", "Rectangle"])
+    }
+
+    func testEmptySymbol() {
+        editPart("Empty symbol", ["Pin", "Rectangle"])
+    }
+
+    private func editPart(_ entry: String, _ tools: [String]) {
+        onTheStartScreen()
+        startMenu(entry)
+        let undo = app.navigationBars.buttons["Undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 15), "\(entry) does not open")
+        sleep(1)
+        picture("empty")
+        inside(entry, ["Close", "Save"])
+        let sheet = app.windows.firstMatch
+
+        for (i, tool) in tools.enumerated() {
+            let element = button(tool)
+            XCTAssertTrue(element.waitForExistence(timeout: 5), "no tool \(tool)")
+            element.tap()
+            sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25 + 0.06 * Double(i))).tap()
+
+            if tool == "Rectangle" {
+                sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.42)).tap()
+            }
+
+            sleep(1)
+            note("\(tool): \(undo.isEnabled ? "drawn" : "DRAWS NOTHING")")
+            XCTAssertTrue(undo.isEnabled, "\(tool) draws nothing")
+
+            if element.isSelected {
+                element.tap()
+            }
+        }
+
+        picture("drawn")
+        undo.tap()
+        sleep(1)
+        let redo = app.navigationBars.buttons["Redo"].firstMatch
+        note("undo: \(redo.isEnabled ? "works" : "DOES NOTHING")")
+        XCTAssertTrue(redo.isEnabled)
+
+        app.navigationBars.buttons["Close"].firstMatch.tap()
+        let leave = button("Continue without saving")
+        XCTAssertTrue(leave.waitForExistence(timeout: 6), "it does not ask")
+        leave.tap()
+        let gone = undo.waitForNonExistence(timeout: 8)
+        note("leave: \(gone ? "works" : "STAYS")")
+        XCTAssertTrue(gone)
+    }
+
+    // MARK: Sheets with pages
+
+    func testBoardSetupPages() {
+        launch()
+        openMenu("Board setup")
+        XCTAssertTrue(bar("Board setup").waitForExistence(timeout: 10))
+
+        for page in ["Net classes", "Sizes", "Constraints"] {
+            let element = button(page)
+            XCTAssertTrue(element.waitForExistence(timeout: 5), "no page \(page)")
+            element.tap()
+            sleep(1)
+            note("\(page): \(element.isSelected ? "opens" : "DOES NOT OPEN")")
+            picture(page)
+            XCTAssertTrue(element.isSelected)
+        }
+
+        close("Board setup")
+    }
+
+    // MARK: Held sideways
+
+    func testSideways() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        launch("pic_programmer", ["-NetloomDemo", "edit"])
+        let out = ["Start screen", "More", "Save", "Finish editing"]
+        picture("sideways")
+        inside("sideways", out)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        picture("upright")
+        inside("upright again", out)
+    }
+
+    override func tearDown() {
+        XCUIDevice.shared.orientation = .portrait
+        super.tearDown()
+    }
+}

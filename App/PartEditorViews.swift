@@ -411,15 +411,10 @@ struct PartEditorView: View {
     }
 
     /// A floating bar; it scrolls when the screen is too narrow for it.
-    private func bar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let row = HStack(spacing: 0) { content() }
+    private func bar<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+        ToolRow(spacing: 0, tools: content)
             .padding(.horizontal, 6)
-
-        return ViewThatFits(in: .horizontal) {
-            row
-            ScrollView(.horizontal, showsIndicators: false) { row }
-        }
-        .floatingBarSurface()
+            .floatingBarSurface()
     }
 
     @ViewBuilder
