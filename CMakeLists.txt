@@ -706,6 +706,15 @@ add_test( NAME part_short_footprint
                   set - zone_connect 2  set - model0.path a.step  set 2 text 10k  text )
 set_tests_properties( part_short_footprint PROPERTIES PASS_REGULAR_EXPRESSION
                       "zone_connect 2.*\"Value\" \"10k\"[^\"]*\\(at 0 2 0\\).*model \"a.step\"[^\"]*\\(offset" )
+# a tab in a text without a size: drawing it never came to an end
+add_test( NAME part_tab
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts_short/Tab.kicad_sym png part_tab.png 300 1.27 )
+set_tests_properties( part_tab PROPERTIES TIMEOUT 20 )
+# the name stays when the pad right behind it goes
+add_test( NAME part_pad_first
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts_short/Pad_First.kicad_mod delete 0 text )
+set_tests_properties( part_pad_first PROPERTIES PASS_REGULAR_EXPRESSION
+                      "\\(footprint \"Pad_First\"[ \t\r\n]*\\(version 20260206\\)" )
 add_test( NAME part_check
           COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod set 0-1 number 9 set 0 at.y -1.9
                   set 2 number 77 set 2 hole.x 1.7 check )

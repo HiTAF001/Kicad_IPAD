@@ -27,8 +27,9 @@ namespace kp
 
 struct DocItem
 {
-    std::string ws;   ///< whitespace (and anything stray) before the item
-    std::string body; ///< the item itself, "(...)"
+    std::string stray; ///< what stands before it and is no item: a name, a comment; stays when the item goes
+    std::string ws;    ///< whitespace before the item
+    std::string body;  ///< the item itself, "(...)"
     bool        removed = false;
 };
 

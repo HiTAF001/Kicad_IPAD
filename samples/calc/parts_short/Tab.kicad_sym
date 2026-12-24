@@ -1,0 +1,42 @@
+(kicad_symbol_lib
+	(version 20241209)
+	(generator "netloom")
+	(symbol "Tab"
+		(property "Reference" "U"
+			(at 0 5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Tab_1_1"
+			(text "A\tB"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0 0)
+					)
+				)
+			)
+			(pin input line
+				(at -5 0 0)
+				(length 2.54)
+				(name "C\tD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1\t2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+			)
+		)
+	)
+)

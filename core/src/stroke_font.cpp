@@ -277,13 +277,14 @@ double StrokeFont::drawRuns( const std::vector<Run>& aRuns, const Pt& aStart, co
                 charCount = ( charCount / TAB_WIDTH + 1 ) * TAB_WIDTH - 1;
                 double nc = aStart.x + L.sizeX * charCount + L.sizeX * space;
 
-                while( nc <= cursorX )
+                // letters without a size never get there; the longest line needs far fewer steps
+                for( int i = 0; i < 2000 && nc <= cursorX; ++i )
                 {
                     charCount += TAB_WIDTH;
                     nc += L.sizeX * TAB_WIDTH;
                 }
 
-                cursorX = nc;
+                cursorX = std::max( cursorX, nc );
             }
             else if( c == U' ' )
             {

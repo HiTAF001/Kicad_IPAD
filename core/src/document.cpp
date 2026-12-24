@@ -11,6 +11,7 @@
 #include "sexpr.h"
 
 #include <algorithm>
+#include <cctype>
 
 namespace kp
 {
@@ -30,7 +31,13 @@ void Document::Load( const char* aData, size_t aLen )
     while( r.SkipTopLevel( start, end ) )
     {
         DocItem it;
-        it.ws.assign( aData + prevEnd, start - prevEnd );
+        size_t gap = start;
+
+        while( gap > prevEnd && std::isspace( (unsigned char) aData[gap - 1] ) )
+            --gap;
+
+        it.stray.assign( aData + prevEnd, gap - prevEnd );
+        it.ws.assign( aData + gap, start - gap );
         it.body.assign( aData + start, end - start );
         m_order.push_back( (int) m_items.size() );
         m_items.push_back( std::move( it ) );
@@ -47,8 +54,7 @@ std::string Document::Text() const
 
     for( const DocItem& it : m_items )
     {
-        if( !it.removed )
-            total += it.ws.size() + it.body.size();
+        total += it.stray.size() + it.ws.size() + it.body.size();
     }
 
     std::string out;
@@ -59,11 +65,14 @@ std::string Document::Text() const
     {
         const DocItem& it = m_items[(size_t) i];
 
-        if( !it.removed )
-        {
+        out += it.stray;
+
+        // the end of the line of a comment stays with it
+        if( !it.removed || !it.stray.empty() )
             out += it.ws;
+
+        if( !it.removed )
             out += it.body;
-        }
     }
 
     out += m_suffix;
