@@ -278,7 +278,7 @@ struct PictureSheet: View {
                     actions
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
+            .scrollClosesKeyboard()
             .navigationTitle("Picture on the board")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

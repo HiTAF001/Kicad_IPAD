@@ -717,6 +717,19 @@ final class ScreenTests: NetloomTests {
         picture("calculator")
         note("calculator: \(before) -> \(resistance.label)")
         XCTAssertNotEqual(resistance.label, before, "the result does not follow the current")
+
+        let start = button("Start values")
+        scroll(to: start)
+        XCTAssertTrue(start.isEnabled, "the typed current is no change")
+        // with the start values back there is nothing left for it to do
+        touchWhileTyping(start, "Start values") {
+            for _ in 0..<8 where start.isEnabled {
+                sleep(1)
+            }
+
+            return !start.isEnabled
+        }
+
         bar("Track width").buttons.firstMatch.tap()
         XCTAssertTrue(bar("Calculators").waitForExistence(timeout: 8), "no way back to the list")
         close("Calculators")
