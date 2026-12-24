@@ -7,6 +7,10 @@ import XCTest
 /// in the system's window. That window belongs to another program and fills late in the simulator.
 final class SaveTests: NetloomTests {
     private var unsaved: XCUIElement { button("Save (unsaved changes)") }
+    /// The way out of the system's window; it is there as long as the window.
+    private var out: XCUIElement {
+        app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Cancel', 'Close'}")).firstMatch
+    }
 
     private func press(_ element: XCUIElement, _ what: String) -> Bool {
         let ready = expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: element)
@@ -115,10 +119,10 @@ final class SaveTests: NetloomTests {
     }
 
     func testChosenPlace() {
+        takeName("pic_programmer.kicad_pcb")
         launch("pic_programmer", ["-NetloomDemo", "edit"])
 
         let save = app.navigationBars.buttons["Save"].firstMatch
-        let out = app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Cancel', 'Close'}")).firstMatch
 
         // the window came twice now and then, and that ended the app: opened and left a few times
         for round in 1...4 {
@@ -147,7 +151,7 @@ final class SaveTests: NetloomTests {
         guard came else { return }
 
         let before = onDisk()
-        saveThere("place")
+        XCTAssertTrue(saveThere("place"), "the name was not taken: \"Keep Both\" was not tried")
         let done = unsaved.waitForNonExistence(timeout: 30)
         note("place: \(done ? "saved" : "NOT SAVED")")
         picture("place-saved")
@@ -173,21 +177,43 @@ final class SaveTests: NetloomTests {
         XCTAssertEqual(written, [file ?? "the new file"], "the next Save went somewhere else")
     }
 
-    /// What Netloom's folder and "On My iPad" hold. In the simulator the test sees both.
-    private func onDisk() -> [String: Data] {
+    /// Netloom's folder and "On My iPad". In the simulator the test sees both.
+    private func places() -> [(folder: URL, name: String)] {
         let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let groups = containers.appendingPathComponent("Shared/AppGroup")
         let shared = (try? FileManager.default.contentsOfDirectory(at: groups, includingPropertiesForKeys: nil)) ?? []
-        var places = shared.map { ($0.appendingPathComponent("File Provider Storage"), "On My iPad/") }
+        var places = shared.map { (folder: $0.appendingPathComponent("File Provider Storage"), name: "On My iPad/") }
 
         if let documents = NetloomTests.documents {
-            places.append((documents, "Netloom/"))
+            places.append((folder: documents, name: "Netloom/"))
         }
 
+        return places
+    }
+
+    /// Wherever the system's window opens, the name is taken, and by a file with the very same in it: the one
+    /// that testBoard saved.
+    private func takeName(_ name: String) {
+        guard let earlier = NetloomTests.documents?.appendingPathComponent(name),
+              let data = try? Data(contentsOf: earlier) else {
+            note("no earlier \(name)")
+            return
+        }
+
+        for (folder, _) in places() {
+            let url = folder.appendingPathComponent(name)
+
+            if !FileManager.default.fileExists(atPath: url.path) {
+                try? data.write(to: url)
+            }
+        }
+    }
+
+    private func onDisk() -> [String: Data] {
         var files: [String: Data] = [:]
 
-        for (folder, name) in places {
+        for (folder, name) in places() {
             // the system's own hidden files change by themselves
             for path in (try? FileManager.default.subpathsOfDirectory(atPath: folder.path)) ?? []
             where !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) {
@@ -212,13 +238,22 @@ final class SaveTests: NetloomTests {
     }
 
     /// Save in the system's window; when an earlier test left a file of that name, both are kept. What the app
-    /// then says must be the file's name and not the folder's.
-    private func saveThere(_ what: String) {
+    /// then says must be the file's name and not the folder's. Returns whether the name was taken.
+    @discardableResult
+    private func saveThere(_ what: String) -> Bool {
         sleep(3)
         app.navigationBars.buttons["Save"].firstMatch.tap()
         let both = app.buttons["Keep Both"].firstMatch
+        let end = Date(timeIntervalSinceNow: 60)
 
-        if both.waitForExistence(timeout: 10) {
+        // on a slow machine the question took longer than ten seconds; the window stays until then
+        while !both.exists, out.exists, Date() < end {
+            usleep(500_000)
+        }
+
+        let taken = both.waitForExistence(timeout: 2)
+
+        if taken {
             note("\(what): the name is taken, both are kept")
 
             // a tap while the question still comes up is lost
@@ -234,6 +269,7 @@ final class SaveTests: NetloomTests {
         let name = told.waitForExistence(timeout: 10) ? told.label : nil
         note("\(what): \(name ?? "the message was not seen")")
         XCTAssertTrue(name?.hasPrefix("Saved: pic_programmer") ?? true, "it says \(name ?? "")")
+        return taken
     }
 
     /// A project saved as one file at a chosen place is open from there afterwards.
