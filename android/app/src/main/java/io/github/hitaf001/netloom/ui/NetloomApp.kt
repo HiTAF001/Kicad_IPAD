@@ -69,6 +69,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -93,6 +94,7 @@ import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.STEP_MIME_TYPE
 import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.canvas.BoardCanvas
+import io.github.hitaf001.netloom.core.BoardBounds
 import io.github.hitaf001.netloom.core.BoardKind
 import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LoadedBoard
@@ -574,6 +576,10 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                     )
                                 }
                                 state.activeTune?.let { tune ->
+                                    var bar by remember { mutableStateOf<BoardBounds?>(null) }
+                                    LaunchedEffect(tune.item, tune.plan.mode, bar != null) {
+                                        bar?.let(viewModel::revealTune)
+                                    }
                                     TuneBar(
                                         session = tune,
                                         nets = state.board?.nets.orEmpty(),
@@ -583,6 +589,15 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onApply = viewModel::applyTune,
                                         onRemove = viewModel::removeTune,
                                         onClose = viewModel::endTune,
+                                        modifier = Modifier.onGloballyPositioned {
+                                            val box = it.boundsInRoot()
+                                            bar = BoardBounds(
+                                                minX = box.left.toDouble(),
+                                                minY = box.top.toDouble(),
+                                                maxX = box.right.toDouble(),
+                                                maxY = box.bottom.toDouble(),
+                                            )
+                                        },
                                     )
                                 }
                                 if (state.zoneDrawTool) {

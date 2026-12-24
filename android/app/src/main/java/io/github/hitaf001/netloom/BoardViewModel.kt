@@ -4663,6 +4663,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Moves the board when the [bar] with the numbers (in pixels of the board's surface) covers the meanders. */
+    fun revealTune(bar: BoardBounds) {
+        val bounds = _uiState.value.activeTune?.plan?.overlay?.meanderBounds() ?: return
+        focusCounter += 1
+        _uiState.update {
+            it.copy(focusRequest = FocusRequest(bounds, focusCounter, reserveRight = false, besideBar = bar))
+        }
+    }
+
     fun updateTune(change: (TuneOptions) -> TuneOptions) {
         val session = _uiState.value.activeTune ?: return
         val options = change(session.options)

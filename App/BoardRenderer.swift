@@ -812,6 +812,11 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
     private func applyFocus(_ request: FocusRequest, drawableSize size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
 
+        if let bar = request.besideBar {
+            reveal(request.bounds, beside: bar, drawableSize: size)
+            return
+        }
+
         let b = request.bounds
         let bw = max(b.width, 0.5)
         let bh = max(b.height, 0.5)
@@ -837,6 +842,37 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         zoom = clampZoom(min(availW / (bw * factor), Double(size.height) / (bh * factor)))
         // put the item in the middle of the free area
         center = SIMD2(b.midX + (reserve / 2) / zoom * flipSign, b.midY)
+        cameraAtFit = false
+    }
+
+    /// Puts a region below a bar when the bar covers it or it is out of view; otherwise nothing moves. The zoom
+    /// changes only when the region does not fit there.
+    private func reveal(_ b: BoardBounds, beside window: CGRect, drawableSize size: CGSize) {
+        guard let view, zoom > 0 else { return }
+
+        let scale = Double(view.contentScaleFactor)
+        let bar = view.convert(window, from: nil)
+        let barEnd = Double(bar.maxY) * scale
+        let end = Double(size.height) - max(0, fitBottomInset * scale)
+        let margin = min(Double(size.width), end - barEnd) * 0.06
+        let availW = Double(size.width) - 2 * margin
+        let availH = end - barEnd - 2 * margin
+
+        guard availW > 1, availH > 1 else { return }
+
+        let middle = SIMD2(Double(size.width) / 2, Double(size.height) / 2)
+        let x1 = (b.minX - center.x) * flipSign * zoom + middle.x
+        let x2 = (b.maxX - center.x) * flipSign * zoom + middle.x
+        let shown = CGRect(x: min(x1, x2) / scale, y: ((b.minY - center.y) * zoom + middle.y) / scale,
+                           width: abs(x2 - x1) / scale, height: b.height * zoom / scale)
+        let free = CGRect(x: 0, y: 0, width: Double(size.width) / scale, height: end / scale)
+
+        if free.contains(shown) && !shown.intersects(bar) {
+            return
+        }
+
+        zoom = clampZoom(min(zoom, min(availW / max(b.width, 1e-3), availH / max(b.height, 1e-3))))
+        center = SIMD2(b.midX, b.midY + (middle.y - (barEnd + end) / 2) / zoom)
         cameraAtFit = false
     }
 

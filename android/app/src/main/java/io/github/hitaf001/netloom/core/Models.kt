@@ -371,6 +371,8 @@ data class FocusRequest(
     val bounds: BoardBounds,
     val id: Int,
     val reserveRight: Boolean,
+    /** A bar over the board, in surface pixels: the region only comes out from under it, or into view. */
+    val besideBar: BoardBounds? = null,
 )
 
 /** A built-in sample board or schematic shipped in APK assets under `samples/`. */

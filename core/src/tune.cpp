@@ -144,6 +144,13 @@ struct Tuner::Stretch
 };
 
 
+/** Widths no board has: a damaged file. */
+static bool badWidth( double aWidth )
+{
+    return !( aWidth > 0 && aWidth < 1000 );
+}
+
+
 Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, int aIndex, TuneMode aMode ) :
         m_board( aBoard ),
         m_rules( aRules ),
@@ -183,6 +190,9 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
 
     if( m_error.empty() && m_line[0].net <= 0 )
         m_error = Tr( "This track has no net" );
+
+    if( m_error.empty() && badWidth( m_width ) )
+        m_error = Tr( "There is no room for meanders on this line" );
 
     if( !m_error.empty() )
         return;
@@ -289,6 +299,12 @@ bool Tuner::choose( int aTrack )
             std::swap( aTrack, beside );
             std::swap( m_line[0], m_line[1] );
             m_width = m_board.tracks[(size_t) aTrack].width;
+
+            if( badWidth( m_width ) )
+            {
+                m_error = Tr( "There is no room for meanders on this line" );
+                return false;
+            }
         }
 
         collectLine( aTrack, {}, m_line[0] );

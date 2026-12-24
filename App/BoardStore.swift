@@ -147,6 +147,8 @@ struct FocusRequest: Equatable {
     var id: Int
     /// Keep the right side free for the selection card.
     var reserveRight: Bool
+    /// A bar over the board, in the window: the region only comes out from under it, or into view.
+    var besideBar: CGRect?
 }
 
 /// Short message over the board.
@@ -2787,6 +2789,14 @@ final class BoardStore: ObservableObject {
         } catch {
             showToast(error.localizedDescription, isError: true)
         }
+    }
+
+    /// Moves the board when the bar with the numbers covers the meanders.
+    func revealTune(besideBar bar: CGRect) {
+        guard bar.height > 0, let bounds = activeTune?.plan.overlay?.meanderBounds else { return }
+
+        focusCounter += 1
+        focusRequest = FocusRequest(bounds: bounds, id: focusCounter, reserveRight: false, besideBar: bar)
     }
 
     func updateTune(_ change: (inout TuneOptions) -> Void) {

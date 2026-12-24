@@ -111,6 +111,40 @@ class Camera {
         centerY = target.midY + (reserveY / 2.0) / zoom
     }
 
+    /**
+     * Puts [target] below [bar] (surface pixels) when the bar covers it or it is out of view; otherwise nothing
+     * moves. The zoom changes only when the target does not fit there.
+     */
+    fun reveal(
+        target: BoardBounds,
+        bar: BoardBounds,
+        viewportWidth: Double,
+        viewportHeight: Double,
+        bottomPx: Double,
+        flipped: Boolean,
+    ) {
+        val margin = min(viewportWidth, bottomPx - bar.maxY) * 0.06
+        val availW = viewportWidth - 2.0 * margin
+        val availH = bottomPx - bar.maxY - 2.0 * margin
+        if (availW <= 1.0 || availH <= 1.0 || zoom <= 0.0) return
+
+        val middleX = viewportWidth / 2.0
+        val middleY = viewportHeight / 2.0
+        val x1 = (target.minX - centerX) * flipSign(flipped) * zoom + middleX
+        val x2 = (target.maxX - centerX) * flipSign(flipped) * zoom + middleX
+        val left = min(x1, x2)
+        val right = max(x1, x2)
+        val top = (target.minY - centerY) * zoom + middleY
+        val bottom = (target.maxY - centerY) * zoom + middleY
+        val covered = left < bar.maxX && right > bar.minX && top < bar.maxY && bottom > bar.minY
+        val inView = left >= 0.0 && right <= viewportWidth && top >= 0.0 && bottom <= bottomPx
+        if (inView && !covered) return
+
+        zoom = clampZoom(min(zoom, min(availW / max(target.width, 1e-3), availH / max(target.height, 1e-3))))
+        centerX = target.midX
+        centerY = target.midY + (middleY - (bar.maxY + bottomPx) / 2.0) / zoom
+    }
+
     /** Converts a surface pixel coordinate `(px, py)` to board millimetres. */
     fun screenToWorld(
         px: Double,

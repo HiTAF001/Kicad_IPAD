@@ -1155,15 +1155,26 @@ class BoardSurfaceView(context: Context) : GLSurfaceView(context) {
         val focus = pendingFocus
         if (focus != null) {
             pendingFocus = null
-            camera.focus(
-                target = focus.bounds,
-                boardBounds = bounds,
-                viewportWidth = width.toDouble(),
-                viewportHeight = height.toDouble(),
-                density = density,
-                reserveRight = focus.reserveRight,
-                flipped = flipped,
-            )
+            if (focus.besideBar != null) {
+                camera.reveal(
+                    target = focus.bounds,
+                    bar = focus.besideBar,
+                    viewportWidth = width.toDouble(),
+                    viewportHeight = height.toDouble(),
+                    bottomPx = height - fitBottomInsetPx.toDouble(),
+                    flipped = flipped,
+                )
+            } else {
+                camera.focus(
+                    target = focus.bounds,
+                    boardBounds = bounds,
+                    viewportWidth = width.toDouble(),
+                    viewportHeight = height.toDouble(),
+                    density = density,
+                    reserveRight = focus.reserveRight,
+                    flipped = flipped,
+                )
+            }
             cameraAtFit = false
         }
     }

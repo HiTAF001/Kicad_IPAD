@@ -72,6 +72,39 @@ struct TuneOverlay: Equatable {
     var lines: [[SIMD2<Double>]] = []
     var paths: [[SIMD2<Double>]] = []
     var width: Double
+
+    /// Around what leaves the plain lines; nil without meanders.
+    var meanderBounds: BoardBounds? {
+        var box: BoardBounds?
+
+        for (path, line) in zip(paths, lines) {
+            for p in path where !zip(line, line.dropFirst()).contains(where: { distance(p, $0, $1) < width / 4 }) {
+                let b = box ?? BoardBounds(minX: p.x, minY: p.y, maxX: p.x, maxY: p.y)
+                box = BoardBounds(minX: min(b.minX, p.x - width), minY: min(b.minY, p.y - width),
+                                  maxX: max(b.maxX, p.x + width), maxY: max(b.maxY, p.y + width))
+            }
+        }
+
+        return box
+    }
+
+    private func distance(_ p: SIMD2<Double>, _ a: SIMD2<Double>, _ b: SIMD2<Double>) -> Double {
+        let d = b - a
+        let squared = simd_length_squared(d)
+        let t = squared > 0 ? min(max(simd_dot(p - a, d) / squared, 0), 1) : 0
+        return simd_length(p - a - d * t)
+    }
+}
+
+private struct TuneBarFrameKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        let next = nextValue()
+
+        if next != .zero {
+            value = next
+        }
+    }
 }
 
 struct TuneSession {
@@ -111,6 +144,7 @@ struct TuneBar: View {
     let session: TuneSession
 
     @State private var text = ""
+    @State private var barFrame: CGRect = .zero
     @State private var choosingNet = false
     @FocusState private var typing: Bool
 
@@ -244,7 +278,18 @@ struct TuneBar: View {
         .padding(.vertical, 8)
         .frame(maxWidth: 420)
         .floatingBarSurface(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: TuneBarFrameKey.self, value: proxy.frame(in: .global))
+            }
+        )
+        .onPreferenceChange(TuneBarFrameKey.self) { barFrame = $0 }
         .padding(.horizontal, 8)
+        .task(id: plan.mode) {
+            try? await Task.sleep(nanoseconds: 400_000_000) // the bar has come in
+            guard !Task.isCancelled else { return }
+            store.revealTune(besideBar: barFrame)
+        }
         .onAppear { text = wanted }
         .onChange(of: plan.mode) { _ in text = wanted }
         .onChange(of: text) { value in

@@ -3,6 +3,8 @@
 
 package io.github.hitaf001.netloom.core
 
+import kotlin.math.hypot
+
 /** What gets the meanders; [raw] is KP_TUNE_*. */
 enum class TuneMode(val raw: Int) {
     SINGLE(0),
@@ -33,7 +35,29 @@ data class TuneOptions(
 }
 
 /** The planned lines over the board (two of a pair), and the plain ones they replace. */
-data class TuneOverlay(val lines: List<List<PointD>>, val paths: List<List<PointD>>, val width: Double)
+data class TuneOverlay(val lines: List<List<PointD>>, val paths: List<List<PointD>>, val width: Double) {
+    /** Around what leaves the plain lines; null without meanders. */
+    fun meanderBounds(): BoardBounds? {
+        val away = paths.zip(lines).flatMap { (path, line) ->
+            path.filter { p -> line.zipWithNext().none { (a, b) -> distance(p, a, b) < width / 4.0 } }
+        }
+        if (away.isEmpty()) return null
+        return BoardBounds(
+            minX = away.minOf { it.x } - width,
+            minY = away.minOf { it.y } - width,
+            maxX = away.maxOf { it.x } + width,
+            maxY = away.maxOf { it.y } + width,
+        )
+    }
+
+    private fun distance(p: PointD, a: PointD, b: PointD): Double {
+        val dx = b.x - a.x
+        val dy = b.y - a.y
+        val squared = dx * dx + dy * dy
+        val t = if (squared > 0.0) (((p.x - a.x) * dx + (p.y - a.y) * dy) / squared).coerceIn(0.0, 1.0) else 0.0
+        return hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+    }
+}
 
 data class TunePlan(
     /** There is something to write to the board. */
