@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "json.h"
+#include "sexpr.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -51,9 +52,10 @@ namespace
 class Reader
 {
 public:
-    Reader( const char* d, size_t n ) :
+    Reader( const char* d, size_t n, double aLimit ) :
             p( d ),
-            end( d + n )
+            end( d + n ),
+            limit( aLimit )
     {
     }
 
@@ -121,7 +123,7 @@ public:
 
         std::string tmp( s, p );
         char*       e = nullptr;
-        out.n = strtod( tmp.c_str(), &e );
+        out.n = LimitNumber( strtod( tmp.c_str(), &e ), limit );
         out.type = JValue::NUM;
 
         if( !e || *e != 0 )
@@ -335,13 +337,14 @@ public:
 
     const char* p;
     const char* end;
+    double      limit;
     std::string err;
 };
 
 } // anonymous namespace
 
 
-bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError )
+bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError, double aLimit )
 {
     aOut = JValue();
 
@@ -359,7 +362,7 @@ bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aErro
         aLen -= 3;
     }
 
-    Reader r( aData, aLen );
+    Reader r( aData, aLen, aLimit );
 
     if( !r.value( aOut, 0 ) )
     {

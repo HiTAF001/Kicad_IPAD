@@ -952,6 +952,7 @@
 "The file does not start with a KiCad S-expression" = "Die Datei beginnt nicht mit einem KiCad-S-Ausdruck";
 "Unexpected end of file" = "Unerwartetes Dateiende";
 "Unclosed parenthesis" = "Nicht geschlossene Klammer";
+"Too many parentheses inside each other" = "Zu viele ineinander verschachtelte Klammern";
 "Unclosed quote" = "Nicht geschlossenes Anführungszeichen";
 "Too many tracks would have to be pushed aside" = "Zu viele Leiterbahnen müssten beiseitegeschoben werden";
 "The track of {0} in the way cannot be pushed aside" = "Die Leiterbahn von {0} ist im Weg und kann nicht beiseitegeschoben werden";

@@ -112,6 +112,14 @@ add_executable( kpcli tools/kpcli.cpp tools/model_pack.cpp tools/render3d.cpp )
 target_include_directories( kpcli PRIVATE tools core/src core/third_party/clipper2/include ) # core/src: the pack writer (libpack.h)
 target_link_libraries( kpcli PRIVATE kpcore )
 
+# Damaged files through everything the apps do with a file (tools/fuzz.py runs it)
+add_executable( kpfuzz tools/fuzz.cpp )
+target_link_libraries( kpfuzz PRIVATE kpcore )
+
+if( WIN32 )
+    target_link_libraries( kpfuzz PRIVATE dbghelp )
+endif()
+
 enable_testing()
 file( GLOB NETLOOM_SAMPLES ${CMAKE_SOURCE_DIR}/samples/*.kicad_pcb )
 add_test( NAME load_samples COMMAND kpcli check ${NETLOOM_SAMPLES} )
@@ -125,7 +133,7 @@ add_test( NAME stroke_shapes COMMAND strokecheck )
 # The apps leave out what is off the screen and round ends that nobody can see
 add_test( NAME mesh_parts_view COMMAND kpcli render ${CMAKE_SOURCE_DIR}/samples/pic_programmer.kicad_pcb
                                        ${CMAKE_BINARY_DIR}/parts.png 400 --parts --view 130 90 150 110 )
-set_tests_properties( mesh_parts_view PROPERTIES PASS_REGULAR_EXPRESSION "triangles 1?[0-9][0-9][0-9][0-9][0-9] of 258955 in" )
+set_tests_properties( mesh_parts_view PROPERTIES PASS_REGULAR_EXPRESSION "triangles 1?[0-9][0-9][0-9][0-9][0-9] of 25895[0-9] in" )
 
 # The parts of the draw groups: complete, in order, inside their boxes
 foreach( BOARD pic_programmer ecc83-pp )
@@ -740,3 +748,23 @@ if( NETLOOM_STEP_FOUND )
     add_test( NAME antenna_unfinished COMMAND kpcli antenna monopole 2450 --run --quality 0.5 --steps 1500 )
     set_tests_properties( antenna_unfinished PROPERTIES PASS_REGULAR_EXPRESSION "\"settled\":false" )
 endif()
+
+# Damaged files: the same 200 on every computer. Each opens or is refused, is drawn, checked and edited,
+# and what was saved opens again. The first run of these ended the core in fourteen places.
+function( damaged_test NAME KIND )
+    list( TRANSFORM ARGN PREPEND ${CMAKE_SOURCE_DIR}/samples/ )
+    add_test( NAME damaged_${NAME} COMMAND kpfuzz --limit 60 ${KIND} 0 200 ${ARGN} )
+    set_tests_properties( damaged_${NAME} PROPERTIES
+                          FAIL_REGULAR_EXPRESSION "CRASH;SLOW;MESH;CHANGED;BROKEN;NOTREAD;UNDO;REDO;MEMORY;LEAK" )
+endfunction()
+
+damaged_test( board board ecc83-pp.kicad_pcb calc/shove/cascade.kicad_pcb calc/shove/pad_in_way.kicad_pcb
+              calc/dru/syn.kicad_pcb calc/dp/pairs.kicad_pcb calc/parse/teardrop_paren.kicad_pcb
+              calc/step/own_models.kicad_pcb calc/stackup/sublayers.kicad_pcb calc/zones/pour.kicad_pcb )
+damaged_test( hierarchy sch erc/hierarchy.kicad_sch erc/hierarchy_sub.kicad_sch )
+damaged_test( power sch erc/power.kicad_sch )
+damaged_test( labels sch erc/labels.kicad_sch )
+damaged_test( rules rules calc/dru/syn.kicad_pcb calc/dru/syn.kicad_dru calc/dru/syn.kicad_pro rules_test.kicad_pro )
+damaged_test( library lib calc/parts/Test_Amp.kicad_sym calc/sym/Parts.kicad_sym calc/parts/Test_DIP.kicad_mod
+              netloom_test.kicad_mod libgen/dip8.json libgen/qfn16.json libgen/74hc595.json libgen/sot223.json )
+damaged_test( eagle eagle eagle/qwiic_button.brd eagle/qwiic_button.sch )

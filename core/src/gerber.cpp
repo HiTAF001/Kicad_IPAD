@@ -235,7 +235,7 @@ private:
         while( j < m_s.size() && ( std::isdigit( (unsigned char) m_s[j] ) || m_s[j] == '.' ) )
             ++j;
 
-        double v = std::atof( m_s.substr( m_i, j - m_i ).c_str() );
+        double v = LimitNumber( std::atof( m_s.substr( m_i, j - m_i ).c_str() ), MAX_LENGTH );
         m_i = j == m_i ? m_i + 1 : j;
         return v;
     }
@@ -696,7 +696,7 @@ private:
             auto val = [&]( char k ) -> double
             {
                 size_t p = cmd.find( k );
-                return p == std::string::npos ? 0.0 : std::atof( cmd.c_str() + p + 1 );
+                return p == std::string::npos ? 0.0 : LimitNumber( std::atof( cmd.c_str() + p + 1 ), MAX_LENGTH );
             };
 
             if( cmd.size() > 2 )
@@ -740,8 +740,9 @@ private:
 
             while( s <= params.size() )
             {
-                size_t x = params.find_first_of( "Xx", s );
-                a.p.push_back( std::atof( params.substr( s, x == std::string::npos ? std::string::npos : x - s ).c_str() ) );
+                size_t            x = params.find_first_of( "Xx", s );
+                const std::string value = params.substr( s, x == std::string::npos ? std::string::npos : x - s );
+                a.p.push_back( LimitNumber( std::atof( value.c_str() ), MAX_LENGTH ) );
 
                 if( x == std::string::npos )
                     break;
@@ -777,7 +778,7 @@ private:
     double coord( const std::string& s, bool isX ) const
     {
         if( s.find( '.' ) != std::string::npos )
-            return std::atof( s.c_str() ) * scale();
+            return LimitNumber( std::atof( s.c_str() ), MAX_LENGTH ) * scale();
 
         bool        neg = !s.empty() && s[0] == '-';
         std::string digits = ( !s.empty() && ( s[0] == '-' || s[0] == '+' ) ) ? s.substr( 1 ) : s;
@@ -789,7 +790,7 @@ private:
                 digits += '0';
         }
 
-        double v = std::atof( digits.c_str() ) / std::pow( 10.0, decs );
+        double v = LimitNumber( std::atof( digits.c_str() ) / std::pow( 10.0, decs ), MAX_LENGTH );
         return ( neg ? -v : v ) * scale();
     }
 
@@ -1655,7 +1656,7 @@ public:
 
                 // sizes are kept as written: some files give the units only after the tools
                 if( c != std::string::npos )
-                    m_tools[t] = std::atof( line.c_str() + c + 1 );
+                    m_tools[t] = LimitNumber( std::atof( line.c_str() + c + 1 ), MAX_LENGTH );
 
                 if( !header )
                     m_tool = t;
@@ -1871,7 +1872,7 @@ private:
     double number( const std::string& s ) const
     {
         if( m_decimal || s.find( '.' ) != std::string::npos )
-            return std::atof( s.c_str() ) * unit();
+            return LimitNumber( std::atof( s.c_str() ), MAX_LENGTH ) * unit();
 
         bool        neg = !s.empty() && s[0] == '-';
         std::string digits = ( !s.empty() && ( s[0] == '-' || s[0] == '+' ) ) ? s.substr( 1 ) : s;
@@ -1883,7 +1884,7 @@ private:
                 digits += '0';
         }
 
-        double v = std::atof( digits.c_str() ) / std::pow( 10.0, m_dec );
+        double v = LimitNumber( std::atof( digits.c_str() ) / std::pow( 10.0, m_dec ), MAX_LENGTH );
         return ( neg ? -v : v ) * unit();
     }
 

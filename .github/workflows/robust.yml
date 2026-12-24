@@ -40,9 +40,22 @@ jobs:
           set -o pipefail
           ctest --test-dir build -j 4 --timeout 1200 --output-on-failure 2>&1 | tee result/tests.log
 
+      # other files every time; the same place in the core counts once
+      - name: Damaged files
+        if: always()
+        env:
+          ASAN_OPTIONS: detect_leaks=0:allocator_may_return_null=1:handle_abort=1
+        run: |
+          mkdir -p result
+          set -o pipefail
+          python3 tools/fuzz.py build/kpfuzz found --minutes 12 --jobs 4 --limit 90 \
+            --first $(( GITHUB_RUN_NUMBER * 100000 )) 2>&1 | tee result/damaged.log
+
       - name: Keep the result on a branch
         if: always()
         run: |
+          rm -rf found/fab found/one.netloom found/frame.kicad_wks found/fp-lib-table
+          [ -d found ] && mv found result/files
           cd result
           git init -q
           git config user.name "github-actions"

@@ -952,6 +952,7 @@
 "The file does not start with a KiCad S-expression" = "The file does not start with a KiCad S-expression";
 "Unexpected end of file" = "Unexpected end of file";
 "Unclosed parenthesis" = "Unclosed parenthesis";
+"Too many parentheses inside each other" = "Too many parentheses inside each other";
 "Unclosed quote" = "Unclosed quote";
 "Too many tracks would have to be pushed aside" = "Too many tracks would have to be pushed aside";
 "The track of {0} in the way cannot be pushed aside" = "The track of {0} in the way cannot be pushed aside";

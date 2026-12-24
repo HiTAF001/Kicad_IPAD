@@ -37,6 +37,7 @@
 #include "drc_diff_pair.h"
 #include "custom_rules.h"
 #include "pick.h"
+#include "sexpr.h"
 
 #include <algorithm>
 #include <cmath>
@@ -95,9 +96,21 @@ struct V
 V    operator+( V a, V b ) { return { a.x + b.x, a.y + b.y }; }
 V    operator-( V a, V b ) { return { a.x - b.x, a.y - b.y }; }
 bool operator==( V a, V b ) { return a.x == b.x && a.y == b.y; }
-I64  dot( V a, V b ) { return a.x * b.x + a.y * b.y; }
-I64  cross( V a, V b ) { return a.x * b.y - a.y * b.x; }
-I64  sq( V a ) { return dot( a, a ); }
+
+/// a * b + c * d, the nearest that fits 64 bits: items metres apart would not
+I64 sumOfProducts( I64 a, I64 b, I64 c, I64 d )
+{
+    const auto small = []( I64 v ) { return v < 2100000000 && v > -2100000000; };
+
+    if( small( a ) && small( b ) && small( c ) && small( d ) )
+        return a * b + c * d;
+
+    return (I64) LimitNumber( (double) a * (double) b + (double) c * (double) d, 9.2e18 );
+}
+
+I64 dot( V a, V b ) { return sumOfProducts( a.x, b.x, a.y, b.y ); }
+I64 cross( V a, V b ) { return sumOfProducts( a.x, b.y, -a.y, b.x ); }
+I64 sq( V a ) { return dot( a, a ); }
 
 I64    roundI( double v ) { return (I64) std::llround( v ); }   // half away from zero
 I64    nm( double aMm ) { return roundI( aMm * 1e6 ); }
@@ -156,6 +169,8 @@ V nearestPoint( const Seg& s, V p )
     return { s.a.x + rescale( t, d.x, l2 ), s.a.y + rescale( t, d.y, l2 ) };
 }
 
+constexpr I64 FAR_AWAY = (I64) 1 << 62;   ///< beyond any board, and a place can still be added to it
+
 /// a * b / c as KiCad's Windows build gives it: 0 when the result does not fit 64 bits.
 I64 rescaleOrZero( I64 a, I64 b, I64 c )
 {
@@ -163,10 +178,10 @@ I64 rescaleOrZero( I64 a, I64 b, I64 c )
     __int128 p = (__int128) a * b;
     __int128 r = ( ( p < 0 ) != ( c < 0 ) ) ? -( c / 2 ) : c / 2;
     __int128 q = ( p + r ) / c;
-    return ( q > INT64_MAX || q < INT64_MIN ) ? 0 : (I64) q;
+    return ( q > INT64_MAX || q < INT64_MIN ) ? 0 : std::clamp( (I64) q, -FAR_AWAY, FAR_AWAY );
 #else
     long double q = std::round( (long double) a * b / c );
-    return ( q > 9.2e18L || q < -9.2e18L ) ? 0 : (I64) q;
+    return ( q > 9.2e18L || q < -9.2e18L ) ? 0 : std::clamp( (I64) q, -FAR_AWAY, FAR_AWAY );
 #endif
 }
 

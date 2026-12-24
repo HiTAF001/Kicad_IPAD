@@ -7482,7 +7482,11 @@ extern "C" kp_board* kp_part_board( kp_part* part, double grid, char* error, siz
     kp_board* board = buildWith( [&]( kp_board& b ) { part->editor->Show( b.board, b.sch ); }, false, error, error_size );
 
     if( board )
+    {
         kp::AddPartGrid( board->mesh, grid );
+        board->stats.vertex_count = (int64_t) ( board->mesh.vertices.size() / 2 );
+        board->stats.triangle_count = (int64_t) ( board->mesh.indices.size() / 3 );
+    }
 
     return board;
 }
@@ -8016,7 +8020,18 @@ extern "C" int32_t kp_flow_solve( kp_flow* flow, const kp_board* board, int32_t 
     flow->text.clear();
     std::string text;
 
-    if( !kp::SolveCopperFlow( board->board, s, flow->result, text, [flow] { return !flow->stop; } ) )
+    bool solved = false;
+
+    try
+    {
+        solved = kp::SolveCopperFlow( board->board, s, flow->result, text, [flow] { return !flow->stop; } );
+    }
+    catch( const std::bad_alloc& )
+    {
+        text = kp::Tr( "Out of memory (the board is too large)" );
+    }
+
+    if( !solved )
     {
         flow->result = kp::FlowResult();
 

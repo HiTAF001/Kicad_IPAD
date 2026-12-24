@@ -14,6 +14,8 @@
 #ifndef NETLOOM_SEXPR_H
 #define NETLOOM_SEXPR_H
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <deque>
 #include <stdexcept>
@@ -69,6 +71,16 @@ public:
     std::vector<SNode>      nodes;
     std::deque<std::string> strings; ///< storage for unescaped strings
 };
+
+constexpr double MAX_NUMBER = 2e9;   ///< the largest number used from a file, a larger one becomes this
+constexpr double MAX_LENGTH = 22000; ///< mm; KiCad's own largest coordinate on a sheet is 21474.8
+constexpr size_t MAX_NESTING = 200;  ///< lists in lists; real files have about fifteen
+
+/// A number from a damaged file is used as if it were a sensible one.
+inline double LimitNumber( double aValue, double aLimit = MAX_NUMBER )
+{
+    return std::isnan( aValue ) ? 0.0 : std::clamp( aValue, -aLimit, aLimit );
+}
 
 /// Parse a decimal number without locale dependence. Returns aDefault on failure.
 double ParseNumber( std::string_view aText, double aDefault = 0.0, bool* aOk = nullptr );
@@ -132,17 +144,16 @@ public:
     /// k-th argument after the keyword.
     N arg( uint32_t k ) const { return child( k + 1 ); }
 
+    /// A size, a place or a factor, never beyond MAX_LENGTH. Counts and codes: integer().
     double num( uint32_t k, double aDefault = 0.0 ) const
     {
-        N a = arg( k );
-
-        if( !a.isAtom() )
-            return aDefault;
-
-        bool   ok = false;
-        double v = ParseNumber( a.text(), aDefault, &ok );
-        return ok ? v : aDefault;
+        return LimitNumber( value( k, aDefault ), MAX_LENGTH );
     }
+
+    int integer( uint32_t k, int aDefault = 0 ) const { return (int) LimitNumber( value( k, aDefault ) ); }
+
+    /// The atom itself as a number, 0 when it is none.
+    double number() const { return LimitNumber( ParseNumber( text() ), MAX_LENGTH ); }
 
     bool isNumber() const
     {
@@ -217,6 +228,18 @@ public:
     }
 
 private:
+    double value( uint32_t k, double aDefault ) const
+    {
+        N a = arg( k );
+
+        if( !a.isAtom() )
+            return aDefault;
+
+        bool   ok = false;
+        double v = ParseNumber( a.text(), aDefault, &ok );
+        return ok ? v : aDefault;
+    }
+
     const SNode& node() const { return m_pool->nodes[m_idx]; }
 
     const SPool* m_pool = nullptr;

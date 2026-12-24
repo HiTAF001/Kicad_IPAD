@@ -168,7 +168,7 @@ std::string turnedAt( const ItemTree& aTree, N aAt, double aDelta )
 {
     N           a = aAt.arg( 2 );
     bool        hasAngle = a && a.isNumber();
-    double      angle = normalizeAngle( ( hasAngle ? ParseNumber( a.text() ) : 0.0 ) + aDelta );
+    double      angle = normalizeAngle( ( hasAngle ? a.number() : 0.0 ) + aDelta );
     std::string s = "(at " + FormatNumber( aAt.num( 0 ) ) + " " + FormatNumber( aAt.num( 1 ) );
 
     if( angle != 0.0 || hasAngle )
@@ -528,7 +528,7 @@ bool FootprintItemText( const Board& aBoard, const NewFootprint& aFp, const std:
             if( N tat = c.find( "at" ) )
             {
                 N      a = tat.arg( 2 );
-                double stored = a && a.isNumber() ? ParseNumber( a.text() ) : 0.0;
+                double stored = a && a.isNumber() ? a.number() : 0.0;
                 double delta = A;
 
                 if( textKeepsUpright( c ) && normalizeAngle( stored + A ) >= 180.0 - 1e-9 )

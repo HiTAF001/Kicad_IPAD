@@ -226,7 +226,7 @@ void setAngle( std::vector<Patch>& aPatches, N aAt, int aAngle )
 
     if( a && a.isNumber() )
     {
-        if( (int) std::lround( ParseNumber( a.text() ) ) != aAngle )
+        if( (int) std::lround( a.number() ) != aAngle )
             aPatches.push_back( { a.begin(), a.end(), std::to_string( aAngle ) } );
     }
     else if( N y = aAt.arg( 1 ) )
@@ -5135,7 +5135,7 @@ bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
                             } );
 
             if( N u = tree.root.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
-                && (int) u.num( 0 ) != activeUnit )
+                && u.integer( 0 ) != activeUnit )
             {
                 patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( activeUnit ) } );
             }
@@ -5174,7 +5174,7 @@ bool SchCopyItems( SchEditTarget& t, const std::vector<SchItemRef>& aItems, doub
                         setString( patches, r.arg( 0 ), activeRef );
 
                     if( N u = matchedPath.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
-                        && (int) u.num( 0 ) != activeUnit )
+                        && u.integer( 0 ) != activeUnit )
                     {
                         patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( activeUnit ) } );
                     }
@@ -5287,7 +5287,7 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
 
             if( h == "version" )
             {
-                clipVersion = (int) tree.root.num( 0, clipVersion );
+                clipVersion = tree.root.integer( 0, clipVersion );
             }
             else if( h == "lib_symbols" )
             {
@@ -5557,12 +5557,12 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
             ps.canonLibId = canonicalLibIdFromTree( tree.root );
 
             if( N u = tree.root.find( "unit" ) )
-                ps.unit = std::max( 1, (int) u.num( 0, 1 ) );
+                ps.unit = std::max( 1, u.integer( 0, 1 ) );
 
             if( N bs = tree.root.find( "body_style" ) )
-                ps.bodyStyle = std::max( 1, (int) bs.num( 0, 1 ) );
+                ps.bodyStyle = std::max( 1, bs.integer( 0, 1 ) );
             else if( N cv = tree.root.find( "convert" ) )
-                ps.bodyStyle = std::max( 1, (int) cv.num( 0, 1 ) );
+                ps.bodyStyle = std::max( 1, cv.integer( 0, 1 ) );
 
             if( N at = tree.root.find( "at" ) )
             {
@@ -5627,7 +5627,7 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
                         ps.origRef = std::string( r.str( 0 ) );
 
                     if( N u = matched.find( "unit" ) )
-                        ps.unit = std::max( 1, (int) u.num( 0, ps.unit ) );
+                        ps.unit = std::max( 1, u.integer( 0, ps.unit ) );
 
                     matched.each( "variant",
                                   [&]( N v )
@@ -5879,7 +5879,7 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
                                 } );
 
                 if( N u = tree.root.find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
-                    && (int) u.num( 0 ) != ps.unit )
+                    && u.integer( 0 ) != ps.unit )
                 {
                     patches.push_back( { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( ps.unit ) } );
                 }
@@ -5914,7 +5914,7 @@ int SchPasteItems( SchEditTarget& t, const char* aText, size_t aLength, double a
                             setString( patches, r.arg( 0 ), entries[0].reference );
 
                         if( N u = paths[0].find( "unit" ); u && u.arg( 0 ) && u.arg( 0 ).isNumber()
-                            && (int) u.num( 0 ) != entries[0].unit )
+                            && u.integer( 0 ) != entries[0].unit )
                         {
                             patches.push_back(
                                     { u.arg( 0 ).begin(), u.arg( 0 ).end(), std::to_string( entries[0].unit ) } );

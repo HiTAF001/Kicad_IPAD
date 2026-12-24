@@ -952,6 +952,7 @@
 "The file does not start with a KiCad S-expression" = "Dosya bir KiCad S-ifadesiyle başlamıyor";
 "Unexpected end of file" = "Beklenmeyen dosya sonu";
 "Unclosed parenthesis" = "Kapanmamış parantez";
+"Too many parentheses inside each other" = "İç içe çok fazla parantez var";
 "Unclosed quote" = "Kapanmamış tırnak";
 "Too many tracks would have to be pushed aside" = "Çok fazla pistin kenara itilmesi gerekirdi";
 "The track of {0} in the way cannot be pushed aside" = "{0} ağının pisti yolu kapatıyor ve kenara itilemiyor";

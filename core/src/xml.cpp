@@ -379,6 +379,9 @@ void XmlReader::openTag( std::vector<XmlNode*>& aStack, XmlNode& aRoot, bool& aH
 
     if( !selfClosing )
         aStack.push_back( placed );
+
+    if( aStack.size() > MAX_NESTING )
+        fail( "too many elements inside each other" );
 }
 
 

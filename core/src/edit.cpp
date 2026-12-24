@@ -148,7 +148,7 @@ Patch rewriteAt( const ItemTree& t, N at, const Pt* aNewPos, const double* aDelt
     double      x = at.num( 0 ), y = at.num( 1 );
     N           a = at.arg( 2 );
     bool        hasAngle = a && a.isNumber();
-    double      angle = hasAngle ? ParseNumber( a.text() ) : 0.0;
+    double      angle = hasAngle ? a.number() : 0.0;
     std::string extra;
 
     for( N c = hasAngle ? a.next() : at.arg( 2 ); c; c = c.next() )
@@ -887,7 +887,7 @@ bool RotateFootprint( EditTarget& t, int aFp, double deg, std::string& err )
                                 return;
 
                             N    a = at.arg( 2 );
-                            double stored = a && a.isNumber() ? ParseNumber( a.text() ) : 0.0;
+                            double stored = a && a.isNumber() ? a.number() : 0.0;
                             double delta = affine ? 0.0 : deg;
                             double board = normalizeAngle( affine ? stored + newOrientation : stored + deg );
 
@@ -1331,7 +1331,7 @@ static void flipDimensionNode( const Board& aBoard, const ItemTree& aTree, N aDi
             Pt     p = aMirror( Pt( at.num( 0 ), at.num( 1 ) ) );
             N      a = at.arg( 2 );
             bool   hasAngle = a && a.isNumber();
-            double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
+            double oldA = hasAngle ? a.number() : 0.0;
             double newA = aLeftRight ? -oldA : 180.0 - oldA;
             aPatches.push_back( rewriteAtSetAngle( aTree, at, &p, newA, hasAngle ) );
         }
@@ -1364,7 +1364,7 @@ bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt&
     if( N at = tree.root.find( "at" ) )
     {
         N a = at.arg( 2 );
-        oldFpAngle = ( a && a.isNumber() ) ? ParseNumber( a.text() ) : 0.0;
+        oldFpAngle = ( a && a.isNumber() ) ? a.number() : 0.0;
         newFpAngle = normalizeAngle( lr ? 180.0 - oldFpAngle : -oldFpAngle );
         Pt newPos = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
         patches.push_back( rewriteAtSetAngle( tree, at, &newPos, newFpAngle, false ) );
@@ -1425,7 +1425,7 @@ bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt&
                 Pt     newLocal( tat.num( 0 ), -tat.num( 1 ) );
                 N      a = tat.arg( 2 );
                 bool   hasAngle = a && a.isNumber();
-                double stored = hasAngle ? ParseNumber( a.text() ) : 0.0;
+                double stored = hasAngle ? a.number() : 0.0;
                 double boardOld = affine ? normalizeAngle( stored + oldFpAngle ) : stored;
                 double boardNew = normalizeAngle( lr ? -boardOld : 180.0 - boardOld );
 
@@ -1480,7 +1480,7 @@ bool FlipFootprintText( const Board& aBoard, const std::string& aBody, const Pt&
             {
                 Pt     newLocal( pat.num( 0 ), -pat.num( 1 ) );
                 N      a = pat.arg( 2 );
-                double oldA = ( a && a.isNumber() ) ? ParseNumber( a.text() ) : 0.0;
+                double oldA = ( a && a.isNumber() ) ? a.number() : 0.0;
                 double newA = lr ? 180.0 - oldA : -oldA;
                 patches.push_back( rewriteAtSetAngle( tree, pat, &newLocal, newA, false ) );
             }
@@ -1589,7 +1589,7 @@ bool flipNonFootprintItem( EditTarget& t, int aDoc, const std::string& aLabel, c
             Pt     p = mirror( Pt( at.num( 0 ), at.num( 1 ) ) );
             N      a = at.arg( 2 );
             bool   hasAngle = a && a.isNumber();
-            double oldA = hasAngle ? ParseNumber( a.text() ) : 0.0;
+            double oldA = hasAngle ? a.number() : 0.0;
             double newA = aLeftRight ? -oldA : 180.0 - oldA;
             patches.push_back( rewriteAtSetAngle( tree, at, &p, newA, hasAngle ) );
         }
@@ -3981,7 +3981,7 @@ void collectNetCodes( N aNode, std::set<int>& aCodes )
 
             if( a0 && a0.isNumber() )
             {
-                int code = (int) c.num( 0, 0 );
+                int code = c.integer( 0, 0 );
 
                 if( code > 0 )
                     aCodes.insert( code );
@@ -4031,7 +4031,7 @@ std::string resolveNetName( N aOwner, N aNetNode, const std::unordered_map<int, 
         if( N a1 = aNetNode.arg( 1 ) )
             return std::string( a1.text() );
 
-        int code = (int) aNetNode.num( 0, 0 );
+        int code = aNetNode.integer( 0, 0 );
 
         if( code <= 0 )
             return {};
@@ -4459,7 +4459,7 @@ void parseClipLayers( N aLayersNode, int aClipVersion, std::unordered_map<std::s
         if( !c.isList() || c.size() < 2 )
             continue;
 
-        int         id = (int) ParseNumber( c.child( 0 ).text(), -1 );
+        int         id = (int) LimitNumber( ParseNumber( c.child( 0 ).text(), -1 ) );
         std::string name( c.child( 1 ).text() );
         Layer       L;
 
@@ -4664,12 +4664,12 @@ int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, dou
 
                 if( h == "version" )
                 {
-                    clipVersion = (int) tree.root.num( 0, clipVersion );
+                    clipVersion = tree.root.integer( 0, clipVersion );
                 }
                 else if( h == "net" )
                 {
                     if( tree.root.arg( 0 ) && tree.root.arg( 0 ).isNumber() )
-                        clipNets[(int) tree.root.num( 0 )] = std::string( tree.root.str( 1 ) );
+                        clipNets[tree.root.integer( 0 )] = std::string( tree.root.str( 1 ) );
                 }
                 else if( h == "layers" )
                 {
@@ -4694,7 +4694,7 @@ int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, dou
             }
 
             if( N v = root.find( "version" ) )
-                clipVersion = (int) v.num( 0, clipVersion );
+                clipVersion = v.integer( 0, clipVersion );
 
             rawItems.emplace_back( aText + root.begin(), root.end() - root.begin() );
         }
@@ -4740,7 +4740,7 @@ int PasteItems( EditTarget& t, const char* aText, size_t aLength, double aX, dou
                 continue;
 
             ItemTree tree( body );
-            int      c = (int) tree.root.num( 0, -1 );
+            int      c = tree.root.integer( 0, -1 );
 
             if( c >= 0 )
             {
@@ -5408,7 +5408,7 @@ bool readText( const Board& b, N aNode, TextProps& p )
     p.text = std::string( value.text() );
     p.layer = layerNamed( b, layer.str( 0 ) );
     p.knockout = layer.hasAtom( "knockout" );
-    p.angle = angle && angle.isNumber() ? ParseNumber( angle.text() ) : 0.0;
+    p.angle = angle && angle.isNumber() ? angle.number() : 0.0;
     p.visible = !( aNode.hasAtom( "hide" ) || aNode.flag( "hide" ) );
 
     if( N font = effects.find( "font" ) )

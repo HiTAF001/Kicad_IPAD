@@ -173,7 +173,7 @@ PageSettings ReadPageSettings( const Document& aDoc )
             else if( k == "company" )
                 p.company = std::string( c.str( 0 ) );
             else if( k == "comment" && c.num( 0 ) >= 1 && c.num( 0 ) <= 9 )
-                p.comments[(size_t) c.num( 0 ) - 1] = std::string( c.str( 1 ) );
+                p.comments[(size_t) c.integer( 0 ) - 1] = std::string( c.str( 1 ) );
         }
     }
 

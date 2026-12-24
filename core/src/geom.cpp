@@ -264,12 +264,19 @@ double PrimDistance( const Prim& A, const Prim& B )
 }
 
 
+/// The column or row of a place, the nearest one for a place outside
+static int cellAt( double aOffset, double aCell, int aCount )
+{
+    return (int) std::clamp( std::floor( aOffset / aCell ), 0.0, (double) aCount - 1 );
+}
+
+
 void PrimGrid::Build( const std::vector<Prim>& prims, const BBox& box )
 {
     double w = std::max( 1e-3, box.maxX - box.minX ), h = std::max( 1e-3, box.maxY - box.minY );
     cell = std::max( 0.05, std::sqrt( w * h / (double) std::max<size_t>( 1, prims.size() ) ) * 1.5 );
-    nx = std::max( 1, std::min( 1024, (int) std::ceil( w / cell ) ) );
-    ny = std::max( 1, std::min( 1024, (int) std::ceil( h / cell ) ) );
+    nx = (int) std::clamp( std::ceil( w / cell ), 1.0, 1024.0 );
+    ny = (int) std::clamp( std::ceil( h / cell ), 1.0, 1024.0 );
     cell = std::max( w / nx, h / ny );
     x0 = box.minX;
     y0 = box.minY;
@@ -278,10 +285,8 @@ void PrimGrid::Build( const std::vector<Prim>& prims, const BBox& box )
     for( size_t i = 0; i < prims.size(); ++i )
     {
         const BBox& b = prims[i].box;
-        int         cx0 = std::clamp( (int) ( ( b.minX - x0 ) / cell ), 0, nx - 1 );
-        int         cx1 = std::clamp( (int) ( ( b.maxX - x0 ) / cell ), 0, nx - 1 );
-        int         cy0 = std::clamp( (int) ( ( b.minY - y0 ) / cell ), 0, ny - 1 );
-        int         cy1 = std::clamp( (int) ( ( b.maxY - y0 ) / cell ), 0, ny - 1 );
+        const int   cx0 = cellAt( b.minX - x0, cell, nx ), cx1 = cellAt( b.maxX - x0, cell, nx );
+        const int   cy0 = cellAt( b.minY - y0, cell, ny ), cy1 = cellAt( b.maxY - y0, cell, ny );
 
         for( int y = cy0; y <= cy1; ++y )
         {
@@ -295,10 +300,8 @@ void PrimGrid::Build( const std::vector<Prim>& prims, const BBox& box )
 void PrimGrid::Query( const BBox& b, std::vector<int>& out ) const
 {
     out.clear();
-    int cx0 = std::clamp( (int) std::floor( ( b.minX - x0 ) / cell ), 0, nx - 1 );
-    int cx1 = std::clamp( (int) std::floor( ( b.maxX - x0 ) / cell ), 0, nx - 1 );
-    int cy0 = std::clamp( (int) std::floor( ( b.minY - y0 ) / cell ), 0, ny - 1 );
-    int cy1 = std::clamp( (int) std::floor( ( b.maxY - y0 ) / cell ), 0, ny - 1 );
+    const int cx0 = cellAt( b.minX - x0, cell, nx ), cx1 = cellAt( b.maxX - x0, cell, nx );
+    const int cy0 = cellAt( b.minY - y0, cell, ny ), cy1 = cellAt( b.maxY - y0, cell, ny );
 
     if( b.maxX < x0 || b.maxY < y0 || b.minX > x0 + nx * cell || b.minY > y0 + ny * cell )
         return;

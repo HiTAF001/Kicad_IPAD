@@ -951,6 +951,7 @@ This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pc
 The file does not start with a KiCad S-expression	파일이 KiCad S-식으로 시작하지 않습니다
 Unexpected end of file	예기치 않은 파일 끝
 Unclosed parenthesis	닫히지 않은 괄호
+Too many parentheses inside each other	괄호가 너무 깊이 중첩되었습니다
 Unclosed quote	닫히지 않은 따옴표
 Too many tracks would have to be pushed aside	밀어내야 할 트랙이 너무 많습니다
 The track of {0} in the way cannot be pushed aside	{0} 트랙이 방해되어 밀어낼 수 없습니다

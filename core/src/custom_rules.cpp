@@ -254,7 +254,17 @@ private:
 
     std::unique_ptr<Expr> unary()
     {
+        // brackets and "!" inside each other: deeper than anyone writes them
+        struct DEPTH
+        {
+            size_t& n;
+            ~DEPTH() { --n; }
+        } depth{ ++m_depth };
+
         skip();
+
+        if( m_depth > MAX_NESTING )
+            throw unreadable( m_s.substr( m_i, 12 ) );
 
         if( m_i < m_s.size() && m_s[m_i] == '!' && ( m_i + 1 >= m_s.size() || m_s[m_i + 1] != '=' ) )
         {
@@ -313,7 +323,7 @@ private:
 
             auto e = std::make_unique<Expr>();
             e->op = Expr::NUMBER;
-            e->num = std::atof( m_s.substr( m_i, end - m_i ).c_str() );
+            e->num = LimitNumber( std::atof( m_s.substr( m_i, end - m_i ).c_str() ) );
 
             if( std::isalpha( (unsigned char) m_s[end - 1] ) )
                 throw NotHandled( Tr( "number with a unit in a condition" ) );
@@ -380,6 +390,7 @@ private:
 
     const std::string& m_s;
     size_t             m_i = 0;
+    size_t             m_depth = 0; ///< brackets and "!" that are open
 };
 
 
@@ -529,7 +540,7 @@ bool parseLength( std::string_view aText, double& aMm )
     if( end == 0 )
         return false;
 
-    const double      v = std::atof( t.substr( 0, end ).c_str() );
+    const double      v = LimitNumber( std::atof( t.substr( 0, end ).c_str() ), MAX_LENGTH );
     const std::string unit = t.substr( end );
 
     if( unit.empty() || unit == "mm" )

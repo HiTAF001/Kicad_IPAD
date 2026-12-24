@@ -12,6 +12,7 @@
 
 #include "i18n.h"
 #include "json.h"
+#include "sexpr.h"
 
 #include <algorithm>
 #include <cctype>
@@ -2663,7 +2664,7 @@ ErcSettings ResolveErcSettings( const char* aProject, size_t aProjectLen )
     JValue      root;
     std::string err;
 
-    if( !ParseJson( aProject, aProjectLen, root, err ) )
+    if( !ParseJson( aProject, aProjectLen, root, err, MAX_NUMBER ) )
         return S;
 
     // Schematic connection grid size (in mils, default 50 mil = 1.27 mm; 0 disables off-grid check)

@@ -952,6 +952,7 @@
 "The file does not start with a KiCad S-expression" = "Tiedosto ei ala KiCadin S-lausekkeella";
 "Unexpected end of file" = "Odottamaton tiedoston loppu";
 "Unclosed parenthesis" = "Sulkematon sulkumerkki";
+"Too many parentheses inside each other" = "Liian monta sisäkkäistä sulkua";
 "Unclosed quote" = "Sulkematon lainausmerkki";
 "Too many tracks would have to be pushed aside" = "Liian monta johdinta pitäisi työntää sivuun";
 "The track of {0} in the way cannot be pushed aside" = "{0}:n johdin on tiellä eikä sitä voi työntää sivuun";

@@ -9,6 +9,7 @@
 #include "fpgen.h"
 #include "i18n.h"
 #include "json.h"
+#include "sexpr.h"
 #include "sexpr_out.h"
 
 #include <algorithm>
@@ -1974,7 +1975,7 @@ bool ParsePackageSpec( const std::string& aJson, PackageSpec& aSpec, std::string
     JValue      root;
     std::string err;
 
-    if( !ParseJson( aJson.data(), aJson.size(), root, err ) || !root.IsObject() )
+    if( !ParseJson( aJson.data(), aJson.size(), root, err, MAX_LENGTH ) || !root.IsObject() )
     {
         aError = TrF( "Not a valid package description: {0}", { err.empty() ? std::string( "JSON" ) : err } );
         return false;

@@ -255,7 +255,7 @@ bool ParseSymbolSpec( const std::string& aJson, SymbolSpec& aSpec, std::string& 
     JValue      root;
     std::string err;
 
-    if( !ParseJson( aJson.data(), aJson.size(), root, err ) || !root.IsObject() )
+    if( !ParseJson( aJson.data(), aJson.size(), root, err, MAX_NUMBER ) || !root.IsObject() )
     {
         aError = TrF( "Not a valid symbol description: {0}", { err.empty() ? std::string( "JSON" ) : err } );
         return false;
@@ -717,7 +717,7 @@ bool PutSymbolsInLibrary( const std::string& aLibrary, const std::string& aSymbo
         // a library older than the KiCad 9 format takes the newer version number
         N version = base.root.find( "version" );
 
-        if( version && version.num( 0 ) < kSymbolVersion )
+        if( version && version.integer( 0 ) < kSymbolVersion )
             patches.push_back( { version.arg( 0 ).begin(), version.arg( 0 ).end(), std::to_string( kSymbolVersion ) } );
 
         aOut = applyPatches( lib, patches );

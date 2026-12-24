@@ -12,6 +12,7 @@
 #include "i18n.h"
 #include "outline.h"
 #include "json.h"
+#include "sexpr.h"
 #include "pick.h"
 
 #include <algorithm>
@@ -214,7 +215,7 @@ DesignRules ResolveRules( const Board& b, const char* aProject, size_t aProjectL
         JValue      root;
         std::string err;
 
-        if( !ParseJson( aProject, aProjectLen, root, err ) )
+        if( !ParseJson( aProject, aProjectLen, root, err, MAX_NUMBER ) )
         {
             aNote = TrF( "The project file could not be read ({0}); using the board's own rules.", { err } );
         }

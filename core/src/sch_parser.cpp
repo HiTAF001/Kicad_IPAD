@@ -248,6 +248,8 @@ double arcSweep( const Pt& s, const Pt& m, const Pt& e, const Pt& c )
     return toMid <= ccw ? ccw : ccw - 2 * SCH_PI;
 }
 
+constexpr int MAX_UNITS = 1000; ///< of a symbol; more come only from a damaged name
+
 /// Mid point of the arc from s to e around c going the short way (or the long way).
 Pt arcMid( const Pt& s, const Pt& e, const Pt& c, bool aShort )
 {
@@ -324,7 +326,7 @@ private:
         std::string_view k = n.head();
 
         if( k == "version" )
-            m_s.version = (int) n.num( 0 );
+            m_s.version = n.integer( 0 );
         else if( k == "generator" )
             m_s.generator = S( n.str( 0 ) );
         else if( k == "generator_version" )
@@ -420,7 +422,7 @@ private:
                             in.reference = S( r.str( 0 ) );
 
                         if( N u = p.find( "unit" ) )
-                            in.unit = (int) u.num( 0, 1 );
+                            in.unit = u.integer( 0, 1 );
 
                         if( N v = p.find( "value" ) )
                             in.value = S( v.str( 0 ) );
@@ -490,7 +492,7 @@ private:
                 t.company = S( c.str( 0 ) );
             else if( k == "comment" )
             {
-                int i = (int) c.num( 0 );
+                int i = c.integer( 0 );
 
                 if( i >= 1 && i <= 9 )
                     t.comments[(size_t) i - 1] = S( c.str( 1 ) );
@@ -575,8 +577,8 @@ private:
 
                     if( v != std::string::npos )
                     {
-                        unit = std::atoi( name.c_str() + v + 1 );
-                        style = std::atoi( name.c_str() + u + 1 );
+                        unit = std::clamp( std::atoi( name.c_str() + v + 1 ), 0, MAX_UNITS );
+                        style = std::clamp( std::atoi( name.c_str() + u + 1 ), 0, MAX_UNITS );
                     }
                 }
 
@@ -865,9 +867,9 @@ private:
                 }
             }
             else if( k == "unit" )
-                s.unit = std::max( 1, (int) c.num( 0, 1 ) );
+                s.unit = std::max( 1, c.integer( 0, 1 ) );
             else if( k == "convert" || k == "body_style" )
-                s.bodyStyle = std::max( 1, (int) c.num( 0, 1 ) );
+                s.bodyStyle = std::max( 1, c.integer( 0, 1 ) );
             else if( k == "in_bom" )
                 s.inBom = n.flag( "in_bom", true );
             else if( k == "on_board" )
@@ -905,7 +907,7 @@ private:
                                                in.reference = S( r.str( 0 ) );
 
                                            if( N u = p.find( "unit" ) )
-                                               in.unit = (int) u.num( 0, 1 );
+                                               in.unit = u.integer( 0, 1 );
 
                                            s.instances.push_back( in );
                                        } );

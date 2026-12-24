@@ -2155,7 +2155,7 @@ bool ApplyPcbUpdate( EditTarget& aTarget, const PcbUpdate& aPlan, std::string& a
             continue;
 
         ItemTree tree( body );
-        decls.push_back( { i, (int) tree.root.num( 0, -1 ), std::string( tree.root.str( 1 ) ) } );
+        decls.push_back( { i, tree.root.integer( 0, -1 ), std::string( tree.root.str( 1 ) ) } );
         lastDecl = i;
         maxCode = std::max( maxCode, decls.back().code );
     }

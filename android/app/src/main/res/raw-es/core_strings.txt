@@ -951,6 +951,7 @@ This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pc
 The file does not start with a KiCad S-expression	El archivo no empieza con una expresión S de KiCad
 Unexpected end of file	Fin de archivo inesperado
 Unclosed parenthesis	Paréntesis sin cerrar
+Too many parentheses inside each other	Demasiados paréntesis anidados
 Unclosed quote	Comillas sin cerrar
 Too many tracks would have to be pushed aside	Habría que apartar demasiadas pistas
 The track of {0} in the way cannot be pushed aside	La pista de {0} estorba y no se puede apartar

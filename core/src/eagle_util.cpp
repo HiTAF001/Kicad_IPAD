@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "eagle_util.h"
+#include "sexpr.h"
 
 #include <algorithm>
 #include <cctype>
@@ -37,7 +38,8 @@ double LengthNm( const std::string& aValue )
     if( !std::isdigit( (unsigned char) *p ) && !( *p == '.' && std::isdigit( (unsigned char) p[1] ) ) )
         return 0.0;
 
-    long long integer = 0;
+    const double limit = MAX_LENGTH * NM_PER_MM;
+    long long    integer = 0;
 
     while( std::isdigit( (unsigned char) *p ) )
     {
@@ -47,7 +49,7 @@ double LengthNm( const std::string& aValue )
         ++p;
     }
 
-    double value = (double) integer * unit;
+    double value = LimitNumber( (double) integer * unit, limit );
 
     if( *p == '.' )
     {
@@ -69,7 +71,7 @@ double LengthNm( const std::string& aValue )
         if( *p == 'e' || *p == 'E' )
         {
             // not written by Eagle, but read it anyway
-            return std::strtod( aValue.c_str(), nullptr ) * unit;
+            return LimitNumber( std::strtod( aValue.c_str(), nullptr ) * unit, limit );
         }
 
         long long scale = 1;
@@ -82,7 +84,7 @@ double LengthNm( const std::string& aValue )
     }
     else if( *p == 'e' || *p == 'E' )
     {
-        return std::strtod( aValue.c_str(), nullptr ) * unit;
+        return LimitNumber( std::strtod( aValue.c_str(), nullptr ) * unit, limit );
     }
 
     return negative ? -value : value;
@@ -105,7 +107,7 @@ double AttrDouble( const XmlNode& aNode, const char* aName, double aDefault )
 
     char*  end = nullptr;
     double d = std::strtod( v->c_str(), &end );
-    return end == v->c_str() ? aDefault : d;
+    return end == v->c_str() ? aDefault : LimitNumber( d );
 }
 
 
@@ -118,7 +120,7 @@ int AttrInt( const XmlNode& aNode, const char* aName, int aDefault )
 
     char* end = nullptr;
     long  n = std::strtol( v->c_str(), &end, 10 );
-    return end == v->c_str() ? aDefault : (int) n;
+    return end == v->c_str() ? aDefault : (int) LimitNumber( (double) n );
 }
 
 
@@ -148,7 +150,7 @@ Rot ParseRot( const std::string& aText )
         ++i;
 
     if( i < aText.size() )
-        r.degrees = std::strtod( aText.c_str() + i, nullptr );
+        r.degrees = LimitNumber( std::strtod( aText.c_str() + i, nullptr ) );
 
     return r;
 }

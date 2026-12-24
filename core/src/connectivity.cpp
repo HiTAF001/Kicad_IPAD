@@ -757,6 +757,8 @@ void Solver::uniteTouching( const std::vector<int>& aIds, bool aIslands )
 {
     const double CELL = 2.0;
     std::unordered_map<uint64_t, std::vector<int>> grid;
+    std::vector<int>                               large; ///< too large for the grid, metres long
+    double                                         room = 8e6;
 
     auto cellKey = []( int64_t x, int64_t y )
     { return ( (uint64_t) ( x & 0xFFFFFFFF ) << 32 ) | (uint64_t) ( y & 0xFFFFFFFF ); };
@@ -767,12 +769,37 @@ void Solver::uniteTouching( const std::vector<int>& aIds, bool aIslands )
         int64_t     x0 = (int64_t) std::floor( bb.minX / CELL ), x1 = (int64_t) std::floor( bb.maxX / CELL );
         int64_t     y0 = (int64_t) std::floor( bb.minY / CELL ), y1 = (int64_t) std::floor( bb.maxY / CELL );
 
+        const double cells = (double) ( x1 - x0 + 1 ) * (double) ( y1 - y0 + 1 );
+
+        if( cells > 250000 || cells > room )
+        {
+            large.push_back( id );
+            continue;
+        }
+
+        room -= cells;
+
         for( int64_t x = x0; x <= x1; ++x )
         {
             for( int64_t y = y0; y <= y1; ++y )
                 grid[cellKey( x, y )].push_back( id );
         }
     }
+
+    auto test = [&]( int a, int b )
+    {
+        const CItem& A = m_items[(size_t) a];
+        const CItem& B = m_items[(size_t) b];
+
+        if( A.bb.maxX < B.bb.minX || B.bb.maxX < A.bb.minX || A.bb.maxY < B.bb.minY || B.bb.maxY < A.bb.minY )
+            return;
+
+        if( aIslands && A.type == C_PAD && B.type == C_PAD && netOf( A ) != netOf( B ) )
+            return;
+
+        if( touches( A, B ) )
+            unite( a, b );
+    };
 
     std::unordered_set<uint64_t> tested;
 
@@ -791,24 +818,18 @@ void Solver::uniteTouching( const std::vector<int>& aIds, bool aIslands )
 
                 uint64_t pk = ( (uint64_t) std::min( a, b ) << 32 ) | (uint64_t) std::max( a, b );
 
-                if( !tested.insert( pk ).second )
-                    continue;
-
-                const CItem& A = m_items[(size_t) a];
-                const CItem& B = m_items[(size_t) b];
-
-                if( A.bb.maxX < B.bb.minX || B.bb.maxX < A.bb.minX || A.bb.maxY < B.bb.minY
-                    || B.bb.maxY < A.bb.minY )
-                {
-                    continue;
-                }
-
-                if( aIslands && A.type == C_PAD && B.type == C_PAD && netOf( A ) != netOf( B ) )
-                    continue;
-
-                if( touches( A, B ) )
-                    unite( a, b );
+                if( tested.insert( pk ).second )
+                    test( a, b );
             }
+        }
+    }
+
+    for( int a : large )
+    {
+        for( int b : aIds )
+        {
+            if( a != b && find( a ) != find( b ) )
+                test( a, b );
         }
     }
 }

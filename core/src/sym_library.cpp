@@ -254,7 +254,7 @@ std::string Tokens::str( size_t k ) const
 
 double Tokens::num( size_t k ) const
 {
-    return k + 1 < kids.size() ? ParseNumber( kids[k + 1].text ) : 0.0;
+    return k + 1 < kids.size() ? LimitNumber( ParseNumber( kids[k + 1].text ), MAX_LENGTH ) : 0.0;
 }
 
 
@@ -359,7 +359,7 @@ SymbolLibrary::SymbolLibrary( std::string aText ) :
     {
         if( item.head() == "version" )
         {
-            m_version = (int) item.num( 0 );
+            m_version = item.integer( 0 );
         }
         else if( item.head() == "symbol" )
         {

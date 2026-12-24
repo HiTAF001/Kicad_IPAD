@@ -323,7 +323,7 @@ void BoardConverter::loadRules( const XmlNode* aRules )
 
         std::string n = p.Get( "name" );
         std::string v = p.Get( "value" );
-        double      d = std::strtod( v.c_str(), nullptr );
+        double      d = LimitNumber( std::strtod( v.c_str(), nullptr ) );
 
         if( n == "psElongationLong" )
             m_rules.psElongationLong = (int) d;

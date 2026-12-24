@@ -339,7 +339,12 @@ void StrokeFont::layoutLines( const std::string& aUtf8, const TextLayout& L, std
     if( aUtf8.empty() )
         return;
 
-    std::u32string all = DecodeUtf8( aUtf8 );
+    // a text of a damaged file may be as long as the file
+    constexpr size_t MAX_DRAWN = 20000;
+    std::u32string   all = DecodeUtf8( aUtf8 );
+
+    if( all.size() > MAX_DRAWN )
+        all.resize( MAX_DRAWN );
 
     // split lines
     std::vector<std::u32string> lines;

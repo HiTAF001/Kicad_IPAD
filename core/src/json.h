@@ -49,8 +49,9 @@ struct JValue
     bool   IsString() const { return type == STR; }
 };
 
-/// Parse UTF-8 JSON. Returns false (with a message) on malformed input.
-bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError );
+/// Parse UTF-8 JSON. Returns false (with a message) on malformed input. Numbers beyond aLimit become
+/// aLimit: a file from outside may hold any.
+bool ParseJson( const char* aData, size_t aLen, JValue& aOut, std::string& aError, double aLimit = 1e300 );
 
 /// A JSON string with its quotes.
 std::string JsonQuoted( const std::string& aText );

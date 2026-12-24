@@ -9,6 +9,7 @@
 
 #include "impedance_rules.h"
 #include "impedance.h"
+#include "sexpr.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -222,7 +223,7 @@ std::vector<ImpedanceClass> ReadImpedanceRules( const std::string& aDru )
                 continue;
 
             const std::string key = kv.substr( 0, eq );
-            const double      v = std::strtod( kv.c_str() + eq + 1, nullptr );
+            const double      v = LimitNumber( std::strtod( kv.c_str() + eq + 1, nullptr ) );
 
             if( key == "z0" )
                 c.z0 = v;

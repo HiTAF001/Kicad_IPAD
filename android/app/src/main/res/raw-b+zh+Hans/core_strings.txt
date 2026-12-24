@@ -951,6 +951,7 @@ This is a ZIP archive. Open it in the Files app first, then choose the .kicad_pc
 The file does not start with a KiCad S-expression	文件不是以 KiCad S 表达式开头
 Unexpected end of file	意外的文件结尾
 Unclosed parenthesis	括号未闭合
+Too many parentheses inside each other	括号嵌套过深
 Unclosed quote	引号未闭合
 Too many tracks would have to be pushed aside	需要推开的走线太多
 The track of {0} in the way cannot be pushed aside	{0}的走线挡路，无法推开

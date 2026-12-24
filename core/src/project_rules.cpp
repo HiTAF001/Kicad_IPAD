@@ -10,6 +10,7 @@
  */
 #include "project_rules.h"
 #include "i18n.h"
+#include "sexpr.h"
 
 #include <algorithm>
 #include <cmath>
@@ -426,7 +427,7 @@ private:
         aOut.end = pos();
         std::string tmp( s, m_p );
         char*       e = nullptr;
-        aOut.n = std::strtod( tmp.c_str(), &e );
+        aOut.n = LimitNumber( std::strtod( tmp.c_str(), &e ) );
         aOut.type = JNode::NUM;
         return e && *e == '\0';
     }

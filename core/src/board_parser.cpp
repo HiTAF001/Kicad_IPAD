@@ -387,7 +387,7 @@ double normalizeDeg( double a )
 /// (zone_connect 0..3) of a pad or footprint
 PadConnection padConnection( N aNode )
 {
-    int v = (int) aNode.num( 0, -1 );
+    int v = aNode.integer( 0, -1 );
     return v >= 0 && v <= 3 ? (PadConnection) v : PadConnection::INHERITED;
 }
 
@@ -555,7 +555,7 @@ int BoardParser::netRef( N aNetNode )
         return idx;
     }
 
-    int  number = (int) a0.text().empty() ? 0 : (int) ParseNumber( a0.text() );
+    int  number = (int) a0.text().empty() ? 0 : (int) LimitNumber( ParseNumber( a0.text() ) );
     auto it = m_board.netByNumber.find( number );
 
     if( it != m_board.netByNumber.end() )
@@ -663,7 +663,7 @@ void BoardParser::Parse( const char* aData, size_t aLen )
         {
             if( h == "version" )
             {
-                m_version = (int) item.num( 0 );
+                m_version = item.integer( 0 );
                 m_board.version = m_version;
             }
             else if( h == "generator" )
@@ -776,7 +776,7 @@ void BoardParser::parseLayers( N aNode )
         if( !c.isList() || c.size() < 2 )
             continue;
 
-        int         id = (int) ParseNumber( c.child( 0 ).text(), -1 );
+        int         id = (int) LimitNumber( ParseNumber( c.child( 0 ).text(), -1 ) );
         std::string name( c.child( 1 ).text() );
         std::string user = c.size() >= 4 ? std::string( c.child( 3 ).text() ) : std::string();
 
@@ -823,7 +823,7 @@ void BoardParser::parseLayers( N aNode )
 void BoardParser::parseNetDecl( N aNode )
 {
     // (net N "name")
-    int         number = (int) aNode.num( 0 );
+    int         number = aNode.integer( 0 );
     std::string name( aNode.str( 1 ) );
 
     m_board.netTable = true;
@@ -1524,7 +1524,7 @@ void BoardParser::parseText( N aNode, int aFootprint, const FpXform& aXf, bool a
 
             if( a && a.isNumber() )
             {
-                t.angle = a.isNumber() ? ParseNumber( a.text() ) : 0.0;
+                t.angle = a.isNumber() ? a.number() : 0.0;
                 hasAngle = true;
             }
 
@@ -2090,7 +2090,7 @@ void BoardParser::parsePad( N aNode, int aFootprint, const FpXform& aXf )
 
             if( a && a.isNumber() )
             {
-                p.angle = ParseNumber( a.text() );
+                p.angle = a.number();
                 hasAngle = true;
             }
         }
@@ -2108,12 +2108,12 @@ void BoardParser::parsePad( N aNode, int aFootprint, const FpXform& aXf )
 
             if( a && a.isNumber() )
             {
-                dx = ParseNumber( a.text() );
+                dx = a.number();
                 a = a.next();
             }
 
             if( a && a.isNumber() )
-                dy = ParseNumber( a.text() );
+                dy = a.number();
             else
                 dy = dx;
 
@@ -2443,7 +2443,7 @@ void BoardParser::parseZoneFill( N aNode, Zone& aZone )
             aZone.smoothingRadius = c.num( 0 );
         else if( k == "island_removal_mode" )
         {
-            int mode = (int) c.num( 0, 0 );
+            int mode = c.integer( 0, 0 );
             aZone.islands = mode == 1 ? Zone::Islands::NEVER : mode == 2 ? Zone::Islands::BELOW_AREA : Zone::Islands::ALWAYS;
         }
         else if( k == "island_area_min" )
@@ -2455,7 +2455,7 @@ void BoardParser::parseZoneFill( N aNode, Zone& aZone )
         else if( k == "hatch_orientation" )
             aZone.hatchAngle = c.num( 0 );
         else if( k == "hatch_smoothing_level" )
-            aZone.hatchSmoothing = (int) c.num( 0 );
+            aZone.hatchSmoothing = c.integer( 0 );
         else if( k == "hatch_smoothing_value" )
             aZone.hatchSmoothingValue = c.num( 0, aZone.hatchSmoothingValue );
         else if( k == "hatch_min_hole_area" )
@@ -2516,7 +2516,7 @@ void BoardParser::parseZone( N aNode, int aFootprint, const FpXform& aXf )
                 z.keepoutTracks = tr.str( 0 ) != "allowed";
         }
         else if( k == "priority" )
-            z.priority = (int) c.num( 0, 0 );
+            z.priority = c.integer( 0, 0 );
         else if( k == "attr" )
             z.teardrop = (bool) c.find( "teardrop" );
         else if( k == "connect_pads" )
@@ -2643,7 +2643,7 @@ void BoardParser::parseDimension( N aNode, int aFootprint, const FpXform& aXf )
         height = h.num( 0 );
 
     if( N o = aNode.find( "orientation" ) )
-        orientation = (int) o.num( 0 );
+        orientation = o.integer( 0 );
 
     if( N w = aNode.find( "width" ) )
         width = w.num( 0, width );
@@ -3351,7 +3351,7 @@ void BoardParser::ParseFootprintFile( const char* aData, size_t aLen )
     SReader reader( aData, aLen );
     N       footprint = reader.ParseAll( pool );
     N       version = footprint.find( "version" );
-    m_version = version ? (int) version.num( 0 ) : 0;
+    m_version = version ? version.integer( 0 ) : 0;
     m_board.version = m_version;
     m_board.footprintFile = true;
     parseFootprint( footprint );

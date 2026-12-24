@@ -349,6 +349,9 @@ uint32_t SReader::parseExpr( SPool& aPool )
         }
         else if( c == '(' )
         {
+            if( stack.size() >= MAX_NESTING )
+                fail( "Too many parentheses inside each other" );
+
             uint32_t l = newList( (uint32_t) ( m_p - m_begin ) );
             ++m_p;
             append( l );
@@ -573,6 +576,9 @@ bool SReader::SkipTopLevel( size_t& aStart, size_t& aEnd )
 
             if( c == '(' )
             {
+                if( open.size() >= MAX_NESTING )
+                    fail( "Too many parentheses inside each other" );
+
                 ++m_p;
                 open.push_back( PLAIN );
                 headNext = true;

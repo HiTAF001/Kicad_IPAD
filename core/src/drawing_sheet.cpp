@@ -114,7 +114,7 @@ void common( SheetItem& aItem, const N& aNode )
         aItem.lineWidth = c.num( 0 );
 
     if( N c = aNode.find( "repeat" ) )
-        aItem.repeat = std::clamp( (int) c.num( 0, 1 ), 1, MAX_REPEAT );
+        aItem.repeat = std::clamp( c.integer( 0, 1 ), 1, MAX_REPEAT );
 
     if( N c = aNode.find( "incrx" ) )
         aItem.stepX = c.num( 0 );
@@ -123,7 +123,7 @@ void common( SheetItem& aItem, const N& aNode )
         aItem.stepY = c.num( 0 );
 
     if( N c = aNode.find( "incrlabel" ) )
-        aItem.stepLabel = (int) c.num( 0, 1 );
+        aItem.stepLabel = c.integer( 0, 1 );
 
     if( N c = aNode.find( "rotate" ) )
         aItem.angle = c.num( 0 );
@@ -420,7 +420,7 @@ DrawingSheet ParseDrawingSheet( const char* aData, size_t aLen )
             if( N p = c.find( "pos" ) )
                 item.start = point( p );
 
-            picture( item, c, old || root.find( "version" ).num( 0 ) < 20230607 );
+            picture( item, c, old || root.find( "version" ).integer( 0 ) < 20230607 );
         }
         else
         {
