@@ -141,40 +141,55 @@ final class SaveTests: NetloomTests {
             note("place: opened and left \(round)")
         }
 
-        guard press(unsaved, "place"), press(app.alerts.buttons["Choose a place…"].firstMatch, "place") else { return }
+        keepBoth("place")
+    }
 
-        let came = save.waitForExistence(timeout: 90)
-        picture("place")
-        note("place: the system's window \(came ? "is there" : "STAYS EMPTY")")
+    /// The same in Netloom's own folder, where the system did it another way than in "On My iPad".
+    func testChosenPlaceHere() {
+        takeName("pic_programmer.kicad_pcb")
+        launch("pic_programmer", ["-NetloomDemo", "edit", "-NetloomSaveHere", "YES"])
+        let file = keepBoth("here")
+        XCTAssertEqual(file?.hasPrefix("Netloom/"), true, "it was another folder")
+    }
+
+    /// Saves the board at a chosen place where another file has its name. Returns the new file.
+    @discardableResult
+    private func keepBoth(_ what: String) -> String? {
+        guard press(unsaved, what), press(app.alerts.buttons["Choose a place…"].firstMatch, what) else { return nil }
+
+        let came = app.navigationBars.buttons["Save"].firstMatch.waitForExistence(timeout: 90)
+        picture(what)
+        note("\(what): the system's window \(came ? "is there" : "STAYS EMPTY")")
         XCTAssertTrue(came)
 
-        guard came else { return }
+        guard came else { return nil }
 
         let before = onDisk()
-        XCTAssertTrue(saveThere("place"), "the name was not taken: \"Keep Both\" was not tried")
+        XCTAssertTrue(saveThere(what), "the name was not taken: \"Keep Both\" was not tried")
         let done = unsaved.waitForNonExistence(timeout: 30)
-        note("place: \(done ? "saved" : "NOT SAVED")")
-        picture("place-saved")
+        note("\(what): \(done ? "saved" : "NOT SAVED")")
+        picture("\(what)-saved")
         XCTAssertTrue(done)
 
         // what the app says is not enough: one file more, and the earlier ones as they were
         let first = onDisk()
-        let file = newFile(before, first, "place")
+        let file = newFile(before, first, what)
 
         // from now on the board has its file: Save writes there and does not ask
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'")).firstMatch.tap()
 
-        guard press(unsaved, "place-again") else { return }
+        guard press(unsaved, "\(what)-again") else { return file }
 
         let asked = app.alerts.firstMatch.waitForExistence(timeout: 5)
         let again = unsaved.waitForNonExistence(timeout: 10)
-        note("place: the next Save \(asked ? "ASKS WHERE" : again ? "writes there" : "DOES NOT WRITE")")
-        picture("place-again")
+        note("\(what): the next Save \(asked ? "ASKS WHERE" : again ? "writes there" : "DOES NOT WRITE")")
+        picture("\(what)-again")
         XCTAssertFalse(asked)
         XCTAssertTrue(again)
         let written = changed(first, onDisk())
-        note("place: written then: \(written)")
+        note("\(what): written then: \(written)")
         XCTAssertEqual(written, [file ?? "the new file"], "the next Save went somewhere else")
+        return file
     }
 
     /// Netloom's folder and "On My iPad". In the simulator the test sees both.
@@ -192,21 +207,11 @@ final class SaveTests: NetloomTests {
         return places
     }
 
-    /// Wherever the system's window opens, the name is taken, and by a file with the very same in it: the one
-    /// that testBoard saved.
+    /// Wherever the system's window opens, the name is taken, and by a file with something else in it: with the
+    /// same in both it did not show that the earlier one was written over.
     private func takeName(_ name: String) {
-        guard let earlier = NetloomTests.documents?.appendingPathComponent(name),
-              let data = try? Data(contentsOf: earlier) else {
-            note("no earlier \(name)")
-            return
-        }
-
-        for (folder, _) in places() {
-            let url = folder.appendingPathComponent(name)
-
-            if !FileManager.default.fileExists(atPath: url.path) {
-                try? data.write(to: url)
-            }
+        for (folder, _) in places() where FileManager.default.fileExists(atPath: folder.path) {
+            try? Data("earlier".utf8).write(to: folder.appendingPathComponent(name))
         }
     }
 

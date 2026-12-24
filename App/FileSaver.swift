@@ -36,10 +36,10 @@ struct SavedFile {
     /// To write there again; nil when it is not known. Never the folder around the file.
     var url: URL?
 
-    /// From what the system's window told, or nil when nothing is there. Usually it tells the file. After "Keep
-    /// Both" (iOS 27) it tells the folder, and there may be nothing new in it: so the copy is looked for, and written
-    /// here when it did not come. What had the name before is never taken for it, not even with the same in it and
-    /// a new date: the next Save would go over what the user wanted to keep.
+    /// From what the system's window told, or nil when nothing is there. Usually it tells the file. Should it tell
+    /// the folder (iOS 27 did after "Keep Both" for a copy), the new file is looked for, and written here when it
+    /// did not come. What had the name before is never taken for it, not even with the same in it and a new date:
+    /// the next Save would go over what the user wanted to keep.
     static func find(_ job: SaveJob, told urls: [URL], since start: Date) async -> SavedFile? {
         guard let told = urls.first, !job.files.isEmpty else { return nil }
 
@@ -280,7 +280,15 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
             }
 
             let saver = FileSaver(job: job, folder: temporary, start: start, finished: finished)
-            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
+            // Moved, not copied: for a copy "Keep Both" wrote over the earlier file (iOS 27, measured on the disk).
+            // What is moved is the one made here for it.
+            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: false)
+
+            // for the tests: the window begins in Netloom's folder
+            if UserDefaults.standard.bool(forKey: "NetloomSaveHere") {
+                picker.directoryURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            }
+
             picker.shouldShowFileExtensions = true
             picker.delegate = saver
             current = saver
@@ -339,8 +347,6 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     }
 
     private func end() {
-        try? FileManager.default.removeItem(at: folder)
-
         if Self.current === self {
             Self.current = nil
         }
@@ -370,6 +376,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
         guard !isTold else { return }
 
         isTold = true
+        try? FileManager.default.removeItem(at: folder)
         blocked?.isUserInteractionEnabled = true
         blocked = nil
 
@@ -386,6 +393,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         end()
+        try? FileManager.default.removeItem(at: folder)
     }
 }
 

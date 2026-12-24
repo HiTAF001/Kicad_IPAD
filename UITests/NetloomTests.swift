@@ -122,8 +122,20 @@ class NetloomTests: XCTestCase {
         return Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
     }
 
-    /// The app's Documents folder, looked up once: beside the test's own container.
-    static let documents: URL? = {
+    /// The app's Documents folder, beside the test's own container. It gets another path when the app is installed
+    /// again, so it is looked up anew once it is gone.
+    static var documents: URL? {
+        if let known, FileManager.default.fileExists(atPath: known.path) {
+            return known
+        }
+
+        known = findDocuments()
+        return known
+    }
+
+    private static var known: URL?
+
+    private static func findDocuments() -> URL? {
         let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
         let all = (try? FileManager.default.contentsOfDirectory(at: containers, includingPropertiesForKeys: nil)) ?? []
 
@@ -136,7 +148,7 @@ class NetloomTests: XCTestCase {
         }
 
         return nil
-    }()
+    }
 
     func note(_ text: String) {
         print("TOUCH \(name) \(text)")
