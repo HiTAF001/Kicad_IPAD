@@ -125,15 +125,29 @@ def screen():
     if sys.argv[2:] and PKG not in front():
         sys.exit("another app is in front: stopped")
 
+    # without "--windows" a telephone with an accessibility service told of the window behind a new one
+    every = ["--windows"] if sys.argv[2:] else []
+
     for _ in range(6):
         adb("shell", "rm", "-f", "/sdcard/ui.xml")
-        said = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", "2>&1")
+        said = adb("shell", "uiautomator", "dump", *every, "/sdcard/ui.xml", "2>&1")
         text = adb("exec-out", "cat", "/sdcard/ui.xml")
 
         try:
-            return list(elements_of(ET.fromstring(text)))
+            root = ET.fromstring(text)
         except ET.ParseError:
             time.sleep(0.5)
+            continue
+
+        if not every:
+            return list(elements_of(root))
+
+        # of all the windows only the app's own, and of those the one in front
+        for window in root.iter("window"):
+            if window.get("active") == "true" and {node.get("package") for node in window.iter("node")} == {PKG}:
+                return [element for node in window for element in elements_of(node)]
+
+        time.sleep(0.5)
 
     print(f"the screen cannot be read: {said.decode('utf-8', 'replace').strip()}", flush=True)
     return []
@@ -854,6 +868,9 @@ def main():
             note(f"{part.__name__}: {error!r}", bad=True)
 
     crash = adb("logcat", "-d", "-b", "crash").decode("utf-8", "replace")
+
+    if sys.argv[2:]:  # what other apps of the telephone crashed with is nobody's business
+        crash = "\n".join(line for line in crash.splitlines() if PKG in line)
 
     if PKG in crash:
         (OUT / "crash.txt").write_text(crash, encoding="utf-8")
