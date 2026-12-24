@@ -283,12 +283,6 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
             // Moved, not copied: for a copy "Keep Both" wrote over the earlier file (iOS 27, measured on the disk).
             // What is moved is the one made here for it.
             let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: false)
-
-            // for the tests: the window begins in Netloom's folder
-            if UserDefaults.standard.bool(forKey: "NetloomSaveHere") {
-                picker.directoryURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-            }
-
             picker.shouldShowFileExtensions = true
             picker.delegate = saver
             current = saver

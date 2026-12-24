@@ -312,7 +312,7 @@ sonra): üst çubuk dar ekrana sığmalı.
   dosya penceresi ayrı bir programdır, dolana kadar boş (koyu temada siyah) sayfadır; kaydetme ona bağlı kalmaz.
   Pencere `asCopy: false` ile açılır (geçici dosya taşınır): `true` ile iOS 27 "İkisini de sakla"da eski dosyanın üzerine
   yazdı ve klasörü bildirdi. Yedek kural: `SavedFile.find` eski adı taşıyan dosyayı asla yeni saymaz, yeni dosya yoksa
-  boş bir adla kendisi yazar. Testleri diske bakar (`SaveTests`; `-NetloomSaveHere YES` = pencere Netloom klasöründe açılır).
+  boş bir adla kendisi yazar. Testleri diske bakar (`SaveTests`). Pencerenin açılacağı klasör seçilemez (`directoryURL` etkisiz).
 
 ## Durum
 

@@ -144,25 +144,24 @@ final class SaveTests: NetloomTests {
         keepBoth("place")
     }
 
-    /// The same in Netloom's own folder, where the system did it another way than in "On My iPad".
-    func testChosenPlaceHere() {
+    /// Once more: the system's window opens in Netloom's folder the first time and in "On My iPad" later, and
+    /// does not let itself be told where.
+    func testChosenPlaceLater() {
         takeName("pic_programmer.kicad_pcb")
-        launch("pic_programmer", ["-NetloomDemo", "edit", "-NetloomSaveHere", "YES"])
-        let file = keepBoth("here")
-        XCTAssertEqual(file?.hasPrefix("Netloom/"), true, "it was another folder")
+        launch("pic_programmer", ["-NetloomDemo", "edit"])
+        keepBoth("later")
     }
 
-    /// Saves the board at a chosen place where another file has its name. Returns the new file.
-    @discardableResult
-    private func keepBoth(_ what: String) -> String? {
-        guard press(unsaved, what), press(app.alerts.buttons["Choose a place…"].firstMatch, what) else { return nil }
+    /// Saves the board at a chosen place where another file has its name.
+    private func keepBoth(_ what: String) {
+        guard press(unsaved, what), press(app.alerts.buttons["Choose a place…"].firstMatch, what) else { return }
 
         let came = app.navigationBars.buttons["Save"].firstMatch.waitForExistence(timeout: 90)
         picture(what)
         note("\(what): the system's window \(came ? "is there" : "STAYS EMPTY")")
         XCTAssertTrue(came)
 
-        guard came else { return nil }
+        guard came else { return }
 
         let before = onDisk()
         XCTAssertTrue(saveThere(what), "the name was not taken: \"Keep Both\" was not tried")
@@ -178,7 +177,7 @@ final class SaveTests: NetloomTests {
         // from now on the board has its file: Save writes there and does not ask
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'")).firstMatch.tap()
 
-        guard press(unsaved, "\(what)-again") else { return file }
+        guard press(unsaved, "\(what)-again") else { return }
 
         let asked = app.alerts.firstMatch.waitForExistence(timeout: 5)
         let again = unsaved.waitForNonExistence(timeout: 10)
@@ -189,7 +188,6 @@ final class SaveTests: NetloomTests {
         let written = changed(first, onDisk())
         note("\(what): written then: \(written)")
         XCTAssertEqual(written, [file ?? "the new file"], "the next Save went somewhere else")
-        return file
     }
 
     /// Netloom's folder and "On My iPad". In the simulator the test sees both.
