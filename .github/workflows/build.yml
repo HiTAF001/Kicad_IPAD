@@ -37,6 +37,10 @@ jobs:
           python3 tools/i18n/generate.py
           git diff --exit-code App/Localization
 
+      # an iPhone's main thread has 1 MB for the types of the views, a simulator 8 MB
+      - name: Chains of view modifiers
+        run: python3 tools/check_view_chains.py
+
       - name: Render previews
         run: |
           mkdir -p previews

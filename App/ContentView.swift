@@ -233,6 +233,7 @@ struct ContentView: View {
                                             .transition(.move(edge: .top).combined(with: .opacity))
                                     }
                                 }
+                                .erased()
                                 .zIndex(3)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                             } else if store.zoneFillRunning && !store.show3D {
@@ -243,6 +244,7 @@ struct ContentView: View {
                         }
                         .padding(.top, 12)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .erased()
                         .zIndex(5)
                     } else {
                         NamedIconButton(String(localized: "Exit full screen"),
@@ -266,6 +268,8 @@ struct ContentView: View {
                     loadingOverlay
                 }
             }
+            // every .erased() here keeps the app from ending at its start on an iPhone (ErasedView.swift)
+            .erased()
             .environment(\.canvasScheme, canvasScheme)
             .onPreferenceChange(CanvasFrameKey.self) { frame in
                 if abs(frame.minY - canvasFrame.minY) > 0.5 || abs(frame.maxY - canvasFrame.maxY) > 0.5 {
@@ -292,12 +296,14 @@ struct ContentView: View {
             .animation(.easeOut(duration: 0.2), value: store.zoneFillRunning)
             .animation(.easeOut(duration: 0.2), value: store.toast)
             .animation(.easeOut(duration: 0.2), value: store.isFullScreen)
+            .erased()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(store.board != nil ? .hidden : .visible, for: .navigationBar)
             .toolbar { toolbarContent }
             .statusBarHidden(store.isFullScreen)
             .persistentSystemOverlays(store.isFullScreen ? .hidden : .automatic)
+            .erased()
             .fileImporter(isPresented: $showImporter,
                           allowedContentTypes: [.netloomProject, .kicadPCB, .kicadSchematic, .eagleBoard, .eagleSchematic, .zip, .folder, .data],
                           allowsMultipleSelection: true) { result in
@@ -329,6 +335,7 @@ struct ContentView: View {
                 ProSheet()
                     .environmentObject(licence)
             }
+            .erased()
             .sheet(isPresented: $showSearch) {
                 SearchView()
                     .environmentObject(store)
@@ -356,6 +363,7 @@ struct ContentView: View {
                 PictureSheet { pictureFootprint = $0 }
                     .environmentObject(store)
             }
+            .erased()
             .sheet(isPresented: $showFlow) {
                 FlowSheet(model: flow)
                     .environmentObject(store)
@@ -380,6 +388,7 @@ struct ContentView: View {
                 PdfSheet()
                     .environmentObject(store)
             }
+            .erased()
             .sheet(isPresented: $store.showBom) {
                 BomSheet()
                     .environmentObject(store)
@@ -401,6 +410,7 @@ struct ContentView: View {
                 NewProjectSheet()
                     .environmentObject(store)
             }
+            .erased()
             .fullScreenCover(item: $store.partRequest) { request in
                 PartEditorView(request: request)
                     .environmentObject(store)
@@ -419,6 +429,7 @@ struct ContentView: View {
                 FootprintBrowserSheet()
                     .environmentObject(store)
             }
+            .erased()
             .sheet(isPresented: $store.showSymbols) {
                 SymbolBrowserSheet()
                     .environmentObject(store)
@@ -481,6 +492,7 @@ struct ContentView: View {
                 }
                 .environmentObject(store)
             }
+            .erased()
             .fileSaver(isPresented: $store.showExporter, name: { store.documentName + ".kicad_pcb" },
                        data: { store.exportData }) { result in
                 if case .success(let saved) = result, let url = saved.url {
@@ -528,6 +540,7 @@ struct ContentView: View {
                     Text("\(change.names) was changed in another app or on another device, for example through iCloud Drive or OneDrive.")
                 }
             }
+            .erased()
             .onChange(of: scenePhase) { phase in
                 if phase == .active {
                     store.checkExternalChanges()

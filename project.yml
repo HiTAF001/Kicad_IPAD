@@ -34,14 +34,14 @@ schemes:
       storeKitConfiguration: Support/Netloom.storekit
     archive:
       config: Release
-  # taps on the bars in a simulator (.github/workflows/touch.yml)
+  # taps on the bars in a simulator (.github/workflows/touch.yml); optimised, as the app that is given out
   NetloomTouch:
     build:
       targets:
         Netloom: [test]
         NetloomTouchTests: [test]
     test:
-      config: Debug
+      config: Release
       targets: [NetloomTouchTests]
 
 targets:

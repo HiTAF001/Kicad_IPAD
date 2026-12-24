@@ -308,6 +308,11 @@ sonra): üst çubuk dar ekrana sığmalı.
   NETLOOM_TAPS_SIZE=720x1612 python android/ci/taps.py KLASÖR new_project`). Bu geçmeden sürüm verilmez.
   Ekrandan geniş bir çubuk bütün ekranı yana iter (geri ve kaydet düğmeleri dışarıda kalır, iPhone'da düzenleme
   kullanılamazdı): çubuklar `ToolRow`, liste + ayrıntı ekranları `ListAndDetail` (`App/ToolRow.swift`) ile yazılır.
+  Testler, dağıtılan uygulama gibi en iyileştirilmiş (Release) derlemeyle ve telefondaki kadar küçük, 1 MB'lık ana iş
+  parçacığı yığınıyla çalışır (`tools/set_main_stack.py`; simülatörün kendi yığını 8 MB). 2026-12-24'te
+  `ContentView`'da tek zincirdeki 57 değiştirici iPhone'da uygulamayı açılışta kapattı, bütün simülatör testleri
+  geçmişti: SwiftUI her değiştiriciyi görünümün türüne ekler, Swift bu türü özyinelemeyle çözer (kat başına ~14 KB).
+  Uzun zincir `.erased()` (`App/ErasedView.swift`) ile bölünür; `tools/check_view_chains.py` en çok 14'e izin verir.
   Dosya kaydetme yalnız `.fileSaver` (`App/FileSaver.swift`) ile: önce "Netloom klasörüne / Konum seç…" sorar. Sistemin
   dosya penceresi ayrı bir programdır, dolana kadar boş (koyu temada siyah) sayfadır; kaydetme ona bağlı kalmaz.
   Pencere `asCopy: false` ile açılır (geçici dosya taşınır): `true` ile iOS 27 "İkisini de sakla"da eski dosyanın üzerine
