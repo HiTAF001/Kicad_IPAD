@@ -37,6 +37,7 @@
 #include "document.h"
 #include "drawing_sheet.h"
 #include "image_tiles.h"
+#include "jpeg_image.h"
 #include "json.h"
 #include "model_pack.h"
 #include "render3d.h"
@@ -7728,7 +7729,7 @@ static int cmdPictures( const char* aPath )
     auto print = []( const kp::Pt& aPos, const kp::StoredImage& aImage )
     {
         kp::Pixels     p;
-        bool           ok = kp::ReadPng( reinterpret_cast<const uint8_t*>( aImage.file->data() ), aImage.file->size(), p );
+        bool           ok = kp::ReadPicture( *aImage.file, p );
         int            w = p.width, h = p.height;
         kp::ImageTiles t = kp::TileImage( std::move( p ) );
         printf( "%.4f %.4f %.4f %.4f pixels %d %d drawn %d %d tiles %zu colours %zu%s\n", aPos.x, aPos.y, aImage.width,
@@ -7813,9 +7814,83 @@ static int cmdPngCheck( const char* aList )
 }
 
 
+/// jpegcheck <list> [nodamage]: lines "file.jpg file.png largest mean" beside the files; the pictures may differ by so
+/// much in one sample and on average. Then every file is read again cut short and damaged, as pngcheck does.
+static int cmdJpegCheck( const char* aList, bool aDamage )
+{
+    std::ifstream in( aList );
+    std::string   name, other;
+    double        largest, mean;
+    int           files = 0, wrong = 0;
+    size_t        damaged = 0, accepted = 0;
+
+    while( in >> name >> other >> largest >> mean )
+    {
+        const auto  folder = std::filesystem::path( aList ).parent_path();
+        std::string data, wanted;
+        kp::Pixels  p, q;
+        ++files;
+
+        if( !readFile( ( folder / name ).string().c_str(), data ) || !readFile( ( folder / other ).string().c_str(), wanted )
+            || !kp::ReadPicture( wanted, q ) )
+        {
+            printf( "%s or %s cannot be read\n", name.c_str(), other.c_str() );
+            return 1;
+        }
+
+        const uint8_t* bytes = reinterpret_cast<const uint8_t*>( data.data() );
+        kp::JpegSize   size;
+        const bool     ok = kp::ReadJpeg( bytes, data.size(), p ) && kp::ReadJpegSize( bytes, data.size(), size );
+        const bool     same = ok && p.width == q.width && p.height == q.height && size.width == p.width && size.height == p.height;
+        double         worst = 0, sum = 0;
+
+        for( size_t i = 0; same && i < p.rgba.size(); ++i )
+        {
+            double off = std::abs( p.rgba[i] - q.rgba[i] );
+            worst = std::max( worst, off );
+            sum += off;
+        }
+
+        sum /= std::max<size_t>( p.rgba.size(), 1 );
+
+        if( !same || worst > largest || sum > mean )
+        {
+            printf( "%s: %s, %d x %d and not %d x %d, off by %.0f at most and %.4f on average\n", name.c_str(),
+                    ok ? "read" : "REFUSED", p.width, p.height, q.width, q.height, worst, sum );
+            ++wrong;
+        }
+
+        for( size_t n = 0; aDamage && n < data.size(); ++n, ++damaged )
+        {
+            std::vector<uint8_t> cut( bytes, bytes + n );
+            accepted += kp::ReadJpeg( cut.data(), cut.size(), p );
+            kp::ReadJpegSize( cut.data(), cut.size(), size );
+        }
+
+        for( size_t n = 0; aDamage && n < data.size(); ++n )
+        {
+            for( uint8_t change : { 0x01, 0x10, 0x80, 0xFF } )
+            {
+                std::vector<uint8_t> bad( bytes, bytes + data.size() );
+                bad[n] ^= change;
+                ++damaged;
+                accepted += kp::ReadJpeg( bad.data(), bad.size(), p, 1000000 );
+                kp::ReadJpegSize( bad.data(), bad.size(), size );
+            }
+        }
+    }
+
+    printf( "%d files, %d wrong, %zu damaged ones read without a crash (%zu still a picture)\n", files, wrong, damaged, accepted );
+    return files && !wrong ? 0 : 1;
+}
+
+
 int main( int argc, char** argv )
 {
     loadTranslations();
+
+    if( argc >= 3 && !strcmp( argv[1], "jpegcheck" ) )
+        return cmdJpegCheck( argv[2], argc < 4 || strcmp( argv[3], "nodamage" ) );
 
     if( argc >= 3
         && ( !strcmp( argv[1], "fpgen" ) || !strcmp( argv[1], "symgen" ) || !strcmp( argv[1], "symlib" )

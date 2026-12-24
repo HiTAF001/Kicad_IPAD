@@ -842,14 +842,14 @@ private:
               } );
     }
 
-    /// A picture around its centre; a crossed box when it cannot be read (JPEG).
+    /// A picture around its centre; a crossed box when it cannot be read.
     void picture( int aLayer, const Pt& aPos, const StoredImage& aImage )
     {
         double w = aImage.width > 0 ? aImage.width : 10, h = aImage.height > 0 ? aImage.height : 10;
         Pt     corner = aPos - Pt( w / 2, h / 2 );
         Pixels pixels;
 
-        if( !aImage.file || !ReadPng( reinterpret_cast<const uint8_t*>( aImage.file->data() ), aImage.file->size(), pixels ) )
+        if( !aImage.file || !ReadPicture( *aImage.file, pixels ) )
         {
             Path box = { corner, corner + Pt( w, 0 ), corner + Pt( w, h ), corner + Pt( 0, h ) };
             draw( aLayer, S_FILL, css( 200, 200, 200, 0.35f ), [&]( Acc& a ) { a.convex( box ); } );

@@ -7,7 +7,8 @@
   image_check.py --kpcli KPCLI --kicad-cli KICAD_CLI --work DIR FILE.kicad_sch ...
       place and size of every picture, compared with the <image> elements of KiCad's own SVG
   image_check.py --kpcli KPCLI --kicad-cli KICAD_CLI --work DIR --made
-      the same for schematics and .kicad_wks files made here: scales, densities, file versions, both notations
+      the same for schematics and .kicad_wks files made here: scales, densities, file versions, both notations;
+      with Pillow also for JPEG files (jpeg_check.py looks at their pixels)
 """
 import argparse, base64, os, random, re, struct, subprocess, sys, zlib
 
@@ -156,6 +157,20 @@ def compare(name, mine, kicad):
     return ok
 
 
+def jpeg(width, height, unit, density):
+    """A JPEG file with that density in its JFIF header; unit None = without the header."""
+    import io
+    from PIL import Image
+    b = io.BytesIO()
+    Image.new('RGB', (width, height), (200, 30, 30)).save(b, 'JPEG')
+    data = bytearray(b.getvalue())
+    if unit is None:
+        return bytes(data[:2] + data[4 + struct.unpack('>H', data[4:6])[0]:])
+    at = data.index(b'JFIF\0')
+    data[at + 7:at + 12] = struct.pack('>BHH', unit, density, density)
+    return bytes(data)
+
+
 def made(args):
     """One picture in a drawing sheet or in a schematic, saved by several versions of KiCad."""
     rng = random.Random(3)
@@ -166,12 +181,21 @@ def made(args):
     with open(empty, 'w') as f:
         f.write(schematic % (20250114, ''))
     kinds = [('wks', v) for v in (20220228, 20230606, 20230607, 20231118)] + [('sch', v) for v in (20211123, 20230121, 20230221, 20250114)]
+    densities = [None, 2835, 3780, 23622]
+    try:
+        import PIL
+        densities += [(None, 0), (0, 1), (0, 72), (1, 96), (2, 38), (2, 118)]
+    except ImportError:
+        print('no Pillow: PNG only')
     for kind, version in kinds:
-        for density in (None, 2835, 3780, 23622):
+        for density in densities:
             w, h, scale = rng.randint(20, 90), rng.randint(20, 90), rng.choice((1, 0.37, 2.5))
-            pixels = [[(rng.randrange(256),) * 3 for _ in range(w)] for _ in range(h)]
-            extra = chunk(b'pHYs', struct.pack('>IIB', density, density, 1)) if density else b''
-            data = png(w, h, 2, 8, 0, pixels, extra, rng=rng)
+            if isinstance(density, tuple):
+                data = jpeg(w, h, *density)
+            else:
+                pixels = [[(rng.randrange(256),) * 3 for _ in range(w)] for _ in range(h)]
+                extra = chunk(b'pHYs', struct.pack('>IIB', density, density, 1)) if density else b''
+                data = png(w, h, 2, 8, 0, pixels, extra, rng=rng)
             text = base64.b64encode(data).decode()
             body = '(data ' + ' '.join('"%s"' % text[i:i + 76] for i in range(0, len(text), 76)) + ')'
             path = os.path.join(args.work, 'made.kicad_' + kind)

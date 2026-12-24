@@ -18,6 +18,7 @@ add_library( kpcore STATIC
     core/src/pick.cpp
     core/src/picture.cpp
     core/src/png_image.cpp
+    core/src/jpeg_image.cpp
     core/src/image_tiles.cpp
     core/src/copper_flow.cpp
     core/src/connectivity.cpp
@@ -734,6 +735,7 @@ set_tests_properties( picture_empty PROPERTIES PASS_REGULAR_EXPRESSION "Nothing 
 # The PNG reader: every colour type, bit depth and filter, interlaced or not (tools/oracle/image_check.py
 # writes them with the pixels they stand for), then damaged in every place.
 add_test( NAME png_read COMMAND kpcli pngcheck ${CMAKE_SOURCE_DIR}/samples/calc/png/list.txt )
+add_test( NAME jpeg_read COMMAND kpcli jpegcheck ${CMAKE_SOURCE_DIR}/samples/calc/jpeg/list.txt )
 
 # Direct current in the copper of a net: a track with two pads (the ground of a sample with a zone),
 # and pads that are not on the net.

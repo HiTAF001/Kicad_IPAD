@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
 
 #include "png_image.h"
+#include "jpeg_image.h"
 
 #include <zlib.h>
 
@@ -292,9 +293,21 @@ bool ReadPng( const uint8_t* aData, size_t aSize, Pixels& aOut, size_t aMaxPixel
     return true;
 }
 
+bool ReadPicture( const std::string& aFile, Pixels& aOut, size_t aMaxPixels )
+{
+    const uint8_t* p = reinterpret_cast<const uint8_t*>( aFile.data() );
+
+    if( aFile.size() >= 2 && p[0] == 0xFF && p[1] == 0xD8 )
+        return ReadJpeg( p, aFile.size(), aOut, aMaxPixels );
+
+    return ReadPng( p, aFile.size(), aOut, aMaxPixels );
+}
+
+
 StoredImage StoreImage( std::string aFile, double aScale, bool aFixedDensity )
 {
     StoredImage    out;
+    JpegSize       jpeg;
     const uint8_t* p = reinterpret_cast<const uint8_t*>( aFile.data() );
 
     if( aFile.size() >= 33 && std::memcmp( p + 1, "PNG", 3 ) == 0 && std::memcmp( p + 12, "IHDR", 4 ) == 0 )
@@ -321,6 +334,17 @@ StoredImage StoreImage( std::string aFile, double aScale, bool aFixedDensity )
 
         out.width = be32( p + 16 ) / dpi * 25.4 * aScale;
         out.height = be32( p + 20 ) / dpi * 25.4 * aScale;
+    }
+    else if( ReadJpegSize( p, aFile.size(), jpeg ) )
+    {
+        double dpi = 300.0;
+
+        // KiCad takes a density without a unit as one per inch, and one of 1 as none
+        if( !aFixedDensity && jpeg.density > 1 )
+            dpi = jpeg.densityUnit == 2 ? std::round( jpeg.density * 2.54 ) : jpeg.density;
+
+        out.width = jpeg.width / dpi * 25.4 * aScale;
+        out.height = jpeg.height / dpi * 25.4 * aScale;
     }
 
     out.file = std::make_shared<const std::string>( std::move( aFile ) );

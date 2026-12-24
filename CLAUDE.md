@@ -734,7 +734,8 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   sembolünün ızgarası çizilmiyor.
 
 - KiCad 5 `.sch` (eski biçim) desteklenmiyor; şema KiCad 6–10.
-- Şemadaki JPEG resimler yer tutucu olarak çiziliyor (PNG'ler çiziliyor, en çok 128 renge indirilerek); yazı tipi KiCad'inkinden
+- Şemadaki PNG ve JPEG resimler en çok 128 renge indirilerek çiziliyor (`ReadPicture`; JPEG okuyucu kendi kodumuz, `jpeg_image.cpp`,
+  oracle `jpeg_check.py`: libjpeg ile bayt bayt aynı; 0.11.0'da yok, sonraki sürümde); yazı tipi KiCad'inkinden
   farklı (piksel farklarının çoğu bu). Karttaki (`.kicad_pcb`) resimler çizilmiyor.
 - Şemada net sınıfı renkleri (`schematic_color`) uygulanmıyor. `kicad-embed://` çizim sayfaları "bulunamadı"
   sayılıyor, sayfa dosyası uygulamada düzenlenemiyor.

@@ -25,6 +25,9 @@ struct Pixels
  */
 bool ReadPng( const uint8_t* aData, size_t aSize, Pixels& aOut, size_t aMaxPixels = 40000000 );
 
+/// Reads a PNG or a JPEG file, whichever it is.
+bool ReadPicture( const std::string& aFile, Pixels& aOut, size_t aMaxPixels = 40000000 );
+
 /// A picture as it is stored in a schematic or a drawing sheet.
 struct StoredImage
 {
