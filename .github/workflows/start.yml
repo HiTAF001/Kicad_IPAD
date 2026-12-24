@@ -1,0 +1,119 @@
+name: Start
+
+# Trial: starts the optimised build, which no other job does, with a main thread stack as small as on a telephone
+# (1 MB; a simulator gives 8 MB), and measures how much of it the start takes.
+
+on:
+  push:
+    branches: ["acilis-deneme*"]
+
+permissions:
+  contents: write
+
+jobs:
+  start:
+    name: Start (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: be9d032c5ab4a1afdecf2e9332fb02fe3d124b1e
+          path: old
+        continue-on-error: true
+
+      - name: Tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          rustup target add aarch64-apple-ios-sim
+          brew install xcodegen
+          command -v cmake || brew install cmake
+
+      - uses: ./.github/actions/library-packs
+
+      - name: Build both, optimised
+        run: |
+          mkdir -p shots
+          cp -R library-packs old/ || true
+          for v in new old; do
+            dir=$([ $v = new ] && echo . || echo old)
+            [ -f "$dir/project.yml" ] || continue
+            ( cd "$dir" && xcodegen generate > /dev/null && xcodebuild -project Netloom.xcodeproj -target Netloom \
+                -configuration Release -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES ARCHS=arm64 SYMROOT="$PWD/build-sim" \
+                CODE_SIGNING_ALLOWED=NO build > "build-$v.log" 2>&1 )
+            echo "$v: $?"
+            grep -E "error: " "$dir/build-$v.log" | sort -u | head -20 | tee -a shots/errors.txt
+          done
+          ls -d build-sim/Release-iphonesimulator/Netloom.app old/build-sim/Release-iphonesimulator/Netloom.app
+
+      - name: Start
+        run: |
+          cat > stack.py <<'PY'
+          import struct, sys
+          b = bytearray(open(sys.argv[1], "rb").read())
+          assert b[:4] == bytes.fromhex("cffaedfe")
+          at = 32
+          for _ in range(struct.unpack_from("<I", b, 16)[0]):
+              cmd, size = struct.unpack_from("<II", b, at)
+              if cmd == 0x80000028:
+                  struct.pack_into("<Q", b, at + 16, int(sys.argv[2]))
+              at += size
+          open(sys.argv[1], "wb").write(b)
+          PY
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          found = [(rt, x) for rt, devs in d.items() if "iOS" in rt for x in devs if x["name"].startswith("iPhone 17") or x["name"].startswith("iPhone 16")]
+          print(sorted(found, key=lambda f: [int(n) for n in f[0].split("iOS-")[1].split("-")])[-1][1]["udid"])')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl list devices booted | tee shots/device.txt
+          ID=io.github.hitaf001.netloom
+          for v in new old; do
+            SRC=$([ $v = new ] && echo build-sim || echo old/build-sim)/Release-iphonesimulator/Netloom.app
+            [ -d "$SRC" ] || continue
+            for kb in 0 4096 2048 1024 1024 768 512; do
+              rm -rf run.app; cp -R "$SRC" run.app
+              python3 stack.py run.app/Netloom $((kb * 1024))
+              codesign -f -s - run.app 2>/dev/null
+              xcrun simctl install "$UDID" run.app
+              PID=$(xcrun simctl launch "$UDID" $ID | awk '{print $2}')
+              sleep 25
+              if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+                alive=runs
+                # size, and what of it was ever written to
+                vmmap "$PID" 2>/dev/null | grep -E "^Stack .*(thread 0|main)" | head -2 > stack.txt
+                xcrun simctl io "$UDID" screenshot "shots/$v-$kb.png" > /dev/null 2>&1
+              else
+                alive=ENDED; : > stack.txt
+              fi
+              echo "$v, stack $kb KB: $alive  $(tr '\n' ' ' < stack.txt)" | tee -a shots/result.txt
+              xcrun simctl terminate "$UDID" $ID 2>/dev/null || true
+              sleep 1
+            done
+          done
+          sleep 5
+          cp ~/Library/Logs/DiagnosticReports/Netloom*.ips shots/ 2>/dev/null || true
+          echo "::notice title=Start, ${{ matrix.mac }}::$(sed 's/%/%25/g' shots/result.txt | awk '{printf "%s%%0A", $0}')"
+
+      - name: Push the result
+        if: always()
+        run: |
+          cd shots
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Start for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"ci-start-${{ matrix.mac }}"
