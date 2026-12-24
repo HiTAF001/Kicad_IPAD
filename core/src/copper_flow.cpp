@@ -862,11 +862,19 @@ bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowRe
 
         bool any = false;
 
-        for( int j = (int) std::floor( ( t - y0 ) / cell ); j <= (int) std::floor( ( b - y0 ) / cell ); ++j )
+        // only cells there are: the drill of a damaged file can be wider than any board
+        auto cellOf = [&]( double aPos, double aStart, int aCount )
+        { return (int) std::clamp( std::floor( ( aPos - aStart ) / cell ), -1.0, (double) aCount ); };
+
+        const int firstRow = std::max( 0, cellOf( t, y0, rows ) ), lastRow = std::min( rows - 1, cellOf( b, y0, rows ) );
+        const int firstColumn = std::max( 0, cellOf( l, x0, columns ) );
+        const int lastColumn = std::min( columns - 1, cellOf( r, x0, columns ) );
+
+        for( int j = firstRow; j <= lastRow; ++j )
         {
-            for( int i = (int) std::floor( ( l - x0 ) / cell ); i <= (int) std::floor( ( r - x0 ) / cell ); ++i )
+            for( int i = firstColumn; i <= lastColumn; ++i )
             {
-                if( !middleInside( i, j ) || i < 0 || j < 0 || i >= columns || j >= rows )
+                if( !middleInside( i, j ) )
                     continue;
 
                 any = true;
