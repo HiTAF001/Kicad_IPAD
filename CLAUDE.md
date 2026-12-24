@@ -310,6 +310,8 @@ sonra): üst çubuk dar ekrana sığmalı.
   kullanılamazdı): çubuklar `ToolRow`, liste + ayrıntı ekranları `ListAndDetail` (`App/ToolRow.swift`) ile yazılır.
   Dosya kaydetme yalnız `.fileSaver` (`App/FileSaver.swift`) ile: önce "Netloom klasörüne / Konum seç…" sorar. Sistemin
   dosya penceresi ayrı bir programdır, dolana kadar boş (koyu temada siyah) sayfadır; kaydetme ona bağlı kalmaz.
+  "İkisini de sakla"da iOS 27 dosyayı değil klasörü bildirir ve ikinci dosya gelmeyebilir: `SavedFile.find` eski adı
+  taşıyan dosyayı asla yeni saymaz, kopya yoksa boş bir adla kendisi yazar. Testleri diske bakar (`SaveTests`).
 
 ## Durum
 

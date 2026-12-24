@@ -36,12 +36,12 @@ struct SavedFile {
     /// To write there again; nil when it is not known. Never the folder around the file.
     var url: URL?
 
-    /// From what the system's window told, or nil when the file is not where it should be. Usually that is the
-    /// file. For a name that was taken ("Keep Both", iOS 27) it was the folder, and no new file in it: so there
-    /// the file is looked for by what was just written, and written here when it did not come. An older file with
-    /// the same in it does not count: the next Save would go over what the user wanted to keep.
+    /// From what the system's window told, or nil when nothing is there. Usually it tells the file. After "Keep
+    /// Both" (iOS 27) it tells the folder, and there may be nothing new in it: so the copy is looked for, and written
+    /// here when it did not come. What had the name before is never taken for it, not even with the same in it and
+    /// a new date: the next Save would go over what the user wanted to keep.
     static func find(_ job: SaveJob, told urls: [URL], since start: Date) async -> SavedFile? {
-        guard let told = urls.first, let file = job.files.first else { return nil }
+        guard let told = urls.first, !job.files.isEmpty else { return nil }
 
         let scoped = told.startAccessingSecurityScopedResource()
         defer {
@@ -55,34 +55,64 @@ struct SavedFile {
                              url: job.files.count == 1 ? told : nil)
         }
 
-        // a cloud's folder may show the new file a moment later
-        for attempt in 0..<5 {
+        var saved: SavedFile?
+
+        // a cloud's folder may show the copy a moment later
+        for attempt in 0..<5 where saved == nil {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 300_000_000)
             }
 
-            if job.isFolder {
-                // the folder itself, or the one around it
-                for folder in [told] + entries(of: told) where isNew(folder.appendingPathComponent(file.name), file.data, since: start) {
-                    return SavedFile(name: folder.lastPathComponent)
-                }
-            } else if let url = entries(of: told).first(where: { isNew($0, file.data, since: start) }) {
-                return SavedFile(name: url.lastPathComponent,
-                                 url: job.files.count > 1 ? nil : scoped ? withAccess(url) : url)
-            }
+            saved = look(for: job, in: told, since: start)
         }
 
-        guard !job.isFolder, job.files.count == 1 else { return nil }
+        // a new folder that is told itself, but not complete, gets no second one inside
+        if saved == nil, !(job.isFolder && told.lastPathComponent == job.name) {
+            saved = try? FileSaver.write(job, in: told)
+        }
 
-        let target = FileSaver.free(job.name, in: told)
+        if scoped, let url = saved?.url {
+            saved?.url = withAccess(url)
+        }
 
-        guard (try? file.data.write(to: target, options: .atomic)) != nil else { return nil }
+        return saved
+    }
 
-        return SavedFile(name: target.lastPathComponent, url: scoped ? withAccess(target) : target)
+    private static func look(for job: SaveJob, in folder: URL, since start: Date) -> SavedFile? {
+        let all = entries(of: folder)
+
+        if job.isFolder {
+            // the folder itself, or the one around it
+            let found: URL? = holds(folder, job.files) ? folder : all.first { isCopy($0, among: all) && holds($0, job.files) }
+            return found.map { SavedFile(name: $0.lastPathComponent) }
+        }
+
+        if job.files.count > 1 {
+            return holds(folder, job.files) ? SavedFile(name: job.name) : nil
+        }
+
+        return all.first { isCopy($0, among: all) && isNew($0, job.files[0].data, since: start) }
+            .map { SavedFile(name: $0.lastPathComponent, url: $0) }
     }
 
     private static func entries(of folder: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+    }
+
+    /// Whether all the files are in the folder, under their names.
+    private static func holds(_ folder: URL, _ files: [SaveFile]) -> Bool {
+        files.allSatisfy { (try? Data(contentsOf: folder.appendingPathComponent($0.name))) == $0.data }
+    }
+
+    /// Whether the name is that of a copy beside another one: "board 2.kicad_pcb" beside "board.kicad_pcb".
+    private static func isCopy(_ url: URL, among all: [URL]) -> Bool {
+        let name = url.deletingPathExtension().lastPathComponent
+
+        return all.contains { other in
+            let base = other.deletingPathExtension().lastPathComponent
+            return other.pathExtension == url.pathExtension && name.count > base.count && name.hasPrefix(base)
+                && name.dropFirst(base.count).allSatisfy { $0.isNumber || " ()-_".contains($0) }
+        }
     }
 
     /// Whether the file holds `data` and came there after `start`. A copy may keep the times of what was copied.
@@ -179,16 +209,19 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     // MARK: - Netloom's folder
 
     private static func saveHere(_ job: SaveJob) throws -> SavedFile {
-        let documents = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        try write(job, in: FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
+    }
 
+    /// Several files get a folder of their own. Nothing that is there gets replaced.
+    nonisolated fileprivate static func write(_ job: SaveJob, in place: URL) throws -> SavedFile {
         if let name = job.folder {
-            let target = free(name, in: documents)
+            let target = free(name, in: place)
             try write(job.files, into: target)
             return SavedFile(name: target.lastPathComponent)
         }
 
         let written = try job.files.map { file in
-            let target = free((file.name as NSString).lastPathComponent, in: documents)
+            let target = free((file.name as NSString).lastPathComponent, in: place)
             try file.data.write(to: target, options: .atomic)
             return target
         }
@@ -197,7 +230,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     }
 
     /// A name nothing has there yet: "board.step", "board (1).step", ... Nothing gets replaced.
-    nonisolated fileprivate static func free(_ name: String, in folder: URL) -> URL {
+    nonisolated private static func free(_ name: String, in folder: URL) -> URL {
         let clean = name.replacingOccurrences(of: "/", with: "_")
         let base = (clean as NSString).deletingPathExtension
         let ext = (clean as NSString).pathExtension
@@ -213,7 +246,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     }
 
     /// The files with their folders. No path leaves `folder`.
-    private static func write(_ files: [SaveFile], into folder: URL) throws {
+    nonisolated private static func write(_ files: [SaveFile], into folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         for file in files {

@@ -295,4 +295,33 @@ final class SaveTests: NetloomTests {
         XCTAssertTrue(open)
         _ = newFile(before, onDisk(), "project")
     }
+
+    /// A project saved as a folder where a folder of that name is already.
+    func testChosenPlaceFolder() {
+        for (folder, _) in places() where FileManager.default.fileExists(atPath: folder.path) {
+            let earlier = folder.appendingPathComponent("pic_programmer")
+            try? FileManager.default.createDirectory(at: earlier, withIntermediateDirectories: true)
+            try? Data("earlier".utf8).write(to: earlier.appendingPathComponent("pic_programmer.kicad_pcb"))
+        }
+
+        launch()
+        openMenu("Project in one file")
+
+        guard press(button("Save as a KiCad folder"), "folder"),
+              press(app.alerts.buttons["Choose a place…"].firstMatch, "folder") else { return }
+
+        let shown = app.navigationBars.buttons["Save"].firstMatch.waitForExistence(timeout: 90)
+        XCTAssertTrue(shown, "the system's window stays away")
+
+        guard shown else { return }
+
+        let before = onDisk()
+        saveThere("folder")
+        XCTAssertTrue(app.navigationBars["Project in one file"].waitForNonExistence(timeout: 30), "it was not saved")
+        picture("folder-saved")
+        let came = changed(before, onDisk())
+        note("folder: on the disk came \(came)")
+        XCTAssertTrue(came.allSatisfy { before[$0] == nil }, "an earlier file was written over")
+        XCTAssertTrue(came.contains { $0.hasSuffix("/pic_programmer.kicad_pcb") }, "the project is not there")
+    }
 }
