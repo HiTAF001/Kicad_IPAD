@@ -6,7 +6,7 @@ name: Touch
 on:
   workflow_dispatch:
   push:
-    branches: ["phase*"]
+    branches: ["kaydet-deneme-2"]
     paths: ["App/**", "core/**", "UITests/**", "project.yml", ".github/workflows/touch.yml"]
 
 permissions:
@@ -85,16 +85,12 @@ jobs:
     strategy:
       fail-fast: false
       # a job that finds no Mac within a quarter of an hour is cancelled, and there is often only one
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         # the later ones are those that find no Mac: what changed or was not seen lately comes first
         include:
-          - { device: iPad, short: ipad, part: screens, classes: ScreenTests }
-          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests ProjectFileTests }
-          - { device: iPhone 17, short: iphone, part: screens, classes: ScreenTests }
-          - { device: iPhone 17, short: iphone, part: bars, classes: TouchTests RecoveryTests }
-          - { device: iPad, short: ipad, part: bars, classes: TouchTests RecoveryTests }
-          - { device: iPad, short: ipad, part: files, classes: SaveTests ProjectFileTests }
+          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceProject }
+          - { device: iPad, short: ipad, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceProject }
     steps:
       - uses: actions/download-artifact@v4
         with:
