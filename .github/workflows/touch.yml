@@ -87,20 +87,14 @@ jobs:
       # a job that finds no Mac within a quarter of an hour is cancelled, and there is often only one
       max-parallel: 1
       matrix:
-        # the later ones are those that find no Mac: the tablet and saving come first
-        device: [iPad, iPhone 17]
-        part: [files, screens, bars]
+        # the later ones are those that find no Mac: what changed or was not seen lately comes first
         include:
-          - device: iPhone 17
-            short: iphone
-          - device: iPad
-            short: ipad
-          - part: bars
-            classes: TouchTests RecoveryTests
-          - part: screens
-            classes: ScreenTests
-          - part: files
-            classes: SaveTests ProjectFileTests
+          - { device: iPad, short: ipad, part: screens, classes: ScreenTests }
+          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests ProjectFileTests }
+          - { device: iPhone 17, short: iphone, part: screens, classes: ScreenTests }
+          - { device: iPhone 17, short: iphone, part: bars, classes: TouchTests RecoveryTests }
+          - { device: iPad, short: ipad, part: bars, classes: TouchTests RecoveryTests }
+          - { device: iPad, short: ipad, part: files, classes: SaveTests ProjectFileTests }
     steps:
       - uses: actions/download-artifact@v4
         with:
