@@ -174,7 +174,7 @@ struct ProSheet: View {
                     .font(.subheadline)
 
                 TextField("Code", text: $code)
-                    .keyboardType(.numberPad)
+                    .numberKeyboard(.numberPad)
                     .textContentType(.oneTimeCode)
                     .font(.title3.monospacedDigit())
 

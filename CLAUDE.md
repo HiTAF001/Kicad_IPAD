@@ -261,6 +261,8 @@ gerekirse yeniden kur. Oracle sonuçları hep bir **referansa** (KiCad'in kendi 
 - Yeni arayüz metni → `ui.tsv`; çekirdek metni (Tr("...")) → `core.tsv`. **10 dil** (tr, de, fr, es,
   it, fi, ru, ja, ko, zh-Hans) + İngilizce kaynak = 11. Ayırıcı ` ‖ `. Sonda boşluk olan anahtar
   olmaz (ör. `Tr("File") + ": "`). Yer tutucular `%@`, `%lld`, `{0}` her dilde aynı olmalı.
+- iOS'ta sayı kutusu `.numberKeyboard()` ister, `.keyboardType(.decimalPad)` değil (`App/NumberKeyboard.swift`):
+  iPadOS 26'nın sayı penceresi, dışına ilk dokunuşta yalnız kapanır ve düğmenin dokunuşu kaybolur.
 - Ağ adları KiCad gibi kaçışlı tutulur (`/` → `{slash}`); gösterirken `DisplayNetName` çözer.
 - Şema "kartında": net indeksi = şema net indeksi + 1 (0 = yok), "footprint" = geçerli sayfanın
   sembolleri; seçim çizilen üçgenlerle (mesh bırakılmaz, `release_mesh` şemada atlanır).

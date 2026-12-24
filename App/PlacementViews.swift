@@ -40,9 +40,9 @@ struct BoardStartFields: View {
 
         Section {
             TextField("Width (mm)", text: $start.width)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
             TextField("Height (mm)", text: $start.height)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
         } header: {
             Text("Board outline")
         } footer: {
@@ -179,9 +179,9 @@ struct OutlineSheet: View {
                     TextField("Top edge Y (mm)", text: $y)
                         .keyboardType(.numbersAndPunctuation)
                     TextField("Width (mm)", text: $width)
-                        .keyboardType(.decimalPad)
+                        .numberKeyboard()
                     TextField("Height (mm)", text: $height)
-                        .keyboardType(.decimalPad)
+                        .numberKeyboard()
                 } footer: {
                     Text("Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.")
                 }

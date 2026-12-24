@@ -126,7 +126,7 @@ struct TuneBar: View {
                     .font(.subheadline)
 
                 TextField("Target", text: $text)
-                    .keyboardType(.decimalPad)
+                    .numberKeyboard()
                     .textFieldStyle(.roundedBorder)
                     .font(.body.monospacedDigit())
                     .focused($typing)

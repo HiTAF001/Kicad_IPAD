@@ -546,7 +546,7 @@ struct TrackWidthSheet: View {
                 Section {
                     HStack {
                         TextField("Width", text: $text)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                         Text(verbatim: "mm").foregroundStyle(.secondary)
                     }
                 } footer: {
@@ -609,14 +609,14 @@ struct ViaSheet: View {
                     HStack {
                         Text("Diameter")
                         TextField("Diameter", text: $sizeText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                         Text(verbatim: "mm").foregroundStyle(.secondary)
                     }
                     HStack {
                         Text("Hole")
                         TextField("Hole", text: $drillText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                         Text(verbatim: "mm").foregroundStyle(.secondary)
                     }

@@ -206,7 +206,7 @@ struct PageSettingsSheet: View {
         HStack {
             Text(label)
             TextField("", text: value)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(number(value.wrappedValue) == nil ? Color.red : Color.primary)
                 .accessibilityLabel(Text(label))

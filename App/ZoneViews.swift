@@ -453,7 +453,7 @@ struct ZonePropertiesSheet: View {
         HStack {
             Text(label)
             TextField("", text: value)
-                .keyboardType(keyboard)
+                .numberKeyboard(keyboard)
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(isError ? Color.red : Color.primary)
             if !suffix.isEmpty {

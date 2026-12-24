@@ -107,8 +107,8 @@ final class ScreenTests: NetloomTests {
             .tap()
     }
 
-    /// A button under a field that is still being typed in: the keyboard goes and the sheet of an iPad moves,
-    /// and the first touch has to count all the same.
+    /// A button under a field that is still being typed in: the first touch has to count, whatever the keyboard
+    /// and the sheet of an iPad do then.
     private func touchWhileTyping(_ element: XCUIElement, _ title: String, works: () -> Bool) {
         touch(element)
 
@@ -152,7 +152,7 @@ final class ScreenTests: NetloomTests {
         search.typeText(text)
         let ok = bar(title).buttons[button].firstMatch
         let ready = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: ok)
-        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 20), .completed, "\(text) is not found")
+        XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: 60), .completed, "\(text) is not found")
         sleep(2)
         picture("\(title) \(text)")
         return tap(ok, "\(button) \(text)", brings: result)

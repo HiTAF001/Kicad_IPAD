@@ -334,7 +334,7 @@ struct TextPropertiesSheet: View {
         HStack {
             Text(label)
             TextField("", text: value)
-                .keyboardType(suffix == "°" ? .numbersAndPunctuation : .decimalPad)
+                .numberKeyboard(suffix == "°" ? .numbersAndPunctuation : .decimalPad)
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(isError ? Color.red : Color.primary)
             if !suffix.isEmpty {
@@ -450,7 +450,7 @@ struct ShapePropertiesSheet: View {
                     HStack {
                         Text("Line width")
                         TextField("", text: $widthText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(parsedWidth == nil ? Color.red : Color.primary)
                         Text(verbatim: "mm")

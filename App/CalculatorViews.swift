@@ -229,7 +229,7 @@ private struct CalculatorForm: View {
                 Text(verbatim: field.label)
                 Spacer(minLength: 12)
                 TextField("", text: text)
-                    .keyboardType(field.kind == .number && field.unit != "°C" ? .decimalPad : .numbersAndPunctuation)
+                    .numberKeyboard(field.kind == .number && field.unit != "°C" ? .decimalPad : .numbersAndPunctuation)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
@@ -272,19 +272,6 @@ private struct CalculatorForm: View {
                     .textSelection(.enabled)
             }
             .accessibilityElement(children: .combine)
-        }
-    }
-}
-
-extension View {
-    /// The number pad of a telephone has no key that closes it: scrolling does. The keyboard of an iPad has one,
-    /// and there the first touch on a button of the sheet closed it, the sheet moved and the touch was lost.
-    @ViewBuilder
-    func scrollClosesKeyboard() -> some View {
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            self
-        } else {
-            scrollDismissesKeyboard(.interactively)
         }
     }
 }

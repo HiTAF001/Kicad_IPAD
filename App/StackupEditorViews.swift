@@ -279,7 +279,7 @@ struct StackupEditorView: View {
             Text(title)
             Spacer()
             TextField("", text: text)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
             Text(verbatim: unit)

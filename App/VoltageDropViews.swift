@@ -446,7 +446,7 @@ struct FlowSheet: View {
                     Text(verbatim: load.name)
                     TextField("", text: amps(of: load.name))
                         .multilineTextAlignment(.trailing)
-                        .keyboardType(.decimalPad)
+                        .numberKeyboard()
                         .foregroundStyle(load.amps == nil ? Color.red : Color.primary)
                         .accessibilityLabel(Text(verbatim: load.name))
                     Text(verbatim: "A")

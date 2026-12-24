@@ -462,7 +462,7 @@ private struct PictureNumberRow: View {
             Text(title)
             TextField("", text: $text)
                 .multilineTextAlignment(.trailing)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .foregroundStyle(typed == nil ? Color.red : Color.primary)
                 .accessibilityLabel(Text(title))
             Text(verbatim: unit)

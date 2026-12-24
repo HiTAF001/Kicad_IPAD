@@ -525,7 +525,7 @@ struct ImpedanceSheet: View {
             Text(title)
             Spacer()
             TextField(placeholder ?? "", text: text)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
 

@@ -518,7 +518,7 @@ private struct BoardSetupContent: View {
                                 Text(spec.label)
                                 TextField("", text: constraintBinding(for: spec.key),
                                           prompt: Text(verbatim: formatRuleValue(kp_rules_default(spec.key), isInt: spec.isInt)))
-                                    .keyboardType(spec.isInt ? .numberPad : .decimalPad)
+                                    .numberKeyboard(spec.isInt ? .numberPad : .decimalPad)
                                     .multilineTextAlignment(.trailing)
                                     .foregroundStyle(constraintErrors[spec.key] != nil ? Color.red : Color.primary)
                                     .focused($focusedConstraint, equals: spec.key)
@@ -785,7 +785,7 @@ private struct NetClassDetailView: View {
                         HStack {
                             Text(spec.label)
                             TextField("", text: fieldBinding(for: spec.key))
-                                .keyboardType(.decimalPad)
+                                .numberKeyboard()
                                 .multilineTextAlignment(.trailing)
                                 .foregroundStyle(errors[spec.key] != nil ? Color.red : Color.primary)
                                 .focused($focusedKey, equals: spec.key)
@@ -1324,7 +1324,7 @@ private struct TrackWidthEditSheet: View {
                     HStack {
                         Text("Width")
                         TextField("", text: $text)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: text) { _ in errorMessage = nil }
                         Text(verbatim: "mm")
@@ -1388,7 +1388,7 @@ private struct ViaSizeEditSheet: View {
                     HStack {
                         Text("Diameter")
                         TextField("", text: $diaText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: diaText) { _ in errorMessage = nil }
                         Text(verbatim: "mm")
@@ -1397,7 +1397,7 @@ private struct ViaSizeEditSheet: View {
                     HStack {
                         Text("Hole")
                         TextField("", text: $drillText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: drillText) { _ in errorMessage = nil }
                         Text(verbatim: "mm")
@@ -1463,7 +1463,7 @@ private struct DiffPairSizeEditSheet: View {
                     HStack {
                         Text("Pair width")
                         TextField("", text: $widthText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: widthText) { _ in errorMessage = nil }
                         Text(verbatim: "mm")
@@ -1472,7 +1472,7 @@ private struct DiffPairSizeEditSheet: View {
                     HStack {
                         Text("Pair gap")
                         TextField("", text: $gapText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: gapText) { _ in errorMessage = nil }
                         Text(verbatim: "mm")
@@ -1481,7 +1481,7 @@ private struct DiffPairSizeEditSheet: View {
                     HStack {
                         Text("Pair via gap")
                         TextField("", text: $viaGapText)
-                            .keyboardType(.decimalPad)
+                            .numberKeyboard()
                             .multilineTextAlignment(.trailing)
                             .onChange(of: viaGapText) { _ in errorMessage = nil }
                         Text(verbatim: "mm")

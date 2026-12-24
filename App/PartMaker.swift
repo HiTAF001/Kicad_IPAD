@@ -885,9 +885,9 @@ struct PartMakerSheet: View {
         Group {
             TextField(draft.family.kind == .gullwingTab ? "Leads (without the tab)" as LocalizedStringKey : "Pins",
                       text: $draft.pinCount)
-                .keyboardType(.numberPad)
+                .numberKeyboard(.numberPad)
             TextField("Pitch (mm)", text: $draft.pitch)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
         }
     }
 
@@ -906,7 +906,7 @@ struct PartMakerSheet: View {
             Text("Tab pin number")
             Spacer()
             TextField("Automatic", text: $draft.tabPin)
-                .keyboardType(.numberPad)
+                .numberKeyboard(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 110)
         }
@@ -932,12 +932,12 @@ struct PartMakerSheet: View {
     @ViewBuilder
     private var tabSmdFields: some View {
         TextField("Leads (without the tab)", text: $draft.pinCount)
-            .keyboardType(.numberPad)
+            .numberKeyboard(.numberPad)
         HStack {
             Text("Pitch (mm)")
             Spacer()
             TextField("Automatic", text: $draft.pitch)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 110)
         }
@@ -949,7 +949,7 @@ struct PartMakerSheet: View {
             Text("Land pattern length (mm)")
             Spacer()
             TextField("Automatic", text: $draft.landLength)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 110)
         }
@@ -963,13 +963,13 @@ struct PartMakerSheet: View {
             title
             Spacer()
             TextField("length", text: length)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
             Text(verbatim: "×")
                 .foregroundStyle(.secondary)
             TextField("width", text: width)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
         }
@@ -980,9 +980,9 @@ struct PartMakerSheet: View {
     private var classicFields: some View {
         if draft.family.kind == .dip {
             TextField("Row spacing (mm)", text: $draft.rowSpacing)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
             TextField("Hole (mm)", text: $draft.drill)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
         } else {
             if draft.family.kind == .gullwingDual || draft.family.kind == .gullwingQuad {
                 gullwingFields
@@ -997,9 +997,9 @@ struct PartMakerSheet: View {
 
             if draft.exposedPad {
                 TextField("Exposed pad width (mm)", text: $draft.epX)
-                    .keyboardType(.decimalPad)
+                    .numberKeyboard()
                 TextField("Exposed pad length (mm)", text: $draft.epY)
-                    .keyboardType(.decimalPad)
+                    .numberKeyboard()
             }
         }
     }
@@ -1009,13 +1009,13 @@ struct PartMakerSheet: View {
             title
             Spacer()
             TextField("min", text: value.min)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
             Text(verbatim: "–")
                 .foregroundStyle(.secondary)
             TextField("max", text: value.max)
-                .keyboardType(.decimalPad)
+                .numberKeyboard()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
         }
