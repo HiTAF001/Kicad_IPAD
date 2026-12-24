@@ -878,11 +878,11 @@ final class PartEditorModel: ObservableObject {
         }
     }
 
-    func exportFinished(_ result: Result<URL, Error>) {
+    func exportFinished(_ result: Result<SavedFile, Error>) {
         switch result {
-        case .success(let url):
+        case .success(let saved):
             markSaved()
-            show(String(localized: "Saved: \(url.lastPathComponent)"))
+            show(String(localized: "Saved: \(saved.name)"))
         case .failure(let error):
             show(error.localizedDescription, isError: true)
         }

@@ -146,20 +146,71 @@ final class SaveTests: NetloomTests {
 
         guard came else { return }
 
-        sleep(3)
-        save.tap()
+        saveThere("place")
+        let done = unsaved.waitForNonExistence(timeout: 30)
+        note("place: \(done ? "saved" : "NOT SAVED")")
+        picture("place-saved")
+        XCTAssertTrue(done)
 
-        // the system asks when an earlier test left a file of that name there
+        // from now on the board has its file: Save writes there and does not ask
+        let files = saved()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'")).firstMatch.tap()
+
+        guard press(unsaved, "place-again") else { return }
+
+        let asked = app.alerts.firstMatch.waitForExistence(timeout: 5)
+        let again = unsaved.waitForNonExistence(timeout: 10)
+        note("place: the next Save \(asked ? "ASKS WHERE" : again ? "writes there" : "DOES NOT WRITE")")
+        picture("place-again")
+        XCTAssertFalse(asked)
+        XCTAssertTrue(again)
+        XCTAssertEqual(saved(), files, "another file came")
+    }
+
+    /// Save in the system's window; when an earlier test left a file of that name, both are kept. What the app
+    /// then says must be the file's name and not the folder's.
+    private func saveThere(_ what: String) {
+        sleep(3)
+        app.navigationBars.buttons["Save"].firstMatch.tap()
         let both = app.buttons["Keep Both"].firstMatch
 
         if both.waitForExistence(timeout: 10) {
-            note("place: the name is taken, both are kept")
-            both.tap()
+            note("\(what): the name is taken, both are kept")
+
+            // a tap while the question still comes up is lost
+            for _ in 0..<3 where both.exists {
+                sleep(1)
+                both.tap()
+                _ = both.waitForNonExistence(timeout: 5)
+            }
         }
 
-        let saved = unsaved.waitForNonExistence(timeout: 30)
-        note("place: \(saved ? "saved" : "NOT SAVED")")
-        picture("place-saved")
-        XCTAssertTrue(saved)
+        // the message goes away by itself: on a slow machine it can be gone before the test has looked
+        let told = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Saved'")).firstMatch
+        let name = told.waitForExistence(timeout: 10) ? told.label : nil
+        note("\(what): \(name ?? "the message was not seen")")
+        XCTAssertTrue(name?.hasPrefix("Saved: pic_programmer") ?? true, "it says \(name ?? "")")
+    }
+
+    /// A project saved as one file at a chosen place is open from there afterwards.
+    func testChosenPlaceProject() {
+        launch()
+        openMenu("Project in one file")
+
+        guard press(button("Save as one file"), "project"),
+              press(app.alerts.buttons["Choose a place…"].firstMatch, "project") else { return }
+
+        let came = app.navigationBars.buttons["Save"].firstMatch.waitForExistence(timeout: 90)
+        XCTAssertTrue(came, "the system's window stays away")
+
+        guard came else { return }
+
+        saveThere("project")
+        XCTAssertTrue(button("Search").waitForExistence(timeout: 60), "nothing is open")
+        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'pic_programmer'")).firstMatch
+        let open = title.waitForExistence(timeout: 30)
+        note("project: \(open ? "open as \(title.label)" : "ANOTHER THING IS OPEN")")
+        picture("project-open")
+        XCTAssertTrue(open)
     }
 }

@@ -483,7 +483,7 @@ struct ContentView: View {
             }
             .fileSaver(isPresented: $store.showExporter, name: { store.documentName + ".kicad_pcb" },
                        data: { store.exportData }) { result in
-                if case .success(let url) = result {
+                if case .success(let saved) = result, let url = saved.url {
                     locations.notePicked([url])
                 }
 

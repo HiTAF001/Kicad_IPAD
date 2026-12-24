@@ -105,7 +105,7 @@ struct ParkedView {
     let board: LoadedBoard
     let document: BoardDocument?
     let fileURL: URL?
-    let docState: DocumentState
+    var docState: DocumentState
     var schDocument: SchematicDocument? = nil
     var boardEditDepth: Int = 0
     var zonesCleanDepths: Set<Int> = [0]
@@ -1244,10 +1244,26 @@ final class BoardStore: ObservableObject {
     }
 
     /// The project has a file of its own now: work goes on in it.
-    func projectFileSaved(_ url: URL) {
-        dropEdits()
-        open(url: url)
-        showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+    func projectFileSaved(_ saved: SavedFile) {
+        if let url = saved.url {
+            dropEdits()
+            open(url: url)
+        } else {
+            keepAsSaved()
+        }
+
+        showToast(String(localized: "Saved: \(saved.name)"))
+    }
+
+    /// Everything open was written, but it is not known where: it stays open, and the next Save asks again.
+    private func keepAsSaved() {
+        document?.markSaved()
+        schDocument?.markSaved()
+        parkedView?.document?.markSaved()
+        parkedView?.schDocument?.markSaved()
+        parkedView?.docState.modified = false
+        docState.modified = false
+        containerPending = false
     }
 
     /// What was changed counts as saved or dropped; the document is replaced next.
@@ -3924,10 +3940,10 @@ final class BoardStore: ObservableObject {
         canMakePdf && !isSchematicView
     }
 
-    func fabExportFinished(_ result: Result<URL, Error>) {
+    func fabExportFinished(_ result: Result<SavedFile, Error>) {
         switch result {
-        case .success(let url):
-            showToast(String(localized: "Saved \(url.lastPathComponent)"))
+        case .success(let saved):
+            showToast(String(localized: "Saved \(saved.name)"))
         case .failure(let error):
             if (error as NSError).code != NSUserCancelledError {
                 showToast(error.localizedDescription, isError: true)
@@ -4716,16 +4732,16 @@ final class BoardStore: ObservableObject {
         showSchematicExporter = true
     }
 
-    func schematicExportFinished(_ result: Result<[URL], Error>) {
+    func schematicExportFinished(_ result: Result<SavedFile, Error>) {
         switch result {
-        case .success(let urls):
+        case .success(let saved):
             schDocument?.markSaved()
 
             if let schDocument {
                 docState = DocumentState(schDocument)
             }
 
-            showToast(String(localized: "Saved: \(urls.first?.lastPathComponent ?? "")"))
+            showToast(String(localized: "Saved: \(saved.name)"))
             continueAfterSaveAs()
 
         case .failure(let error):
@@ -5064,18 +5080,18 @@ final class BoardStore: ObservableObject {
         showExporter = true
     }
 
-    func exportFinished(_ result: Result<URL, Error>) {
+    func exportFinished(_ result: Result<SavedFile, Error>) {
         switch result {
-        case .success(let url):
+        case .success(let saved):
             document?.markSaved()
 
             if let document {
                 docState = DocumentState(document)
             }
 
-            fileURL = url
+            fileURL = saved.url // not known: the next Save asks again, and does not go over the earlier file
             watch(watchList())
-            showToast(String(localized: "Saved: \(url.lastPathComponent)"))
+            showToast(String(localized: "Saved: \(saved.name)"))
             continueAfterSaveAs()
 
         case .failure(let error):

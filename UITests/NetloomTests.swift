@@ -116,7 +116,7 @@ class NetloomTests: XCTestCase {
     }
 
     /// The names in Netloom's folder. In the simulator the test sees the app's files.
-    private func saved() -> Set<String> {
+    func saved() -> Set<String> {
         guard let folder = NetloomTests.documents else { return [] }
 
         return Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])

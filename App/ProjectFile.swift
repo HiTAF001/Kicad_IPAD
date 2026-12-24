@@ -318,19 +318,23 @@ struct ProjectFileSheet: View {
         }
         .fileSaver(isPresented: $showFile, name: { store.documentName + ".netloom" }, data: { packed }) { result in
             switch result {
-            case .success(let url):
+            case .success(let saved):
                 dismiss()
-                locations.notePicked([url])
-                store.projectFileSaved(url)
+
+                if let url = saved.url {
+                    locations.notePicked([url])
+                }
+
+                store.projectFileSaved(saved)
             case .failure(let error):
                 errorText = error.localizedDescription
             }
         }
         .fileSaver(isPresented: $showFolder, job: { folderJob }) { result in
             switch result {
-            case .success(let urls):
+            case .success(let saved):
                 dismiss()
-                store.showToast(String(localized: "Saved: \(urls.first?.lastPathComponent ?? "")"))
+                store.showToast(String(localized: "Saved: \(saved.name)"))
             case .failure(let error):
                 errorText = error.localizedDescription
             }
