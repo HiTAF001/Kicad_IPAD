@@ -1,0 +1,269 @@
+Test project /home/runner/work/Kicad_IPAD/Kicad_IPAD/build
+        Start  22: sym_symdir_pack
+        Start  88: zone_fill_pour
+        Start  92: zone_add_new
+        Start   1: load_samples
+  1/132 Test  #22: sym_symdir_pack ..................   Passed    0.03 sec
+        Start   2: stroke_shapes
+  2/132 Test  #92: zone_add_new .....................   Passed    0.17 sec
+        Start   3: mesh_parts_view
+  3/132 Test   #1: load_samples .....................   Passed    0.26 sec
+        Start   4: mesh_parts_pic_programmer
+  4/132 Test   #3: mesh_parts_view ..................   Passed    0.29 sec
+        Start   5: mesh_parts_ecc83-pp
+  5/132 Test   #4: mesh_parts_pic_programmer ........   Passed    0.21 sec
+        Start   6: edit_undo_roundtrip
+  6/132 Test   #5: mesh_parts_ecc83-pp ..............   Passed    0.08 sec
+        Start   7: new_project
+  7/132 Test  #88: zone_fill_pour ...................   Passed    0.84 sec
+        Start   8: project_archive
+  8/132 Test   #8: project_archive ..................   Passed    0.11 sec
+        Start   9: unsaved_work
+  9/132 Test   #7: new_project ......................   Passed    0.41 sec
+        Start  10: group_edit_roundtrip
+ 10/132 Test   #9: unsaved_work .....................   Passed    0.48 sec
+        Start  11: flip_roundtrip
+ 11/132 Test   #6: edit_undo_roundtrip ..............   Passed    2.61 sec
+        Start  12: text_shape_roundtrip
+ 12/132 Test   #2: stroke_shapes ....................   Passed    3.12 sec
+        Start  13: paste_roundtrip
+ 13/132 Test  #10: group_edit_roundtrip .............   Passed    2.89 sec
+        Start  14: sch_edit_undo_roundtrip
+ 14/132 Test  #13: paste_roundtrip ..................   Passed    3.26 sec
+        Start  15: sch_group_roundtrip
+ 15/132 Test  #11: flip_roundtrip ...................   Passed    5.17 sec
+        Start  16: sch_paste_roundtrip
+ 16/132 Test  #15: sch_group_roundtrip ..............   Passed    1.69 sec
+        Start  17: sch_edit_nets
+ 17/132 Test  #16: sch_paste_roundtrip ..............   Passed    1.64 sec
+        Start  18: sch_sheet_bus
+ 18/132 Test  #18: sch_sheet_bus ....................   Passed    0.43 sec
+        Start  19: page_settings
+ 19/132 Test  #14: sch_edit_undo_roundtrip ..........   Passed    5.52 sec
+        Start  20: sym_library_layout
+ 20/132 Test  #20: sym_library_layout ...............   Passed    0.02 sec
+        Start  21: sym_symdir_layout
+ 21/132 Test  #21: sym_symdir_layout ................   Passed    0.02 sec
+        Start  23: sym_symdir_check
+ 22/132 Test  #23: sym_symdir_check .................   Passed    0.04 sec
+        Start  24: sch_add_symbol_kicad8
+ 23/132 Test  #24: sch_add_symbol_kicad8 ............   Passed    0.21 sec
+        Start  25: sch_add_symbol_kicad9
+ 24/132 Test  #25: sch_add_symbol_kicad9 ............   Passed    0.26 sec
+        Start  26: sch_add_symbol_kicad10
+ 25/132 Test  #26: sch_add_symbol_kicad10 ...........   Passed    0.27 sec
+        Start  27: sch_add_symbol_sim
+ 26/132 Test  #27: sch_add_symbol_sim ...............   Passed    0.13 sec
+        Start  28: sch_add_symbol_twice
+ 27/132 Test  #28: sch_add_symbol_twice .............   Passed    0.13 sec
+        Start  29: sch_field_units
+ 28/132 Test  #29: sch_field_units ..................   Passed    0.13 sec
+        Start  30: sch_annotate_x_annotate
+ 29/132 Test  #30: sch_annotate_x_annotate ..........   Passed    0.15 sec
+        Start  31: sch_annotate_y_reset_annotate
+ 30/132 Test  #31: sch_annotate_y_reset_annotate ....   Passed    0.13 sec
+        Start  32: sch_annotate_x_sub
+ 31/132 Test  #32: sch_annotate_x_sub ...............   Passed    0.12 sec
+        Start  33: sch_annotate_y_reset_sub
+ 32/132 Test  #33: sch_annotate_y_reset_sub .........   Passed    0.17 sec
+        Start  34: sch_annotate_duplicate
+ 33/132 Test  #34: sch_annotate_duplicate ...........   Passed    0.11 sec
+        Start  35: sch_annotate_no_change
+ 34/132 Test  #35: sch_annotate_no_change ...........   Passed    0.04 sec
+        Start  36: sch_snap
+ 35/132 Test  #36: sch_snap .........................   Passed    0.46 sec
+        Start  37: sch_add_symbol_old
+ 36/132 Test  #37: sch_add_symbol_old ...............   Passed    0.02 sec
+        Start  38: erc_pins
+ 37/132 Test  #38: erc_pins .........................   Passed    0.02 sec
+        Start  39: erc_labels
+ 38/132 Test  #39: erc_labels .......................   Passed    0.02 sec
+        Start  40: erc_wires_nc
+ 39/132 Test  #40: erc_wires_nc .....................   Passed    0.02 sec
+        Start  41: erc_hierarchy
+ 40/132 Test  #41: erc_hierarchy ....................   Passed    0.02 sec
+        Start  42: erc_power
+ 41/132 Test  #42: erc_power ........................   Passed    0.02 sec
+        Start  43: erc_references
+ 42/132 Test  #43: erc_references ...................   Passed    0.02 sec
+        Start  44: erc_project_rules
+ 43/132 Test  #44: erc_project_rules ................   Passed    0.02 sec
+        Start  45: fab_gerber_roundtrip
+ 44/132 Test  #45: fab_gerber_roundtrip .............   Passed    0.49 sec
+        Start  46: sch_bom
+ 45/132 Test  #46: sch_bom ..........................   Passed    0.09 sec
+        Start  47: fab_presets
+ 46/132 Test  #19: page_settings ....................   Passed    4.17 sec
+        Start  48: pdf_output
+ 47/132 Test  #12: text_shape_roundtrip .............   Passed    9.82 sec
+        Start  49: sch2pcb_roundtrip
+ 48/132 Test  #47: fab_presets ......................   Passed    0.87 sec
+        Start  50: place_roundtrip
+ 49/132 Test  #50: place_roundtrip ..................   Passed    0.10 sec
+        Start  51: eagle_samples
+ 50/132 Test  #51: eagle_samples ....................   Passed    1.43 sec
+        Start  52: libgen_roundtrip
+ 51/132 Test  #52: libgen_roundtrip .................   Passed    0.56 sec
+        Start  53: impedance_vectors
+ 52/132 Test  #17: sch_edit_nets ....................   Passed    7.38 sec
+        Start  54: stripline_field
+ 53/132 Test  #53: impedance_vectors ................   Passed    0.03 sec
+        Start  55: line_field
+ 54/132 Test  #54: stripline_field ..................   Passed    0.02 sec
+        Start  56: covered_microstrip
+ 55/132 Test  #56: covered_microstrip ...............   Passed    0.02 sec
+        Start  57: track_impedance
+ 56/132 Test  #49: sch2pcb_roundtrip ................   Passed    2.71 sec
+        Start  58: zrules_write
+ 57/132 Test  #58: zrules_write .....................   Passed    0.04 sec
+        Start  59: stackup_edit_sublayers
+ 58/132 Test  #59: stackup_edit_sublayers ...........   Passed    0.02 sec
+        Start  60: stackup_edit_default
+ 59/132 Test  #60: stackup_edit_default .............   Passed    0.01 sec
+        Start  61: stackup_edit_reject
+ 60/132 Test  #61: stackup_edit_reject ..............   Passed    0.01 sec
+        Start  62: dru_drc
+ 61/132 Test  #57: track_impedance ..................   Passed    0.19 sec
+        Start  63: dru_drc_rule
+ 62/132 Test  #62: dru_drc ..........................   Passed    0.03 sec
+        Start  64: dp_drc
+ 63/132 Test  #63: dru_drc_rule .....................   Passed    0.03 sec
+        Start  65: dp_drc_arc
+ 64/132 Test  #64: dp_drc ...........................   Passed    0.03 sec
+        Start  66: dp_clearance
+ 65/132 Test  #65: dp_drc_arc .......................   Passed    0.02 sec
+        Start  67: dp_pick
+ 66/132 Test  #66: dp_clearance .....................   Passed    0.03 sec
+        Start  68: zrules_remove
+ 67/132 Test  #67: dp_pick ..........................   Passed    0.03 sec
+        Start  69: stackup_samples
+ 68/132 Test  #68: zrules_remove ....................   Passed    0.02 sec
+        Start  70: parse_teardrop_paren
+ 69/132 Test  #69: stackup_samples ..................   Passed    0.03 sec
+        Start  71: edit_teardrop_paren
+ 70/132 Test  #48: pdf_output .......................   Passed    2.97 sec
+        Start  72: libpack_roundtrip
+ 71/132 Test  #70: parse_teardrop_paren .............   Passed    0.03 sec
+        Start  73: step_output
+ 72/132 Test  #72: libpack_roundtrip ................   Passed    0.05 sec
+        Start  74: model3d_codec
+ 73/132 Test  #71: edit_teardrop_paren ..............   Passed    0.06 sec
+        Start  75: vrml_shapes
+ 74/132 Test  #74: model3d_codec ....................   Passed    0.72 sec
+        Start  76: mesh_obj
+ 75/132 Test  #75: vrml_shapes ......................   Passed    1.73 sec
+        Start  77: mesh_stl_ell
+ 76/132 Test  #76: mesh_obj .........................   Passed    1.33 sec
+        Start  78: mesh_stl_text
+ 77/132 Test  #77: mesh_stl_ell .....................   Passed    0.99 sec
+        Start  79: camera3d
+ 78/132 Test  #79: camera3d .........................   Passed    0.90 sec
+        Start  80: scene3d_sample
+ 79/132 Test  #78: mesh_stl_text ....................   Passed    1.66 sec
+        Start  81: scene3d_sample2
+ 80/132 Test  #81: scene3d_sample2 ..................   Passed    0.29 sec
+        Start  82: scene3d_boxes
+ 81/132 Test  #80: scene3d_sample ...................   Passed    0.78 sec
+        Start  83: scene3d_lost_models
+ 82/132 Test  #83: scene3d_lost_models ..............   Passed    0.05 sec
+        Start  84: scene3d_own_models
+ 83/132 Test  #82: scene3d_boxes ....................   Passed    0.47 sec
+        Start  85: scene3d_same_name
+ 84/132 Test  #84: scene3d_own_models ...............   Passed    0.04 sec
+        Start  86: scene3d_meshes
+ 85/132 Test  #86: scene3d_meshes ...................   Passed    0.04 sec
+        Start  87: step_converter
+ 86/132 Test  #85: scene3d_same_name ................   Passed    0.10 sec
+        Start  89: zone_fill_planes
+ 87/132 Test  #89: zone_fill_planes .................   Passed    0.64 sec
+        Start  90: zone_fill_again
+ 88/132 Test  #90: zone_fill_again ..................   Passed    0.73 sec
+        Start  91: zone_add
+ 89/132 Test  #91: zone_add .........................   Passed    0.54 sec
+        Start  93: zone_add_fill
+ 90/132 Test  #93: zone_add_fill ....................   Passed    0.66 sec
+        Start  94: shove_cascade
+ 91/132 Test  #94: shove_cascade ....................   Passed    0.12 sec
+        Start  95: shove_refused
+ 92/132 Test  #95: shove_refused ....................   Passed    0.05 sec
+        Start  96: tune_meander
+ 93/132 Test  #96: tune_meander .....................   Passed    1.18 sec
+        Start  97: tune_no_room
+ 94/132 Test  #97: tune_no_room .....................   Passed    1.41 sec
+        Start  98: cross_probe
+ 95/132 Test  #98: cross_probe ......................   Passed    0.44 sec
+        Start  99: pick3d
+ 96/132 Test  #99: pick3d ...........................   Passed    0.55 sec
+        Start 100: rules_edit
+ 97/132 Test #100: rules_edit .......................   Passed    0.77 sec
+        Start 101: part_sweep
+ 98/132 Test #101: part_sweep .......................   Passed    1.23 sec
+        Start 102: part_sweep_derived
+ 99/132 Test #102: part_sweep_derived ...............   Passed    1.58 sec
+        Start 103: part_sweep_library
+100/132 Test #103: part_sweep_library ...............   Passed    0.09 sec
+        Start 104: part_draw
+101/132 Test #104: part_draw ........................   Passed    0.11 sec
+        Start 105: part_refuse
+102/132 Test #105: part_refuse ......................   Passed    0.02 sec
+        Start 106: part_short_symbol
+103/132 Test #106: part_short_symbol ................   Passed    0.01 sec
+        Start 107: part_short_footprint
+104/132 Test #107: part_short_footprint .............   Passed    0.01 sec
+        Start 108: part_tab
+105/132 Test #108: part_tab .........................   Passed    0.07 sec
+        Start 109: part_pad_first
+106/132 Test #109: part_pad_first ...................   Passed    0.01 sec
+        Start 110: part_check
+107/132 Test #110: part_check .......................   Passed    0.01 sec
+        Start 111: calc_tools
+108/132 Test #111: calc_tools .......................   Passed    0.49 sec
+        Start 112: picture
+109/132 Test #112: picture ..........................   Passed    0.02 sec
+        Start 113: picture_speck
+110/132 Test #113: picture_speck ....................   Passed    0.02 sec
+        Start 114: picture_empty
+111/132 Test #114: picture_empty ....................   Passed    0.01 sec
+        Start 115: png_read
+112/132 Test #115: png_read .........................   Passed    0.41 sec
+        Start 116: copper_flow
+113/132 Test #116: copper_flow ......................   Passed    2.84 sec
+        Start 117: copper_flow_other_net
+114/132 Test #117: copper_flow_other_net ............   Passed    0.04 sec
+        Start 118: copper_flow_map
+115/132 Test  #73: step_output ......................   Passed   21.00 sec
+        Start 119: antenna_design
+116/132 Test #119: antenna_design ...................   Passed    0.01 sec
+        Start 120: antenna_refuse
+117/132 Test #120: antenna_refuse ...................   Passed    0.02 sec
+        Start 121: antenna_patch
+118/132 Test #118: copper_flow_map ..................   Passed    3.19 sec
+        Start 122: antenna_inverted_f
+119/132 Test #121: antenna_patch ....................   Passed   24.68 sec
+        Start 123: antenna_tuning
+120/132 Test #122: antenna_inverted_f ...............   Passed   24.95 sec
+        Start 124: antenna_monopole
+121/132 Test #124: antenna_monopole .................   Passed   16.38 sec
+        Start 125: antenna_unfinished
+122/132 Test #125: antenna_unfinished ...............   Passed    4.57 sec
+        Start 126: damaged_board
+123/132 Test #126: damaged_board ....................   Passed   37.51 sec
+        Start 127: damaged_hierarchy
+124/132 Test #127: damaged_hierarchy ................   Passed    7.32 sec
+        Start 128: damaged_power
+125/132 Test  #87: step_converter ...................   Passed  111.17 sec
+        Start 129: damaged_labels
+126/132 Test #123: antenna_tuning ...................   Passed   71.41 sec
+        Start 130: damaged_rules
+127/132 Test #128: damaged_power ....................   Passed    5.28 sec
+        Start 131: damaged_library
+128/132 Test #130: damaged_rules ....................   Passed    2.93 sec
+        Start 132: damaged_eagle
+129/132 Test #129: damaged_labels ...................   Passed    7.25 sec
+130/132 Test #131: damaged_library ..................   Passed   13.17 sec
+131/132 Test  #55: line_field .......................   Passed  166.91 sec
+132/132 Test #132: damaged_eagle ....................   Passed   79.67 sec
+
+100% tests passed out of 132
+
+Total Test time (real) = 215.55 sec

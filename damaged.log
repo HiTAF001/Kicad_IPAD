@@ -1,0 +1,19 @@
+board 1500378 teardrop_paren.kicad_pcb: SLOW  kp::SolveCopperFlow copper_flow.cpp:833  <  kp::SolveCopperFlow copper_flow.cpp:869  <  kp::SolveCopperFlow copper_flow.cpp:968
+
+board      1720 damaged files
+sch        1720 damaged files
+sch2       1720 damaged files
+sch3       1720 damaged files
+sch4       1720 damaged files
+sch5       1720 damaged files
+sch6       1720 damaged files
+rules      1680 damaged files
+rules2     1680 damaged files
+lib        1680 damaged files
+eagle      1680 damaged files
+fab        1680 damaged files
+project    1680 damaged files
+sheet      1680 damaged files
+
+23800 damaged files, 1 different findings
+    1 x  board 1500378 teardrop_paren.kicad_pcb: SLOW  kp::SolveCopperFlow copper_flow.cpp:833  <  kp::SolveCopperFlow copper_flow.cpp:869  <  kp::SolveCopperFlow copper_flow.cpp:968
