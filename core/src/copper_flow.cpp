@@ -107,6 +107,8 @@ Csr matrixOf( const std::vector<Link>& aLinks, int aCount )
     }
 
     // several links between the same two nodes become one
+    m.column.reserve( column.size() );
+    m.value.reserve( column.size() );
     m.begin.assign( (size_t) aCount + 1, 0 );
     std::vector<int> seen( (size_t) aCount, -1 );
 
@@ -1104,6 +1106,8 @@ bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowRe
             kept.push_back( { number[(size_t) l.a], number[(size_t) l.b], l.siemens } );
     }
 
+    std::vector<Link>().swap( links ); // the ground of a large board has millions
+
     std::vector<double> amps( (size_t) unknowns, 0.0 ), drop;
     bool                any = false;
 
@@ -1137,7 +1141,9 @@ bool SolveCopperFlow( const Board& aBoard, const FlowSettings& aSettings, FlowRe
 
     if( unknowns > 0 )
     {
-        Multigrid grid( matrixOf( kept, unknowns ) );
+        Csr matrix = matrixOf( kept, unknowns );
+        std::vector<Link>().swap( kept );
+        Multigrid grid( std::move( matrix ) );
         aResult.steps = solve( grid, amps, drop, aGoOn );
 
         if( aResult.steps < 0 )
