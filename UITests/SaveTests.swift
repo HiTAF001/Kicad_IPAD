@@ -186,7 +186,7 @@ final class SaveTests: NetloomTests {
         for move in ["NO", "YES"] {
             for choice in ["Keep Both", "Replace", "free"] {
                 let what = "\(move == "YES" ? "move" : "copy") \(choice)"
-                app.terminate()
+                app?.terminate()
 
                 for (folder, _) in places() where FileManager.default.fileExists(atPath: folder.path) {
                     for old in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where old.hasPrefix("pic_programmer") {
