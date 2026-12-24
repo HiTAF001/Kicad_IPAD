@@ -51,7 +51,7 @@ kpcli libpack modelsfor <pack> <out.nlpack> <board>...     # only the models of 
 The first step lets `kicad-cli pcb export glb` do the conversion; the second keeps triangles, normals
 and colours (`core/src/model3d.h`): 22.5 million triangles in 14 MB. CI cannot do this, so it takes the
 pack from this repository's release `library-packs-<KiCad version>` and checks its SHA-256
-(`.github/actions/library-packs`). Until that release exists, CI builds carry
+(`.github/actions/library-packs`). Without that file CI builds carry
 `samples/calc/models.nlpack`, the 20 models of the example boards. A new pack = a new release file and
 a new SHA-256 in the action.
 

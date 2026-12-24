@@ -387,7 +387,7 @@ KiCad'in 15.435 footprint'i (155 kütüphane) uygulamanın içinde: tek dosya `f
 
 Ücretsiz çekirdekte (modeller CC-BY-SA; Pro'ya kilitlenemez). KiCad'in 7.241 modeli üçgen olarak tek
 dosyada: `models.nlpack`, 14 MB. Paket yalnız KiCad 10 kurulu PC'de üretilir (`tools/library/README.md`);
-CI onu bu deponun `library-packs-10.0.4` sürümünden SHA-256 ile alır, sürüm yoksa örnek kartların
+CI onu bu deponun `library-packs-10.0.4` sürümünden (2026-12-24'ten beri yayında) SHA-256 ile alır, alamazsa örnek kartların
 20 modeliyle (`samples/calc/models.nlpack`) derler (uyarı verir; `v*` etiketinde hata).
 - Çekirdek: `model3d.*`, `outline.*`, `scene3d.*`, `camera3d.*`, `kp_scene3d_*` / `kp_camera3d_*`;
   `kpcli render3d | check3d | libpack models|modelsfor|checkmodels`. Çizim tarifi `kpcore.h`'de (yüz
