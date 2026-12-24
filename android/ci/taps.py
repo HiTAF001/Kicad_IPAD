@@ -291,6 +291,7 @@ def start(title, *extras, until="Search"):
         adb("shell", "am", "start", "-W", "-n", ACT, *extras)
     except subprocess.TimeoutExpired:
         print("TAP am start does not come back", flush=True)  # it can miss the first picture; what counts is below
+        adb("shell", "am", "start", "-n", ACT, *extras)
 
     if not wait(until, 40):
         note(f"{until} does not come", bad=True)
@@ -800,6 +801,7 @@ def parts():
 
 def fresh():
     adb("shell", "pm", "clear", PKG)
+    time.sleep(5)  # Android goes on removing the app's task: an app started meanwhile is ended with it
     adb("shell", "cmd", "locale", "set-app-locales", PKG, "--user", "current", "--locales", "en")
 
 
