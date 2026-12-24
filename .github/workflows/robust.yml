@@ -1,0 +1,52 @@
+name: Robust
+
+# The core under the address and undefined behaviour sanitizers: every test, then damaged files. A crash
+# of the core ends the app and takes unsaved work with it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["phase*", "saglamlik-deneme"]
+    paths: ["core/**", "tools/**", "samples/**", "CMakeLists.txt", ".github/workflows/robust.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+  ASAN_OPTIONS: detect_leaks=0:allocator_may_return_null=1
+
+jobs:
+  tests:
+    name: Tests under sanitizers
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with sanitizers
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNETLOOM_SANITIZE=ON \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build -j
+
+      - name: Every test
+        run: |
+          mkdir -p result
+          set -o pipefail
+          ctest --test-dir build -j 4 --timeout 1200 --output-on-failure 2>&1 | tee result/tests.log
+
+      - name: Keep the result on a branch
+        if: always()
+        run: |
+          cd result
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Tests under sanitizers for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"ci-robust-tests-$GITHUB_REF_NAME"
