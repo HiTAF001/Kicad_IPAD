@@ -229,6 +229,7 @@ struct Pad
     double      thermalGap = -1.0;     ///< own thermal relief gap, -1 = the zone's
     double      thermalWidth = -1.0;   ///< own thermal spoke width, -1 = the zone's
     double      thermalAngle = NAN;    ///< direction of the spokes, NaN = 45 for round pads, else 90
+    double      dieLength = 0.0;       ///< way inside the package, for length rules
     int         docItem = -1; ///< index of the top-level file item this came from
 };
 

@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	La via non è collegata o lo
 Board outline is missing or not closed	Il contorno della scheda manca o non è chiuso
 Differential pair gap out of range	Distanza della coppia differenziale fuori intervallo
 Differential uncoupled length too long	Lunghezza non accoppiata della coppia differenziale troppo lunga
+Track length out of range	Lunghezza della pista fuori dai limiti
+Length difference out of range	Differenza di lunghezza fuori dai limiti
+Too many or too few vias	Troppe o troppo poche via
 The project file could not be read ({0}); using the board's own rules.	Impossibile leggere il file di progetto ({0}); si usano le regole della scheda.
 The project file has no board settings; using the board's own rules.	Il file di progetto non ha impostazioni della scheda; si usano le regole della scheda.
 no net	nessun net
@@ -297,7 +300,10 @@ Graphic on {0}	Grafica su {0}
 {0} mm, needs {1} mm	{0} mm, richiesti {1} mm
 {0} mm, maximum {1} mm	{0} mm, massimo {1} mm
 {0} mm, minimum {1} mm	{0} mm, minimo {1} mm
+compared with {0}	rispetto a {0}
 rule {0}	regola {0}
+{0} vias, maximum {1}	{0} via, massimo {1}
+{0} vias, minimum {1}	{0} via, minimo {1}
 nets {0} and {1}	net {0} e {1}
 net {0}	net {0}
 Track width too large	Larghezza pista troppo grande

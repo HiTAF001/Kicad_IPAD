@@ -1,0 +1,57 @@
+{
+ "board": {
+  "design_settings": {
+   "rules": {
+    "min_clearance": 0.0
+   }
+  }
+ },
+ "meta": {
+  "version": 3
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "name": "Default",
+    "clearance": 0.15,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "priority": 2147483647
+   },
+   {
+    "name": "HS",
+    "clearance": 0.15,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "diff_pair_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "priority": 0
+   }
+  ],
+  "netclass_patterns": [
+   {
+    "netclass": "HS",
+    "pattern": "/USB*"
+   },
+   {
+    "netclass": "HS",
+    "pattern": "/HDMI*"
+   },
+   {
+    "netclass": "HS",
+    "pattern": "/CLK*"
+   },
+   {
+    "netclass": "HS",
+    "pattern": "inner_via"
+   }
+  ],
+  "meta": {
+   "version": 4
+  }
+ }
+}

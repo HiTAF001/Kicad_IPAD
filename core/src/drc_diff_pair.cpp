@@ -868,6 +868,7 @@ private:
 
         s.netName = m_b.nets[(size_t) aItem.net];
         s.netClass = m_r.ClassOf( aItem.net ).name;
+        s.classes = m_r.ClassNames( aItem.net );
 
         if( aLayer >= 0 && aLayer < (int) m_b.layers.size() )
         {

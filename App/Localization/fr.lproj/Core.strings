@@ -284,6 +284,9 @@
 "Board outline is missing or not closed" = "Le contour de la carte est absent ou n'est pas fermé";
 "Differential pair gap out of range" = "Écart de la paire différentielle hors limites";
 "Differential uncoupled length too long" = "Longueur non couplée de la paire différentielle trop longue";
+"Track length out of range" = "Longueur de piste hors limites";
+"Length difference out of range" = "Différence de longueur hors limites";
+"Too many or too few vias" = "Trop ou trop peu de vias";
 "The project file could not be read ({0}); using the board's own rules." = "Impossible de lire le fichier projet ({0}) ; les règles de la carte sont utilisées.";
 "The project file has no board settings; using the board's own rules." = "Le fichier projet ne contient pas de réglages de carte ; les règles de la carte sont utilisées.";
 "no net" = "aucun net";
@@ -298,7 +301,10 @@
 "{0} mm, needs {1} mm" = "{0} mm, requis {1} mm";
 "{0} mm, maximum {1} mm" = "{0} mm, maximum {1} mm";
 "{0} mm, minimum {1} mm" = "{0} mm, minimum {1} mm";
+"compared with {0}" = "comparé à {0}";
 "rule {0}" = "règle {0}";
+"{0} vias, maximum {1}" = "{0} vias, maximum {1}";
+"{0} vias, minimum {1}" = "{0} vias, minimum {1}";
 "nets {0} and {1}" = "nets {0} et {1}";
 "net {0}" = "net {0}";
 "Track width too large" = "Largeur de piste trop grande";

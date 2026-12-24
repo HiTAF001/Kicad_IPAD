@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	Via ei ole kytketty tai on k
 Board outline is missing or not closed	Piirilevyn ääriviiva puuttuu tai ei ole suljettu
 Differential pair gap out of range	Differentiaaliparin väli alueen ulkopuolella
 Differential uncoupled length too long	Differentiaaliparin kytkeytymätön pituus liian pitkä
+Track length out of range	Johtimen pituus rajojen ulkopuolella
+Length difference out of range	Pituusero rajojen ulkopuolella
+Too many or too few vias	Liian monta tai liian vähän läpivientejä
 The project file could not be read ({0}); using the board's own rules.	Projektitiedostoa ei voitu lukea ({0}); käytetään piirilevyn omia sääntöjä.
 The project file has no board settings; using the board's own rules.	Projektitiedostossa ei ole piirilevyn asetuksia; käytetään piirilevyn omia sääntöjä.
 no net	ei nettiä
@@ -297,7 +300,10 @@ Graphic on {0}	Grafiikka kerroksella {0}
 {0} mm, needs {1} mm	{0} mm, vaaditaan {1} mm
 {0} mm, maximum {1} mm	{0} mm, enintään {1} mm
 {0} mm, minimum {1} mm	{0} mm, vähintään {1} mm
+compared with {0}	verrattuna nettiin {0}
 rule {0}	sääntö {0}
+{0} vias, maximum {1}	{0} läpivientiä, enintään {1}
+{0} vias, minimum {1}	{0} läpivientiä, vähintään {1}
 nets {0} and {1}	netit {0} ja {1}
 net {0}	netti {0}
 Track width too large	Johtimen leveys liian suuri

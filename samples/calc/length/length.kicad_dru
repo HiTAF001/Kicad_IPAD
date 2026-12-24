@@ -1,0 +1,12 @@
+(version 1)
+
+(rule "longest"
+    (constraint length (max 21mm)))
+
+(rule "pairs"
+    (condition "A.inDiffPair('*')")
+    (constraint length (min 20.1mm))
+    (constraint skew (max 0.3mm) (within_diff_pairs)))
+
+(rule "one via"
+    (constraint via_count (max 1)))

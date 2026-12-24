@@ -304,6 +304,41 @@ static kp_board* load( const char* aPath )
 }
 
 
+/// Length of every net with tracks, as KiCad's length rules count it.
+static int cmdLengths( const char* aPath )
+{
+    std::string data;
+    char        err[256] = "";
+
+    if( !readFile( aPath, data ) )
+    {
+        fprintf( stderr, "cannot read %s\n", aPath );
+        return 1;
+    }
+
+    kp_board* b = kp_board_load( data.data(), data.size(), err, sizeof( err ) );
+
+    if( !b )
+    {
+        fprintf( stderr, "%s\n", err );
+        return 1;
+    }
+
+    for( int32_t n = 1; n < kp_board_net_count( b ); ++n )
+    {
+        kp_net_length l;
+        const double  total = kp_board_net_length( b, n, &l );
+
+        if( total > 0 )
+            printf( "%.4f = %.4f + vias %.4f (%d) + die %.4f\t%s\n", total, l.tracks, l.vias, l.via_count, l.pad_to_die,
+                    kp_board_net_name( b, n ) );
+    }
+
+    kp_board_free( b );
+    return 0;
+}
+
+
 static int cmdStats( const char* aPath )
 {
     kp_board* b = load( aPath );
@@ -2694,9 +2729,10 @@ static void loadTranslations()
 static int cmdDrc( int argc, char** argv )
 {
     // drc <board> [--pro file.kicad_pro | --no-pro] [--dru file.kicad_dru | --no-dru] [--quiet]
+    //     [--lengths]: the length rules' violations as a table, for tools/oracle/length_check.py
     const char* path = argv[0];
     std::string pro, dru;
-    bool        quiet = false, noPro = false, all = false, noDru = false;
+    bool        lengths = false, quiet = false, noPro = false, all = false, noDru = false;
     std::string proPath, druPath;
 
     for( int i = 1; i < argc; ++i )
@@ -2715,6 +2751,8 @@ static int cmdDrc( int argc, char** argv )
             quiet = true;
         else if( a == "--all" )
             all = true;
+        else if( a == "--lengths" )
+            lengths = quiet = true;
     }
 
     if( proPath.empty() && !noPro )
@@ -2755,6 +2793,30 @@ static int cmdDrc( int argc, char** argv )
         kp_drc_item it;
         kp_drc_get( d, i, &it );
         counts[kp_drc_key( it.code )]++;
+
+        const std::string key = kp_drc_key( it.code );
+        const char*       kind = key == "length_out_of_range" ? "length" : key == "skew_out_of_range" ? "skew"
+                                 : key == "too_many_vias" ? "vias" : nullptr;
+
+        if( lengths && kind )
+        {
+            const std::string text = kp_drc_message( d, i );
+            auto part = [&]( const char* aBefore )
+            {
+                const size_t at = text.find( aBefore );
+
+                if( at == std::string::npos )
+                    return std::string();
+
+                const size_t from = at + strlen( aBefore );
+                const size_t to = std::min( text.find( " · ", from ), text.find( " — ", from ) );
+                return text.substr( from, to == std::string::npos ? to : to - from );
+            };
+
+            printf( "LEN\t%s\t%s\t%s\t%s\t%.4f\t%.4f\t%s\n", kind, kp_board_net_name( b, it.a.net ),
+                    part( "rule " ).c_str(), it.severity == KP_SEVERITY_ERROR ? "error" : "warning", it.actual,
+                    it.required, part( "compared with " ).c_str() );
+        }
 
         if( !quiet )
             printf( "%-22s %s (%.4f, %.4f) actual=%.4f req=%.4f | %s\n", kp_drc_key( it.code ),
@@ -7913,6 +7975,9 @@ int main( int argc, char** argv )
 
     if( argc >= 2 && !strcmp( argv[1], "flow" ) )
         return cmdFlow( argc - 1, argv + 1 );
+
+    if( argc >= 3 && !strcmp( argv[1], "lengths" ) )
+        return cmdLengths( argv[2] );
 
     if( argc >= 2 && !strcmp( argv[1], "calc" ) )
         return cmdCalc( argc - 1, argv + 1 );

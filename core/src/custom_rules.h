@@ -13,10 +13,10 @@
  * (tools/oracle/dru_drc_check.py), no KiCad code.
  *
  * Applied: track_width, via_diameter, hole_size and (YH1) diff_pair_gap with min / max,
- * diff_pair_uncoupled with max, a (layer ...) of a name,
+ * diff_pair_uncoupled with max, (YH2) length, skew and via_count, a (layer ...) of a name,
  * "outer" or "inner", (severity ...), and conditions on one item built from
  *   A.NetClass, A.NetName, A.Type, A.Layer   == / != (strings: * and ?, case ignored)
- *   A.inDiffPair('pattern'), A.isPlated()
+ *   A.inDiffPair('pattern'), A.hasNetclass('name'), A.isPlated()
  *   && || ! and parentheses.
  * As in KiCad 10 (checked with kicad-cli): of the rules that match an item, the last one in the
  * file names the violation and gives its severity; a minimum or maximum it does not set comes
@@ -44,6 +44,9 @@ enum class RuleConstraint : uint8_t
     HOLE_SIZE,
     DIFF_PAIR_GAP,       ///< YH1
     DIFF_PAIR_UNCOUPLED, ///< YH1: maximum uncoupled length
+    LENGTH,              ///< YH2: routed length of a net
+    SKEW,                ///< YH2: how much shorter than the longest net of the rule
+    VIA_COUNT,
     OTHER
 };
 
@@ -56,6 +59,8 @@ struct RuleSubject
     std::string        layer;           ///< canonical layer name ("F.Cu"), "" = not layer specific
     bool               outerLayer = false;
     bool               plated = false;
+    std::string        layerProperty;            ///< A.Layer where it is not layer (pads)
+    const std::vector<std::string>* classes = nullptr; ///< all net classes, for hasNetclass
     std::vector<std::string> layers;    ///< layers the item exists on (vias, pads)
     const std::unordered_set<std::string>* boardNets = nullptr; ///< for inDiffPair: is the other net there
 };
@@ -86,6 +91,11 @@ public:
     /// either item.
     int Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLimits& aLimits,
               const RuleSubject* aOther = nullptr ) const;
+
+    /// The limits a rule gives by itself; false if it has no such constraint. aInPairs: the
+    /// skew counts between the two nets of a pair only (within_diff_pairs).
+    bool OwnLimits( int aRule, RuleConstraint aType, RuleLimits& aLimits, bool* aInPairs = nullptr ) const;
+    bool Has( RuleConstraint aType ) const;
 
     const std::string& RuleName( int aRule ) const;
     /// Severity given by the rule: 0 = error, 1 = warning, 2 = ignore, -1 = not given.

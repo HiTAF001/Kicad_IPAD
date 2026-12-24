@@ -58,6 +58,9 @@ enum class DrcCode : uint8_t
     INVALID_OUTLINE,
     DIFF_PAIR_GAP,       ///< YH1: coupled pair segments closer or further apart than the rule
     DIFF_PAIR_UNCOUPLED, ///< YH1: too much of the pair is not coupled
+    LENGTH_OUT_OF_RANGE, ///< YH2: length rules (net_length.h)
+    SKEW_OUT_OF_RANGE,   ///< YH2: too much shorter than the longest net (netB) of the rule
+    TOO_MANY_VIAS,       ///< YH2: actual and required are counts
     COUNT
 };
 
@@ -106,9 +109,11 @@ struct DesignRules
 
     std::vector<NetClassRule> classes { NetClassRule() }; ///< [0] = Default
     std::vector<int>          netClass;                   ///< per board net: index into classes
+    std::vector<std::vector<std::string>> netClassNames;  ///< per board net: all its classes
     Severity                  severity[(int) DrcCode::COUNT];
     Source                    source = Source::DEFAULTS;
     bool                      reportAllTrackErrors = false; ///< else one per track and layer (KiCad default)
+    bool                      viaHeight = true; ///< vias count in length rules
     /// The project's .kicad_dru (YH0): track width, via diameter and hole size rules that
     /// replace the minimums above where they match (custom_rules.h).
     std::shared_ptr<const CustomRules> custom;
@@ -116,6 +121,9 @@ struct DesignRules
     DesignRules();
 
     const NetClassRule& ClassOf( int aNet ) const;
+
+    /// Names of all classes of a net (at least "Default").
+    const std::vector<std::string>* ClassNames( int aNet ) const;
 };
 
 /// Rules for a board. aProject is the .kicad_pro text (may be null). aNote receives a short

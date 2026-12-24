@@ -2179,6 +2179,10 @@ void BoardParser::parsePad( N aNode, int aFootprint, const FpXform& aXf )
         {
             layerList( c, p.zoneLayers );
         }
+        else if( k == "die_length" )
+        {
+            p.dieLength = c.num( 0, 0.0 );
+        }
         else if( k == "pinfunction" )
         {
             p.pinFunction = std::string( c.str( 0 ) );

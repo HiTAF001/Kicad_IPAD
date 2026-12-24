@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	ビアが未接続か、1つ
 Board outline is missing or not closed	基板外形がないか、閉じていません
 Differential pair gap out of range	差動ペアのギャップが範囲外
 Differential uncoupled length too long	差動ペアの非結合長が長すぎる
+Track length out of range	配線長が範囲外
+Length difference out of range	配線長の差が範囲外
+Too many or too few vias	ビアの数が多すぎるか少なすぎる
 The project file could not be read ({0}); using the board's own rules.	プロジェクトファイルを読み込めませんでした ({0})。基板自体のルールを使用します。
 The project file has no board settings; using the board's own rules.	プロジェクトファイルに基板設定がありません。基板自体のルールを使用します。
 no net	ネットなし
@@ -297,7 +300,10 @@ Graphic on {0}	グラフィック、{0}
 {0} mm, needs {1} mm	{0} mm (必要値 {1} mm)
 {0} mm, maximum {1} mm	{0} mm (最大 {1} mm)
 {0} mm, minimum {1} mm	{0} mm (最小 {1} mm)
+compared with {0}	{0} との比較
 rule {0}	ルール {0}
+{0} vias, maximum {1}	ビア {0} 個 (最大 {1})
+{0} vias, minimum {1}	ビア {0} 個 (最小 {1})
 nets {0} and {1}	ネット {0} と {1}
 net {0}	ネット {0}
 Track width too large	配線幅が大きすぎます

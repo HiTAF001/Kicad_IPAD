@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	过孔未连接或仅连接�
 Board outline is missing or not closed	板框缺失或未闭合
 Differential pair gap out of range	差分对间距超出范围
 Differential uncoupled length too long	差分对非耦合长度过长
+Track length out of range	走线长度超出范围
+Length difference out of range	长度差超出范围
+Too many or too few vias	过孔过多或过少
 The project file could not be read ({0}); using the board's own rules.	无法读取项目文件（{0}）；将使用电路板自身的规则。
 The project file has no board settings; using the board's own rules.	项目文件中没有电路板设置；将使用电路板自身的规则。
 no net	无网络
@@ -297,7 +300,10 @@ Graphic on {0}	图形，{0}
 {0} mm, needs {1} mm	{0} mm，需要 {1} mm
 {0} mm, maximum {1} mm	{0} mm，最大 {1} mm
 {0} mm, minimum {1} mm	{0} mm，最小 {1} mm
+compared with {0}	与 {0} 相比
 rule {0}	规则 {0}
+{0} vias, maximum {1}	{0} 个过孔，最多 {1} 个
+{0} vias, minimum {1}	{0} 个过孔，最少 {1} 个
 nets {0} and {1}	网络 {0} 和 {1}
 net {0}	网络 {0}
 Track width too large	线宽过大

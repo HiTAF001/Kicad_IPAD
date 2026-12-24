@@ -284,6 +284,9 @@
 "Board outline is missing or not closed" = "Board outline is missing or not closed";
 "Differential pair gap out of range" = "Differential pair gap out of range";
 "Differential uncoupled length too long" = "Differential uncoupled length too long";
+"Track length out of range" = "Track length out of range";
+"Length difference out of range" = "Length difference out of range";
+"Too many or too few vias" = "Too many or too few vias";
 "The project file could not be read ({0}); using the board's own rules." = "The project file could not be read ({0}); using the board's own rules.";
 "The project file has no board settings; using the board's own rules." = "The project file has no board settings; using the board's own rules.";
 "no net" = "no net";
@@ -298,7 +301,10 @@
 "{0} mm, needs {1} mm" = "{0} mm, needs {1} mm";
 "{0} mm, maximum {1} mm" = "{0} mm, maximum {1} mm";
 "{0} mm, minimum {1} mm" = "{0} mm, minimum {1} mm";
+"compared with {0}" = "compared with {0}";
 "rule {0}" = "rule {0}";
+"{0} vias, maximum {1}" = "{0} vias, maximum {1}";
+"{0} vias, minimum {1}" = "{0} vias, minimum {1}";
 "nets {0} and {1}" = "nets {0} and {1}";
 "net {0}" = "net {0}";
 "Track width too large" = "Track width too large";

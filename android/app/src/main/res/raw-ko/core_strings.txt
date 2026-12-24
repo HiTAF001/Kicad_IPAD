@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	비아가 연결되지 않�
 Board outline is missing or not closed	보드 외곽선이 없거나 닫혀 있지 않음
 Differential pair gap out of range	차동 페어 간격이 범위 밖
 Differential uncoupled length too long	차동 페어의 비결합 길이가 너무 김
+Track length out of range	트랙 길이가 범위를 벗어남
+Length difference out of range	길이 차이가 범위를 벗어남
+Too many or too few vias	비아가 너무 많거나 너무 적음
 The project file could not be read ({0}); using the board's own rules.	프로젝트 파일을 읽을 수 없습니다 ({0}). 보드 자체 규칙을 사용합니다.
 The project file has no board settings; using the board's own rules.	프로젝트 파일에 보드 설정이 없습니다. 보드 자체 규칙을 사용합니다.
 no net	넷 없음
@@ -297,7 +300,10 @@ Graphic on {0}	그래픽, {0}
 {0} mm, needs {1} mm	{0} mm, 필요 {1} mm
 {0} mm, maximum {1} mm	{0} mm, 최대 {1} mm
 {0} mm, minimum {1} mm	{0} mm, 최소 {1} mm
+compared with {0}	{0}과(와) 비교
 rule {0}	규칙 {0}
+{0} vias, maximum {1}	비아 {0}개, 최대 {1}개
+{0} vias, minimum {1}	비아 {0}개, 최소 {1}개
 nets {0} and {1}	넷 {0}, {1}
 net {0}	넷 {0}
 Track width too large	트랙 폭이 너무 큼

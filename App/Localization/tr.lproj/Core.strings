@@ -284,6 +284,9 @@
 "Board outline is missing or not closed" = "Kart dış hattı yok ya da kapalı değil";
 "Differential pair gap out of range" = "Diferansiyel çift boşluğu aralık dışında";
 "Differential uncoupled length too long" = "Diferansiyel eşleşmemiş uzunluk çok uzun";
+"Track length out of range" = "Pist uzunluğu sınırların dışında";
+"Length difference out of range" = "Uzunluk farkı sınırların dışında";
+"Too many or too few vias" = "Via sayısı çok fazla ya da çok az";
 "The project file could not be read ({0}); using the board's own rules." = "Proje dosyası okunamadı ({0}); kartın kendi kuralları kullanılıyor.";
 "The project file has no board settings; using the board's own rules." = "Proje dosyasında kart ayarları yok; kartın kendi kuralları kullanılıyor.";
 "no net" = "net yok";
@@ -298,7 +301,10 @@
 "{0} mm, needs {1} mm" = "{0} mm, gereken {1} mm";
 "{0} mm, maximum {1} mm" = "{0} mm, en fazla {1} mm";
 "{0} mm, minimum {1} mm" = "{0} mm, en az {1} mm";
+"compared with {0}" = "{0} ile karşılaştırıldı";
 "rule {0}" = "kural {0}";
+"{0} vias, maximum {1}" = "{0} via, en fazla {1}";
+"{0} vias, minimum {1}" = "{0} via, en az {1}";
 "nets {0} and {1}" = "{0} ve {1} netleri";
 "net {0}" = "{0} neti";
 "Track width too large" = "Pist genişliği çok büyük";

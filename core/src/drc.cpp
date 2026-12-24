@@ -9,6 +9,7 @@
 #include "drc.h"
 #include "custom_rules.h"
 #include "drc_diff_pair.h"
+#include "drc_length.h"
 #include "i18n.h"
 #include "outline.h"
 #include "json.h"
@@ -61,6 +62,9 @@ const CodeInfo CODES[] = {
     { "invalid_outline", N_( "Board outline is missing or not closed" ), Severity::ERROR },
     { "diff_pair_gap_out_of_range", N_( "Differential pair gap out of range" ), Severity::ERROR },
     { "diff_pair_uncoupled_length_too_long", N_( "Differential uncoupled length too long" ), Severity::ERROR },
+    { "length_out_of_range", N_( "Track length out of range" ), Severity::ERROR },
+    { "skew_out_of_range", N_( "Length difference out of range" ), Severity::ERROR },
+    { "too_many_vias", N_( "Too many or too few vias" ), Severity::ERROR },
 };
 
 static_assert( sizeof( CODES ) / sizeof( CODES[0] ) == (size_t) DrcCode::COUNT, "code table" );
@@ -188,6 +192,17 @@ const NetClassRule& DesignRules::ClassOf( int aNet ) const
 }
 
 
+const std::vector<std::string>* DesignRules::ClassNames( int aNet ) const
+{
+    static const std::vector<std::string> none { "Default" };
+
+    if( aNet <= 0 || aNet >= (int) netClassNames.size() || netClassNames[(size_t) aNet].empty() )
+        return &none;
+
+    return &netClassNames[(size_t) aNet];
+}
+
+
 // ------------------------------------------------------------------------------------------
 // Rules
 // ------------------------------------------------------------------------------------------
@@ -196,6 +211,7 @@ DesignRules ResolveRules( const Board& b, const char* aProject, size_t aProjectL
 {
     DesignRules R;
     R.netClass.assign( b.nets.size(), 0 );
+    R.netClassNames.assign( b.nets.size(), {} );
 
     auto classIndex = [&]( const std::string& name ) -> int
     {
@@ -242,6 +258,9 @@ DesignRules ResolveRules( const Board& b, const char* aProject, size_t aProjectL
                 num( "min_hole_to_hole", R.minHoleToHole );
                 num( "min_hole_clearance", R.minHoleClearance );
                 num( "min_copper_edge_clearance", R.copperEdgeClearance );
+
+                if( const JValue* v = r->Get( "use_height_for_length_calcs" ) )
+                    R.viaHeight = v->type != JValue::BOOL || v->b;
             }
 
             if( const JValue* sev = ds->Get( "rule_severities" ) )
@@ -341,6 +360,8 @@ DesignRules ResolveRules( const Board& b, const char* aProject, size_t aProjectL
 
                     if( it != b.netByName.end() && it->second > 0 && cls >= 0 )
                     {
+                        R.netClassNames[(size_t) it->second].push_back( R.classes[(size_t) cls].name );
+
                         // a net in several classes: the strictest clearance wins
                         int& cur = R.netClass[(size_t) it->second];
 
@@ -587,8 +608,22 @@ std::string DrcMessage( const Board& b, const DrcItem& it )
     case DrcCode::MICROVIA_DRILL_OUT_OF_RANGE:
     case DrcCode::DIFF_PAIR_GAP:
     case DrcCode::DIFF_PAIR_UNCOUPLED:
+    case DrcCode::LENGTH_OUT_OF_RANGE:
+    case DrcCode::SKEW_OUT_OF_RANGE:
         detail = it.aboveMax ? TrF( "{0} mm, maximum {1} mm", { mm( it.actual ), mm( it.required ) } )
                              : TrF( "{0} mm, minimum {1} mm", { mm( it.actual ), mm( it.required ) } );
+
+        if( it.code == DrcCode::SKEW_OUT_OF_RANGE && it.netB > 0 )
+            detail += " · " + TrF( "compared with {0}", { DisplayNetName( b.nets[(size_t) it.netB] ) } );
+
+        if( !it.rule.empty() )
+            detail += " · " + TrF( "rule {0}", { it.rule } );
+
+        break;
+
+    case DrcCode::TOO_MANY_VIAS:
+        detail = it.aboveMax ? TrF( "{0} vias, maximum {1}", { std::to_string( (int) it.actual ), std::to_string( (int) it.required ) } )
+                             : TrF( "{0} vias, minimum {1}", { std::to_string( (int) it.actual ), std::to_string( (int) it.required ) } );
 
         if( !it.rule.empty() )
             detail += " · " + TrF( "rule {0}", { it.rule } );
@@ -680,6 +715,8 @@ public:
         lap( "sizes+h2h" );
         CheckDiffPairs( m_b, m_r, m_idx, m_out );
         lap( "diff pairs" );
+        CheckLengths( m_b, m_r, m_out );
+        lap( "lengths" );
         courtyards();
         lap( "courtyards" );
         unconnected();
@@ -1731,6 +1768,7 @@ private:
 
         s.netName = aNet > 0 && aNet < (int) m_b.nets.size() ? m_b.nets[(size_t) aNet] : std::string();
         s.netClass = m_r.ClassOf( aNet ).name;
+        s.classes = m_r.ClassNames( aNet );
 
         if( aLayer >= 0 )
             s.layer = m_b.layers[(size_t) aLayer].canonical;

@@ -284,6 +284,9 @@
 "Board outline is missing or not closed" = "Platinenumriss fehlt oder ist nicht geschlossen";
 "Differential pair gap out of range" = "Differenzpaar-Abstand außerhalb des Bereichs";
 "Differential uncoupled length too long" = "Ungekoppelte Länge des Differenzpaars zu lang";
+"Track length out of range" = "Leiterbahnlänge außerhalb des Bereichs";
+"Length difference out of range" = "Längenunterschied außerhalb des Bereichs";
+"Too many or too few vias" = "Zu viele oder zu wenige Vias";
 "The project file could not be read ({0}); using the board's own rules." = "Die Projektdatei konnte nicht gelesen werden ({0}); es werden die Regeln der Platine verwendet.";
 "The project file has no board settings; using the board's own rules." = "Die Projektdatei enthält keine Platineneinstellungen; es werden die Regeln der Platine verwendet.";
 "no net" = "kein Netz";
@@ -298,7 +301,10 @@
 "{0} mm, needs {1} mm" = "{0} mm, erforderlich {1} mm";
 "{0} mm, maximum {1} mm" = "{0} mm, Maximum {1} mm";
 "{0} mm, minimum {1} mm" = "{0} mm, Minimum {1} mm";
+"compared with {0}" = "verglichen mit {0}";
 "rule {0}" = "Regel {0}";
+"{0} vias, maximum {1}" = "{0} Vias, Maximum {1}";
+"{0} vias, minimum {1}" = "{0} Vias, Minimum {1}";
 "nets {0} and {1}" = "Netze {0} und {1}";
 "net {0}" = "Netz {0}";
 "Track width too large" = "Leiterbahnbreite zu groß";

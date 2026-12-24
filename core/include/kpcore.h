@@ -542,6 +542,17 @@ int32_t      kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const kp_tu
 /** Length of a net's tracks and arcs, mm. */
 double       kp_board_net_track_length( const kp_board* board, int32_t net );
 
+typedef struct
+{
+    double  tracks;     /**< mm; a track's end in a pad counts straight to the pad's middle */
+    double  vias;       /**< height of the vias between the layers they join */
+    double  pad_to_die; /**< inside the packages */
+    int32_t via_count;
+} kp_net_length;
+
+/** Length of a net as KiCad's length and skew rules count it; the sum of the three parts. */
+double       kp_board_net_length( const kp_board* board, int32_t net, kp_net_length* out );
+
 /* ------------------------------------------------------------------------------------------
  * Design rule check.
  * ------------------------------------------------------------------------------------------ */

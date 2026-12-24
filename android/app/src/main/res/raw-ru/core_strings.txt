@@ -283,6 +283,9 @@ Via is not connected or connected on only one layer	Переходное отв�
 Board outline is missing or not closed	Контур платы отсутствует или не замкнут
 Differential pair gap out of range	Зазор дифференциальной пары вне диапазона
 Differential uncoupled length too long	Длина несвязанного участка дифференциальной пары слишком велика
+Track length out of range	Длина дорожки вне допустимых пределов
+Length difference out of range	Разница длин вне допустимых пределов
+Too many or too few vias	Слишком много или слишком мало переходных отверстий
 The project file could not be read ({0}); using the board's own rules.	Не удалось прочитать файл проекта ({0}); используются правила самой платы.
 The project file has no board settings; using the board's own rules.	В файле проекта нет настроек платы; используются правила самой платы.
 no net	без цепи
@@ -297,7 +300,10 @@ Graphic on {0}	Графика на {0}
 {0} mm, needs {1} mm	{0} мм, требуется {1} мм
 {0} mm, maximum {1} mm	{0} мм, максимум {1} мм
 {0} mm, minimum {1} mm	{0} мм, минимум {1} мм
+compared with {0}	в сравнении с {0}
 rule {0}	правило {0}
+{0} vias, maximum {1}	переходных отверстий: {0}, максимум {1}
+{0} vias, minimum {1}	переходных отверстий: {0}, минимум {1}
 nets {0} and {1}	цепи {0} и {1}
 net {0}	цепь {0}
 Track width too large	Слишком большая ширина дорожки

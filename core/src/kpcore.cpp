@@ -18,6 +18,7 @@
 
 #include "board.h"
 #include "mesh.h"
+#include "net_length.h"
 #include "pick.h"
 #include "camera3d.h"
 #include "connectivity.h"
@@ -2810,6 +2811,20 @@ extern "C" int32_t kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const
 extern "C" double kp_board_net_track_length( const kp_board* board, int32_t net )
 {
     return board ? kp::NetTrackLength( board->board, net ) : 0.0;
+}
+
+
+extern "C" double kp_board_net_length( const kp_board* board, int32_t net, kp_net_length* out )
+{
+    kp::NetLength l;
+
+    if( board && net > 0 )
+        l = kp::RoutedLength( board->board, net );
+
+    if( out )
+        *out = { l.tracks, l.vias, l.padToDie, l.viaCount };
+
+    return l.Total();
 }
 
 

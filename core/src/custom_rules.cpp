@@ -411,6 +411,11 @@ void checkSupported( const Expr& e )
             if( e.args.size() != 1 || e.args[0]->op != Expr::STRING )
                 throw NotHandled( TrF( "function {0}", { "A.inDiffPair()" } ) );
         }
+        else if( e.text == "hasNetclass" )
+        {
+            if( e.args.size() != 1 || e.args[0]->op != Expr::STRING )
+                throw NotHandled( TrF( "function {0}", { "A.hasNetclass()" } ) );
+        }
         else if( e.text != "isPlated" || !e.args.empty() )
         {
             throw NotHandled( TrF( "function {0}", { "A." + e.text + "()" } ) );
@@ -479,10 +484,10 @@ Value eval( const Expr& e, const RuleSubject& s )
             v.str = s.type;
         else if( e.text == "Layer" )
         {
-            if( s.layer.empty() )
+            if( s.layer.empty() || !strcmp( s.type, "Via" ) )
                 throw NotHandled( "A.Layer of an item on several layers" );
 
-            v.str = s.layer;
+            v.str = s.layerProperty.empty() ? s.layer : s.layerProperty;
         }
 
         return v;
@@ -491,6 +496,14 @@ Value eval( const Expr& e, const RuleSubject& s )
         if( e.text == "isPlated" )
         {
             v.num = s.plated;
+            return v;
+        }
+
+        if( e.text == "hasNetclass" )
+        {
+            const std::string& wanted = e.args[0]->text;
+            v.num = s.classes && std::any_of( s.classes->begin(), s.classes->end(),
+                                              [&]( const std::string& c ) { return WildcardMatch( wanted, c ); } );
             return v;
         }
 
@@ -568,6 +581,7 @@ struct CustomRules::Impl
     {
         RuleConstraint type = RuleConstraint::OTHER;
         RuleLimits     limits;
+        bool           inPairs = false;
     };
 
     struct Rule
@@ -672,6 +686,12 @@ bool CustomRules::Parse( const std::string& aText, std::string& aError )
                         k.type = RuleConstraint::DIFF_PAIR_GAP;
                     else if( type == "diff_pair_uncoupled" )
                         k.type = RuleConstraint::DIFF_PAIR_UNCOUPLED;
+                    else if( type == "length" )
+                        k.type = RuleConstraint::LENGTH;
+                    else if( type == "skew" )
+                        k.type = RuleConstraint::SKEW;
+                    else if( type == "via_count" )
+                        k.type = RuleConstraint::VIA_COUNT;
                     else
                     {
                         m->unsupported.push_back( rule.name + ": " + TrF( "constraint {0}", { std::string( type ) } ) );
@@ -682,6 +702,12 @@ bool CustomRules::Parse( const std::string& aText, std::string& aError )
 
                     for( N v = c.arg( 1 ); v; v = v.next() )
                     {
+                        if( v.isList() ? v.head() == "within_diff_pairs" : v.text() == "within_diff_pairs" )
+                        {
+                            k.inPairs = true;
+                            continue;
+                        }
+
                         if( !v.isList() )
                             continue;
 
@@ -801,6 +827,42 @@ int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLi
     }
 
     return winner;
+}
+
+
+bool CustomRules::OwnLimits( int aRule, RuleConstraint aType, RuleLimits& aLimits, bool* aInPairs ) const
+{
+    if( aRule < 0 || aRule >= (int) m->rules.size() )
+        return false;
+
+    for( const Impl::Constraint& c : m->rules[(size_t) aRule].constraints )
+    {
+        if( c.type != aType )
+            continue;
+
+        aLimits = c.limits;
+
+        if( aInPairs )
+            *aInPairs = c.inPairs;
+
+        return true;
+    }
+
+    return false;
+}
+
+
+bool CustomRules::Has( RuleConstraint aType ) const
+{
+    RuleLimits lim;
+
+    for( int i = 0; i < (int) m->rules.size(); ++i )
+    {
+        if( OwnLimits( i, aType, lim ) )
+            return true;
+    }
+
+    return false;
 }
 
 

@@ -31,6 +31,7 @@ add_library( kpcore STATIC
     core/src/pdf.cpp
     core/src/route.cpp
     core/src/pair_route.cpp
+    core/src/net_length.cpp
     core/src/tune.cpp
     core/src/shove.cpp
     core/src/gerber.cpp
@@ -79,6 +80,7 @@ add_library( kpcore STATIC
     core/src/materials.cpp
     core/src/custom_rules.cpp
     core/src/drc_diff_pair.cpp
+    core/src/drc_length.cpp
     core/src/project_rules.cpp
     core/src/stackup.cpp
     core/src/zone_fill.cpp
@@ -494,6 +496,15 @@ set_tests_properties( dru_drc_rule PROPERTIES PASS_REGULAR_EXPRESSION
     "track_width +W \\(90\\.0000, 20\\.5000\\) actual=0\\.2500 req=0\\.2032 \\| Track width too large: 0\\.250 mm, maximum 0\\.203 mm · rule clk inner" )
 # YH1: differential pair gap / uncoupled length and the pair clearance rule (against KiCad 10:
 # tools/oracle/dp_drc_check.py, case "fixture")
+# YH2: length, skew and via count rules of the .kicad_dru (values from KiCad 10, tools/oracle/length_check.py)
+add_test( NAME length_values
+          COMMAND kpcli lengths ${CMAKE_SOURCE_DIR}/samples/calc/length/length.kicad_pcb )
+set_tests_properties( length_values PROPERTIES PASS_REGULAR_EXPRESSION
+    "20\\.1416 [^\r\n]*kinks[\r\n].*27\\.6588 [^\r\n]*two_inner_vias[\r\n].*21\\.5450 [^\r\n]*near_via[\r\n].*21\\.7340 [^\r\n]*die[\r\n]" )
+add_test( NAME length_rules
+          COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/length/length.kicad_pcb --lengths )
+set_tests_properties( length_rules PROPERTIES PASS_REGULAR_EXPRESSION
+    "LEN\tskew\t/USB_N\tpairs\terror\t1\\.0000\t0\\.3000\t/USB_P.*count length_out_of_range 12[\r\n]+count skew_out_of_range 1[\r\n]+count too_many_vias 2" )
 add_test( NAME dp_drc
           COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/dp/pairs.kicad_pcb --quiet )
 set_tests_properties( dp_drc PROPERTIES PASS_REGULAR_EXPRESSION
