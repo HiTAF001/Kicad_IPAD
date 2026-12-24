@@ -883,11 +883,8 @@ struct PartMakerSheet: View {
 
     private var leadCountFields: some View {
         Group {
-            TextField(draft.family.kind == .gullwingTab ? "Leads (without the tab)" as LocalizedStringKey : "Pins",
-                      text: $draft.pinCount)
-                .numberKeyboard(.numberPad)
-            TextField("Pitch (mm)", text: $draft.pitch)
-                .numberKeyboard()
+            numberRow(draft.family.kind == .gullwingTab ? "Leads (without the tab)" : "Pins", $draft.pinCount, .numberPad)
+            numberRow("Pitch (mm)", $draft.pitch)
         }
     }
 
@@ -931,8 +928,7 @@ struct PartMakerSheet: View {
 
     @ViewBuilder
     private var tabSmdFields: some View {
-        TextField("Leads (without the tab)", text: $draft.pinCount)
-            .numberKeyboard(.numberPad)
+        numberRow("Leads (without the tab)", $draft.pinCount, .numberPad)
         HStack {
             Text("Pitch (mm)")
             Spacer()
@@ -979,10 +975,8 @@ struct PartMakerSheet: View {
     @ViewBuilder
     private var classicFields: some View {
         if draft.family.kind == .dip {
-            TextField("Row spacing (mm)", text: $draft.rowSpacing)
-                .numberKeyboard()
-            TextField("Hole (mm)", text: $draft.drill)
-                .numberKeyboard()
+            numberRow("Row spacing (mm)", $draft.rowSpacing)
+            numberRow("Hole (mm)", $draft.drill)
         } else {
             if draft.family.kind == .gullwingDual || draft.family.kind == .gullwingQuad {
                 gullwingFields
@@ -996,10 +990,8 @@ struct PartMakerSheet: View {
             Toggle("Exposed pad", isOn: $draft.exposedPad)
 
             if draft.exposedPad {
-                TextField("Exposed pad width (mm)", text: $draft.epX)
-                    .numberKeyboard()
-                TextField("Exposed pad length (mm)", text: $draft.epY)
-                    .numberKeyboard()
+                numberRow("Exposed pad width (mm)", $draft.epX)
+                numberRow("Exposed pad length (mm)", $draft.epY)
             }
         }
     }

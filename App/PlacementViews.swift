@@ -39,10 +39,8 @@ struct BoardStartFields: View {
         }
 
         Section {
-            TextField("Width (mm)", text: $start.width)
-                .numberKeyboard()
-            TextField("Height (mm)", text: $start.height)
-                .numberKeyboard()
+            numberRow("Width (mm)", $start.width)
+            numberRow("Height (mm)", $start.height)
         } header: {
             Text("Board outline")
         } footer: {
@@ -174,14 +172,10 @@ struct OutlineSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Left edge X (mm)", text: $x)
-                        .keyboardType(.numbersAndPunctuation)
-                    TextField("Top edge Y (mm)", text: $y)
-                        .keyboardType(.numbersAndPunctuation)
-                    TextField("Width (mm)", text: $width)
-                        .numberKeyboard()
-                    TextField("Height (mm)", text: $height)
-                        .numberKeyboard()
+                    numberRow("Left edge X (mm)", $x, .numbersAndPunctuation)
+                    numberRow("Top edge Y (mm)", $y, .numbersAndPunctuation)
+                    numberRow("Width (mm)", $width)
+                    numberRow("Height (mm)", $height)
                 } footer: {
                     Text("Adds a rectangle on Edge.Cuts. To replace the old outline, select it and delete it first.")
                 }

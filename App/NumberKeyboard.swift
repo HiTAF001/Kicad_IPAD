@@ -23,3 +23,16 @@ extension View {
         }
     }
 }
+
+/// A form row for a number with its name in front of it. A name that is only the placeholder of the box is
+/// gone as soon as there is a number.
+@MainActor
+func numberRow(_ title: LocalizedStringKey, _ text: Binding<String>, _ telephone: UIKeyboardType = .decimalPad) -> some View {
+    HStack {
+        Text(title)
+        TextField("", text: text)
+            .numberKeyboard(telephone)
+            .multilineTextAlignment(.trailing)
+            .accessibilityLabel(Text(title))
+    }
+}
