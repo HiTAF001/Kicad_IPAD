@@ -1,0 +1,670 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun Products/NetloomTouch_iphonesimulator27.2-arm64.xctestrun -destination id=4274A68D-72E4-4858-AC3B-3C501186BA69 "-only-testing:NetloomTouchTests/SaveTests/testWhatIsTold" -retry-tests-on-failure -test-iterations 2 -resultBundlePath result.xcresult
+
+Retrying tests on failure. Running tests repeatedly up to 2 times.
+
+Writing result bundle at path:
+	/Users/runner/work/Kicad_IPAD/Kicad_IPAD/result.xcresult
+
+2026-12-24 13:30:35.803859+0000 NetloomTouchTests-Runner[3776:17761] [Default] Running tests...
+2026-12-24 13:30:35.893737+0000 NetloomTouchTests-Runner[3776:17761] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 13:30:47.333.
+Test Suite 'NetloomTouchTests.xctest' started at 2026-12-24 13:30:47.338.
+Test Suite 'SaveTests' started at 2026-12-24 13:30:47.338.
+Test Case '-[NetloomTouchTests.SaveTests testWhatIsTold]' started (Iteration 1 of 2).
+    t =     0.01s Start Test at 2026-12-24 13:30:47.352
+objc[3776]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.JpjCVy/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106428310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.JpjCVy/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105fd0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     0.86s Set Up
+    t =     4.14s Open io.github.hitaf001.netloom
+    t =     4.14s     Launch io.github.hitaf001.netloom
+2026-12-24 13:30:52.707 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:30:52.708 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.30s         Setting up automation session
+    t =    22.43s         Wait for io.github.hitaf001.netloom to idle
+    t =    25.70s Waiting 60.0s for "Search" Button to exist
+    t =    26.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    26.79s         Checking existence of `"Search" Button`
+    t =    31.80s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =    31.80s     Checking existence of `"Save (unsaved changes)" Button`
+    t =    31.82s     Find the "Save (unsaved changes)" Button
+    t =    31.85s Tap "Save (unsaved changes)" Button
+    t =    31.85s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.85s     Find the "Save (unsaved changes)" Button
+    t =    31.86s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =    32.01s         Wait for com.apple.springboard to idle
+    t =    32.24s     Synthesize event
+    t =    32.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.93s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =    33.93s     Checking existence of `"Choose a place…" Button`
+    t =    33.96s     Find the "Choose a place…" Button
+    t =    33.97s Tap "Choose a place…" Button
+    t =    33.97s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.97s     Find the "Choose a place…" Button
+    t =    33.98s     Check for interrupting elements affecting "Choose a place…" Button
+    t =    34.07s         Wait for com.apple.springboard to idle
+    t =    34.11s     Synthesize event
+    t =    34.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.88s Waiting 90.0s for "Save" Button to exist
+    t =    35.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    35.93s         Checking existence of `"Save" Button`
+    t =    35.97s         Capturing element debug description
+    t =    36.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    36.93s         Checking existence of `"Save" Button`
+    t =    36.96s         Capturing element debug description
+    t =    37.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    37.93s         Checking existence of `"Save" Button`
+    t =    38.04s         Capturing element debug description
+    t =    38.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    38.94s         Checking existence of `"Save" Button`
+    t =    39.01s         Capturing element debug description
+    t =    39.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    39.96s         Checking existence of `"Save" Button`
+    t =    39.98s         Capturing element debug description
+    t =    40.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    40.91s         Checking existence of `"Save" Button`
+    t =    40.95s         Capturing element debug description
+    t =    41.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    41.89s         Checking existence of `"Save" Button`
+    t =    41.93s         Capturing element debug description
+    t =    42.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    42.98s         Checking existence of `"Save" Button`
+    t =    44.10s         Capturing element debug description
+    t =    44.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    45.12s         Checking existence of `"Save" Button`
+    t =    45.74s         Capturing element debug description
+    t =    45.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    45.94s         Checking existence of `"Save" Button`
+    t =    46.18s         Capturing element debug description
+    t =    46.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    46.91s         Checking existence of `"Save" Button`
+    t =    46.95s         Capturing element debug description
+    t =    47.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    47.90s         Checking existence of `"Save" Button`
+    t =    47.96s         Capturing element debug description
+    t =    48.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =    48.92s         Checking existence of `"Save" Button`
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2359417 changed 1798119048.3395627
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2359418 changed 1798119048.3409767
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2359419 changed 1798119048.3418822
+    t =    71.74s Tap "Save" Button
+    t =    71.74s     Wait for io.github.hitaf001.netloom to idle
+    t =    71.75s     Find the "Save" Button
+    t =    72.01s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =    72.33s         Wait for com.apple.springboard to idle
+    t =    72.39s     Synthesize event
+    t =    72.82s     Wait for io.github.hitaf001.netloom to idle
+    t =    72.97s Checking existence of `"Keep Both" Button`
+    t =    73.35s Checking existence of `Button (First Match)`
+    t =    74.14s Checking existence of `"Keep Both" Button`
+    t =    75.13s Waiting 2.0s for "Keep Both" Button to exist
+    t =    76.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Keep Both" Button`
+    t =    76.16s         Checking existence of `"Keep Both" Button`
+    t =    77.29s Tap "Keep Both" Button
+    t =    77.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    77.30s     Find the "Keep Both" Button
+    t =    77.44s     Check for interrupting elements affecting "Keep Both" Button
+    t =    77.58s         Wait for com.apple.springboard to idle
+    t =    77.64s     Synthesize event
+    t =    77.98s     Wait for io.github.hitaf001.netloom to idle
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both: answered
+    t =    77.98s Waiting 20.0s for Button (First Match) to not exist
+    t =    79.02s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    79.02s         Checking existence of `Button (First Match)`
+    t =    80.10s         Capturing element debug description
+    t =    81.02s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    81.02s         Checking existence of `Button (First Match)`
+    t =    81.48s         Capturing element debug description
+    t =    82.03s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =    82.03s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2359417 changed 1798119048.3395627
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2359418 changed 1798119048.3409767
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2359419 changed 1798119048.3418822
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2359417 changed 1798119048.3395627
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2359418 changed 1798119048.3409767
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2359419 changed 1798119048.3418822
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2359417 changed 1798119048.3395627
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2359418 changed 1798119048.3409767
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2359419 changed 1798119048.3418822
+TOUCH -[SaveTests testWhatIsTold] copy Keep Both | app: NOTHING TOLD
+    t =    97.67s Added attachment named 'told-copy Keep Both'
+    t =    97.67s Terminate io.github.hitaf001.netloom:4138
+    t =   101.75s Open io.github.hitaf001.netloom
+    t =   101.75s     Launch io.github.hitaf001.netloom
+2026-12-24 13:32:29.103 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:32:29.103 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   103.53s         Setting up automation session
+    t =   108.77s         Wait for io.github.hitaf001.netloom to idle
+    t =   111.99s Waiting 60.0s for "Search" Button to exist
+    t =   113.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =   113.00s         Checking existence of `"Search" Button`
+    t =   117.31s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =   117.31s     Checking existence of `"Save (unsaved changes)" Button`
+    t =   117.33s     Find the "Save (unsaved changes)" Button
+    t =   117.35s Tap "Save (unsaved changes)" Button
+    t =   117.35s     Wait for io.github.hitaf001.netloom to idle
+    t =   117.35s     Find the "Save (unsaved changes)" Button
+    t =   117.37s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   117.44s         Wait for com.apple.springboard to idle
+    t =   117.48s     Synthesize event
+    t =   117.82s     Wait for io.github.hitaf001.netloom to idle
+    t =   118.99s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =   118.99s     Checking existence of `"Choose a place…" Button`
+    t =   119.01s     Find the "Choose a place…" Button
+    t =   119.03s Tap "Choose a place…" Button
+    t =   119.03s     Wait for io.github.hitaf001.netloom to idle
+    t =   119.03s     Find the "Choose a place…" Button
+    t =   119.05s     Check for interrupting elements affecting "Choose a place…" Button
+    t =   119.12s         Wait for com.apple.springboard to idle
+    t =   119.15s     Synthesize event
+    t =   119.47s     Wait for io.github.hitaf001.netloom to idle
+    t =   119.85s Waiting 90.0s for "Save" Button to exist
+    t =   120.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   120.87s         Checking existence of `"Save" Button`
+    t =   120.90s         Capturing element debug description
+    t =   121.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   121.87s         Checking existence of `"Save" Button`
+    t =   121.90s         Capturing element debug description
+    t =   122.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   122.86s         Checking existence of `"Save" Button`
+    t =   122.95s         Capturing element debug description
+    t =   123.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   123.91s         Checking existence of `"Save" Button`
+    t =   123.95s         Capturing element debug description
+    t =   124.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   124.86s         Checking existence of `"Save" Button`
+    t =   124.90s         Capturing element debug description
+    t =   125.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   125.87s         Checking existence of `"Save" Button`
+    t =   125.90s         Capturing element debug description
+    t =   126.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   126.91s         Checking existence of `"Save" Button`
+    t =   126.94s         Capturing element debug description
+    t =   127.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   127.88s         Checking existence of `"Save" Button`
+    t =   127.92s         Capturing element debug description
+    t =   128.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   128.98s         Checking existence of `"Save" Button`
+    t =   129.02s         Capturing element debug description
+    t =   129.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   129.86s         Checking existence of `"Save" Button`
+    t =   129.92s         Capturing element debug description
+    t =   130.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   130.91s         Checking existence of `"Save" Button`
+    t =   130.94s         Capturing element debug description
+    t =   131.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   131.92s         Checking existence of `"Save" Button`
+TOUCH -[SaveTests testWhatIsTold] copy Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2360207 changed 1798119146.072813
+TOUCH -[SaveTests testWhatIsTold] copy Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2360208 changed 1798119146.0753608
+TOUCH -[SaveTests testWhatIsTold] copy Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2360209 changed 1798119146.0773063
+    t =   144.19s Tap "Save" Button
+    t =   144.19s     Wait for io.github.hitaf001.netloom to idle
+    t =   144.20s     Find the "Save" Button
+    t =   144.47s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =   144.67s         Wait for com.apple.springboard to idle
+    t =   144.71s     Synthesize event
+    t =   145.19s     Wait for io.github.hitaf001.netloom to idle
+    t =   145.21s Checking existence of `"Replace" Button`
+    t =   147.03s Waiting 2.0s for "Replace" Button to exist
+    t =   148.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Replace" Button`
+    t =   148.05s         Checking existence of `"Replace" Button`
+    t =   149.21s Tap "Replace" Button
+    t =   149.22s     Wait for io.github.hitaf001.netloom to idle
+    t =   149.22s     Find the "Replace" Button
+    t =   149.35s     Check for interrupting elements affecting "Replace" Button
+    t =   149.51s         Wait for com.apple.springboard to idle
+    t =   149.57s     Synthesize event
+    t =   149.89s     Wait for io.github.hitaf001.netloom to idle
+TOUCH -[SaveTests testWhatIsTold] copy Replace: answered
+    t =   149.90s Waiting 20.0s for Button (First Match) to not exist
+    t =   150.97s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   150.97s         Checking existence of `Button (First Match)`
+    t =   154.92s         Capturing element debug description
+    t =   156.08s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   156.08s         Checking existence of `Button (First Match)`
+    t =   156.41s         Capturing element debug description
+    t =   156.91s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   156.91s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2360207 changed 1798119146.072813
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +1: On My iPad/pic_programmer.kicad_pcb 643238 no 2360864 changed 1798119167.1049805
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2360209 changed 1798119146.0773063
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2360207 changed 1798119146.072813
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +4: On My iPad/pic_programmer.kicad_pcb 643238 no 2360864 changed 1798119167.1049805
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2360209 changed 1798119146.0773063
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2360207 changed 1798119146.072813
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +10: On My iPad/pic_programmer.kicad_pcb 643238 no 2360864 changed 1798119167.1049805
+TOUCH -[SaveTests testWhatIsTold] copy Replace | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2360209 changed 1798119146.0773063
+TOUCH -[SaveTests testWhatIsTold] copy Replace | app: NOTHING TOLD
+    t =   172.53s Added attachment named 'told-copy Replace'
+    t =   172.54s Terminate io.github.hitaf001.netloom:6666
+    t =   176.67s Open io.github.hitaf001.netloom
+    t =   176.67s     Launch io.github.hitaf001.netloom
+2026-12-24 13:33:44.013 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:33:44.013 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   184.75s         Setting up automation session
+    t =   190.62s         Wait for io.github.hitaf001.netloom to idle
+    t =   193.97s Waiting 60.0s for "Search" Button to exist
+    t =   195.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =   195.02s         Checking existence of `"Search" Button`
+    t =   199.36s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =   199.36s     Checking existence of `"Save (unsaved changes)" Button`
+    t =   199.38s     Find the "Save (unsaved changes)" Button
+    t =   199.40s Tap "Save (unsaved changes)" Button
+    t =   199.40s     Wait for io.github.hitaf001.netloom to idle
+    t =   199.40s     Find the "Save (unsaved changes)" Button
+    t =   199.41s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   199.47s         Wait for com.apple.springboard to idle
+    t =   199.50s     Synthesize event
+    t =   199.82s     Wait for io.github.hitaf001.netloom to idle
+    t =   201.04s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =   201.04s     Checking existence of `"Choose a place…" Button`
+    t =   201.08s     Find the "Choose a place…" Button
+    t =   201.10s Tap "Choose a place…" Button
+    t =   201.10s     Wait for io.github.hitaf001.netloom to idle
+    t =   201.10s     Find the "Choose a place…" Button
+    t =   201.12s     Check for interrupting elements affecting "Choose a place…" Button
+    t =   201.20s         Wait for com.apple.springboard to idle
+    t =   201.23s     Synthesize event
+    t =   201.54s     Wait for io.github.hitaf001.netloom to idle
+    t =   201.98s Waiting 90.0s for "Save" Button to exist
+    t =   202.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   202.99s         Checking existence of `"Save" Button`
+    t =   203.03s         Capturing element debug description
+    t =   203.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   203.99s         Checking existence of `"Save" Button`
+    t =   204.01s         Capturing element debug description
+    t =   205.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   205.05s         Checking existence of `"Save" Button`
+    t =   205.12s         Capturing element debug description
+    t =   205.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   205.98s         Checking existence of `"Save" Button`
+    t =   206.01s         Capturing element debug description
+    t =   206.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   206.98s         Checking existence of `"Save" Button`
+    t =   207.03s         Capturing element debug description
+    t =   207.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   207.99s         Checking existence of `"Save" Button`
+    t =   208.02s         Capturing element debug description
+    t =   209.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   209.07s         Checking existence of `"Save" Button`
+    t =   209.13s         Capturing element debug description
+    t =   209.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   209.98s         Checking existence of `"Save" Button`
+    t =   210.83s         Capturing element debug description
+    t =   211.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   211.04s         Checking existence of `"Save" Button`
+    t =   211.09s         Capturing element debug description
+    t =   212.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   212.07s         Checking existence of `"Save" Button`
+    t =   212.22s         Capturing element debug description
+    t =   213.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   213.08s         Checking existence of `"Save" Button`
+    t =   213.17s         Capturing element debug description
+    t =   214.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   214.01s         Checking existence of `"Save" Button`
+    t =   214.05s         Capturing element debug description
+    t =   215.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   215.00s         Checking existence of `"Save" Button`
+    t =   229.58s Tap "Save" Button
+    t =   229.58s     Wait for io.github.hitaf001.netloom to idle
+    t =   229.59s     Find the "Save" Button
+    t =   229.79s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =   229.99s         Wait for com.apple.springboard to idle
+    t =   230.04s     Synthesize event
+    t =   230.44s     Wait for io.github.hitaf001.netloom to idle
+    t =   230.50s Checking existence of `"free" Button`
+    t =   234.97s Checking existence of `Button (First Match)`
+    t =   236.81s Checking existence of `"free" Button`
+    t =   236.91s Checking existence of `Button (First Match)`
+    t =   236.98s Waiting 2.0s for "free" Button to exist
+    t =   238.00s     Checking `Expect predicate `existsNoRetry == 1` for object "free" Button`
+    t =   238.00s         Checking existence of `"free" Button`
+    t =   238.04s         Capturing element debug description
+    t =   239.00s     Checking `Expect predicate `existsNoRetry == 1` for object "free" Button`
+    t =   239.00s         Checking existence of `"free" Button`
+    t =   239.05s         Capturing element debug description
+    t =   239.05s     Checking existence of `"free" Button`
+    t =   239.10s Collecting debug information to assist test failure triage
+    t =   239.10s     Requesting snapshot of accessibility hierarchy for app with pid 8590
+    t =   239.22s Waiting 20.0s for Button (First Match) to not exist
+    t =   240.24s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   240.26s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] copy free | after +1: On My iPad/pic_programmer.kicad_pcb 643238 no 2363828 changed 1798119249.2132752
+TOUCH -[SaveTests testWhatIsTold] copy free | after +4: On My iPad/pic_programmer.kicad_pcb 643238 no 2363828 changed 1798119249.2132752
+TOUCH -[SaveTests testWhatIsTold] copy free | after +10: On My iPad/pic_programmer.kicad_pcb 643238 no 2363828 changed 1798119249.2132752
+TOUCH -[SaveTests testWhatIsTold] copy free | app: NOTHING TOLD
+    t =   255.75s Added attachment named 'told-copy free'
+    t =   255.75s Terminate io.github.hitaf001.netloom:8590
+    t =   259.80s Open io.github.hitaf001.netloom
+    t =   259.80s     Launch io.github.hitaf001.netloom
+2026-12-24 13:35:07.154 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:35:07.154 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   260.67s         Setting up automation session
+    t =   267.03s         Wait for io.github.hitaf001.netloom to idle
+    t =   270.29s Waiting 60.0s for "Search" Button to exist
+    t =   271.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =   271.33s         Checking existence of `"Search" Button`
+    t =   275.62s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =   275.62s     Checking existence of `"Save (unsaved changes)" Button`
+    t =   275.64s     Find the "Save (unsaved changes)" Button
+    t =   275.67s Tap "Save (unsaved changes)" Button
+    t =   275.67s     Wait for io.github.hitaf001.netloom to idle
+    t =   275.68s     Find the "Save (unsaved changes)" Button
+    t =   275.70s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   275.78s         Wait for com.apple.springboard to idle
+    t =   275.83s     Synthesize event
+    t =   276.17s     Wait for io.github.hitaf001.netloom to idle
+    t =   277.34s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =   277.34s     Checking existence of `"Choose a place…" Button`
+    t =   277.37s     Find the "Choose a place…" Button
+    t =   277.38s Tap "Choose a place…" Button
+    t =   277.39s     Wait for io.github.hitaf001.netloom to idle
+    t =   277.39s     Find the "Choose a place…" Button
+    t =   277.42s     Check for interrupting elements affecting "Choose a place…" Button
+    t =   277.50s         Wait for com.apple.springboard to idle
+    t =   277.52s     Synthesize event
+    t =   277.82s     Wait for io.github.hitaf001.netloom to idle
+    t =   278.26s Waiting 90.0s for "Save" Button to exist
+    t =   279.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   279.32s         Checking existence of `"Save" Button`
+    t =   279.34s         Capturing element debug description
+    t =   280.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   280.27s         Checking existence of `"Save" Button`
+    t =   280.31s         Capturing element debug description
+    t =   281.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   281.27s         Checking existence of `"Save" Button`
+    t =   281.33s         Capturing element debug description
+    t =   282.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   282.30s         Checking existence of `"Save" Button`
+    t =   282.33s         Capturing element debug description
+    t =   283.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   283.27s         Checking existence of `"Save" Button`
+    t =   283.29s         Capturing element debug description
+    t =   284.35s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   284.35s         Checking existence of `"Save" Button`
+    t =   284.39s         Capturing element debug description
+    t =   285.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   285.27s         Checking existence of `"Save" Button`
+    t =   285.74s         Capturing element debug description
+    t =   286.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   286.39s         Checking existence of `"Save" Button`
+    t =   286.89s         Capturing element debug description
+    t =   287.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   287.30s         Checking existence of `"Save" Button`
+    t =   287.33s         Capturing element debug description
+    t =   288.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   288.30s         Checking existence of `"Save" Button`
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364200 changed 1798119304.120721
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364201 changed 1798119304.1224775
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364202 changed 1798119304.1229205
+    t =   301.20s Tap "Save" Button
+    t =   301.20s     Wait for io.github.hitaf001.netloom to idle
+    t =   301.20s     Find the "Save" Button
+    t =   301.40s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =   301.57s         Wait for com.apple.springboard to idle
+    t =   301.61s     Synthesize event
+    t =   302.00s     Wait for io.github.hitaf001.netloom to idle
+    t =   302.02s Checking existence of `"Keep Both" Button`
+    t =   303.65s Waiting 2.0s for "Keep Both" Button to exist
+    t =   304.70s     Checking `Expect predicate `existsNoRetry == 1` for object "Keep Both" Button`
+    t =   304.70s         Checking existence of `"Keep Both" Button`
+    t =   305.84s Tap "Keep Both" Button
+    t =   305.84s     Wait for io.github.hitaf001.netloom to idle
+    t =   305.84s     Find the "Keep Both" Button
+    t =   305.95s     Check for interrupting elements affecting "Keep Both" Button
+    t =   306.08s         Wait for com.apple.springboard to idle
+    t =   306.14s     Synthesize event
+    t =   306.46s     Wait for io.github.hitaf001.netloom to idle
+TOUCH -[SaveTests testWhatIsTold] move Keep Both: answered
+    t =   306.48s Waiting 20.0s for Button (First Match) to not exist
+    t =   307.53s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   307.54s         Checking existence of `Button (First Match)`
+    t =   310.71s         Capturing element debug description
+    t =   311.56s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   311.56s         Checking existence of `Button (First Match)`
+    t =   311.85s         Capturing element debug description
+    t =   312.55s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   312.55s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2364200 changed 1798119304.120721
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2364201 changed 1798119304.1224775
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +1: On My iPad/pic_programmer 2.kicad_pcb 643238 no 2364292 changed 1798119325.4814925
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2364202 changed 1798119304.1229205
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2364200 changed 1798119304.120721
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2364201 changed 1798119304.1224775
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +4: On My iPad/pic_programmer 2.kicad_pcb 643238 no 2364292 changed 1798119325.4814925
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2364202 changed 1798119304.1229205
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2364200 changed 1798119304.120721
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2364201 changed 1798119304.1224775
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +10: On My iPad/pic_programmer 2.kicad_pcb 643238 no 2364292 changed 1798119325.4814925
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2364202 changed 1798119304.1229205
+TOUCH -[SaveTests testWhatIsTold] move Keep Both | app: NOTHING TOLD
+    t =   327.91s Added attachment named 'told-move Keep Both'
+    t =   327.92s Terminate io.github.hitaf001.netloom:11799
+    t =   331.95s Open io.github.hitaf001.netloom
+    t =   331.95s     Launch io.github.hitaf001.netloom
+2026-12-24 13:36:19.297 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:36:19.297 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   332.20s         Setting up automation session
+    t =   338.08s         Wait for io.github.hitaf001.netloom to idle
+    t =   341.21s Waiting 60.0s for "Search" Button to exist
+    t =   342.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =   342.27s         Checking existence of `"Search" Button`
+    t =   346.60s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =   346.60s     Checking existence of `"Save (unsaved changes)" Button`
+    t =   346.62s     Find the "Save (unsaved changes)" Button
+    t =   346.64s Tap "Save (unsaved changes)" Button
+    t =   346.64s     Wait for io.github.hitaf001.netloom to idle
+    t =   346.65s     Find the "Save (unsaved changes)" Button
+    t =   346.66s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   346.72s         Wait for com.apple.springboard to idle
+    t =   346.76s     Synthesize event
+    t =   347.09s     Wait for io.github.hitaf001.netloom to idle
+    t =   348.27s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =   348.27s     Checking existence of `"Choose a place…" Button`
+    t =   348.29s     Find the "Choose a place…" Button
+    t =   348.31s Tap "Choose a place…" Button
+    t =   348.31s     Wait for io.github.hitaf001.netloom to idle
+    t =   348.32s     Find the "Choose a place…" Button
+    t =   348.33s     Check for interrupting elements affecting "Choose a place…" Button
+    t =   348.40s         Wait for com.apple.springboard to idle
+    t =   348.43s     Synthesize event
+    t =   348.73s     Wait for io.github.hitaf001.netloom to idle
+    t =   349.12s Waiting 90.0s for "Save" Button to exist
+    t =   350.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   350.13s         Checking existence of `"Save" Button`
+    t =   350.16s         Capturing element debug description
+    t =   351.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   351.14s         Checking existence of `"Save" Button`
+    t =   351.18s         Capturing element debug description
+    t =   352.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   352.13s         Checking existence of `"Save" Button`
+    t =   352.24s         Capturing element debug description
+    t =   353.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   353.13s         Checking existence of `"Save" Button`
+    t =   353.19s         Capturing element debug description
+    t =   354.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   354.13s         Checking existence of `"Save" Button`
+    t =   354.17s         Capturing element debug description
+    t =   355.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   355.12s         Checking existence of `"Save" Button`
+    t =   355.17s         Capturing element debug description
+    t =   356.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   356.13s         Checking existence of `"Save" Button`
+    t =   356.16s         Capturing element debug description
+    t =   357.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   357.22s         Checking existence of `"Save" Button`
+    t =   357.27s         Capturing element debug description
+    t =   358.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   358.13s         Checking existence of `"Save" Button`
+    t =   358.18s         Capturing element debug description
+    t =   359.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   359.14s         Checking existence of `"Save" Button`
+    t =   359.18s         Capturing element debug description
+    t =   360.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   360.15s         Checking existence of `"Save" Button`
+    t =   360.40s         Capturing element debug description
+    t =   361.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   361.13s         Checking existence of `"Save" Button`
+    t =   361.20s         Capturing element debug description
+    t =   362.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   362.15s         Checking existence of `"Save" Button`
+    t =   362.19s         Capturing element debug description
+    t =   363.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   363.14s         Checking existence of `"Save" Button`
+TOUCH -[SaveTests testWhatIsTold] move Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364758 changed 1798119376.2791538
+TOUCH -[SaveTests testWhatIsTold] move Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364759 changed 1798119376.2800813
+TOUCH -[SaveTests testWhatIsTold] move Replace | before: On My iPad/pic_programmer.kicad_pcb 400 no 2364760 changed 1798119376.2805696
+    t =   378.26s Tap "Save" Button
+    t =   378.26s     Wait for io.github.hitaf001.netloom to idle
+    t =   378.26s     Find the "Save" Button
+    t =   378.51s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =   378.71s         Wait for com.apple.springboard to idle
+    t =   378.76s     Synthesize event
+    t =   379.15s     Wait for io.github.hitaf001.netloom to idle
+    t =   379.27s Checking existence of `"Replace" Button`
+    t =   381.12s Waiting 2.0s for "Replace" Button to exist
+    t =   382.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Replace" Button`
+    t =   382.18s         Checking existence of `"Replace" Button`
+    t =   383.32s Tap "Replace" Button
+    t =   383.32s     Wait for io.github.hitaf001.netloom to idle
+    t =   383.32s     Find the "Replace" Button
+    t =   383.44s     Check for interrupting elements affecting "Replace" Button
+    t =   383.56s         Wait for com.apple.springboard to idle
+    t =   383.61s     Synthesize event
+    t =   383.92s     Wait for io.github.hitaf001.netloom to idle
+TOUCH -[SaveTests testWhatIsTold] move Replace: answered
+    t =   383.93s Waiting 20.0s for Button (First Match) to not exist
+    t =   385.00s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   385.00s         Checking existence of `Button (First Match)`
+    t =   389.61s         Capturing element debug description
+    t =   389.96s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   389.96s         Checking existence of `Button (First Match)`
+    t =   392.34s Ignoring failure to get hierarchy for remote element in process 15330 (Error getting main window kAXErrorInvalidUIElement)
+    t =   393.74s Ignoring failure to get hierarchy for remote element in process 15330 (Error getting main window kAXErrorInvalidUIElement)
+    t =   393.77s         Capturing element debug description
+    t =   393.94s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   393.94s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2364758 changed 1798119376.2791538
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +1: On My iPad/pic_programmer.kicad_pcb 643238 no 2364968 changed 1798119396.3643963
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +1: On My iPad/pic_programmer.kicad_pcb 400 no 2364760 changed 1798119376.2805696
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2364758 changed 1798119376.2791538
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +4: On My iPad/pic_programmer.kicad_pcb 643238 no 2364968 changed 1798119396.3643963
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +4: On My iPad/pic_programmer.kicad_pcb 400 no 2364760 changed 1798119376.2805696
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2364758 changed 1798119376.2791538
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +10: On My iPad/pic_programmer.kicad_pcb 643238 no 2364968 changed 1798119396.3643963
+TOUCH -[SaveTests testWhatIsTold] move Replace | after +10: On My iPad/pic_programmer.kicad_pcb 400 no 2364760 changed 1798119376.2805696
+TOUCH -[SaveTests testWhatIsTold] move Replace | app: NOTHING TOLD
+    t =   409.46s Added attachment named 'told-move Replace'
+    t =   409.46s Terminate io.github.hitaf001.netloom:14629
+    t =   420.56s Open io.github.hitaf001.netloom
+    t =   420.56s     Launch io.github.hitaf001.netloom
+2026-12-24 13:37:47.911 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 13:37:47.912 xcodebuild[3194:16046] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   421.22s         Setting up automation session
+    t =   425.51s         Wait for io.github.hitaf001.netloom to idle
+    t =   428.04s Waiting 60.0s for "Search" Button to exist
+    t =   429.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =   429.09s         Checking existence of `"Search" Button`
+    t =   433.36s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Save (unsaved changes)" Button`
+    t =   433.36s     Checking existence of `"Save (unsaved changes)" Button`
+    t =   433.39s     Find the "Save (unsaved changes)" Button
+    t =   433.41s Tap "Save (unsaved changes)" Button
+    t =   433.41s     Wait for io.github.hitaf001.netloom to idle
+    t =   433.41s     Find the "Save (unsaved changes)" Button
+    t =   433.43s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   433.48s         Wait for com.apple.springboard to idle
+    t =   433.55s     Synthesize event
+    t =   433.87s     Wait for io.github.hitaf001.netloom to idle
+    t =   435.28s Checking `Expect predicate `exists == 1 AND enabled == 1` for object "Choose a place…" Button`
+    t =   435.28s     Checking existence of `"Choose a place…" Button`
+    t =   435.32s     Find the "Choose a place…" Button
+    t =   435.34s Tap "Choose a place…" Button
+    t =   435.34s     Wait for io.github.hitaf001.netloom to idle
+    t =   435.34s     Find the "Choose a place…" Button
+    t =   435.35s     Check for interrupting elements affecting "Choose a place…" Button
+    t =   435.43s         Wait for com.apple.springboard to idle
+    t =   435.46s     Synthesize event
+    t =   435.77s     Wait for io.github.hitaf001.netloom to idle
+    t =   436.14s Waiting 90.0s for "Save" Button to exist
+    t =   437.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   437.16s         Checking existence of `"Save" Button`
+    t =   437.18s         Capturing element debug description
+    t =   438.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   438.22s         Checking existence of `"Save" Button`
+    t =   438.25s         Capturing element debug description
+    t =   439.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   439.20s         Checking existence of `"Save" Button`
+    t =   439.27s         Capturing element debug description
+    t =   440.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   440.16s         Checking existence of `"Save" Button`
+    t =   440.20s         Capturing element debug description
+    t =   441.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   441.15s         Checking existence of `"Save" Button`
+    t =   441.18s         Capturing element debug description
+    t =   442.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   442.15s         Checking existence of `"Save" Button`
+    t =   442.18s         Capturing element debug description
+    t =   443.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   443.15s         Checking existence of `"Save" Button`
+    t =   443.72s         Capturing element debug description
+    t =   444.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   444.15s         Checking existence of `"Save" Button`
+    t =   444.92s         Capturing element debug description
+    t =   445.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   445.22s         Checking existence of `"Save" Button`
+    t =   445.28s         Capturing element debug description
+    t =   446.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   446.23s         Checking existence of `"Save" Button`
+    t =   446.27s         Capturing element debug description
+    t =   447.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   447.22s         Checking existence of `"Save" Button`
+    t =   457.26s         Capturing element debug description
+    t =   458.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Save" Button`
+    t =   458.20s         Checking existence of `"Save" Button`
+    t =   461.56s Tap "Save" Button
+    t =   461.57s     Wait for io.github.hitaf001.netloom to idle
+    t =   461.57s     Find the "Save" Button
+    t =   461.79s     Check for interrupting elements affecting "DOCPicker.actionButton" Button
+    t =   461.98s         Wait for com.apple.springboard to idle
+    t =   462.03s     Synthesize event
+    t =   462.44s     Wait for io.github.hitaf001.netloom to idle
+    t =   462.46s Checking existence of `"free" Button`
+    t =   467.50s Checking existence of `Button (First Match)`
+    t =   469.87s Ignoring failure to get hierarchy for remote element in process 17918 (Error getting main window kAXErrorInvalidUIElement)
+    t =   470.02s Ignoring failure to get hierarchy for remote element in process 17918 (Error getting main window kAXErrorInvalidUIElement)
+    t =   470.08s Waiting 2.0s for "free" Button to exist
+    t =   471.13s     Checking `Expect predicate `existsNoRetry == 1` for object "free" Button`
+    t =   471.13s         Checking existence of `"free" Button`
+    t =   471.20s         Capturing element debug description
+    t =   472.08s     Checking `Expect predicate `existsNoRetry == 1` for object "free" Button`
+    t =   472.09s         Checking existence of `"free" Button`
+    t =   472.14s         Capturing element debug description
+    t =   472.14s     Checking existence of `"free" Button`
+    t =   472.18s Collecting debug information to assist test failure triage
+    t =   472.18s     Requesting snapshot of accessibility hierarchy for app with pid 17208
+    t =   472.31s Waiting 20.0s for Button (First Match) to not exist
+    t =   473.37s     Checking `Expect predicate `existsNoRetry == 0` for object Button (First Match)`
+    t =   473.37s         Checking existence of `Button (First Match)`
+TOUCH -[SaveTests testWhatIsTold] move free | after +1: On My iPad/pic_programmer.kicad_pcb 643238 no 2365487 changed 1798119483.382928
+TOUCH -[SaveTests testWhatIsTold] move free | after +4: On My iPad/pic_programmer.kicad_pcb 643238 no 2365487 changed 1798119483.382928
+TOUCH -[SaveTests testWhatIsTold] move free | after +10: On My iPad/pic_programmer.kicad_pcb 643238 no 2365487 changed 1798119483.382928
+TOUCH -[SaveTests testWhatIsTold] move free | app: NOTHING TOLD
+    t =   488.95s Added attachment named 'told-move free'
+    t =   489.02s Tear Down
+Test Case '-[NetloomTouchTests.SaveTests testWhatIsTold]' passed (490.047 seconds).
+Test Suite 'SaveTests' passed at 2026-12-24 13:38:57.403.
+	 Executed 1 test, with 0 failures (0 unexpected) in 490.047 (490.065) seconds
+Test Suite 'NetloomTouchTests.xctest' passed at 2026-12-24 13:38:57.411.
+	 Executed 1 test, with 0 failures (0 unexpected) in 490.047 (490.073) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 13:38:57.411.
+	 Executed 1 test, with 0 failures (0 unexpected) in 490.047 (490.078) seconds
+2026-12-24 13:38:59.871 xcodebuild[3194:16046] [MT] IDETestOperationsObserverDebug: 514.703 elapsed -- Testing started completed.
+2026-12-24 13:38:59.871 xcodebuild[3194:16046] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 13:38:59.871 xcodebuild[3194:16046] [MT] IDETestOperationsObserverDebug: 514.703 sec, +514.703 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Kicad_IPAD/Kicad_IPAD/result.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
