@@ -1,0 +1,2936 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun Products/NetloomTouch_iphonesimulator27.2-arm64.xctestrun -destination id=4274A68D-72E4-4858-AC3B-3C501186BA69 "-only-testing:NetloomTouchTests/ScreenTests" -retry-tests-on-failure -test-iterations 2 -resultBundlePath result.xcresult
+
+Retrying tests on failure. Running tests repeatedly up to 2 times.
+
+Writing result bundle at path:
+	/Users/runner/work/Kicad_IPAD/Kicad_IPAD/result.xcresult
+
+2026-12-24 14:36:07.973326+0000 NetloomTouchTests-Runner[3759:18075] [Default] Running tests...
+2026-12-24 14:36:08.081124+0000 NetloomTouchTests-Runner[3759:18075] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 14:36:21.010.
+Test Suite 'NetloomTouchTests.xctest' started at 2026-12-24 14:36:21.012.
+Test Suite 'ScreenTests' started at 2026-12-24 14:36:21.012.
+Test Case '-[NetloomTouchTests.ScreenTests test3DButtons]' started (Iteration 1 of 2).
+    t =     0.03s Start Test at 2026-12-24 14:36:21.046
+objc[3759]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.gbsHKj/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107bc8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.gbsHKj/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10800c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.25s Set Up
+    t =     1.31s Open io.github.hitaf001.netloom
+    t =     1.31s     Launch io.github.hitaf001.netloom
+2026-12-24 14:36:24.710 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:36:24.710 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     8.11s         Setting up automation session
+    t =    15.59s         Wait for io.github.hitaf001.netloom to idle
+    t =    23.64s Waiting 60.0s for "Search" Button to exist
+    t =    24.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    24.69s         Checking existence of `"Search" Button`
+    t =    27.83s Checking existence of `"3D view" Button`
+    t =    27.86s Tap "More" Button
+    t =    27.87s     Wait for io.github.hitaf001.netloom to idle
+    t =    27.87s     Find the "More" Button
+    t =    27.89s     Check for interrupting elements affecting "More" Button
+    t =    28.14s         Wait for com.apple.springboard to idle
+    t =    28.41s     Synthesize event
+    t =    28.90s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.15s Waiting 2.0s for "3D view" Button to exist
+    t =    31.22s     Checking `Expect predicate `existsNoRetry == 1` for object "3D view" Button`
+    t =    31.22s         Checking existence of `"3D view" Button`
+    t =    31.28s Waiting 2.0s for "3D view" Button to exist
+    t =    32.31s     Checking `Expect predicate `existsNoRetry == 1` for object "3D view" Button`
+    t =    32.31s         Checking existence of `"3D view" Button`
+    t =    32.35s Waiting 2.0s for "3D view" Button to exist
+    t =    33.37s     Checking `Expect predicate `existsNoRetry == 1` for object "3D view" Button`
+    t =    33.38s         Checking existence of `"3D view" Button`
+    t =    33.43s Waiting 2.0s for "3D view" Button to exist
+    t =    34.49s     Checking `Expect predicate `existsNoRetry == 1` for object "3D view" Button`
+    t =    34.49s         Checking existence of `"3D view" Button`
+    t =    34.52s Checking existence of `"3D view" Button`
+    t =    34.55s Checking existence of `"3D view" Button`
+    t =    34.57s Tap "3D view" Button
+    t =    34.57s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.58s     Find the "3D view" Button
+    t =    34.60s     Check for interrupting elements affecting "3D view" Button
+    t =    34.70s         Wait for com.apple.springboard to idle
+    t =    34.85s     Synthesize event
+    t =    35.16s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.04s Waiting 20.0s for "Close the 3D view" Button to exist
+    t =    38.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Close the 3D view" Button`
+    t =    38.10s         Checking existence of `"Close the 3D view" Button`
+    t =    44.13s Checking existence of `"View from bottom" Button`
+    t =    44.16s Find the "View from bottom" Button
+    t =    44.21s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    44.25s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (378.0, 1100.0)
+    t =    44.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    44.26s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    44.29s     Check for interrupting elements affecting "Netloom" Application
+    t =    44.34s         Wait for com.apple.springboard to idle
+    t =    44.42s     Synthesize event
+    t =    44.42s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    44.44s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    44.48s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    44.93s     Wait for io.github.hitaf001.netloom to idle
+    t =    47.86s Added attachment named 'View from bottom'
+    t =    47.86s Checking existence of `"View from top" Button`
+    t =    47.89s Find the "View from top" Button
+    t =    47.92s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    47.94s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (328.0, 1100.0)
+    t =    47.94s     Wait for io.github.hitaf001.netloom to idle
+    t =    47.95s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    47.97s     Check for interrupting elements affecting "Netloom" Application
+    t =    48.00s         Wait for com.apple.springboard to idle
+    t =    48.06s     Synthesize event
+    t =    48.06s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    48.08s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    48.10s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    48.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    50.91s Added attachment named 'View from top'
+    t =    50.92s Checking existence of `"View at an angle" Button`
+    t =    50.95s Find the "View at an angle" Button
+    t =    50.97s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    50.98s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (278.0, 1100.0)
+    t =    50.99s     Wait for io.github.hitaf001.netloom to idle
+    t =    50.99s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    51.00s     Check for interrupting elements affecting "Netloom" Application
+    t =    51.03s         Wait for com.apple.springboard to idle
+    t =    51.09s     Synthesize event
+    t =    51.09s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    51.11s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    51.14s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    51.47s     Wait for io.github.hitaf001.netloom to idle
+    t =    53.86s Added attachment named 'View at an angle'
+    t =    53.86s Checking existence of `"Fit" Button`
+    t =    53.90s Find the "Fit" Button
+    t =    53.92s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    53.95s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (428.0, 1100.0)
+    t =    53.95s     Wait for io.github.hitaf001.netloom to idle
+    t =    53.95s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    53.97s     Check for interrupting elements affecting "Netloom" Application
+    t =    54.00s         Wait for com.apple.springboard to idle
+    t =    54.07s     Synthesize event
+    t =    54.07s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    54.09s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    54.11s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    54.43s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.89s Added attachment named 'Fit'
+    t =    56.89s Find the Window (First Match)
+    t =    56.92s Checking existence of `Button (First Match)`
+    t =    56.94s Find the Button (First Match)
+TOUCH -[ScreenTests test3DButtons] 3D: Start screen on the screen
+    t =    56.96s Checking existence of `Button (First Match)`
+    t =    56.97s Find the Button (First Match)
+TOUCH -[ScreenTests test3DButtons] 3D: More on the screen
+    t =    57.00s Checking existence of `Button (First Match)`
+    t =    57.01s Find the Button (First Match)
+TOUCH -[ScreenTests test3DButtons] 3D: Close the 3D view on the screen
+    t =    57.03s Checking existence of `Window (First Match)`
+    t =    57.04s Find the Window (First Match)
+    t =    57.82s Tap Window (First Match)[0.00, 0.00] -> (462.0, 511.0)
+    t =    57.82s     Wait for io.github.hitaf001.netloom to idle
+    t =    57.86s     Find the Window (First Match)
+    t =    57.87s     Check for interrupting elements affecting Window
+    t =    57.92s         Wait for com.apple.springboard to idle
+    t =    57.99s     Synthesize event
+    t =    57.99s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    58.02s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    58.04s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    58.36s     Wait for io.github.hitaf001.netloom to idle
+    t =    58.37s Waiting 6.0s for "Focus" Button to exist
+    t =    59.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus" Button`
+    t =    59.44s         Checking existence of `"Focus" Button`
+TOUCH -[ScreenTests test3DButtons] tap on a part: selects
+    t =    59.82s Added attachment named 'part'
+    t =    59.82s Tear Down
+    t =    59.82s     Setting device orientation to Portrait
+    t =    59.85s         Device orientation changed to Portrait
+    t =    59.92s         Wait for io.github.hitaf001.netloom to idle
+    t =    59.93s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests test3DButtons]' passed (60.735 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testBoardByHand]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:37:21.782
+    t =     0.06s Set Up
+    t =     0.06s Open io.github.hitaf001.netloom
+    t =     0.06s     Launch io.github.hitaf001.netloom
+    t =     0.06s         Terminate io.github.hitaf001.netloom:4259
+2026-12-24 14:37:22.964 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:37:22.965 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.66s         Setting up automation session
+    t =     9.87s         Wait for io.github.hitaf001.netloom to idle
+    t =    13.62s Waiting 60.0s for "Search" Button to exist
+    t =    14.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    14.65s         Checking existence of `"Search" Button`
+    t =    17.95s Tap Window (First Match)[0.50, 0.50]
+    t =    17.95s     Wait for io.github.hitaf001.netloom to idle
+    t =    17.96s     Find the Window (First Match)
+    t =    17.99s     Check for interrupting elements affecting Window
+    t =    18.05s         Wait for com.apple.springboard to idle
+    t =    18.14s     Synthesize event
+    t =    18.14s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    18.16s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    18.20s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    18.52s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.52s Waiting 6.0s for "Focus" Button to exist
+    t =    19.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Focus" Button`
+    t =    19.61s         Checking existence of `"Focus" Button`
+TOUCH -[ScreenTests testBoardByHand] tap on the board: selects
+    t =    19.99s Added attachment named 'selected'
+    t =    20.00s Pinch with scale 2.5, velocity 2 in Window (First Match)
+    t =    20.00s     Wait for io.github.hitaf001.netloom to idle
+    t =    20.01s     Find the Window (First Match)
+    t =    20.04s     Check for interrupting elements affecting Window
+    t =    20.17s         Wait for com.apple.springboard to idle
+    t =    20.23s     Synthesize event
+    t =    20.23s         Pinching with rect {{50, 50}, {656, 1058}}
+    t =    21.85s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.23s Added attachment named 'pinched'
+    t =    23.24s Checking existence of `"Measure" Button`
+    t =    23.27s Tap "More" Button
+    t =    23.27s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.28s     Find the "More" Button
+    t =    23.29s     Check for interrupting elements affecting "More" Button
+    t =    23.34s         Wait for com.apple.springboard to idle
+    t =    23.38s     Synthesize event
+    t =    23.69s     Wait for io.github.hitaf001.netloom to idle
+    t =    24.21s Waiting 2.0s for "Measure" Button to exist
+    t =    25.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Measure" Button`
+    t =    25.27s         Checking existence of `"Measure" Button`
+    t =    25.35s Waiting 2.0s for "Measure" Button to exist
+    t =    26.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Measure" Button`
+    t =    26.38s         Checking existence of `"Measure" Button`
+    t =    26.43s Waiting 2.0s for "Measure" Button to exist
+    t =    27.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Measure" Button`
+    t =    27.47s         Checking existence of `"Measure" Button`
+    t =    27.52s Waiting 2.0s for "Measure" Button to exist
+    t =    28.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Measure" Button`
+    t =    28.59s         Checking existence of `"Measure" Button`
+    t =    28.62s Checking existence of `"Measure" Button`
+    t =    28.66s Checking existence of `"Measure" Button`
+    t =    28.70s Tap "Measure" Button
+    t =    28.70s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.70s     Find the "Measure" Button
+    t =    28.75s     Check for interrupting elements affecting "Measure" Button
+    t =    28.89s         Wait for com.apple.springboard to idle
+    t =    29.10s     Synthesize event
+    t =    29.11s         Scroll element to visible
+    t =    29.13s         Find the "Measure" Button
+    t =    29.20s         Computed hit point {626, 482} after scrolling to visible
+    t =    29.50s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.98s Waiting 5.0s for "Close measurement" Button to exist
+    t =    32.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Close measurement" Button`
+    t =    32.02s         Checking existence of `"Close measurement" Button`
+    t =    32.08s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.50, 0.50]
+    t =    32.08s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.09s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.11s     Check for interrupting elements affecting Window
+    t =    32.17s         Wait for com.apple.springboard to idle
+    t =    32.27s     Synthesize event
+    t =    32.27s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.30s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.32s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.63s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.65s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.50, 0.50] -> (90.0, 60.0)
+    t =    32.65s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.65s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.67s     Check for interrupting elements affecting Window
+    t =    32.69s         Wait for com.apple.springboard to idle
+    t =    32.73s     Synthesize event
+    t =    32.74s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.76s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.92s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.23s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.60s Added attachment named 'measured'
+    t =    34.60s Find the Window (First Match)
+    t =    34.63s Checking existence of `Button (First Match)`
+    t =    34.65s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardByHand] measure: Start screen on the screen
+    t =    34.67s Checking existence of `Button (First Match)`
+    t =    34.69s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardByHand] measure: More on the screen
+    t =    34.71s Checking existence of `Button (First Match)`
+    t =    34.73s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardByHand] measure: Close measurement on the screen
+    t =    34.75s Waiting 8.0s for "Close measurement" Button to exist
+    t =    35.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Close measurement" Button`
+    t =    35.81s         Checking existence of `"Close measurement" Button`
+    t =    35.83s Tap "Close measurement" Button
+    t =    35.83s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.84s     Find the "Close measurement" Button
+    t =    35.85s     Check for interrupting elements affecting "xmark.circle.fill" Button
+    t =    35.90s         Wait for com.apple.springboard to idle
+    t =    35.97s     Synthesize event
+    t =    36.30s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.38s Waiting 12.0s for "Search" Button to exist
+    t =    37.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    37.43s         Checking existence of `"Search" Button`
+TOUCH -[ScreenTests testBoardByHand] Close measurement: works
+    t =    39.24s Added attachment named 'Close measurement'
+    t =    39.25s Checking existence of `"Full screen" Button`
+    t =    39.27s Find the "Full screen" Button
+    t =    39.32s Tap "arrow.up.left.and.arrow.down.right" Button
+    t =    39.32s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.32s     Find the "arrow.up.left.and.arrow.down.right" Button
+    t =    39.34s     Check for interrupting elements affecting "arrow.up.left.and.arrow.down.right" Button
+    t =    39.39s         Wait for com.apple.springboard to idle
+    t =    39.44s     Synthesize event
+    t =    39.77s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.79s Waiting 8.0s for "Exit full screen" Button to exist
+    t =    40.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Exit full screen" Button`
+    t =    40.86s         Checking existence of `"Exit full screen" Button`
+    t =    40.88s Tap "Exit full screen" Button
+    t =    40.88s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.88s     Find the "Exit full screen" Button
+    t =    40.90s     Check for interrupting elements affecting "arrow.down.right.and.arrow.up.left" Button
+    t =    40.94s         Wait for com.apple.springboard to idle
+    t =    40.97s     Synthesize event
+    t =    41.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    41.32s Waiting 12.0s for "Search" Button to exist
+    t =    42.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    42.39s         Checking existence of `"Search" Button`
+TOUCH -[ScreenTests testBoardByHand] Exit full screen: works
+    t =    43.55s Added attachment named 'Exit full screen'
+    t =    43.55s Tear Down
+    t =    43.55s     Setting device orientation to Portrait
+    t =    43.56s         Wait for io.github.hitaf001.netloom to idle
+    t =    43.57s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testBoardByHand]' passed (43.878 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testBoardSetupPages]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:38:05.661
+    t =     0.03s Set Up
+    t =     0.04s Open io.github.hitaf001.netloom
+    t =     0.04s     Launch io.github.hitaf001.netloom
+    t =     0.04s         Terminate io.github.hitaf001.netloom:5736
+2026-12-24 14:38:06.752 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:38:06.752 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.16s         Setting up automation session
+    t =     8.15s         Wait for io.github.hitaf001.netloom to idle
+    t =    11.29s Waiting 60.0s for "Search" Button to exist
+    t =    12.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    12.34s         Checking existence of `"Search" Button`
+    t =    15.57s Checking existence of `"Board setup" Button`
+    t =    15.59s Tap "More" Button
+    t =    15.59s     Wait for io.github.hitaf001.netloom to idle
+    t =    15.60s     Find the "More" Button
+    t =    15.61s     Check for interrupting elements affecting "More" Button
+    t =    15.65s         Wait for com.apple.springboard to idle
+    t =    15.70s     Synthesize event
+    t =    16.01s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.57s Waiting 2.0s for "Board setup" Button to exist
+    t =    17.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Board setup" Button`
+    t =    17.61s         Checking existence of `"Board setup" Button`
+    t =    17.68s Waiting 2.0s for "Board setup" Button to exist
+    t =    18.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Board setup" Button`
+    t =    18.71s         Checking existence of `"Board setup" Button`
+    t =    18.75s Waiting 2.0s for "Board setup" Button to exist
+    t =    19.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Board setup" Button`
+    t =    19.79s         Checking existence of `"Board setup" Button`
+    t =    19.85s Waiting 2.0s for "Board setup" Button to exist
+    t =    20.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Board setup" Button`
+    t =    20.90s         Checking existence of `"Board setup" Button`
+    t =    20.94s Checking existence of `"Board setup" Button`
+    t =    20.98s Checking existence of `"Board setup" Button`
+    t =    21.02s Tap "Board setup" Button
+    t =    21.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.02s     Find the "Board setup" Button
+    t =    21.06s     Check for interrupting elements affecting "Board setup" Button
+    t =    21.14s         Wait for com.apple.springboard to idle
+    t =    21.23s     Synthesize event
+    t =    21.25s         Scroll element to visible
+    t =    21.25s         Find the "Board setup" Button
+    t =    21.31s         Computed hit point {626, 444} after scrolling to visible
+    t =    21.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.78s Waiting 10.0s for "Board setup" NavigationBar to exist
+    t =    24.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Board setup" NavigationBar`
+    t =    24.84s         Checking existence of `"Board setup" NavigationBar`
+    t =    24.89s Waiting 5.0s for "Net classes" Button to exist
+    t =    25.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Net classes" Button`
+    t =    25.94s         Checking existence of `"Net classes" Button`
+    t =    26.01s Tap "Net classes" Button
+    t =    26.01s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.03s     Find the "Net classes" Button
+    t =    26.07s     Check for interrupting elements affecting "Net classes" Button
+    t =    26.21s         Wait for com.apple.springboard to idle
+    t =    26.25s     Synthesize event
+    t =    26.59s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.17s Find the "Net classes" Button
+TOUCH -[ScreenTests testBoardSetupPages] Net classes: opens
+    t =    29.53s Added attachment named 'Net classes'
+    t =    29.53s Find the "Net classes" Button
+    t =    29.56s Waiting 5.0s for "Sizes" Button to exist
+    t =    30.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Sizes" Button`
+    t =    30.59s         Checking existence of `"Sizes" Button`
+    t =    30.65s Tap "Sizes" Button
+    t =    30.65s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.65s     Find the "Sizes" Button
+    t =    30.69s     Check for interrupting elements affecting "Sizes" Button
+    t =    30.80s         Wait for com.apple.springboard to idle
+    t =    30.84s     Synthesize event
+    t =    31.16s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.72s Find the "Sizes" Button
+TOUCH -[ScreenTests testBoardSetupPages] Sizes: opens
+    t =    34.11s Added attachment named 'Sizes'
+    t =    34.11s Find the "Sizes" Button
+    t =    34.14s Waiting 5.0s for "Constraints" Button to exist
+    t =    35.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Constraints" Button`
+    t =    35.19s         Checking existence of `"Constraints" Button`
+    t =    35.25s Tap "Constraints" Button
+    t =    35.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.25s     Find the "Constraints" Button
+    t =    35.29s     Check for interrupting elements affecting "Constraints" Button
+    t =    35.40s         Wait for com.apple.springboard to idle
+    t =    35.47s     Synthesize event
+    t =    35.83s     Wait for io.github.hitaf001.netloom to idle
+    t =    38.51s Find the "Constraints" Button
+TOUCH -[ScreenTests testBoardSetupPages] Constraints: opens
+    t =    38.99s Added attachment named 'Constraints'
+    t =    39.00s Find the "Constraints" Button
+    t =    39.06s Checking existence of `"Cancel" Button`
+    t =    39.12s Tap "Cancel" Button
+    t =    39.12s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.12s     Find the "Cancel" Button
+    t =    39.17s     Check for interrupting elements affecting "Cancel" Button
+    t =    39.39s         Wait for com.apple.springboard to idle
+    t =    39.46s     Synthesize event
+    t =    39.84s     Wait for io.github.hitaf001.netloom to idle
+    t =    41.03s Waiting 8.0s for "Board setup" NavigationBar to not exist
+    t =    42.04s     Checking `Expect predicate `existsNoRetry == 0` for object "Board setup" NavigationBar`
+    t =    42.04s         Checking existence of `"Board setup" NavigationBar`
+TOUCH -[ScreenTests testBoardSetupPages] Board setup: closes
+    t =    42.07s Tear Down
+    t =    42.08s     Setting device orientation to Portrait
+    t =    42.10s         Wait for io.github.hitaf001.netloom to idle
+    t =    42.10s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testBoardSetupPages]' passed (42.395 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testBoardTools]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:38:48.059
+    t =     0.06s Set Up
+    t =     0.07s Open io.github.hitaf001.netloom
+    t =     0.07s     Launch io.github.hitaf001.netloom
+    t =     0.07s         Terminate io.github.hitaf001.netloom:7253
+2026-12-24 14:38:49.274 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:38:49.274 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.74s         Setting up automation session
+    t =     9.36s         Wait for io.github.hitaf001.netloom to idle
+    t =    12.67s Waiting 60.0s for "Search" Button to exist
+    t =    13.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    13.68s         Checking existence of `"Search" Button`
+    t =    17.06s Find the Window (First Match)
+    t =    17.08s Checking existence of `Button (First Match)`
+    t =    17.10s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] editing: Start screen on the screen
+    t =    17.12s Checking existence of `Button (First Match)`
+    t =    17.13s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] editing: More on the screen
+    t =    17.15s Checking existence of `Button (First Match)`
+    t =    17.17s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] editing: Save on the screen
+    t =    17.19s Checking existence of `Button (First Match)`
+    t =    17.20s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] editing: Finish editing on the screen
+    t =    17.22s Waiting 8.0s for Button (First Match) to exist
+    t =    18.26s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.26s         Checking existence of `Button (First Match)`
+    t =    18.32s Tap Button (First Match)
+    t =    18.32s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.32s     Find the Button (First Match)
+    t =    18.35s     Check for interrupting elements affecting "arrow.uturn.left" Button
+    t =    18.42s         Wait for com.apple.springboard to idle
+    t =    18.47s     Synthesize event
+    t =    18.83s     Wait for io.github.hitaf001.netloom to idle
+    t =    19.02s Waiting 12.0s for Button (First Match) to exist
+    t =    20.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    20.11s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testBoardTools] Undo: works
+    t =    21.27s Added attachment named 'Undo'
+    t =    21.27s Waiting 8.0s for Button (First Match) to exist
+    t =    22.31s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.31s         Checking existence of `Button (First Match)`
+    t =    22.42s Tap Button (First Match)
+    t =    22.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.43s     Find the Button (First Match)
+    t =    22.53s     Check for interrupting elements affecting "arrow.uturn.right" Button
+    t =    22.62s         Wait for com.apple.springboard to idle
+    t =    22.69s     Synthesize event
+    t =    23.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.04s Waiting 12.0s for Button (First Match) to exist
+    t =    24.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    24.11s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testBoardTools] Redo: works
+    t =    25.25s Added attachment named 'Redo'
+    t =    27.26s Waiting 8.0s for "Reference and value" Button to exist
+    t =    28.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Reference and value" Button`
+    t =    28.31s         Checking existence of `"Reference and value" Button`
+    t =    28.36s Tap "Reference and value" Button
+    t =    28.36s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.36s     Find the "Reference and value" Button
+    t =    28.40s     Check for interrupting elements affecting "character.cursor.ibeam" Button
+    t =    28.45s         Wait for com.apple.springboard to idle
+    t =    28.50s     Synthesize event
+    t =    28.55s         Scroll element to visible
+    t =    28.56s         Find the "character.cursor.ibeam" Button
+    t =    28.67s         Computed hit point {444.5, 130} after scrolling to visible
+    t =    28.99s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.49s Waiting 12.0s for "Reference and value" NavigationBar to exist
+    t =    30.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Reference and value" NavigationBar`
+    t =    30.51s         Checking existence of `"Reference and value" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Reference and value: works
+    t =    31.65s Added attachment named 'Reference and value'
+    t =    31.66s Checking existence of `"Cancel" Button`
+    t =    31.69s Tap "Cancel" Button
+    t =    31.69s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.69s     Find the "Cancel" Button
+    t =    31.73s     Check for interrupting elements affecting "Cancel" Button
+    t =    31.91s         Wait for com.apple.springboard to idle
+    t =    31.96s     Synthesize event
+    t =    32.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.98s Waiting 8.0s for "Reference and value" NavigationBar to not exist
+    t =    33.99s     Checking `Expect predicate `existsNoRetry == 0` for object "Reference and value" NavigationBar`
+    t =    33.99s         Checking existence of `"Reference and value" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Reference and value: closes
+    t =    34.03s Waiting 8.0s for "Flip to the other side" Button to exist
+    t =    35.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Flip to the other side" Button`
+    t =    35.06s         Checking existence of `"Flip to the other side" Button`
+    t =    35.13s Tap "Flip to the other side" Button
+    t =    35.13s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.14s     Find the "Flip to the other side" Button
+    t =    35.19s     Check for interrupting elements affecting "rectangle.on.rectangle.angled" Button
+    t =    35.25s         Wait for com.apple.springboard to idle
+    t =    35.29s     Synthesize event
+    t =    35.62s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.63s Waiting 12.0s for Button (First Match) to exist
+    t =    36.69s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    36.69s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testBoardTools] Flip: works
+    t =    37.84s Added attachment named 'Flip'
+    t =    39.85s Waiting 8.0s for Button (First Match) to exist
+    t =    40.87s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    40.87s         Checking existence of `Button (First Match)`
+    t =    40.91s Tap Button (First Match)
+    t =    40.91s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.92s     Find the Button (First Match)
+    t =    40.94s     Check for interrupting elements affecting "trash" Button
+    t =    41.00s         Wait for com.apple.springboard to idle
+    t =    41.05s     Synthesize event
+    t =    41.40s     Wait for io.github.hitaf001.netloom to idle
+    t =    41.46s Waiting 12.0s for Button (First Match) to exist
+    t =    42.51s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    42.51s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testBoardTools] Delete: works
+    t =    43.63s Added attachment named 'Delete'
+    t =    45.64s Waiting 8.0s for "Draw tracks" Button to exist
+    t =    46.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw tracks" Button`
+    t =    46.67s         Checking existence of `"Draw tracks" Button`
+    t =    46.71s Tap "Draw tracks" Button
+    t =    46.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.71s     Find the "Draw tracks" Button
+    t =    46.75s     Check for interrupting elements affecting "pencil.tip.crop.circle" Button
+    t =    46.79s         Wait for com.apple.springboard to idle
+    t =    46.84s     Synthesize event
+    t =    47.17s     Wait for io.github.hitaf001.netloom to idle
+    t =    49.04s Waiting 12.0s for "Stop drawing tracks" Button to exist
+    t =    50.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop drawing tracks" Button`
+    t =    50.07s         Checking existence of `"Stop drawing tracks" Button`
+TOUCH -[ScreenTests testBoardTools] Draw tracks: works
+    t =    51.18s Added attachment named 'Draw tracks'
+    t =    51.20s Find the Window (First Match)
+    t =    51.22s Checking existence of `Button (First Match)`
+    t =    51.24s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw tracks: Start screen on the screen
+    t =    51.26s Checking existence of `Button (First Match)`
+    t =    51.28s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw tracks: More on the screen
+    t =    51.31s Checking existence of `Button (First Match)`
+    t =    51.33s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw tracks: Save on the screen
+    t =    51.36s Checking existence of `Button (First Match)`
+    t =    51.37s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw tracks: Finish editing on the screen
+    t =    51.39s Waiting 8.0s for "Stop drawing tracks" Button to exist
+    t =    52.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop drawing tracks" Button`
+    t =    52.44s         Checking existence of `"Stop drawing tracks" Button`
+    t =    52.50s Tap "Stop drawing tracks" Button
+    t =    52.50s     Wait for io.github.hitaf001.netloom to idle
+    t =    52.51s     Find the "Stop drawing tracks" Button
+    t =    52.53s     Check for interrupting elements affecting "pencil.tip.crop.circle.fill" Button
+    t =    52.59s         Wait for com.apple.springboard to idle
+    t =    52.64s     Synthesize event
+    t =    52.97s     Wait for io.github.hitaf001.netloom to idle
+    t =    53.03s Waiting 12.0s for "Draw tracks" Button to exist
+    t =    54.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw tracks" Button`
+    t =    54.04s         Checking existence of `"Draw tracks" Button`
+TOUCH -[ScreenTests testBoardTools] Stop drawing tracks: works
+    t =    54.99s Added attachment named 'Stop drawing tracks'
+    t =    54.99s Waiting 8.0s for "Draw zone" Button to exist
+    t =    56.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw zone" Button`
+    t =    56.05s         Checking existence of `"Draw zone" Button`
+    t =    56.10s Tap "Draw zone" Button
+    t =    56.10s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.10s     Find the "Draw zone" Button
+    t =    56.13s     Check for interrupting elements affecting "pentagon" Button
+    t =    56.18s         Wait for com.apple.springboard to idle
+    t =    56.24s     Synthesize event
+    t =    56.56s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.57s Waiting 12.0s for "Stop drawing zone" Button to exist
+    t =    57.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop drawing zone" Button`
+    t =    57.59s         Checking existence of `"Stop drawing zone" Button`
+TOUCH -[ScreenTests testBoardTools] Draw zone: works
+    t =    58.63s Added attachment named 'Draw zone'
+    t =    58.63s Find the Window (First Match)
+    t =    58.64s Checking existence of `Button (First Match)`
+    t =    58.65s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw zone: Start screen on the screen
+    t =    58.69s Checking existence of `Button (First Match)`
+    t =    58.70s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw zone: More on the screen
+    t =    58.73s Checking existence of `Button (First Match)`
+    t =    58.74s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw zone: Save on the screen
+    t =    58.76s Checking existence of `Button (First Match)`
+    t =    58.79s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Draw zone: Finish editing on the screen
+    t =    58.80s Waiting 8.0s for "Stop drawing zone" Button to exist
+    t =    59.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop drawing zone" Button`
+    t =    59.82s         Checking existence of `"Stop drawing zone" Button`
+    t =    59.86s Tap "Stop drawing zone" Button
+    t =    59.86s     Wait for io.github.hitaf001.netloom to idle
+    t =    59.86s     Find the "Stop drawing zone" Button
+    t =    59.89s     Check for interrupting elements affecting "pentagon.fill" Button
+    t =    59.92s         Wait for com.apple.springboard to idle
+    t =    59.96s     Synthesize event
+    t =    60.28s     Wait for io.github.hitaf001.netloom to idle
+    t =    60.35s Waiting 12.0s for "Draw zone" Button to exist
+    t =    61.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw zone" Button`
+    t =    61.37s         Checking existence of `"Draw zone" Button`
+TOUCH -[ScreenTests testBoardTools] Stop drawing zone: works
+    t =    62.41s Added attachment named 'Stop drawing zone'
+    t =    62.41s Waiting 8.0s for "Select several items" Button to exist
+    t =    63.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Select several items" Button`
+    t =    63.46s         Checking existence of `"Select several items" Button`
+    t =    63.49s Tap "Select several items" Button
+    t =    63.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    63.49s     Find the "Select several items" Button
+    t =    63.51s     Check for interrupting elements affecting "rectangle.dashed" Button
+    t =    63.54s         Wait for com.apple.springboard to idle
+    t =    63.57s     Synthesize event
+    t =    63.63s         Scroll element to visible
+    t =    63.63s         Find the "rectangle.dashed" Button
+    t =    63.68s         Computed hit point {78, 130} after scrolling to visible
+    t =    63.99s     Wait for io.github.hitaf001.netloom to idle
+    t =    64.05s Waiting 12.0s for "Stop selecting several items" Button to exist
+    t =    65.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop selecting several items" Button`
+    t =    65.11s         Checking existence of `"Stop selecting several items" Button`
+TOUCH -[ScreenTests testBoardTools] Select several items: works
+    t =    66.17s Added attachment named 'Select several items'
+    t =    66.17s Find the Window (First Match)
+    t =    66.18s Checking existence of `Button (First Match)`
+    t =    66.20s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Select several items: Start screen on the screen
+    t =    66.24s Checking existence of `Button (First Match)`
+    t =    66.25s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Select several items: More on the screen
+    t =    66.27s Checking existence of `Button (First Match)`
+    t =    66.29s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Select several items: Save on the screen
+    t =    66.32s Checking existence of `Button (First Match)`
+    t =    66.33s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Select several items: Finish editing on the screen
+    t =    66.35s Waiting 8.0s for "Stop selecting several items" Button to exist
+    t =    67.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop selecting several items" Button`
+    t =    67.39s         Checking existence of `"Stop selecting several items" Button`
+    t =    67.41s Tap "Stop selecting several items" Button
+    t =    67.41s     Wait for io.github.hitaf001.netloom to idle
+    t =    67.42s     Find the "Stop selecting several items" Button
+    t =    67.44s     Check for interrupting elements affecting "rectangle.dashed.badge.record" Button
+    t =    67.51s         Wait for com.apple.springboard to idle
+    t =    67.56s     Synthesize event
+    t =    67.90s     Wait for io.github.hitaf001.netloom to idle
+    t =    67.93s Waiting 12.0s for "Select several items" Button to exist
+    t =    68.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Select several items" Button`
+    t =    68.97s         Checking existence of `"Select several items" Button`
+TOUCH -[ScreenTests testBoardTools] Stop selecting several items: works
+    t =    70.02s Added attachment named 'Stop selecting several items'
+    t =    70.03s Waiting 8.0s for "Text" Button to exist
+    t =    71.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Text" Button`
+    t =    71.04s         Checking existence of `"Text" Button`
+    t =    71.10s Tap "Text" Button
+    t =    71.11s     Wait for io.github.hitaf001.netloom to idle
+    t =    71.12s     Find the "Text" Button
+    t =    71.17s     Check for interrupting elements affecting "textformat" Button
+    t =    71.25s         Wait for com.apple.springboard to idle
+    t =    71.37s     Synthesize event
+    t =    71.69s     Wait for io.github.hitaf001.netloom to idle
+    t =    72.96s Waiting 12.0s for "Add text" NavigationBar to exist
+    t =    74.01s     Checking `Expect predicate `existsNoRetry == 1` for object "Add text" NavigationBar`
+    t =    74.01s         Checking existence of `"Add text" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Text: works
+    t =    75.11s Added attachment named 'Text'
+    t =    75.11s Checking existence of `"Cancel" Button`
+    t =    75.14s Tap "Cancel" Button
+    t =    75.14s     Wait for io.github.hitaf001.netloom to idle
+    t =    75.14s     Find the "Cancel" Button
+    t =    75.18s     Check for interrupting elements affecting "Cancel" Button
+    t =    75.44s         Wait for com.apple.springboard to idle
+    t =    75.52s     Synthesize event
+    t =    75.86s     Wait for io.github.hitaf001.netloom to idle
+    t =    76.81s Waiting 8.0s for "Add text" NavigationBar to not exist
+    t =    77.85s     Checking `Expect predicate `existsNoRetry == 0` for object "Add text" NavigationBar`
+    t =    77.85s         Checking existence of `"Add text" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Add text: closes
+    t =    77.89s Waiting 8.0s for "Shape" Button to exist
+    t =    78.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Shape" Button`
+    t =    78.97s         Checking existence of `"Shape" Button`
+    t =    79.01s Tap "Shape" Button
+    t =    79.01s     Wait for io.github.hitaf001.netloom to idle
+    t =    79.02s     Find the "Shape" Button
+    t =    79.05s     Check for interrupting elements affecting "Shape" Button
+    t =    79.10s         Wait for com.apple.springboard to idle
+    t =    79.16s     Synthesize event
+    t =    79.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    80.45s Waiting 12.0s for "Rectangle" Button to exist
+    t =    81.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Rectangle" Button`
+    t =    81.47s         Checking existence of `"Rectangle" Button`
+TOUCH -[ScreenTests testBoardTools] Shape: works
+    t =    82.61s Added attachment named 'Shape'
+    t =    82.61s Tap "Rectangle" Button
+    t =    82.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    82.62s     Find the "Rectangle" Button
+    t =    82.64s     Check for interrupting elements affecting "Rectangle" Button
+    t =    82.71s         Wait for com.apple.springboard to idle
+    t =    82.76s     Synthesize event
+    t =    83.18s     Wait for io.github.hitaf001.netloom to idle
+    t =    84.78s Waiting 5.0s for "Cancel" Button to exist
+    t =    85.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Cancel" Button`
+    t =    85.86s         Checking existence of `"Cancel" Button`
+    t =    86.22s Added attachment named 'Rectangle'
+    t =    86.22s Find the Window (First Match)
+    t =    86.24s Checking existence of `Button (First Match)`
+    t =    86.26s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Rectangle: Start screen on the screen
+    t =    86.28s Checking existence of `Button (First Match)`
+    t =    86.29s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Rectangle: More on the screen
+    t =    86.30s Checking existence of `Button (First Match)`
+    t =    86.33s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Rectangle: Save on the screen
+    t =    86.35s Checking existence of `Button (First Match)`
+    t =    86.37s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Rectangle: Finish editing on the screen
+    t =    86.40s Checking existence of `Button (First Match)`
+    t =    86.41s Find the Button (First Match)
+TOUCH -[ScreenTests testBoardTools] Rectangle: Cancel on the screen
+    t =    86.44s Tap "Cancel" Button
+    t =    86.44s     Wait for io.github.hitaf001.netloom to idle
+    t =    86.44s     Find the "Cancel" Button
+    t =    86.47s     Check for interrupting elements affecting "Cancel" Button
+    t =    86.54s         Wait for com.apple.springboard to idle
+    t =    86.60s     Synthesize event
+    t =    86.93s     Wait for io.github.hitaf001.netloom to idle
+    t =    86.94s Waiting 8.0s for "Board outline" Button to exist
+    t =    88.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Board outline" Button`
+    t =    88.00s         Checking existence of `"Board outline" Button`
+    t =    88.04s Tap "Board outline" Button
+    t =    88.04s     Wait for io.github.hitaf001.netloom to idle
+    t =    88.05s     Find the "Board outline" Button
+    t =    88.07s     Check for interrupting elements affecting "square.dashed" Button
+    t =    88.12s         Wait for com.apple.springboard to idle
+    t =    88.15s     Synthesize event
+    t =    88.18s         Scroll element to visible
+    t =    88.19s         Find the "square.dashed" Button
+    t =    88.26s         Computed hit point {547.5, 130} after scrolling to visible
+    t =    88.57s     Wait for io.github.hitaf001.netloom to idle
+    t =    88.80s Waiting 12.0s for "Board outline" NavigationBar to exist
+    t =    89.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Board outline" NavigationBar`
+    t =    89.84s         Checking existence of `"Board outline" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Board outline: works
+    t =    90.95s Added attachment named 'Board outline'
+    t =    90.96s Checking existence of `"Cancel" Button`
+    t =    90.98s Tap "Cancel" Button
+    t =    90.98s     Wait for io.github.hitaf001.netloom to idle
+    t =    90.99s     Find the "Cancel" Button
+    t =    91.04s     Check for interrupting elements affecting "Cancel" Button
+    t =    91.24s         Wait for com.apple.springboard to idle
+    t =    91.30s     Synthesize event
+    t =    91.65s     Wait for io.github.hitaf001.netloom to idle
+    t =    92.34s Waiting 8.0s for "Board outline" NavigationBar to not exist
+    t =    93.37s     Checking `Expect predicate `existsNoRetry == 0` for object "Board outline" NavigationBar`
+    t =    93.37s         Checking existence of `"Board outline" NavigationBar`
+TOUCH -[ScreenTests testBoardTools] Board outline: closes
+    t =    93.42s Waiting 8.0s for "Finish editing" Button to exist
+    t =    94.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Finish editing" Button`
+    t =    94.46s         Checking existence of `"Finish editing" Button`
+    t =    94.47s Tap "Finish editing" Button
+    t =    94.47s     Wait for io.github.hitaf001.netloom to idle
+    t =    94.48s     Find the "Finish editing" Button
+    t =    94.49s     Check for interrupting elements affecting "pencil.circle.fill" Button
+    t =    94.54s         Wait for com.apple.springboard to idle
+    t =    94.59s     Synthesize event
+    t =    94.90s     Wait for io.github.hitaf001.netloom to idle
+    t =    94.92s Waiting 12.0s for "Edit" Button to exist
+    t =    95.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    95.97s         Checking existence of `"Edit" Button`
+TOUCH -[ScreenTests testBoardTools] Finish editing: works
+    t =    96.96s Added attachment named 'Finish editing'
+    t =    96.97s Tear Down
+    t =    96.97s     Setting device orientation to Portrait
+    t =    96.98s         Wait for io.github.hitaf001.netloom to idle
+    t =    96.98s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testBoardTools]' passed (97.370 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testCalculators]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:40:25.429
+    t =     0.05s Set Up
+    t =     0.05s Open io.github.hitaf001.netloom
+    t =     0.05s     Launch io.github.hitaf001.netloom
+    t =     0.05s         Terminate io.github.hitaf001.netloom:8416
+2026-12-24 14:40:26.617 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:40:26.617 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.63s         Setting up automation session
+    t =     9.12s         Wait for io.github.hitaf001.netloom to idle
+    t =    13.00s Waiting 40.0s for "New project" Button to exist
+    t =    14.02s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    14.02s         Checking existence of `"New project" Button`
+    t =    15.22s Waiting 8.0s for "Calculators" Button to exist
+    t =    16.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Calculators" Button`
+    t =    16.22s         Checking existence of `"Calculators" Button`
+    t =    16.29s Tap "Calculators" Button
+    t =    16.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.30s     Find the "Calculators" Button
+    t =    16.34s     Check for interrupting elements affecting "Calculators" Button
+    t =    16.44s         Wait for com.apple.springboard to idle
+    t =    16.49s     Synthesize event
+    t =    16.82s     Wait for io.github.hitaf001.netloom to idle
+    t =    17.39s Waiting 12.0s for "Calculators" NavigationBar to exist
+    t =    18.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Calculators" NavigationBar`
+    t =    18.40s         Checking existence of `"Calculators" NavigationBar`
+TOUCH -[ScreenTests testCalculators] Calculators: works
+    t =    19.52s Added attachment named 'Calculators'
+    t =    19.52s Waiting 8.0s for "Track width" Button to exist
+    t =    20.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Track width" Button`
+    t =    20.55s         Checking existence of `"Track width" Button`
+    t =    20.73s Tap "Track width" Button
+    t =    20.73s     Wait for io.github.hitaf001.netloom to idle
+    t =    20.73s     Find the "Track width" Button
+    t =    20.84s     Check for interrupting elements affecting "Track width" Button
+    t =    21.02s         Wait for com.apple.springboard to idle
+    t =    21.08s     Synthesize event
+    t =    21.40s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.98s Waiting 12.0s for "Track width" NavigationBar to exist
+    t =    23.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Track width" NavigationBar`
+    t =    23.00s         Checking existence of `"Track width" NavigationBar`
+TOUCH -[ScreenTests testCalculators] Track width: works
+    t =    24.07s Added attachment named 'Track width'
+    t =    24.08s Waiting 5.0s for "Current" TextField to exist
+    t =    25.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Current" TextField`
+    t =    25.09s         Checking existence of `"Current" TextField`
+    t =    25.35s Waiting 5.0s for Any (First Match) to exist
+    t =    26.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    26.40s         Checking existence of `Any (First Match)`
+    t =    26.68s Find the Any (First Match)
+    t =    26.81s Tap "Current" TextField
+    t =    26.81s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.82s     Find the "Current" TextField
+    t =    26.91s     Check for interrupting elements affecting "Current" TextField
+    t =    27.14s         Wait for com.apple.springboard to idle
+    t =    27.18s     Synthesize event
+    t =    27.51s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.96s Type '2' into "Current" TextField
+    t =    32.96s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.10s     Find the "Current" TextField
+    t =    33.36s     Check for interrupting elements affecting "Current" TextField
+    t =    33.65s         Wait for com.apple.springboard to idle
+    t =    33.83s     Synthesize event
+    t =    34.10s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.63s Added attachment named 'calculator'
+    t =    34.65s Find the "Resistance, 32.72 mΩ" StaticText
+TOUCH -[ScreenTests testCalculators] calculator: Resistance, 32.72 mΩ -> Resistance, 491 µΩ
+    t =    34.95s Find the "Resistance, 491 µΩ" StaticText
+    t =    35.19s Checking existence of `"Start values" Button`
+    t =    35.41s Swipe up Target Application 'io.github.hitaf001.netloom'
+    t =    35.41s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.41s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    35.65s     Check for interrupting elements affecting "Netloom" Application
+    t =    35.86s         Wait for com.apple.springboard to idle
+    t =    35.96s     Synthesize event
+    t =    36.50s     Wait for io.github.hitaf001.netloom to idle
+    t =    38.65s Checking existence of `"Start values" Button`
+    t =    38.90s Find the "Start values" Button
+    t =    39.13s Checking existence of `"Start values" Button`
+    t =    39.25s Find the "Start values" Button
+    t =    39.40s Checking existence of `"Start values" Button`
+    t =    39.52s Find the "Start values" Button
+    t =    39.68s Checking existence of `"Start values" Button`
+    t =    39.82s Find the "Start values" Button
+    t =    39.95s Checking existence of `"Start values" Button`
+    t =    40.11s Find the "Start values" Button
+    t =    40.25s Find the "Start values" Button
+    t =    40.39s Find the "Start values" Button
+    t =    40.55s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    40.71s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (378.0, 697.5)
+    t =    40.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.71s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    40.89s     Check for interrupting elements affecting "Netloom" Application
+    t =    41.06s         Wait for com.apple.springboard to idle
+    t =    41.13s     Synthesize event
+    t =    41.13s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    41.29s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    41.44s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    41.88s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.24s Find the "Start values" Button
+    t =    42.40s Find the "Start values" Button
+    t =    42.55s Find the "Start values" Button
+    t =    42.67s Find the "Start values" Button
+    t =    42.81s Find the "Start values" Button
+    t =    42.92s Find the "Start values" Button
+    t =    43.05s Find the "Start values" Button
+    t =    43.19s Find the "Start values" Button
+    t =    43.32s Find the "Start values" Button
+TOUCH -[ScreenTests testCalculators] Start values: the first touch counts
+    t =    43.48s Tap Button (First Match)
+    t =    43.48s     Wait for io.github.hitaf001.netloom to idle
+    t =    43.49s     Find the Button (First Match)
+    t =    43.56s     Check for interrupting elements affecting "BackButton" Button
+    t =    43.76s         Wait for com.apple.springboard to idle
+    t =    43.81s     Synthesize event
+    t =    44.15s     Wait for io.github.hitaf001.netloom to idle
+    t =    44.69s Waiting 8.0s for "Calculators" NavigationBar to exist
+    t =    45.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Calculators" NavigationBar`
+    t =    45.73s         Checking existence of `"Calculators" NavigationBar`
+    t =    45.79s Checking existence of `"Cancel" Button`
+    t =    45.95s Checking existence of `"Close" Button`
+    t =    46.09s Checking existence of `"Done" Button`
+    t =    46.17s Tap "Done" Button
+    t =    46.17s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.17s     Find the "Done" Button
+    t =    46.28s     Check for interrupting elements affecting "Done" Button
+    t =    46.46s         Wait for com.apple.springboard to idle
+    t =    46.50s     Synthesize event
+    t =    46.95s     Wait for io.github.hitaf001.netloom to idle
+    t =    47.67s Waiting 8.0s for "Calculators" NavigationBar to not exist
+    t =    48.70s     Checking `Expect predicate `existsNoRetry == 0` for object "Calculators" NavigationBar`
+    t =    48.71s         Checking existence of `"Calculators" NavigationBar`
+TOUCH -[ScreenTests testCalculators] Calculators: closes
+    t =    49.00s Tear Down
+    t =    49.00s     Setting device orientation to Portrait
+    t =    49.03s         Wait for io.github.hitaf001.netloom to idle
+    t =    49.04s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testCalculators]' passed (49.532 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testEmptyFootprint]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:41:14.962
+    t =     0.06s Set Up
+    t =     0.06s Open io.github.hitaf001.netloom
+    t =     0.06s     Launch io.github.hitaf001.netloom
+    t =     0.06s         Terminate io.github.hitaf001.netloom:12393
+2026-12-24 14:41:16.094 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:41:16.094 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.25s         Setting up automation session
+    t =     9.29s         Wait for io.github.hitaf001.netloom to idle
+    t =    12.91s Waiting 40.0s for "New project" Button to exist
+    t =    13.94s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    13.94s         Checking existence of `"New project" Button`
+    t =    15.13s Checking existence of `"New part" Button`
+    t =    15.24s Find the "New part" Button
+    t =    15.48s Waiting 5.0s for "New part" Button to exist
+    t =    16.56s     Checking `Expect predicate `existsNoRetry == 1` for object "New part" Button`
+    t =    16.56s         Checking existence of `"New part" Button`
+    t =    16.61s Tap "New part" Button
+    t =    16.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.62s     Find the "New part" Button
+    t =    16.69s     Check for interrupting elements affecting "New part" Button
+    t =    16.86s         Wait for com.apple.springboard to idle
+    t =    17.02s     Synthesize event
+    t =    17.64s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.90s Waiting 5.0s for "Empty footprint" Button to exist
+    t =    19.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Empty footprint" Button`
+    t =    19.94s         Checking existence of `"Empty footprint" Button`
+    t =    20.04s Find the "Empty footprint" Button
+    t =    20.22s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    20.41s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (122.0, 115.0)
+    t =    20.41s     Wait for io.github.hitaf001.netloom to idle
+    t =    20.42s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    20.47s     Check for interrupting elements affecting "Netloom" Application
+    t =    20.55s         Wait for com.apple.springboard to idle
+    t =    20.61s     Synthesize event
+    t =    20.62s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    20.67s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    20.77s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    21.19s     Wait for io.github.hitaf001.netloom to idle
+    t =    24.01s Waiting 15.0s for "Undo" Button to exist
+    t =    25.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Undo" Button`
+    t =    25.07s         Checking existence of `"Undo" Button`
+    t =    26.59s Added attachment named 'empty'
+    t =    26.59s Find the Window (First Match)
+    t =    26.60s Checking existence of `Button (First Match)`
+    t =    26.72s Find the Button (First Match)
+TOUCH -[ScreenTests testEmptyFootprint] Empty footprint: Close on the screen
+    t =    26.83s Checking existence of `Button (First Match)`
+    t =    26.90s Find the Button (First Match)
+TOUCH -[ScreenTests testEmptyFootprint] Empty footprint: Save on the screen
+    t =    26.97s Waiting 5.0s for "Pad" Button to exist
+    t =    28.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Pad" Button`
+    t =    28.00s         Checking existence of `"Pad" Button`
+    t =    28.21s Tap "Pad" Button
+    t =    28.21s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.28s     Find the "Pad" Button
+    t =    28.39s     Check for interrupting elements affecting "smallcircle.filled.circle" Button
+    t =    28.70s         Wait for com.apple.springboard to idle
+    t =    28.75s     Synthesize event
+    t =    29.07s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.08s Tap Window (First Match)[0.30, 0.25]
+    t =    29.08s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.11s     Find the Window (First Match)
+    t =    29.13s     Check for interrupting elements affecting Window
+    t =    29.37s         Wait for com.apple.springboard to idle
+    t =    29.41s     Synthesize event
+    t =    29.42s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    29.45s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    29.47s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    29.77s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.79s Find the "Undo" Button
+TOUCH -[ScreenTests testEmptyFootprint] Pad: drawn
+    t =    30.84s Find the "Undo" Button
+    t =    30.91s Find the "smallcircle.filled.circle" Button
+    t =    31.00s Waiting 5.0s for "Rectangle" Button to exist
+    t =    32.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Rectangle" Button`
+    t =    32.05s         Checking existence of `"Rectangle" Button`
+    t =    32.16s Tap "Rectangle" Button
+    t =    32.16s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.17s     Find the "Rectangle" Button
+    t =    32.28s     Check for interrupting elements affecting "rectangle" Button
+    t =    32.52s         Wait for com.apple.springboard to idle
+    t =    32.59s     Synthesize event
+    t =    32.90s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.09s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.30, 0.31]
+    t =    33.09s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.10s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.12s     Check for interrupting elements affecting Window
+    t =    33.34s         Wait for com.apple.springboard to idle
+    t =    33.37s     Synthesize event
+    t =    33.38s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.39s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.41s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.72s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.75s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.45, 0.42]
+    t =    33.75s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.75s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    33.77s     Check for interrupting elements affecting Window
+    t =    34.11s         Wait for com.apple.springboard to idle
+    t =    34.19s     Synthesize event
+    t =    34.20s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    34.27s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    34.30s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    34.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.64s Find the "Undo" Button
+TOUCH -[ScreenTests testEmptyFootprint] Rectangle: drawn
+    t =    35.70s Find the "Undo" Button
+    t =    35.77s Find the "rectangle" Button
+    t =    36.30s Added attachment named 'drawn'
+    t =    36.31s Tap "Undo" Button
+    t =    36.31s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.35s     Find the "Undo" Button
+    t =    36.46s     Check for interrupting elements affecting "Undo" Button
+    t =    36.78s         Wait for com.apple.springboard to idle
+    t =    36.85s     Synthesize event
+    t =    37.23s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.39s Find the "Redo" Button
+TOUCH -[ScreenTests testEmptyFootprint] undo: works
+    t =    39.46s Find the "Redo" Button
+    t =    39.53s Tap "Close" Button
+    t =    39.53s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.54s     Find the "Close" Button
+    t =    39.62s     Check for interrupting elements affecting "Close" Button
+    t =    39.85s         Wait for com.apple.springboard to idle
+    t =    39.90s     Synthesize event
+    t =    40.28s     Wait for io.github.hitaf001.netloom to idle
+    t =    41.27s Waiting 6.0s for "Continue without saving" Button to exist
+    t =    42.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue without saving" Button`
+    t =    42.33s         Checking existence of `"Continue without saving" Button`
+    t =    42.59s Tap "Continue without saving" Button
+    t =    42.59s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.59s     Find the "Continue without saving" Button
+    t =    42.82s     Check for interrupting elements affecting "Continue without saving" Button
+    t =    43.02s         Wait for com.apple.springboard to idle
+    t =    43.05s     Synthesize event
+    t =    43.36s     Wait for io.github.hitaf001.netloom to idle
+    t =    43.69s Waiting 8.0s for "Undo" Button to not exist
+    t =    44.75s     Checking `Expect predicate `existsNoRetry == 0` for object "Undo" Button`
+    t =    44.75s         Checking existence of `"Undo" Button`
+TOUCH -[ScreenTests testEmptyFootprint] leave: works
+    t =    44.83s Tear Down
+    t =    44.83s     Setting device orientation to Portrait
+    t =    44.84s         Wait for io.github.hitaf001.netloom to idle
+    t =    44.84s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testEmptyFootprint]' passed (47.172 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testEmptySymbol]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:42:02.135
+    t =     0.06s Set Up
+    t =     0.06s Open io.github.hitaf001.netloom
+    t =     0.06s     Launch io.github.hitaf001.netloom
+    t =     0.06s         Terminate io.github.hitaf001.netloom:13979
+2026-12-24 14:42:03.391 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:42:03.392 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.11s         Setting up automation session
+    t =     8.78s         Wait for io.github.hitaf001.netloom to idle
+    t =    12.38s Waiting 40.0s for "New project" Button to exist
+    t =    13.43s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    13.43s         Checking existence of `"New project" Button`
+    t =    14.69s Checking existence of `"New part" Button`
+    t =    14.75s Find the "New part" Button
+    t =    14.86s Waiting 5.0s for "New part" Button to exist
+    t =    15.90s     Checking `Expect predicate `existsNoRetry == 1` for object "New part" Button`
+    t =    15.90s         Checking existence of `"New part" Button`
+    t =    15.96s Tap "New part" Button
+    t =    15.96s     Wait for io.github.hitaf001.netloom to idle
+    t =    15.97s     Find the "New part" Button
+    t =    16.04s     Check for interrupting elements affecting "New part" Button
+    t =    16.16s         Wait for com.apple.springboard to idle
+    t =    16.33s     Synthesize event
+    t =    16.67s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.87s Waiting 5.0s for "Empty symbol" Button to exist
+    t =    17.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Empty symbol" Button`
+    t =    17.90s         Checking existence of `"Empty symbol" Button`
+    t =    17.94s Find the "Empty symbol" Button
+    t =    17.98s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    18.02s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (122.0, 153.0)
+    t =    18.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.03s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    18.07s     Check for interrupting elements affecting "Netloom" Application
+    t =    18.13s         Wait for com.apple.springboard to idle
+    t =    18.16s     Synthesize event
+    t =    18.16s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    18.21s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    18.25s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    18.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.23s Waiting 15.0s for "Undo" Button to exist
+    t =    22.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Undo" Button`
+    t =    22.25s         Checking existence of `"Undo" Button`
+    t =    23.71s Added attachment named 'empty'
+    t =    23.71s Find the Window (First Match)
+    t =    23.73s Checking existence of `Button (First Match)`
+    t =    23.85s Find the Button (First Match)
+TOUCH -[ScreenTests testEmptySymbol] Empty symbol: Close on the screen
+    t =    23.94s Checking existence of `Button (First Match)`
+    t =    23.99s Find the Button (First Match)
+TOUCH -[ScreenTests testEmptySymbol] Empty symbol: Save on the screen
+    t =    24.05s Waiting 5.0s for "Pin" Button to exist
+    t =    25.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Pin" Button`
+    t =    25.12s         Checking existence of `"Pin" Button`
+    t =    25.25s Tap "Pin" Button
+    t =    25.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    25.28s     Find the "Pin" Button
+    t =    25.48s     Check for interrupting elements affecting "arrow.right.to.line" Button
+    t =    25.95s         Wait for com.apple.springboard to idle
+    t =    26.02s     Synthesize event
+    t =    26.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.35s Tap Window (First Match)[0.30, 0.25]
+    t =    26.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.36s     Find the Window (First Match)
+    t =    26.39s     Check for interrupting elements affecting Window
+    t =    26.75s         Wait for com.apple.springboard to idle
+    t =    26.80s     Synthesize event
+    t =    26.80s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    26.83s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    26.86s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    27.18s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.19s Find the "Undo" Button
+TOUCH -[ScreenTests testEmptySymbol] Pin: drawn
+    t =    28.30s Find the "Undo" Button
+    t =    28.38s Find the "arrow.right.to.line" Button
+    t =    28.56s Waiting 5.0s for "Rectangle" Button to exist
+    t =    29.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Rectangle" Button`
+    t =    29.58s         Checking existence of `"Rectangle" Button`
+    t =    29.70s Tap "Rectangle" Button
+    t =    29.70s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.70s     Find the "Rectangle" Button
+    t =    29.84s     Check for interrupting elements affecting "rectangle" Button
+    t =    30.14s         Wait for com.apple.springboard to idle
+    t =    30.19s     Synthesize event
+    t =    30.56s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.74s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.30, 0.31]
+    t =    30.74s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.74s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    30.76s     Check for interrupting elements affecting Window
+    t =    31.05s         Wait for com.apple.springboard to idle
+    t =    31.11s     Synthesize event
+    t =    31.12s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.14s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.17s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.48s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.49s Tap Window at {{0.0, 0.0}, {756.0, 1158.0}}[0.45, 0.42]
+    t =    31.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.49s     Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.51s     Check for interrupting elements affecting Window
+    t =    31.77s         Wait for com.apple.springboard to idle
+    t =    31.83s     Synthesize event
+    t =    31.83s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.86s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    31.88s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    32.19s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.20s Find the "Undo" Button
+TOUCH -[ScreenTests testEmptySymbol] Rectangle: drawn
+    t =    33.24s Find the "Undo" Button
+    t =    33.30s Find the "rectangle" Button
+    t =    33.71s Added attachment named 'drawn'
+    t =    33.72s Tap "Undo" Button
+    t =    33.72s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.73s     Find the "Undo" Button
+    t =    33.81s     Check for interrupting elements affecting "Undo" Button
+    t =    34.04s         Wait for com.apple.springboard to idle
+    t =    34.10s     Synthesize event
+    t =    34.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.58s Find the "Redo" Button
+TOUCH -[ScreenTests testEmptySymbol] undo: works
+    t =    36.63s Find the "Redo" Button
+    t =    36.67s Tap "Close" Button
+    t =    36.67s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.67s     Find the "Close" Button
+    t =    36.71s     Check for interrupting elements affecting "Close" Button
+    t =    36.92s         Wait for com.apple.springboard to idle
+    t =    36.95s     Synthesize event
+    t =    37.30s     Wait for io.github.hitaf001.netloom to idle
+    t =    38.09s Waiting 6.0s for "Continue without saving" Button to exist
+    t =    39.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue without saving" Button`
+    t =    39.12s         Checking existence of `"Continue without saving" Button`
+    t =    39.36s Tap "Continue without saving" Button
+    t =    39.36s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.36s     Find the "Continue without saving" Button
+    t =    39.54s     Check for interrupting elements affecting "Continue without saving" Button
+    t =    39.76s         Wait for com.apple.springboard to idle
+    t =    39.81s     Synthesize event
+    t =    40.13s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.44s Waiting 8.0s for "Undo" Button to not exist
+    t =    41.51s     Checking `Expect predicate `existsNoRetry == 0` for object "Undo" Button`
+    t =    41.51s         Checking existence of `"Undo" Button`
+TOUCH -[ScreenTests testEmptySymbol] leave: works
+    t =    41.59s Tear Down
+    t =    41.59s     Setting device orientation to Portrait
+    t =    41.60s         Wait for io.github.hitaf001.netloom to idle
+    t =    41.61s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testEmptySymbol]' passed (41.907 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testNewBoard]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:42:44.042
+    t =     0.05s Set Up
+    t =     0.05s Open io.github.hitaf001.netloom
+    t =     0.05s     Launch io.github.hitaf001.netloom
+    t =     0.05s         Terminate io.github.hitaf001.netloom:14425
+2026-12-24 14:42:45.185 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:42:45.186 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.89s         Setting up automation session
+    t =     8.91s         Wait for io.github.hitaf001.netloom to idle
+    t =    12.58s Waiting 40.0s for "New project" Button to exist
+    t =    13.61s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    13.61s         Checking existence of `"New project" Button`
+    t =    14.82s Waiting 8.0s for "New project" Button to exist
+    t =    15.82s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    15.82s         Checking existence of `"New project" Button`
+    t =    15.86s Tap "New project" Button
+    t =    15.86s     Wait for io.github.hitaf001.netloom to idle
+    t =    15.87s     Find the "New project" Button
+    t =    15.91s     Check for interrupting elements affecting "New project" Button
+    t =    16.19s         Wait for com.apple.springboard to idle
+    t =    16.30s     Synthesize event
+    t =    16.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.73s Waiting 12.0s for "New project" NavigationBar to exist
+    t =    17.81s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" NavigationBar`
+    t =    17.82s         Checking existence of `"New project" NavigationBar`
+TOUCH -[ScreenTests testNewBoard] New project: works
+    t =    20.13s Added attachment named 'New project'
+    t =    20.14s Waiting 5.0s for "Board only, without a schematic" Switch to exist
+    t =    21.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Board only, without a schematic" Switch`
+    t =    21.19s         Checking existence of `"Board only, without a schematic" Switch`
+    t =    21.55s Tap "Board only, without a schematic" Switch[0.93, 0.50]
+    t =    21.55s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.56s     Find the "Board only, without a schematic" Switch
+    t =    21.72s     Check for interrupting elements affecting "Board only, without a schematic" Switch
+    t =    21.93s         Wait for com.apple.springboard to idle
+    t =    22.00s     Synthesize event
+    t =    22.00s         Find the "Board only, without a schematic" Switch
+    t =    22.10s         Find the "Board only, without a schematic" Switch
+    t =    22.20s         Find the "Board only, without a schematic" Switch
+    t =    22.58s     Wait for io.github.hitaf001.netloom to idle
+    t =    25.20s Added attachment named 'board-only'
+    t =    25.20s Tap "Create" Button
+    t =    25.20s     Wait for io.github.hitaf001.netloom to idle
+    t =    25.21s     Find the "Create" Button
+    t =    25.38s     Check for interrupting elements affecting "Create" Button
+    t =    25.58s         Wait for com.apple.springboard to idle
+    t =    25.66s     Synthesize event
+    t =    26.00s     Wait for io.github.hitaf001.netloom to idle
+    t =    27.34s Waiting 30.0s for "Search" Button to exist
+    t =    28.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    28.38s         Checking existence of `"Search" Button`
+    t =    30.40s Checking existence of `"Finish editing" Button`
+    t =    30.42s Find the Window (First Match)
+    t =    30.44s Checking existence of `Button (First Match)`
+    t =    30.45s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] new board: Start screen on the screen
+    t =    30.47s Checking existence of `Button (First Match)`
+    t =    30.47s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] new board: More on the screen
+    t =    30.49s Checking existence of `Button (First Match)`
+    t =    30.53s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] new board: Save on the screen
+    t =    30.55s Checking existence of `Button (First Match)`
+    t =    30.56s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] new board: Finish editing on the screen
+    t =    30.58s Waiting 8.0s for "Add footprint" Button to exist
+    t =    31.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Add footprint" Button`
+    t =    31.59s         Checking existence of `"Add footprint" Button`
+    t =    31.62s Tap "Add footprint" Button
+    t =    31.62s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.63s     Find the "Add footprint" Button
+    t =    31.65s     Check for interrupting elements affecting "plus.square.on.square" Button
+    t =    31.71s         Wait for com.apple.springboard to idle
+    t =    31.77s     Synthesize event
+    t =    31.81s         Scroll element to visible
+    t =    31.82s         Find the "plus.square.on.square" Button
+    t =    31.93s         Computed hit point {501.5, 130} after scrolling to visible
+    t =    32.28s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.76s Waiting 12.0s for "Add footprint" NavigationBar to exist
+    t =    33.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Add footprint" NavigationBar`
+    t =    33.79s         Checking existence of `"Add footprint" NavigationBar`
+TOUCH -[ScreenTests testNewBoard] Add footprint: works
+    t =    34.84s Added attachment named 'Add footprint'
+    t =    35.91s Checking `Expect predicate `enabled == 1` for object "Place" Button`
+    t =    35.92s     Find the "Place" Button
+    t =    37.26s Added attachment named 'library'
+    t =    37.26s Tap "Place" Button
+    t =    37.26s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.26s     Find the "Place" Button
+    t =    37.28s     Check for interrupting elements affecting "Place" Button
+    t =    37.43s         Wait for com.apple.springboard to idle
+    t =    37.46s     Synthesize event
+    t =    37.79s     Wait for io.github.hitaf001.netloom to idle
+    t =    38.81s Waiting 15.0s for Button (First Match) to exist
+    t =    39.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    39.84s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testNewBoard] place: works
+    t =    41.20s Added attachment named 'placed'
+    t =    41.21s Find the Window (First Match)
+    t =    41.22s Checking existence of `Button (First Match)`
+    t =    41.24s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] placed: Start screen on the screen
+    t =    41.26s Checking existence of `Button (First Match)`
+    t =    41.27s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] placed: More on the screen
+    t =    41.29s Checking existence of `Button (First Match)`
+    t =    41.32s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] placed: Save on the screen
+    t =    41.34s Checking existence of `Button (First Match)`
+    t =    41.35s Find the Button (First Match)
+TOUCH -[ScreenTests testNewBoard] placed: Finish editing on the screen
+    t =    41.38s Tear Down
+    t =    41.38s     Setting device orientation to Portrait
+    t =    41.39s         Wait for io.github.hitaf001.netloom to idle
+    t =    41.39s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testNewBoard]' passed (41.648 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testNewProject]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:43:25.691
+    t =     0.03s Set Up
+    t =     0.04s Open io.github.hitaf001.netloom
+    t =     0.04s     Launch io.github.hitaf001.netloom
+    t =     0.04s         Terminate io.github.hitaf001.netloom:15712
+2026-12-24 14:43:26.754 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:43:26.755 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.49s         Setting up automation session
+    t =     8.51s         Wait for io.github.hitaf001.netloom to idle
+    t =    12.35s Waiting 40.0s for "New project" Button to exist
+    t =    13.36s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    13.36s         Checking existence of `"New project" Button`
+    t =    14.53s Waiting 8.0s for "New project" Button to exist
+    t =    15.54s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    15.54s         Checking existence of `"New project" Button`
+    t =    15.59s Tap "New project" Button
+    t =    15.59s     Wait for io.github.hitaf001.netloom to idle
+    t =    15.59s     Find the "New project" Button
+    t =    15.64s     Check for interrupting elements affecting "New project" Button
+    t =    15.75s         Wait for com.apple.springboard to idle
+    t =    15.79s     Synthesize event
+    t =    16.14s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.39s Waiting 12.0s for "New project" NavigationBar to exist
+    t =    19.45s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" NavigationBar`
+    t =    19.46s         Checking existence of `"New project" NavigationBar`
+TOUCH -[ScreenTests testNewProject] New project: works
+    t =    20.68s Added attachment named 'New project'
+    t =    20.69s Tap "Project name" TextField
+    t =    20.69s     Wait for io.github.hitaf001.netloom to idle
+    t =    20.69s     Find the "Project name" TextField
+    t =    20.89s     Check for interrupting elements affecting "Project name" TextField
+    t =    21.05s         Wait for com.apple.springboard to idle
+    t =    21.10s     Synthesize event
+    t =    21.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.43s Type 'Lamp' into "Project name" TextField
+    t =    21.43s     Wait for io.github.hitaf001.netloom to idle
+    t =    21.44s     Find the "Project name" TextField
+    t =    22.02s     Check for interrupting elements affecting "Project name" TextField
+    t =    22.32s         Wait for com.apple.springboard to idle
+    t =    22.42s     Synthesize event
+    t =    22.73s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.99s Waiting 8.0s for "Create" Button to exist
+    t =    24.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Create" Button`
+    t =    24.04s         Checking existence of `"Create" Button`
+    t =    24.20s Tap "Create" Button
+    t =    24.20s     Wait for io.github.hitaf001.netloom to idle
+    t =    24.21s     Find the "Create" Button
+    t =    24.34s     Check for interrupting elements affecting "Create" Button
+    t =    24.61s         Wait for com.apple.springboard to idle
+    t =    24.70s     Synthesize event
+    t =    25.06s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.30s Waiting 12.0s for "The schematic is empty" StaticText to exist
+    t =    27.36s     Checking `Expect predicate `existsNoRetry == 1` for object "The schematic is empty" StaticText`
+    t =    27.36s         Checking existence of `"The schematic is empty" StaticText`
+TOUCH -[ScreenTests testNewProject] Create: works
+    t =    28.45s Added attachment named 'Create'
+    t =    28.45s Find the Window (First Match)
+    t =    28.46s Checking existence of `Button (First Match)`
+    t =    28.48s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] empty schematic: Start screen on the screen
+    t =    28.50s Checking existence of `Button (First Match)`
+    t =    28.52s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] empty schematic: More on the screen
+    t =    28.53s Checking existence of `Button (First Match)`
+    t =    28.55s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] empty schematic: Save on the screen
+    t =    28.57s Checking existence of `Button (First Match)`
+    t =    28.59s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] empty schematic: Finish editing on the screen
+    t =    28.61s Waiting 8.0s for "Add symbol" Button to exist
+    t =    29.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" Button`
+    t =    29.62s         Checking existence of `"Add symbol" Button`
+    t =    29.65s Tap "Add symbol" Button
+    t =    29.65s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.65s     Find the "Add symbol" Button
+    t =    29.66s     Check for interrupting elements affecting "Add symbol" Button
+    t =    29.70s         Wait for com.apple.springboard to idle
+    t =    29.75s     Synthesize event
+    t =    30.07s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.84s Waiting 12.0s for "Add symbol" NavigationBar to exist
+    t =    31.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" NavigationBar`
+    t =    31.87s         Checking existence of `"Add symbol" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Add symbol for D1: works
+    t =    34.20s Added attachment named 'Add symbol for D1'
+    t =    34.21s Waiting 10.0s for "Search symbols" TextField to exist
+    t =    35.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Search symbols" TextField`
+    t =    35.25s         Checking existence of `"Search symbols" TextField`
+    t =    35.41s Tap "Search symbols" TextField
+    t =    35.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.44s     Find the "Search symbols" TextField
+    t =    35.54s     Check for interrupting elements affecting "Search symbols" TextField
+    t =    35.83s         Wait for com.apple.springboard to idle
+    t =    35.90s     Synthesize event
+    t =    36.22s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.05s Type 'LED' into "Search symbols" TextField
+    t =    37.05s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.38s     Find the "Search symbols" TextField
+    t =    37.53s     Check for interrupting elements affecting "Search symbols" TextField
+    t =    37.71s         Wait for com.apple.springboard to idle
+    t =    37.78s     Synthesize event
+    t =    38.05s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.21s Checking `Expect predicate `enabled == 1` for object "Place" Button`
+    t =    39.21s     Find the "Place" Button
+    t =    41.61s Added attachment named 'Add symbol LED'
+    t =    41.61s Waiting 8.0s for "Place" Button to exist
+    t =    42.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Place" Button`
+    t =    42.63s         Checking existence of `"Place" Button`
+    t =    42.71s Tap "Place" Button
+    t =    42.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.71s     Find the "Place" Button
+    t =    42.74s     Check for interrupting elements affecting "Place" Button
+    t =    42.96s         Wait for com.apple.springboard to idle
+    t =    43.03s     Synthesize event
+    t =    43.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    44.57s Waiting 12.0s for Button (First Match) to exist
+    t =    45.64s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    45.64s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testNewProject] Place LED: works
+    t =    46.73s Added attachment named 'Place LED'
+    t =    46.74s Waiting 8.0s for "Choose footprint" Button to exist
+    t =    47.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose footprint" Button`
+    t =    47.79s         Checking existence of `"Choose footprint" Button`
+    t =    47.82s Tap "Choose footprint" Button
+    t =    47.82s     Wait for io.github.hitaf001.netloom to idle
+    t =    47.83s     Find the "Choose footprint" Button
+    t =    47.85s     Check for interrupting elements affecting "Choose footprint" Button
+    t =    47.93s         Wait for com.apple.springboard to idle
+    t =    48.01s     Synthesize event
+    t =    48.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    48.58s Waiting 12.0s for "Choose from library" Button to exist
+    t =    49.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose from library" Button`
+    t =    49.65s         Checking existence of `"Choose from library" Button`
+TOUCH -[ScreenTests testNewProject] Choose footprint for D1: works
+    t =    50.76s Added attachment named 'Choose footprint for D1'
+    t =    50.76s Waiting 8.0s for "Choose from library" Button to exist
+    t =    51.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose from library" Button`
+    t =    51.79s         Checking existence of `"Choose from library" Button`
+    t =    51.88s Tap "Choose from library" Button
+    t =    51.88s     Wait for io.github.hitaf001.netloom to idle
+    t =    51.88s     Find the "Choose from library" Button
+    t =    51.94s     Check for interrupting elements affecting "Choose from library" Button
+    t =    52.03s         Wait for com.apple.springboard to idle
+    t =    52.08s     Synthesize event
+    t =    52.39s     Wait for io.github.hitaf001.netloom to idle
+    t =    52.92s Waiting 12.0s for "Choose footprint" NavigationBar to exist
+    t =    53.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose footprint" NavigationBar`
+    t =    53.94s         Checking existence of `"Choose footprint" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Choose from library: works
+    t =    55.10s Added attachment named 'Choose from library'
+    t =    55.10s Waiting 10.0s for "Search footprints" TextField to exist
+    t =    56.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Search footprints" TextField`
+    t =    56.11s         Checking existence of `"Search footprints" TextField`
+    t =    56.23s Tap "Search footprints" TextField
+    t =    56.23s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.24s     Find the "Search footprints" TextField
+    t =    56.29s     Check for interrupting elements affecting "Search footprints" TextField
+    t =    56.48s         Wait for com.apple.springboard to idle
+    t =    56.53s     Synthesize event
+    t =    56.85s     Wait for io.github.hitaf001.netloom to idle
+    t =    57.29s Type 'LED_D5.0mm' into "Search footprints" TextField
+    t =    57.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    57.64s     Find the "Search footprints" TextField
+    t =    57.81s     Check for interrupting elements affecting "Search footprints" TextField
+    t =    58.01s         Wait for com.apple.springboard to idle
+    t =    58.05s     Synthesize event
+    t =    58.44s     Wait for io.github.hitaf001.netloom to idle
+    t =    60.56s Checking `Expect predicate `enabled == 1` for object "Choose" Button`
+    t =    60.57s     Find the "Choose" Button
+    t =    63.14s Added attachment named 'Choose footprint LED_D5.0mm'
+    t =    63.14s Waiting 8.0s for "Choose" Button to exist
+    t =    64.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose" Button`
+    t =    64.18s         Checking existence of `"Choose" Button`
+    t =    64.25s Tap "Choose" Button
+    t =    64.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    64.25s     Find the "Choose" Button
+    t =    64.31s     Check for interrupting elements affecting "Choose" Button
+    t =    64.56s         Wait for com.apple.springboard to idle
+    t =    64.66s     Synthesize event
+    t =    65.13s     Wait for io.github.hitaf001.netloom to idle
+    t =    66.28s Waiting 12.0s for "Symbol fields" NavigationBar to exist
+    t =    67.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Symbol fields" NavigationBar`
+    t =    67.34s         Checking existence of `"Symbol fields" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Choose LED_D5.0mm: works
+    t =    68.40s Added attachment named 'Choose LED_D5.0mm'
+    t =    68.40s Tap "Apply" Button
+    t =    68.40s     Wait for io.github.hitaf001.netloom to idle
+    t =    68.41s     Find the "Apply" Button
+    t =    68.44s     Check for interrupting elements affecting "Apply" Button
+    t =    68.54s         Wait for com.apple.springboard to idle
+    t =    68.61s     Synthesize event
+    t =    68.95s     Wait for io.github.hitaf001.netloom to idle
+    t =    72.09s Checking existence of `"Choose footprint" Button`
+    t =    72.13s Find the Window (First Match)
+    t =    72.14s Checking existence of `Button (First Match)`
+    t =    72.15s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D1: Start screen on the screen
+    t =    72.16s Checking existence of `Button (First Match)`
+    t =    72.17s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D1: More on the screen
+    t =    72.19s Checking existence of `Button (First Match)`
+    t =    72.20s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D1: Save on the screen
+    t =    72.22s Checking existence of `Button (First Match)`
+    t =    72.23s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D1: Finish editing on the screen
+    t =    72.25s Waiting 8.0s for "Add" Button to exist
+    t =    73.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    73.27s         Checking existence of `"Add" Button`
+    t =    73.29s Tap "Add" Button
+    t =    73.30s     Wait for io.github.hitaf001.netloom to idle
+    t =    73.30s     Find the "Add" Button
+    t =    73.31s     Check for interrupting elements affecting "Add" Button
+    t =    73.38s         Wait for com.apple.springboard to idle
+    t =    73.43s     Synthesize event
+    t =    73.74s     Wait for io.github.hitaf001.netloom to idle
+    t =    74.04s Waiting 12.0s for "Add symbol" Button to exist
+    t =    75.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" Button`
+    t =    75.11s         Checking existence of `"Add symbol" Button`
+TOUCH -[ScreenTests testNewProject] Add: works
+    t =    76.18s Added attachment named 'Add'
+    t =    76.18s Waiting 8.0s for "Add symbol" Button to exist
+    t =    77.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" Button`
+    t =    77.21s         Checking existence of `"Add symbol" Button`
+    t =    77.24s Tap "Add symbol" Button
+    t =    77.24s     Wait for io.github.hitaf001.netloom to idle
+    t =    77.24s     Find the "Add symbol" Button
+    t =    77.26s     Check for interrupting elements affecting "plus.square.on.square" Button
+    t =    77.34s         Wait for com.apple.springboard to idle
+    t =    77.40s     Synthesize event
+    t =    77.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    80.05s Waiting 12.0s for "Add symbol" NavigationBar to exist
+    t =    81.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" NavigationBar`
+    t =    81.09s         Checking existence of `"Add symbol" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Add symbol for D2: works
+    t =    82.19s Added attachment named 'Add symbol for D2'
+    t =    82.19s Waiting 10.0s for "Search symbols" TextField to exist
+    t =    83.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Search symbols" TextField`
+    t =    83.21s         Checking existence of `"Search symbols" TextField`
+    t =    83.28s Tap "Search symbols" TextField
+    t =    83.28s     Wait for io.github.hitaf001.netloom to idle
+    t =    83.28s     Find the "Search symbols" TextField
+    t =    83.37s     Check for interrupting elements affecting "Search symbols" TextField
+    t =    83.55s         Wait for com.apple.springboard to idle
+    t =    83.62s     Synthesize event
+    t =    83.92s     Wait for io.github.hitaf001.netloom to idle
+    t =    84.32s Type 'LED' into "Search symbols" TextField
+    t =    84.32s     Wait for io.github.hitaf001.netloom to idle
+    t =    84.68s     Find the "Search symbols" TextField
+    t =    84.78s     Check for interrupting elements affecting "Search symbols" TextField
+    t =    84.99s         Wait for com.apple.springboard to idle
+    t =    85.04s     Synthesize event
+    t =    85.31s     Wait for io.github.hitaf001.netloom to idle
+    t =    86.81s Checking `Expect predicate `enabled == 1` for object "Place" Button`
+    t =    86.81s     Find the "Place" Button
+    t =    89.20s Added attachment named 'Add symbol LED'
+    t =    89.20s Waiting 8.0s for "Place" Button to exist
+    t =    90.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Place" Button`
+    t =    90.23s         Checking existence of `"Place" Button`
+    t =    90.28s Tap "Place" Button
+    t =    90.29s     Wait for io.github.hitaf001.netloom to idle
+    t =    90.29s     Find the "Place" Button
+    t =    90.33s     Check for interrupting elements affecting "Place" Button
+    t =    90.47s         Wait for com.apple.springboard to idle
+    t =    90.54s     Synthesize event
+    t =    90.88s     Wait for io.github.hitaf001.netloom to idle
+    t =    91.95s Waiting 12.0s for Button (First Match) to exist
+    t =    93.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    93.01s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testNewProject] Place LED: works
+    t =    94.17s Added attachment named 'Place LED'
+    t =    94.18s Waiting 8.0s for "Choose footprint" Button to exist
+    t =    95.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose footprint" Button`
+    t =    95.21s         Checking existence of `"Choose footprint" Button`
+    t =    95.25s Tap "Choose footprint" Button
+    t =    95.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    95.25s     Find the "Choose footprint" Button
+    t =    95.28s     Check for interrupting elements affecting "Choose footprint" Button
+    t =    95.35s         Wait for com.apple.springboard to idle
+    t =    95.40s     Synthesize event
+    t =    95.74s     Wait for io.github.hitaf001.netloom to idle
+    t =    95.93s Waiting 12.0s for "Choose from library" Button to exist
+    t =    96.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose from library" Button`
+    t =    96.94s         Checking existence of `"Choose from library" Button`
+TOUCH -[ScreenTests testNewProject] Choose footprint for D2: works
+    t =    98.10s Added attachment named 'Choose footprint for D2'
+    t =    98.11s Waiting 8.0s for "Choose from library" Button to exist
+    t =    99.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose from library" Button`
+    t =    99.14s         Checking existence of `"Choose from library" Button`
+    t =    99.26s Tap "Choose from library" Button
+    t =    99.26s     Wait for io.github.hitaf001.netloom to idle
+    t =    99.26s     Find the "Choose from library" Button
+    t =    99.32s     Check for interrupting elements affecting "Choose from library" Button
+    t =    99.41s         Wait for com.apple.springboard to idle
+    t =    99.44s     Synthesize event
+    t =    99.75s     Wait for io.github.hitaf001.netloom to idle
+    t =   100.23s Waiting 12.0s for "Choose footprint" NavigationBar to exist
+    t =   101.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose footprint" NavigationBar`
+    t =   101.27s         Checking existence of `"Choose footprint" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Choose from library: works
+    t =   102.67s Added attachment named 'Choose from library'
+    t =   102.68s Waiting 10.0s for "Search footprints" TextField to exist
+    t =   103.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Search footprints" TextField`
+    t =   103.69s         Checking existence of `"Search footprints" TextField`
+    t =   103.87s Tap "Search footprints" TextField
+    t =   103.87s     Wait for io.github.hitaf001.netloom to idle
+    t =   103.88s     Find the "Search footprints" TextField
+    t =   103.97s     Check for interrupting elements affecting "Search footprints" TextField
+    t =   104.17s         Wait for com.apple.springboard to idle
+    t =   104.20s     Synthesize event
+    t =   104.52s     Wait for io.github.hitaf001.netloom to idle
+    t =   105.04s Type 'LED_D5.0mm' into "Search footprints" TextField
+    t =   105.04s     Wait for io.github.hitaf001.netloom to idle
+    t =   105.40s     Find the "Search footprints" TextField
+    t =   105.57s     Check for interrupting elements affecting "Search footprints" TextField
+    t =   105.79s         Wait for com.apple.springboard to idle
+    t =   105.86s     Synthesize event
+    t =   106.26s     Wait for io.github.hitaf001.netloom to idle
+    t =   108.16s Checking `Expect predicate `enabled == 1` for object "Choose" Button`
+    t =   108.16s     Find the "Choose" Button
+    t =   110.64s Added attachment named 'Choose footprint LED_D5.0mm'
+    t =   110.64s Waiting 8.0s for "Choose" Button to exist
+    t =   111.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Choose" Button`
+    t =   111.67s         Checking existence of `"Choose" Button`
+    t =   111.72s Tap "Choose" Button
+    t =   111.72s     Wait for io.github.hitaf001.netloom to idle
+    t =   111.72s     Find the "Choose" Button
+    t =   111.75s     Check for interrupting elements affecting "Choose" Button
+    t =   111.92s         Wait for com.apple.springboard to idle
+    t =   111.98s     Synthesize event
+    t =   112.30s     Wait for io.github.hitaf001.netloom to idle
+    t =   113.29s Waiting 12.0s for "Symbol fields" NavigationBar to exist
+    t =   114.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Symbol fields" NavigationBar`
+    t =   114.31s         Checking existence of `"Symbol fields" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Choose LED_D5.0mm: works
+    t =   115.40s Added attachment named 'Choose LED_D5.0mm'
+    t =   115.40s Tap "Apply" Button
+    t =   115.40s     Wait for io.github.hitaf001.netloom to idle
+    t =   115.41s     Find the "Apply" Button
+    t =   115.44s     Check for interrupting elements affecting "Apply" Button
+    t =   115.53s         Wait for com.apple.springboard to idle
+    t =   115.58s     Synthesize event
+    t =   115.90s     Wait for io.github.hitaf001.netloom to idle
+    t =   118.57s Checking existence of `"Choose footprint" Button`
+    t =   118.62s Find the Window (First Match)
+    t =   118.63s Checking existence of `Button (First Match)`
+    t =   118.65s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D2: Start screen on the screen
+    t =   118.67s Checking existence of `Button (First Match)`
+    t =   118.68s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D2: More on the screen
+    t =   118.70s Checking existence of `Button (First Match)`
+    t =   118.73s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D2: Save on the screen
+    t =   118.75s Checking existence of `Button (First Match)`
+    t =   118.76s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] D2: Finish editing on the screen
+    t =   118.78s Checking existence of `"Close" Button`
+    t =   118.81s Tap "Close" Button
+    t =   118.81s     Wait for io.github.hitaf001.netloom to idle
+    t =   118.82s     Find the "Close" Button
+    t =   118.84s     Check for interrupting elements affecting "xmark.circle.fill" Button
+    t =   118.88s         Wait for com.apple.springboard to idle
+    t =   118.91s     Synthesize event
+    t =   119.23s     Wait for io.github.hitaf001.netloom to idle
+    t =   120.36s Checking existence of `Window (First Match)`
+    t =   120.37s Find the Window (First Match)
+TOUCH -[ScreenTests testNewProject] parts on the sheet: [(138.0, 342.0), (138.0, 579.0)]
+    t =   121.28s Added attachment named 'two-parts'
+    t =   121.28s Waiting 8.0s for "Draw wire" Button to exist
+    t =   122.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw wire" Button`
+    t =   122.34s         Checking existence of `"Draw wire" Button`
+    t =   122.39s Tap "Draw wire" Button
+    t =   122.39s     Wait for io.github.hitaf001.netloom to idle
+    t =   122.41s     Find the "Draw wire" Button
+    t =   122.43s     Check for interrupting elements affecting "pencil.line" Button
+    t =   122.51s         Wait for com.apple.springboard to idle
+    t =   122.64s     Synthesize event
+    t =   122.97s     Wait for io.github.hitaf001.netloom to idle
+    t =   122.99s Waiting 12.0s for "Draw from a pin or wire end" StaticText to exist
+    t =   124.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw from a pin or wire end" StaticText`
+    t =   124.01s         Checking existence of `"Draw from a pin or wire end" StaticText`
+TOUCH -[ScreenTests testNewProject] Draw wire: works
+    t =   125.04s Added attachment named 'Draw wire'
+    t =   125.04s Press Window (First Match)[0.00, 0.00] -> (139.0, 343.0) for 0.1 seconds, then drag to Window (First Match)[0.00, 0.00] -> (139.0, 580.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =   125.04s     Wait for io.github.hitaf001.netloom to idle
+    t =   125.04s     Find the Window (First Match)
+    t =   125.06s     Check for interrupting elements affecting Window
+    t =   125.09s         Wait for com.apple.springboard to idle
+    t =   125.13s     Synthesize event
+    t =   125.13s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =   125.15s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =   125.17s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =   125.19s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =   125.21s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =   126.74s     Wait for io.github.hitaf001.netloom to idle
+    t =   126.75s Waiting 8.0s for Button (First Match) to exist
+    t =   127.76s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   127.76s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testNewProject] a wire from pin to pin: works
+    t =   128.06s Added attachment named 'wire'
+    t =   128.07s Tap "Draw wire" Button
+    t =   128.07s     Wait for io.github.hitaf001.netloom to idle
+    t =   128.07s     Find the "Draw wire" Button
+    t =   128.08s     Check for interrupting elements affecting "pencil.line" Button
+    t =   128.11s         Wait for com.apple.springboard to idle
+    t =   128.15s     Synthesize event
+    t =   128.45s     Wait for io.github.hitaf001.netloom to idle
+    t =   128.45s Checking existence of `"Update PCB from schematic" Button`
+    t =   128.47s Find the "Update PCB from schematic" Button
+    t =   128.51s Tap "arrow.triangle.2.circlepath" Button
+    t =   128.51s     Wait for io.github.hitaf001.netloom to idle
+    t =   128.52s     Find the "arrow.triangle.2.circlepath" Button
+    t =   128.54s     Check for interrupting elements affecting "arrow.triangle.2.circlepath" Button
+    t =   128.61s         Wait for com.apple.springboard to idle
+    t =   128.69s     Synthesize event
+    t =   129.04s     Wait for io.github.hitaf001.netloom to idle
+    t =   132.29s Waiting 20.0s for "Continue" Button to exist
+    t =   133.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =   133.34s         Checking existence of `"Continue" Button`
+    t =   133.67s Added attachment named 'board-start'
+    t =   133.67s Waiting 8.0s for "Continue" Button to exist
+    t =   134.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =   134.68s         Checking existence of `"Continue" Button`
+    t =   134.72s Tap "Continue" Button
+    t =   134.72s     Wait for io.github.hitaf001.netloom to idle
+    t =   134.72s     Find the "Continue" Button
+    t =   134.76s     Check for interrupting elements affecting "Continue" Button
+    t =   134.90s         Wait for com.apple.springboard to idle
+    t =   134.95s     Synthesize event
+    t =   135.28s     Wait for io.github.hitaf001.netloom to idle
+    t =   135.51s Waiting 12.0s for "Update PCB" Button to exist
+    t =   136.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Update PCB" Button`
+    t =   136.57s         Checking existence of `"Update PCB" Button`
+TOUCH -[ScreenTests testNewProject] Continue: works
+    t =   137.59s Added attachment named 'Continue'
+    t =   137.59s Waiting 20.0s for StaticText (First Match) to exist
+    t =   138.61s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   138.61s         Checking existence of `StaticText (First Match)`
+    t =   138.72s Checking existence of `StaticText (First Match)`
+TOUCH -[ScreenTests testNewProject] the two parts are joined: true
+    t =   139.03s Added attachment named 'changes'
+    t =   139.03s Waiting 8.0s for "Update PCB" Button to exist
+    t =   140.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Update PCB" Button`
+    t =   140.07s         Checking existence of `"Update PCB" Button`
+    t =   140.09s Tap "Update PCB" Button
+    t =   140.09s     Wait for io.github.hitaf001.netloom to idle
+    t =   140.10s     Find the "Update PCB" Button
+    t =   140.12s     Check for interrupting elements affecting "Update PCB" Button
+    t =   140.23s         Wait for com.apple.springboard to idle
+    t =   140.28s     Synthesize event
+    t =   140.59s     Wait for io.github.hitaf001.netloom to idle
+    t =   140.95s Waiting 12.0s for Button (First Match) to exist
+    t =   142.01s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   142.01s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testNewProject] Update PCB: works
+    t =   142.97s Added attachment named 'Update PCB'
+    t =   142.97s Find the Window (First Match)
+    t =   142.98s Checking existence of `Button (First Match)`
+    t =   143.00s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] new board: Start screen on the screen
+    t =   143.01s Checking existence of `Button (First Match)`
+    t =   143.02s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] new board: More on the screen
+    t =   143.04s Checking existence of `Button (First Match)`
+    t =   143.05s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] new board: Save on the screen
+    t =   143.06s Checking existence of `Button (First Match)`
+    t =   143.07s Find the Button (First Match)
+TOUCH -[ScreenTests testNewProject] new board: Finish editing on the screen
+    t =   143.08s Checking existence of `"Fabrication files" Button`
+    t =   143.11s Tap "More" Button
+    t =   143.11s     Wait for io.github.hitaf001.netloom to idle
+    t =   143.12s     Find the "More" Button
+    t =   143.13s     Check for interrupting elements affecting "More" Button
+    t =   143.16s         Wait for com.apple.springboard to idle
+    t =   143.20s     Synthesize event
+    t =   143.51s     Wait for io.github.hitaf001.netloom to idle
+    t =   143.74s Waiting 2.0s for "Fabrication files" Button to exist
+    t =   144.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Fabrication files" Button`
+    t =   144.79s         Checking existence of `"Fabrication files" Button`
+    t =   144.85s Waiting 2.0s for "Fabrication files" Button to exist
+    t =   145.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Fabrication files" Button`
+    t =   145.88s         Checking existence of `"Fabrication files" Button`
+    t =   145.92s Waiting 2.0s for "Fabrication files" Button to exist
+    t =   146.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Fabrication files" Button`
+    t =   146.97s         Checking existence of `"Fabrication files" Button`
+    t =   147.01s Waiting 2.0s for "Fabrication files" Button to exist
+    t =   148.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Fabrication files" Button`
+    t =   148.02s         Checking existence of `"Fabrication files" Button`
+    t =   148.05s Checking existence of `"Fabrication files" Button`
+    t =   148.07s Checking existence of `"Fabrication files" Button`
+    t =   148.09s Tap "Fabrication files" Button
+    t =   148.09s     Wait for io.github.hitaf001.netloom to idle
+    t =   148.09s     Find the "Fabrication files" Button
+    t =   148.11s     Check for interrupting elements affecting "Fabrication files" Button
+    t =   148.19s         Wait for com.apple.springboard to idle
+    t =   148.25s     Synthesize event
+    t =   148.27s         Scroll element to visible
+    t =   148.27s         Find the "Fabrication files" Button
+    t =   148.31s         Computed hit point {626, 304} after scrolling to visible
+    t =   148.61s     Wait for io.github.hitaf001.netloom to idle
+    t =   150.36s Waiting 20.0s for "Fabrication files" NavigationBar to exist
+    t =   151.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Fabrication files" NavigationBar`
+    t =   151.37s         Checking existence of `"Fabrication files" NavigationBar`
+    t =   155.73s Added attachment named 'fabrication'
+    t =   155.74s Checking existence of `"Cancel" Button`
+    t =   155.87s Checking existence of `"Close" Button`
+    t =   155.95s Checking existence of `"Done" Button`
+    t =   155.98s Tap "Done" Button
+    t =   155.99s     Wait for io.github.hitaf001.netloom to idle
+    t =   155.99s     Find the "Done" Button
+    t =   156.01s     Check for interrupting elements affecting "Done" Button
+    t =   156.10s         Wait for com.apple.springboard to idle
+    t =   156.13s     Synthesize event
+    t =   156.46s     Wait for io.github.hitaf001.netloom to idle
+    t =   157.10s Waiting 8.0s for "Fabrication files" NavigationBar to not exist
+    t =   158.16s     Checking `Expect predicate `existsNoRetry == 0` for object "Fabrication files" NavigationBar`
+    t =   158.16s         Checking existence of `"Fabrication files" NavigationBar`
+TOUCH -[ScreenTests testNewProject] Fabrication files: closes
+    t =   158.19s Waiting 8.0s for "Save (unsaved changes)" Button to exist
+    t =   159.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Save (unsaved changes)" Button`
+    t =   159.21s         Checking existence of `"Save (unsaved changes)" Button`
+    t =   159.23s Tap "Save (unsaved changes)" Button
+    t =   159.23s     Wait for io.github.hitaf001.netloom to idle
+    t =   159.23s     Find the "Save (unsaved changes)" Button
+    t =   159.26s     Check for interrupting elements affecting "Save (unsaved changes)" Button
+    t =   159.29s         Wait for com.apple.springboard to idle
+    t =   159.33s     Synthesize event
+    t =   159.66s     Wait for io.github.hitaf001.netloom to idle
+    t =   159.77s Waiting 12.0s for "Save as one file" Button to exist
+    t =   160.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Save as one file" Button`
+    t =   160.82s         Checking existence of `"Save as one file" Button`
+TOUCH -[ScreenTests testNewProject] Save: works
+    t =   161.97s Added attachment named 'Save'
+    t =   161.97s Tap "Save as one file" Button
+    t =   161.97s     Wait for io.github.hitaf001.netloom to idle
+    t =   161.98s     Find the "Save as one file" Button
+    t =   162.06s     Check for interrupting elements affecting "Save as one file" Button
+    t =   162.14s         Wait for com.apple.springboard to idle
+    t =   162.20s     Synthesize event
+    t =   162.53s     Wait for io.github.hitaf001.netloom to idle
+    t =   162.95s Waiting 15.0s for "In Netloom's folder" Button to exist
+    t =   163.97s     Checking `Expect predicate `existsNoRetry == 1` for object "In Netloom's folder" Button`
+    t =   163.97s         Checking existence of `"In Netloom's folder" Button`
+    t =   164.29s Added attachment named 'new-project-asks'
+    t =   164.35s Tap "In Netloom's folder" Button
+    t =   164.35s     Wait for io.github.hitaf001.netloom to idle
+    t =   164.36s     Find the "In Netloom's folder" Button
+    t =   164.37s     Check for interrupting elements affecting "In Netloom's folder" Button
+    t =   164.47s         Wait for com.apple.springboard to idle
+    t =   164.52s     Synthesize event
+    t =   164.83s     Wait for io.github.hitaf001.netloom to idle
+    t =   166.27s Waiting 5.0s for Any (First Match) to exist
+    t =   167.32s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   167.32s         Checking existence of `Any (First Match)`
+    t =   167.55s Added attachment named 'new-project-saved'
+    t =   167.55s Checking existence of `"OK" Button`
+TOUCH -[ScreenTests testNewProject] new-project: saved as ["Lamp.netloom"]
+    t =   167.58s Tear Down
+    t =   167.58s     Setting device orientation to Portrait
+    t =   167.60s         Wait for io.github.hitaf001.netloom to idle
+    t =   167.60s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testNewProject]' passed (167.955 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testPageSettings]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:46:13.647
+    t =     0.08s Set Up
+    t =     0.08s Open io.github.hitaf001.netloom
+    t =     0.08s     Launch io.github.hitaf001.netloom
+    t =     0.08s         Terminate io.github.hitaf001.netloom:17347
+2026-12-24 14:46:14.759 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:46:14.759 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.35s         Setting up automation session
+    t =     8.02s         Wait for io.github.hitaf001.netloom to idle
+    t =    13.33s Waiting 60.0s for "Search" Button to exist
+    t =    14.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    14.38s         Checking existence of `"Search" Button`
+    t =    17.58s Waiting 30.0s for "Page settings" NavigationBar to exist
+    t =    18.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Page settings" NavigationBar`
+    t =    18.60s         Checking existence of `"Page settings" NavigationBar`
+    t =    18.62s Waiting 5.0s for "Title" TextField to exist
+    t =    19.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Title" TextField`
+    t =    19.63s         Checking existence of `"Title" TextField`
+    t =    19.77s Find the "Date" TextField
+    t =    19.89s Tap "Title" TextField
+    t =    19.89s     Wait for io.github.hitaf001.netloom to idle
+    t =    19.90s     Find the "Title" TextField
+    t =    20.00s     Check for interrupting elements affecting "Title" TextField
+    t =    20.17s         Wait for com.apple.springboard to idle
+    t =    20.25s     Synthesize event
+    t =    20.57s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.44s Type ' two' into "Title" TextField
+    t =    22.44s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.77s     Find the "Title" TextField
+    t =    22.97s     Check for interrupting elements affecting "Title" TextField
+    t =    23.16s         Wait for com.apple.springboard to idle
+    t =    23.24s     Synthesize event
+    t =    23.55s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.56s Find the "Today" Button
+    t =    23.69s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    23.80s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (609.0, 475.8)
+    t =    23.80s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.81s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    23.96s     Check for interrupting elements affecting "Netloom" Application
+    t =    24.09s         Wait for com.apple.springboard to idle
+    t =    24.13s     Synthesize event
+    t =    24.14s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    24.22s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    24.31s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    24.70s     Wait for io.github.hitaf001.netloom to idle
+    t =    24.71s Find the "Date" TextField
+    t =    24.79s Find the "Date" TextField
+    t =    24.88s Find the "Date" TextField
+    t =    24.99s Find the "Date" TextField
+    t =    25.09s Find the "Date" TextField
+    t =    25.18s Find the "Date" TextField
+    t =    25.26s Find the "Date" TextField
+    t =    25.36s Find the "Date" TextField
+    t =    25.41s Find the "Date" TextField
+TOUCH -[ScreenTests testPageSettings] Today: the first touch counts
+    t =    25.81s Added attachment named 'page-settings'
+    t =    25.81s Tap "Apply" Button
+    t =    25.81s     Wait for io.github.hitaf001.netloom to idle
+    t =    25.82s     Find the "Apply" Button
+    t =    25.85s     Check for interrupting elements affecting "Apply" Button
+    t =    25.94s         Wait for com.apple.springboard to idle
+    t =    25.99s     Synthesize event
+    t =    26.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    27.44s Waiting 10.0s for Button (First Match) to exist
+    t =    28.48s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    28.48s         Checking existence of `Button (First Match)`
+    t =    28.51s Waiting 8.0s for "More" Button to exist
+    t =    29.55s     Checking `Expect predicate `existsNoRetry == 1` for object "More" Button`
+    t =    29.55s         Checking existence of `"More" Button`
+    t =    29.59s Tap "More" Button
+    t =    29.59s     Wait for io.github.hitaf001.netloom to idle
+    t =    29.60s     Find the "More" Button
+    t =    29.62s     Check for interrupting elements affecting "More" Button
+    t =    29.68s         Wait for com.apple.springboard to idle
+    t =    29.73s     Synthesize event
+    t =    30.06s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.54s Waiting 12.0s for "Page settings" Button to exist
+    t =    31.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Page settings" Button`
+    t =    31.60s         Checking existence of `"Page settings" Button`
+TOUCH -[ScreenTests testPageSettings] More: works
+    t =    32.72s Added attachment named 'More'
+    t =    32.72s Tap "Page settings" Button
+    t =    32.72s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.72s     Find the "Page settings" Button
+    t =    32.74s     Check for interrupting elements affecting "Page settings" Button
+    t =    32.82s         Wait for com.apple.springboard to idle
+    t =    32.87s     Synthesize event
+    t =    32.89s         Scroll element to visible
+    t =    32.90s         Find the "Page settings" Button
+    t =    32.94s         Computed hit point {626, 406} after scrolling to visible
+    t =    33.25s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.43s Waiting 10.0s for "Title" TextField to exist
+    t =    36.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Title" TextField`
+    t =    36.45s         Checking existence of `"Title" TextField`
+    t =    36.58s Find the "Title" TextField
+    t =    36.66s Checking existence of `"Cancel" Button`
+    t =    36.68s Tap "Cancel" Button
+    t =    36.68s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.68s     Find the "Cancel" Button
+    t =    36.70s     Check for interrupting elements affecting "Cancel" Button
+    t =    36.78s         Wait for com.apple.springboard to idle
+    t =    36.81s     Synthesize event
+    t =    37.12s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.75s Waiting 8.0s for "Page settings" NavigationBar to not exist
+    t =    38.80s     Checking `Expect predicate `existsNoRetry == 0` for object "Page settings" NavigationBar`
+    t =    38.80s         Checking existence of `"Page settings" NavigationBar`
+TOUCH -[ScreenTests testPageSettings] Page settings: closes
+    t =    38.83s Tear Down
+    t =    38.83s     Setting device orientation to Portrait
+    t =    38.83s         Wait for io.github.hitaf001.netloom to idle
+    t =    38.84s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testPageSettings]' passed (39.135 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testPartFromDimensions]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:46:52.784
+    t =     0.03s Set Up
+    t =     0.03s Open io.github.hitaf001.netloom
+    t =     0.03s     Launch io.github.hitaf001.netloom
+    t =     0.03s         Terminate io.github.hitaf001.netloom:23655
+2026-12-24 14:46:53.848 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:46:53.848 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.86s         Setting up automation session
+    t =     6.44s         Wait for io.github.hitaf001.netloom to idle
+    t =     9.88s Waiting 40.0s for "New project" Button to exist
+    t =    10.93s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    10.93s         Checking existence of `"New project" Button`
+    t =    12.16s Checking existence of `"New part" Button`
+    t =    12.22s Find the "New part" Button
+    t =    12.36s Waiting 5.0s for "New part" Button to exist
+    t =    13.40s     Checking `Expect predicate `existsNoRetry == 1` for object "New part" Button`
+    t =    13.40s         Checking existence of `"New part" Button`
+    t =    13.46s Tap "New part" Button
+    t =    13.46s     Wait for io.github.hitaf001.netloom to idle
+    t =    13.46s     Find the "New part" Button
+    t =    13.53s     Check for interrupting elements affecting "New part" Button
+    t =    13.70s         Wait for com.apple.springboard to idle
+    t =    13.77s     Synthesize event
+    t =    14.13s     Wait for io.github.hitaf001.netloom to idle
+    t =    15.29s Waiting 5.0s for "From package dimensions" Button to exist
+    t =    16.32s     Checking `Expect predicate `existsNoRetry == 1` for object "From package dimensions" Button`
+    t =    16.32s         Checking existence of `"From package dimensions" Button`
+    t =    16.35s Find the "From package dimensions" Button
+    t =    16.38s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    16.43s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (122.0, 68.0)
+    t =    16.43s     Wait for io.github.hitaf001.netloom to idle
+    t =    16.43s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    16.47s     Check for interrupting elements affecting "Netloom" Application
+    t =    16.52s         Wait for com.apple.springboard to idle
+    t =    16.55s     Synthesize event
+    t =    16.56s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    16.60s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    16.64s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    16.96s     Wait for io.github.hitaf001.netloom to idle
+    t =    19.19s Waiting 10.0s for "New part" NavigationBar to exist
+    t =    20.25s     Checking `Expect predicate `existsNoRetry == 1` for object "New part" NavigationBar`
+    t =    20.25s         Checking existence of `"New part" NavigationBar`
+TOUCH -[ScreenTests testPartFromDimensions] new part: opens
+    t =    22.60s Added attachment named 'new-part'
+    t =    22.61s Checking existence of `"Cancel" Button`
+    t =    22.74s Tap "Cancel" Button
+    t =    22.74s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.75s     Find the "Cancel" Button
+    t =    22.83s     Check for interrupting elements affecting "Cancel" Button
+    t =    23.14s         Wait for com.apple.springboard to idle
+    t =    23.39s     Synthesize event
+    t =    23.85s     Wait for io.github.hitaf001.netloom to idle
+    t =    24.50s Waiting 8.0s for "New part" NavigationBar to not exist
+    t =    25.51s     Checking `Expect predicate `existsNoRetry == 0` for object "New part" NavigationBar`
+    t =    25.52s         Checking existence of `"New part" NavigationBar`
+TOUCH -[ScreenTests testPartFromDimensions] New part: closes
+    t =    25.60s Tear Down
+    t =    25.60s     Setting device orientation to Portrait
+    t =    25.65s         Wait for io.github.hitaf001.netloom to idle
+    t =    25.83s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testPartFromDimensions]' passed (27.251 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testPicture]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:47:20.035
+    t =     0.38s Set Up
+    t =     0.38s Open io.github.hitaf001.netloom
+    t =     0.38s     Launch io.github.hitaf001.netloom
+    t =     0.38s         Terminate io.github.hitaf001.netloom:25134
+2026-12-24 14:47:22.654 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:47:22.654 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.98s         Setting up automation session
+    t =    12.95s         Wait for io.github.hitaf001.netloom to idle
+    t =    17.15s Waiting 60.0s for "Search" Button to exist
+    t =    18.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    18.23s         Checking existence of `"Search" Button`
+    t =    21.53s Waiting 30.0s for "Picture on the board" NavigationBar to exist
+    t =    22.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Picture on the board" NavigationBar`
+    t =    22.56s         Checking existence of `"Picture on the board" NavigationBar`
+    t =    22.58s Waiting 5.0s for "Width" TextField to exist
+    t =    23.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Width" TextField`
+    t =    23.60s         Checking existence of `"Width" TextField`
+    t =    26.74s Checking existence of `Any (First Match)`
+    t =    26.85s Swipe up Target Application 'io.github.hitaf001.netloom'
+    t =    26.85s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.86s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    26.92s     Check for interrupting elements affecting "Netloom" Application
+    t =    26.99s         Wait for com.apple.springboard to idle
+    t =    27.02s     Synthesize event
+    t =    27.54s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.72s Checking existence of `Any (First Match)`
+    t =    28.82s Find the Any (First Match)
+    t =    28.90s Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    28.94s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    29.01s Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    29.07s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    29.14s Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    29.19s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    29.32s Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    29.37s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    29.46s Waiting 20.0s for "Size, 20.00 × 5.39 mm" StaticText to exist
+    t =    30.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Size, 20.00 × 5.39 mm" StaticText`
+    t =    30.53s         Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    30.57s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    30.62s Checking existence of `"Width" TextField`
+    t =    30.67s Find the "Width" TextField
+    t =    30.72s Checking existence of `"Width" TextField`
+    t =    30.77s Find the "Width" TextField
+    t =    30.82s Checking existence of `"Width" TextField`
+    t =    30.85s Find the "Width" TextField
+    t =    30.90s Checking existence of `"Width" TextField`
+    t =    30.94s Find the "Width" TextField
+    t =    30.98s Checking existence of `"Width" TextField`
+    t =    31.03s Find the "Width" TextField
+    t =    31.09s Checking existence of `"Width" TextField`
+    t =    31.13s Find the "Width" TextField
+    t =    31.20s Tap "Width" TextField
+    t =    31.20s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.20s     Find the "Width" TextField
+    t =    31.24s     Check for interrupting elements affecting "Width" TextField
+    t =    31.32s         Wait for com.apple.springboard to idle
+    t =    31.34s     Synthesize event
+    t =    31.66s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.63s Type '5' into "Width" TextField
+    t =    32.63s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.95s     Find the "Width" TextField
+    t =    33.12s     Check for interrupting elements affecting "Width" TextField
+    t =    33.29s         Wait for com.apple.springboard to idle
+    t =    33.34s     Synthesize event
+    t =    33.57s     Wait for io.github.hitaf001.netloom to idle
+    t =    35.61s Checking existence of `"Size, 20.00 × 5.39 mm" StaticText`
+    t =    35.71s Find the "Size, 20.00 × 5.39 mm" StaticText
+    t =    35.82s Checking existence of `"Size, 520.00 × 140.27 mm" StaticText`
+    t =    35.90s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    35.99s Checking existence of `"Size, 520.00 × 140.27 mm" StaticText`
+    t =    36.06s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    36.12s Checking existence of `"Size, 520.00 × 140.27 mm" StaticText`
+    t =    36.16s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    36.23s Checking existence of `"Size, 520.00 × 140.27 mm" StaticText`
+    t =    36.29s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    36.36s Checking existence of `"Size, 520.00 × 140.27 mm" StaticText`
+    t =    36.41s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    36.74s Added attachment named 'picture-wider'
+    t =    36.74s Find the "Size, 520.00 × 140.27 mm" StaticText
+TOUCH -[ScreenTests testPicture] picture: Size, 20.00 × 5.39 mm -> Size, 520.00 × 140.27 mm
+    t =    36.79s Find the "Size, 520.00 × 140.27 mm" StaticText
+    t =    36.83s Checking existence of `"Place on the board" Button`
+    t =    36.88s Find the "Place on the board" Button
+    t =    36.95s Checking existence of `"Place on the board" Button`
+    t =    37.02s Find the "Place on the board" Button
+    t =    37.11s Checking existence of `"Place on the board" Button`
+    t =    37.17s Find the "Place on the board" Button
+    t =    37.25s Checking existence of `"Place on the board" Button`
+    t =    37.29s Find the "Place on the board" Button
+    t =    37.36s Waiting 8.0s for "Place on the board" Button to exist
+    t =    38.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Place on the board" Button`
+    t =    38.40s         Checking existence of `"Place on the board" Button`
+    t =    38.47s Find the "Place on the board" Button
+    t =    38.53s Find the Target Application 'io.github.hitaf001.netloom'
+    t =    38.58s Tap Target Application 'io.github.hitaf001.netloom'[0.00, 0.00] -> (378.0, 641.0)
+    t =    38.58s     Wait for io.github.hitaf001.netloom to idle
+    t =    38.58s     Find the Target Application 'io.github.hitaf001.netloom'
+    t =    38.65s     Check for interrupting elements affecting "Netloom" Application
+    t =    38.73s         Wait for com.apple.springboard to idle
+    t =    38.77s     Synthesize event
+    t =    38.78s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    38.83s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    38.89s         Find the Target Application 'io.github.hitaf001.netloom'
+    t =    39.31s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.69s Waiting 12.0s for Button (First Match) to exist
+    t =    41.73s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    41.73s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testPicture] Place on the board: the first touch counts
+    t =    41.76s Checking existence of `Button (First Match)`
+    t =    42.03s Added attachment named 'picture-placed'
+    t =    42.03s Checking existence of `"Picture on the board" NavigationBar`
+    t =    42.06s Tap Button (First Match)
+    t =    42.06s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.07s     Find the Button (First Match)
+    t =    42.10s     Check for interrupting elements affecting "arrow.uturn.left" Button
+    t =    42.14s         Wait for com.apple.springboard to idle
+    t =    42.19s     Synthesize event
+    t =    42.54s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.57s Tear Down
+    t =    42.57s     Setting device orientation to Portrait
+    t =    42.59s         Wait for io.github.hitaf001.netloom to idle
+    t =    42.61s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testPicture]' passed (43.244 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testSchematicTools]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:48:03.281
+    t =     0.05s Set Up
+    t =     0.05s Open io.github.hitaf001.netloom
+    t =     0.05s     Launch io.github.hitaf001.netloom
+    t =     0.05s         Terminate io.github.hitaf001.netloom:26090
+2026-12-24 14:48:04.356 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:48:04.356 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.18s         Setting up automation session
+    t =     7.75s         Wait for io.github.hitaf001.netloom to idle
+    t =    11.91s Waiting 60.0s for "Search" Button to exist
+    t =    12.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    12.97s         Checking existence of `"Search" Button`
+    t =    16.19s Waiting 30.0s for Button (First Match) to exist
+    t =    17.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    17.22s         Checking existence of `Button (First Match)`
+    t =    17.24s Find the Window (First Match)
+    t =    17.25s Checking existence of `Button (First Match)`
+    t =    17.26s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] editing: Start screen on the screen
+    t =    17.28s Checking existence of `Button (First Match)`
+    t =    17.29s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] editing: More on the screen
+    t =    17.31s Checking existence of `Button (First Match)`
+    t =    17.32s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] editing: Save on the screen
+    t =    17.34s Checking existence of `Button (First Match)`
+    t =    17.36s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] editing: Finish editing on the screen
+    t =    17.37s Waiting 8.0s for Button (First Match) to exist
+    t =    18.41s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.41s         Checking existence of `Button (First Match)`
+    t =    18.42s Tap Button (First Match)
+    t =    18.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.42s     Find the Button (First Match)
+    t =    18.55s     Check for interrupting elements affecting "arrow.uturn.left" Button
+    t =    18.58s         Wait for com.apple.springboard to idle
+    t =    18.61s     Synthesize event
+    t =    18.96s     Wait for io.github.hitaf001.netloom to idle
+    t =    19.17s Waiting 12.0s for Button (First Match) to exist
+    t =    20.22s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    20.22s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testSchematicTools] Undo: works
+    t =    21.20s Added attachment named 'Undo'
+    t =    21.20s Waiting 8.0s for Button (First Match) to exist
+    t =    22.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    22.24s         Checking existence of `Button (First Match)`
+    t =    22.26s Tap Button (First Match)
+    t =    22.26s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.29s     Find the Button (First Match)
+    t =    22.31s     Check for interrupting elements affecting "arrow.uturn.right" Button
+    t =    22.33s         Wait for com.apple.springboard to idle
+    t =    22.36s     Synthesize event
+    t =    22.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.76s Waiting 12.0s for Button (First Match) to exist
+    t =    23.82s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    23.82s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testSchematicTools] Redo: works
+    t =    24.79s Added attachment named 'Redo'
+    t =    26.80s Waiting 8.0s for "Add" Button to exist
+    t =    27.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    27.82s         Checking existence of `"Add" Button`
+    t =    27.84s Tap "Add" Button
+    t =    27.84s     Wait for io.github.hitaf001.netloom to idle
+    t =    27.85s     Find the "Add" Button
+    t =    27.86s     Check for interrupting elements affecting "Add" Button
+    t =    27.89s         Wait for com.apple.springboard to idle
+    t =    27.92s     Synthesize event
+    t =    28.24s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.36s Waiting 12.0s for "Add symbol" Button to exist
+    t =    29.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" Button`
+    t =    29.39s         Checking existence of `"Add symbol" Button`
+TOUCH -[ScreenTests testSchematicTools] Add: works
+    t =    30.35s Added attachment named 'Add'
+    t =    30.35s Tap "Add symbol" Button
+    t =    30.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.36s     Find the "Add symbol" Button
+    t =    30.37s     Check for interrupting elements affecting "plus.square.on.square" Button
+    t =    30.42s         Wait for com.apple.springboard to idle
+    t =    30.45s     Synthesize event
+    t =    30.77s     Wait for io.github.hitaf001.netloom to idle
+    t =    32.92s Waiting 10.0s for "Add symbol" NavigationBar to exist
+    t =    33.95s     Checking `Expect predicate `existsNoRetry == 1` for object "Add symbol" NavigationBar`
+    t =    33.95s         Checking existence of `"Add symbol" NavigationBar`
+    t =    37.36s Added attachment named 'Add symbol'
+    t =    37.37s Checking existence of `"Cancel" Button`
+    t =    37.46s Tap "Cancel" Button
+    t =    37.46s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.47s     Find the "Cancel" Button
+    t =    37.50s     Check for interrupting elements affecting "Cancel" Button
+    t =    37.89s         Wait for com.apple.springboard to idle
+    t =    37.99s     Synthesize event
+    t =    38.34s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.32s Waiting 8.0s for "Add symbol" NavigationBar to not exist
+    t =    40.40s     Checking `Expect predicate `existsNoRetry == 0` for object "Add symbol" NavigationBar`
+    t =    40.40s         Checking existence of `"Add symbol" NavigationBar`
+TOUCH -[ScreenTests testSchematicTools] Add symbol: closes
+    t =    40.57s Waiting 8.0s for "Add" Button to exist
+    t =    41.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    41.76s         Checking existence of `"Add" Button`
+    t =    41.79s Tap "Add" Button
+    t =    41.79s     Wait for io.github.hitaf001.netloom to idle
+    t =    41.79s     Find the "Add" Button
+    t =    41.81s     Check for interrupting elements affecting "Add" Button
+    t =    41.84s         Wait for com.apple.springboard to idle
+    t =    41.87s     Synthesize event
+    t =    42.30s     Wait for io.github.hitaf001.netloom to idle
+    t =    43.10s Waiting 12.0s for "Add label" Button to exist
+    t =    44.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Add label" Button`
+    t =    44.13s         Checking existence of `"Add label" Button`
+TOUCH -[ScreenTests testSchematicTools] Add again: works
+    t =    45.20s Added attachment named 'Add again'
+    t =    45.20s Tap "Add label" Button
+    t =    45.20s     Wait for io.github.hitaf001.netloom to idle
+    t =    45.20s     Find the "Add label" Button
+    t =    45.22s     Check for interrupting elements affecting "tag" Button
+    t =    45.27s         Wait for com.apple.springboard to idle
+    t =    45.31s     Synthesize event
+    t =    45.66s     Wait for io.github.hitaf001.netloom to idle
+    t =    47.01s Waiting 5.0s for "Close" Button to exist
+    t =    48.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Close" Button`
+    t =    48.06s         Checking existence of `"Close" Button`
+    t =    48.31s Added attachment named 'Add label'
+    t =    48.31s Tap "Close" Button
+    t =    48.31s     Wait for io.github.hitaf001.netloom to idle
+    t =    48.31s     Find the "Close" Button
+    t =    48.33s     Check for interrupting elements affecting "xmark.circle.fill" Button
+    t =    48.36s         Wait for com.apple.springboard to idle
+    t =    48.39s     Synthesize event
+    t =    48.71s     Wait for io.github.hitaf001.netloom to idle
+    t =    48.74s Waiting 8.0s for "Annotate" Button to exist
+    t =    49.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Annotate" Button`
+    t =    49.75s         Checking existence of `"Annotate" Button`
+    t =    49.77s Tap "Annotate" Button
+    t =    49.77s     Wait for io.github.hitaf001.netloom to idle
+    t =    49.77s     Find the "Annotate" Button
+    t =    49.79s     Check for interrupting elements affecting "number" Button
+    t =    49.81s         Wait for com.apple.springboard to idle
+    t =    49.87s     Synthesize event
+    t =    50.17s     Wait for io.github.hitaf001.netloom to idle
+    t =    50.31s Waiting 12.0s for "Annotate Schematic" NavigationBar to exist
+    t =    51.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Annotate Schematic" NavigationBar`
+    t =    51.36s         Checking existence of `"Annotate Schematic" NavigationBar`
+TOUCH -[ScreenTests testSchematicTools] Annotate: works
+    t =    52.35s Added attachment named 'Annotate'
+    t =    52.35s Checking existence of `"Cancel" Button`
+    t =    52.38s Tap "Cancel" Button
+    t =    52.38s     Wait for io.github.hitaf001.netloom to idle
+    t =    52.38s     Find the "Cancel" Button
+    t =    52.41s     Check for interrupting elements affecting "Cancel" Button
+    t =    52.48s         Wait for com.apple.springboard to idle
+    t =    52.52s     Synthesize event
+    t =    52.84s     Wait for io.github.hitaf001.netloom to idle
+    t =    53.40s Waiting 8.0s for "Annotate Schematic" NavigationBar to not exist
+    t =    54.42s     Checking `Expect predicate `existsNoRetry == 0` for object "Annotate Schematic" NavigationBar`
+    t =    54.42s         Checking existence of `"Annotate Schematic" NavigationBar`
+TOUCH -[ScreenTests testSchematicTools] Annotate Schematic: closes
+    t =    54.44s Tap "Draw wire" Button
+    t =    54.45s     Wait for io.github.hitaf001.netloom to idle
+    t =    54.45s     Find the "Draw wire" Button
+    t =    54.48s     Check for interrupting elements affecting "pencil.line" Button
+    t =    54.51s         Wait for com.apple.springboard to idle
+    t =    54.54s     Synthesize event
+    t =    54.84s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.14s Added attachment named 'Draw wire'
+    t =    56.15s Find the Window (First Match)
+    t =    56.15s Checking existence of `Button (First Match)`
+    t =    56.16s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] Draw wire: Start screen on the screen
+    t =    56.18s Checking existence of `Button (First Match)`
+    t =    56.19s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] Draw wire: More on the screen
+    t =    56.20s Checking existence of `Button (First Match)`
+    t =    56.21s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] Draw wire: Save on the screen
+    t =    56.23s Checking existence of `Button (First Match)`
+    t =    56.24s Find the Button (First Match)
+TOUCH -[ScreenTests testSchematicTools] Draw wire: Finish editing on the screen
+    t =    56.26s Tap "Draw wire" Button
+    t =    56.26s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.27s     Find the "Draw wire" Button
+    t =    56.28s     Check for interrupting elements affecting "pencil.line" Button
+    t =    56.36s         Wait for com.apple.springboard to idle
+    t =    56.38s     Synthesize event
+    t =    56.70s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.71s Waiting 8.0s for "Finish editing" Button to exist
+    t =    57.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Finish editing" Button`
+    t =    57.75s         Checking existence of `"Finish editing" Button`
+    t =    57.89s Tap "Finish editing" Button
+    t =    57.89s     Wait for io.github.hitaf001.netloom to idle
+    t =    57.91s     Find the "Finish editing" Button
+    t =    57.93s     Check for interrupting elements affecting "pencil.circle.fill" Button
+    t =    57.96s         Wait for com.apple.springboard to idle
+    t =    58.10s     Synthesize event
+    t =    58.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    58.45s Waiting 12.0s for "Edit" Button to exist
+    t =    59.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    59.54s         Checking existence of `"Edit" Button`
+TOUCH -[ScreenTests testSchematicTools] Finish editing: works
+    t =    60.53s Added attachment named 'Finish editing'
+    t =    60.53s Tear Down
+    t =    60.53s     Setting device orientation to Portrait
+    t =    60.54s         Wait for io.github.hitaf001.netloom to idle
+    t =    60.54s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testSchematicTools]' passed (60.853 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testSheetsAndBuses]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:49:04.135
+    t =     0.07s Set Up
+    t =     0.07s Open io.github.hitaf001.netloom
+    t =     0.07s     Launch io.github.hitaf001.netloom
+    t =     0.07s         Terminate io.github.hitaf001.netloom:26728
+2026-12-24 14:49:05.422 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:49:05.422 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.78s         Setting up automation session
+    t =     7.45s         Wait for io.github.hitaf001.netloom to idle
+    t =    11.51s Waiting 60.0s for "Search" Button to exist
+    t =    12.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    12.56s         Checking existence of `"Search" Button`
+    t =    15.83s Waiting 30.0s for Button (First Match) to exist
+    t =    16.85s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    16.85s         Checking existence of `Button (First Match)`
+    t =    16.88s Waiting 8.0s for "Add" Button to exist
+    t =    17.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    17.90s         Checking existence of `"Add" Button`
+    t =    17.93s Tap "Add" Button
+    t =    17.93s     Wait for io.github.hitaf001.netloom to idle
+    t =    17.93s     Find the "Add" Button
+    t =    17.94s     Check for interrupting elements affecting "Add" Button
+    t =    17.99s         Wait for com.apple.springboard to idle
+    t =    18.04s     Synthesize event
+    t =    18.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    18.52s Waiting 12.0s for "Add sheet" Button to exist
+    t =    19.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Add sheet" Button`
+    t =    19.57s         Checking existence of `"Add sheet" Button`
+TOUCH -[ScreenTests testSheetsAndBuses] Add: works
+    t =    20.61s Added attachment named 'Add'
+    t =    20.61s Tap "Add sheet" Button
+    t =    20.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    20.61s     Find the "Add sheet" Button
+    t =    20.63s     Check for interrupting elements affecting "rectangle.stack.badge.plus" Button
+    t =    20.68s         Wait for com.apple.springboard to idle
+    t =    20.71s     Synthesize event
+    t =    21.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.34s Waiting 5.0s for "Tap where the sheet goes" StaticText to exist
+    t =    23.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Tap where the sheet goes" StaticText`
+    t =    23.38s         Checking existence of `"Tap where the sheet goes" StaticText`
+    t =    23.42s Tap Window (First Match)[0.50, 0.50]
+    t =    23.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.43s     Find the Window (First Match)
+    t =    23.45s     Check for interrupting elements affecting Window
+    t =    23.49s         Wait for com.apple.springboard to idle
+    t =    23.53s     Synthesize event
+    t =    23.53s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    23.55s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    23.57s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    23.87s     Wait for io.github.hitaf001.netloom to idle
+    t =    23.88s Waiting 10.0s for "Sheet name" TextField to exist
+    t =    24.90s     Checking `Expect predicate `existsNoRetry == 1` for object "Sheet name" TextField`
+    t =    24.90s         Checking existence of `"Sheet name" TextField`
+    t =    25.22s Tap "Sheet name" TextField
+    t =    25.22s     Wait for io.github.hitaf001.netloom to idle
+    t =    25.75s     Find the "Sheet name" TextField
+    t =    25.95s     Check for interrupting elements affecting "Sheet name" TextField
+    t =    26.10s         Wait for com.apple.springboard to idle
+    t =    26.19s     Synthesize event
+    t =    26.53s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.54s Type 'Amplifier' into "Sheet name" TextField
+    t =    26.54s     Wait for io.github.hitaf001.netloom to idle
+    t =    26.55s     Find the "Sheet name" TextField
+    t =    26.83s     Check for interrupting elements affecting "Sheet name" TextField
+    t =    26.93s         Wait for com.apple.springboard to idle
+    t =    27.00s     Synthesize event
+    t =    27.37s     Wait for io.github.hitaf001.netloom to idle
+    t =    27.56s Waiting 8.0s for "Add" Button to exist
+    t =    28.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    28.58s         Checking existence of `"Add" Button`
+    t =    28.61s Tap "Add" Button
+    t =    28.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    28.61s     Find the "Add" Button
+    t =    28.66s     Check for interrupting elements affecting "Add" Button
+    t =    28.76s         Wait for com.apple.springboard to idle
+    t =    28.81s     Synthesize event
+    t =    29.27s     Wait for io.github.hitaf001.netloom to idle
+    t =    30.02s Waiting 12.0s for "Open sheet" Button to exist
+    t =    31.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    31.05s         Checking existence of `"Open sheet" Button`
+TOUCH -[ScreenTests testSheetsAndBuses] Add the sheet: works
+    t =    32.15s Added attachment named 'Add the sheet'
+    t =    32.15s Waiting 8.0s for "Rename" Button to exist
+    t =    33.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Rename" Button`
+    t =    33.16s         Checking existence of `"Rename" Button`
+    t =    33.19s Tap "Rename" Button
+    t =    33.19s     Wait for io.github.hitaf001.netloom to idle
+    t =    33.19s     Find the "Rename" Button
+    t =    33.22s     Check for interrupting elements affecting "Rename" Button
+    t =    33.27s         Wait for com.apple.springboard to idle
+    t =    33.32s     Synthesize event
+    t =    33.64s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.54s Waiting 12.0s for "Rename" NavigationBar to exist
+    t =    35.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Rename" NavigationBar`
+    t =    35.60s         Checking existence of `"Rename" NavigationBar`
+TOUCH -[ScreenTests testSheetsAndBuses] Rename: works
+    t =    36.65s Added attachment named 'Rename'
+    t =    36.65s Checking existence of `"Cancel" Button`
+    t =    36.69s Tap "Cancel" Button
+    t =    36.69s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.69s     Find the "Cancel" Button
+    t =    36.73s     Check for interrupting elements affecting "Cancel" Button
+    t =    36.83s         Wait for com.apple.springboard to idle
+    t =    36.88s     Synthesize event
+    t =    37.19s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.88s Waiting 8.0s for "Rename" NavigationBar to not exist
+    t =    38.89s     Checking `Expect predicate `existsNoRetry == 0` for object "Rename" NavigationBar`
+    t =    38.90s         Checking existence of `"Rename" NavigationBar`
+TOUCH -[ScreenTests testSheetsAndBuses] Rename: closes
+    t =    38.93s Waiting 8.0s for "Open sheet" Button to exist
+    t =    39.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    39.97s         Checking existence of `"Open sheet" Button`
+    t =    39.98s Tap "Open sheet" Button
+    t =    39.98s     Wait for io.github.hitaf001.netloom to idle
+    t =    39.98s     Find the "Open sheet" Button
+    t =    40.00s     Check for interrupting elements affecting "Open sheet" Button
+    t =    40.04s         Wait for com.apple.springboard to idle
+    t =    40.08s     Synthesize event
+    t =    40.40s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.43s Waiting 12.0s for "Editing: select a symbol, label or wire" StaticText to exist
+    t =    41.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Editing: select a symbol, label or wire" StaticText`
+    t =    41.45s         Checking existence of `"Editing: select a symbol, label or wire" StaticText`
+TOUCH -[ScreenTests testSheetsAndBuses] Open sheet: works
+    t =    42.43s Added attachment named 'Open sheet'
+    t =    42.43s Checking existence of `"Parent sheet" Button`
+    t =    42.44s Tap "Parent sheet" Button
+    t =    42.44s     Wait for io.github.hitaf001.netloom to idle
+    t =    42.45s     Find the "Parent sheet" Button
+    t =    42.46s     Check for interrupting elements affecting "arrow.turn.left.up" Button
+    t =    42.50s         Wait for com.apple.springboard to idle
+    t =    42.54s     Synthesize event
+    t =    42.97s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.02s Tap Window (First Match)[0.50, 0.50] -> (15.0, 10.0)
+    t =    46.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.02s     Find the Window (First Match)
+    t =    46.03s     Check for interrupting elements affecting Window
+    t =    46.06s         Wait for com.apple.springboard to idle
+    t =    46.12s     Synthesize event
+    t =    46.13s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    46.16s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    46.17s         Find the Window at {{0.0, 0.0}, {756.0, 1158.0}}
+    t =    46.50s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.50s Waiting 8.0s for "Open sheet" Button to exist
+    t =    47.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Open sheet" Button`
+    t =    47.51s         Checking existence of `"Open sheet" Button`
+TOUCH -[ScreenTests testSheetsAndBuses] up to the parent sheet: works
+    t =    47.85s Added attachment named 'parent-sheet'
+    t =    47.85s Open io.github.hitaf001.netloom
+    t =    47.86s     Launch io.github.hitaf001.netloom
+    t =    47.86s         Terminate io.github.hitaf001.netloom:28521
+2026-12-24 14:49:53.065 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:49:53.066 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    49.73s         Setting up automation session
+    t =    55.51s         Wait for io.github.hitaf001.netloom to idle
+    t =    59.29s Waiting 60.0s for "Search" Button to exist
+    t =    60.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    60.32s         Checking existence of `"Search" Button`
+    t =    63.56s Waiting 8.0s for "Take nets out" Button to exist
+    t =    64.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Take nets out" Button`
+    t =    64.62s         Checking existence of `"Take nets out" Button`
+    t =    64.64s Tap "Take nets out" Button
+    t =    64.64s     Wait for io.github.hitaf001.netloom to idle
+    t =    64.64s     Find the "Take nets out" Button
+    t =    64.66s     Check for interrupting elements affecting "Take nets out" Button
+    t =    64.70s         Wait for com.apple.springboard to idle
+    t =    64.74s     Synthesize event
+    t =    65.11s     Wait for io.github.hitaf001.netloom to idle
+    t =    65.46s Waiting 12.0s for "Take nets out" NavigationBar to exist
+    t =    66.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Take nets out" NavigationBar`
+    t =    66.46s         Checking existence of `"Take nets out" NavigationBar`
+TOUCH -[ScreenTests testSheetsAndBuses] Take nets out: works
+    t =    67.54s Added attachment named 'Take nets out'
+    t =    67.55s Checking existence of `"D7" Button`
+    t =    67.66s Find the "D7" Button
+    t =    67.77s Checking existence of `"D7" Button`
+    t =    67.84s Find the "D7" Button
+    t =    67.94s Checking existence of `"D7" Button`
+    t =    68.01s Find the "D7" Button
+    t =    68.08s Checking existence of `"D7" Button`
+    t =    68.14s Find the "D7" Button
+    t =    68.21s Checking existence of `"D7" Button`
+    t =    68.26s Find the "D7" Button
+    t =    68.36s Checking existence of `"D7" Button`
+    t =    68.42s Find the "D7" Button
+    t =    68.52s Tap "D7" Button
+    t =    68.52s     Wait for io.github.hitaf001.netloom to idle
+    t =    68.52s     Find the "D7" Button
+    t =    68.61s     Check for interrupting elements affecting "D7" Button
+    t =    68.70s         Wait for com.apple.springboard to idle
+    t =    68.74s     Synthesize event
+    t =    69.06s     Wait for io.github.hitaf001.netloom to idle
+    t =    69.36s Waiting 8.0s for "Add" Button to exist
+    t =    70.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    70.38s         Checking existence of `"Add" Button`
+    t =    70.42s Tap "Add" Button
+    t =    70.42s     Wait for io.github.hitaf001.netloom to idle
+    t =    70.42s     Find the "Add" Button
+    t =    70.45s     Check for interrupting elements affecting "Add" Button
+    t =    70.53s         Wait for com.apple.springboard to idle
+    t =    70.57s     Synthesize event
+    t =    70.91s     Wait for io.github.hitaf001.netloom to idle
+    t =    71.66s Waiting 12.0s for Button (First Match) to exist
+    t =    72.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    72.70s         Checking existence of `Button (First Match)`
+TOUCH -[ScreenTests testSheetsAndBuses] Take D7 out: works
+    t =    73.73s Added attachment named 'Take D7 out'
+    t =    73.73s Waiting 8.0s for "Add" Button to exist
+    t =    74.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Add" Button`
+    t =    74.79s         Checking existence of `"Add" Button`
+    t =    74.81s Tap "Add" Button
+    t =    74.81s     Wait for io.github.hitaf001.netloom to idle
+    t =    74.82s     Find the "Add" Button
+    t =    74.84s     Check for interrupting elements affecting "Add" Button
+    t =    74.89s         Wait for com.apple.springboard to idle
+    t =    74.92s     Synthesize event
+    t =    75.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    75.49s Waiting 12.0s for "Draw bus" Button to exist
+    t =    76.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw bus" Button`
+    t =    76.55s         Checking existence of `"Draw bus" Button`
+TOUCH -[ScreenTests testSheetsAndBuses] Add again: works
+    t =    77.60s Added attachment named 'Add again'
+    t =    77.60s Tap "Draw bus" Button
+    t =    77.60s     Wait for io.github.hitaf001.netloom to idle
+    t =    77.61s     Find the "Draw bus" Button
+    t =    77.62s     Check for interrupting elements affecting "cable.connector" Button
+    t =    77.68s         Wait for com.apple.springboard to idle
+    t =    77.71s     Synthesize event
+    t =    78.03s     Wait for io.github.hitaf001.netloom to idle
+    t =    79.36s Waiting 5.0s for "Draw where the bus goes" StaticText to exist
+    t =    80.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Draw where the bus goes" StaticText`
+    t =    80.37s         Checking existence of `"Draw where the bus goes" StaticText`
+    t =    80.83s Added attachment named 'Draw bus'
+    t =    80.83s Tap "Close" Button
+    t =    80.83s     Wait for io.github.hitaf001.netloom to idle
+    t =    80.84s     Find the "Close" Button
+    t =    80.87s     Check for interrupting elements affecting "xmark.circle.fill" Button
+    t =    80.90s         Wait for com.apple.springboard to idle
+    t =    80.94s     Synthesize event
+    t =    81.27s     Wait for io.github.hitaf001.netloom to idle
+    t =    81.28s Find the Window (First Match)
+    t =    81.31s Checking existence of `Button (First Match)`
+    t =    81.33s Find the Button (First Match)
+TOUCH -[ScreenTests testSheetsAndBuses] buses: Start screen on the screen
+    t =    81.37s Checking existence of `Button (First Match)`
+    t =    81.41s Find the Button (First Match)
+TOUCH -[ScreenTests testSheetsAndBuses] buses: More on the screen
+    t =    81.44s Checking existence of `Button (First Match)`
+    t =    81.46s Find the Button (First Match)
+TOUCH -[ScreenTests testSheetsAndBuses] buses: Save on the screen
+    t =    81.48s Checking existence of `Button (First Match)`
+    t =    81.49s Find the Button (First Match)
+TOUCH -[ScreenTests testSheetsAndBuses] buses: Finish editing on the screen
+    t =    81.50s Tear Down
+    t =    81.51s     Setting device orientation to Portrait
+    t =    81.51s         Wait for io.github.hitaf001.netloom to idle
+    t =    81.52s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testSheetsAndBuses]' passed (81.895 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testSideways]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:50:26.031
+    t =     0.05s Set Up
+    t =     0.05s Setting device orientation to Landscape Left
+    t =     0.06s     Device orientation changed to Landscape Left
+    t =     0.58s     Interface orientation changed to Landscape Right
+    t =     0.61s     Wait for io.github.hitaf001.netloom to idle
+    t =     0.61s     Wait for com.apple.springboard to idle
+    t =     0.62s Open io.github.hitaf001.netloom
+    t =     0.62s     Launch io.github.hitaf001.netloom
+    t =     0.62s         Terminate io.github.hitaf001.netloom:30138
+2026-12-24 14:50:29.692 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:50:29.695 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.24s         Setting up automation session
+    t =    11.89s         Wait for io.github.hitaf001.netloom to idle
+    t =    16.38s Waiting 60.0s for "Search" Button to exist
+    t =    17.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    17.48s         Checking existence of `"Search" Button`
+    t =    21.04s Added attachment named 'sideways'
+    t =    21.04s Find the Window (First Match)
+    t =    21.06s Checking existence of `Button (First Match)`
+    t =    21.08s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] sideways: Start screen on the screen
+    t =    21.10s Checking existence of `Button (First Match)`
+    t =    21.11s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] sideways: More on the screen
+    t =    21.13s Checking existence of `Button (First Match)`
+    t =    21.15s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] sideways: Save on the screen
+    t =    21.18s Checking existence of `Button (First Match)`
+    t =    21.19s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] sideways: Finish editing on the screen
+    t =    21.21s Setting device orientation to Portrait
+    t =    21.22s     Device orientation changed to Portrait
+    t =    21.57s     Interface orientation changed to Portrait
+    t =    21.58s     Wait for io.github.hitaf001.netloom to idle
+    t =    22.18s     Wait for com.apple.springboard to idle
+    t =    25.75s Added attachment named 'upright'
+    t =    25.75s Find the Window (First Match)
+    t =    25.76s Checking existence of `Button (First Match)`
+    t =    25.78s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] upright again: Start screen on the screen
+    t =    25.79s Checking existence of `Button (First Match)`
+    t =    25.80s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] upright again: More on the screen
+    t =    25.81s Checking existence of `Button (First Match)`
+    t =    25.85s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] upright again: Save on the screen
+    t =    25.87s Checking existence of `Button (First Match)`
+    t =    25.88s Find the Button (First Match)
+TOUCH -[ScreenTests testSideways] upright again: Finish editing on the screen
+    t =    25.91s Tear Down
+    t =    25.91s     Setting device orientation to Portrait
+    t =    25.93s         Wait for io.github.hitaf001.netloom to idle
+    t =    25.95s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testSideways]' passed (26.414 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testStartScreen]' started (Iteration 1 of 2).
+    t =     0.00s Start Test at 2026-12-24 14:50:52.446
+    t =     0.04s Set Up
+    t =     0.05s Open io.github.hitaf001.netloom
+    t =     0.05s     Launch io.github.hitaf001.netloom
+    t =     0.05s         Terminate io.github.hitaf001.netloom:30573
+2026-12-24 14:50:53.555 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:50:53.555 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.39s         Setting up automation session
+    t =    21.30s         Wait for io.github.hitaf001.netloom to idle
+    t =    24.87s Waiting 40.0s for "New project" Button to exist
+    t =    25.95s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    26.04s         Checking existence of `"New project" Button`
+    t =    30.80s Added attachment named 'start'
+    t =    30.80s Waiting 8.0s for "Projects and locations" Button to exist
+    t =    31.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Projects and locations" Button`
+    t =    31.85s         Checking existence of `"Projects and locations" Button`
+    t =    31.92s Tap "Projects and locations" Button
+    t =    31.92s     Wait for io.github.hitaf001.netloom to idle
+    t =    31.92s     Find the "Projects and locations" Button
+    t =    32.11s     Check for interrupting elements affecting "Projects and locations" Button
+    t =    32.59s         Wait for com.apple.springboard to idle
+    t =    32.66s     Synthesize event
+    t =    33.77s     Wait for io.github.hitaf001.netloom to idle
+    t =    34.43s Waiting 12.0s for "Projects and locations" NavigationBar to exist
+    t =    35.43s     Checking `Expect predicate `existsNoRetry == 1` for object "Projects and locations" NavigationBar`
+    t =    35.43s         Checking existence of `"Projects and locations" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] Projects and locations: works
+    t =    38.15s Added attachment named 'Projects and locations'
+    t =    38.15s Checking existence of `"Cancel" Button`
+    t =    38.64s Checking existence of `"Close" Button`
+    t =    39.04s Checking existence of `"Done" Button`
+    t =    39.61s Tap "Done" Button
+    t =    39.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    40.09s     Find the "Done" Button
+    t =    40.48s     Check for interrupting elements affecting "Done" Button
+    t =    42.22s         Wait for com.apple.springboard to idle
+    t =    43.31s     Synthesize event
+    t =    46.62s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.98s Waiting 8.0s for "Projects and locations" NavigationBar to not exist
+    t =    48.04s     Checking `Expect predicate `existsNoRetry == 0` for object "Projects and locations" NavigationBar`
+    t =    48.05s         Checking existence of `"Projects and locations" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] Projects and locations: closes
+    t =    48.21s Waiting 8.0s for "New project" Button to exist
+    t =    49.41s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" Button`
+    t =    49.42s         Checking existence of `"New project" Button`
+    t =    49.79s Tap "New project" Button
+    t =    49.79s     Wait for io.github.hitaf001.netloom to idle
+    t =    50.27s     Find the "New project" Button
+    t =    50.62s     Check for interrupting elements affecting "New project" Button
+    t =    52.67s         Wait for com.apple.springboard to idle
+    t =    52.97s     Synthesize event
+    t =    53.64s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.32s Waiting 12.0s for "New project" NavigationBar to exist
+    t =    57.53s     Checking `Expect predicate `existsNoRetry == 1` for object "New project" NavigationBar`
+    t =    57.53s         Checking existence of `"New project" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] New project: works
+    t =    59.15s Added attachment named 'New project'
+    t =    59.16s Checking existence of `"Cancel" Button`
+    t =    59.60s Tap "Cancel" Button
+    t =    59.60s     Wait for io.github.hitaf001.netloom to idle
+    t =    59.60s     Find the "Cancel" Button
+    t =    61.26s     Check for interrupting elements affecting "Cancel" Button
+    t =    63.32s         Wait for com.apple.springboard to idle
+    t =    65.55s     Synthesize event
+    t =    68.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    68.91s Waiting 8.0s for "New project" NavigationBar to not exist
+    t =    69.92s     Checking `Expect predicate `existsNoRetry == 0` for object "New project" NavigationBar`
+    t =    69.92s         Checking existence of `"New project" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] New project: closes
+    t =    70.15s Waiting 8.0s for "Help" Button to exist
+    t =    71.17s     Checking `Expect predicate `existsNoRetry == 1` for object "Help" Button`
+    t =    71.17s         Checking existence of `"Help" Button`
+    t =    71.35s Tap "Help" Button
+    t =    71.35s     Wait for io.github.hitaf001.netloom to idle
+    t =    71.36s     Find the "Help" Button
+    t =    71.39s     Check for interrupting elements affecting "Help" Button
+    t =    71.96s         Wait for com.apple.springboard to idle
+    t =    72.75s     Synthesize event
+    t =    74.02s     Wait for io.github.hitaf001.netloom to idle
+    t =    74.76s Waiting 12.0s for "Help" NavigationBar to exist
+    t =    75.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Help" NavigationBar`
+    t =    75.77s         Checking existence of `"Help" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] Help: works
+    t =    77.00s Added attachment named 'Help'
+    t =    77.01s Checking existence of `"Cancel" Button`
+    t =    77.27s Checking existence of `"Close" Button`
+    t =    77.49s Tap "Close" Button
+    t =    77.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    77.51s     Find the "Close" Button
+    t =    77.55s     Check for interrupting elements affecting "Close" Button
+    t =    77.87s         Wait for com.apple.springboard to idle
+    t =    78.06s     Synthesize event
+    t =    78.70s     Wait for io.github.hitaf001.netloom to idle
+    t =    79.09s Waiting 8.0s for "Help" NavigationBar to not exist
+    t =    80.09s     Checking `Expect predicate `existsNoRetry == 0` for object "Help" NavigationBar`
+    t =    80.09s         Checking existence of `"Help" NavigationBar`
+TOUCH -[ScreenTests testStartScreen] Help: closes
+    t =    80.49s Tear Down
+    t =    80.49s     Setting device orientation to Portrait
+    t =    81.12s         Wait for io.github.hitaf001.netloom to idle
+    t =    81.12s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testStartScreen]' passed (120.826 seconds).
+Test Case '-[NetloomTouchTests.ScreenTests testVoltageDrop]' started (Iteration 1 of 2).
+    t =     0.01s Start Test at 2026-12-24 14:52:53.281
+    t =     0.25s Set Up
+    t =     0.25s Open io.github.hitaf001.netloom
+    t =     0.25s     Launch io.github.hitaf001.netloom
+    t =     0.25s         Terminate io.github.hitaf001.netloom:31247
+2026-12-24 14:53:09.875 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 14:53:09.876 xcodebuild[3278:16493] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.29s         Setting up automation session
+    t =    23.77s         Wait for io.github.hitaf001.netloom to idle
+    t =    29.27s Waiting 60.0s for "Search" Button to exist
+    t =    30.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" Button`
+    t =    30.34s         Checking existence of `"Search" Button`
+    t =    33.78s Waiting 30.0s for "Voltage drop" NavigationBar to exist
+    t =    34.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Voltage drop" NavigationBar`
+    t =    34.82s         Checking existence of `"Voltage drop" NavigationBar`
+    t =    35.18s Added attachment named 'voltage-drop'
+    t =    35.18s Waiting 8.0s for "Calculate" Button to exist
+    t =    36.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Calculate" Button`
+    t =    36.22s         Checking existence of `"Calculate" Button`
+    t =    36.26s Tap "Calculate" Button
+    t =    36.26s     Wait for io.github.hitaf001.netloom to idle
+    t =    36.27s     Find the "Calculate" Button
+    t =    36.30s     Check for interrupting elements affecting "Calculate" Button
+    t =    36.45s         Wait for com.apple.springboard to idle
+    t =    36.61s     Synthesize event
+    t =    36.96s     Wait for io.github.hitaf001.netloom to idle
+    t =    37.04s Waiting 12.0s for StaticText (First Match) to exist
+    t =    38.10s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    38.10s         Checking existence of `StaticText (First Match)`
+    t =    38.23s         Capturing element debug description
+    t =    39.09s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    39.09s         Checking existence of `StaticText (First Match)`
+    t =    39.13s         Capturing element debug description
+    t =    40.09s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    40.09s         Checking existence of `StaticText (First Match)`
+    t =    40.16s         Capturing element debug description
+    t =    41.13s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    41.13s         Checking existence of `StaticText (First Match)`
+    t =    41.22s         Capturing element debug description
+    t =    42.06s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    42.06s         Checking existence of `StaticText (First Match)`
+    t =    42.12s         Capturing element debug description
+    t =    43.08s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    43.08s         Checking existence of `StaticText (First Match)`
+    t =    43.14s         Capturing element debug description
+    t =    44.12s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    44.12s         Checking existence of `StaticText (First Match)`
+TOUCH -[ScreenTests testVoltageDrop] Calculate: works
+    t =    45.06s Added attachment named 'Calculate'
+    t =    45.06s Find the StaticText (First Match)
+TOUCH -[ScreenTests testVoltageDrop] voltage drop: Largest drop: 4.11 mV (P2.2)
+    t =    45.07s Checking existence of `"Voltage drop" NavigationBar`
+    t =    45.09s Waiting 8.0s for "Current density" Button to exist
+    t =    46.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Current density" Button`
+    t =    46.14s         Checking existence of `"Current density" Button`
+    t =    46.17s Tap "Current density" Button
+    t =    46.17s     Wait for io.github.hitaf001.netloom to idle
+    t =    46.18s     Find the "Current density" Button
+    t =    46.19s     Check for interrupting elements affecting "Current density" Button
+    t =    46.24s         Wait for com.apple.springboard to idle
+    t =    46.28s     Synthesize event
+    t =    46.61s     Wait for io.github.hitaf001.netloom to idle
+    t =    48.28s Waiting 12.0s for StaticText (First Match) to exist
+    t =    49.29s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    49.29s         Checking existence of `StaticText (First Match)`
+TOUCH -[ScreenTests testVoltageDrop] Current density: works
+    t =    50.28s Added attachment named 'Current density'
+    t =    50.28s Waiting 8.0s for "Change values" Button to exist
+    t =    51.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Change values" Button`
+    t =    51.32s         Checking existence of `"Change values" Button`
+    t =    51.33s Tap "Change values" Button
+    t =    51.33s     Wait for io.github.hitaf001.netloom to idle
+    t =    51.34s     Find the "Change values" Button
+    t =    51.35s     Check for interrupting elements affecting "slider.horizontal.3" Button
+    t =    51.38s         Wait for com.apple.springboard to idle
+    t =    51.54s     Synthesize event
+    t =    51.84s     Wait for io.github.hitaf001.netloom to idle
+    t =    51.99s Waiting 12.0s for "Voltage drop" NavigationBar to exist
+    t =    53.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Voltage drop" NavigationBar`
+    t =    53.04s         Checking existence of `"Voltage drop" NavigationBar`
+TOUCH -[ScreenTests testVoltageDrop] Change values: works
+    t =    53.99s Added attachment named 'Change values'
+    t =    53.99s Checking existence of `"Cancel" Button`
+    t =    54.09s Checking existence of `"Close" Button`
+    t =    54.11s Tap "Close" Button
+    t =    54.11s     Wait for io.github.hitaf001.netloom to idle
+    t =    54.12s     Find the "Close" Button
+    t =    54.14s     Check for interrupting elements affecting "Close" Button
+    t =    54.20s         Wait for com.apple.springboard to idle
+    t =    54.23s     Synthesize event
+    t =    54.55s     Wait for io.github.hitaf001.netloom to idle
+    t =    55.08s Waiting 8.0s for "Voltage drop" NavigationBar to not exist
+    t =    56.10s     Checking `Expect predicate `existsNoRetry == 0` for object "Voltage drop" NavigationBar`
+    t =    56.11s         Checking existence of `"Voltage drop" NavigationBar`
+TOUCH -[ScreenTests testVoltageDrop] Voltage drop: closes
+    t =    56.12s Tap "Close" Button
+    t =    56.12s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.13s     Find the "Close" Button
+    t =    56.14s     Check for interrupting elements affecting "xmark" Button
+    t =    56.17s         Wait for com.apple.springboard to idle
+    t =    56.19s     Synthesize event
+    t =    56.49s     Wait for io.github.hitaf001.netloom to idle
+    t =    56.50s Waiting 8.0s for "Largest drop: 4.11 mV (P2.2)" StaticText to not exist
+    t =    57.55s     Checking `Expect predicate `existsNoRetry == 0` for object "Largest drop: 4.11 mV (P2.2)" StaticText`
+    t =    57.56s         Checking existence of `"Largest drop: 4.11 mV (P2.2)" StaticText`
+    t =    57.57s Tear Down
+    t =    57.57s     Setting device orientation to Portrait
+    t =    57.58s         Wait for io.github.hitaf001.netloom to idle
+    t =    57.58s         Wait for com.apple.springboard to idle
+Test Case '-[NetloomTouchTests.ScreenTests testVoltageDrop]' passed (57.882 seconds).
+Test Suite 'ScreenTests' passed at 2026-12-24 14:53:51.158.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 1050.093 (1050.146) seconds
+Test Suite 'NetloomTouchTests.xctest' passed at 2026-12-24 14:53:51.159.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 1050.093 (1050.147) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 14:53:51.160.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 1050.093 (1050.149) seconds
+2026-12-24 14:53:53.704 xcodebuild[3278:16493] [MT] IDETestOperationsObserverDebug: 1073.484 elapsed -- Testing started completed.
+2026-12-24 14:53:53.704 xcodebuild[3278:16493] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 14:53:53.704 xcodebuild[3278:16493] [MT] IDETestOperationsObserverDebug: 1073.484 sec, +1073.484 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Kicad_IPAD/Kicad_IPAD/result.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

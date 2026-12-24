@@ -1,0 +1,1124 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "6EC91C14-1DE2-4437-9CDC-B69D351235CC.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "part_0_F1A9DDE2-81BF-4C48-9FFF-554BC10C521D.png",
+        "timestamp" : 1798123040.829
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "7C32E400-76CD-4275-99D5-E3AECDEE1DA1.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Fit_0_2747E6D8-7B0D-4B1A-A8ED-B25F34D8A205.png",
+        "timestamp" : 1798123037.904
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "25FCEDC4-88C0-42CF-BB48-6FAAD468689B.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "View at an angle_0_62E1D774-A6A7-403E-8F19-90925F89BC3C.png",
+        "timestamp" : 1798123034.868
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "7017BAB6-1C95-4412-83BC-20080CD20679.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "View from top_0_D536944D-B49E-4B03-8C83-2F2C3DFD0387.png",
+        "timestamp" : 1798123031.927
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "A718DBC7-783E-4E04-BC81-228A129ECFBD.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "View from bottom_0_A95F9BD7-F467-4B08-8E1C-5D13297DD068.png",
+        "timestamp" : 1798123028.87
+      }
+    ],
+    "testIdentifier" : "ScreenTests/test3DButtons()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/test3DButtons"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "D7D88A4D-2D45-4654-AA11-A4295591D35F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Exit full screen_0_737F9523-BC60-4457-B028-0083C458C5A9.png",
+        "timestamp" : 1798123085.33
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "45E1CE83-0D7A-4A4A-8DBD-1DA7F2D3E675.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Close measurement_0_A8DD22E9-50B3-4372-8A82-CD3009AF6F99.png",
+        "timestamp" : 1798123081.02
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "2326A42D-D721-47CB-A0E2-163BCBB326F7.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "measured_0_024EDE86-16C0-4FAE-B973-7AAB294FAE1C.png",
+        "timestamp" : 1798123076.379
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "DC30747D-D3DE-4B81-AC8D-D701A1FC9BBC.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "pinched_0_725B9D60-231E-4B8C-83F8-0B4B8F521433.png",
+        "timestamp" : 1798123065.014
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "11C87223-42A2-4980-AD8E-546599A947B7.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "selected_0_8FB5A903-1915-4684-8A35-9BFD917706EC.png",
+        "timestamp" : 1798123061.773
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testBoardByHand()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testBoardByHand"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "35605071-90DA-4AC6-B782-E549F10A4C02.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Constraints_0_851178E0-5497-424C-ADE3-13B0F328624E.png",
+        "timestamp" : 1798123124.652
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "0681343F-4E1D-4E1A-81C1-645641344D5A.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Sizes_0_A31770AC-E20B-42CF-88E0-762B4961BE76.png",
+        "timestamp" : 1798123119.766
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "89431D4B-2165-4A93-9B4E-AD614A6345DD.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Net classes_0_CE0113B2-0CCC-4D85-A087-79F260BC418A.png",
+        "timestamp" : 1798123115.189
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testBoardSetupPages()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testBoardSetupPages"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "FA28CAFB-FB84-42D6-A7DE-B0EE1A4393EE.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Finish editing_0_05301286-9D3D-454C-9654-E4317C7C70FC.png",
+        "timestamp" : 1798123225.016
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "81E124CE-6868-4BA8-93AC-25ADFF87A258.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Board outline_0_3DF2E697-8153-4F2C-90ED-A1B22524C3F0.png",
+        "timestamp" : 1798123219.009
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "7F8A20CE-E2D8-42CB-B136-17B9DC3BFA00.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Rectangle_0_ECDD0CA3-6C72-426F-B25B-877091083C3F.png",
+        "timestamp" : 1798123214.274
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "CBEBBDB9-0C57-4ADB-A34D-A597BAF9CF4E.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Shape_0_B9154195-0D7C-4EEE-8B1A-8CD7FA5B8C2D.png",
+        "timestamp" : 1798123210.667
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E49ECD1D-85DC-4D01-B8F8-09CC83A354C0.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Text_0_7FED83D6-A933-4D40-A4E0-92B95FD18197.png",
+        "timestamp" : 1798123203.162
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "AFEBC5CE-2B26-41D7-8B35-0B5DB3593625.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Stop selecting several items_0_0F7DE989-E23F-4800-A109-1FA02F5D9DD2.png",
+        "timestamp" : 1798123198.078
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "8032608C-6329-41D9-9558-B4877DB51D3E.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Select several items_0_A0713895-10C5-429D-A82D-5AE81FDA314F.png",
+        "timestamp" : 1798123194.228
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "AD61B15F-094D-4780-A2A9-364469584392.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Stop drawing zone_0_D9912320-56E8-48D1-99D3-9511DA79C1C9.png",
+        "timestamp" : 1798123190.465
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "04F89851-F6B6-4B7C-B5B4-260FC10CC2A2.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Draw zone_0_9F1F9897-F492-4353-9380-7DEF789BC910.png",
+        "timestamp" : 1798123186.684
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "0B7A0C20-3E89-4CF2-9DAA-18B96A90431F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Stop drawing tracks_0_D521FF8B-C1A2-48CA-9D7C-EE01EB47DD77.png",
+        "timestamp" : 1798123183.046
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E26DEE04-6ACF-471E-B7E6-7BD934AE9CB9.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Draw tracks_0_44F46AFA-5584-422B-BC9C-346BEB59A279.png",
+        "timestamp" : 1798123179.241
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "527D3016-C60D-4716-AE87-71D70B6289A0.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Delete_0_0F831628-8B66-4EB9-AA8B-FCF75D19BBBA.png",
+        "timestamp" : 1798123171.682
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "3168CCE6-3D08-45E7-92D1-41EEF2EE33BD.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Flip_0_2279A69D-A8F5-442D-B54A-1D654816012E.png",
+        "timestamp" : 1798123165.899
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "49EF53E5-1B50-4DE6-80EB-AF38B0C63502.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Reference and value_0_4BAB17DE-4FFF-47F7-BF98-488F9B828E84.png",
+        "timestamp" : 1798123159.71
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "AB6E2AFC-0F42-45B1-86DF-E1634B672746.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Redo_0_28F30C53-C779-400B-9753-6071E2146776.png",
+        "timestamp" : 1798123153.304
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "81F52AC4-C96A-4A4E-A5B9-412CE73305A4.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Undo_0_95CE7F53-CAC6-4039-9ACA-9A8D5B251470.png",
+        "timestamp" : 1798123149.325
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testBoardTools()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testBoardTools"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "5810E85D-AAA6-49DE-8015-823B8AEC5E62.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "calculator_0_F4DEFCBB-D1AE-476E-B53C-D0ED80067F28.png",
+        "timestamp" : 1798123260.058
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "9D395333-38B3-41D5-A8FE-B91914ACB697.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Track width_0_21F23AFA-5304-44A7-8D3B-A5AAB6E2EEA8.png",
+        "timestamp" : 1798123249.503
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "B6066AB3-0507-4C6B-9FC9-ADC1FDB54304.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Calculators_0_4E0AAB4A-F61A-441D-B044-4E10716FF8A0.png",
+        "timestamp" : 1798123244.95
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testCalculators()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testCalculators"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "786B2F22-0D5C-4A10-BC3B-8625C6B4D030.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "drawn_0_BFCF6BB3-937A-4290-BC8E-ECF3DA6CABC2.png",
+        "timestamp" : 1798123311.26
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E268D7C6-DB1D-4E19-8ACB-10477ABB4CD5.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "empty_0_DAC828E2-8FEF-4F97-B965-69EB4A136592.png",
+        "timestamp" : 1798123301.548
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testEmptyFootprint()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testEmptyFootprint"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "1C7839B7-46DF-4C68-8096-EB3F9B6B088D.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "drawn_0_4A254DAE-02C2-4DF3-A09D-2108C470262F.png",
+        "timestamp" : 1798123355.845
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "B5AFE81F-0066-49A8-B7F6-05A0D6EADE71.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "empty_0_91A922CB-EEF9-468A-B4CF-565CE1960535.png",
+        "timestamp" : 1798123345.84
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testEmptySymbol()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testEmptySymbol"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "7B3F2340-9331-4DCC-A138-44D386D4E97B.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "placed_0_06FA37C9-D386-4A9E-B3AB-4900398AFADB.png",
+        "timestamp" : 1798123405.245
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "93B3DDB6-19EF-454A-BE58-FE54F0809C9F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "library_0_A81912F4-2A96-4D69-B55E-DEA4D80334DD.png",
+        "timestamp" : 1798123401.3
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "92EBA625-05E2-491D-B6F0-508D37395184.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add footprint_0_17B2349D-460A-40A2-941E-AD041C973A7F.png",
+        "timestamp" : 1798123398.884
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "1764546E-484A-4D05-A85B-F0EEC40037A0.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "board-only_0_100747AD-CB15-4C90-BB24-DDE7A66AB5F1.png",
+        "timestamp" : 1798123389.237
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "673781DF-2320-4559-AE31-BD0A1409EF19.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "New project_0_D56E1B1F-0A38-49BA-8C2B-C0BF4058ABB7.png",
+        "timestamp" : 1798123384.172
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testNewBoard()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testNewBoard"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "7C633856-941B-4BB3-8FA7-0FD468466EE0.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "new-project-saved_0_FCA086A8-0AA1-4E0F-B042-5926A3F65FD3.png",
+        "timestamp" : 1798123573.24
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "DF13BA60-C3B8-451F-A9A3-5CBF9FB98AB6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "new-project-asks_0_4790DFCF-08A2-409A-A0B8-9A7412D63787.png",
+        "timestamp" : 1798123569.978
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "AB216B18-C637-42DD-87CA-D1FCD713C4EB.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Save_0_0E78D925-7FA3-4CA9-8793-B18DF9C7FF43.png",
+        "timestamp" : 1798123567.66
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "255E0336-3815-4313-B27C-DF0AD802D484.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "fabrication_0_4E2256AA-9C18-46D7-80B4-E8FE76021D2C.png",
+        "timestamp" : 1798123561.42
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "FCEF6774-414B-4A51-9E31-7791F95DDF66.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Update PCB_0_B6B5B9A9-8D97-41D2-B65E-F0668642642C.png",
+        "timestamp" : 1798123548.663
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "803E9DFE-E3F7-4B4E-8615-CD3AF4268CCB.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "changes_0_6A092B6E-C903-4149-92E4-166189E5D92F.png",
+        "timestamp" : 1798123544.717
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "72F0255C-171B-45F3-BB90-34FF6172E642.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Continue_0_C726D720-2E55-4EC0-BCAC-401D00F84955.png",
+        "timestamp" : 1798123543.279
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "890EA30D-8BF9-4D5A-BBAA-569E38BC3E2E.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "board-start_0_0E1E0C97-0A27-41E2-892F-070D133C1A72.png",
+        "timestamp" : 1798123539.359
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "97CF9960-65E1-4F8D-9DBC-34B97DB93337.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "wire_0_23573800-D600-4E75-9CB5-2118F630D5EE.png",
+        "timestamp" : 1798123533.754
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "48FBADE7-4564-47C7-9463-7CF0B2260541.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Draw wire_0_786BF4B8-F5E2-4DC9-B223-1C7A1643F8F0.png",
+        "timestamp" : 1798123530.727
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "8FEC003D-3982-4F86-9166-67B08AF47415.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "two-parts_0_8CF8BAE3-007E-4FAB-B7D8-92A89A801671.png",
+        "timestamp" : 1798123526.97
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "F9FA6306-A910-40A8-BEC7-82452489E1E6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose LED_D5_0_239803D3-2679-427B-A2E6-7BB30A89D7BD.0mm",
+        "timestamp" : 1798123521.089
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E23E1E04-4FDE-409A-BFE4-D329085584CB.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose footprint LED_D5_0_B99C3AB7-7CA7-4602-8CE3-D3B622EB24BD.0mm",
+        "timestamp" : 1798123516.331
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "131D4431-CB3E-4D9C-862F-721333287B94.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose from library_0_C236B3A1-5A52-4AFE-AEAA-DA7C56AC3EFF.png",
+        "timestamp" : 1798123508.357
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "4AF55468-0059-477F-B15A-B4AB5488BD2C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose footprint for D2_0_804AC100-F26A-4ADE-A63E-A94C2941F65B.png",
+        "timestamp" : 1798123503.794
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "69717947-8AB3-411F-A377-8AE3EFDD48BF.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Place LED_0_E2712595-C9AA-4231-9464-F4CB0428610C.png",
+        "timestamp" : 1798123499.86
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "168A4CD7-C806-4F0E-8729-539637EE5173.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add symbol LED_0_2F86B1ED-B345-421B-84C0-D318F49C68C7.png",
+        "timestamp" : 1798123494.887
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "275871AE-F3A2-4C32-85F6-547C9217A23F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add symbol for D2_0_5BC03BAB-40A7-411D-9A7B-7D4027051E2C.png",
+        "timestamp" : 1798123487.877
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "21BC1789-2CC2-4B90-9D0E-289D10AF1D8C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add_0_F39EE9CE-42BE-4FCC-9CEA-9A60E8F48E5F.png",
+        "timestamp" : 1798123481.869
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "4C43F5A2-797F-4290-ABB5-B51CB0901819.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose LED_D5_0_1729287D-54B4-4526-B3AF-D52DA66F8F56.0mm",
+        "timestamp" : 1798123474.091
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "65F5F4E6-5162-45BC-A4E6-C4FCF6ECEA96.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose footprint LED_D5_0_672348F7-B871-46AB-ADD5-B7A199A289C6.0mm",
+        "timestamp" : 1798123468.827
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "D2B7C8D1-02D5-4160-A75A-E5074AB07845.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose from library_0_624A1E96-6F1D-4A81-8258-AB61885C5ED5.png",
+        "timestamp" : 1798123460.786
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "CE0BC8E8-2B95-42CF-A7B9-0BAEF291205C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Choose footprint for D1_0_0A03FA4C-7436-47D6-A48B-D16321126118.png",
+        "timestamp" : 1798123456.445
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "16D15A4D-DB31-499F-8AEA-7FBBFA152A37.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Place LED_0_D1359A1A-924D-4EF9-A857-C971BE58AE14.png",
+        "timestamp" : 1798123452.424
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "EEEBBF99-4B9D-4446-BE2C-0F67AF0A9CCD.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add symbol LED_0_0CEFC60B-1A81-4983-98ED-A8DA776C4A7B.png",
+        "timestamp" : 1798123447.298
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "9043B38A-E37C-4BB4-BF63-A4EE47C3BD8E.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add symbol for D1_0_B0A25A4A-7EAC-4A57-9A59-F81D14EF6BB0.png",
+        "timestamp" : 1798123439.892
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "76956100-2E09-45DF-AF9F-BDE4E802EBA9.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Create_0_3EB1BCE5-5C3B-4D6A-AFB1-F9B55B82A313.png",
+        "timestamp" : 1798123434.136
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "84E1C5E2-F6B4-4F67-844A-83FB740322AC.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "New project_0_B74EA7B4-A3BC-4555-925E-83E6E70ED1F9.png",
+        "timestamp" : 1798123426.373
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testNewProject()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testNewProject"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E2EFF23F-2F68-4120-B0DD-7862C0C4DD96.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "More_0_08D84A5F-8476-4C18-9B72-DD13D4FDF1B0.png",
+        "timestamp" : 1798123606.362
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "D1493E50-10CC-418F-87A7-9E2A61E44A05.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "page-settings_0_A213E9C6-C3AA-42E8-ACA4-AD0614129068.png",
+        "timestamp" : 1798123599.457
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testPageSettings()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testPageSettings"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "51DAA5FD-08CF-4E5E-B5DB-3F70B05ACCFD.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "new-part_0_79C9C247-C601-4B40-AFEE-780E9687BF6D.png",
+        "timestamp" : 1798123635.388
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testPartFromDimensions()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testPartFromDimensions"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "45D54565-7E6B-4013-BFAA-332AB553C532.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "picture-placed_0_9792AA56-C32D-4A0B-AD9A-DFA9F3B82200.png",
+        "timestamp" : 1798123682.066
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "2B684674-1274-45BA-99FC-77EF4D834CF9.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "picture-wider_0_04F4F973-2B8A-4773-80BF-A9189451168B.png",
+        "timestamp" : 1798123676.772
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testPicture()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testPicture"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "F4C3C9D8-B119-4C34-B362-E16EC892A440.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Finish editing_0_D255CFAD-ABA6-4763-9EF4-E9215A7A8467.png",
+        "timestamp" : 1798123743.806
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "82D005B8-08CB-472C-8453-9A0BED12D020.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Draw wire_0_6FABB7F2-A258-43C4-9FE1-E60746FBD3D0.png",
+        "timestamp" : 1798123739.423
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "8B9FF6A6-5E66-4893-92C2-2BDC3002973A.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Annotate_0_18205FEE-6193-4522-AE84-CC51F152620B.png",
+        "timestamp" : 1798123735.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "35608819-67E1-4F20-8911-246F841C8E46.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add label_0_599AD68C-012C-4849-B68C-AC666B2F41F1.png",
+        "timestamp" : 1798123731.591
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "110C4DAA-085A-4D01-A2D2-F17C84F23709.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add again_0_381E1691-69B9-4C04-B53C-453F0C377C30.png",
+        "timestamp" : 1798123728.476
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "A1C1D176-E9D4-4143-AE7B-04C5A80AAB47.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add symbol_0_36D06DAE-F388-42C6-B92F-9E4051FA29D3.png",
+        "timestamp" : 1798123720.644
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E9B5CEB6-08BE-4FC0-A457-5ECE74C40560.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add_0_ADA5ADF0-29F3-4708-9382-013E15BC67E4.png",
+        "timestamp" : 1798123713.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "6CD579C0-C6A4-43AA-B5BB-60477CBE5F49.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Redo_0_CBD9A4D8-D460-419D-AA99-0569786611B8.png",
+        "timestamp" : 1798123708.071
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "51E996DE-EC7B-4C3A-A253-89713FBFF504.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Undo_0_E0B85DA1-2D78-4B6B-8BB3-C694C408B55B.png",
+        "timestamp" : 1798123704.479
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testSchematicTools()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testSchematicTools"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "C2BD93C5-0692-47B6-B56F-CE3FD8CA0D47.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Draw bus_0_6E73300A-357D-489C-B25C-FDE54E60F1C1.png",
+        "timestamp" : 1798123824.96
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "941A4726-7561-4140-8C00-719BC561D19C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add again_0_E8E4B894-068C-4FE7-A4EF-882AD2E5ABDC.png",
+        "timestamp" : 1798123821.736
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "A7FDDD38-37AE-4553-9678-ABD5CE439206.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Take D7 out_0_8069F710-8DF2-4440-9384-BF0CE71F236A.png",
+        "timestamp" : 1798123817.865
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "D87C6D3F-527B-41A7-A0BA-865F192C7B42.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Take nets out_0_BF159B17-8E24-459E-8035-0E9E09DCE552.png",
+        "timestamp" : 1798123811.677
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "1A3DD2AB-358F-4585-93C6-BE8BFE0831C6.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "parent-sheet_0_FE93D2F3-4C8B-4F5F-BBE4-1B66628EDA6A.png",
+        "timestamp" : 1798123791.981
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "4AAA61CC-528F-4387-9592-38394D35A486.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Open sheet_0_1550B580-7867-46A8-A8D8-57B8B0051234.png",
+        "timestamp" : 1798123786.564
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E425E672-8BD8-4EA5-B7B3-C6E5D2B0D2B0.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Rename_0_7625C8FC-6CBC-43A4-910F-A36F9DD30328.png",
+        "timestamp" : 1798123780.786
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "5DCB4083-B78C-409B-8F05-500C8172298C.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add the sheet_0_2B0DEC75-755A-4E6C-A8F6-05C821C9D361.png",
+        "timestamp" : 1798123776.284
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "B3167EDD-79F5-476B-821E-A51199574BA7.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Add_0_ED2E8E1C-3381-4F9F-AEB5-8AD7B4C2124F.png",
+        "timestamp" : 1798123764.742
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testSheetsAndBuses()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testSheetsAndBuses"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "F8089A15-9090-437C-9887-6335F67E1C2A.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "upright_0_2561D881-FD8F-4FB7-8A28-2F4F0E8781DE.png",
+        "timestamp" : 1798123851.778
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "5E41C341-9CFF-4CDF-A30B-3C48795B7728.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "sideways_0_5A7176D1-A30C-4ED1-B149-8F5EDA5B88DD.png",
+        "timestamp" : 1798123847.07
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testSideways()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testSideways"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "46734B10-3544-451A-9D04-EC1E338BB6CE.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Help_0_200C6BCA-A3F3-4058-9D04-74B828F4A11D.png",
+        "timestamp" : 1798123929.449
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "DA187E19-70FE-4A7E-8678-35D0AFBF2A7F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "New project_0_30618F7F-E7CB-4BC1-99A3-B47754114EB8.png",
+        "timestamp" : 1798123911.598
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "3E85C6F9-B5BD-439B-BB7A-302F9860A996.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Projects and locations_0_55A98E3F-96E0-44C2-B0AA-1DCD259805A9.png",
+        "timestamp" : 1798123890.593
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "AF951338-305F-4599-B4DA-D9513BE1C04F.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "start_0_C4BEE93C-70B3-4D08-ABD8-A262CEE7B27D.png",
+        "timestamp" : 1798123883.248
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testStartScreen()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testStartScreen"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "1E3B1F14-E49D-4D90-9F08-D34B1A7C5E91.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Change values_0_A1EB304D-1156-428D-878C-D88BE479F430.png",
+        "timestamp" : 1798124027.268
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "E2C591AB-E51E-4D21-9EAB-0724E80A2B10.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Current density_0_D1923D4E-801C-4527-83EA-FAB6E7B101FA.png",
+        "timestamp" : 1798124023.551
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "9A463355-32E5-4CDB-B74F-6190772D1777.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "Calculate_0_DBB6E674-FECB-489D-8CC1-0D31406F9009.png",
+        "timestamp" : 1798124018.332
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "4274A68D-72E4-4858-AC3B-3C501186BA69",
+        "deviceName" : "iPad mini (A20 Pro)",
+        "exportedFileName" : "21D78CED-6C54-4FDF-95BA-6F69FD39F8D8.png",
+        "isAssociatedWithFailure" : false,
+        "repetitionNumber" : 1,
+        "suggestedHumanReadableName" : "voltage-drop_0_968999D1-CFE1-4DB1-9548-188E78E80DB7.png",
+        "timestamp" : 1798124008.452
+      }
+    ],
+    "testIdentifier" : "ScreenTests/testVoltageDrop()",
+    "testIdentifierURL" : "test://com.apple.xcode/Netloom/NetloomTouchTests/ScreenTests/testVoltageDrop"
+  }
+]
