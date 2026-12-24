@@ -23,6 +23,7 @@
 #include "geom.h"
 #include "shove.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -75,6 +76,7 @@ struct RouteResult
     bool        blocked = false; ///< must not be committed (message says why)
     std::string message;
     int         net = 0;
+    int         partner = 0;     ///< the other net of a pair drawn together (pair_route.h), 0 = one track
     Anchor      start, end;
     std::vector<NewTrack>      tracks;
     std::vector<NewVia>        vias;
@@ -85,6 +87,30 @@ struct RouteResult
 };
 
 RouteResult RoutePencil( const Board& aBoard, const CopperIndex& aIndex, const RouteRequest& aRequest );
+
+// ---- what the pencil and the pair router (pair_route.h) share
+
+/// An end of the path for a stroke: fixed = it has to be there, slack = how far beside it still is on the copper
+struct FitEnd
+{
+    bool   fixed = false;
+    Pt     pos;
+    double slack = 0.0;
+};
+
+/// The clean path for a stroke: horizontal, vertical and 45 degree runs with chamfered corners.
+/// aCount: other nets' copper a candidate touches and comes too close to. Fewer than 2 points: too short.
+Path FitStroke( const Path& aStroke, double aTolerance, const FitEnd& aStart, const FitEnd& aEnd, double aWidth,
+                const std::function<void( const Path&, int&, int& )>& aCount );
+
+/// Copper to begin or end on; aOtherSidePad: a pad there is only on another layer.
+Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPos, int aLayer, double aReach,
+                   bool& aOtherSidePad );
+
+/// Fill conflicts, shorts, tooClose, blocked and the message from the result's tracks and vias.
+/// aMoved: per board track, pushed aside. aPairGap: what the nets of a pair keep between them.
+void MarkConflicts( const Board& aBoard, const CopperIndex& aIndex, double aClearance, double aPairGap,
+                    const std::vector<char>& aMoved, const std::string& aShoveMessage, RouteResult& aResult );
 
 /// Ramer-Douglas-Peucker simplification (indices of kept points, first and last included).
 std::vector<size_t> SimplifyPath( const Path& aPts, double aTolerance );

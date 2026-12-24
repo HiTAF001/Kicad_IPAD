@@ -334,7 +334,10 @@ def start_screen():
     if tap("New part", "Empty footprint"):
         tap("Cancel", "Open files", "cancel the new part")
 
-    if tap("Projects and locations", "Link a folder"):
+    if tap("Projects and locations", "Done"):
+        if reach("Link a folder") is None:  # below what was opened lately
+            note("no folder can be linked", bad=True)
+
         tap("Done", "Open files", "close the locations")
 
     if tap("Help", "Pinch"):
