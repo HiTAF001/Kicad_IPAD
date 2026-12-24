@@ -39,6 +39,7 @@
 #include "document.h"
 #include "edit.h"
 #include "geom.h"
+#include "pair_route.h"
 #include "route.h"
 #include "tune.h"
 #include "sexpr.h"
@@ -2321,9 +2322,10 @@ extern "C" int32_t kp_edit_add_via( kp_doc* doc, const kp_board* board, double x
 }
 
 
-extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count, int32_t slot,
-                                     double width, double tolerance, double snap_radius, double via_size,
-                                     double via_drill, double clearance, int32_t shove )
+/// gap > 0: both tracks of a pair
+static kp_route* buildRoute( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
+                             double gap, double tolerance, double snap_radius, double via_size, double via_drill,
+                             double clearance, int32_t shove )
 {
     if( !board || !xy || point_count < 1 )
         return nullptr;
@@ -2349,7 +2351,8 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
         req.viaDrill = via_drill;
         req.clearance = clearance;
         req.shove = shove != 0;
-        r->result = kp::RoutePencil( board->board, board->Copper(), req );
+        r->result = gap > 0 ? kp::RoutePair( board->board, board->Copper(), req, gap )
+                            : kp::RoutePencil( board->board, board->Copper(), req );
         r->board = board;
         r->boardState = board->docState;
 
@@ -2373,11 +2376,16 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
             r->shovedOld.insert( r->shovedOld.end(), l.tracks.begin(), l.tracks.end() );
         }
 
-        if( !r->result.tracks.empty() )
+        // the ends of each run of joined tracks
+        for( size_t i = 0; i < r->result.tracks.size(); ++i )
         {
-            const kp::Pt& a = r->result.tracks.front().start;
-            const kp::Pt& b = r->result.tracks.back().end;
-            r->anchors = { (float) a.x, (float) a.y, (float) b.x, (float) b.y };
+            const auto& t = r->result.tracks;
+
+            if( i == 0 || t[i].net != t[i - 1].net )
+                r->anchors.insert( r->anchors.end(), { (float) t[i].start.x, (float) t[i].start.y } );
+
+            if( i + 1 == t.size() || t[i].net != t[i + 1].net )
+                r->anchors.insert( r->anchors.end(), { (float) t[i].end.x, (float) t[i].end.y } );
         }
     }
     catch( const std::exception& e )
@@ -2387,6 +2395,22 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
     }
 
     return r;
+}
+
+extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count, int32_t slot,
+                                     double width, double tolerance, double snap_radius, double via_size,
+                                     double via_drill, double clearance, int32_t shove )
+{
+    return buildRoute( board, xy, point_count, slot, width, 0.0, tolerance, snap_radius, via_size, via_drill, clearance,
+                       shove );
+}
+
+extern "C" kp_route* kp_route_build_pair( kp_board* board, const float* xy, int32_t point_count, int32_t slot,
+                                          double width, double gap, double tolerance, double snap_radius,
+                                          double via_size, double via_drill, double clearance, int32_t shove )
+{
+    return buildRoute( board, xy, point_count, slot, width, std::max( gap, 0.001 ), tolerance, snap_radius, via_size,
+                       via_drill, clearance, shove );
 }
 
 
@@ -2423,8 +2447,12 @@ extern "C" void kp_route_get_info( const kp_route* route, kp_route_info* out )
     out->conflict_count = (int32_t) r.conflicts.size();
 
     for( const kp::NewTrack& t : r.tracks )
-        out->length += std::hypot( t.end.x - t.start.x, t.end.y - t.start.y );
+    {
+        double& sum = r.partner > 0 && t.net == r.partner ? out->partner_length : out->length;
+        sum += std::hypot( t.end.x - t.start.x, t.end.y - t.start.y );
+    }
 
+    out->partner = r.partner;
     out->shoved_lines = (int32_t) r.shoved.size();
     out->shoved_tracks = (int32_t) route->shovedOld.size();
 }
@@ -2509,9 +2537,16 @@ extern "C" int32_t kp_edit_add_route( kp_doc* doc, const kp_board* board, const 
     return runEdit( doc, board, error, error_size,
                     [&]( kp::EditTarget& t, std::string& err )
                     {
-                        std::string label = route->result.net > 0
-                                                    ? kp::TrF( "Draw track ({0})", { kp::DisplayNetName( board->board.nets[(size_t) route->result.net] ) } )
-                                                    : std::string( kp::Tr( "Draw track" ) );
+                        const auto& nets = board->board.nets;
+                        const int   net = route->result.net, partner = route->result.partner;
+                        std::string label = kp::Tr( "Draw track" );
+
+                        if( partner > 0 )
+                            label = kp::TrF( "Draw pair ({0}, {1})", { kp::DisplayNetName( nets[(size_t) net] ),
+                                                                       kp::DisplayNetName( nets[(size_t) partner] ) } );
+                        else if( net > 0 )
+                            label = kp::TrF( "Draw track ({0})", { kp::DisplayNetName( nets[(size_t) net] ) } );
+
                         std::vector<kp::NewTrack> tracks = route->result.tracks;
 
                         for( const kp::ShovedLine& l : route->result.shoved )

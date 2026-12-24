@@ -1764,11 +1764,13 @@ static int cmdEdit( int argc, char** argv )
             printf( "addvia %s,%s %s: %s %s\n", argv[i], argv[i + 1], argv[i + 4], ok ? "ok" : "FAILED", err );
             i += 5;
         }
-        else if( ( op == "route" || op == "shove" ) && i + 2 < argc + 0 )
+        else if( ( op == "route" || op == "shove" || op == "pair" ) && i + 2 < argc + 0 )
         {
             // route LAYER WIDTH N x0 y0 ... (pencil stroke, N points), committed unless blocked
             // shove LAYER WIDTH CLEARANCE N x0 y0 ... (the same, pushing other nets' tracks aside)
-            bool        push = op == "shove";
+            // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too)
+            bool        pair = op == "pair";
+            bool        push = op == "shove" || pair;
             const char* layerName = argv[i];
             int         slot = -1;
 
@@ -1779,6 +1781,8 @@ static int cmdEdit( int argc, char** argv )
             }
 
             double             width = atof( argv[i + 1] );
+            double             gap = pair && i + 4 < argc ? atof( argv[i + 2] ) : 0.0;
+            i += pair ? 1 : 0;
             double             clearance = push && i + 3 < argc ? atof( argv[i + 2] ) : 0.2;
             int                n = push ? ( i + 3 < argc ? atoi( argv[i + 3] ) : 0 ) : atoi( argv[i + 2] );
             std::vector<float> xy;
@@ -1787,8 +1791,11 @@ static int cmdEdit( int argc, char** argv )
             for( int k = 0; k < 2 * n && i < argc; ++k )
                 xy.push_back( (float) atof( argv[i++] ) );
 
-            kp_route* r = kp_route_build( b, xy.data(), (int32_t) xy.size() / 2, slot, width, 0.3, 0.5, 0.6, 0.3,
-                                          clearance, push ? 1 : 0 );
+            const int32_t points = (int32_t) xy.size() / 2;
+            kp_route*     r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, 0.6, 0.3,
+                                                          clearance, 1 )
+                                   : kp_route_build( b, xy.data(), points, slot, width, 0.3, 0.5, 0.6, 0.3, clearance,
+                                                     push ? 1 : 0 );
             kp_route_info info;
             kp_route_get_info( r, &info );
             static const char* kinds[] = { "none", "pad", "via", "track-end", "track-mid" };
@@ -1799,6 +1806,11 @@ static int cmdEdit( int argc, char** argv )
                     info.start_via ? "+via" : "", kinds[info.end_kind], info.end_via ? "+via" : "",
                     info.track_count, info.via_count, info.length, info.shorts, info.too_close, info.shoved_lines,
                     info.shoved_tracks, kp_route_message( r ) );
+
+            if( info.partner > 0 )
+                printf( "  pair %s + %s gap=%g: %.6f and %.6f mm\n", kp_board_net_name( b, info.net ),
+                        kp_board_net_name( b, info.partner ), gap, info.length, info.partner_length );
+
             size_t       cnt = 0;
             const float* t = kp_route_tracks( r, &cnt );
 
@@ -8124,7 +8136,7 @@ int main( int argc, char** argv )
                      "             addtext X Y KEY=VALUE ... | settext INDEX KEY=VALUE ... |\n"
                      "             addshape line|rect|circle|arc|poly N X0 Y0 ... KEY=VALUE ... | setshape INDEX KEY=VALUE ... |\n"
                      "             (keys: text layer w h th angle ha va bold italic mirror knockout visible; layer width fill)\n"
-                     "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... |\n"
+                     "             route LAYER W N X0 Y0 ... | shove LAYER W CLEARANCE N X0 Y0 ... | pair LAYER W GAP CLEARANCE N X0 Y0 ... |\n"
                      "             zone NET LAYERS N X0 Y0 ... | zoneset INDEX KEY=VALUE ... | zoneoutline INDEX N X0 Y0 ... |\n"
                      "             undo | redo)\n"
                      "  kpcli newproject <folder> <name>\n"

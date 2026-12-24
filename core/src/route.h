@@ -107,6 +107,9 @@ Path FitStroke( const Path& aStroke, double aTolerance, const FitEnd& aStart, co
 Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPos, int aLayer, double aReach,
                    bool& aOtherSidePad );
 
+/// Where a track ends on a pad: the middle of its copper.
+Pt PadCentre( const Board& aBoard, const Pad& aPad, int aLayer );
+
 /// Fill conflicts, shorts, tooClose, blocked and the message from the result's tracks and vias.
 /// aMoved: per board track, pushed aside. aPairGap: what the nets of a pair keep between them.
 void MarkConflicts( const Board& aBoard, const CopperIndex& aIndex, double aClearance, double aPairGap,

@@ -30,6 +30,7 @@ add_library( kpcore STATIC
     core/src/fab.cpp
     core/src/pdf.cpp
     core/src/route.cpp
+    core/src/pair_route.cpp
     core/src/tune.cpp
     core/src/shove.cpp
     core/src/gerber.cpp

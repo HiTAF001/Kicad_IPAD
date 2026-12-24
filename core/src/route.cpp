@@ -994,6 +994,9 @@ void MarkConflicts( const Board& b, const CopperIndex& idx, double aClearance, d
 }
 
 
+Pt PadCentre( const Board& aBoard, const Pad& aPad, int aLayer ) { return padCentre( aBoard, aPad, aLayer ); }
+
+
 Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPos, int aLayer, double aReach,
                    bool& aOtherSidePad )
 {
