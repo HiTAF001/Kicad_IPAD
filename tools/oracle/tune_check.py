@@ -133,14 +133,15 @@ def random_tracks(args, source, work):
         more = round(rng.choice([0.05, 0.4, 1.3, 3.7, 8.0, 20.0]) * rng.uniform(0.8, 1.2), 4)
         extra = ["tuneopt", "0.3", "1.2", "0.7", str(rng.choice([80, 100, 50, 0])), str(args.side)] if args.side else []
         r = run(args.kpcli, "edit", cur, cur + ".new", *extra, "tune", str(track[1]), "+%g" % more)
-        said = re.search(r"-> ([\d.]+) mm .* reached=(\d)", r.stdout)
+        said = re.search(r": ([\d.]+) -> ([\d.]+) mm .* reached=(\d)", r.stdout)
 
         if not said or ": ok" not in r.stdout:
             none += 1
             continue
 
         os.replace(cur + ".new", cur)
-        wanted[net] = length0[net] + more * 1e6 if said.group(2) == "1" else float(said.group(1)) * 1e6
+        # kpcli counts as KiCad's length rules do (pads, vias), so compare what was added
+        wanted[net] = length0[net] + (more if said.group(3) == "1" else float(said.group(2)) - float(said.group(1))) * 1e6
 
     board, length1, loose1 = measure(cur)
 

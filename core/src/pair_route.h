@@ -17,14 +17,17 @@
 #ifndef NETLOOM_PAIR_ROUTE_H
 #define NETLOOM_PAIR_ROUTE_H
 
+#include "drc.h"
 #include "route.h"
 
 namespace kp
 {
 
 /// Both tracks of the pair the stroke begins (or ends) on, aRequest.width wide and aGap apart.
-/// The result's net is the one whose copper is start and end, partner the other one.
-RouteResult RoutePair( const Board& aBoard, const CopperIndex& aIndex, const RouteRequest& aRequest, double aGap );
+/// The result's net is the one whose copper is start and end, partner the other one. Of aRules (may be null)
+/// is what the request leaves open for the net class: a width or gap of 0, a clearance below 0.
+RouteResult RoutePair( const Board& aBoard, const CopperIndex& aIndex, const RouteRequest& aRequest, double aGap,
+                       const DesignRules* aRules = nullptr );
 
 /// The polyline at aDistance to the left (y down: to the right on the screen) of aLine with mitred
 /// corners. False if a corner is too sharp or a segment too short for it.

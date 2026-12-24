@@ -397,8 +397,10 @@ bool OffsetLine( const Path& aLine, double aDistance, Path& aOut )
 }
 
 
-RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteRequest& req, double aGap )
+RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteRequest& aRequest, double aGap,
+                       const DesignRules* aRules )
 {
+    RouteRequest req = aRequest;
     RouteResult R;
 
     if( req.layer < 0 || req.layer >= (int) b.layers.size() || b.layers[(size_t) req.layer].kind != LayerKind::COPPER )
@@ -411,14 +413,13 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
     raw.erase( std::unique( raw.begin(), raw.end(), []( const Pt& p, const Pt& q ) { return len( p - q ) < 1e-4; } ),
                raw.end() );
 
-    const double pitch = req.width + aGap, clearance = std::max( 0.0, req.clearance );
     const double reach = std::max( req.snapRadius, 0.0 );
     double       drawn = 0.0;
 
     for( size_t i = 0; i + 1 < raw.size(); ++i )
         drawn += len( raw[i + 1] - raw[i] );
 
-    if( raw.size() < 2 || req.width <= 0 || aGap <= 0 || drawn < std::max( pitch, 0.05 ) )
+    if( raw.size() < 2 || drawn < 0.05 )
     {
         R.message = Tr( "The stroke is too short" );
         return R;
@@ -453,9 +454,29 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
         return R;
     }
 
-    const int net = start.a.net, other = start.b.net;
+    const int          net = start.a.net, other = start.b.net;
+    const NetClassRule standard, &sizes = aRules ? aRules->ClassOf( net ) : standard;
+
+    if( req.width <= 0 )
+        req.width = sizes.diffPairWidth > 0 ? sizes.diffPairWidth : sizes.trackWidth;
+
+    if( aGap <= 0 )
+        aGap = sizes.diffPairGap > 0 ? sizes.diffPairGap : sizes.clearance;
+
+    if( req.clearance < 0 )
+        req.clearance = std::max( sizes.clearance, aRules ? aRules->minClearance : 0.0 );
+
+    const double pitch = req.width + aGap, clearance = req.clearance;
     R.net = net;
     R.partner = other;
+    R.width = req.width;
+    R.gap = aGap;
+
+    if( drawn < pitch )
+    {
+        R.message = Tr( "The stroke is too short" );
+        return R;
+    }
 
     auto addTracks = [&]( Path aLine, int aLayer, int aNet, double aWidth )
     {

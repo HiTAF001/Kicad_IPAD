@@ -1,0 +1,12 @@
+{
+  "board": { "design_settings": { "rules": { "min_clearance": 0.1 } } },
+  "meta": { "filename": "corner.kicad_pro", "version": 3 },
+  "net_settings": {
+    "classes": [
+      { "name": "Default", "clearance": 0.2, "track_width": 0.25, "diff_pair_width": 0.2, "diff_pair_gap": 0.25 },
+      { "name": "USB", "clearance": 0.15, "track_width": 0.2, "diff_pair_width": 0.15, "diff_pair_gap": 0.18, "priority": 0 }
+    ],
+    "netclass_patterns": [ { "netclass": "USB", "pattern": "USB_*" } ],
+    "meta": { "version": 4 }
+  }
+}

@@ -77,6 +77,7 @@ struct kp_board
     kp_item     rangeKey { -1, -1, -1, -1, -1 };
     int32_t     rangeWholeNet = -1;
     std::vector<float> airwires;   // x1,y1,x2,y2 per airwire
+    std::unique_ptr<kp::DesignRules> pairRules; // kp_board_set_rules
     std::vector<std::string> netDisplay; // net names without KiCad escapes (filled on demand)
     std::shared_ptr<const kp::Schematic> sch; // schematic boards: the whole hierarchy
     int                                  sheet = 0;
@@ -2324,7 +2325,7 @@ extern "C" int32_t kp_edit_add_via( kp_doc* doc, const kp_board* board, double x
 
 
 /// gap > 0: both tracks of a pair
-static kp_route* buildRoute( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
+static kp_route* buildRoute( kp_board* board, bool pair, const float* xy, int32_t point_count, int32_t slot, double width,
                              double gap, double tolerance, double snap_radius, double via_size, double via_drill,
                              double clearance, int32_t shove )
 {
@@ -2352,8 +2353,8 @@ static kp_route* buildRoute( kp_board* board, const float* xy, int32_t point_cou
         req.viaDrill = via_drill;
         req.clearance = clearance;
         req.shove = shove != 0;
-        r->result = gap > 0 ? kp::RoutePair( board->board, board->Copper(), req, gap )
-                            : kp::RoutePencil( board->board, board->Copper(), req );
+        r->result = pair ? kp::RoutePair( board->board, board->Copper(), req, gap, board->pairRules.get() )
+                         : kp::RoutePencil( board->board, board->Copper(), req );
         r->board = board;
         r->boardState = board->docState;
 
@@ -2402,7 +2403,7 @@ extern "C" kp_route* kp_route_build( kp_board* board, const float* xy, int32_t p
                                      double width, double tolerance, double snap_radius, double via_size,
                                      double via_drill, double clearance, int32_t shove )
 {
-    return buildRoute( board, xy, point_count, slot, width, 0.0, tolerance, snap_radius, via_size, via_drill, clearance,
+    return buildRoute( board, false, xy, point_count, slot, width, 0.0, tolerance, snap_radius, via_size, via_drill, clearance,
                        shove );
 }
 
@@ -2410,8 +2411,25 @@ extern "C" kp_route* kp_route_build_pair( kp_board* board, const float* xy, int3
                                           double width, double gap, double tolerance, double snap_radius,
                                           double via_size, double via_drill, double clearance, int32_t shove )
 {
-    return buildRoute( board, xy, point_count, slot, width, std::max( gap, 0.001 ), tolerance, snap_radius, via_size,
-                       via_drill, clearance, shove );
+    return buildRoute( board, true, xy, point_count, slot, width, gap, tolerance, snap_radius, via_size, via_drill,
+                       clearance, shove );
+}
+
+
+extern "C" void kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length )
+{
+    if( !board )
+        return;
+
+    try
+    {
+        std::string note;
+        board->pairRules.reset( new kp::DesignRules( kp::ResolveRules( board->board, project_json, project_length, note ) ) );
+    }
+    catch( ... )
+    {
+        board->pairRules.reset();
+    }
 }
 
 
@@ -2437,6 +2455,8 @@ extern "C" void kp_route_get_info( const kp_route* route, kp_route_info* out )
     out->ok = r.ok ? 1 : 0;
     out->blocked = r.blocked ? 1 : 0;
     out->net = r.net;
+    out->width = r.width;
+    out->gap = r.gap;
     out->start_kind = (int32_t) anchorKindOr( r.start );
     out->end_kind = (int32_t) anchorKindOr( r.end );
     out->start_via = r.start.needsVia ? 1 : 0;
@@ -2661,11 +2681,11 @@ struct kp_tuner
     kp::DesignRules            rules;
     std::unique_ptr<kp::Tuner> tuner;
     kp::TuneResult             result;
-    std::vector<float>         path, line;
+    std::vector<float>         path[2], line[2];
 };
 
 
-extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index,
+extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index, int32_t mode,
                                       const char* project_json, size_t project_length, const char* dru,
                                       size_t dru_length, char* error, size_t error_size )
 {
@@ -2679,7 +2699,10 @@ extern "C" kp_tuner* kp_tuner_create( const kp_board* board, int32_t item_type, 
         t->board = board;
         t->boardState = board->docState;
         t->rules = designRules( board, project_json, project_length, dru, dru_length, note );
-        t->tuner.reset( new kp::Tuner( board->board, t->rules, (kp::ItemType) item_type, item_index ) );
+        t->tuner.reset( new kp::Tuner( board->board, t->rules, (kp::ItemType) item_type, item_index,
+                                       mode == KP_TUNE_SKEW   ? kp::TuneMode::SKEW
+                                       : mode == KP_TUNE_PAIR ? kp::TuneMode::PAIR
+                                                              : kp::TuneMode::SINGLE ) );
 
         if( t->tuner->Error().empty() )
             return t.release();
@@ -2714,19 +2737,25 @@ extern "C" void kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out )
 static void keepPlan( kp_tuner* tuner, kp::TuneResult aResult, kp_tune_info* out )
 {
     tuner->result = std::move( aResult );
-    tuner->path.clear();
-    tuner->line.clear();
 
-    for( const kp::Pt& p : tuner->result.path )
-        tuner->path.insert( tuner->path.end(), { (float) p.x, (float) p.y } );
+    auto points = []( const kp::Path& aPath, std::vector<float>& aOut )
+    {
+        aOut.clear();
 
-    for( const kp::Pt& p : tuner->result.baseLine )
-        tuner->line.insert( tuner->line.end(), { (float) p.x, (float) p.y } );
+        for( const kp::Pt& p : aPath )
+            aOut.insert( aOut.end(), { (float) p.x, (float) p.y } );
+    };
+
+    const kp::TuneResult& r = tuner->result;
+    points( r.path, tuner->path[0] );
+    points( r.partnerPath, tuner->path[1] );
+    points( r.baseLine, tuner->line[0] );
+    points( r.mode == kp::TuneMode::PAIR ? r.partnerLine : kp::Path(), tuner->line[1] );
 
     if( out )
     {
-        const kp::TuneResult& r = tuner->result;
-        *out = { r.ok, r.reached, r.net, tuner->tuner->HasPattern(), r.bumps, r.lengthNow, tuner->tuner->LengthStraight(), r.lengthNew };
+        *out = { r.ok, r.reached, r.net, tuner->tuner->HasPattern(), r.bumps, r.lengthNow, tuner->tuner->LengthStraight(),
+                 r.lengthNew, (int32_t) r.mode, r.partner, r.partnerNow, r.partnerNew };
     }
 }
 
@@ -2760,21 +2789,21 @@ extern "C" const char* kp_tuner_message( const kp_tuner* tuner )
 }
 
 
-extern "C" const float* kp_tuner_path( const kp_tuner* tuner, size_t* count )
+extern "C" const float* kp_tuner_path( const kp_tuner* tuner, int32_t second, size_t* count )
 {
     if( count )
-        *count = tuner ? tuner->path.size() : 0;
+        *count = tuner ? tuner->path[second ? 1 : 0].size() : 0;
 
-    return tuner ? tuner->path.data() : nullptr;
+    return tuner ? tuner->path[second ? 1 : 0].data() : nullptr;
 }
 
 
-extern "C" const float* kp_tuner_line( const kp_tuner* tuner, size_t* count )
+extern "C" const float* kp_tuner_line( const kp_tuner* tuner, int32_t second, size_t* count )
 {
     if( count )
-        *count = tuner ? tuner->line.size() : 0;
+        *count = tuner ? tuner->line[second ? 1 : 0].size() : 0;
 
-    return tuner ? tuner->line.data() : nullptr;
+    return tuner ? tuner->line[second ? 1 : 0].data() : nullptr;
 }
 
 
@@ -2805,12 +2834,6 @@ extern "C" int32_t kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const
                         const std::string net = kp::DisplayNetName( board->board.nets[(size_t) tuner->result.net] );
                         return kp::ApplyTune( t, tuner->result, kp::TrF( "Tune length ({0})", { net } ), err );
                     } );
-}
-
-
-extern "C" double kp_board_net_track_length( const kp_board* board, int32_t net )
-{
-    return board ? kp::NetTrackLength( board->board, net ) : 0.0;
 }
 
 

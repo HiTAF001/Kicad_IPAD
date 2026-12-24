@@ -720,6 +720,7 @@
 "stripline" = "Streifenleitung";
 "Delay" = "Laufzeit";
 "Differential pair" = "Differenzpaar";
+"Length difference of the pair" = "Längenunterschied des Paars";
 "(no net)" = "(kein Netz)";
 "All copper ({0})" = "Alle Kupferlagen ({0})";
 "Drill hole (non-plated)" = "Bohrung (nicht durchkontaktiert)";
@@ -735,7 +736,7 @@
 "Through" = "Durchgehend";
 "Annular ring" = "Restring";
 "Track" = "Leiterbahn";
-"Net track length" = "Leiterbahnlänge des Netzes";
+"Net length with vias" = "Netzlänge mit Vias";
 "Start" = "Anfang";
 "End" = "Ende";
 "Arc track" = "Bogenleiterbahn";
@@ -765,7 +766,6 @@
 "Font" = "Schrift";
 "Vias" = "Vias";
 "Tracks" = "Leiterbahnen";
-"Total track length" = "Gesamte Leiterbahnlänge";
 "Copper zones" = "Kupferflächen";
 "Components" = "Bauteile";
 "The picture cannot be read" = "Das Bild ist nicht lesbar";
@@ -979,10 +979,14 @@
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: unbekannte Seite \"{1}\"";
 "Only straight tracks can be tuned" = "Nur gerade Leiterbahnen können angepasst werden";
 "This track has no net" = "Diese Leiterbahn hat kein Netz";
-"Length patterns of differential pairs can only be changed in KiCad" = "Längenmuster von Differenzpaaren lassen sich nur in KiCad ändern";
+"The other track of the pair does not run beside this one" = "Die andere Leiterbahn des Paars verläuft nicht neben dieser";
+"This net is not one of a differential pair" = "Dieses Netz gehört zu keinem Differenzpaar";
+"This is the longer track of the pair. Choose the other one." = "Das ist die längere Leiterbahn des Paars. Wähle die andere.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Die Leiterbahnen dieses Längenmusters wurden von Hand geändert; ändere es in KiCad";
 "The net is already {0} mm long without a pattern" = "Das Netz ist ohne Muster bereits {0} mm lang";
+"Both tracks of the pair are equally long already" = "Beide Leiterbahnen des Paars sind schon gleich lang";
 "There is no room for meanders on this line" = "Auf dieser Linie ist kein Platz für Mäander";
+"One meander makes the pair at least {0} mm longer" = "Ein Mäander verlängert das Paar um mindestens {0} mm";
 "There is room for {0} mm only" = "Der Platz reicht nur für {0} mm";
 "This line has no length pattern" = "Diese Linie hat kein Längenmuster";
 "XML: {0} at line {1}" = "XML: {0} in Zeile {1}";

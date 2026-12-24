@@ -719,6 +719,7 @@ microstrip	microcinta
 stripline	stripline
 Delay	Retardo
 Differential pair	Par diferencial
+Length difference of the pair	Diferencia de longitud del par
 (no net)	(sin red)
 All copper ({0})	Todo el cobre ({0})
 Drill hole (non-plated)	Taladro (no metalizado)
@@ -734,7 +735,7 @@ Micro	Micro
 Through	Pasante
 Annular ring	Anillo
 Track	Pista
-Net track length	Longitud de pista de la red
+Net length with vias	Longitud de la red con vías
 Start	Inicio
 End	Fin
 Arc track	Pista en arco
@@ -764,7 +765,6 @@ Content	Contenido
 Font	Fuente
 Vias	Vías
 Tracks	Pistas
-Total track length	Longitud total de pistas
 Copper zones	Zonas de cobre
 Components	Componentes
 The picture cannot be read	No se puede leer la imagen
@@ -978,10 +978,14 @@ Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: tipo "{1}" desconocido,
 Pin {0}: unknown side "{1}"	Pin {0}: lado "{1}" desconocido
 Only straight tracks can be tuned	Solo se pueden ajustar pistas rectas
 This track has no net	Esta pista no tiene red
-Length patterns of differential pairs can only be changed in KiCad	Los patrones de longitud de pares diferenciales solo se pueden cambiar en KiCad
+The other track of the pair does not run beside this one	La otra pista del par no va junto a esta
+This net is not one of a differential pair	Esta red no pertenece a un par diferencial
+This is the longer track of the pair. Choose the other one.	Esta es la pista más larga del par. Elige la otra.
 The tracks of this length pattern were changed by hand; change it in KiCad	Las pistas de este patrón de longitud se cambiaron a mano; cámbialo en KiCad
 The net is already {0} mm long without a pattern	La red ya mide {0} mm sin patrón
+Both tracks of the pair are equally long already	Las dos pistas del par ya tienen la misma longitud
 There is no room for meanders on this line	No hay espacio para meandros en esta línea
+One meander makes the pair at least {0} mm longer	Un meandro alarga el par al menos {0} mm
 There is room for {0} mm only	Solo hay espacio para {0} mm
 This line has no length pattern	Esta línea no tiene patrón de longitud
 XML: {0} at line {1}	XML: {0} en la línea {1}

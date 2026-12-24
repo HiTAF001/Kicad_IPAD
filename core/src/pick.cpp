@@ -10,6 +10,7 @@
 #include "custom_rules.h"
 #include "i18n.h"
 #include "impedance.h"
+#include "net_length.h"
 #include "tune.h"
 
 #include <unordered_map>
@@ -336,6 +337,10 @@ void addDiffPair( Info& aInfo, const Board& b, int aNet )
         if( b.nets[n] == other )
         {
             aInfo.add( "Differential pair", netName( b, (int) n ) );
+
+            // + = this one is the longer of the two
+            const double more = RoutedLength( b, aNet ).Total() - RoutedLength( b, (int) n ).Total();
+            aInfo.add( "Length difference of the pair", ( more > 0 ? "+" : "" ) + mm( more ) );
             return;
         }
     }
@@ -918,7 +923,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         addLineImpedance( info, b, t.layer, t.width, std::hypot( t.end.x - t.start.x, t.end.y - t.start.y ) );
 
         if( t.net > 0 )
-            info.add( "Net track length", mm( NetTrackLength( b, t.net ) ) );
+            info.add( "Net length with vias", mm( RoutedLength( b, t.net ).Total() ) );
 
         info.add( "Start", xy( t.start ) );
         info.add( "End", xy( t.end ) );
@@ -940,7 +945,7 @@ std::string ItemInfo( const Board& b, const Mesh& m, ItemType type, int idx )
         addLineImpedance( info, b, a.layer, a.width, arcLength( a ) );
 
         if( a.net > 0 )
-            info.add( "Net track length", mm( NetTrackLength( b, a.net ) ) );
+            info.add( "Net length with vias", mm( RoutedLength( b, a.net ).Total() ) );
 
         info.add( "Start", xy( a.start ) );
         info.add( "End", xy( a.end ) );
@@ -1150,7 +1155,7 @@ std::string NetInfo( const Board& b, int net )
     info.add( "Pads", std::to_string( pads ) );
     info.add( "Vias", std::to_string( vias ) );
     info.add( "Tracks", std::to_string( tracks ) );
-    info.add( "Total track length", mm( NetTrackLength( b, net ) ) );
+    info.add( "Net length with vias", mm( RoutedLength( b, net ).Total() ) );
 
     if( zones )
         info.add( "Copper zones", std::to_string( zones ) );

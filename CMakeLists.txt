@@ -661,7 +661,12 @@ add_test( NAME pair_corner
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/corner.kicad_pcb ${CMAKE_BINARY_DIR}/pair_corner.kicad_pcb
                   pair F.Cu 0.2 0.15 0.2 4 5 10 25 10 40 20 40 30 )
 set_tests_properties( pair_corner PROPERTIES PASS_REGULAR_EXPRESSION
-                      "start=pad end=pad .*shorts=0 close=0 .*pair USB_N . USB_P gap=0.15: .*commit: ok.*unconnected 2 -> 0" )
+                      "start=pad end=pad .*shorts=0 close=0 .*pair USB_N . USB_P w=0.2 gap=0.15: .*commit: ok.*unconnected 2 -> 0" )
+add_test( NAME pair_class # width, gap and clearance of the pair's net class
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/corner.kicad_pcb ${CMAKE_BINARY_DIR}/pair_class.kicad_pcb
+                  pair F.Cu 0 0 -1 4 5 10 25 10 40 20 40 30 )
+set_tests_properties( pair_class PROPERTIES PASS_REGULAR_EXPRESSION
+                      "start=pad end=pad .*shorts=0 close=0 .*pair USB_N . USB_P w=0.15 gap=0.18: .*commit: ok.*unconnected 2 -> 0" )
 add_test( NAME pair_crossed
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/crossed.kicad_pcb ${CMAKE_BINARY_DIR}/pair_crossed.kicad_pcb
                   pair F.Cu 0.2 0.15 0.2 4 5 10 25 10 40 20 40 30 )
@@ -694,11 +699,34 @@ set_tests_properties( shove_refused PROPERTIES PASS_REGULAR_EXPRESSION "blocked=
 add_test( NAME tune_meander
           COMMAND kpcli edit ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/tune_meander.kicad_pcb tune 40 +5 untune a0 )
 set_tests_properties( tune_meander PROPERTIES
-                      PASS_REGULAR_EXPRESSION "37.3100 -> 42.3100 .*reached=1.*tune 40: ok.*42.3100 -> 37.3100 .*untune a0: ok" )
+                      PASS_REGULAR_EXPRESSION "37.2040 -> 42.2040 .*reached=1.*tune 40: ok.*42.2040 -> 37.2040 .*untune a0: ok" )
 add_test( NAME tune_no_room
-          COMMAND kpcli edit ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/tune_no_room.kicad_pcb tune 40 +5 tune 100 +12 tune 0 +5 )
+          COMMAND kpcli edit ${NETLOOM_PIC} ${CMAKE_BINARY_DIR}/tune_no_room.kicad_pcb tune 13 +5 tune 40 +5 tune 100 +60 )
 set_tests_properties( tune_no_room PROPERTIES
-                      PASS_REGULAR_EXPRESSION "-> 297.8783 .*reached=0.*tune 100: ok.*tune 0: FAILED There is no room" )
+                      PASS_REGULAR_EXPRESSION "tune 13: FAILED There is no room.*-> 313.3688 .*reached=0.*There is room for 313.368 mm only.*tune 100: ok" )
+
+# YH2, differential pairs (checked against KiCad 10 by tools/oracle/pair_tune_check.py): the shorter track to the length
+# of the other one, both together, less than one meander adds; a pattern whose last track KiCad made one with the plain
+# track after it; one whose items are no chain any more is left alone.
+set( NETLOOM_LENGTH ${CMAKE_SOURCE_DIR}/samples/calc/length )
+add_test( NAME tune_skew
+          COMMAND kpcli edit ${NETLOOM_LENGTH}/length.kicad_pcb ${CMAKE_BINARY_DIR}/tune_skew.kicad_pcb
+                  tuneskew 45 0 untune a1 )
+set_tests_properties( tune_skew PROPERTIES PASS_REGULAR_EXPRESSION
+                      "20.0000 -> 21.0000 .*reached=1.*difference -1.0000 -> -?0.0000 .*tuneskew 45: ok.*21.0000 -> 20.0000 .*untune a1: ok" )
+add_test( NAME tune_pair
+          COMMAND kpcli edit ${NETLOOM_LENGTH}/length.kicad_pcb ${CMAKE_BINARY_DIR}/tune_pair.kicad_pcb
+                  tunepair 45 +3 untune a1 tunepair 58 +0.1 )
+set_tests_properties( tune_pair PROPERTIES PASS_REGULAR_EXPRESSION
+                      "21.0000 -> 24.0000 .*reached=1.*20.0000 -> 23.0000 mm, difference 1.0000 -> 1.0000 .*tunepair 45: ok.*24.0000 -> 21.0000 .*untune a1: ok.*tunepair 58: FAILED One meander makes the pair at least" )
+add_test( NAME tune_merged
+          COMMAND kpcli edit ${NETLOOM_LENGTH}/merged.kicad_pcb ${CMAKE_BINARY_DIR}/tune_merged.kicad_pcb
+                  tuneskew a1 0.5 untune a1 )
+set_tests_properties( tune_merged PROPERTIES PASS_REGULAR_EXPRESSION
+                      "21.0000 -> 21.5000 mm .straight 20.0000.*reached=1.*tuneskew a1: ok.*21.5000 -> 20.0000 .*untune a1: ok.*unconnected 2 -> 2" )
+add_test( NAME tune_broken
+          COMMAND kpcli edit ${NETLOOM_LENGTH}/broken.kicad_pcb ${CMAKE_BINARY_DIR}/tune_broken.kicad_pcb untune a1 )
+set_tests_properties( tune_broken PROPERTIES PASS_REGULAR_EXPRESSION "untune a1: FAILED The tracks of this length pattern" )
 
 # Cross-probing: every footprint with a symbol maps both ways across the schematic hierarchy.
 add_test( NAME cross_probe

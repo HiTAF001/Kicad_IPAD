@@ -719,6 +719,7 @@ microstrip	microstrip
 stripline	stripline
 Delay	Ritardo
 Differential pair	Coppia differenziale
+Length difference of the pair	Differenza di lunghezza della coppia
 (no net)	(nessun net)
 All copper ({0})	Tutto il rame ({0})
 Drill hole (non-plated)	Foro (non metallizzato)
@@ -734,7 +735,7 @@ Micro	Micro
 Through	Passante
 Annular ring	Corona
 Track	Pista
-Net track length	Lunghezza piste del net
+Net length with vias	Lunghezza del net con via
 Start	Inizio
 End	Fine
 Arc track	Pista ad arco
@@ -764,7 +765,6 @@ Content	Contenuto
 Font	Carattere
 Vias	Via
 Tracks	Piste
-Total track length	Lunghezza totale delle piste
 Copper zones	Zone di rame
 Components	Componenti
 The picture cannot be read	L'immagine non è leggibile
@@ -978,10 +978,14 @@ Pin {0}: unknown type "{1}", set to unspecified	Pin {0}: tipo "{1}" sconosciuto,
 Pin {0}: unknown side "{1}"	Pin {0}: lato "{1}" sconosciuto
 Only straight tracks can be tuned	Si possono regolare solo piste diritte
 This track has no net	Questa pista non ha una net
-Length patterns of differential pairs can only be changed in KiCad	I pattern di lunghezza delle coppie differenziali si possono modificare solo in KiCad
+The other track of the pair does not run beside this one	L’altra pista della coppia non corre accanto a questa
+This net is not one of a differential pair	Questo net non fa parte di una coppia differenziale
+This is the longer track of the pair. Choose the other one.	Questa è la pista più lunga della coppia. Scegli l’altra.
 The tracks of this length pattern were changed by hand; change it in KiCad	Le piste di questo pattern di lunghezza sono state modificate a mano; modificalo in KiCad
 The net is already {0} mm long without a pattern	La net è già lunga {0} mm senza pattern
+Both tracks of the pair are equally long already	Le due piste della coppia sono già lunghe uguali
 There is no room for meanders on this line	Non c’è spazio per meandri su questa linea
+One meander makes the pair at least {0} mm longer	Un meandro allunga la coppia di almeno {0} mm
 There is room for {0} mm only	C’è spazio solo per {0} mm
 This line has no length pattern	Questa linea non ha un pattern di lunghezza
 XML: {0} at line {1}	XML: {0} alla riga {1}

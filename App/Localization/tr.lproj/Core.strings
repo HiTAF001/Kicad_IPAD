@@ -720,6 +720,7 @@
 "stripline" = "şerit hat";
 "Delay" = "Gecikme";
 "Differential pair" = "Diferansiyel çift";
+"Length difference of the pair" = "Çiftin uzunluk farkı";
 "(no net)" = "(bağlantısız)";
 "All copper ({0})" = "Tüm bakır ({0})";
 "Drill hole (non-plated)" = "Delik (metalize değil)";
@@ -735,7 +736,7 @@
 "Through" = "Geçişli";
 "Annular ring" = "Halka";
 "Track" = "Pist";
-"Net track length" = "Netin toplam pisti";
+"Net length with vias" = "Net uzunluğu (via dahil)";
 "Start" = "Başlangıç";
 "End" = "Bitiş";
 "Arc track" = "Yay pist";
@@ -765,7 +766,6 @@
 "Font" = "Yazı tipi";
 "Vias" = "Via'lar";
 "Tracks" = "Pistler";
-"Total track length" = "Toplam pist uzunluğu";
 "Copper zones" = "Bakır bölgeler";
 "Components" = "Bağlı elemanlar";
 "The picture cannot be read" = "Resim okunamıyor";
@@ -979,10 +979,14 @@
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: bilinmeyen kenar \"{1}\"";
 "Only straight tracks can be tuned" = "Yalnız düz pistlerin uzunluğu ayarlanabilir";
 "This track has no net" = "Bu pistin neti yok";
-"Length patterns of differential pairs can only be changed in KiCad" = "Diferansiyel çiftlerin uzunluk desenleri yalnız KiCad'de değiştirilebilir";
+"The other track of the pair does not run beside this one" = "Çiftin öbür pisti bunun yanından gitmiyor";
+"This net is not one of a differential pair" = "Bu net bir diferansiyel çifte ait değil";
+"This is the longer track of the pair. Choose the other one." = "Bu, çiftin uzun olan pisti. Öbürünü seç.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Bu uzunluk deseninin pistleri elle değiştirilmiş; KiCad'de değiştir";
 "The net is already {0} mm long without a pattern" = "Net desensiz hâliyle zaten {0} mm uzunluğunda";
+"Both tracks of the pair are equally long already" = "Çiftin iki pisti zaten aynı uzunlukta";
 "There is no room for meanders on this line" = "Bu hatta kıvrım için yer yok";
+"One meander makes the pair at least {0} mm longer" = "Tek bir kıvrım çifti en az {0} mm uzatır";
 "There is room for {0} mm only" = "Yer yalnız {0} mm'ye yetiyor";
 "This line has no length pattern" = "Bu hatta uzunluk deseni yok";
 "XML: {0} at line {1}" = "XML: {1}. satırda {0}";

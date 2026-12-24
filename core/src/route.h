@@ -77,6 +77,8 @@ struct RouteResult
     std::string message;
     int         net = 0;
     int         partner = 0;     ///< the other net of a pair drawn together (pair_route.h), 0 = one track
+    double      width = 0.0;     ///< of its tracks, and between them (a pair only)
+    double      gap = 0.0;
     Anchor      start, end;
     std::vector<NewTrack>      tracks;
     std::vector<NewVia>        vias;

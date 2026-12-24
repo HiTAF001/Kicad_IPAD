@@ -1628,10 +1628,13 @@ static int cmdEdit( int argc, char** argv )
             ok = 1;
             i += 5;
         }
-        else if( ( op == "tune" && i + 1 < argc + 0 ) || ( op == "untune" && i < argc ) )
+        else if( ( ( op == "tune" || op == "tuneskew" || op == "tunepair" ) && i + 1 < argc + 0 )
+                 || ( op == "untune" && i < argc ) )
         {
             // tune ITEM LENGTH | +MORE: meanders on the line of a track (ITEM = its index, or a and the
             // index of an arc of a pattern); untune ITEM: the plain line again
+            // tuneskew ITEM DIFFERENCE: the shorter track of a pair, to the other one's length + DIFFERENCE
+            // tunepair ITEM LENGTH | +MORE: both tracks of a pair together
             const bool  arc = argv[i][0] == 'a';
             const char* what = argv[i];
             std::string pro, dru, path = inPath;
@@ -1644,6 +1647,7 @@ static int cmdEdit( int argc, char** argv )
             }
 
             kp_tuner* t = kp_tuner_create( b, arc ? KP_ITEM_ARC : KP_ITEM_TRACK, atoi( argv[i] + ( arc ? 1 : 0 ) ),
+                                           op == "tuneskew" ? KP_TUNE_SKEW : op == "tunepair" ? KP_TUNE_PAIR : KP_TUNE_SINGLE,
                                            pro.data(), pro.size(), dru.data(), dru.size(), err, sizeof( err ) );
             kp_tune_info info = {};
 
@@ -1656,10 +1660,17 @@ static int cmdEdit( int argc, char** argv )
                 if( tune.spacing > 0 )
                     o = tune;
 
-                if( op == "tune" )
+                if( op != "untune" )
                 {
                     kp_tuner_plan( t, &o, &info ); // for the lengths as they are
-                    o.target = argv[i + 1][0] == '+' ? info.length_straight + atof( argv[i + 1] + 1 ) : atof( argv[i + 1] );
+
+                    if( op == "tuneskew" )
+                        o.target = info.partner_now + atof( argv[i + 1] );
+                    else if( argv[i + 1][0] == '+' && op == "tunepair" )
+                        o.target = std::max( info.length_now, info.partner_now ) + atof( argv[i + 1] + 1 );
+                    else
+                        o.target = argv[i + 1][0] == '+' ? info.length_straight + atof( argv[i + 1] + 1 ) : atof( argv[i + 1] );
+
                     kp_tuner_plan( t, &o, &info );
                 }
                 else
@@ -1669,7 +1680,7 @@ static int cmdEdit( int argc, char** argv )
 
                 auto   t2 = std::chrono::steady_clock::now();
                 size_t points = 0;
-                kp_tuner_path( t, &points );
+                kp_tuner_path( t, 0, &points );
                 ok = kp_edit_apply_tune( doc, b, t, err, sizeof( err ) );
                 printf( "%s %s net=%s: %.4f -> %.4f mm (straight %.4f, wanted %.4f) reached=%d bumps=%d points=%zu "
                         "[%.0f + %.1f ms] msg='%s'\n",
@@ -1677,11 +1688,17 @@ static int cmdEdit( int argc, char** argv )
                         info.length_straight, o.target, info.reached, info.bumps, points / 2,
                         std::chrono::duration<double, std::milli>( t1 - t0 ).count(),
                         std::chrono::duration<double, std::milli>( t2 - t1 ).count(), kp_tuner_message( t ) );
+
+                if( info.partner > 0 )
+                    printf( "pair mode=%d %s: %.4f -> %.4f mm, difference %.4f -> %.4f mm\n", info.mode,
+                            kp_board_net_name( b, info.partner ), info.partner_now, info.partner_new,
+                            info.length_now - info.partner_now, info.length_new - info.partner_new );
+
                 kp_tuner_free( t );
             }
 
             printf( "%s %s: %s %s\n", op.c_str(), what, ok ? "ok" : "FAILED", err );
-            i += op == "tune" ? 2 : 1;
+            i += op == "untune" ? 1 : 2;
         }
         else if( op == "del" && i + 1 < argc + 0 )
         {
@@ -1803,7 +1820,8 @@ static int cmdEdit( int argc, char** argv )
         {
             // route LAYER WIDTH N x0 y0 ... (pencil stroke, N points), committed unless blocked
             // shove LAYER WIDTH CLEARANCE N x0 y0 ... (the same, pushing other nets' tracks aside)
-            // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too)
+            // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too; width and gap 0 and
+            // clearance -1 = those of its net class in the .kicad_pro next to the board)
             bool        pair = op == "pair";
             bool        push = op == "shove" || pair;
             const char* layerName = argv[i];
@@ -1827,7 +1845,18 @@ static int cmdEdit( int argc, char** argv )
                 xy.push_back( (float) atof( argv[i++] ) );
 
             const int32_t points = (int32_t) xy.size() / 2;
-            kp_route*     r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, 0.6, 0.3,
+
+            if( pair )
+            {
+                std::string pro, path = inPath;
+
+                if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
+                    readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
+
+                kp_board_set_rules( b, pro.empty() ? nullptr : pro.data(), pro.size() );
+            }
+
+            kp_route* r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, 0.6, 0.3,
                                                           clearance, 1 )
                                    : kp_route_build( b, xy.data(), points, slot, width, 0.3, 0.5, 0.6, 0.3, clearance,
                                                      push ? 1 : 0 );
@@ -1843,8 +1872,8 @@ static int cmdEdit( int argc, char** argv )
                     info.shoved_tracks, kp_route_message( r ) );
 
             if( info.partner > 0 )
-                printf( "  pair %s + %s gap=%g: %.6f and %.6f mm\n", kp_board_net_name( b, info.net ),
-                        kp_board_net_name( b, info.partner ), gap, info.length, info.partner_length );
+                printf( "  pair %s + %s w=%g gap=%g: %.6f and %.6f mm\n", kp_board_net_name( b, info.net ),
+                        kp_board_net_name( b, info.partner ), info.width, info.gap, info.length, info.partner_length );
 
             size_t       cnt = 0;
             const float* t = kp_route_tracks( r, &cnt );

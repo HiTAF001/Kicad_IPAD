@@ -12,14 +12,14 @@ using namespace jni;
 
 
 /** Throws the reason when the item cannot be tuned. */
-JNI_FN( jlong, tunerCreate )( JNIEnv* aEnv, jclass, jlong aBoard, jint aType, jint aIndex, jbyteArray aProject,
-                              jbyteArray aDesignRules )
+JNI_FN( jlong, tunerCreate )( JNIEnv* aEnv, jclass, jlong aBoard, jint aType, jint aIndex, jint aMode,
+                              jbyteArray aProject, jbyteArray aDesignRules )
 {
     ByteView  project( aEnv, aProject );
     ByteView  rules( aEnv, aDesignRules );
     char      error[512] = "";
-    kp_tuner* t = kp_tuner_create( boardPtr( aBoard ), aType, aIndex, project.data(), project.size(), rules.data(),
-                                   rules.size(), error, sizeof( error ) );
+    kp_tuner* t = kp_tuner_create( boardPtr( aBoard ), aType, aIndex, aMode, project.data(), project.size(),
+                                   rules.data(), rules.size(), error, sizeof( error ) );
 
     if( !t )
         throwNetloom( aEnv, error[0] ? error : "The edit could not be made." );
@@ -46,7 +46,8 @@ JNI_FN( jdoubleArray, tunerDefaults )( JNIEnv* aEnv, jclass, jlong aTuner )
 
 
 /** Options as in tunerDefaults, null = the plain line without the pattern. Returns ok, reached, net, has pattern,
- *  bumps, length now, length without the pattern, new length, track width. */
+ *  bumps, length now, length without the pattern, new length, track width, mode, other net of the pair, its length
+ *  now, its new length. */
 JNI_FN( jdoubleArray, tunerPlan )( JNIEnv* aEnv, jclass, jlong aTuner, jdoubleArray aOptions )
 {
     kp_tuner*                 t = ptr<kp_tuner>( aTuner );
@@ -65,7 +66,8 @@ JNI_FN( jdoubleArray, tunerPlan )( JNIEnv* aEnv, jclass, jlong aTuner, jdoubleAr
 
     return toJDoubleArray( aEnv, { (double) info.ok, (double) info.reached, (double) info.net,
                                    (double) info.has_pattern, (double) info.bumps, info.length_now,
-                                   info.length_straight, info.length_new, kp_tuner_width( t ) } );
+                                   info.length_straight, info.length_new, kp_tuner_width( t ), (double) info.mode,
+                                   (double) info.partner, info.partner_now, info.partner_new } );
 }
 
 
@@ -75,12 +77,12 @@ JNI_FN( jstring, tunerMessage )( JNIEnv* aEnv, jclass, jlong aTuner )
 }
 
 
-/** x, y per point of the planned line, or of the plain line it replaces. */
-JNI_FN( jfloatArray, tunerPoints )( JNIEnv* aEnv, jclass, jlong aTuner, jboolean aPlain )
+/** x, y per point of the planned line, or of the plain line it replaces; aSecond: of a pair's other track. */
+JNI_FN( jfloatArray, tunerPoints )( JNIEnv* aEnv, jclass, jlong aTuner, jboolean aPlain, jboolean aSecond )
 {
     const kp_tuner* t = ptr<kp_tuner>( aTuner );
     size_t          count = 0;
-    const float*    xy = aPlain ? kp_tuner_line( t, &count ) : kp_tuner_path( t, &count );
+    const float*    xy = aPlain ? kp_tuner_line( t, aSecond, &count ) : kp_tuner_path( t, aSecond, &count );
     return toJFloatArray( aEnv, xy, count );
 }
 
@@ -96,7 +98,7 @@ JNI_FN( void, editApplyTune )( JNIEnv* aEnv, jclass, jlong aDoc, jlong aBoard, j
 }
 
 
-JNI_FN( jdouble, netTrackLength )( JNIEnv*, jclass, jlong aBoard, jint aNet )
+JNI_FN( jdouble, netLength )( JNIEnv*, jclass, jlong aBoard, jint aNet )
 {
-    return kp_board_net_track_length( boardPtr( aBoard ), aNet );
+    return kp_board_net_length( boardPtr( aBoard ), aNet, nullptr );
 }

@@ -2215,11 +2215,11 @@ bool ApplyTune( EditTarget& t, const TuneResult& R, const std::string& aLabel, s
 
     std::vector<std::string> ids;
 
-    auto add = [&]( const char* aHead, std::vector<std::string> aTokens, double aWidth )
+    auto add = [&]( const char* aHead, std::vector<std::string> aTokens, double aWidth, int aNet )
     {
         aTokens.push_back( "(width " + FormatNumber( aWidth ) + ")" );
         aTokens.push_back( "(layer " + layerToken( b, st, R.layer ) + ")" );
-        aTokens.push_back( netToken( b, st, R.net ) );
+        aTokens.push_back( netToken( b, st, aNet ) );
 
         if( st.uuid )
         {
@@ -2240,40 +2240,60 @@ bool ApplyTune( EditTarget& t, const TuneResult& R, const std::string& aLabel, s
         t.doc.Remove( di );
 
     for( const NewTrack& s : R.tracks )
-        add( "segment", { point( "start", s.start ), point( "end", s.end ) }, s.width );
+        add( "segment", { point( "start", s.start ), point( "end", s.end ) }, s.width, s.net );
 
     for( const NewArc& a : R.arcs )
-        add( "arc", { point( "start", a.start ), point( "mid", a.mid ), point( "end", a.end ) }, a.width );
+        add( "arc", { point( "start", a.start ), point( "mid", a.mid ), point( "end", a.end ) }, a.width, a.net );
+
+    const std::vector<std::string> members = std::move( ids );
+
+    for( const NewTrack& s : R.rest )
+        add( "segment", { point( "start", s.start ), point( "end", s.end ) }, s.width, s.net );
 
     if( pattern )
     {
         const TuneOptions& o = R.options;
         const char*        in = "\n\t\t\t";
-        std::string        line = "(base_line" + std::string( in ) + "(pts" + in + "\t";
-        std::string        members = "(members";
+        std::string        list = "(members";
 
-        for( size_t i = 0; i < R.baseLine.size(); ++i )
-            line += ( i ? " " : "" ) + point( "xy", R.baseLine[i] );
+        auto lineOf = [&]( const char* aName, const Path& aLine )
+        {
+            std::string line = std::string( "(" ) + aName + in + "(pts" + in + "\t";
 
-        line += std::string( in ) + ")\n\t\t)";
+            for( size_t i = 0; i < aLine.size(); ++i )
+                line += ( i ? " " : "" ) + point( "xy", aLine[i] );
 
-        for( size_t i = 0; i < ids.size(); ++i )
-            members += ( i && i % 2 == 0 ? in : " " ) + QuoteString( ids[i] );
+            return line + in + ")\n\t\t)";
+        };
 
-        const std::string length = FormatNumber( R.target );
-        char              shown[64];
-        snprintf( shown, sizeof( shown ), "%.4f mm (%s)", R.lengthNew, R.reached ? "tuned" : "too short" );
+        for( size_t i = 0; i < members.size(); ++i )
+            list += ( i && i % 2 == 0 ? in : " " ) + QuoteString( members[i] );
 
-        t.doc.Append( assemble( st, "generated",
-                { "(uuid " + QuoteString( newUuid() ) + ")",
-                  "(type tuning_pattern)",
-                  "(name \"Tuning Pattern\")",
-                  "(layer " + layerToken( b, st, R.layer ) + ")",
-                  line,
+        // KiCad calls a pair's patterns so; without the other track beside it a line is a single one
+        const bool   pair = R.mode == TuneMode::PAIR && R.partnerLine.size() >= 2;
+        const bool   skew = R.mode == TuneMode::SKEW && R.partnerLine.size() >= 2;
+        const double shownLength = pair ? std::max( R.lengthNew, R.partnerNew ) : R.lengthNew;
+        const double wantedSkew = skew ? R.target - R.partnerNow : 0.0;
+        char         shown[64];
+        snprintf( shown, sizeof( shown ), "%.4f mm (%s)", skew ? R.lengthNew - R.partnerNew : shownLength,
+                  R.reached ? "tuned" : "too short" );
+
+        std::vector<std::string> tokens {
+            "(uuid " + QuoteString( newUuid() ) + ")",
+            "(type tuning_pattern)",
+            "(name \"Tuning Pattern\")",
+            "(layer " + layerToken( b, st, R.layer ) + ")",
+            lineOf( "base_line", R.baseLine ),
+        };
+
+        if( pair || skew )
+            tokens.push_back( lineOf( "base_line_coupled", R.partnerLine ) );
+
+        for( const std::string& token : std::vector<std::string> {
                   "(corner_radius_percent " + std::to_string( o.cornerPercent ) + ")",
                   "(end" + std::string( in ) + point( "xy", R.baseLine.back() ) + "\n\t\t)",
                   std::string( "(initial_side " ) + ( R.leftFirst ? "\"left\")" : "\"right\")" ),
-                  "(last_diff_pair_gap 0.18)",
+                  "(last_diff_pair_gap " + FormatNumber( pair ? R.gap : 0.18 ) + ")",
                   "(last_netname " + QuoteString( b.nets[(size_t) R.net] ) + ")",
                   std::string( "(last_status " ) + ( R.reached ? "\"tuned\")" : "\"too_short\")" ),
                   "(last_track_width " + FormatNumber( R.width ) + ")",
@@ -2285,15 +2305,17 @@ bool ApplyTune( EditTarget& t, const TuneResult& R, const std::string& aLabel, s
                   "(override_custom_rules no)",
                   "(rounded yes)",
                   std::string( "(single_sided " ) + ( o.side ? "yes)" : "no)" ),
-                  "(target_length " + length + ")",
-                  "(target_length_max " + FormatNumber( R.target + 0.1 ) + ")",
-                  "(target_length_min " + FormatNumber( std::max( 0.0, R.target - 0.1 ) ) + ")",
-                  "(target_skew 0)",
-                  "(target_skew_max 0.1)",
-                  "(target_skew_min -0.1)",
-                  "(tuning_mode \"single\")",
-                  members + in + ")" } ),
-                ws );
+                  "(target_length " + FormatNumber( skew ? 1000000.0 : R.target ) + ")",
+                  "(target_length_max " + FormatNumber( skew ? 1000000.0 : R.target + 0.1 ) + ")",
+                  "(target_length_min " + FormatNumber( skew ? 0.0 : std::max( 0.0, R.target - 0.1 ) ) + ")",
+                  "(target_skew " + FormatNumber( wantedSkew ) + ")",
+                  "(target_skew_max " + FormatNumber( wantedSkew + 0.1 ) + ")",
+                  "(target_skew_min " + FormatNumber( wantedSkew - 0.1 ) + ")",
+                  std::string( "(tuning_mode \"" ) + ( pair ? "diff_pair" : skew ? "diff_pair_skew" : "single" ) + "\")",
+                  list + in + ")" } )
+            tokens.push_back( token );
+
+        t.doc.Append( assemble( st, "generated", tokens ), ws );
     }
 
     t.doc.Commit();

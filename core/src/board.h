@@ -332,6 +332,7 @@ struct Zone
 struct TuningPattern
 {
     Path                     baseLine;    ///< the plain line
+    Path                     baseLineCoupled; ///< pairs: the other net's line beside it
     int                      layer = -1;
     std::string              mode;        ///< "single", "diff_pair" or "diff_pair_skew"
     std::vector<std::string> members;     ///< uuids

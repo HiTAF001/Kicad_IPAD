@@ -720,6 +720,7 @@
 "stripline" = "liuskajohto";
 "Delay" = "Viive";
 "Differential pair" = "Differentiaalipari";
+"Length difference of the pair" = "Parin pituusero";
 "(no net)" = "(ei nettiä)";
 "All copper ({0})" = "Kaikki kupari ({0})";
 "Drill hole (non-plated)" = "Reikä (pinnoittamaton)";
@@ -735,7 +736,7 @@
 "Through" = "Läpivienti";
 "Annular ring" = "Rengas";
 "Track" = "Johdin";
-"Net track length" = "Netin johdinpituus";
+"Net length with vias" = "Netin pituus läpivienteineen";
 "Start" = "Alku";
 "End" = "Loppu";
 "Arc track" = "Kaarijohdin";
@@ -765,7 +766,6 @@
 "Font" = "Fontti";
 "Vias" = "Viat";
 "Tracks" = "Johtimet";
-"Total track length" = "Johtimien kokonaispituus";
 "Copper zones" = "Kuparialueet";
 "Components" = "Komponentit";
 "The picture cannot be read" = "Kuvaa ei voi lukea";
@@ -979,10 +979,14 @@
 "Pin {0}: unknown side \"{1}\"" = "Nasta {0}: tuntematon sivu \"{1}\"";
 "Only straight tracks can be tuned" = "Vain suoria johtimia voi säätää";
 "This track has no net" = "Tällä johtimella ei ole verkkoa";
-"Length patterns of differential pairs can only be changed in KiCad" = "Differentiaaliparien pituuskuvioita voi muuttaa vain KiCadissa";
+"The other track of the pair does not run beside this one" = "Parin toinen johdin ei kulje tämän vierellä";
+"This net is not one of a differential pair" = "Tämä netti ei kuulu differentiaalipariin";
+"This is the longer track of the pair. Choose the other one." = "Tämä on parin pidempi johdin. Valitse toinen.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Tämän pituuskuvion johtimia on muutettu käsin; muuta sitä KiCadissa";
 "The net is already {0} mm long without a pattern" = "Verkko on jo {0} mm pitkä ilman kuviota";
+"Both tracks of the pair are equally long already" = "Parin molemmat johtimet ovat jo yhtä pitkät";
 "There is no room for meanders on this line" = "Tällä linjalla ei ole tilaa mutkille";
+"One meander makes the pair at least {0} mm longer" = "Yksi mutka pidentää paria vähintään {0} mm";
 "There is room for {0} mm only" = "Tilaa on vain {0} mm:lle";
 "This line has no length pattern" = "Tällä linjalla ei ole pituuskuviota";
 "XML: {0} at line {1}" = "XML: {0} rivillä {1}";

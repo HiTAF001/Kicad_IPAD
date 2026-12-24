@@ -2824,6 +2824,12 @@ void BoardParser::parseGenerated( N aNode )
             points( pts, t.baseLine );
     }
 
+    if( N line = aNode.find( "base_line_coupled" ) )
+    {
+        if( N pts = line.find( "pts" ) )
+            points( pts, t.baseLineCoupled );
+    }
+
     auto number = [&]( const char* aKey, double aDefault )
     {
         N n = aNode.find( aKey );

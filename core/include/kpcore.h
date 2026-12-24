@@ -470,6 +470,8 @@ typedef struct
     int32_t shoved_tracks;  /**< board tracks they replace */
     int32_t partner;        /**< a pair: the other net, else 0 */
     double  partner_length; /**< and the length of its new tracks, mm */
+    double  width;          /**< a pair: of its tracks, and between them, mm */
+    double  gap;
 } kp_route_info;
 
 /** xy = x0,y0,x1,y1,... in mm. Distances in mm. shove: push other nets' tracks in the way aside. */
@@ -477,10 +479,13 @@ kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count,
                           double tolerance, double snap_radius, double via_size, double via_drill,
                           double clearance, int32_t shove );
 /** The same for both tracks of the differential pair the stroke begins or ends on, gap apart: the stroke
- *  is the middle of the pair. */
+ *  is the middle of the pair. A width or gap of 0 or a clearance below 0 is that of the pair's net class
+ *  (kp_board_set_rules). */
 kp_route* kp_route_build_pair( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
                                double gap, double tolerance, double snap_radius, double via_size, double via_drill,
                                double clearance, int32_t shove );
+/** The project's design rules (.kicad_pro text, NULL = none) for kp_route_build_pair; the board keeps them. */
+void         kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length );
 void         kp_route_free( kp_route* route );
 void         kp_route_get_info( const kp_route* route, kp_route_info* out );
 const char*  kp_route_message( const kp_route* route ); /**< empty if none */
@@ -500,9 +505,16 @@ int32_t      kp_edit_add_route( kp_doc* doc, const kp_board* board, const kp_rou
  * ------------------------------------------------------------------------------------------ */
 typedef struct kp_tuner kp_tuner;
 
+enum
+{
+    KP_TUNE_SINGLE = 0, /**< one track to a length */
+    KP_TUNE_SKEW = 1,   /**< the shorter track of a differential pair to the length of the other */
+    KP_TUNE_PAIR = 2    /**< both tracks of a pair together to a length */
+};
+
 typedef struct
 {
-    double  target;         /**< length of the net's tracks and arcs afterwards, mm */
+    double  target;         /**< length of the net afterwards (a pair: of the longer one), mm */
     double  min_amplitude;  /**< height of a bump over the line, mm */
     double  max_amplitude;
     double  spacing;        /**< between neighbouring legs, middle to middle, mm */
@@ -520,27 +532,32 @@ typedef struct
     double  length_now;
     double  length_straight; /**< without the pattern */
     double  length_new;
+    int32_t mode;        /**< KP_TUNE_*; that of the pattern if the item belongs to one */
+    int32_t partner;     /**< the other net of the pair the net is one of, 0 = none */
+    double  partner_now;
+    double  partner_new;
 } kp_tune_info;
 
 /** Tuner for a track (or a track or arc of a tuning pattern); rules as in kp_board_drc_rules, for the
  *  clearances. NULL with the reason in error if the item cannot be tuned. The board must outlive it. */
-kp_tuner*    kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index, const char* project_json,
-                              size_t project_length, const char* dru, size_t dru_length, char* error,
-                              size_t error_size );
+kp_tuner*    kp_tuner_create( const kp_board* board, int32_t item_type, int32_t item_index, int32_t mode,
+                              const char* project_json, size_t project_length, const char* dru, size_t dru_length,
+                              char* error, size_t error_size );
 void         kp_tuner_free( kp_tuner* tuner );
-void         kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out ); /**< target = the length now */
+/** Sizes that suit the line; target = the length now, for KP_TUNE_SKEW that of the other track. */
+void         kp_tuner_defaults( const kp_tuner* tuner, kp_tune_options* out );
 /** Plan meanders; the result stays in the tuner until the next plan. */
 void         kp_tuner_plan( kp_tuner* tuner, const kp_tune_options* options, kp_tune_info* out );
 /** Plan the plain line in place of the pattern. */
 void         kp_tuner_straighten( kp_tuner* tuner, kp_tune_info* out );
 const char*  kp_tuner_message( const kp_tuner* tuner );               /**< what is wrong with the plan, "" = nothing */
-const float* kp_tuner_path( const kp_tuner* tuner, size_t* count );   /**< x,y per point of the planned line */
-const float* kp_tuner_line( const kp_tuner* tuner, size_t* count );   /**< x,y per point of the plain line there */
+/** x,y per point of the planned line; second: that of the other track of a pair (count 0 without one). */
+const float* kp_tuner_path( const kp_tuner* tuner, int32_t second, size_t* count );
+/** x,y per point of the plain line there. */
+const float* kp_tuner_line( const kp_tuner* tuner, int32_t second, size_t* count );
 double       kp_tuner_width( const kp_tuner* tuner );
 int32_t      kp_edit_apply_tune( kp_doc* doc, const kp_board* board, const kp_tuner* tuner, char* error,
                                  size_t error_size );
-/** Length of a net's tracks and arcs, mm. */
-double       kp_board_net_track_length( const kp_board* board, int32_t net );
 
 typedef struct
 {

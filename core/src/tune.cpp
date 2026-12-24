@@ -8,7 +8,9 @@
  */
 #include "tune.h"
 
+#include "drc_diff_pair.h"
 #include "i18n.h"
+#include "net_length.h"
 #include "pick.h"
 
 #include <algorithm>
@@ -28,6 +30,8 @@ constexpr double TOUCH = 1e-4;       ///< items closer than this are joined
 constexpr double STEP = 0.05;        ///< of the search for room, mm
 constexpr double SPARE = 5e-6;       ///< the search keeps this more than the rules, for rounding to nm
 constexpr double ARC_ERR = 0.0003;    ///< chords of the arcs that are checked; KiCad's own DRC forgives 0.0005
+constexpr double PARALLEL = 2e-5;     ///< two tracks side by side; rounding to nm turns 45 degree ones a little
+constexpr double TOLERANCE = 0.1;     ///< mm that KiCad takes for tuned
 constexpr double CORNER = 2.0 - PI / 2.0; ///< what rounding a right corner saves, per radius
 
 Pt snapNm( const Pt& p )
@@ -106,31 +110,13 @@ double ArcTrackLength( const Pt& a, const Pt& m, const Pt& e )
 }
 
 
-double NetTrackLength( const Board& b, int net )
-{
-    double len = 0;
-
-    for( const Track& t : b.tracks )
-    {
-        if( t.net == net )
-            len += dist( t.start, t.end );
-    }
-
-    for( const ArcTrack& a : b.arcs )
-    {
-        if( a.net == net )
-            len += ArcTrackLength( a.start, a.mid, a.end );
-    }
-
-    return len;
-}
-
-
 /// A segment of the line with its own axes: along it, and to its right (the way KiCad calls it).
 struct Tuner::Frame
 {
     Pt     origin, u, n;
     double length = 0.0;
+
+    Frame() = default;
 
     Frame( const Pt& a, const Pt& b ) :
             origin( a )
@@ -140,13 +126,26 @@ struct Tuner::Frame
         n = Pt( -u.y, u.x );
     }
 
-    Pt At( double x, double y ) const { return Pt( origin.x + u.x * x + n.x * y, origin.y + u.y * x + n.y * y ); }
+    double Along( const Pt& p ) const { return ( p.x - origin.x ) * u.x + ( p.y - origin.y ) * u.y; }
+    double Across( const Pt& p ) const { return ( p.x - origin.x ) * n.x + ( p.y - origin.y ) * n.y; }
+    Pt     At( double x, double y ) const { return Pt( origin.x + u.x * x + n.x * y, origin.y + u.y * x + n.y * y ); }
 };
 
 
-Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, int aIndex ) :
+/// A straight part that bumps can go on: a segment of the line, or where both lines of a pair run
+/// side by side.
+struct Tuner::Stretch
+{
+    int    segment[2] = { -1, -1 }; ///< of each line
+    Frame  centre;
+    double offset[2] = { 0, 0 };    ///< of each line from the centre, to the right
+};
+
+
+Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, int aIndex, TuneMode aMode ) :
         m_board( aBoard ),
-        m_rules( aRules )
+        m_rules( aRules ),
+        m_mode( aMode )
 {
     std::string uuid;
     bool        tuning = false;
@@ -154,7 +153,7 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
     if( aType == ItemType::TRACK && aIndex >= 0 && aIndex < (int) aBoard.tracks.size() )
     {
         const Track& t = aBoard.tracks[(size_t) aIndex];
-        m_net = t.net;
+        m_line[0].net = t.net;
         m_layer = t.layer;
         m_width = t.width;
         uuid = t.uuid;
@@ -166,7 +165,7 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
     else if( aType == ItemType::ARC && aIndex >= 0 && aIndex < (int) aBoard.arcs.size() )
     {
         const ArcTrack& a = aBoard.arcs[(size_t) aIndex];
-        m_net = a.net;
+        m_line[0].net = a.net;
         m_layer = a.layer;
         m_width = a.width;
         uuid = a.uuid;
@@ -180,13 +179,11 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
         m_error = Tr( "Only straight tracks can be tuned" );
     }
 
-    if( m_error.empty() && m_net <= 0 )
+    if( m_error.empty() && m_line[0].net <= 0 )
         m_error = Tr( "This track has no net" );
 
     if( !m_error.empty() )
         return;
-
-    m_lengthNow = m_lengthStraight = NetTrackLength( aBoard, m_net );
 
     if( tuning )
     {
@@ -199,32 +196,43 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
         }
     }
 
-    if( m_pattern >= 0 ? !usePattern( m_pattern ) : false )
-        return;
-
-    if( m_pattern < 0 )
+    if( m_pattern < 0 && aType != ItemType::TRACK )
     {
-        if( aType != ItemType::TRACK )
-        {
-            m_error = Tr( "Only straight tracks can be tuned" );
-            return;
-        }
-
-        collectLine( aIndex );
+        m_error = Tr( "Only straight tracks can be tuned" );
+        return;
     }
 
-    BBox area;
+    if( m_pattern >= 0 ? !usePattern( m_pattern ) : !choose( aIndex ) )
+        return;
 
-    for( const Pt& p : m_line )
-        area.add( p );
+    makeStretches();
 
+    if( m_stretches.empty() )
+    {
+        m_error = Tr( "The other track of the pair does not run beside this one" );
+        return;
+    }
+
+    BBox                                  area;
     std::vector<std::pair<ItemType, int>> own;
 
-    for( int t : m_tracks )
-        own.push_back( { ItemType::TRACK, t } );
+    for( const Line& l : m_line )
+    {
+        for( const Pt& p : l.pts )
+            area.add( p );
 
-    for( int a : m_arcs )
-        own.push_back( { ItemType::ARC, a } );
+        for( int t : l.tracks )
+            own.push_back( { ItemType::TRACK, t } );
+
+        for( const Piece& p : l.pieces )
+        {
+            if( p.track >= 0 )
+                own.push_back( { ItemType::TRACK, p.track } );
+        }
+
+        for( int a : l.arcs )
+            own.push_back( { ItemType::ARC, a } );
+    }
 
     m_check.reset( new TrackCheck( aBoard, aRules, area, 20.0, own ) );
 }
@@ -233,97 +241,491 @@ Tuner::Tuner( const Board& aBoard, const DesignRules& aRules, ItemType aType, in
 Tuner::~Tuner() = default;
 
 
-bool Tuner::usePattern( int aPattern )
+/// The lines to tune, from a track that is in no pattern.
+bool Tuner::choose( int aTrack )
 {
-    const TuningPattern& p = m_board.tuningPatterns[(size_t) aPattern];
-
-    if( p.mode != "single" )
+    auto length = [&]( Line& aLine )
     {
-        m_error = Tr( "Length patterns of differential pairs can only be changed in KiCad" );
+        aLine.lengthNow = aLine.lengthStraight = RoutedLength( m_board, aLine.net, m_rules.viaHeight ).Total();
+    };
+
+    length( m_line[0] );
+
+    std::vector<int> partners;
+    DiffPairNets( m_board, partners );
+    m_line[1].net = std::max( 0, partners[(size_t) m_line[0].net] );
+
+    if( m_line[1].net > 0 )
+        length( m_line[1] );
+
+    if( m_mode == TuneMode::SINGLE )
+    {
+        collectLine( aTrack, {}, m_line[0] );
+        return true;
+    }
+
+    if( m_line[1].net == 0 )
+    {
+        m_error = Tr( "This net is not one of a differential pair" );
         return false;
     }
 
-    std::unordered_set<std::string> ids( p.members.begin(), p.members.end() );
-    double                          tuned = 0;
+    const Track& t = m_board.tracks[(size_t) aTrack];
 
-    for( size_t i = 0; i < m_board.tracks.size(); ++i )
+    if( m_mode == TuneMode::SKEW )
     {
-        const Track& t = m_board.tracks[i];
+        int beside = trackBeside( t.start, t.end, m_line[1].net, 0.02 );
 
-        if( !t.uuid.empty() && ids.count( t.uuid ) )
+        if( m_line[0].lengthNow > m_line[1].lengthNow + NM )
         {
-            m_tracks.push_back( (int) i );
-            tuned += dist( t.start, t.end );
+            if( beside < 0 || m_board.tracks[(size_t) beside].locked )
+            {
+                m_error = Tr( "This is the longer track of the pair. Choose the other one." );
+                return false;
+            }
+
+            std::swap( aTrack, beside );
+            std::swap( m_line[0], m_line[1] );
+            m_width = m_board.tracks[(size_t) aTrack].width;
         }
-    }
 
-    for( size_t i = 0; i < m_board.arcs.size(); ++i )
-    {
-        const ArcTrack& a = m_board.arcs[i];
+        collectLine( aTrack, {}, m_line[0] );
 
-        if( !a.uuid.empty() && ids.count( a.uuid ) )
+        if( beside >= 0 )
         {
-            m_arcs.push_back( (int) i );
-            tuned += ArcTrackLength( a.start, a.mid, a.end );
+            Line other;
+            other.net = m_line[1].net;
+            collectLine( beside, {}, other );
+            m_beside = other.pts;
         }
+
+        return true;
     }
 
-    // the base line must begin and end where the pattern's tracks do
-    std::unordered_map<uint64_t, int> ends;
+    const int beside = trackBeside( t.start, t.end, m_line[1].net, 0.0 );
 
-    for( int i : m_tracks )
+    if( beside < 0 || std::fabs( m_board.tracks[(size_t) beside].width - m_width ) > NM
+        || m_board.tracks[(size_t) beside].locked )
     {
-        ++ends[key( m_board.tracks[(size_t) i].start )];
-        ++ends[key( m_board.tracks[(size_t) i].end )];
-    }
-
-    for( int i : m_arcs )
-    {
-        ++ends[key( m_board.arcs[(size_t) i].start )];
-        ++ends[key( m_board.arcs[(size_t) i].end )];
-    }
-
-    for( const Pt& q : p.baseLine )
-    {
-        if( m_line.empty() || dist( m_line.back(), q ) > NM )
-            m_line.push_back( q );
-    }
-
-    if( m_line.size() < 2 || ends[key( m_line.front() )] != 1 || ends[key( m_line.back() )] != 1 )
-    {
-        m_error = Tr( "The tracks of this length pattern were changed by hand; change it in KiCad" );
+        m_error = Tr( "The other track of the pair does not run beside this one" );
         return false;
     }
 
-    double base = 0;
+    m_lines = 2;
+    collectLine( aTrack, {}, m_line[0] );
+    collectLine( beside, {}, m_line[1] );
 
-    for( size_t i = 0; i + 1 < m_line.size(); ++i )
-        base += dist( m_line[i], m_line[i + 1] );
+    // both the same way
+    const Line& l = m_line[0];
+    Line&       o = m_line[1];
+    const Frame f( l.pts[(size_t) l.selected], l.pts[(size_t) l.selected + 1] );
+    const Pt    a = o.pts[(size_t) o.selected], b = o.pts[(size_t) o.selected + 1];
 
-    m_lengthStraight = m_lengthNow - tuned + base;
+    if( ( b.x - a.x ) * f.u.x + ( b.y - a.y ) * f.u.y < 0 )
+    {
+        o.selected = (int) o.pts.size() - 2 - o.selected;
+        std::reverse( o.pieces.begin(), o.pieces.end() );
+
+        for( Piece& p : o.pieces )
+            std::reverse( p.pts.begin(), p.pts.end() );
+
+        const int selected = o.selected;
+        finishLine( o );
+        o.selected = selected;
+    }
+
+    m_apart = std::fabs( f.Across( a ) );
     return true;
 }
 
 
-void Tuner::collectLine( int aTrack )
+/// Do the pattern's items lead from one end of the line to the other, with nothing beside them? They all go
+/// when it is tuned anew.
+bool Tuner::oneChain( const Line& aLine, const Path& aPlain ) const
+{
+    std::unordered_map<uint64_t, std::vector<uint64_t>> ways;
+
+    auto join = [&]( const Pt& a, const Pt& b )
+    {
+        ways[key( a )].push_back( key( b ) );
+        ways[key( b )].push_back( key( a ) );
+    };
+
+    for( int i : aLine.tracks )
+        join( m_board.tracks[(size_t) i].start, m_board.tracks[(size_t) i].end );
+
+    for( int i : aLine.arcs )
+        join( m_board.arcs[(size_t) i].start, m_board.arcs[(size_t) i].end );
+
+    uint64_t from = 0, at = key( aPlain.front() );
+    size_t   passed = 0;
+
+    while( ways[at].size() == ( passed == 0 ? 1u : 2u ) )
+    {
+        const std::vector<uint64_t>& w = ways[at];
+        const uint64_t               next = passed > 0 && w[0] == from ? w[1] : w[0];
+        from = at;
+        at = next;
+        ++passed;
+
+        if( at == key( aPlain.back() ) )
+            break;
+    }
+
+    return at == key( aPlain.back() ) && ways[at].size() == 1 && passed == aLine.tracks.size() + aLine.arcs.size();
+}
+
+
+/// Where the pattern's items end, as its base line does. KiCad may have made one track of the last one and the plain
+/// track after it: that goes with the pattern, and the line gets longer. False if the items do not lie on the line.
+bool Tuner::findEnd( Line& aLine, Path& aPlain, bool aFront, double& aTuned ) const
+{
+    std::unordered_map<uint64_t, int> count;
+    Path                              points;
+
+    auto end = [&]( const Pt& p )
+    {
+        ++count[key( p )];
+        points.push_back( p );
+    };
+
+    for( int i : aLine.tracks )
+    {
+        end( m_board.tracks[(size_t) i].start );
+        end( m_board.tracks[(size_t) i].end );
+    }
+
+    for( int i : aLine.arcs )
+    {
+        end( m_board.arcs[(size_t) i].start );
+        end( m_board.arcs[(size_t) i].end );
+    }
+
+    const Pt p = aFront ? aPlain.front() : aPlain.back();
+    const Pt next = aFront ? aPlain[1] : aPlain[aPlain.size() - 2];
+    double&  beyond = aFront ? aLine.lead : aLine.tail;
+
+    if( count[key( p )] == 1 )
+        return true;
+
+    auto extend = [&]( const Pt& q )
+    {
+        beyond = dist( p, q );
+
+        if( beyond > NM )
+            aPlain.insert( aFront ? aPlain.begin() : aPlain.end(), q );
+
+        return true;
+    };
+
+    for( const Pt& loose : points )
+    {
+        if( count[key( loose )] != 1 )
+            continue;
+
+        for( int i : aLine.tracks )
+        {
+            const Track& t = m_board.tracks[(size_t) i];
+
+            if( ( key( t.start ) == key( loose ) || key( t.end ) == key( loose ) )
+                && PointSegmentDistance( p, t.start, t.end ) < TOUCH )
+                return extend( loose );
+        }
+
+        if( PointSegmentDistance( loose, p, next ) > TOUCH )
+            continue;
+
+        // the other way round: the pattern's last track became part of the plain one
+        for( size_t i = 0; i < m_board.tracks.size(); ++i )
+        {
+            const Track& t = m_board.tracks[i];
+
+            if( t.net != aLine.net || t.layer != m_layer || PointSegmentDistance( p, t.start, t.end ) > TOUCH
+                || ( key( t.start ) != key( loose ) && key( t.end ) != key( loose ) ) )
+                continue;
+
+            if( t.tuning || t.locked )
+            {
+                ( aFront ? aPlain.front() : aPlain.back() ) = loose; // of the pattern next to this one
+                return true;
+            }
+
+            aLine.tracks.push_back( (int) i );
+            aTuned += dist( t.start, t.end );
+            return extend( key( t.start ) == key( loose ) ? t.end : t.start );
+        }
+    }
+
+    return false;
+}
+
+
+/// The track of aNet that runs along another one, at most aDrift (a slope) off its direction.
+int Tuner::trackBeside( const Pt& aStart, const Pt& aEnd, int aNet, double aDrift ) const
+{
+    const Frame  f( aStart, aEnd );
+    double       nearest = m_width + 2.0; // farther apart they are no pair any more
+    int          best = -1;
+
+    for( size_t i = 0; i < m_board.tracks.size(); ++i )
+    {
+        const Track& o = m_board.tracks[i];
+
+        if( o.net != aNet || o.layer != m_layer || o.tuning )
+            continue;
+
+        const double x0 = f.Along( o.start ), x1 = f.Along( o.end ), y0 = f.Across( o.start ), y1 = f.Across( o.end );
+
+        if( std::fabs( y1 - y0 ) > aDrift * std::fabs( x1 - x0 ) + PARALLEL
+            || std::min( std::max( x0, x1 ), f.length ) - std::max( std::min( x0, x1 ), 0.0 ) < TOUCH )
+            continue;
+
+        const double y = std::fabs( y0 + y1 ) / 2;
+
+        if( y < nearest )
+        {
+            nearest = y;
+            best = (int) i;
+        }
+    }
+
+    return best;
+}
+
+
+bool Tuner::usePattern( int aPattern )
+{
+    const TuningPattern& p = m_board.tuningPatterns[(size_t) aPattern];
+    const bool           pair = p.mode == "diff_pair";
+    std::vector<int>     partners;
+    DiffPairNets( m_board, partners );
+
+    if( pair )
+        m_mode = TuneMode::PAIR;
+    else if( p.mode == "diff_pair_skew" )
+        m_mode = TuneMode::SKEW;
+    else
+        m_mode = TuneMode::SINGLE;
+
+    m_line[1].net = std::max( 0, partners[(size_t) m_line[0].net] );
+
+    if( m_line[1].net > 0 )
+        m_line[1].lengthNow = m_line[1].lengthStraight = RoutedLength( m_board, m_line[1].net, m_rules.viaHeight ).Total();
+
+    m_lines = pair ? 2 : 1;
+
+    const Path*                     base[2] = { &p.baseLine, &p.baseLineCoupled };
+    std::unordered_set<std::string> ids( p.members.begin(), p.members.end() );
+    double                          tuned[2] = { 0, 0 };
+
+    for( int k = 0; k < m_lines; ++k )
+    {
+        Line& l = m_line[k];
+
+        for( size_t i = 0; i < m_board.tracks.size(); ++i )
+        {
+            const Track& t = m_board.tracks[i];
+
+            if( t.net == l.net && !t.uuid.empty() && ids.count( t.uuid ) )
+            {
+                l.tracks.push_back( (int) i );
+                tuned[k] += dist( t.start, t.end );
+            }
+        }
+
+        for( size_t i = 0; i < m_board.arcs.size(); ++i )
+        {
+            const ArcTrack& a = m_board.arcs[i];
+
+            if( a.net == l.net && !a.uuid.empty() && ids.count( a.uuid ) )
+            {
+                l.arcs.push_back( (int) i );
+                tuned[k] += ArcTrackLength( a.start, a.mid, a.end );
+            }
+        }
+    }
+
+    // which of the two lines is whose
+    auto away = [&]( const Path& aLine, const Line& aNet )
+    {
+        double least = 1e300;
+
+        for( const Pt& p : { aLine.front(), aLine.back() } )
+        {
+            for( int t : aNet.tracks )
+                least = std::min( least, PointSegmentDistance( p, m_board.tracks[(size_t) t].start, m_board.tracks[(size_t) t].end ) );
+
+            for( int a : aNet.arcs )
+                least = std::min( { least, dist( p, m_board.arcs[(size_t) a].start ), dist( p, m_board.arcs[(size_t) a].end ) } );
+        }
+
+        return least;
+    };
+
+    if( pair && base[0]->size() >= 2 && base[1]->size() >= 2
+        && away( *base[0], m_line[0] ) + away( *base[1], m_line[1] ) > away( *base[1], m_line[0] ) + away( *base[0], m_line[1] ) )
+        std::swap( base[0], base[1] );
+
+    Path   plain[2];
+    double longest = 0;
+
+    for( int k = 0; k < m_lines; ++k )
+    {
+        Line& l = m_line[k];
+
+        for( const Pt& q : *base[k] )
+        {
+            if( plain[k].empty() || dist( plain[k].back(), q ) > NM )
+                plain[k].push_back( q );
+        }
+
+        if( l.net <= 0 || plain[k].size() < 2 || !findEnd( l, plain[k], true, tuned[k] )
+            || !findEnd( l, plain[k], false, tuned[k] ) || !oneChain( l, plain[k] ) )
+        {
+            m_error = Tr( "The tracks of this length pattern were changed by hand; change it in KiCad" );
+            return false;
+        }
+
+        double length = 0;
+
+        for( size_t i = 0; i + 1 < plain[k].size(); ++i )
+            length += dist( plain[k][i], plain[k][i + 1] );
+
+        l.lengthNow = RoutedLength( m_board, l.net, m_rules.viaHeight ).Total();
+        l.lengthStraight = l.lengthNow - tuned[k] + length;
+    }
+
+    if( pair && dist( plain[0].front(), plain[1].front() ) + dist( plain[0].back(), plain[1].back() )
+                        > dist( plain[0].front(), plain[1].back() ) + dist( plain[0].back(), plain[1].front() ) )
+    {
+        std::reverse( plain[1].begin(), plain[1].end() );
+        std::swap( m_line[1].lead, m_line[1].tail );
+    }
+
+    for( int k = 0; k < m_lines; ++k )
+        collectLine( -1, plain[k], m_line[k] );
+
+    if( m_mode == TuneMode::SKEW )
+    {
+        m_beside = p.baseLineCoupled;
+        m_line[1].lengthNow = m_line[1].lengthStraight
+                = m_line[1].net > 0 ? RoutedLength( m_board, m_line[1].net, m_rules.viaHeight ).Total() : 0.0;
+
+        const Path& pts = m_line[0].pts;
+        const int   seg = m_line[0].selected;
+        const int   beside = trackBeside( pts[(size_t) seg], pts[(size_t) seg + 1], m_line[1].net, 0.02 );
+
+        if( m_line[1].net > 0 && beside >= 0 )
+        {
+            Line other;
+            other.net = m_line[1].net;
+            collectLine( beside, {}, other );
+            m_beside = other.pts;
+        }
+    }
+
+    // the distance the two keep for the longest way
+    for( size_t i = 0; pair && i + 1 < plain[0].size(); ++i )
+    {
+        const Frame f( plain[0][i], plain[0][i + 1] );
+
+        for( size_t j = 0; j + 1 < plain[1].size(); ++j )
+        {
+            const Pt &   a = plain[1][j], &b = plain[1][j + 1];
+            const double common = std::min( f.Along( b ), f.length ) - std::max( f.Along( a ), 0.0 );
+
+            if( std::fabs( f.Across( b ) - f.Across( a ) ) < PARALLEL && common > longest )
+            {
+                longest = common;
+                m_apart = std::fabs( f.Across( a ) );
+            }
+        }
+    }
+
+    return true;
+}
+
+
+void Tuner::makeStretches()
+{
+    const Path& pts = m_line[0].pts;
+
+    for( size_t i = 0; i + 1 < pts.size(); ++i )
+    {
+        const Frame f( pts[i], pts[i + 1] );
+
+        if( m_lines == 1 )
+        {
+            m_stretches.push_back( { { (int) i, -1 }, f, { 0, 0 } } );
+            continue;
+        }
+
+        const Path& other = m_line[1].pts;
+
+        for( size_t j = 0; j + 1 < other.size(); ++j )
+        {
+            const double x0 = f.Along( other[j] ), x1 = f.Along( other[j + 1] );
+            const double y0 = f.Across( other[j] ), y1 = f.Across( other[j + 1] ), y = ( y0 + y1 ) / 2;
+            const double from = std::max( x0, 0.0 ), to = std::min( x1, f.length );
+
+            if( std::fabs( y1 - y0 ) > PARALLEL || std::fabs( std::fabs( y ) - m_apart ) > 0.002 || to - from < TOUCH )
+                continue;
+
+            if( (int) i == m_line[0].selected && (int) j == m_line[1].selected )
+                m_selected = (int) m_stretches.size();
+
+            m_stretches.push_back( { { (int) i, (int) j }, Frame( f.At( from, y / 2 ), f.At( to, y / 2 ) ), { -y / 2, y / 2 } } );
+        }
+    }
+
+    if( m_lines == 1 )
+        m_selected = m_line[0].selected;
+}
+
+
+double Tuner::clearance() const
+{
+    return std::max( m_rules.ClassOf( m_line[0].net ).clearance, m_rules.minClearance );
+}
+
+
+/// Of the corners on the middle line of a pair, so that the inner track's corners are round too.
+double Tuner::leastRadius() const
+{
+    return m_lines == 2 ? ( m_apart + m_width ) / 2 : 0.0;
+}
+
+
+double Tuner::longer() const
+{
+    return m_lines == 2 ? std::max( m_line[0].lengthStraight, m_line[1].lengthStraight ) : m_line[0].lengthStraight;
+}
+
+
+/// The tracks in a row with a track, or with the plain line of the pattern (aTrack -1).
+void Tuner::collectLine( int aTrack, const Path& aPattern, Line& aLine ) const
 {
     std::unordered_map<uint64_t, std::vector<int>> ends;
     std::unordered_set<uint64_t>                   fixed; // joints with an arc or a via
+    const std::unordered_set<int>                  members( aLine.tracks.begin(), aLine.tracks.end() );
+    const std::unordered_set<int>                  memberArcs( aLine.arcs.begin(), aLine.arcs.end() );
 
     for( size_t i = 0; i < m_board.tracks.size(); ++i )
     {
         const Track& t = m_board.tracks[i];
 
-        if( t.net != m_net || t.layer != m_layer || dist( t.start, t.end ) < NM )
+        if( t.net != aLine.net || t.layer != m_layer || dist( t.start, t.end ) < NM || members.count( (int) i ) )
             continue;
 
         ends[key( t.start )].push_back( (int) i );
         ends[key( t.end )].push_back( (int) i );
     }
 
-    for( const ArcTrack& a : m_board.arcs )
+    for( size_t i = 0; i < m_board.arcs.size(); ++i )
     {
-        if( a.net == m_net && a.layer == m_layer )
+        const ArcTrack& a = m_board.arcs[i];
+
+        if( a.net == aLine.net && a.layer == m_layer && !memberArcs.count( (int) i ) )
         {
             fixed.insert( key( a.start ) );
             fixed.insert( key( a.end ) );
@@ -332,83 +734,151 @@ void Tuner::collectLine( int aTrack )
 
     for( const Via& v : m_board.vias )
     {
-        if( v.net == m_net )
+        if( v.net == aLine.net )
             fixed.insert( key( v.pos ) );
     }
 
-    const Track&     first = m_board.tracks[(size_t) aTrack];
-    std::vector<int> seq { aTrack };
-    Path             pts { first.start, first.end };
+    Piece first;
+    first.track = aTrack;
+    first.pts = aTrack < 0 ? aPattern : Path { m_board.tracks[(size_t) aTrack].start, m_board.tracks[(size_t) aTrack].end };
 
-    for( int dir = 0; dir < 2; ++dir )
+    const double            width = aTrack < 0 ? m_width : m_board.tracks[(size_t) aTrack].width;
+    std::unordered_set<int> used { aTrack };
+    aLine.pieces = { first };
+
+    for( bool forward : { true, false } )
     {
         int cur = aTrack;
-        Pt  p = dir == 0 ? first.end : first.start;
+        Pt  p = forward ? first.pts.back() : first.pts.front();
 
-        while( seq.size() < m_board.tracks.size() )
+        while( true )
         {
             const std::vector<int>& at = ends[key( p )];
 
-            if( at.size() != 2 || fixed.count( key( p ) ) )
+            if( at.size() != ( cur < 0 ? 1u : 2u ) || fixed.count( key( p ) ) )
                 break;
 
-            int          next = at[0] == cur ? at[1] : at[0];
+            const int    next = at[0] == cur ? at.back() : at[0];
             const Track& n = m_board.tracks[(size_t) next];
 
-            if( next == cur || std::fabs( n.width - m_width ) > NM || n.tuning || n.locked
-                || std::find( seq.begin(), seq.end(), next ) != seq.end() )
+            if( std::fabs( n.width - width ) > NM || n.tuning || n.locked || !used.insert( next ).second )
                 break;
 
+            const Pt from = p;
             p = key( n.start ) == key( p ) ? n.end : n.start;
 
-            if( dir == 0 )
-            {
-                seq.push_back( next );
-                pts.push_back( p );
-            }
-            else
-            {
-                seq.insert( seq.begin(), next );
-                pts.insert( pts.begin(), p );
-            }
-
+            Piece piece;
+            piece.track = next;
+            piece.pts = forward ? Path { from, p } : Path { p, from };
+            aLine.pieces.insert( forward ? aLine.pieces.end() : aLine.pieces.begin(), piece );
             cur = next;
         }
     }
 
-    // pieces in one direction are one segment
-    m_line.push_back( pts[0] );
+    finishLine( aLine );
 
-    for( size_t i = 0; i < seq.size(); ++i )
+    // begin where the longest segment of the chosen piece is
+    double longest = -1;
+
+    for( const Piece& piece : aLine.pieces )
     {
-        const Pt& a = pts[i];
-        const Pt& b = pts[i + 1];
-
-        if( i > 0 )
+        for( size_t i = 0; i + 1 < aLine.pts.size() && piece.track == aTrack; ++i )
         {
-            const Pt& from = m_line[m_line.size() - 2];
-            double    l0 = dist( from, a ), l1 = dist( a, b );
-            double    cross = ( a.x - from.x ) * ( b.y - a.y ) - ( a.y - from.y ) * ( b.x - a.x );
-            double    dot = ( a.x - from.x ) * ( b.x - a.x ) + ( a.y - from.y ) * ( b.y - a.y );
+            const double common = std::min( piece.to - aLine.tail, aLine.at[i + 1] ) - std::max( piece.from + aLine.lead, aLine.at[i] );
 
-            // the joint is within a nanometre of the straight line
-            if( dot > 0 && std::fabs( cross ) / ( l0 + l1 ) < NM )
-                m_line.back() = b;
-            else
-                m_line.push_back( b );
+            if( common > longest + NM )
+            {
+                longest = common;
+                aLine.selected = (int) i;
+            }
         }
-        else
+    }
+}
+
+
+/// The corners of the pieces in a row; pieces in one direction are one segment.
+void Tuner::finishLine( Line& aLine ) const
+{
+    Path& pts = aLine.pts;
+    pts = { aLine.pieces.front().pts.front() };
+
+    for( const Piece& piece : aLine.pieces )
+    {
+        for( size_t i = 1; i < piece.pts.size(); ++i )
         {
-            m_line.push_back( b );
+            const Pt b = piece.pts[i];
+
+            if( pts.size() > 1 )
+            {
+                const Pt& from = pts[pts.size() - 2];
+                const Pt& a = pts.back();
+                double    l0 = dist( from, a ), l1 = dist( a, b );
+                double    cross = ( a.x - from.x ) * ( b.y - a.y ) - ( a.y - from.y ) * ( b.x - a.x );
+                double    dot = ( a.x - from.x ) * ( b.x - a.x ) + ( a.y - from.y ) * ( b.y - a.y );
+
+                // the joint is within a nanometre of the straight line
+                if( dot > 0 && std::fabs( cross ) / ( l0 + l1 ) < NM )
+                {
+                    pts.back() = b;
+                    continue;
+                }
+            }
+
+            pts.push_back( b );
         }
-
-        m_span.push_back( { seq[i], (int) m_line.size() - 2 } );
-
-        if( seq[i] == aTrack )
-            m_selected = (int) m_line.size() - 2;
     }
 
-    m_tracks = seq;
+    aLine.at = { 0.0 };
+
+    for( size_t i = 0; i + 1 < pts.size(); ++i )
+        aLine.at.push_back( aLine.at.back() + dist( pts[i], pts[i + 1] ) );
+
+    double along = 0;
+
+    for( Piece& piece : aLine.pieces )
+    {
+        piece.from = along;
+
+        for( size_t i = 0; i + 1 < piece.pts.size(); ++i )
+            along += dist( piece.pts[i], piece.pts[i + 1] );
+
+        piece.to = along;
+    }
+}
+
+
+/// The line between two places on it. The ends of its pieces are given exactly.
+Path Tuner::slice( const Line& aLine, double aFrom, double aTo ) const
+{
+    auto place = [&]( double x )
+    {
+        for( const Piece& p : aLine.pieces )
+        {
+            if( std::fabs( x - p.from ) < 2 * NM )
+                return p.pts.front();
+
+            if( std::fabs( x - p.to ) < 2 * NM )
+                return p.pts.back();
+        }
+
+        size_t i = 0;
+
+        while( i + 2 < aLine.pts.size() && aLine.at[i + 1] < x )
+            ++i;
+
+        return snapNm( Frame( aLine.pts[i], aLine.pts[i + 1] ).At( x - aLine.at[i], 0 ) );
+    };
+
+    Path out { place( aFrom ) };
+
+    for( size_t i = 0; i < aLine.pts.size(); ++i )
+    {
+        if( aLine.at[i] > aFrom + 2 * NM && aLine.at[i] < aTo - 2 * NM )
+            out.push_back( aLine.pts[i] );
+    }
+
+    out.push_back( place( aTo ) );
+    return out;
 }
 
 
@@ -427,82 +897,127 @@ TuneOptions Tuner::Defaults() const
     }
     else
     {
-        double clearance = std::max( m_rules.ClassOf( m_net ).clearance, m_rules.minClearance );
-        o.spacing = std::max( { 0.6, 3.0 * m_width, m_width + clearance } );
+        o.spacing = std::max( { 0.6, 3.0 * m_width + m_apart, m_width + m_apart + clearance() } );
         o.spacing = std::ceil( o.spacing * 20.0 - 1e-9 ) / 20.0;
-        o.minAmplitude = std::max( 0.2, o.spacing / 2.0 );
+        o.minAmplitude = std::max( { 0.2, o.spacing / 2.0, 2.0 * leastRadius() } ) - m_apart / 2;
+        o.minAmplitude = std::ceil( o.minAmplitude * 20.0 - 1e-9 ) / 20.0;
         o.maxAmplitude = std::max( 1.0, 2.0 * o.spacing );
     }
 
-    o.target = m_lengthNow;
+    if( m_mode == TuneMode::SKEW )
+        o.target = m_line[1].lengthNow;
+    else if( m_mode == TuneMode::PAIR )
+        o.target = std::max( m_line[0].lengthNow, m_line[1].lengthNow );
+    else
+        o.target = m_line[0].lengthNow;
+
     return o;
 }
 
 
-/// One bump with its rounded corners, from the line and back to it.
-Path Tuner::bumpPath( const Frame& f, double x, int aSide, double s, double a, double r ) const
+/// One bump with its rounded corners, from the line and back to it, for a track that runs beside the
+/// middle line at aOffset (to its right).
+Path Tuner::bumpPath( const Frame& f, double x, int aSide, double s, double a, double r, double aOffset ) const
 {
-    Path p { f.At( x - r, 0 ) };
+    const double q = aOffset * aSide; // outwards: wider legs, a higher top
+    Path         p { f.At( x - r, aOffset ) };
 
-    auto corner = [&]( double cx, double cy, double fromX, double fromY, double toX, double toY )
+    auto corner = [&]( double cx, double cy, double fromX, double fromY, double toX, double toY, double radius )
     {
         Pt     from = f.At( fromX, aSide * fromY ), to = f.At( toX, aSide * toY ), c = f.At( cx, aSide * cy );
         Pt     m( ( from.x + to.x ) / 2 - c.x, ( from.y + to.y ) / 2 - c.y );
         double l = std::hypot( m.x, m.y );
 
-        if( r < 1e-4 )
+        if( radius < 1e-4 )
             p.push_back( to );
         else
-            ArcToPoints( p, from, Pt( c.x + m.x / l * r, c.y + m.y / l * r ), to, ARC_ERR );
+            ArcToPoints( p, from, Pt( c.x + m.x / l * radius, c.y + m.y / l * radius ), to, ARC_ERR );
     };
 
-    corner( x - r, r, x - r, 0, x, r );
-    corner( x + r, a - r, x, a - r, x + r, a );
-    corner( x + s - r, a - r, x + s - r, a, x + s, a - r );
-    corner( x + s + r, r, x + s, r, x + s + r, 0 );
+    corner( x - r, r, x - r, q, x - q, r, r - q );
+    corner( x + r, a - r, x - q, a - r, x + r, a + q, r + q );
+    corner( x + s - r, a - r, x + s - r, a + q, x + s + q, a - r, r + q );
+    corner( x + s + r, r, x + s + q, r, x + s + r, q, r - q );
     return p;
 }
 
 
+/// Is there room for a bump, and aSpare more around what is new? Its feet lie on the line that is there
+/// already, often at the least distance from the other track of the pair.
+bool Tuner::bumpClear( int aWhich, const Frame& f, int aSide, double aOffset, const Path& aPath, double aSpare ) const
+{
+    const int net = m_line[aWhich].net;
+    Path      raised;
+
+    for( const Pt& p : aPath )
+    {
+        if( ( f.Across( p ) - aOffset ) * aSide > 2 * aSpare )
+            raised.push_back( p );
+    }
+
+    return m_check->Clear( strokeShape( aPath, m_width / 2, m_layer, net ) )
+           && ( raised.size() < 2 || m_check->Clear( strokeShape( raised, m_width / 2 + aSpare, m_layer, net ) ) );
+}
+
+
 /// How high a bump may get here; 0 = there is no room.
-double Tuner::room( const TuneOptions& o, double r, int aSegment, double x, int aSide,
+double Tuner::room( const TuneOptions& o, double r, int aStretch, double x, int aSide,
                     const std::vector<Bump>& aPlaced ) const
 {
-    const Frame  f( m_line[(size_t) aSegment], m_line[(size_t) aSegment + 1] );
-    const double s = o.spacing, w2 = m_width / 2, gap = s - m_width;
+    const Stretch& st = m_stretches[(size_t) aStretch];
+    const Frame&   f = st.centre;
+    const double   s = o.spacing, w2 = m_width / 2, half = ( m_width + m_apart ) / 2;
+    const double   gap = std::min( s - 2 * half, clearance() ); // to the rest of the line
 
     // the piece of the line that goes must not be what other copper of the net joins
-    if( m_check->Touches( strokeShape( { f.At( x - r, 0 ), f.At( x + s + r, 0 ) }, w2, m_layer, m_net ), TOUCH ) )
-        return 0.0;
+    for( int k = 0; k < m_lines; ++k )
+    {
+        const Path piece { f.At( x - r, st.offset[k] ), f.At( x + s + r, st.offset[k] ) };
+
+        if( m_check->Touches( strokeShape( piece, w2, m_layer, m_line[k].net ), TOUCH ) )
+            return 0.0;
+    }
 
     double best = 0.0;
 
     for( double a = o.minAmplitude;; a = std::min( a + STEP, o.maxAmplitude ) )
     {
-        if( !m_check->Clear( strokeShape( bumpPath( f, x, aSide, s, a, r ), w2 + SPARE, m_layer, m_net ) ) )
+        bool clear = true;
+
+        for( int k = 0; k < m_lines && clear; ++k )
+            clear = bumpClear( k, f, aSide, st.offset[k], bumpPath( f, x, aSide, s, a, r, st.offset[k] ), SPARE );
+
+        if( !clear )
             break;
 
         double y = a * aSide;
         Path   u { f.At( x, r * aSide ), f.At( x, y ), f.At( x + s, y ), f.At( x + s, r * aSide ) };
 
-        bool clear = true;
-
-        for( size_t k = 0; k + 1 < m_line.size() && clear; ++k )
+        for( int k = 0; k < m_lines; ++k )
         {
-            if( (int) k != aSegment )
-                clear = pathDistance( u, m_line[k], m_line[k + 1] ) - m_width >= gap - NM;
+            const Path& line = m_line[k].pts;
+
+            for( size_t i = 0; i + 1 < line.size() && clear; ++i )
+            {
+                // the line itself, and what goes away to the other side after a corner
+                if( (int) i == st.segment[k]
+                    || std::max( f.Across( line[i] ) * aSide, f.Across( line[i + 1] ) * aSide ) <= m_apart / 2 + NM )
+                    continue;
+
+                clear = pathDistance( u, line[i], line[i + 1] ) - half - w2 >= gap - NM;
+            }
         }
 
         for( const Bump& b : aPlaced )
         {
-            if( b.segment == aSegment || !clear )
+            if( b.stretch == aStretch || !clear )
                 continue;
 
-            Frame g( m_line[(size_t) b.segment], m_line[(size_t) b.segment + 1] );
-            Path  v { g.At( b.at, 0 ), g.At( b.at, b.room * b.side ), g.At( b.at + s, b.room * b.side ), g.At( b.at + s, 0 ) };
+            const Frame& g = m_stretches[(size_t) b.stretch].centre;
+            Path         v { g.At( b.at, 0 ), g.At( b.at, b.room * b.side ), g.At( b.at + s, b.room * b.side ), g.At( b.at + s, 0 ) };
 
             for( size_t k = 0; k + 1 < v.size() && clear; ++k )
-                clear = pathDistance( u, v[k], v[k + 1] ) - m_width >= gap - NM;
+                clear = pathDistance( u, v[k], v[k + 1] ) - 2 * half >= gap - NM;
         }
 
         if( !clear )
@@ -518,16 +1033,16 @@ double Tuner::room( const TuneOptions& o, double r, int aSegment, double x, int 
 }
 
 
-/// As many bumps as fit on a segment, from its beginning.
-void Tuner::fill( const TuneOptions& o, double r, int aSegment, int aFirstSide, std::vector<Bump>& aBumps ) const
+/// As many bumps as fit on a stretch between two places.
+void Tuner::fill( const TuneOptions& o, double r, int aStretch, double aFrom, double aTo, int aFirstSide,
+                  std::vector<Bump>& aBumps ) const
 {
-    const double            length = dist( m_line[(size_t) aSegment], m_line[(size_t) aSegment + 1] );
     const std::vector<Bump> placed = aBumps;
-    double                  x = r, lastEnd = 0;
+    double                  x = aFrom + r, lastEnd = 0;
     int                     lastSide = 0;
 
     // a metre without room, or many metres of bumps: longer than any board needs
-    for( int tries = 0; x + o.spacing + r <= length + 1e-9 && tries < 20000; ++tries )
+    for( int tries = 0; x + o.spacing + r <= aTo + 1e-9 && tries < 20000; ++tries )
     {
         const bool joined = lastSide != 0 && x - lastEnd < 1e-9;
         Bump       best;
@@ -544,10 +1059,10 @@ void Tuner::fill( const TuneOptions& o, double r, int aSegment, int aFirstSide, 
             if( lastSide == -side && !joined && x - lastEnd < 2 * r - 1e-9 )
                 continue;
 
-            double a = room( o, r, aSegment, x, side, placed );
+            double a = room( o, r, aStretch, x, side, placed );
 
             if( a > best.room + 1e-9 )
-                best = { aSegment, x, side, a };
+                best = { aStretch, x, side, a };
         }
 
         if( best.room > 0 )
@@ -571,8 +1086,8 @@ double Tuner::extra( const std::vector<Bump>& aBumps, size_t aCount, double aAmp
 {
     auto joined = [&]( size_t i ) // to the one before it
     {
-        return i > 0 && i < aCount && aBumps[i].segment == aBumps[i - 1].segment
-               && aBumps[i].at - aBumps[i - 1].at < aSpacing + 1e-9;
+        return i > 0 && i < aCount && aBumps[i].stretch == aBumps[i - 1].stretch
+               && std::fabs( aBumps[i].at - aBumps[i - 1].at ) < aSpacing + 1e-9;
     };
 
     double sum = 0;
@@ -591,26 +1106,11 @@ double Tuner::extra( const std::vector<Bump>& aBumps, size_t aCount, double aAmp
 
 void Tuner::build( const std::vector<Bump>& aBumps, double aAmplitude, double aRadius, TuneResult& R ) const
 {
-    int from = (int) m_line.size(), to = -1;
-
-    for( const Bump& b : aBumps )
-    {
-        from = std::min( from, b.segment );
-        to = std::max( to, b.segment );
-    }
-
-    // a pattern is replaced whole, whatever part of its line has bumps
-    if( m_pattern >= 0 || aBumps.empty() )
-    {
-        from = 0;
-        to = (int) m_line.size() - 2;
-    }
-
     double first = 1e300;
 
     for( const Bump& b : aBumps )
     {
-        double at = b.segment * 1e6 + b.at;
+        double at = b.stretch * 1e6 + b.at;
 
         if( at < first )
             R.leftFirst = b.side < 0;
@@ -618,9 +1118,152 @@ void Tuner::build( const std::vector<Bump>& aBumps, double aAmplitude, double aR
         first = std::min( first, at );
     }
 
-    Pt last = snapNm( m_line[(size_t) from] );
-    R.baseLine.assign( m_line.begin() + from, m_line.begin() + to + 2 );
-    R.path.push_back( last );
+    for( int k = 0; k < m_lines; ++k )
+        buildLine( k, aBumps, aAmplitude, aRadius, R );
+
+    if( m_pattern >= 0 )
+        R.oldPattern = m_pattern;
+
+    if( m_mode != TuneMode::SKEW || m_beside.size() < 2 )
+        return;
+
+    // the part of the other track along the pattern
+    struct Place
+    {
+        size_t segment = 0;
+        double along = 0, off = 1e300;
+        Pt     at;
+    };
+
+    auto nearest = [&]( const Pt& p )
+    {
+        Place best;
+
+        for( size_t i = 0; i + 1 < m_beside.size(); ++i )
+        {
+            const Frame  f( m_beside[i], m_beside[i + 1] );
+            const double x = std::clamp( f.Along( p ), 0.0, f.length );
+            const Pt     q = f.At( x, 0 );
+
+            if( dist( p, q ) < best.off - NM )
+                best = { i, x, dist( p, q ), q };
+        }
+
+        return best;
+    };
+
+    Place from = nearest( R.baseLine.front() ), to = nearest( R.baseLine.back() );
+    const bool turned = std::make_pair( to.segment, to.along ) < std::make_pair( from.segment, from.along );
+
+    if( turned )
+        std::swap( from, to );
+
+    R.partnerLine = { snapNm( from.at ) };
+
+    for( size_t i = from.segment + 1; i <= to.segment; ++i )
+        R.partnerLine.push_back( m_beside[i] );
+
+    R.partnerLine.push_back( snapNm( to.at ) );
+
+    if( turned )
+        std::reverse( R.partnerLine.begin(), R.partnerLine.end() );
+}
+
+
+/// The new tracks of one net, along its own line.
+void Tuner::buildLine( int aWhich, const std::vector<Bump>& aBumps, double aAmplitude, double aRadius,
+                       TuneResult& R ) const
+{
+    const Line&  line = m_line[aWhich];
+    const double s = R.options.spacing;
+    Path&        path = aWhich ? R.partnerPath : R.path;
+    double       from = 1e300, to = -1e300, gone = 0, made = 0;
+
+    // the pattern: from a little before the first bump to a little after the last one
+    for( const Bump& b : aBumps )
+    {
+        const Stretch& st = m_stretches[(size_t) b.stretch];
+        const int      seg = st.segment[aWhich];
+        const double   r = std::min( aRadius, std::min( aAmplitude, b.room ) / 2 );
+        const Frame    own( line.pts[(size_t) seg], line.pts[(size_t) seg + 1] );
+
+        auto along = [&]( double x )
+        {
+            const double l = std::clamp( own.Along( st.centre.At( std::clamp( x, 0.0, st.centre.length ), st.offset[aWhich] ) ),
+                                         0.0, own.length );
+            return line.at[(size_t) seg] + l;
+        };
+
+        from = std::min( from, along( b.at - r - s ) );
+        to = std::max( to, along( b.at + s + r + s ) );
+    }
+
+    // what goes: the pattern, and the tracks that the new one covers
+    std::vector<const Piece*> old;
+
+    for( const Piece& p : line.pieces )
+    {
+        if( p.track < 0 && aBumps.empty() )
+        {
+            from = p.from;
+            to = p.to;
+        }
+    }
+
+    for( const Piece& p : line.pieces )
+    {
+        if( p.track >= 0 && ( aBumps.empty() || p.to < from + 2 * NM || p.from > to - 2 * NM ) )
+            continue;
+
+        old.push_back( &p );
+
+        if( p.track >= 0 )
+        {
+            R.oldTracks.push_back( p.track );
+            gone += p.to - p.from;
+        }
+    }
+
+    for( int t : line.tracks )
+        gone += dist( m_board.tracks[(size_t) t].start, m_board.tracks[(size_t) t].end );
+
+    for( int i : line.arcs )
+        gone += ArcTrackLength( m_board.arcs[(size_t) i].start, m_board.arcs[(size_t) i].mid, m_board.arcs[(size_t) i].end );
+
+    R.oldTracks.insert( R.oldTracks.end(), line.tracks.begin(), line.tracks.end() );
+    R.oldArcs.insert( R.oldArcs.end(), line.arcs.begin(), line.arcs.end() );
+
+    auto newTrack = [&]( const Pt& a, const Pt& b )
+    {
+        NewTrack t;
+        t.start = a;
+        t.end = b;
+        t.width = m_width;
+        t.layer = m_layer;
+        t.net = line.net;
+        made += dist( a, b );
+        return t;
+    };
+
+    for( const Piece* p : old )
+    {
+        for( const auto& [a, b] : { std::make_pair( p->from, std::min( p->to, from ) ),
+                                    std::make_pair( std::max( p->from, to ), p->to ) } )
+        {
+            if( b - a < 2 * NM )
+                continue;
+
+            const Path rest = slice( line, a, b );
+
+            for( size_t i = 0; i + 1 < rest.size(); ++i )
+                R.rest.push_back( newTrack( rest[i], rest[i + 1] ) );
+        }
+    }
+
+    const Path base = slice( line, from, to );
+    ( aWhich ? R.partnerLine : R.baseLine ) = base;
+    Pt last = base.front();
+    path.push_back( last );
 
     auto lineTo = [&]( const Pt& aPoint )
     {
@@ -629,14 +1272,8 @@ void Tuner::build( const std::vector<Bump>& aBumps, double aAmplitude, double aR
         if( dist( last, p ) < NM / 2 )
             return;
 
-        NewTrack t;
-        t.start = last;
-        t.end = p;
-        t.width = m_width;
-        t.layer = m_layer;
-        t.net = m_net;
-        R.tracks.push_back( t );
-        R.path.push_back( p );
+        R.tracks.push_back( newTrack( last, p ) );
+        path.push_back( p );
         last = p;
     };
 
@@ -659,88 +1296,67 @@ void Tuner::build( const std::vector<Bump>& aBumps, double aAmplitude, double aR
         a.end = p;
         a.width = m_width;
         a.layer = m_layer;
-        a.net = m_net;
+        a.net = line.net;
         R.arcs.push_back( a );
-        ArcToPoints( R.path, a.start, a.mid, a.end, 0.002 );
+        made += ArcTrackLength( a.start, a.mid, a.end );
+        ArcToPoints( path, a.start, a.mid, a.end, 0.002 );
         last = p;
     };
 
-    for( int seg = from; seg <= to; ++seg )
+    for( int seg = 0; seg + 1 < (int) line.pts.size(); ++seg )
     {
-        const Frame       f( m_line[(size_t) seg], m_line[(size_t) seg + 1] );
-        const double      s = R.options.spacing;
-        std::vector<Bump> here;
-
-        for( const Bump& b : aBumps )
+        for( size_t n = 0; n < m_stretches.size(); ++n )
         {
-            if( b.segment == seg )
-                here.push_back( b );
-        }
+            const Stretch& st = m_stretches[n];
 
-        for( size_t i = 0; i < here.size(); ++i )
-        {
-            const Bump&  b = here[i];
-            const bool   before = i > 0 && b.at - here[i - 1].at < s + 1e-9;
-            const bool   after = i + 1 < here.size() && here[i + 1].at - b.at < s + 1e-9;
-            const double a = std::min( aAmplitude, b.room );
-            const double r = std::min( aRadius, a / 2 );
-            const double x = b.at, d = b.side;
+            if( st.segment[aWhich] != seg )
+                continue;
 
-            if( !before )
+            const Frame&      f = st.centre;
+            std::vector<Bump> here;
+
+            for( const Bump& b : aBumps )
             {
-                lineTo( f.At( x - r, 0 ) );
-                arcTo( f.At( x - r, d * r ), f.At( x, d * r ), r );
+                if( b.stretch == (int) n )
+                    here.push_back( b );
             }
 
-            lineTo( f.At( x, d * ( a - r ) ) );
-            arcTo( f.At( x + r, d * ( a - r ) ), f.At( x + r, d * a ), r );
-            lineTo( f.At( x + s - r, d * a ) );
-            arcTo( f.At( x + s - r, d * ( a - r ) ), f.At( x + s, d * ( a - r ) ), r );
-
-            if( !after )
+            for( size_t i = 0; i < here.size(); ++i )
             {
-                lineTo( f.At( x + s, d * r ) );
-                arcTo( f.At( x + s + r, d * r ), f.At( x + s + r, 0 ), r );
+                const Bump&  b = here[i];
+                const bool   before = i > 0 && b.at - here[i - 1].at < s + 1e-9;
+                const bool   after = i + 1 < here.size() && here[i + 1].at - b.at < s + 1e-9;
+                const double a = std::min( aAmplitude, b.room );
+                const double r = std::min( aRadius, a / 2 );
+                const double x = b.at, d = b.side;
+                const double q = st.offset[aWhich] * d; // outwards from the middle line
+
+                if( !before )
+                {
+                    lineTo( f.At( x - r, d * q ) );
+                    arcTo( f.At( x - r, d * r ), f.At( x - q, d * r ), r - q );
+                }
+
+                lineTo( f.At( x - q, d * ( a - r ) ) );
+                arcTo( f.At( x + r, d * ( a - r ) ), f.At( x + r, d * ( a + q ) ), r + q );
+                lineTo( f.At( x + s - r, d * ( a + q ) ) );
+                arcTo( f.At( x + s - r, d * ( a - r ) ), f.At( x + s + q, d * ( a - r ) ), r + q );
+
+                if( !after )
+                {
+                    lineTo( f.At( x + s + q, d * r ) );
+                    arcTo( f.At( x + s + r, d * r ), f.At( x + s + r, d * q ), r - q );
+                }
             }
         }
 
-        lineTo( m_line[(size_t) seg + 1] );
+        // the corner, if the pattern goes on after it
+        if( line.at[(size_t) seg + 1] > from + 2 * NM && line.at[(size_t) seg + 1] < to - 2 * NM )
+            lineTo( line.pts[(size_t) seg + 1] );
     }
 
-    // what goes: the pattern, or the tracks of the segments with bumps
-    if( m_pattern >= 0 )
-    {
-        R.oldTracks = m_tracks;
-        R.oldArcs = m_arcs;
-        R.oldPattern = m_pattern;
-    }
-    else
-    {
-        for( const auto& [track, seg] : m_span )
-        {
-            if( seg >= from && seg <= to )
-                R.oldTracks.push_back( track );
-        }
-    }
-
-    double gone = 0, made = 0;
-
-    for( int t : R.oldTracks )
-        gone += dist( m_board.tracks[(size_t) t].start, m_board.tracks[(size_t) t].end );
-
-    for( int i : R.oldArcs )
-    {
-        const ArcTrack& a = m_board.arcs[(size_t) i];
-        gone += ArcTrackLength( a.start, a.mid, a.end );
-    }
-
-    for( const NewTrack& t : R.tracks )
-        made += dist( t.start, t.end );
-
-    for( const NewArc& a : R.arcs )
-        made += ArcTrackLength( a.start, a.mid, a.end );
-
-    R.lengthNew = m_lengthNow - gone + made;
+    lineTo( base.back() );
+    ( aWhich ? R.partnerNew : R.lengthNew ) = line.lengthNow - gone + made;
 }
 
 
@@ -748,11 +1364,15 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
 {
     TuneResult R;
     R.options = aOptions;
-    R.net = m_net;
+    R.mode = m_mode;
+    R.net = m_line[0].net;
+    R.partner = m_line[1].net;
     R.layer = m_layer;
     R.width = m_width;
+    R.gap = m_lines == 2 ? m_apart - m_width : 0.0;
     R.target = aOptions.target;
-    R.lengthNow = R.lengthNew = m_lengthNow;
+    R.lengthNow = R.lengthNew = m_line[0].lengthNow;
+    R.partnerNow = R.partnerNew = m_line[1].lengthNow;
 
     if( !m_error.empty() )
     {
@@ -760,16 +1380,20 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
         return R;
     }
 
-    TuneOptions& o = R.options;
-    double       clearance = std::max( m_rules.ClassOf( m_net ).clearance, m_rules.minClearance );
-    o.spacing = std::max( o.spacing, m_width + clearance );
+    // KiCad measures the bumps of a pair from the track on the inside; here it is the middle line
+    TuneOptions  o = aOptions;
+    const double least = leastRadius(), inside = m_lines == 2 ? m_apart / 2 : 0.0;
+    o.spacing = std::max( o.spacing, m_width + m_apart + clearance() );
     o.cornerPercent = std::clamp( o.cornerPercent, 0, 100 );
-    o.minAmplitude = std::max( o.minAmplitude, 0.01 );
-    o.maxAmplitude = std::max( o.maxAmplitude, o.minAmplitude );
+    o.minAmplitude = std::max( { o.minAmplitude + inside, 0.01, 2 * least } );
+    o.maxAmplitude = std::max( o.maxAmplitude + inside, o.minAmplitude );
     o.side = o.side > 0 ? 1 : o.side < 0 ? -1 : 0;
+    R.options = o;
+    R.options.minAmplitude -= inside;
+    R.options.maxAmplitude -= inside;
 
-    const double r = std::min( o.spacing * o.cornerPercent / 200.0, o.minAmplitude / 2 );
-    const double need = o.target - m_lengthStraight;
+    const double r = std::max( std::min( o.spacing * o.cornerPercent / 200.0, o.minAmplitude / 2 ), least );
+    const double need = o.target - longer();
 
     if( need < NM )
     {
@@ -783,18 +1407,20 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
         }
 
         if( !R.reached )
-            R.message = TrF( "The net is already {0} mm long without a pattern", { FormatNumber( std::round( m_lengthStraight * 1e4 ) / 1e4 ) } );
+            R.message = TrF( "The net is already {0} mm long without a pattern", { FormatNumber( std::round( longer() * 1e4 ) / 1e4 ) } );
+        else if( m_mode == TuneMode::SKEW && m_pattern < 0 )
+            R.message = Tr( "Both tracks of the pair are equally long already" );
 
         return R;
     }
 
-    // the selected segment first, then its neighbours on both sides
+    // the selected stretch first, then its neighbours on both sides
     std::vector<int> order;
-    const int        segments = (int) m_line.size() - 1;
+    const int        stretches = (int) m_stretches.size();
 
-    for( int d = 0; d < segments; ++d )
+    for( int d = 0; d < stretches; ++d )
     {
-        if( m_selected + d < segments )
+        if( m_selected + d < stretches )
             order.push_back( m_selected + d );
 
         if( d > 0 && m_selected - d >= 0 )
@@ -804,20 +1430,56 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
     std::vector<Bump> bumps;
     int               side = o.side != 0 ? o.side : 1;
 
-    for( int seg : order )
+    auto enough = [&]() { return extra( bumps, bumps.size(), o.maxAmplitude, r, o.spacing ) >= need; };
+
+    auto add = [&]( int aStretch, double aFrom, double aTo )
     {
         std::vector<Bump> one = bumps, other = bumps;
-        fill( o, r, seg, side, one );
+        fill( o, r, aStretch, aFrom, aTo, side, one );
 
         if( o.side == 0 )
-            fill( o, r, seg, -side, other );
+            fill( o, r, aStretch, aFrom, aTo, -side, other );
 
         bumps = extra( other, other.size(), o.maxAmplitude, r, o.spacing )
                                 > extra( one, one.size(), o.maxAmplitude, r, o.spacing ) + 1e-9
                         ? other
                         : one;
+    };
 
-        if( extra( bumps, bumps.size(), o.maxAmplitude, r, o.spacing ) >= need )
+    for( int stretch : order )
+    {
+        const Frame& f = m_stretches[(size_t) stretch].centre;
+        double       from = 0;
+
+        // a pattern stays where it is, as long as there is room
+        if( m_pattern >= 0 )
+        {
+            const Path& base = m_board.tuningPatterns[(size_t) m_pattern].baseLine;
+
+            for( const Pt& p : { base.front(), base.back() } )
+            {
+                const double x = f.Along( p ), y = std::fabs( f.Across( p ) );
+
+                if( x > 0 && x < f.length && y < m_apart / 2 + TOUCH && ( from == 0 || x < from ) )
+                    from = x;
+            }
+
+            // the end of the base line only: it came from the segment before
+            if( from > 0 && std::fabs( f.Along( base.front() ) - from ) > TOUCH && std::fabs( f.Along( base.back() ) - from ) < TOUCH
+                && std::fabs( f.Across( base.front() ) ) > m_apart / 2 + TOUCH )
+                from = 0;
+        }
+
+        const size_t before = bumps.size();
+        add( stretch, from, f.length );
+
+        if( from > 0 && !enough() )
+        {
+            const double first = bumps.size() > before ? bumps[before].at : f.length;
+            add( stretch, 0, bumps.size() > before ? first - std::max( o.spacing - r, r ) : f.length );
+        }
+
+        if( enough() )
             break;
     }
 
@@ -836,7 +1498,7 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
 
         if( most > need )
         {
-            double low = 0;
+            double low = 2 * least;
 
             for( int i = 0; i < 60; ++i )
             {
@@ -851,10 +1513,16 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
         {
             Bump&  b = bumps[i];
             double a = std::min( height, b.room );
-            Frame  f( m_line[(size_t) b.segment], m_line[(size_t) b.segment + 1] );
-            Path   p = bumpPath( f, b.at, b.side, o.spacing, a, std::min( r, a / 2 ) );
+            bool   clear = true;
 
-            if( m_check->Clear( strokeShape( p, m_width / 2 + SPARE / 2, m_layer, m_net ) ) )
+            for( int k = 0; k < m_lines && clear; ++k )
+            {
+                const Stretch& st = m_stretches[(size_t) b.stretch];
+                Path           p = bumpPath( st.centre, b.at, b.side, o.spacing, a, std::min( r, a / 2 ), st.offset[k] );
+                clear = bumpClear( k, st.centre, b.side, st.offset[k], p, SPARE / 2 );
+            }
+
+            if( clear )
                 continue;
 
             b.room = a - STEP;
@@ -871,7 +1539,40 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
         return R;
     }
 
+    // the inner track of a pair needs its corners: a bump has a least height
+    if( m_lines == 2 && extra( bumps, count, 2 * least, r, o.spacing ) > need )
+    {
+        if( count == 1 )
+        {
+            R.message = TrF( "One meander makes the pair at least {0} mm longer",
+                             { FormatNumber( std::ceil( extra( bumps, 1, 2 * least, r, o.spacing ) * 1e3 ) / 1e3 ) } );
+            return R;
+        }
+
+        // one less and higher; if they cannot be that high, a hair too long is better than too short
+        if( extra( bumps, count - 1, o.maxAmplitude, r, o.spacing ) >= need
+            || extra( bumps, count, 2 * least, r, o.spacing ) - need > TOLERANCE )
+        {
+            --count;
+            height = o.maxAmplitude;
+            most = extra( bumps, count, height, r, o.spacing );
+
+            for( double low = 2 * least; most > need && height - low > 1e-12; )
+            {
+                const double mid = ( low + height ) / 2;
+                ( extra( bumps, count, mid, r, o.spacing ) < need ? low : height ) = mid;
+            }
+        }
+        else
+        {
+            height = 2 * least;
+            most = extra( bumps, count, height, r, o.spacing );
+        }
+    }
+
     bumps.resize( count );
+    std::sort( bumps.begin(), bumps.end(), []( const Bump& a, const Bump& b )
+               { return std::make_pair( a.stretch, a.at ) < std::make_pair( b.stretch, b.at ); } );
     build( bumps, height, r, R );
     R.bumps = (int) count;
     R.reached = most >= need;
@@ -884,7 +1585,7 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
         Path p;
         ArcToPoints( p, a.start, a.mid, a.end, ARC_ERR );
 
-        if( !m_check->Clear( strokeShape( p, w2, m_layer, m_net ) ) )
+        if( !m_check->Clear( strokeShape( p, w2, m_layer, a.net ) ) )
             R.message = Tr( "There is no room for meanders on this line" );
     }
 
@@ -892,13 +1593,15 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
     {
         bool plain = false; // a piece of the line itself was there before
 
-        for( size_t i = 0; i + 1 < m_line.size() && !plain; ++i )
+        const Path& line = m_line[t.net == m_line[0].net ? 0 : 1].pts;
+
+        for( size_t i = 0; i + 1 < line.size() && !plain; ++i )
         {
-            plain = PointSegmentDistance( t.start, m_line[i], m_line[i + 1] ) < 1e-5
-                    && PointSegmentDistance( t.end, m_line[i], m_line[i + 1] ) < 1e-5;
+            plain = PointSegmentDistance( t.start, line[i], line[i + 1] ) < PARALLEL
+                    && PointSegmentDistance( t.end, line[i], line[i + 1] ) < PARALLEL;
         }
 
-        if( !plain && !m_check->Clear( strokeShape( { t.start, t.end }, w2, m_layer, m_net ) ) )
+        if( !plain && !m_check->Clear( strokeShape( { t.start, t.end }, w2, m_layer, t.net ) ) )
             R.message = Tr( "There is no room for meanders on this line" );
     }
 
@@ -911,7 +1614,8 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
     R.ok = true;
 
     if( !R.reached )
-        R.message = TrF( "There is room for {0} mm only", { FormatNumber( std::floor( R.lengthNew * 1e3 ) / 1e3 ) } );
+        R.message = TrF( "There is room for {0} mm only",
+                         { FormatNumber( std::floor( ( longer() + R.lengthNew - m_line[0].lengthStraight ) * 1e3 ) / 1e3 ) } );
 
     return R;
 }
@@ -920,7 +1624,7 @@ TuneResult Tuner::Plan( const TuneOptions& aOptions ) const
 TuneResult Tuner::Straighten() const
 {
     TuneOptions o = Defaults();
-    o.target = m_lengthStraight;
+    o.target = longer();
     TuneResult R = Plan( o );
 
     if( m_pattern < 0 )

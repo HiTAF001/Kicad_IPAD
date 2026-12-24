@@ -779,7 +779,7 @@ static void ReadBoard( kp_board* aBoard, const std::string& aProject = "", const
                    Length( kp_board_net_name( aBoard, i ) );
                    Length( kp_board_net_info( aBoard, i ) );
                    kp_board_net_pad_count( aBoard, i );
-                   kp_board_net_track_length( aBoard, i );
+                   kp_board_net_length( aBoard, i, nullptr );
                } );
 
     for( int32_t type = 0; type < 20; ++type )
@@ -1033,7 +1033,20 @@ static int32_t EditBoard( kp_doc* aDoc, kp_board* aBoard, char* aError, size_t a
     case 10:
     {
         const float path[] = { (float) x, (float) y, (float) x2, (float) y, (float) x2, (float) y2 };
-        kp_route*   route = kp_route_build( aBoard, path, 3, slot, 0.25, 0.2, 1, 0.8, 0.4, 0.2, (int32_t) Pick( 2 ) );
+        const int32_t push = (int32_t) Pick( 2 );
+        kp_route*     route = nullptr;
+
+        if( Chance( 2 ) )
+        {
+            route = kp_route_build( aBoard, path, 3, slot, 0.25, 0.2, 1, 0.8, 0.4, 0.2, push );
+        }
+        else // both tracks of a pair, with its net class sizes half of the time
+        {
+            const bool own = Chance( 2 );
+            kp_board_set_rules( aBoard, nullptr, 0 );
+            route = kp_route_build_pair( aBoard, path, 3, slot, own ? 0 : 0.2, own ? 0 : Size(), 0.2, 4, 0.8, 0.4,
+                                         own ? -1 : 0.2, push );
+        }
 
         if( !route )
             return 0;
@@ -1050,7 +1063,8 @@ static int32_t EditBoard( kp_doc* aDoc, kp_board* aBoard, char* aError, size_t a
 
     case 11:
     {
-        kp_tuner* tuner = kp_tuner_create( aBoard, item.type, item.index, nullptr, 0, nullptr, 0, aError, aSize );
+        kp_tuner* tuner = kp_tuner_create( aBoard, item.type, item.index, (int32_t) Pick( 3 ), nullptr, 0, nullptr, 0, aError,
+                                           aSize );
 
         if( !tuner )
             return 0;
@@ -1060,6 +1074,13 @@ static int32_t EditBoard( kp_doc* aDoc, kp_board* aBoard, char* aError, size_t a
         kp_tuner_defaults( tuner, &options );
         options.target *= Between( 0.9, 2 );
         kp_tuner_plan( tuner, &options, &info );
+
+        for( int32_t second : { 0, 1 } )
+        {
+            size_t count = 0;
+            kp_tuner_path( tuner, second, &count );
+            kp_tuner_line( tuner, second, &count );
+        }
 
         const int32_t done = kp_edit_apply_tune( aDoc, aBoard, tuner, aError, aSize );
         kp_tuner_free( tuner );
