@@ -59,13 +59,15 @@ jobs:
           fi
 
       # The released app is built with the iOS 26 SDK, and iOS treats an app by the SDK it was built with:
-      # that number is written into the binary.
+      # that number is written into the binary. So is the stack of the main thread, as small as on a telephone:
+      # a simulator gives 8 MB, and an app that needs more than the telephone's 1 MB passed every test.
       - name: Mark and pack
         run: |
           APP=$(find dd/Build/Products -maxdepth 2 -name Netloom.app | head -1)
           xcrun vtool -set-build-version iossim 16.0 26.2 -replace -output "$APP/Netloom.new" "$APP/Netloom"
           mv "$APP/Netloom.new" "$APP/Netloom"
           chmod +x "$APP/Netloom"
+          python3 tools/set_main_stack.py "$APP/Netloom" 1008
           codesign -f -s - "$APP"
           xcrun vtool -show-build "$APP/Netloom" | grep -E 'minos|sdk'
           tar -C dd/Build -czf products.tgz Products
@@ -127,10 +129,16 @@ jobs:
           [ "${{ matrix.short }}" = iphone ] && xcrun simctl ui "$UDID" appearance dark
           # started once before the tests: the very first start took longer than a test waits for it
           xcrun simctl install "$UDID" "$(find Products -name Netloom.app | head -1)"
-          xcrun simctl launch "$UDID" io.github.hitaf001.netloom || true
-          sleep 20
-          xcrun simctl terminate "$UDID" io.github.hitaf001.netloom || true
           failed=0
+          PID=$(xcrun simctl launch "$UDID" io.github.hitaf001.netloom | awk '{print $2}')
+          sleep 20
+          if [ -n "$PID" ] && kill -0 "$PID"; then
+            echo "::notice title=Stack, ${{ matrix.device }}, ${{ matrix.part }}::$(vmmap "$PID" 2>/dev/null | grep -E '^Stack ' | head -3 | tr '\n' ';')"
+          else
+            echo "::error title=Start, ${{ matrix.device }}, ${{ matrix.part }}::The app ended at its start"
+            failed=1
+          fi
+          xcrun simctl terminate "$UDID" io.github.hitaf001.netloom || true
           only=()
           for c in ${{ matrix.classes }}; do only+=("-only-testing:NetloomTouchTests/$c"); done
           # a second try for what failed: a mistake of the app fails twice, a Mac without time to spare does not
