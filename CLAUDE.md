@@ -146,6 +146,11 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   `pcb import --format eagle` çıktısıyla öğe öğe, şema netleri aynı tasarımın içe aktarılan kartının
   pad netleriyle (KiCad'in python.exe'siyle; 2026-11-29: 5 tasarım, 128/128 net).
 - `asan_corpus.sh` — tüm korpusu ASan derlemesiyle açar (son: 451 kart + 482 şema temiz).
+- `tools/fuzz.cpp` + `tools/fuzz.py` (oracle değil, KiCad gerekmez) — bozuk dosyalar: `kpfuzz` bir dosyayı
+  tohumla (hep aynı biçimde) bozar, uygulamanın yaptığı her şeyi yapar (aç, çiz, seç, denetle, düzenle, geri
+  al, kaydet, yeniden aç); `fuzz.py` çoğunu birden çalıştırıp bulguları çekirdekteki yere göre toplar.
+  ctest `damaged_*` (tür başına 200 dosya). Dosyadan gelen sayı `int`'e çevrilecekse `N::integer()` ya da
+  `LimitNumber`; uzunluk `N::num()` (±22 m), iç içe liste en çok 200 (`sexpr.h`).
 - `stackup_compare.py` — YH0: `kpcli stackup` çıktısını pcbnew'in yükle+kaydet stackup'ı ve IPC-2581
   εr/tanδ değerleriyle karşılaştırır (kartları geçici klasöre kopyalar: pcbnew `.kicad_prl` bırakır;
   `--synthetic DIR`; 2026-12-08: 19/19 aynı). KiCad'in python.exe'siyle.
@@ -269,6 +274,8 @@ imzasız IPA (`latest` ön sürümüne yüklenir); iPad simülatöründe 51 ekra
 (`-NetloomOpenSample`, `-NetloomDemo`, `-NetloomPanel` argümanlarıyla; yeni ekran → `shoot` satırı ekle;
 33 = Pro ekranı, `-NetloomPro YES -NetloomPanel pro`). 72–75 iPhone simülatöründe çekilir (iPad kapatıldıktan
 sonra): üst çubuk dar ekrana sığmalı.
+- `robust.yml` ("Robust"): `phase*` push'unda bütün ctest'ler ASan + UBSan ile, sonra 12 dakika boyunca her
+  seferinde başka bozuk dosyalar; sonuç `ci-robust-tests-<dal>` dalında (`tests.log`, `damaged.log`, `files/`).
 - Ekran görüntüleri `ci-screenshots` dalına force-push edilir: `git fetch origin +ci-screenshots:ci-screenshots`.
 - CI `main`'e ve `phase*` dallarına push'ta çalışır; faz dalının görüntüleri `ci-screenshots-<dal>`
   dalına gider (`latest` sürümü yalnız main'den). Yerelde `gh` yok: durum için REST
