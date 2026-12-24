@@ -156,7 +156,7 @@ std::string applyPatches( const std::string& aSrc, std::vector<Patch> aPatches )
 
     for( const Patch& p : aPatches )
     {
-        if( p.begin < pos ) // overlapping patch: ignore (should not happen)
+        if( p.begin < pos || p.end < p.begin ) // overlapping patch: ignore (should not happen)
             continue;
 
         out.append( aSrc, pos, p.begin - pos );
@@ -7286,7 +7286,7 @@ bool SchSetLabelShape( SchEditTarget& t, int aLabel, LabelShape aShape, std::str
         std::vector<Patch> p;
 
         if( N shape = tree.root.find( "shape" ) )
-            p.push_back( { shape.arg( 0 ).begin(), shape.arg( 0 ).end(), shapeWord( aShape ) } );
+            p.push_back( { shape.begin(), shape.end(), std::string( "(shape " ) + shapeWord( aShape ) + ")" } );
 
         c.replace( di, tree.body, p );
         c.commit();

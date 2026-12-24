@@ -717,7 +717,7 @@ bool PutSymbolsInLibrary( const std::string& aLibrary, const std::string& aSymbo
         // a library older than the KiCad 9 format takes the newer version number
         N version = base.root.find( "version" );
 
-        if( version && version.integer( 0 ) < kSymbolVersion )
+        if( version && version.arg( 0 ) && version.integer( 0 ) < kSymbolVersion )
             patches.push_back( { version.arg( 0 ).begin(), version.arg( 0 ).end(), std::to_string( kSymbolVersion ) } );
 
         aOut = applyPatches( lib, patches );

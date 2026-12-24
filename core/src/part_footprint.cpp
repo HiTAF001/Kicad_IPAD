@@ -790,7 +790,7 @@ void FootprintEditor::setPadType( Tokens& pad, const std::string& aType )
 
     // a hole without copper is no connection
     if( aType == "np_thru_hole" )
-        pad.kids[1] = Tokens::Quoted( "" );
+        SetArg( pad, 0, Tokens::Quoted( "" ).text );
 }
 
 
@@ -842,7 +842,7 @@ bool FootprintEditor::setPad( Tokens& pad, const std::string& aKey, const std::s
 
     if( aKey == "number" )
     {
-        pad.kids[1] = Tokens::Quoted( aValue );
+        SetArg( pad, 0, Tokens::Quoted( aValue ).text );
         return true;
     }
 
@@ -1026,11 +1026,7 @@ bool FootprintEditor::setText( Tokens& text, const std::string& aKey, const std:
 {
     if( aKey == "text" )
     {
-        const size_t k = text.head() == "fp_text_box" ? 1 : 2;
-
-        if( text.kids.size() > k )
-            text.kids[k] = Tokens::Quoted( aValue );
-
+        SetArg( text, text.head() == "fp_text_box" ? 0 : 1, Tokens::Quoted( aValue ).text );
         text.removeAll( "render_cache" );
         return true;
     }
@@ -1190,7 +1186,11 @@ bool FootprintEditor::addItem( Tree& aTree, const std::string& aWhat, const std:
         if( last >= 0 )
         {
             item = aTree.Root( last );
-            item.kids[1] = Tokens::Quoted( CountOn( item.str( 0 ), 1 ) );
+            SetArg( item, 0, Tokens::Quoted( CountOn( item.str( 0 ), 1 ) ).text );
+
+            if( !item.find( "at" ) )
+                item.add( Tokens::List( "at", { "0", "0" } ) );
+
             SetPoint( *item.find( "at" ), p[0], 1e-6 );
         }
         else
@@ -1316,8 +1316,8 @@ bool FootprintEditor::copyItems( Tree& aTree, const std::vector<Handle>& aItems,
             const std::string text = copy.str( 1 );
             const bool        reference = copy.str( 0 ) == "Reference" || copy.str( 0 ) == "reference";
             copy.kids[0] = Tokens::Atom( "fp_text" );
-            copy.kids[1] = Tokens::Atom( "user" );
-            copy.kids[2] = Tokens::Quoted( reference ? "${REFERENCE}" : "${VALUE}" );
+            SetArg( copy, 0, "user" );
+            SetArg( copy, 1, Tokens::Quoted( reference ? "${REFERENCE}" : "${VALUE}" ).text );
         }
         else if( copy.head() == "property" )
         {
@@ -1338,7 +1338,7 @@ bool FootprintEditor::copyItems( Tree& aTree, const std::vector<Handle>& aItems,
         }
 
         if( copy.head() == "pad" )
-            copy.kids[1] = Tokens::Quoted( CountCopy( copy.str( 0 ), spans, aCopy ) );
+            SetArg( copy, 0, Tokens::Quoted( CountCopy( copy.str( 0 ), spans, aCopy ) ).text );
 
         freshId( copy, false );
         Handle made;
@@ -1484,7 +1484,7 @@ bool FootprintEditor::setPart( Tree& aTree, const std::string& aKey, const std::
             Tokens* item = isText( headOf( i ) ) ? &aTree.Root( i ) : nullptr;
 
             if( item && ( item->str( 0 ) == "Value" || item->str( 0 ) == "value" ) && item->str( 1 ) == m_name )
-                item->kids[2] = Tokens::Quoted( name );
+                SetArg( *item, 1, Tokens::Quoted( name ).text );
         }
 
         // the name is not an item of the document: this makes the step
@@ -1508,7 +1508,7 @@ bool FootprintEditor::setPart( Tree& aTree, const std::string& aKey, const std::
         }
         else if( i >= 0 )
         {
-            aTree.Root( i ).kids[1] = value;
+            SetArg( aTree.Root( i ), 0, value.text );
         }
         else if( !aValue.empty() )
         {
@@ -1589,7 +1589,7 @@ bool FootprintEditor::setPart( Tree& aTree, const std::string& aKey, const std::
 
             if( what == "path" )
             {
-                model.kids[1] = Tokens::Quoted( aValue );
+                SetArg( model, 0, Tokens::Quoted( aValue ).text );
                 return true;
             }
 

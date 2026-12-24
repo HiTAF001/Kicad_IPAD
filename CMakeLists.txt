@@ -695,6 +695,17 @@ add_test( NAME part_refuse
           COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod
                   !set 0 size.x 0  !set 0 size.x abc  !set 0 nothing 1  !set shapes layer Nowhere  !add line "0 0" F.Fab
                   !add rect "0 0 1 1" Nowhere  !unit 2 1  !delete reference  !undo )
+# fields, a model and a setting that the file gives no value: they get one, and nothing beside them goes
+add_test( NAME part_short_symbol
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts_short/Short.kicad_sym
+                  set - field.Value 10k  set - field.Datasheet sheet.pdf  set - name Long  text )
+set_tests_properties( part_short_symbol PROPERTIES PASS_REGULAR_EXPRESSION
+                      "\"Value\" \"10k\".*\"Datasheet\" \"sheet.pdf\"[^\"]*\\(at 0 0 0\\).*\"Long_1_1\"" )
+add_test( NAME part_short_footprint
+          COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts_short/Short.kicad_mod
+                  set - zone_connect 2  set - model0.path a.step  set 2 text 10k  text )
+set_tests_properties( part_short_footprint PROPERTIES PASS_REGULAR_EXPRESSION
+                      "zone_connect 2.*\"Value\" \"10k\"[^\"]*\\(at 0 2 0\\).*model \"a.step\"[^\"]*\\(offset" )
 add_test( NAME part_check
           COMMAND kpcli part ${CMAKE_SOURCE_DIR}/samples/calc/parts/Test_DIP.kicad_mod set 0-1 number 9 set 0 at.y -1.9
                   set 2 number 77 set 2 hole.x 1.7 check )

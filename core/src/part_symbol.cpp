@@ -392,7 +392,7 @@ private:
     {
         if( Tokens* p = findProperty( aRoot, aName ) )
         {
-            p->kids[firstText( *p ) + 2] = Tokens::Quoted( aValue );
+            SetArg( *p, firstText( *p ) + 1, Tokens::Quoted( aValue ).text );
 
             // keywords and filters are only there when they say something
             if( aValue.empty() && aName.compare( 0, 3, "ki_" ) == 0 )
@@ -980,7 +980,7 @@ bool SymbolEditor::setItem( Tree& aTree, const Handle& aHandle, const std::strin
 
     if( aKey == "text" )
     {
-        const size_t k = firstText( *item ) + ( key == "property" ? 2 : 1 );
+        const size_t k = firstText( *item ) + ( key == "property" ? 1 : 0 );
 
         if( key == "property" && propertyName( *item ) == "Value" && Flag( *aTree.At( { aHandle.doc, -1, -1 } ), "power" )
             && aValue.empty() )
@@ -989,9 +989,7 @@ bool SymbolEditor::setItem( Tree& aTree, const Handle& aHandle, const std::strin
             return false;
         }
 
-        if( item->kids.size() > k )
-            item->kids[k] = Tokens::Quoted( aValue );
-
+        SetArg( *item, k, Tokens::Quoted( aValue ).text );
         return true;
     }
 
@@ -1332,7 +1330,7 @@ bool SymbolEditor::setPart( Tree& aTree, const std::string& aKey, const std::str
         }
 
         if( Tokens* value = findProperty( root, "Value" ); value && propertyValue( *value ) == m_name )
-            value->kids[firstText( *value ) + 2] = Tokens::Quoted( name );
+            SetArg( *value, firstText( *value ) + 1, Tokens::Quoted( name ).text );
 
         // symbols that take their drawing from this one
         for( size_t i = 0; i < m_doc.ItemCount(); ++i )
@@ -1343,7 +1341,7 @@ bool SymbolEditor::setPart( Tree& aTree, const std::string& aKey, const std::str
             Tokens* parent = aTree.Root( (int) i ).find( "extends" );
 
             if( parent && parent->str( 0 ) == m_name )
-                parent->kids[1] = Tokens::Quoted( name );
+                SetArg( *parent, 0, Tokens::Quoted( name ).text );
         }
 
         RenameSymbol( root, name );

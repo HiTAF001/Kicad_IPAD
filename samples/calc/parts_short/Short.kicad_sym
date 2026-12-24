@@ -1,0 +1,21 @@
+(kicad_symbol_lib
+	(version 20251024)
+	(generator "netloom")
+	(symbol "Short"
+		(property "Reference" "U"
+			(at 0 2.54 0)
+		)
+		(property "Value")
+		(property "Datasheet"
+			(at 0 0 0)
+		)
+		(symbol "Short_1_1"
+			(pin passive line
+				(at 0 0 0)
+				(length 2.54)
+				(name "A")
+				(number "1")
+			)
+		)
+	)
+)

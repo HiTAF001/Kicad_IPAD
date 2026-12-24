@@ -501,8 +501,8 @@ int ArcSegments( double aRadiusNm, double aDegrees )
     double radius = std::max( 1.0, std::round( aRadiusNm ) );
     double relError = 5000.0 / radius;
     double inc = 180.0 / PI * std::acos( std::max( -1.0, 1.0 - relError ) ) * 2;
-    inc = std::min( 360.0 / 8, inc );
-    int n = (int) std::lround( std::fabs( aDegrees ) / inc );
+    inc = std::clamp( inc, 0.01, 360.0 / 8 );
+    int n = (int) std::lround( std::min( std::fabs( aDegrees ), 360.0 ) / inc );
     return std::max( n, 2 );
 }
 
@@ -545,8 +545,10 @@ std::vector<P2> PolygonPoints( const XmlNode& aPolygon )
 
         int    segs = ArcSegments( radius, curve );
         double delta = angle / segs;
+        double t = endAngle + angle;
 
-        for( double t = endAngle + angle; std::fabs( t - endAngle ) > std::fabs( delta ); t -= delta )
+        // counted too: a step may be too small to change the angle
+        for( int k = 0; k < segs && std::fabs( t - endAngle ) > std::fabs( delta ); ++k, t -= delta )
             pts.push_back( P2 { std::round( radius * std::cos( t ) ) + c.x, std::round( radius * std::sin( t ) ) + c.y } );
     }
 

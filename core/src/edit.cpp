@@ -105,7 +105,7 @@ std::string applyPatches( const std::string& src, std::vector<Patch> patches )
 
     for( const Patch& p : patches )
     {
-        if( p.begin < pos ) // overlapping patch: ignore (should not happen)
+        if( p.begin < pos || p.end < p.begin ) // overlapping patch: ignore (should not happen)
             continue;
 
         out.append( src, pos, p.begin - pos );
@@ -441,7 +441,7 @@ void flipArcNode( N aArc, const std::function<Pt( const Pt& )>& aMap, std::vecto
     N mid = aArc.find( "mid" );
     N en = aArc.find( "end" );
 
-    if( st && mid && en )
+    if( st && mid && en && st.arg( 1 ) && mid.arg( 1 ) && en.arg( 1 ) )
     {
         Pt pStart = aMap( Pt( en.num( 0 ), en.num( 1 ) ) );
         Pt pMid = aMap( Pt( mid.num( 0 ), mid.num( 1 ) ) );
@@ -5570,7 +5570,7 @@ bool SetText( EditTarget& t, int aText, const TextProps& aProps, std::string& aE
 
         if( a && a.isNumber() )
             patches.push_back( { a.begin(), a.end(), FormatNumber( p.angle ) } );
-        else
+        else if( at.arg( 1 ) )
             patches.push_back( { at.arg( 1 ).end(), at.arg( 1 ).end(), " " + FormatNumber( p.angle ) } );
     }
 

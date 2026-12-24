@@ -287,7 +287,10 @@ def start(title, *extras, until="Search"):
         for window in ("com.android.documentsui", "com.google.android.documentsui"):  # a folder window left open
             adb("shell", "am", "force-stop", window)
 
-    adb("shell", "am", "start", "-W", "-n", ACT, *extras)
+    try:
+        adb("shell", "am", "start", "-W", "-n", ACT, *extras)
+    except subprocess.TimeoutExpired:
+        print("TAP am start does not come back", flush=True)  # it can miss the first picture; what counts is below
 
     if not wait(until, 40):
         note(f"{until} does not come", bad=True)

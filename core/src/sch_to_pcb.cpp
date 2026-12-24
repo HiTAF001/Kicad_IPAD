@@ -1810,7 +1810,7 @@ std::string applyPatches( const std::string& aSource, std::vector<Patch> aPatche
 
     for( const Patch& p : aPatches )
     {
-        if( p.begin < pos )
+        if( p.begin < pos || p.end < p.begin )
             continue; // overlapping patch: ignore
 
         out.append( aSource, pos, p.begin - pos );

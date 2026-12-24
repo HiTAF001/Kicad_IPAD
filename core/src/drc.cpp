@@ -1659,6 +1659,12 @@ private:
             if( box.maxX < all.minX || box.minX > all.maxX || box.maxY < all.minY || box.minY > all.maxY )
                 continue;
 
+            // no edge lies in the cells beyond
+            box.minX = std::max( box.minX, all.minX );
+            box.minY = std::max( box.minY, all.minY );
+            box.maxX = std::min( box.maxX, all.maxX );
+            box.maxY = std::min( box.maxY, all.maxY );
+
             ++stampValue;
             double best = 1e300;
             Pt     where;

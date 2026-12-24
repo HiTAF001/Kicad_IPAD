@@ -418,6 +418,9 @@ Tokens FlattenSymbol( const std::string& aName, const SymbolTextFn& aGet )
         name = parent ? parent->str( 0 ) : std::string();
     }
 
+    if( chain.empty() )
+        throw std::runtime_error( TrF( "The library has no symbol \"{0}\"", { aName } ) );
+
     Tokens symbol = std::move( chain.back() );
     chain.pop_back();
 
