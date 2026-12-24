@@ -1,0 +1,14 @@
+new, stack 0 KB: runs  Stack                    16d414000-16dc10000 [ 8176K   784K   784K   352K] rw-/rwx SM=COW          thread 0 
+new, stack 4096 KB: runs  Stack                    16d448000-16d848000 [ 4096K    32K    32K  1104K] rw-/rwx SM=COW          thread 0 
+new, stack 2048 KB: runs  Stack                    16f878000-16fa78000 [ 2048K   992K   992K   144K] rw-/rwx SM=COW          thread 0 
+new, stack 1024 KB: ENDED  
+new, stack 1024 KB: ENDED  
+new, stack 768 KB: ENDED  
+new, stack 512 KB: ENDED  
+old, stack 0 KB: runs  Stack                    16ab04000-16b300000 [ 8176K   848K   848K   144K] rw-/rwx SM=COW          thread 0 
+old, stack 4096 KB: runs  Stack                    16b7b4000-16bbb4000 [ 4096K   848K   848K   144K] rw-/rwx SM=COW          thread 0 
+old, stack 2048 KB: runs  Stack                    16f6c4000-16f8c4000 [ 2048K   992K   992K     0K] rw-/rwx SM=COW          thread 0 
+old, stack 1024 KB: runs  Stack                    16d4e8000-16d5e8000 [ 1024K   992K   992K     0K] rw-/rwx SM=COW          thread 0 
+old, stack 1024 KB: runs  Stack                    16d85c000-16d95c000 [ 1024K   992K   992K     0K] rw-/rwx SM=COW          thread 0 
+old, stack 768 KB: ENDED  
+old, stack 512 KB: ENDED  
