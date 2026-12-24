@@ -177,6 +177,80 @@ final class SaveTests: NetloomTests {
         XCTAssertEqual(written, [file ?? "the new file"], "the next Save went somewhere else")
     }
 
+    /// Trial: what iOS does with a taken name, and what it tells.
+    func testWhatIsTold() {
+        let name = "pic_programmer.kicad_pcb"
+
+        guard let documents = NetloomTests.documents else { return }
+
+        for move in ["NO", "YES"] {
+            for choice in ["Keep Both", "Replace", "free"] {
+                let what = "\(move == "YES" ? "move" : "copy") \(choice)"
+                app.terminate()
+
+                for (folder, _) in places() where FileManager.default.fileExists(atPath: folder.path) {
+                    for old in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where old.hasPrefix("pic_programmer") {
+                        try? FileManager.default.removeItem(at: folder.appendingPathComponent(old))
+                    }
+
+                    if choice != "free" {
+                        try? Data(String(repeating: "earlier\n", count: 50).utf8).write(to: folder.appendingPathComponent(name))
+                    }
+                }
+
+                try? FileManager.default.removeItem(at: documents.appendingPathComponent(".told.log"))
+                sleep(3)
+                launch("pic_programmer", ["-NetloomDemo", "edit", "-NetloomTrialMove", move])
+
+                guard press(unsaved, what), press(app.alerts.buttons["Choose a place…"].firstMatch, what) else { continue }
+
+                let save = app.navigationBars.buttons["Save"].firstMatch
+
+                guard save.waitForExistence(timeout: 90) else {
+                    note("\(what): the window stays away")
+                    continue
+                }
+
+                sleep(3)
+                state("\(what) | before")
+                save.tap()
+                let answer = app.buttons[choice].firstMatch
+                let end = Date(timeIntervalSinceNow: 60)
+
+                while !answer.exists, out.exists, Date() < end {
+                    usleep(500_000)
+                }
+
+                if answer.waitForExistence(timeout: 2) {
+                    sleep(1)
+                    answer.tap()
+                    note("\(what): answered")
+                }
+
+                _ = out.waitForNonExistence(timeout: 20)
+
+                for wait in [1, 4, 10] {
+                    sleep(UInt32(wait))
+                    state("\(what) | after +\(wait)")
+                }
+
+                let told = (try? String(contentsOf: documents.appendingPathComponent(".told.log"), encoding: .utf8)) ?? "NOTHING TOLD"
+                told.split(separator: "\n").forEach { note("\(what) | app: \($0)") }
+                picture("told-\(what)")
+            }
+        }
+    }
+
+    private func state(_ what: String) {
+        for (folder, place) in places() {
+            for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where file.hasPrefix("pic_programmer") {
+                let about = try? FileManager.default.attributesOfItem(atPath: folder.appendingPathComponent(file).path)
+                let changed = (about?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+                note("\(what): \(place)\(file) \(about?[.size] ?? 0) no \(about?[.systemFileNumber] ?? 0) changed \(changed)")
+            }
+        }
+    }
+
     /// Netloom's folder and "On My iPad". In the simulator the test sees both.
     private func places() -> [(folder: URL, name: String)] {
         let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()

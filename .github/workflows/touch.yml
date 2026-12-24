@@ -85,12 +85,12 @@ jobs:
     strategy:
       fail-fast: false
       # a job that finds no Mac within a quarter of an hour is cancelled, and there is often only one
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         # the later ones are those that find no Mac: what changed or was not seen lately comes first
         include:
-          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceProject }
-          - { device: iPad, short: ipad, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceProject }
+          - { device: iPad, short: ipad, part: told, classes: SaveTests/testWhatIsTold }
+          - { device: iPhone 17, short: iphone, part: told, classes: SaveTests/testWhatIsTold }
     steps:
       - uses: actions/download-artifact@v4
         with:

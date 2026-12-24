@@ -43,6 +43,9 @@ struct SavedFile {
     static func find(_ job: SaveJob, told urls: [URL], since start: Date) async -> SavedFile? {
         guard let told = urls.first, let file = job.files.first else { return nil }
 
+        trial("told \(urls.count) start \(start.timeIntervalSince1970)", told, file.data)
+        defer { trial("after", told, file.data) }
+
         let scoped = told.startAccessingSecurityScopedResource()
         defer {
             if scoped {
@@ -79,6 +82,30 @@ struct SavedFile {
         guard (try? file.data.write(to: target, options: .atomic)) != nil else { return nil }
 
         return SavedFile(name: target.lastPathComponent, url: scoped ? withAccess(target) : target)
+    }
+
+    /// Trial: what was told, and what is in the folder then.
+    private static func trial(_ what: String, _ told: URL, _ data: Data) {
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+
+        let scoped = told.startAccessingSecurityScopedResource()
+        let isFolder = (try? told.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory
+        var text = "\(what) scoped \(scoped) folder \(String(describing: isFolder)) \(told.path)\n"
+
+        for url in entries(of: isFolder == true ? told : told.deletingLastPathComponent()) {
+            let v = try? url.resourceValues(forKeys: [.fileSizeKey, .addedToDirectoryDateKey, .creationDateKey, .contentModificationDateKey])
+            let n = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.systemFileNumber] ?? 0
+            let d = [v?.addedToDirectoryDate, v?.creationDate, v?.contentModificationDate].map { $0?.timeIntervalSince1970 ?? 0 }
+            text += "    \(url.lastPathComponent) \(v?.fileSize ?? -1) no \(n) added/made/changed \(d) same \((try? Data(contentsOf: url)) == data)\n"
+        }
+
+        if scoped {
+            told.stopAccessingSecurityScopedResource()
+        }
+
+        let log = documents.appendingPathComponent(".told.log")
+        let before = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+        try? (before + text).write(to: log, atomically: true, encoding: .utf8)
     }
 
     private static func entries(of folder: URL) -> [URL] {
@@ -247,7 +274,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
             }
 
             let saver = FileSaver(job: job, folder: temporary, start: start, finished: finished)
-            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
+            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: !UserDefaults.standard.bool(forKey: "NetloomTrialMove"))
             picker.shouldShowFileExtensions = true
             picker.delegate = saver
             current = saver
