@@ -208,7 +208,10 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
 
     private func end() {
         try? FileManager.default.removeItem(at: folder)
-        Self.current = nil
+
+        if Self.current === self {
+            Self.current = nil
+        }
     }
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
