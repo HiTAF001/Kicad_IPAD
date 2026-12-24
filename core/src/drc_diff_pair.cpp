@@ -1194,7 +1194,7 @@ private:
                 const Arc an = arc( in );
                 const I64 w = width( ip );
 
-                if( itemLength( ip ) <= 2.0 || itemLength( in ) <= 2.0 || sq( ap.c - an.c ) >= w * w )
+                if( itemLength( ip ) <= 2.0 || itemLength( in ) <= 2.0 || sq( ap.c - an.c ) >= sq( { w, 0 } ) )
                     continue;
 
                 Coupled c;

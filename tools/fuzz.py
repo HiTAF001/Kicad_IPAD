@@ -82,7 +82,7 @@ def main():
     p.add_argument('--kind', nargs='*')
     p.add_argument('--files', nargs='*', default=[], help='kind=path, added to the files of that kind')
     a = p.parse_args()
-    kpfuzz = os.path.abspath(a.kpfuzz)
+    kpfuzz, a.out = os.path.abspath(a.kpfuzz), os.path.abspath(a.out)
     os.makedirs(a.out, exist_ok=True)
     more_files(kpfuzz, a.out)
 

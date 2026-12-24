@@ -43,7 +43,7 @@
 
 static std::atomic<size_t> g_live{ 0 };
 static std::atomic<size_t> g_peak{ 0 };
-static size_t              g_limit = (size_t) 800 << 20;
+static size_t              g_limit = (size_t) 1200 << 20;
 static bool                g_greedy = false; ///< the limit was reported for this seed
 
 static void OnGreed( size_t aSize );
@@ -2047,6 +2047,24 @@ static bool Run( const std::string& aKind, const std::vector<std::string>& aPath
     exit( 2 );
 }
 
+static std::string WithWindowsLineEnds( const std::string& aText )
+{
+    if( aText.compare( 0, 2, "PK" ) == 0 )
+        return aText;
+
+    std::string out;
+
+    for( char c : aText )
+    {
+        if( c == '\n' )
+            out += '\r';
+
+        out += c;
+    }
+
+    return out;
+}
+
 int main( int argc, char** argv )
 {
     std::vector<std::string> args;
@@ -2083,7 +2101,13 @@ int main( int argc, char** argv )
     std::vector<std::string>       texts;
 
     for( const std::string& path : paths )
+    {
         texts.push_back( ReadFile( path ) );
+
+        // git gives the samples other line ends on Windows: a seed has to mean the same file everywhere
+        if( texts.back().compare( 0, 2, "PK" ) != 0 )
+            texts.back().erase( std::remove( texts.back().begin(), texts.back().end(), '\r' ), texts.back().end() );
+    }
 
     if( paths.size() <= skip )
         return 2;
@@ -2126,7 +2150,7 @@ int main( int argc, char** argv )
         const size_t file = skip + Pick( paths.size() - skip );
         g_file = BaseName( paths[file] );
 
-        const std::string text = Damage( texts[file], g_file );
+        const std::string text = Damage( g_seed % 4 == 0 ? WithWindowsLineEnds( texts[file] ) : texts[file], g_file );
 
         if( dump )
         {

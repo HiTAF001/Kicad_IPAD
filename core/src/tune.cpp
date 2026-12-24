@@ -526,7 +526,8 @@ void Tuner::fill( const TuneOptions& o, double r, int aSegment, int aFirstSide, 
     double                  x = r, lastEnd = 0;
     int                     lastSide = 0;
 
-    while( x + o.spacing + r <= length + 1e-9 )
+    // a metre without room, or many metres of bumps: longer than any board needs
+    for( int tries = 0; x + o.spacing + r <= length + 1e-9 && tries < 20000; ++tries )
     {
         const bool joined = lastSide != 0 && x - lastEnd < 1e-9;
         Bump       best;
