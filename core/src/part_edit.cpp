@@ -652,6 +652,36 @@ Tokens* PartEditor::Tree::At( const Handle& h )
 }
 
 
+/// Between the words only: a line end inside quotes belongs to the text.
+static std::string withWindowsLineEnds( const std::string& aText )
+{
+    std::string out;
+    bool        quoted = false;
+    out.reserve( aText.size() + aText.size() / 16 );
+
+    for( size_t i = 0; i < aText.size(); ++i )
+    {
+        const char c = aText[i];
+
+        if( quoted && c == '\\' && i + 1 < aText.size() )
+        {
+            out += c;
+            out += aText[++i];
+            continue;
+        }
+
+        if( c == '"' )
+            quoted = !quoted;
+        else if( c == '\n' && !quoted )
+            out += '\r';
+
+        out += c;
+    }
+
+    return out;
+}
+
+
 void PartEditor::Tree::Write()
 {
     for( auto& [index, tree] : m_trees )
@@ -665,10 +695,7 @@ void PartEditor::Tree::Write()
 
         // files with Windows line ends keep them
         if( doc.Item( (size_t) index ).body.find( "\r\n" ) != std::string::npos )
-        {
-            for( size_t at = text.find( '\n' ); at != std::string::npos; at = text.find( '\n', at + 2 ) )
-                text.insert( at, 1, '\r' );
-        }
+            text = withWindowsLineEnds( text );
 
         doc.Replace( index, text );
         m_was[index] = std::move( now );

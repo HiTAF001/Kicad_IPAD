@@ -339,8 +339,8 @@ void StrokeFont::layoutLines( const std::string& aUtf8, const TextLayout& L, std
     if( aUtf8.empty() )
         return;
 
-    // a text of a damaged file may be as long as the file
-    constexpr size_t MAX_DRAWN = 20000;
+    // a text of a damaged file may be as long as the file; a line this long leaves any sheet
+    constexpr size_t MAX_DRAWN = 20000, MAX_LINE = 2000;
     std::u32string   all = DecodeUtf8( aUtf8 );
 
     if( all.size() > MAX_DRAWN )
@@ -357,7 +357,7 @@ void StrokeFont::layoutLines( const std::string& aUtf8, const TextLayout& L, std
             lines.push_back( cur );
             cur.clear();
         }
-        else if( c != U'\r' )
+        else if( c != U'\r' && cur.size() < MAX_LINE )
         {
             cur.push_back( c );
         }

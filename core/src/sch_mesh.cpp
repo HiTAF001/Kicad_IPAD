@@ -1704,6 +1704,8 @@ private:
             for( uint32_t idx : a.i )
                 m_mesh.indices.push_back( base + idx );
 
+            // not twice in the memory longer than needed
+            a = Acc();
             m_mesh.slots[(size_t) g.slot].indexCount += g.indexCount;
             m_mesh.groups.push_back( g );
         }
