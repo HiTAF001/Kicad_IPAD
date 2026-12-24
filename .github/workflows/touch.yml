@@ -133,8 +133,12 @@ jobs:
           failed=0
           only=()
           for c in ${{ matrix.classes }}; do only+=("-only-testing:NetloomTouchTests/$c"); done
+          # a second try for what failed: a mistake of the app fails twice, a Mac without time to spare does not
           xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$UDID" "${only[@]}" \
+            -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath result.xcresult > test.log 2>&1 || failed=1
+          again=$(grep -oE "^Test Case .* failed" test.log | grep -oE "[A-Za-z]+ [A-Za-z0-9]+\]" | tr -d ']' | sort | uniq -c | tr '\n' ';')
+          [ -n "$again" ] && echo "::warning title=Failed (times), ${{ matrix.device }}, ${{ matrix.part }}::$again"
           lines=$(grep -hE "^TOUCH|Executed .* tests|error: .*Crash" test.log | uniq | head -120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::notice title=Taps, ${{ matrix.device }}, ${{ matrix.part }}::${lines}"
           mkdir -p shots

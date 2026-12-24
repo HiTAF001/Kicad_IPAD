@@ -16,6 +16,10 @@ class NetloomTests: XCTestCase {
     func start(_ arguments: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+        // Without the system's log on the console: XCTest writes to it for every element it looks at, inside
+        // the app, and on a busy Mac it waited minutes for that (seen in the spindumps of failed tests).
+        app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
+        app.launchEnvironment["OS_ACTIVITY_DT_MODE"] = "NO"
         app.launch()
     }
 
