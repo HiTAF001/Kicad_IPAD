@@ -17,6 +17,7 @@
 #ifndef NETLOOM_DRC_LENGTH_H
 #define NETLOOM_DRC_LENGTH_H
 
+#include "custom_rules.h"
 #include "drc.h"
 
 #include <vector>
@@ -25,6 +26,9 @@ namespace kp
 {
 
 void CheckLengths( const Board& aBoard, const DesignRules& aRules, std::vector<DrcItem>& aOut );
+
+/// The length that the rules ask of a net with a track on aLayer; false without such a rule.
+bool LengthLimits( const Board& aBoard, const DesignRules& aRules, int aNet, int aLayer, RuleLimits& aLimits );
 
 } // namespace kp
 

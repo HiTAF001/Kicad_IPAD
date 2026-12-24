@@ -1322,16 +1322,8 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             // where the track locks onto copper
             var anchors: [SIMD2<Float>] = []
 
-            if route.anchors.count >= 2 {
-                if route.startAnchored {
-                    appendRing(&anchors, SIMD2(Double(route.anchors[0].x), Double(route.anchors[0].y)),
-                               radius: 7 * px, width: 2.2 * px)
-                }
-
-                if route.endAnchored {
-                    appendRing(&anchors, SIMD2(Double(route.anchors[1].x), Double(route.anchors[1].y)),
-                               radius: 7 * px, width: 2.2 * px)
-                }
+            for (i, a) in route.anchors.enumerated() where i % 2 == 0 ? route.startAnchored : route.endAnchored {
+                appendRing(&anchors, SIMD2(Double(a.x), Double(a.y)), radius: 7 * px, width: 2.2 * px)
             }
 
             drawTriangles(anchors, color: SIMD4<Float>(0.3, 0.95, 0.45, 1), encoder: encoder, uniforms: uniforms)
@@ -1476,7 +1468,7 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
         drawTriangles(bright, color: colour, encoder: encoder, uniforms: uniforms)
     }
 
-    /// The line that goes, darkened, and the planned one over it.
+    /// The lines that go, darkened, and the planned ones over them.
     private func drawTuneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {
         guard let tune else { return }
 
@@ -1498,10 +1490,10 @@ final class BoardRenderer: NSObject, MTKViewDelegate, UIGestureRecognizerDelegat
             return out
         }
 
-        drawTriangles(stroke(tune.line, width: width + 1.5 * px), color: SIMD4<Float>(0, 0, 0, 0.72), encoder: encoder,
-                      uniforms: uniforms)
-        drawTriangles(stroke(tune.path, width: width), color: SIMD4<Float>(0.36, 0.95, 0.55, 0.96), encoder: encoder,
-                      uniforms: uniforms)
+        drawTriangles(tune.lines.flatMap { stroke($0, width: width + 1.5 * px) }, color: SIMD4<Float>(0, 0, 0, 0.72),
+                      encoder: encoder, uniforms: uniforms)
+        drawTriangles(tune.paths.flatMap { stroke($0, width: width) }, color: SIMD4<Float>(0.36, 0.95, 0.55, 0.96),
+                      encoder: encoder, uniforms: uniforms)
     }
 
     private func drawZoneOverlay(encoder: MTLRenderCommandEncoder, uniforms: Uniforms) {

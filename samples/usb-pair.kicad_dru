@@ -1,0 +1,10 @@
+(version 1)
+# Netloom length rules: begin
+# Written by Netloom from the net class limits below; set them in Netloom, edits
+# between these markers are replaced.
+# netloom-length "Lanes" min=52 max=53 skew=0.1 pairs=1 vias=-1
+(rule "Netloom Lanes length"
+	(condition "A.NetClass == 'Lanes'")
+	(constraint length (min 52mm) (max 53mm))
+	(constraint skew (max 0.1mm) (within_diff_pairs)))
+# Netloom length rules: end

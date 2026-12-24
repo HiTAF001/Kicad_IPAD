@@ -1664,7 +1664,9 @@ static int cmdEdit( int argc, char** argv )
                 {
                     kp_tuner_plan( t, &o, &info ); // for the lengths as they are
 
-                    if( op == "tuneskew" )
+                    if( !strcmp( argv[i + 1], "rule" ) ) // the length the .kicad_dru asks for
+                        ;
+                    else if( op == "tuneskew" )
                         o.target = info.partner_now + atof( argv[i + 1] );
                     else if( argv[i + 1][0] == '+' && op == "tunepair" )
                         o.target = std::max( info.length_now, info.partner_now ) + atof( argv[i + 1] + 1 );
@@ -5090,8 +5092,9 @@ static int cmdZcheck( const char* aPath, double aTolPercent, const std::string& 
 
 /// kpcli stackup <board>: the layer stack and the trace geometry of each copper layer.
 /// kpcli zrules <board> [--pro f.kicad_pro] [--dru f.kicad_dru] [--target "class z0 zdiff gap tol"]...
-/// [--out f.kicad_dru] [--expect f.kicad_dru]: net class impedance targets as per-layer width
-/// rules; --expect fails unless the written text is that file's.
+/// [--limits "class min max skew inpairs vias"]... [--out f.kicad_dru] [--expect f.kicad_dru]: net class
+/// impedance targets as per-layer width rules, and length limits as length rules; --expect fails unless the
+/// written text is that file's.
 static int cmdZrules( int aArgc, char** aArgv )
 {
     kp_board* b = load( aArgv[0] );
@@ -5101,7 +5104,7 @@ static int cmdZrules( int aArgc, char** aArgv )
 
     std::string              pro, dru, outPath, expect;
     bool                     haveExpect = false;
-    std::vector<std::string> targets;
+    std::vector<std::string> targets, limits;
     bool                     havePro = false;
 
     for( int i = 1; i + 1 < aArgc; i += 2 )
@@ -5112,6 +5115,8 @@ static int cmdZrules( int aArgc, char** aArgv )
             readFile( aArgv[i + 1], dru );
         else if( !strcmp( aArgv[i], "--target" ) )
             targets.push_back( aArgv[i + 1] );
+        else if( !strcmp( aArgv[i], "--limits" ) )
+            limits.push_back( aArgv[i + 1] );
         else if( !strcmp( aArgv[i], "--out" ) )
             outPath = aArgv[i + 1];
         else if( !strcmp( aArgv[i], "--expect" ) )
@@ -5130,12 +5135,20 @@ static int cmdZrules( int aArgc, char** aArgv )
 
     kp_zrules* z = kp_zrules_open( b, havePro ? pro.data() : nullptr, pro.size(), dru.data(), dru.size() );
 
-    for( const std::string& t : targets )
+    for( size_t i = 0; i < targets.size() + limits.size(); ++i )
     {
-        std::istringstream in( t );
+        const bool         target = i < targets.size();
+        std::istringstream in( target ? targets[i] : limits[i - targets.size()] );
         std::string        name;
         kp_ztarget         v { 0.0, 0.0, 0.0, 5.0 };
-        in >> name >> v.z0 >> v.z_diff >> v.gap >> v.tolerance;
+        kp_length_limits   l { 0.0, 0.0, 0.0, 1, -1 };
+        in >> name;
+
+        if( target )
+            in >> v.z0 >> v.z_diff >> v.gap >> v.tolerance;
+        else
+            in >> l.min >> l.max >> l.skew >> l.skew_in_pairs >> l.max_vias;
+
         int32_t cls = -1;
 
         for( int32_t c = 0; c < kp_zrules_class_count( z ); c++ )
@@ -5152,7 +5165,10 @@ static int cmdZrules( int aArgc, char** aArgv )
             return 1;
         }
 
-        kp_zrules_set_target( z, cls, v );
+        if( target )
+            kp_zrules_set_target( z, cls, v );
+        else
+            kp_zrules_set_limits( z, cls, l );
     }
 
     for( int32_t c = 0; c < kp_zrules_class_count( z ); c++ )
@@ -5160,6 +5176,10 @@ static int cmdZrules( int aArgc, char** aArgv )
         const kp_ztarget t = kp_zrules_target( z, c );
         printf( "class %s: z0=%g zdiff=%g gap=%g tol=%g\n", kp_zrules_class_name( z, c ), t.z0, t.z_diff, t.gap,
                 t.tolerance );
+        const kp_length_limits m = kp_zrules_limits( z, c );
+        const kp_class_lengths now = kp_zrules_lengths( z, b, c );
+        printf( "  length %g to %g mm, skew %g mm%s, vias %d; %d nets, %.4f to %.4f mm\n", m.min, m.max, m.skew,
+                m.skew_in_pairs ? " in pairs" : "", m.max_vias, now.nets, now.shortest, now.longest );
 
         if( !( t.z0 > 0.0 ) && !( t.z_diff > 0.0 ) )
             continue;

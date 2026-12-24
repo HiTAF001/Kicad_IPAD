@@ -113,6 +113,16 @@ class Board:
         return "\n ".join(head + self.items + [edge]) + ")\n"
 
 
+# limits of the net classes: class, shortest, longest, difference, only within pairs, vias
+WRITTEN = {
+    "limits_length": ["HS 30 35 0 1 -1", "Default 11 0 0 1 -1"],
+    "limits_pairs": ["HS 0 0 0.05 1 -1", "Default 0 0 0.05 1 -1"],
+    "limits_group": ["HS 0 0 0.5 0 -1", "Default 0 0 0.5 0 -1"],
+    "limits_vias": ["HS 0 0 0 1 0", "Default 0 0 0 1 1"],
+    "limits_all": ["HS 25 40 0.2 1 1", "Default 10 12.5 0.3 0 0"],
+}
+
+
 def cases():
     b = Board()
 
@@ -242,6 +252,7 @@ def main():
     ap.add_argument("--fixture", help="write the board and its files here for ctest")
     ap.add_argument("--only", nargs="+", metavar="RULES", help="only these rule files")
     ap.add_argument("--nets", nargs="+", metavar="BOARD")
+    ap.add_argument("--written", action="store_true", help="the rules Netloom writes for limits of the net classes")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     problems = []
@@ -270,17 +281,22 @@ def main():
     else:
         text = cases().text()
         count = Counter()
+        files = WRITTEN if a.written else RULES
 
-        for name, rules in RULES.items():
+        for name, rules in files.items():
             if a.only and name not in a.only:
                 continue
 
             board = os.path.join(a.work, name + ".kicad_pcb")
 
             for ending, content in ((".kicad_pcb", text), (".kicad_pro", project()),
-                                    (".kicad_dru", "(version 1)\n" + rules + "\n")):
+                                    (".kicad_dru", "(version 1)\n" + ("" if a.written else rules + "\n"))):
                 with open(board[:-10] + ending, "w", encoding="utf-8", newline="\n") as f:
                     f.write(content)
+
+            if a.written:
+                args = [a.kpcli, "zrules", board, "--pro", board[:-10] + ".kicad_pro", "--out", board[:-10] + ".kicad_dru"]
+                subprocess.run(args + [x for limits in rules for x in ("--limits", limits)], check=True, capture_output=True)
 
             theirs, ours = kicad(a.kicad_cli, board), netloom(a.kpcli, board)
             found = compare(name, theirs, ours)
@@ -288,7 +304,7 @@ def main():
             count.update(k for k, *_ in theirs)
             print(f"{name}: KiCad {len(theirs)}, Netloom {len(ours)}{'' if not found else ', DIFFERENT'}")
 
-        print(f"{len(RULES)} rule files, violations: " + ", ".join(f"{v} {k}" for k, v in count.items()))
+        print(f"{len(files)} rule files, violations: " + ", ".join(f"{v} {k}" for k, v in count.items()))
 
         if a.fixture:
             os.makedirs(a.fixture, exist_ok=True)

@@ -723,6 +723,8 @@ bool CustomRules::Parse( const std::string& aText, std::string& aError )
                             k.limits.min = mm;
                         else if( v.head() == "max" )
                             k.limits.max = mm;
+                        else if( v.head() == "opt" )
+                            k.limits.opt = mm;
                     }
 
                     if( !readable )
@@ -817,7 +819,10 @@ int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLi
             continue;
 
         if( winner < 0 )
+        {
             winner = i;
+            aLimits.opt = k->limits.opt;
+        }
 
         if( aLimits.min < 0 )
             aLimits.min = k->limits.min;

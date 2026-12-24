@@ -64,6 +64,31 @@ struct RouteToolBar: View {
         }
     }
 
+    /// Width and gap of the pair; those of its net class unless others are chosen.
+    private var pairSizeMenu: some View {
+        let size = store.routeSettings.pairSize
+
+        return Menu {
+            Picker("Pair width and gap", selection: $store.routeSettings.pairSize) {
+                Text("From the net class").tag(PairSize.ofNetClass)
+
+                ForEach(store.pairSizes, id: \.self) { s in
+                    Text(String(format: "%g / %g mm", s.width, s.gap)).tag(s)
+                }
+            }
+        } label: {
+            Label(size == .ofNetClass ? String(localized: "Net class") : String(format: "%g/%g", size.width, size.gap),
+                  systemImage: "line.diagonal")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.primary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .hoverEffect()
+        .help(String(localized: "Pair width and gap"))
+        .accessibilityLabel("Pair width and gap")
+    }
+
     @ViewBuilder
     private var tools: some View {
         Menu {
@@ -88,22 +113,26 @@ struct RouteToolBar: View {
         .help(String(localized: "Copper layer"))
         .accessibilityLabel("Copper layer")
 
-        Menu {
-            Picker("Track width", selection: $store.routeSettings.width) {
-                ForEach(widths, id: \.self) { w in
-                    Text(String(format: "%g mm", w)).tag(w)
+        if store.routeSettings.pair {
+            pairSizeMenu
+        } else {
+            Menu {
+                Picker("Track width", selection: $store.routeSettings.width) {
+                    ForEach(widths, id: \.self) { w in
+                        Text(String(format: "%g mm", w)).tag(w)
+                    }
                 }
+            } label: {
+                Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Color.primary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
-        } label: {
-            Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(Color.primary)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            .hoverEffect()
+            .help(String(localized: "Track width"))
+            .accessibilityLabel("Track width")
         }
-        .hoverEffect()
-        .help(String(localized: "Track width"))
-        .accessibilityLabel("Track width")
 
         Menu {
             ForEach(vias, id: \.self) { v in
@@ -123,6 +152,12 @@ struct RouteToolBar: View {
         .hoverEffect()
         .help(String(localized: "Via diameter and hole"))
         .accessibilityLabel("Via diameter and hole")
+
+        NamedIconButton(String(localized: "Draw both tracks of a pair"),
+                        systemImage: "equal",
+                        isActive: store.routeSettings.pair) {
+            store.routeSettings.pair.toggle()
+        }
 
         NamedIconButton(String(localized: "Push other tracks aside"),
                         systemImage: "arrow.left.and.right",

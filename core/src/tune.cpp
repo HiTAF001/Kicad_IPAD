@@ -8,6 +8,8 @@
  */
 #include "tune.h"
 
+#include "drc_length.h"
+
 #include "drc_diff_pair.h"
 #include "i18n.h"
 #include "net_length.h"
@@ -910,6 +912,17 @@ TuneOptions Tuner::Defaults() const
         o.target = std::max( m_line[0].lengthNow, m_line[1].lengthNow );
     else
         o.target = m_line[0].lengthNow;
+
+    // too short for a rule: the length it asks for
+    RuleLimits rule;
+
+    if( m_mode != TuneMode::SKEW && LengthLimits( m_board, m_rules, m_line[0].net, m_layer, rule ) && rule.min > o.target )
+    {
+        if( rule.opt >= rule.min )
+            o.target = rule.opt;
+        else
+            o.target = rule.max > rule.min ? ( rule.min + rule.max ) / 2 : rule.min + 0.01;
+    }
 
     return o;
 }

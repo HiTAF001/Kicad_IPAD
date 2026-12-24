@@ -5413,9 +5413,14 @@ extern "C" kp_trace_geometry kp_board_trace_geometry( const kp_board* board, con
 // ---- YH0: net class target impedance -----------------------------------------------------
 
 #include "impedance_rules.h"
+#include "length_rules.h"
 
 struct kp_zrules
 {
+    std::vector<kp::LengthClass>               limits;     // per class
+    std::vector<std::vector<int>>              nets;       // per class, those of the board
+    bool                                       viaHeight = true;
+    std::vector<std::vector<std::pair<double, int>>> lengths;   // per class: length and net, on demand
     kp::Stackup                                stackup;
     std::string                                dru;
     std::vector<kp::ImpedanceClass>            classes;
@@ -5461,6 +5466,47 @@ extern "C" kp_zrules* kp_zrules_open( const kp_board* board, const char* project
             *it = k;
         else
             z->classes.push_back( k );   // a class the project no longer has: keep its rules
+    }
+
+    const auto keptLimits = kp::ReadLengthRules( z->dru );
+
+    for( const kp::LengthClass& k : keptLimits )
+    {
+        if( std::none_of( z->classes.begin(), z->classes.end(),
+                          [&]( const kp::ImpedanceClass& c ) { return c.netClass == k.netClass; } ) )
+        {
+            kp::ImpedanceClass c;
+            c.netClass = k.netClass;
+            z->classes.push_back( c );
+        }
+    }
+
+    for( const kp::ImpedanceClass& c : z->classes )
+    {
+        kp::LengthClass l;
+        l.netClass = c.netClass;
+
+        for( const kp::LengthClass& k : keptLimits )
+        {
+            if( k.netClass == c.netClass )
+                l = k;
+        }
+
+        z->limits.push_back( l );
+    }
+
+    z->viaHeight = rules.viaHeight;
+    z->nets.resize( z->classes.size() );
+
+    for( size_t n = 1; n < board->board.nets.size(); ++n )
+    {
+        const std::string& name = rules.ClassOf( (int) n ).name;
+
+        for( size_t c = 0; c < z->classes.size(); ++c )
+        {
+            if( z->classes[c].netClass == name )
+                z->nets[c].push_back( (int) n );
+        }
     }
 
     for( const kp::StackupLayer& l : z->stackup.layers )
@@ -5513,6 +5559,85 @@ extern "C" void kp_zrules_set_target( kp_zrules* rules, int32_t cls, kp_ztarget 
 }
 
 
+extern "C" kp_length_limits kp_zrules_limits( const kp_zrules* rules, int32_t cls )
+{
+    if( !rules || cls < 0 || cls >= (int32_t) rules->limits.size() )
+        return { 0.0, 0.0, 0.0, 1, -1 };
+
+    const kp::LengthClass& c = rules->limits[(size_t) cls];
+    return { c.min, c.max, c.skew, c.inPairs ? 1 : 0, c.vias };
+}
+
+
+extern "C" void kp_zrules_set_limits( kp_zrules* rules, int32_t cls, kp_length_limits limits )
+{
+    if( !rules || cls < 0 || cls >= (int32_t) rules->limits.size() )
+        return;
+
+    kp::LengthClass& c = rules->limits[(size_t) cls];
+    c.min = limits.min > 0.0 ? limits.min : 0.0;
+    c.max = limits.max > 0.0 ? limits.max : 0.0;
+    c.skew = limits.skew > 0.0 ? limits.skew : 0.0;
+    c.inPairs = limits.skew_in_pairs != 0;
+    c.vias = std::max( -1, (int) limits.max_vias );
+}
+
+
+extern "C" kp_class_lengths kp_zrules_lengths( kp_zrules* rules, const kp_board* board, int32_t cls )
+{
+    if( !rules || !board || cls < 0 || cls >= (int32_t) rules->nets.size() )
+        return { 0, 0.0, 0.0 };
+
+    if( rules->lengths.empty() )
+    {
+        const kp::Board&          b = board->board;
+        std::vector<kp::NetItems> items( b.nets.size() );
+        rules->lengths.resize( rules->nets.size() );
+
+        auto sort = [&]( const auto& aAll, std::vector<int> kp::NetItems::*aList )
+        {
+            for( size_t i = 0; i < aAll.size(); ++i )
+            {
+                if( aAll[i].net > 0 && (size_t) aAll[i].net < items.size() )
+                    ( items[(size_t) aAll[i].net].*aList ).push_back( (int) i );
+            }
+        };
+
+        sort( b.tracks, &kp::NetItems::tracks );
+        sort( b.arcs, &kp::NetItems::arcs );
+        sort( b.vias, &kp::NetItems::vias );
+        sort( b.pads, &kp::NetItems::pads );
+
+        for( size_t c = 0; c < rules->nets.size(); ++c )
+        {
+            for( int n : rules->nets[c] )
+            {
+                const kp::NetItems& own = items[(size_t) n];
+
+                if( !own.tracks.empty() || !own.arcs.empty() )
+                    rules->lengths[c].emplace_back( kp::RoutedLength( b, own, rules->viaHeight ).Total(), n );
+            }
+
+            std::sort( rules->lengths[c].begin(), rules->lengths[c].end() );
+        }
+    }
+
+    const auto& l = rules->lengths[(size_t) cls];
+    return { (int32_t) l.size(), l.empty() ? 0.0 : l.front().first, l.empty() ? 0.0 : l.back().first };
+}
+
+
+extern "C" double kp_zrules_net_length( kp_zrules* rules, const kp_board* board, int32_t cls, int32_t index, int32_t* net )
+{
+    const bool known = index >= 0 && index < kp_zrules_lengths( rules, board, cls ).nets;
+
+    if( net )
+        *net = known ? rules->lengths[(size_t) cls][(size_t) index].second : 0;
+
+    return known ? rules->lengths[(size_t) cls][(size_t) index].first : 0.0;
+}
+
+
 extern "C" int32_t kp_zrules_layer_count( const kp_zrules* rules )
 {
     return rules ? (int32_t) rules->layers.size() : 0;
@@ -5562,6 +5687,11 @@ extern "C" const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const ch
 
     rules->skipped.clear();
     rules->out = kp::WriteImpedanceRules( rules->dru, rules->stackup, rules->classes, &rules->skipped );
+    std::string skippedLimits;
+    rules->out = kp::WriteLengthRules( rules->out, rules->limits, &skippedLimits );
+
+    if( rules->skipped.empty() )
+        rules->skipped = skippedLimits;
 
     if( length )
         *length = rules->out.size();

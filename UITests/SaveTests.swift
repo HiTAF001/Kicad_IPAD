@@ -102,6 +102,25 @@ final class SaveTests: NetloomTests {
         XCTAssertTrue(kept)
     }
 
+    /// The length tool on a differential pair: both tracks to a length, then the shorter one to the other's.
+    func testTunePair() {
+        launch("usb-pair", ["-NetloomDemo", "tunepair"])
+        let planned = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'New length: 52.500 mm'")).firstMatch
+        XCTAssertTrue(planned.waitForExistence(timeout: 20), "nothing is planned")
+        picture("tune-pair")
+
+        guard press(app.segmentedControls.buttons["Equal lengths"].firstMatch, "equal lengths") else { return }
+
+        let equal = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'Difference: 0.000 mm'")).firstMatch
+        XCTAssertTrue(equal.waitForExistence(timeout: 10), "the lengths do not get equal")
+        picture("tune-equal")
+
+        guard press(app.buttons["Apply"].firstMatch, "tune equal") else { return }
+
+        XCTAssertTrue(unsaved.waitForExistence(timeout: 20), "not applied")
+        picture("tune-equal-applied")
+    }
+
     /// Leaving a schematic with unsaved edits, when its edit bar is already gone.
     func testLeaveSchematic() {
         launch("pic_programmer_sch", ["-NetloomDemo", "schedit"])

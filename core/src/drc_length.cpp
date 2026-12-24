@@ -86,6 +86,11 @@ public:
         }
     }
 
+    int FindLength( int aNet, int aLayer, RuleLimits& aLimits ) const
+    {
+        return m_r.custom->Find( RuleConstraint::LENGTH, subject( "Track", aNet, layerName( aLayer ), false ), aLimits );
+    }
+
 private:
     /// A rule's (layer ...) looks at one layer: a via's is its upper one, a pad's always the front.
     RuleSubject subject( const char* aType, int aNet, const std::string& aLayer, bool aPlated ) const
@@ -302,6 +307,13 @@ void CheckLengths( const Board& aBoard, const DesignRules& aRules, std::vector<D
         return;
 
     Checker( aBoard, aRules, aOut ).Run();
+}
+
+
+bool LengthLimits( const Board& aBoard, const DesignRules& aRules, int aNet, int aLayer, RuleLimits& aLimits )
+{
+    std::vector<DrcItem> none;
+    return aRules.custom && aNet > 0 && aLayer >= 0 && Checker( aBoard, aRules, none ).FindLength( aNet, aLayer, aLimits ) >= 0;
 }
 
 } // namespace kp

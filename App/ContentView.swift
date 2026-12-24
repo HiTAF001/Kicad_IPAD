@@ -44,6 +44,7 @@ struct ContentView: View {
     @State private var showCalculators = false
     @State private var showSearch = false
     @State private var showImpedance = false
+    @State private var showLengthRules = false
     @State private var showAntenna = false
     /// Keeps the antenna and its result while its sheet is closed.
     @StateObject private var antenna = AntennaModel()
@@ -364,6 +365,10 @@ struct ContentView: View {
                     .environmentObject(store)
             }
             .erased()
+            .sheet(isPresented: $showLengthRules) {
+                LengthRulesSheet()
+                    .environmentObject(store)
+            }
             .sheet(isPresented: $showFlow) {
                 FlowSheet(model: flow)
                     .environmentObject(store)
@@ -601,6 +606,8 @@ struct ContentView: View {
                         showPartMaker = true
                     } else if panel == "impedance" {
                         showImpedance = true
+                    } else if panel == "lengthrules" {
+                        showLengthRules = true
                     } else if panel == "antenna" {
                         showAntenna = true
                     } else if panel == "picture" {
@@ -945,6 +952,12 @@ struct ContentView: View {
                         showImpedance = true
                     } label: {
                         Label("Impedance", systemImage: "waveform.path")
+                    }
+
+                    Button {
+                        showLengthRules = true
+                    } label: {
+                        Label("Length limits", systemImage: "scribble")
                     }
 
                     Button {

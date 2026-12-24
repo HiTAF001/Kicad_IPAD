@@ -1316,7 +1316,30 @@ void        kp_zrules_set_target( kp_zrules* rules, int32_t cls, kp_ztarget targ
 /** Copper layers of the stackup, top to bottom; widths for a class on one of them. */
 int32_t     kp_zrules_layer_count( const kp_zrules* rules );
 kp_zwidth   kp_zrules_width( kp_zrules* rules, int32_t cls, int32_t layer );
-/** The .kicad_dru text with the Netloom block rewritten for the current targets; skipped (if not
+/** Length limits of the class, kept as a rule of its own (core/src/length_rules.h). */
+typedef struct
+{
+    double  min, max;       /**< of each net, mm, 0 = none */
+    double  skew;           /**< greatest difference in length, mm, 0 = none */
+    int32_t skew_in_pairs;  /**< between the two nets of a pair only, else to the longest net of the class */
+    int32_t max_vias;       /**< of each net, -1 = none */
+} kp_length_limits;
+
+kp_length_limits kp_zrules_limits( const kp_zrules* rules, int32_t cls );
+void             kp_zrules_set_limits( kp_zrules* rules, int32_t cls, kp_length_limits limits );
+
+/** What the class's nets are like now. */
+typedef struct
+{
+    int32_t nets;           /**< with tracks */
+    double  shortest, longest;
+} kp_class_lengths;
+
+/** board: the one the rules were opened for. */
+kp_class_lengths kp_zrules_lengths( kp_zrules* rules, const kp_board* board, int32_t cls );
+/** One of those nets, the shortest first: its length, and its index in net. */
+double           kp_zrules_net_length( kp_zrules* rules, const kp_board* board, int32_t cls, int32_t index, int32_t* net );
+/** The .kicad_dru text with the Netloom blocks rewritten for the current targets; skipped (if not
  *  NULL) receives the classes whose names cannot be written in a rule, "" if none. Valid until
  *  the next call. */
 const char* kp_zrules_dru( kp_zrules* rules, size_t* length, const char** skipped );

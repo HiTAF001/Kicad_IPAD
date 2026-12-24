@@ -77,6 +77,8 @@ add_library( kpcore STATIC
     core/src/field_solver.cpp
     core/src/impedance.cpp
     core/src/impedance_rules.cpp
+    core/src/length_rules.cpp
+    core/src/rule_block.cpp
     core/src/materials.cpp
     core/src/custom_rules.cpp
     core/src/drc_diff_pair.cpp
@@ -501,6 +503,14 @@ add_test( NAME length_values
           COMMAND kpcli lengths ${CMAKE_SOURCE_DIR}/samples/calc/length/length.kicad_pcb )
 set_tests_properties( length_values PROPERTIES PASS_REGULAR_EXPRESSION
     "20\\.1416 [^\r\n]*kinks[\r\n].*27\\.6588 [^\r\n]*two_inner_vias[\r\n].*21\\.5450 [^\r\n]*near_via[\r\n].*21\\.7340 [^\r\n]*die[\r\n]" )
+add_test( NAME length_limits_write # limits of net classes as rules; the user's own rules stay
+          COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/usb-pair.kicad_pcb --pro ${CMAKE_SOURCE_DIR}/samples/usb-pair.kicad_pro
+                  --dru ${CMAKE_SOURCE_DIR}/samples/calc/zrules/user.kicad_dru --limits "Lanes 52 53 0.1 1 2" --limits "USB 0 30 0 1 -1"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/length/written.kicad_dru )
+add_test( NAME length_limits_remove
+          COMMAND kpcli zrules ${CMAKE_SOURCE_DIR}/samples/usb-pair.kicad_pcb --pro ${CMAKE_SOURCE_DIR}/samples/usb-pair.kicad_pro
+                  --dru ${CMAKE_SOURCE_DIR}/samples/calc/length/written.kicad_dru --limits "Lanes 0 0 0 1 -1" --limits "USB 0 0 0 1 -1"
+                  --expect ${CMAKE_SOURCE_DIR}/samples/calc/zrules/user.kicad_dru )
 add_test( NAME length_rules
           COMMAND kpcli drc ${CMAKE_SOURCE_DIR}/samples/calc/length/length.kicad_pcb --lengths )
 set_tests_properties( length_rules PROPERTIES PASS_REGULAR_EXPRESSION
@@ -709,6 +719,10 @@ set_tests_properties( tune_no_room PROPERTIES
 # of the other one, both together, less than one meander adds; a pattern whose last track KiCad made one with the plain
 # track after it; one whose items are no chain any more is left alone.
 set( NETLOOM_LENGTH ${CMAKE_SOURCE_DIR}/samples/calc/length )
+add_test( NAME tune_rule # to the length that the .kicad_dru beside the board asks for
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/usb-pair.kicad_pcb ${CMAKE_BINARY_DIR}/tune_rule.kicad_pcb
+                  tunepair 2 rule )
+set_tests_properties( tune_rule PROPERTIES PASS_REGULAR_EXPRESSION "LANE0_N: 49.8586 -> 52.5000 mm .*reached=1.*tunepair 2: ok" )
 add_test( NAME tune_skew
           COMMAND kpcli edit ${NETLOOM_LENGTH}/length.kicad_pcb ${CMAKE_BINARY_DIR}/tune_skew.kicad_pcb
                   tuneskew 45 0 untune a1 )

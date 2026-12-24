@@ -24,8 +24,12 @@ struct SampleBoard: Identifiable {
     var schematics: [String] = []
     /// Open the schematic instead of the board.
     var startWithSchematic = false
+    /// It has a .kicad_pro and a .kicad_dru.
+    var hasRules = false
 
-    init(id: String, title: String, schematics: [String] = [], startWithSchematic: Bool = false, resource: String? = nil) {
+    init(id: String, title: String, schematics: [String] = [], startWithSchematic: Bool = false, hasRules: Bool = false,
+         resource: String? = nil) {
+        self.hasRules = hasRules
         self.id = id
         self.title = title
         self.resource = resource ?? id
@@ -515,6 +519,7 @@ final class BoardStore: ObservableObject {
     @Published var showRulesImporter = false
     private var projectRules: Data?
     private var projectRulesURL: URL?
+    private var pairSizesRead: (project: Data?, sizes: [PairSize])?
     @Published var showBoardSetup = false
     @Published var boardSetupPage: BoardSetupPage = .constraints
     @Published var boardSetupSeedPower = false
@@ -789,13 +794,16 @@ final class BoardStore: ObservableObject {
         SampleBoard(id: "pic_programmer_sch", title: String(localized: "PIC programmer schematic (2 sheets)"),
                     schematics: ["pic_programmer", "pic_sockets"], startWithSchematic: true,
                     resource: "pic_programmer"),
-        SampleBoard(id: "ecc83-pp", title: String(localized: "ECC83 tube amplifier (2 layers)"))
+        SampleBoard(id: "ecc83-pp", title: String(localized: "ECC83 tube amplifier (2 layers)")),
+        SampleBoard(id: "usb-pair", title: String(localized: "Differential pairs (2 layers)"), hasRules: true)
     ]
 
     private var launchHandled = false
     private var pendingFlip = false
     private var pendingFullScreen = false
     private var pendingPanel: String?
+    /// The sample being opened, when it has rules beside it
+    private var pendingSampleRules: URL?
     private var pendingActions: [String] = []
 
     init() {
@@ -983,10 +991,33 @@ final class BoardStore: ObservableObject {
             startTune()
             updateTune { $0.target += 12.5 }
 
-            if let path = tuneOverlay?.path {
+            if let path = tuneOverlay?.paths.first {
                 let xs = path.map(\.x), ys = path.map(\.y)
                 focus(on: BoardBounds(minX: (xs.min() ?? 0) - 4, minY: (ys.min() ?? 0) - 6,
                                       maxX: (xs.max() ?? 0) + 4, maxY: (ys.max() ?? 0) + 2), minSize: 10)
+            }
+
+        case "pair":
+            // both tracks of the USB pair from one stroke (sample usb-pair)
+            drawTool = true
+            routeSettings.pair = true
+            demoStroke = [SIMD2(107, 110), SIMD2(114, 110), SIMD2(118, 106), SIMD2(126.9, 106)]
+            focus(on: BoardBounds(minX: 101, minY: 100, maxX: 134, maxY: 116), minSize: 20)
+
+        case "tuneskew", "tunepair":
+            // the shorter track to the length of the other one, or both to the length the rules ask for
+            editMode = true
+            select(PickedItem(type: ItemType.track.rawValue, index: demo == "tunepair" ? 9 : 11), candidates: [], tapPoint: nil)
+            startTune(demo == "tunepair" ? .pair : .skew)
+
+            if demo == "tunepair" {
+                updateTune { $0.target = 52.5 }
+            }
+
+            if let path = tuneOverlay?.paths.first {
+                let xs = path.map(\.x), ys = path.map(\.y)
+                focus(on: BoardBounds(minX: (xs.min() ?? 0) - 3, minY: (ys.min() ?? 0) - 5,
+                                      maxX: (xs.max() ?? 0) + 3, maxY: (ys.max() ?? 0) + 2), minSize: 8)
             }
 
         case "route":
@@ -1443,6 +1474,7 @@ final class BoardStore: ObservableObject {
         }
 
         guard !sample.schematics.isEmpty else {
+            pendingSampleRules = sample.hasRules && !isLoading ? url : pendingSampleRules
             load(name: sample.resource, url: nil) {
                 try Data(contentsOf: url)
             }
@@ -1522,6 +1554,8 @@ final class BoardStore: ObservableObject {
     private func finish(_ outcome: Result<(BoardDocument?, LoadedBoard), Error>, url: URL?,
                         project: ProjectFiles? = nil) {
         isLoading = false
+        let sampleRules = pendingSampleRules
+        pendingSampleRules = nil
 
         switch outcome {
         case .success(let (doc, loaded)):
@@ -1545,7 +1579,12 @@ final class BoardStore: ObservableObject {
             }
 
             if doc != nil {
-                loadSiblingRules(for: url)
+                loadSiblingRules(for: url ?? sampleRules)
+
+                if url == nil { // a sample's own rules cannot be written
+                    projectRulesURL = nil
+                    designRulesURL = nil
+                }
             } else if loaded.isSchematic {
                 if let pro = project?.projectFile, !pro.data.isEmpty {
                     projectRules = pro.data
@@ -2733,15 +2772,18 @@ final class BoardStore: ObservableObject {
 
     // MARK: Length tuning (TuneViews.swift)
 
-    func startTune() {
+    /// Also changes what gets longer; what is shown stays when that is not possible.
+    func startTune(_ mode: TuneMode = .single) {
         guard canTune, let board, let item = selection?.item else { return }
 
+        func name(_ net: Int) -> String { board.nets.first(where: { $0.id == net })?.name ?? "" }
+
         do {
-            let handle = try board.makeTuner(for: item, project: projectRules, designRules: designRulesText)
+            let handle = try board.makeTuner(for: item, mode: mode, project: projectRules, designRules: designRulesText)
             let options = LoadedBoard.tuneDefaults(handle)
             let plan = LoadedBoard.tunePlan(handle, options)
-            let name = board.nets.first(where: { $0.id == plan.net })?.name ?? ""
-            tune = TuneSession(handle: handle, item: item, netName: name, options: options, plan: plan)
+            tune = TuneSession(handle: handle, item: item, netName: name(plan.net), partnerName: name(plan.partner),
+                               options: options, plan: plan)
         } catch {
             showToast(error.localizedDescription, isError: true)
         }
@@ -2778,7 +2820,7 @@ final class BoardStore: ObservableObject {
 
         if perform(.none, { board, doc in try board.applyTune(t.handle, in: doc) }) {
             tune = t
-            let length = String(format: "%.3f mm", t.plan.lengthNew)
+            let length = String(format: "%.3f mm", t.plan.shownNew)
             showToast(String(localized: "New length: \(length)"), offersUndo: true)
         }
     }
@@ -2787,9 +2829,9 @@ final class BoardStore: ObservableObject {
         tune = nil
     }
 
-    func trackLength(ofNet net: Int) -> Double? {
+    func netLength(_ net: Int) -> Double? {
         guard let board, net > 0 else { return nil }
-        let length = board.trackLength(ofNet: net)
+        let length = board.netLength(net)
         return length > 0 ? length : nil
     }
 
@@ -2919,6 +2961,34 @@ final class BoardStore: ObservableObject {
                                allowFinger: fingerDrawing)
     }
 
+    /// Sizes for drawing a pair: those the project lists (Board setup), else common ones.
+    var pairSizes: [PairSize] {
+        if let known = pairSizesRead, known.project == projectRules {
+            return known.sizes
+        }
+
+        var sizes: [PairSize] = []
+
+        if let projectRules, let root = try? JSONSerialization.jsonObject(with: projectRules) as? [String: Any],
+           let settings = (root["board"] as? [String: Any])?["design_settings"] as? [String: Any],
+           let list = settings["diff_pair_dimensions"] as? [[String: Any]] {
+            for entry in list {
+                if let width = entry["diff_pair_width"] as? Double, let gap = entry["diff_pair_gap"] as? Double,
+                   width > 0, gap > 0, !sizes.contains(PairSize(width: width, gap: gap)) {
+                    sizes.append(PairSize(width: width, gap: gap))
+                }
+            }
+        }
+
+        if sizes.isEmpty {
+            sizes = [(0.1, 0.1), (0.1, 0.15), (0.15, 0.15), (0.15, 0.2), (0.2, 0.15), (0.2, 0.2), (0.25, 0.25), (0.3, 0.3)]
+                .map { PairSize(width: $0.0, gap: $0.1) }
+        }
+
+        pairSizesRead = (projectRules, sizes)
+        return sizes
+    }
+
     /// Draw on the side being looked at, unless a copper layer is already chosen.
     private func chooseRouteLayer() {
         let copper = copperSlots
@@ -2934,7 +3004,7 @@ final class BoardStore: ObservableObject {
         guard drawTool, let board, !isRebuilding, routeSettings.slot >= 0 else { return nil }
 
         let preview = board.buildRoute(points: points, settings: routeSettings, tolerance: tolerance,
-                                       snapRadius: snapRadius, clearance: 0.2)
+                                       snapRadius: snapRadius, clearance: 0.2, project: projectRules)
         updateRouteHint(preview)
         return preview
     }
@@ -2948,12 +3018,23 @@ final class BoardStore: ObservableObject {
                 text = p.message
                 problem = p.blocked
             } else if p.tooClose {
-                text = String(localized: "Closer than 0.2 mm to other copper")
+                text = p.partner > 0 ? String(localized: "Too close to other copper")
+                    : String(localized: "Closer than 0.2 mm to other copper")
                 problem = true
             } else if p.ok {
-                let net = p.net > 0 ? board?.nets.first(where: { $0.id == p.net })?.name : nil
-                let length = String(format: "%.2f mm", p.length)
-                text = net.map { String(localized: "\($0) · \(length)") } ?? length
+                func named(_ id: Int, _ mm: Double) -> String {
+                    let net = id > 0 ? board?.nets.first(where: { $0.id == id })?.name : nil
+                    let length = String(format: "%.2f mm", mm)
+                    return net.map { String(localized: "\($0) · \(length)") } ?? length
+                }
+
+                text = named(p.net, p.length)
+
+                if p.partner > 0, let t = text {
+                    let difference = String(format: "%.2f mm", abs(p.length - p.partnerLength))
+                    text = t + " · " + named(p.partner, p.partnerLength) + " · "
+                        + String(localized: "Difference: \(difference)")
+                }
 
                 if p.shovedLines > 0, let t = text {
                     text = t + " · " + String(localized: "Pushed aside: \(Int(p.shovedLines))")

@@ -282,6 +282,9 @@ final class LoadedBoard: @unchecked Sendable {
     let indexBuffer: MTLBuffer?
     /// Airwires (ratsnest) as start/end points in millimetres.
     let airwires: [SIMD4<Float>]
+    /// The project the core takes the sizes of a drawn pair from (buildRoute)
+    private var pairRules: Data?
+    private var pairRulesSet = false
     /// Boards rebuilt from the same document share this (0 = not editable).
     let lineage: Int
     /// Built from Gerber / drill files: for viewing only.
@@ -1097,14 +1100,14 @@ final class LoadedBoard: @unchecked Sendable {
     // MARK: Length tuning (TuneViews.swift)
 
     /// A tuner for the line of a track; throws the reason when it cannot be tuned.
-    func makeTuner(for item: PickedItem, project: Data?, designRules: Data?) throws -> TuneHandle {
+    func makeTuner(for item: PickedItem, mode: TuneMode, project: Data?, designRules: Data?) throws -> TuneHandle {
         let projectBytes = project ?? Data()
         let ruleBytes = designRules ?? Data()
         let errorSize = 512
         var error = [CChar](repeating: 0, count: errorSize)
         let pointer: OpaquePointer? = projectBytes.withUnsafeBytes { pro -> OpaquePointer? in
             ruleBytes.withUnsafeBytes { dru -> OpaquePointer? in
-                kp_tuner_create(handle, item.type, item.index,
+                kp_tuner_create(handle, item.type, item.index, mode.rawValue,
                                 pro.count > 0 ? pro.baseAddress?.assumingMemoryBound(to: CChar.self) : nil, pro.count,
                                 dru.count > 0 ? dru.baseAddress?.assumingMemoryBound(to: CChar.self) : nil, dru.count,
                                 &error, errorSize)
@@ -1140,16 +1143,24 @@ final class LoadedBoard: @unchecked Sendable {
             stride(from: 0, to: xy.count - 1, by: 2).map { SIMD2(Double(xy[$0]), Double(xy[$0 + 1])) }
         }
 
-        var pathCount = 0, lineCount = 0
-        let path = kp_tuner_path(tuner.pointer, &pathCount)
-        let line = kp_tuner_line(tuner.pointer, &lineCount)
         var plan = TunePlan(ok: info.ok != 0, reached: info.reached != 0, hasPattern: info.has_pattern != 0,
-                            net: Int(info.net), lengthNow: info.length_now, lengthStraight: info.length_straight,
-                            lengthNew: info.length_new, message: String(cString: kp_tuner_message(tuner.pointer)))
+                            mode: TuneMode(rawValue: info.mode) ?? .single, net: Int(info.net),
+                            lengthNow: info.length_now, lengthStraight: info.length_straight,
+                            lengthNew: info.length_new, partner: Int(info.partner), partnerNow: info.partner_now,
+                            partnerNew: info.partner_new, message: String(cString: kp_tuner_message(tuner.pointer)))
 
         if plan.ok {
-            plan.overlay = TuneOverlay(line: points(floats(line, lineCount)), path: points(floats(path, pathCount)),
-                                       width: kp_tuner_width(tuner.pointer))
+            var overlay = TuneOverlay(width: kp_tuner_width(tuner.pointer))
+
+            for second in Int32(0)...1 {
+                var pathCount = 0, lineCount = 0
+                let path = kp_tuner_path(tuner.pointer, second, &pathCount)
+                let line = kp_tuner_line(tuner.pointer, second, &lineCount)
+                overlay.paths.append(points(floats(path, pathCount)))
+                overlay.lines.append(points(floats(line, lineCount)))
+            }
+
+            plan.overlay = overlay
         }
 
         return plan
@@ -1161,8 +1172,8 @@ final class LoadedBoard: @unchecked Sendable {
         }
     }
 
-    /// Length of a net's tracks and arcs, mm.
-    func trackLength(ofNet net: Int) -> Double { kp_board_net_track_length(handle, Int32(net)) }
+    /// Length of a net as KiCad's length rules count it (tracks, vias, pad to die), mm.
+    func netLength(_ net: Int) -> Double { kp_board_net_length(handle, Int32(net), nil) }
 
     func setTrackWidth(_ item: PickedItem, width: Double, in document: BoardDocument) throws {
         var c = item.cItem
@@ -1853,6 +1864,18 @@ struct RouteSettings: Equatable {
     var viaDrill: Double
     /// Push other nets' tracks in the way aside (instead of only marking them).
     var shove: Bool = true
+    /// Draw both tracks of a differential pair together, this wide and this far apart.
+    var pair: Bool = false
+    var pairSize = PairSize.ofNetClass
+}
+
+/// Track width and gap of a differential pair, mm.
+struct PairSize: Hashable {
+    var width: Double
+    var gap: Double
+
+    /// Those of the pair's net class
+    static let ofNetClass = PairSize(width: 0, gap: 0)
 }
 
 /// A clean track built from a pencil stroke, ready to show and to commit.
@@ -1866,6 +1889,9 @@ struct RoutePreview {
     let endAnchored: Bool
     let net: Int
     let length: Double
+    /// The other net of a pair drawn together (0 = one track), and the length of its new tracks
+    let partner: Int
+    let partnerLength: Double
     let message: String
     /// x1, y1, x2, y2 per track (mm)
     let tracks: [SIMD4<Float>]
@@ -1873,6 +1899,7 @@ struct RoutePreview {
     let vias: [SIMD3<Float>]
     /// x, y, 1 = short / 0 = too close
     let conflicts: [SIMD3<Float>]
+    /// Start and end of each of the tracks
     let anchors: [SIMD2<Float>]
     let width: Double
     /// Other nets' tracks pushed aside, at their new place: x1, y1, x2, y2 per segment
@@ -2000,10 +2027,20 @@ extension LoadedBoard {
         return Array(UnsafeBufferPointer(start: pointer, count: count))
     }
 
-    /// Builds the clean track for a stroke (board millimetres). Main thread only.
+    /// Builds the clean track for a stroke (board millimetres), or both tracks of a pair with the clearance
+    /// of its net class in the project. Main thread only.
     func buildRoute(points: [SIMD2<Double>], settings: RouteSettings, tolerance: Double, snapRadius: Double,
-                    clearance: Double) -> RoutePreview? {
+                    clearance: Double, project: Data? = nil) -> RoutePreview? {
         guard points.count >= 2 else { return nil }
+
+        if settings.pair, !pairRulesSet || pairRules != project {
+            pairRulesSet = true
+            pairRules = project
+            (project ?? Data()).withUnsafeBytes { bytes in
+                kp_board_set_rules(handle, bytes.count > 0 ? bytes.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
+                                   bytes.count)
+            }
+        }
 
         var xy: [Float] = []
         xy.reserveCapacity(points.count * 2)
@@ -2014,9 +2051,15 @@ extension LoadedBoard {
         }
 
         let pointer = xy.withUnsafeBufferPointer { buf -> OpaquePointer? in
-            kp_route_build(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot), settings.width,
-                           tolerance, snapRadius, settings.viaSize, settings.viaDrill, clearance,
-                           settings.shove ? 1 : 0)
+            if settings.pair {
+                return kp_route_build_pair(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot),
+                                           settings.pairSize.width, settings.pairSize.gap, tolerance, snapRadius,
+                                           settings.viaSize, settings.viaDrill, -1, settings.shove ? 1 : 0)
+            }
+
+            return kp_route_build(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot), settings.width,
+                                  tolerance, snapRadius, settings.viaSize, settings.viaDrill, clearance,
+                                  settings.shove ? 1 : 0)
         }
 
         guard let pointer else { return nil }
@@ -2075,12 +2118,14 @@ extension LoadedBoard {
                             endAnchored: info.end_kind != 0,
                             net: Int(info.net),
                             length: info.length,
+                            partner: Int(info.partner),
+                            partnerLength: info.partner_length,
                             message: String(cString: kp_route_message(pointer)),
                             tracks: tracks,
                             vias: vias,
                             conflicts: conflicts,
                             anchors: anchors,
-                            width: settings.width,
+                            width: settings.pair ? info.width : settings.width,
                             shoved: shoved,
                             shovedWidths: shovedWidths,
                             shovedLines: Int(info.shoved_lines))
@@ -2574,7 +2619,7 @@ extension LoadedBoard {
         }
     }
 
-    /// YH0: net class impedance targets: the classes of `project` (the .kicad_pro), the targets
+    /// Net class impedance targets and length limits: the classes of `project` (the .kicad_pro), what is
     /// kept in `designRules` (the .kicad_dru), widths from this board's stackup.
     func netClassImpedance(project: Data?, designRules: Data?) -> NetClassImpedance? {
         let pro = project ?? Data()
@@ -2586,7 +2631,21 @@ extension LoadedBoard {
             }
         }
 
-        return rules.map { NetClassImpedance($0) }
+        return rules.map { NetClassImpedance($0, board: self) }
+    }
+
+    /// The routed nets of a class of those rules (NetClassImpedance), the shortest first.
+    func classLengths(_ rules: OpaquePointer, _ cls: Int) -> [(net: Int, length: Double)] {
+        (0..<kp_zrules_lengths(rules, handle, Int32(cls)).nets).map { i in
+            var net: Int32 = 0
+            let length = kp_zrules_net_length(rules, handle, Int32(cls), i, &net)
+            return (Int(net), length)
+        }
+    }
+
+    func classRange(_ rules: OpaquePointer, _ cls: Int) -> (nets: Int, shortest: Double, longest: Double) {
+        let l = kp_zrules_lengths(rules, handle, Int32(cls))
+        return (Int(l.nets), l.shortest, l.longest)
     }
 }
 

@@ -1,0 +1,19 @@
+(version 1)
+# a user rule: Netloom keeps it as is
+(rule "outer min"
+	(layer outer)
+	(constraint track_width (min 0.1mm)))
+# Netloom length rules: begin
+# Written by Netloom from the net class limits below; set them in Netloom, edits
+# between these markers are replaced.
+# netloom-length "USB" min=0 max=30 skew=0 pairs=1 vias=-1
+(rule "Netloom USB length"
+	(condition "A.NetClass == 'USB'")
+	(constraint length (max 30mm)))
+# netloom-length "Lanes" min=52 max=53 skew=0.1 pairs=1 vias=2
+(rule "Netloom Lanes length"
+	(condition "A.NetClass == 'Lanes'")
+	(constraint length (min 52mm) (max 53mm))
+	(constraint skew (max 0.1mm) (within_diff_pairs))
+	(constraint via_count (max 2)))
+# Netloom length rules: end

@@ -69,6 +69,7 @@ struct RuleLimits
 {
     double min = -1.0;   ///< mm, < 0 = none
     double max = -1.0;
+    double opt = -1.0;   ///< of the last rule that matches
 };
 
 class CustomRules

@@ -1,8 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// YH0: net class impedance targets, kept as per-layer width rules in the project's .kicad_dru
-/// (kp_zrules, core/src/impedance_rules.h). KiCad's DRC and router use the same rules.
+/// Net class impedance targets, kept as per-layer width rules in the project's .kicad_dru, and length limits,
+/// kept as length rules (kp_zrules, core/src/impedance_rules.h and length_rules.h; LengthRulesViews.swift).
+/// KiCad's DRC and router use the same rules.
 final class NetClassImpedance: ObservableObject {
     struct Target: Equatable {
         var z0 = 0.0          // ohm, 0 = none
@@ -21,18 +22,45 @@ final class NetClassImpedance: ObservableObject {
         let pairWidth, pairMin, pairMax: Double
     }
 
+    /// Limits for the length of each net, mm; 0 = none
+    struct Limits: Equatable {
+        var shortest = 0.0
+        var longest = 0.0
+        var difference = 0.0
+        /// The difference counts between the two nets of a pair only, else to the longest net of the class
+        var inPairs = true
+        /// -1 = none
+        var vias = -1
+
+        var isSet: Bool { shortest > 0 || longest > 0 || difference > 0 || vias >= 0 }
+    }
+
+    struct NetLength: Identifiable {
+        let id: Int
+        let name: String
+        let length: Double
+    }
+
     private let handle: OpaquePointer
+    private let board: LoadedBoard
     let classes: [String]
     @Published private(set) var targets: [Target]
+    @Published private(set) var limits: [Limits]
     @Published private(set) var changed = false
 
-    init(_ handle: OpaquePointer) {
+    init(_ handle: OpaquePointer, board: LoadedBoard) {
         self.handle = handle
+        self.board = board
         let count = Int(kp_zrules_class_count(handle))
         classes = (0..<count).map { String(cString: kp_zrules_class_name(handle, Int32($0))) }
         targets = (0..<count).map { i -> Target in
             let t = kp_zrules_target(handle, Int32(i))
             return Target(z0: t.z0, zDiff: t.z_diff, gap: t.gap, tolerance: t.tolerance)
+        }
+        limits = (0..<count).map { i -> Limits in
+            let l = kp_zrules_limits(handle, Int32(i))
+            return Limits(shortest: l.min, longest: l.max, difference: l.skew, inPairs: l.skew_in_pairs != 0,
+                          vias: Int(l.max_vias))
         }
     }
 
@@ -48,6 +76,28 @@ final class NetClassImpedance: ObservableObject {
         kp_zrules_set_target(handle, Int32(cls),
                              kp_ztarget(z0: target.z0, z_diff: target.zDiff, gap: target.gap,
                                         tolerance: target.tolerance))
+    }
+
+    func setLimits(_ l: Limits, for cls: Int) {
+        guard limits.indices.contains(cls), limits[cls] != l else { return }
+
+        limits[cls] = l
+        changed = true
+        kp_zrules_set_limits(handle, Int32(cls),
+                             kp_length_limits(min: l.shortest, max: l.longest, skew: l.difference,
+                                              skew_in_pairs: l.inPairs ? 1 : 0, max_vias: Int32(l.vias)))
+    }
+
+    /// The class's nets with tracks, the shortest first.
+    func lengths(for cls: Int) -> [NetLength] {
+        let names = Dictionary(board.nets.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+
+        return board.classLengths(handle, cls).map { NetLength(id: $0.net, name: names[$0.net] ?? "", length: $0.length) }
+    }
+
+    /// How many there are, and the shortest and the longest length.
+    func range(for cls: Int) -> (nets: Int, shortest: Double, longest: Double) {
+        board.classRange(handle, cls)
     }
 
     /// Widths of a class on every copper layer, top to bottom.
@@ -106,9 +156,6 @@ struct NetClassImpedanceView: View {
 private struct NetClassImpedanceList: View {
     @EnvironmentObject private var store: BoardStore
     @ObservedObject var model: NetClassImpedance
-    @State private var exportData = Data()
-    @State private var showExporter = false
-    @State private var skippedNote = ""
     @State private var demoClass = false
 
     var body: some View {
@@ -135,48 +182,8 @@ private struct NetClassImpedanceList: View {
                 }
             }
 
-            Section {
-                if store.canSaveDesignRules {
-                    Button {
-                        let rules = model.designRules()
-
-                        if store.saveDesignRules(rules.text) {
-                            model.markSaved()
-                        }
-
-                        skippedNote = rules.skipped
-                    } label: {
-                        Label("Save to \(store.designRulesFileName)", systemImage: "square.and.arrow.down")
-                    }
-                    .disabled(!model.changed)
-                } else {
-                    Button {
-                        let rules = model.designRules()
-                        exportData = rules.text
-                        skippedNote = rules.skipped
-                        showExporter = true
-                    } label: {
-                        Label("Export \(store.designRulesFileName)", systemImage: "square.and.arrow.up")
-                    }
-                }
-            } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Each target becomes a width rule per copper layer in the project's custom rules (.kicad_dru), with the tolerance as its minimum and maximum width. KiCad's design rule check and router use these rules; other rules in the file stay as they are.")
-
-                    if !store.canSaveDesignRules {
-                        Text("The board was opened on its own: export the file and put it next to the board, or open the project folder.")
-                    }
-
-                    if !skippedNote.isEmpty {
-                        Text("Left out, its name cannot be written in a rule: \(skippedNote)")
-                            .foregroundStyle(.orange)
-                    }
-                }
-            }
-        }
-        .fileSaver(isPresented: $showExporter, name: { store.designRulesFileName }, data: { exportData }) { result in
-            if case .success = result {
-                model.markSaved()
+            DesignRulesSection(model: model) {
+                Text("Each target becomes a width rule per copper layer in the project's custom rules (.kicad_dru), with the tolerance as its minimum and maximum width. KiCad's design rule check and router use these rules; other rules in the file stay as they are.")
             }
         }
         .navigationDestination(isPresented: $demoClass) {
@@ -210,6 +217,64 @@ private struct NetClassImpedanceList: View {
             Text(verbatim: "\(z0) Ω")
         } else {
             Text("\(zDiff) Ω pair")
+        }
+    }
+}
+
+
+/// Writes the rules next to the board, or gives them as a file; note: what they do.
+struct DesignRulesSection<Note: View>: View {
+    @EnvironmentObject private var store: BoardStore
+    @ObservedObject var model: NetClassImpedance
+    @ViewBuilder let note: () -> Note
+
+    @State private var exportData = Data()
+    @State private var showExporter = false
+    @State private var skippedNote = ""
+
+    var body: some View {
+        Section {
+            if store.canSaveDesignRules {
+                Button {
+                    let rules = model.designRules()
+
+                    if store.saveDesignRules(rules.text) {
+                        model.markSaved()
+                    }
+
+                    skippedNote = rules.skipped
+                } label: {
+                    Label("Save to \(store.designRulesFileName)", systemImage: "square.and.arrow.down")
+                }
+                .disabled(!model.changed)
+            } else {
+                Button {
+                    let rules = model.designRules()
+                    exportData = rules.text
+                    skippedNote = rules.skipped
+                    showExporter = true
+                } label: {
+                    Label("Export \(store.designRulesFileName)", systemImage: "square.and.arrow.up")
+                }
+                .fileSaver(isPresented: $showExporter, name: { store.designRulesFileName }, data: { exportData }) { result in
+                    if case .success = result {
+                        model.markSaved()
+                    }
+                }
+            }
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                note()
+
+                if !store.canSaveDesignRules {
+                    Text("The board was opened on its own: export the file and put it next to the board, or open the project folder.")
+                }
+
+                if !skippedNote.isEmpty {
+                    Text("Left out, its name cannot be written in a rule: \(skippedNote)")
+                        .foregroundStyle(.orange)
+                }
+            }
         }
     }
 }

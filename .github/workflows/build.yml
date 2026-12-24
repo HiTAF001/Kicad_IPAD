@@ -345,6 +345,9 @@ jobs:
           shoot 64-pdf-schematic -NetloomOpenSample pic_programmer_sch -NetloomDemo pdf
           shoot 78-bom -NetloomOpenSample pic_programmer_sch -NetloomDemo bom
           shoot 79-tune-length -NetloomOpenSample pic_programmer -NetloomDemo tune
+          shoot 96-pair-route -NetloomOpenSample usb-pair -NetloomDemo pair
+          shoot 97-pair-tune -NetloomOpenSample usb-pair -NetloomDemo tunepair -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shoot 98-length-limits -NetloomOpenSample usb-pair -NetloomPanel lengthrules -NetloomLengthClass YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 81-add-sheet -NetloomOpenSample pic_programmer_sch -NetloomDemo schsheet
           shoot 82-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
           shoot 84-page-settings -NetloomOpenSample pic_programmer_sch -NetloomDemo page
@@ -382,6 +385,8 @@ jobs:
           # an edit, the end of the app without saving, and the start after it
           shoot 76-iphone-edit -NetloomOpenSample pic_programmer -NetloomDemo edit
           shoot 80-iphone-tune -NetloomOpenSample pic_programmer -NetloomDemo tune
+          shoot 99-iphone-pair-route -NetloomOpenSample usb-pair -NetloomDemo pair -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shoot 100-iphone-pair-equal -NetloomOpenSample usb-pair -NetloomDemo tuneskew -AppleLanguages "(tr)" -AppleLocale tr_TR
           shoot 83-iphone-bus -NetloomOpenSample pic_programmer_sch -NetloomDemo schbus
           shoot 87-iphone-calculators -NetloomPanel calculators
           shoot 88-iphone-calculator-regulator -NetloomPanel calculators -NetloomCalculator regulator
