@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'io.github.hitaf001.netloom'
+  ↪︎Find: Descendants matching type Any
+    ↪︎Find: Elements matching predicate 'label BEGINSWITH "Saved"'
+      ↪︎Find: First Match

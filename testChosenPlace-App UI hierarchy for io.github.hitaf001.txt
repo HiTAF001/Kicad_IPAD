@@ -1,0 +1,87 @@
+Application, 0x10feb0280, pid: 11907, label: 'Netloom' <App element pid: 11907>
+  Window (Main), 0x10feb0140, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4503797760.4>
+    Other, 0x10feb12c0, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501657216.6>
+      Other, 0x10feb1400, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501657856.8>
+        Other, 0x10feb1540, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4503732224.10>
+          Other, 0x10feb1680, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4718304928.11>
+            Other, 0x10feb17c0, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4457831936.12>
+              Other, 0x10feb1900, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4458043520.13>
+                Other, 0x10feb1a40, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501529600.15>
+                  Other, 0x10feb1b80, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4503799808.17>
+                    Other, 0x10feb1cc0, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4674517056.18>
+                      Other, 0x10feb1e00, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4674047744.19>
+                      Button, 0x10feb1f40, {{20.0, 48.0}, {44.0, 44.0}}, identifier: 'chevron.backward', label: 'Start screen' <AX element pid: 11907, elementOrHash.elementID: 4699679360.20>
+                      StaticText, 0x10feb2080, {{70.0, 59.8}, {133.5, 20.5}}, label: 'pic_programmer' <AX element pid: 11907, elementOrHash.elementID: 4699679520.21>
+                      Button, 0x10feb21c0, {{209.5, 48.0}, {44.0, 44.0}}, identifier: 'flowchart', label: 'Schematic' <AX element pid: 11907, elementOrHash.elementID: 4699679680.22>
+                      Button, 0x10feb2300, {{462.0, 48.0}, {44.0, 44.0}}, identifier: 'arrow.triangle.2.circlepath', label: 'Update PCB from schematic' <AX element pid: 11907, elementOrHash.elementID: 4699679840.23>
+                      Button, 0x10feb2440, {{508.0, 48.0}, {44.0, 44.0}}, identifier: 'pencil.circle.fill', label: 'Finish editing' <AX element pid: 11907, elementOrHash.elementID: 4699680000.24>
+                      Button, 0x10feb2580, {{554.0, 48.0}, {44.0, 44.0}}, identifier: 'square.3.layers.3d', label: 'Layers' <AX element pid: 11907, elementOrHash.elementID: 4674504736.25>
+                      Button, 0x10feb26c0, {{600.0, 48.0}, {44.0, 44.0}}, identifier: 'magnifyingglass', label: 'Search' <AX element pid: 11907, elementOrHash.elementID: 4674517856.26>
+                      Button, 0x10feb2800, {{646.0, 48.0}, {44.0, 44.0}}, identifier: 'arrow.up.left.and.arrow.down.right', label: 'Full screen' <AX element pid: 11907, elementOrHash.elementID: 4674517696.27>
+                      Button, 0x10feb2940, {{692.0, 48.0}, {44.0, 44.0}}, label: 'More' <AX element pid: 11907, elementOrHash.elementID: 4674517216.28>
+                        Button, 0x10feb2a80, {{692.0, 48.0}, {44.0, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4680848640.57>
+                          Image, 0x10feb2bc0, {{692.0, 48.0}, {44.0, 44.0}}, identifier: 'ellipsis.circle', label: 'More' <AX element pid: 11907, elementOrHash.elementID: 4674517536.66>
+                      ScrollView, 0x10feb2d00, {{16.0, 108.0}, {621.0, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4673397760.29>
+                        Other, 0x10feb2e40, {{16.0, 108.0}, {891.5, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4458254080.58>
+                          Button, 0x10feb2f80, {{16.0, 108.0}, {44.0, 44.0}}, identifier: 'arrow.uturn.left', label: 'Undo', Disabled <AX element pid: 11907, elementOrHash.elementID: 4718309728.67>
+                          Button, 0x10feb30c0, {{62.0, 108.0}, {44.0, 44.0}}, identifier: 'arrow.uturn.right', label: 'Redo: Rotate P3' <AX element pid: 11907, elementOrHash.elementID: 4718309888.68>
+                          Button, 0x10feb3200, {{119.0, 108.0}, {44.0, 44.0}}, identifier: 'rectangle.dashed', label: 'Select several items' <AX element pid: 11907, elementOrHash.elementID: 4718310048.69>
+                          Button, 0x10feb3340, {{165.0, 108.0}, {44.0, 44.0}}, identifier: 'doc.on.doc', label: 'Copy' <AX element pid: 11907, elementOrHash.elementID: 4718310208.70>
+                          Button, 0x10feb3480, {{211.0, 108.0}, {44.0, 44.0}}, identifier: 'doc.on.clipboard', label: 'Paste' <AX element pid: 11907, elementOrHash.elementID: 4718310368.71>
+                          Button, 0x10feb35c0, {{268.0, 108.0}, {44.0, 44.0}}, identifier: 'pencil.tip.crop.circle', label: 'Draw tracks' <AX element pid: 11907, elementOrHash.elementID: 4718310528.72>
+                          Button, 0x10feb3700, {{314.0, 108.0}, {44.0, 44.0}}, identifier: 'pentagon', label: 'Draw zone' <AX element pid: 11907, elementOrHash.elementID: 4718310688.73>
+                          Button, 0x10feb3840, {{360.0, 108.0}, {44.0, 44.0}}, identifier: 'square.grid.3x3.fill', label: 'Fill zones' <AX element pid: 11907, elementOrHash.elementID: 4718310848.74>
+                          Button, 0x10feb3980, {{406.0, 108.0}, {44.0, 44.0}}, identifier: 'textformat', label: 'Text' <AX element pid: 11907, elementOrHash.elementID: 4718311008.75>
+                          Button, 0x10feb3ac0, {{452.0, 108.0}, {44.0, 44.0}}, label: 'Shape' <AX element pid: 11907, elementOrHash.elementID: 4718311488.76>
+                            Button, 0x10feb3c00, {{452.0, 108.0}, {44.0, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4680845952.89>
+                              Image, 0x10feb3d40, {{452.0, 108.0}, {44.0, 44.0}}, identifier: 'square.on.circle', label: 'Shape' <AX element pid: 11907, elementOrHash.elementID: 4718311168.94>
+                          Button, 0x10feb3e80, {{509.0, 108.0}, {44.0, 44.0}}, identifier: 'rotate.left', label: 'Rotate 90° left' <AX element pid: 11907, elementOrHash.elementID: 4718311808.77>
+                          Button, 0x106ca70c0, {{555.0, 108.0}, {44.0, 44.0}}, identifier: 'rotate.right', label: 'Rotate 90° right' <AX element pid: 11907, elementOrHash.elementID: 4718311968.78>
+                          Button, 0x106ca7200, {{601.0, 108.0}, {44.0, 44.0}}, identifier: 'rectangle.on.rectangle.angled', label: 'Flip to the other side' <AX element pid: 11907, elementOrHash.elementID: 4718312128.79>
+                          Button, 0x106ca6f80, {{647.0, 108.0}, {44.0, 44.0}}, identifier: 'trash', label: 'Delete: P3' <AX element pid: 11907, elementOrHash.elementID: 4718312288.80>
+                          Button, 0x107756f80, {{693.0, 108.0}, {44.0, 44.0}}, identifier: 'character.cursor.ibeam', label: 'Reference and value' <AX element pid: 11907, elementOrHash.elementID: 4718312448.81>
+                          Button, 0x107757700, {{750.0, 108.0}, {44.0, 44.0}}, identifier: 'plus.square.on.square', label: 'Add footprint' <AX element pid: 11907, elementOrHash.elementID: 4718312608.82>
+                          Button, 0x1077570c0, {{796.0, 108.0}, {44.0, 44.0}}, identifier: 'square.dashed', label: 'Board outline' <AX element pid: 11907, elementOrHash.elementID: 4718312768.83>
+                          Button, 0x1077552c0, {{853.0, 108.0}, {54.5, 44.0}}, label: 'Grid: 1.27 mm (50 mil)' <AX element pid: 11907, elementOrHash.elementID: 4456337952.84>
+                            Button, 0x107754000, {{853.0, 108.0}, {54.5, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4680846848.90>
+                              Image, 0x107757340, {{855.5, 120.5}, {19.0, 19.0}}, identifier: 'grid', label: 'Grid' <AX element pid: 11907, elementOrHash.elementID: 4718312928.97>
+                              StaticText, 0x107755b80, {{881.0, 122.8}, {26.5, 14.5}}, label: '1.27' <AX element pid: 11907, elementOrHash.elementID: 4718313088.98>
+                      Button, 0x107757980, {{617.0, 108.0}, {20.0, 44.0}}, label: 'Compact Right Chevron' <AX element pid: 11907, elementOrHash.elementID: 4816835104.366>
+                        Image, 0x107756e40, {{617.0, 108.0}, {20.0, 44.0}}, identifier: 'chevron.compact.right', label: 'Compact Right Chevron' <AX element pid: 11907, elementOrHash.elementID: 4456345632.30>
+                      Button, 0x107755400, {{650.0, 108.0}, {44.0, 44.0}}, label: 'Save' <AX element pid: 11907, elementOrHash.elementID: 4699669600.31>
+                        Button, 0x107757200, {{650.0, 108.0}, {44.0, 44.0}} <AX element pid: 11907, elementOrHash.elementID: 4680847744.59>
+                          Image, 0x107757c00, {{650.0, 108.0}, {44.0, 44.0}}, identifier: 'square.and.arrow.down', label: 'Download' <AX element pid: 11907, elementOrHash.elementID: 4699669280.87>
+                      Button, 0x1077575c0, {{696.0, 108.0}, {44.0, 44.0}}, identifier: 'xmark.circle.fill', label: 'Finish editing' <AX element pid: 11907, elementOrHash.elementID: 4699679200.32>
+                      Image, 0x107757480, {{380.0, 761.5}, {17.0, 17.0}}, identifier: 'cpu', label: 'Cpu Chip' <AX element pid: 11907, elementOrHash.elementID: 4718305568.33>
+                      StaticText, 0x107757e80, {{409.0, 760.1}, {21.5, 20.5}}, label: 'P3' <AX element pid: 11907, elementOrHash.elementID: 4718305728.34>
+                      Button, 0x107757840, {{708.5, 759.0}, {20.0, 20.0}}, identifier: 'xmark.circle.fill', label: 'Close' <AX element pid: 11907, elementOrHash.elementID: 4718306048.35>
+                      StaticText, 0x107756d00, {{409.0, 782.6}, {52.0, 14.5}}, label: 'Footprint' <AX element pid: 11907, elementOrHash.elementID: 4718305888.36>
+                      StaticText, 0x107757ac0, {{378.0, 825.6}, {38.0, 18.0}}, label: 'Value' <AX element pid: 11907, elementOrHash.elementID: 4718306208.37>
+                      StaticText, 0x106d70000, {{508.0, 825.6}, {57.0, 18.0}}, label: 'SUPP40' <AX element pid: 11907, elementOrHash.elementID: 4718306368.38>
+                      StaticText, 0x106d70140, {{378.0, 849.6}, {48.0, 18.0}}, label: 'Library' <AX element pid: 11907, elementOrHash.elementID: 4718306528.39>
+                      StaticText, 0x106d70280, {{508.0, 849.6}, {160.0, 18.0}}, label: 'footprints:​40tex-Ell600' <AX element pid: 11907, elementOrHash.elementID: 4718306688.40>
+                      StaticText, 0x106d703c0, {{378.0, 873.6}, {30.5, 18.0}}, label: 'Side' <AX element pid: 11907, elementOrHash.elementID: 4718306848.41>
+                      StaticText, 0x106d70500, {{508.0, 873.6}, {59.5, 18.0}}, label: 'Front (F)' <AX element pid: 11907, elementOrHash.elementID: 4718307008.42>
+                      StaticText, 0x106d70640, {{378.0, 897.6}, {55.0, 18.0}}, label: 'Position' <AX element pid: 11907, elementOrHash.elementID: 4718307168.43>
+                      StaticText, 0x106d70780, {{508.0, 897.6}, {145.5, 18.0}}, label: 'X 175.26   Y 50.8 mm' <AX element pid: 11907, elementOrHash.elementID: 4718307328.44>
+                      StaticText, 0x106d708c0, {{378.0, 921.6}, {39.5, 18.0}}, label: 'Angle' <AX element pid: 11907, elementOrHash.elementID: 4718307488.45>
+                      StaticText, 0x106d70a00, {{508.0, 921.6}, {16.0, 18.0}}, label: '0°' <AX element pid: 11907, elementOrHash.elementID: 4718307648.46>
+                      StaticText, 0x106d70b40, {{378.0, 945.6}, {34.0, 18.0}}, label: 'Pads' <AX element pid: 11907, elementOrHash.elementID: 4718307808.47>
+                      StaticText, 0x106d70c80, {{508.0, 945.6}, {18.5, 18.0}}, label: '42' <AX element pid: 11907, elementOrHash.elementID: 4718307968.48>
+                      StaticText, 0x106d70dc0, {{378.0, 969.6}, {29.0, 18.0}}, label: 'Size' <AX element pid: 11907, elementOrHash.elementID: 4718308128.49>
+                      StaticText, 0x106d70f00, {{508.0, 969.6}, {124.5, 18.0}}, label: '34.15 × 82.65 mm' <AX element pid: 11907, elementOrHash.elementID: 4718308288.50>
+                      StaticText, 0x106d71040, {{378.0, 993.6}, {67.5, 18.0}}, label: 'Attributes' <AX element pid: 11907, elementOrHash.elementID: 4718308448.51>
+                      StaticText, 0x106d71180, {{508.0, 993.6}, {94.0, 18.0}}, label: 'Through-hole' <AX element pid: 11907, elementOrHash.elementID: 4718308608.52>
+                      Button, 0x106d712c0, {{376.0, 1038.0}, {95.5, 33.5}}, label: 'Focus' <AX element pid: 11907, elementOrHash.elementID: 4718309088.53>
+                        StaticText, 0x106d71400, {{376.0, 1038.0}, {95.5, 33.5}}, label: 'Focus' <AX element pid: 11907, elementOrHash.elementID: 4718308928.60>
+                        Image, 0x106d71540, {{390.0, 1046.5}, {15.5, 15.5}}, identifier: 'viewfinder', label: 'Scan' <AX element pid: 11907, elementOrHash.elementID: 4718308768.61>
+                      Button, 0x106d71680, {{376.0, 1079.5}, {185.0, 34.5}}, label: 'Show in schematic' <AX element pid: 11907, elementOrHash.elementID: 4816832384.363>
+                        StaticText, 0x106d717c0, {{376.0, 1079.5}, {185.0, 34.5}}, label: 'Show in schematic' <AX element pid: 11907, elementOrHash.elementID: 4816834304.364>
+                        Image, 0x106d71900, {{390.0, 1088.0}, {13.5, 17.0}}, identifier: 'doc.plaintext', label: 'Plain Text' <AX element pid: 11907, elementOrHash.elementID: 4816833664.365>
+                      Image, 0x106d71a40, {{25.0, 1104.0}, {16.0, 15.0}}, identifier: 'hand.draw', label: 'Hand Drawing A Line' <AX element pid: 11907, elementOrHash.elementID: 4718305248.55>
+                      StaticText, 0x106d71b80, {{52.5, 1103.5}, {283.5, 16.0}}, label: 'Drag the footprint to move it · 1.27 mm (50 mil)' <AX element pid: 11907, elementOrHash.elementID: 4718305408.56>
+              Toolbar, 0x106d71cc0, {{0.0, 0.0}, {756.0, 1158.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 11907, elementOrHash.elementID: 4457832448.14>
+                Other, 0x106d71e00, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501583616.16>
+  Window, 0x106d71f40, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4674046464.5>
+    Other, 0x106d72080, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501480960.7>
+      Other, 0x106d721c0, {{0.0, 0.0}, {756.0, 1158.0}} <AX element pid: 11907, elementOrHash.elementID: 4501481984.9>
