@@ -451,8 +451,9 @@ Edit error: {0}	编辑错误：{0}
 Add track	添加走线
 Add via	添加过孔
 No route	无走线
-Draw track ({0})	绘制走线（{0}）
 Draw track	绘制走线
+Draw pair ({0}, {1})	绘制一对走线（{0}, {1}）
+Draw track ({0})	绘制走线（{0}）
 The custom rules (.kicad_dru) could not be read ({0}).	无法读取自定义规则 (.kicad_dru) ({0})。
 Custom rules not applied by Netloom: {0}.	Netloom 未应用的自定义规则：{0}。
 Tune length ({0})	调整长度 ({0})
@@ -474,6 +475,15 @@ A board is 1 to 1000 mm wide and high	电路板的宽和高为 1 至 1000 毫米
 Start board	开始电路板
 The page must be between {0} and {1} mm wide and high	页面的宽和高必须在 {0} 到 {1} mm 之间
 Unknown paper size {0}	未知纸张尺寸 {0}
+Choose a copper layer to draw tracks on	请选择要绘制走线的铜层
+The stroke is too short	笔画太短
+That pad is on the other side of the board; switch the layer to reach it	该焊盘在电路板另一面；请切换层
+Begin on two pads, vias or track ends of a pair: nets named like USB_P and USB_N	请从一对差分线的两个焊盘、过孔或走线端点开始：名称类似 USB_P 和 USB_N 的网络
+The stroke starts and ends on the same spot	笔画起点与终点相同
+There is no way out of here for a pair	无法从这里引出一对走线
+The two tracks would cross: come from the other side, or swap the two nets	两条走线会交叉：请从另一侧进入，或交换两个网络
+The stroke turns too sharply for a pair here	笔画在此处转弯太急，无法绘制一对走线
+The two tracks of the pair would touch	这一对的两条走线会相互接触
 "{0}" is not a valid number here	"{0}" 在此处不是有效数字
 Text style	文字样式
 Text height	文字高度
@@ -775,13 +785,9 @@ The Default net class cannot be renamed	无法重命名 Default 网络类
 The Default net class cannot be removed	无法删除 Default 网络类
 Pattern cannot be empty	模式不能为空
 Pattern does not exist	模式不存在
-Choose a copper layer to draw tracks on	请选择要绘制走线的铜层
-The stroke is too short	笔画太短
-The stroke starts and ends on the same spot	笔画起点与终点相同
-This would connect {0} and {1}	这会连接 {0} 和 {1}
-That pad is on the other side of the board; switch the layer to reach it	该焊盘在电路板另一面；请切换层
 This track would touch {0}	此走线会接触 {0}
 This track would touch other copper	此走线会接触其他铜
+This would connect {0} and {1}	这会连接 {0} 和 {1}
 No schematic file	没有原理图文件
 Not a KiCad schematic file	不是 KiCad 原理图文件
 Invalid item	无效的项目

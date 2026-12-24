@@ -645,6 +645,28 @@ add_test( NAME zone_add_fill
 set_tests_properties( zone_add_new PROPERTIES FIXTURES_SETUP zone_new )
 set_tests_properties( zone_add_fill PROPERTIES FIXTURES_REQUIRED zone_new
                       PASS_REGULAR_EXPRESSION "zones=5 .* undo=ok" )
+# YH1: both tracks of a pair from one stroke (checked against KiCad 10 by tools/oracle/pair_route_check.py)
+add_test( NAME pair_corner
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/corner.kicad_pcb ${CMAKE_BINARY_DIR}/pair_corner.kicad_pcb
+                  pair F.Cu 0.2 0.15 0.2 4 5 10 25 10 40 20 40 30 )
+set_tests_properties( pair_corner PROPERTIES PASS_REGULAR_EXPRESSION
+                      "start=pad end=pad .*shorts=0 close=0 .*pair USB_N . USB_P gap=0.15: .*commit: ok.*unconnected 2 -> 0" )
+add_test( NAME pair_crossed
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/crossed.kicad_pcb ${CMAKE_BINARY_DIR}/pair_crossed.kicad_pcb
+                  pair F.Cu 0.2 0.15 0.2 4 5 10 25 10 40 20 40 30 )
+set_tests_properties( pair_crossed PROPERTIES PASS_REGULAR_EXPRESSION
+                      "ok=0 .*would cross.*commit: FAILED.*unconnected 2 -> 2" )
+add_test( NAME pair_pushed
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/pushed.kicad_pcb ${CMAKE_BINARY_DIR}/pair_pushed.kicad_pcb
+                  pair F.Cu 0.2 0.15 0.2 2 5 10 45 10 )
+set_tests_properties( pair_pushed PROPERTIES PASS_REGULAR_EXPRESSION
+                      "ok=1 blocked=0 .*shorts=0 close=0 pushed=1/3 .*commit: ok.*unconnected 2 -> 0" )
+add_test( NAME pair_back
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/back.kicad_pcb ${CMAKE_BINARY_DIR}/pair_back.kicad_pcb
+                  pair F.Cu 0.2 0.15 0.2 2 20 10 45 10 )
+set_tests_properties( pair_back PROPERTIES PASS_REGULAR_EXPRESSION
+                      "start=track-end.via end=pad tracks=12 vias=2 .*shorts=0 close=0 .*commit: ok" )
+
 # YH1: push and shove (fixtures from tools/oracle/shove_check.py --fixture, checked against KiCad 10)
 add_test( NAME shove_cascade
           COMMAND ${CMAKE_COMMAND}

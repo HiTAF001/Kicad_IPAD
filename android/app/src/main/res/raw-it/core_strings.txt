@@ -451,8 +451,9 @@ Edit error: {0}	Errore di modifica: {0}
 Add track	Aggiungi pista
 Add via	Aggiungi via
 No route	Nessun percorso
-Draw track ({0})	Disegna pista ({0})
 Draw track	Disegna pista
+Draw pair ({0}, {1})	Disegna coppia ({0}, {1})
+Draw track ({0})	Disegna pista ({0})
 The custom rules (.kicad_dru) could not be read ({0}).	Impossibile leggere le regole personalizzate (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Regole personalizzate non applicate da Netloom: {0}.
 Tune length ({0})	Regola lunghezza ({0})
@@ -474,6 +475,15 @@ A board is 1 to 1000 mm wide and high	Una scheda misura da 1 a 1000 mm in larghe
 Start board	Inizia la scheda
 The page must be between {0} and {1} mm wide and high	Larghezza e altezza della pagina devono essere tra {0} e {1} mm
 Unknown paper size {0}	Formato carta sconosciuto {0}
+Choose a copper layer to draw tracks on	Scegli uno strato di rame su cui disegnare
+The stroke is too short	Il tratto è troppo corto
+That pad is on the other side of the board; switch the layer to reach it	Quella piazzola è sull'altro lato della scheda; cambia strato per raggiungerla
+Begin on two pads, vias or track ends of a pair: nets named like USB_P and USB_N	Inizia su due piazzole, via o estremità di pista di una coppia: net con nomi come USB_P e USB_N
+The stroke starts and ends on the same spot	Il tratto inizia e finisce nello stesso punto
+There is no way out of here for a pair	Da qui una coppia non può uscire
+The two tracks would cross: come from the other side, or swap the two nets	Le due piste si incrocerebbero: arriva dall'altro lato o scambia i due net
+The stroke turns too sharply for a pair here	Il tratto qui curva troppo bruscamente per una coppia
+The two tracks of the pair would touch	Le due piste della coppia si toccherebbero
 "{0}" is not a valid number here	"{0}" non è un numero valido qui
 Text style	Stile testo
 Text height	Altezza testo
@@ -775,13 +785,9 @@ The Default net class cannot be renamed	La classe di net Default non può essere
 The Default net class cannot be removed	La classe di net Default non può essere rimossa
 Pattern cannot be empty	Il modello non può essere vuoto
 Pattern does not exist	Il modello non esiste
-Choose a copper layer to draw tracks on	Scegli uno strato di rame su cui disegnare
-The stroke is too short	Il tratto è troppo corto
-The stroke starts and ends on the same spot	Il tratto inizia e finisce nello stesso punto
-This would connect {0} and {1}	Questo collegherebbe {0} e {1}
-That pad is on the other side of the board; switch the layer to reach it	Quella piazzola è sull'altro lato della scheda; cambia strato per raggiungerla
 This track would touch {0}	Questa pista toccherebbe {0}
 This track would touch other copper	Questa pista toccherebbe altro rame
+This would connect {0} and {1}	Questo collegherebbe {0} e {1}
 No schematic file	Nessun file di schema
 Not a KiCad schematic file	Non è un file di schema KiCad
 Invalid item	Elemento non valido

@@ -538,23 +538,41 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
         return ( aFromBack ? raw.front() : raw.back() ) - aMiddle;
     };
 
-    Fan from, to;
+    const Pt fromHeading = heading( false, ( start.a.pos + start.b.pos ) * 0.5 );
+    const Pt toHeading = end.found ? heading( true, ( end.a.pos + end.b.pos ) * 0.5 ) : Pt();
+    Fan      from, to;
 
-    if( !leave( start, heading( false, ( start.a.pos + start.b.pos ) * 0.5 ), from )
-        || ( end.found && !leave( end, heading( true, ( end.a.pos + end.b.pos ) * 0.5 ), to ) ) )
+    auto leaveBoth = [&]( double aFrom, double aTo )
     {
-        R.message = Tr( "There is no way out of here for a pair" );
+        R.tracks.clear();
+        R.vias.clear();
+        return leave( start, fromHeading * aFrom, from ) && ( !end.found || leave( end, toHeading * aTo, to ) );
+    };
+
+    auto giveUp = [&]( const char* aWhy )
+    {
+        R.message = aWhy;
         R.tracks.clear();
         R.vias.clear();
         return R;
-    }
+    };
 
-    if( end.found && from.side != -to.side )
+    if( !leaveBoth( 1, 1 ) )
+        return giveUp( Tr( "There is no way out of here for a pair" ) );
+
+    if( end.found && from.side == to.side )
     {
-        R.message = Tr( "The two tracks would cross: come from the other side, or swap the two nets" );
-        R.tracks.clear();
-        R.vias.clear();
-        return R;
+        // The nets lie the other way round at one end. Where the stroke runs along the two pads rather than
+        // between them, either side of them will do.
+        auto along = []( const PairEnd& e, const Pt& aHeading )
+        { return std::fabs( dot( leftOf( unit( e.b.pos - e.a.pos ) ), unit( aHeading ) ) ); };
+
+        double atStart = along( start, fromHeading ), atEnd = along( end, toHeading );
+        bool   turnEnd = atEnd <= atStart;
+
+        if( std::min( atStart, atEnd ) > 0.6 || !leaveBoth( turnEnd ? 1 : -1, turnEnd ? -1 : 1 )
+            || from.side == to.side )
+            return giveUp( Tr( "The two tracks would cross: come from the other side, or swap the two nets" ) );
     }
 
     // ---- the middle of the pair
@@ -623,38 +641,95 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
     Path         centre, left, right;
     bool         together = false;
 
-    for( double t : { tolerance, 2 * tolerance, 4 * tolerance } )
+    // the middle with both ways out, and the two tracks beside it
+    auto accept = [&]( Path aMiddle )
     {
-        if( len( last - first ) < 1e-4 )
-            centre = { first };
-        else
-            centre = FitStroke( stroke, t, { true, first, 0.0 }, { end.found, last, 0.0 }, body, count );
-
-        centre.insert( centre.begin(), from.centre );
+        aMiddle.insert( aMiddle.begin(), from.centre );
 
         if( end.found )
-            centre.push_back( to.centre );
+            aMiddle.push_back( to.centre );
 
-        simplify( centre );
+        simplify( aMiddle );
 
-        if( centre.size() < 2 )
-            continue;
+        if( aMiddle.size() < 2 )
+            return false;
 
-        cutCorners( centre, 2 * pitch );
-        simplify( centre );
-        together = OffsetLine( centre, pitch / 2, left ) && OffsetLine( centre, -pitch / 2, right );
+        cutCorners( aMiddle, 2 * pitch );
+        simplify( aMiddle );
 
-        if( together )
-            break;
+        Path l, r;
+
+        if( !OffsetLine( aMiddle, pitch / 2, l ) || !OffsetLine( aMiddle, -pitch / 2, r ) )
+            return false;
+
+        centre = std::move( aMiddle );
+        left = std::move( l );
+        right = std::move( r );
+        return true;
+    };
+
+    if( len( last - first ) < 1e-4 )
+        together = accept( { first } );
+
+    for( double t : { tolerance, 2 * tolerance, 4 * tolerance } )
+    {
+        if( !together )
+            together = accept( FitStroke( stroke, t, { true, first, 0.0 }, { end.found, last, 0.0 }, body, count ) );
     }
 
     if( !together )
     {
-        R.message = Tr( "The stroke turns too sharply for a pair here" );
-        R.tracks.clear();
-        R.vias.clear();
-        return R;
+        // the stroke cannot be followed this close to the ends: at most two bends between them, the one
+        // that keeps clear of other copper and near the stroke
+        double bestScore = 1e300;
+        Path   best;
+
+        for( const Pt& a : { from.direction, routingDirection( last - first ) } )
+        {
+            for( int half = 0; half <= 4; ++half )
+            {
+                // some way along a, then on as one track would be drawn
+                Pt     start2 = first + a * ( std::max( dot( last - first, a ), 0.0 ) * half / 4 );
+                Pt     d = last - start2;
+                double ax = std::fabs( d.x ), ay = std::fabs( d.y ), diagonal = std::min( ax, ay );
+                Pt     slant( d.x >= 0 ? diagonal : -diagonal, d.y >= 0 ? diagonal : -diagonal );
+
+                for( const Pt& bend : { start2 + slant, last - slant } )
+                {
+                    Path line { first, start2, bend, last };
+                    simplify( line );
+
+                    if( !accept( line ) )
+                        continue;
+
+                    int shorts = 0, close = 0;
+                    count( centre, shorts, close );
+                    double score = 100.0 * shorts + 10.0 * close + 0.5 * (double) centre.size();
+
+                    for( const Pt& p : stroke )
+                    {
+                        double off = 1e300;
+
+                        for( size_t i = 0; i + 1 < centre.size(); ++i )
+                            off = std::min( off, SegSegDistance( centre[i], centre[i + 1], p, p ) );
+
+                        score += off / (double) stroke.size();
+                    }
+
+                    if( score < bestScore )
+                    {
+                        bestScore = score;
+                        best = line;
+                    }
+                }
+            }
+        }
+
+        together = !best.empty() && accept( best );
     }
+
+    if( !together )
+        return giveUp( Tr( "The stroke turns too sharply for a pair here" ) );
 
     // ---- both tracks from copper to copper
     std::vector<NewTrack> ends = R.tracks; // on the way to vias

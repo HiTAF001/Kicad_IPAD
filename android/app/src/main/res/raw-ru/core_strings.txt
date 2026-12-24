@@ -451,8 +451,9 @@ Edit error: {0}	Ошибка правки: {0}
 Add track	Добавить дорожку
 Add via	Добавить переходное отверстие
 No route	Нет трассы
-Draw track ({0})	Провести дорожку ({0})
 Draw track	Провести дорожку
+Draw pair ({0}, {1})	Провести пару ({0}, {1})
+Draw track ({0})	Провести дорожку ({0})
 The custom rules (.kicad_dru) could not be read ({0}).	Не удалось прочитать пользовательские правила (.kicad_dru) ({0}).
 Custom rules not applied by Netloom: {0}.	Пользовательские правила, не примененные Netloom: {0}.
 Tune length ({0})	Настроить длину ({0})
@@ -474,6 +475,15 @@ A board is 1 to 1000 mm wide and high	Ширина и высота платы �
 Start board	Начать плату
 The page must be between {0} and {1} mm wide and high	Ширина и высота страницы должны быть от {0} до {1} мм
 Unknown paper size {0}	Неизвестный размер листа {0}
+Choose a copper layer to draw tracks on	Выберите слой меди для рисования дорожек
+The stroke is too short	Штрих слишком короткий
+That pad is on the other side of the board; switch the layer to reach it	Эта площадка на другой стороне платы; переключите слой
+Begin on two pads, vias or track ends of a pair: nets named like USB_P and USB_N	Начните с двух площадок, переходных отверстий или концов дорожек пары: цепи с именами вида USB_P и USB_N
+The stroke starts and ends on the same spot	Штрих начинается и заканчивается в одной точке
+There is no way out of here for a pair	Отсюда пару не вывести
+The two tracks would cross: come from the other side, or swap the two nets	Дорожки пересекутся: подойдите с другой стороны или поменяйте цепи местами
+The stroke turns too sharply for a pair here	Штрих здесь поворачивает слишком резко для пары
+The two tracks of the pair would touch	Дорожки пары соприкоснутся
 "{0}" is not a valid number here	"{0}" здесь не является допустимым числом
 Text style	Стиль текста
 Text height	Высота текста
@@ -775,13 +785,9 @@ The Default net class cannot be renamed	Класс цепей Default нельз
 The Default net class cannot be removed	Класс цепей Default нельзя удалить
 Pattern cannot be empty	Шаблон не может быть пустым
 Pattern does not exist	Такого шаблона нет
-Choose a copper layer to draw tracks on	Выберите слой меди для рисования дорожек
-The stroke is too short	Штрих слишком короткий
-The stroke starts and ends on the same spot	Штрих начинается и заканчивается в одной точке
-This would connect {0} and {1}	Это соединит {0} и {1}
-That pad is on the other side of the board; switch the layer to reach it	Эта площадка на другой стороне платы; переключите слой
 This track would touch {0}	Эта дорожка коснётся {0}
 This track would touch other copper	Эта дорожка коснётся другой меди
+This would connect {0} and {1}	Это соединит {0} и {1}
 No schematic file	Нет файла схемы
 Not a KiCad schematic file	Это не файл схемы KiCad
 Invalid item	Недопустимый элемент
