@@ -455,6 +455,7 @@
 "In Netloom's folder" = "Netloomin kansioon";
 "Choose a place…" = "Valitse sijainti…";
 "The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Tiedostot-appi näyttää Netloomin kansion kohdassa ”Omassa iPhonessa” tai ”Omassa iPadissa”.";
+"The file was not found in the chosen folder. Look there, or save it again." = "Tiedostoa ei löytynyt valitusta kansiosta. Katso sieltä tai tallenna se uudelleen.";
 "All libraries" = "Kaikki kirjastot";
 "Examples" = "Esimerkit";
 "No footprint libraries (.pretty folders) were found in this folder." = "Tästä kansiosta ei löytynyt footprint-kirjastoja (.pretty-kansioita).";

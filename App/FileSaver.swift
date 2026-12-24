@@ -36,13 +36,12 @@ struct SavedFile {
     /// To write there again; nil when it is not known. Never the folder around the file.
     var url: URL?
 
-    /// From what the system's window told: the file itself, or only the folder its copy went to (iOS 27). Then
-    /// the file is looked for in there: the newest one that holds what was just written. A folder, or a file
-    /// that only has the name, must not be taken for it: the next Save would go over that.
-    static func find(_ job: SaveJob, told urls: [URL]) async -> SavedFile {
-        let wanted = job.name
-
-        guard let told = urls.first else { return SavedFile(name: wanted) }
+    /// From what the system's window told, or nil when the file is not where it should be. Usually that is the
+    /// file. For a name that was taken ("Keep Both", iOS 27) it was the folder, and no new file in it: so there
+    /// the file is looked for by what was just written, and written here when it did not come. An older file with
+    /// the same in it does not count: the next Save would go over what the user wanted to keep.
+    static func find(_ job: SaveJob, told urls: [URL], since start: Date) async -> SavedFile? {
+        guard let told = urls.first, let file = job.files.first else { return nil }
 
         let scoped = told.startAccessingSecurityScopedResource()
         defer {
@@ -51,15 +50,9 @@ struct SavedFile {
             }
         }
 
-        guard job.files.count == 1, !job.isFolder, let file = job.files.first else {
-            // of a folder only the name is of use; it may have got another one in the window
-            let inside = job.files.first.map { told.appendingPathComponent($0.name).path } ?? ""
-            let isIt = job.isFolder && FileManager.default.fileExists(atPath: inside)
-            return SavedFile(name: isIt ? told.lastPathComponent : wanted)
-        }
-
         guard (try? told.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? told.hasDirectoryPath else {
-            return SavedFile(name: told.lastPathComponent, url: told)
+            return SavedFile(name: job.files.count == 1 ? told.lastPathComponent : job.name,
+                             url: job.files.count == 1 ? told : nil)
         }
 
         // a cloud's folder may show the new file a moment later
@@ -68,34 +61,41 @@ struct SavedFile {
                 try? await Task.sleep(nanoseconds: 300_000_000)
             }
 
-            if let url = newest(in: told, holding: file.data, type: (wanted as NSString).pathExtension) {
-                return SavedFile(name: url.lastPathComponent, url: scoped ? withAccess(url) : url)
+            if job.isFolder {
+                // the folder itself, or the one around it
+                for folder in [told] + entries(of: told) where isNew(folder.appendingPathComponent(file.name), file.data, since: start) {
+                    return SavedFile(name: folder.lastPathComponent)
+                }
+            } else if let url = entries(of: told).first(where: { isNew($0, file.data, since: start) }) {
+                return SavedFile(name: url.lastPathComponent,
+                                 url: job.files.count > 1 ? nil : scoped ? withAccess(url) : url)
             }
         }
 
-        return SavedFile(name: wanted)
+        guard !job.isFolder, job.files.count == 1 else { return nil }
+
+        let target = FileSaver.free(job.name, in: told)
+
+        guard (try? file.data.write(to: target, options: .atomic)) != nil else { return nil }
+
+        return SavedFile(name: target.lastPathComponent, url: scoped ? withAccess(target) : target)
     }
 
-    private static func newest(in folder: URL, holding data: Data, type: String) -> URL? {
-        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .addedToDirectoryDateKey, .creationDateKey]
-        let all = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: Array(keys))) ?? []
-        var found: [(url: URL, date: Date)] = []
+    private static func entries(of folder: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+    }
 
-        for url in all where url.pathExtension.lowercased() == type.lowercased() {
-            guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true,
-                  values.fileSize == data.count, (try? Data(contentsOf: url)) == data else { continue }
+    /// Whether the file holds `data` and came there after `start`. A copy may keep the times of what was copied.
+    private static func isNew(_ url: URL, _ data: Data, since start: Date) -> Bool {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .addedToDirectoryDateKey, .creationDateKey,
+                                         .contentModificationDateKey]
 
-            found.append((url, values.addedToDirectoryDate ?? values.creationDate ?? .distantPast))
-        }
+        guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true,
+              values.fileSize == data.count else { return false }
 
-        found.sort { $0.date > $1.date }
-
-        // two that cannot be told apart: neither
-        if found.count > 1, found[0].date == found[1].date {
-            return nil
-        }
-
-        return found.first?.url
+        let last = [values.addedToDirectoryDate, values.creationDate, values.contentModificationDate]
+            .compactMap { $0 }.max() ?? .distantPast
+        return last >= start && (try? Data(contentsOf: url)) == data
     }
 
     /// Access was given to the folder; the file gets its own, which stays when the folder's ends.
@@ -120,13 +120,16 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     private let job: SaveJob
     private let folder: URL
     private let finished: Finished
+    /// Before the file was written that the system copies.
+    private let start: Date
     private var isTold = false
     /// Takes no touches until the saved file is found.
     private var blocked: UIWindow?
 
-    private init(job: SaveJob, folder: URL, finished: @escaping Finished) {
+    private init(job: SaveJob, folder: URL, start: Date, finished: @escaping Finished) {
         self.job = job
         self.folder = folder
+        self.start = start
         self.finished = finished
     }
 
@@ -194,7 +197,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     }
 
     /// A name nothing has there yet: "board.step", "board (1).step", ... Nothing gets replaced.
-    private static func free(_ name: String, in folder: URL) -> URL {
+    nonisolated fileprivate static func free(_ name: String, in folder: URL) -> URL {
         let clean = name.replacingOccurrences(of: "/", with: "_")
         let base = (clean as NSString).deletingPathExtension
         let ext = (clean as NSString).pathExtension
@@ -229,6 +232,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
     private static func choosePlace(_ job: SaveJob, finished: @escaping Finished) {
         let temporary = FileManager.default.temporaryDirectory
             .appendingPathComponent("save-" + UUID().uuidString, isDirectory: true)
+        let start = Date(timeIntervalSinceNow: -2) // some places keep whole seconds only
 
         do {
             var urls: [URL]
@@ -242,7 +246,7 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
                 urls = try FileManager.default.contentsOfDirectory(at: temporary, includingPropertiesForKeys: nil)
             }
 
-            let saver = FileSaver(job: job, folder: temporary, finished: finished)
+            let saver = FileSaver(job: job, folder: temporary, start: start, finished: finished)
             let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
             picker.shouldShowFileExtensions = true
             picker.delegate = saver
@@ -311,31 +315,39 @@ final class FileSaver: NSObject, UIDocumentPickerDelegate {
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         end()
-        let job = job
+        let job = job, start = start
 
         // an edit made while the file is looked for would count as saved: no touch until then
         blocked = Self.window()
         blocked?.isUserInteractionEnabled = false
 
         Task { @MainActor in
-            let saved = await Task.detached(priority: .userInitiated) { await SavedFile.find(job, told: urls) }.value
-            told(saved)
+            told(await Task.detached(priority: .userInitiated) { await SavedFile.find(job, told: urls, since: start) }.value)
         }
 
         // a server that does not answer
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            told(SavedFile(name: job.name))
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            told(nil)
         }
     }
 
-    /// The first answer counts.
-    private func told(_ saved: SavedFile) {
+    /// The first answer counts. Without the file nothing counts as saved, whatever the system said.
+    private func told(_ saved: SavedFile?) {
         guard !isTold else { return }
 
         isTold = true
         blocked?.isUserInteractionEnabled = true
         blocked = nil
+
+        guard let saved else {
+            let result = Result<SavedFile, Error>.failure(NetloomError.message(
+                String(localized: "The file was not found in the chosen folder. Look there, or save it again.")))
+            finished(result)
+            Self.confirm(result)
+            return
+        }
+
         finished(.success(saved))
     }
 

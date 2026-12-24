@@ -146,14 +146,18 @@ final class SaveTests: NetloomTests {
 
         guard came else { return }
 
+        let before = onDisk()
         saveThere("place")
         let done = unsaved.waitForNonExistence(timeout: 30)
         note("place: \(done ? "saved" : "NOT SAVED")")
         picture("place-saved")
         XCTAssertTrue(done)
 
+        // what the app says is not enough: one file more, and the earlier ones as they were
+        let first = onDisk()
+        let file = newFile(before, first, "place")
+
         // from now on the board has its file: Save writes there and does not ask
-        let files = saved()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'")).firstMatch.tap()
 
         guard press(unsaved, "place-again") else { return }
@@ -164,7 +168,47 @@ final class SaveTests: NetloomTests {
         picture("place-again")
         XCTAssertFalse(asked)
         XCTAssertTrue(again)
-        XCTAssertEqual(saved(), files, "another file came")
+        let written = changed(first, onDisk())
+        note("place: written then: \(written)")
+        XCTAssertEqual(written, [file ?? "the new file"], "the next Save went somewhere else")
+    }
+
+    /// What Netloom's folder and "On My iPad" hold. In the simulator the test sees both.
+    private func onDisk() -> [String: Data] {
+        let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let groups = containers.appendingPathComponent("Shared/AppGroup")
+        let shared = (try? FileManager.default.contentsOfDirectory(at: groups, includingPropertiesForKeys: nil)) ?? []
+        var places = shared.map { ($0.appendingPathComponent("File Provider Storage"), "On My iPad/") }
+
+        if let documents = NetloomTests.documents {
+            places.append((documents, "Netloom/"))
+        }
+
+        var files: [String: Data] = [:]
+
+        for (folder, name) in places {
+            // the system's own hidden files change by themselves
+            for path in (try? FileManager.default.subpathsOfDirectory(atPath: folder.path)) ?? []
+            where !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) {
+                files[name + path] = try? Data(contentsOf: folder.appendingPathComponent(path))
+            }
+        }
+
+        return files
+    }
+
+    private func changed(_ before: [String: Data], _ after: [String: Data]) -> [String] {
+        Set(before.keys).union(after.keys).filter { before[$0] != after[$0] }.sorted()
+    }
+
+    /// The one file that came, with nothing else touched.
+    private func newFile(_ before: [String: Data], _ after: [String: Data], _ what: String) -> String? {
+        let came = changed(before, after)
+        note("\(what): on the disk came \(came), over an earlier file: \(came.filter { before[$0] != nil })")
+        XCTAssertEqual(came.count, 1, "not one new file")
+        XCTAssertTrue(came.allSatisfy { before[$0] == nil }, "an earlier file was written over")
+        return came.first
     }
 
     /// Save in the system's window; when an earlier test left a file of that name, both are kept. What the app
@@ -205,6 +249,7 @@ final class SaveTests: NetloomTests {
 
         guard came else { return }
 
+        let before = onDisk()
         saveThere("project")
         XCTAssertTrue(button("Search").waitForExistence(timeout: 60), "nothing is open")
         let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'pic_programmer'")).firstMatch
@@ -212,5 +257,6 @@ final class SaveTests: NetloomTests {
         note("project: \(open ? "open as \(title.label)" : "ANOTHER THING IS OPEN")")
         picture("project-open")
         XCTAssertTrue(open)
+        _ = newFile(before, onDisk(), "project")
     }
 }

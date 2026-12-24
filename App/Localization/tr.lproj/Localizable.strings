@@ -455,6 +455,7 @@
 "In Netloom's folder" = "Netloom klasörüne";
 "Choose a place…" = "Konum seç…";
 "The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Netloom klasörü Dosyalar uygulamasında “iPhone’umda” ya da “iPad’imde” altındadır.";
+"The file was not found in the chosen folder. Look there, or save it again." = "Dosya seçilen klasörde bulunamadı. Oraya bak ya da yeniden kaydet.";
 "All libraries" = "Tüm kütüphaneler";
 "Examples" = "Örnekler";
 "No footprint libraries (.pretty folders) were found in this folder." = "Bu klasörde footprint kütüphanesi (.pretty klasörü) bulunamadı.";

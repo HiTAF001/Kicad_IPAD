@@ -455,6 +455,7 @@
 "In Netloom's folder" = "Im Netloom-Ordner";
 "Choose a place…" = "Ort auswählen …";
 "The Files app shows Netloom's folder under “On My iPhone” or “On My iPad”." = "Die App „Dateien“ zeigt den Netloom-Ordner unter „Auf meinem iPhone“ oder „Auf meinem iPad“.";
+"The file was not found in the chosen folder. Look there, or save it again." = "Die Datei wurde im gewählten Ordner nicht gefunden. Sehen Sie dort nach oder sichern Sie sie erneut.";
 "All libraries" = "Alle Bibliotheken";
 "Examples" = "Beispiele";
 "No footprint libraries (.pretty folders) were found in this folder." = "In diesem Ordner wurden keine Footprint-Bibliotheken (.pretty-Ordner) gefunden.";

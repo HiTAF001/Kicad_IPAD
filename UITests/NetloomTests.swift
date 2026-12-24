@@ -123,7 +123,7 @@ class NetloomTests: XCTestCase {
     }
 
     /// The app's Documents folder, looked up once: beside the test's own container.
-    private static let documents: URL? = {
+    static let documents: URL? = {
         let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
         let all = (try? FileManager.default.contentsOfDirectory(at: containers, includingPropertiesForKeys: nil)) ?? []
 
