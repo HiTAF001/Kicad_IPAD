@@ -89,8 +89,8 @@ jobs:
       matrix:
         # the later ones are those that find no Mac: what changed or was not seen lately comes first
         include:
-          - { device: iPad, short: ipad, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceFolder SaveTests/testChosenPlaceProject }
-          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceFolder SaveTests/testChosenPlaceProject }
+          - { device: iPad, short: ipad, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceFolder SaveTests/testChosenPlaceHere SaveTests/testChosenPlaceProject }
+          - { device: iPhone 17, short: iphone, part: files, classes: SaveTests/testBoard SaveTests/testChosenPlace SaveTests/testChosenPlaceFolder SaveTests/testChosenPlaceHere SaveTests/testChosenPlaceProject }
     steps:
       - uses: actions/download-artifact@v4
         with:
