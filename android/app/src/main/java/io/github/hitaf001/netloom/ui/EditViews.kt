@@ -76,6 +76,7 @@ import io.github.hitaf001.netloom.PlacementSheet
 import io.github.hitaf001.netloom.GRID_STEPS
 import io.github.hitaf001.netloom.SchematicPlaceTool
 import io.github.hitaf001.netloom.Toast
+import io.github.hitaf001.netloom.core.PairSize
 import io.github.hitaf001.netloom.core.ItemType
 import io.github.hitaf001.netloom.core.LabelKind
 import io.github.hitaf001.netloom.core.ShapeKind
@@ -1319,10 +1320,31 @@ fun AnnotateDialog(
     )
 }
 
+/** A size to choose from a menu, ticked when it is the one in use. */
+@Composable
+private fun SizeMenuItem(text: String, selected: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        trailingIcon = if (selected) {
+            {
+                Icon(
+                    imageVector = NetloomIcons.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            null
+        },
+        onClick = onClick,
+    )
+}
+
 /**
  * Second floating bar under [EditBar] while drawing tracks, matching `RouteToolBar` in
- * `App/ToolViews.swift`: copper layer, track width, via preset, shove toggle, finger drawing,
- * and live route status hint.
+ * `App/ToolViews.swift`: copper layer, track width (of a pair: with its gap), via preset, one track or
+ * a pair, shove toggle, finger drawing, and live route status hint.
  */
 @Composable
 fun RouteToolBar(
@@ -1331,6 +1353,8 @@ fun RouteToolBar(
     onSelectLayer: (Int) -> Unit,
     onSelectWidth: (Double) -> Unit,
     onSelectVia: (Double, Double) -> Unit,
+    onSelectPairSize: (PairSize) -> Unit,
+    onTogglePair: () -> Unit,
     onToggleShove: () -> Unit,
     onToggleFinger: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1342,7 +1366,9 @@ fun RouteToolBar(
     var showViaMenu by remember { mutableStateOf(false) }
 
     val layerDesc = tr("Copper layer")
-    val widthDesc = tr("Track width")
+    val pair = state.routeSettings.pair
+    val pairSize = state.routeSettings.pairSize
+    val widthDesc = if (pair) tr("Pair width and gap") else tr("Track width")
     val viaDesc = tr("Via diameter and hole")
 
     Column(
@@ -1441,7 +1467,11 @@ fun RouteToolBar(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = "${formatMillimetres(state.routeSettings.width)} mm",
+                            text = when {
+                                !pair -> "${formatMillimetres(state.routeSettings.width)} mm"
+                                pairSize == PairSize.OF_NET_CLASS -> tr("Net class")
+                                else -> "${formatMillimetres(pairSize.width)}/${formatMillimetres(pairSize.gap)}"
+                            },
                             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                         )
                     }
@@ -1450,26 +1480,32 @@ fun RouteToolBar(
                         expanded = showWidthMenu,
                         onDismissRequest = { showWidthMenu = false },
                     ) {
-                        for (w in ROUTE_WIDTHS) {
-                            DropdownMenuItem(
-                                text = { Text("${formatMillimetres(w)} mm") },
-                                trailingIcon = if (w == state.routeSettings.width) {
-                                    {
-                                        Icon(
-                                            imageVector = NetloomIcons.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
-                                onClick = {
-                                    showWidthMenu = false
-                                    onSelectWidth(w)
-                                },
-                            )
+                        if (pair) {
+                            for (size in listOf(PairSize.OF_NET_CLASS) + state.pairSizes) {
+                                SizeMenuItem(
+                                    text = if (size == PairSize.OF_NET_CLASS) {
+                                        tr("From the net class")
+                                    } else {
+                                        "${formatMillimetres(size.width)} / ${formatMillimetres(size.gap)} mm"
+                                    },
+                                    selected = size == pairSize,
+                                    onClick = {
+                                        showWidthMenu = false
+                                        onSelectPairSize(size)
+                                    },
+                                )
+                            }
+                        } else {
+                            for (w in ROUTE_WIDTHS) {
+                                SizeMenuItem(
+                                    text = "${formatMillimetres(w)} mm",
+                                    selected = w == state.routeSettings.width,
+                                    onClick = {
+                                        showWidthMenu = false
+                                        onSelectWidth(w)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -1524,6 +1560,13 @@ fun RouteToolBar(
                         }
                     }
                 }
+
+                RouteToggleIconButton(
+                    icon = NetloomIcons.Equal,
+                    description = tr("Draw both tracks of a pair"),
+                    checked = pair,
+                    onClick = onTogglePair,
+                )
 
                 // Push-and-shove toggle
                 RouteToggleIconButton(

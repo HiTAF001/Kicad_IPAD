@@ -55,6 +55,7 @@ fun sampleTitle(sample: SampleBoard): String = when (sample.id) {
     "pic_programmer" -> tr("PIC programmer (2 layers)")
     "pic_programmer_sch" -> tr("PIC programmer schematic (2 sheets)")
     "ecc83-pp" -> tr("ECC83 tube amplifier (2 layers)")
+    "usb-pair" -> tr("Differential pairs (2 layers)")
     else -> sample.id
 }
 

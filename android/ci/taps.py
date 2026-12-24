@@ -486,6 +486,26 @@ def tune_length():
     tap("Undo: Tune length*", "Redo: Tune length*", "undo the meanders")
 
 
+def pairs():
+    """Both tracks of a differential pair drawn at once, then the lengths of another one."""
+    start("pair", *sample("usb-pair", "--es", "demo", "pair"), until="Stop drawing tracks")
+    picture("pair")
+
+    if tap("Pair width and gap", "From the net class"):
+        tap("0.2 / 0.15 mm", "Pair width and gap", "choose a size")
+
+    tap("Draw both tracks of a pair", "Track width", "one track again")
+
+    start("tune pair", *sample("usb-pair", "--es", "demo", "tunepair"), until="New length: 52.500 mm*")
+    picture("tune-pair")
+
+    if tap("Equal lengths", "Difference", "the shorter track only"):
+        picture("tune-equal")
+        tap("Apply", "Undo: Tune length*", "apply equal lengths")
+        time.sleep(2)
+        picture("tune-equal-applied")
+
+
 def logo():
     """A picture on the board: the other side of its colours, then placed and undone."""
     start("picture", *sample("pic_programmer"), "--es", "panel", "picture", "--es", "partDemo", "logo", until="Picture on the board")
@@ -860,7 +880,7 @@ def main():
         adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
         fresh()
 
-    for part in (start_screen, one_window, bars, view_3d, board_tools, tune_length, logo, voltage_drop, schematic_tools,
+    for part in (start_screen, one_window, bars, view_3d, board_tools, tune_length, pairs, logo, voltage_drop, schematic_tools,
                  sheets_and_buses, page_settings, project_folder, parts, new_project, recovery):
         if sys.argv[2:] and part.__name__ not in sys.argv[2:]:
             continue

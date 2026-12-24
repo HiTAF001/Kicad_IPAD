@@ -360,6 +360,32 @@ JNI_FN( jlong, routeBuild )( JNIEnv* aEnv, jclass, jlong aBoard, jfloatArray aXy
 }
 
 
+/** Both tracks of a differential pair; a width or gap of 0 is that of its net class (boardSetRules). */
+JNI_FN( jlong, routeBuildPair )( JNIEnv* aEnv, jclass, jlong aBoard, jfloatArray aXy, jint aSlot, jdouble aWidth,
+                                 jdouble aGap, jdouble aTolerance, jdouble aSnapRadius, jdouble aViaSize,
+                                 jdouble aViaDrill, jboolean aShove )
+{
+    kp_board*                b = boardPtr( aBoard );
+    const std::vector<float> xy = fromJFloatArray( aEnv, aXy );
+    const int32_t            points = static_cast<int32_t>( xy.size() / 2 );
+
+    if( !b || points < 2 )
+        return 0;
+
+    return handle( kp_route_build_pair( b, xy.data(), points, aSlot, aWidth, aGap, aTolerance, aSnapRadius, aViaSize,
+                                        aViaDrill, -1.0, aShove ? 1 : 0 ) );
+}
+
+
+JNI_FN( void, boardSetRules )( JNIEnv* aEnv, jclass, jlong aBoard, jbyteArray aProject )
+{
+    ByteView project( aEnv, aProject );
+
+    if( kp_board* b = boardPtr( aBoard ) )
+        kp_board_set_rules( b, project.size() > 0 ? project.data() : nullptr, project.size() );
+}
+
+
 JNI_FN( void, routeFree )( JNIEnv*, jclass, jlong aRoute )
 {
     if( auto* r = ptr<kp_route>( aRoute ) )
@@ -368,10 +394,10 @@ JNI_FN( void, routeFree )( JNIEnv*, jclass, jlong aRoute )
 
 
 /**
- * All 15 fields of kp_route_info in declaration order:
+ * All 19 fields of kp_route_info in declaration order:
  * 0 ok, 1 blocked, 2 net, 3 start_kind, 4 end_kind, 5 start_via, 6 end_via, 7 shorts,
  * 8 too_close, 9 track_count, 10 via_count, 11 conflict_count, 12 length, 13 shoved_lines,
- * 14 shoved_tracks.
+ * 14 shoved_tracks, 15 partner, 16 partner_length, 17 width, 18 gap.
  */
 JNI_FN( jdoubleArray, routeInfo )( JNIEnv* aEnv, jclass, jlong aRoute )
 {
@@ -381,7 +407,7 @@ JNI_FN( jdoubleArray, routeInfo )( JNIEnv* aEnv, jclass, jlong aRoute )
     if( r )
         kp_route_get_info( r, &info );
 
-    const double out[15] = {
+    const double out[19] = {
         static_cast<double>( info.ok ),             static_cast<double>( info.blocked ),
         static_cast<double>( info.net ),            static_cast<double>( info.start_kind ),
         static_cast<double>( info.end_kind ),       static_cast<double>( info.start_via ),
@@ -389,10 +415,12 @@ JNI_FN( jdoubleArray, routeInfo )( JNIEnv* aEnv, jclass, jlong aRoute )
         static_cast<double>( info.too_close ),      static_cast<double>( info.track_count ),
         static_cast<double>( info.via_count ),      static_cast<double>( info.conflict_count ),
         info.length,                                static_cast<double>( info.shoved_lines ),
-        static_cast<double>( info.shoved_tracks )
+        static_cast<double>( info.shoved_tracks ),  static_cast<double>( info.partner ),
+        info.partner_length,                        info.width,
+        info.gap
     };
 
-    return toJDoubleArray( aEnv, out, 15 );
+    return toJDoubleArray( aEnv, out, 19 );
 }
 
 

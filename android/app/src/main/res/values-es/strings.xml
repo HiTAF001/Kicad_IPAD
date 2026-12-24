@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Mostrar en la placa</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Ninguna red de esta placa tiene cobre entre dos pads.</string>
     <string name="t_change_values">Cambiar valores</string>
+    <string name="t_differential_pairs_2_layers">Pares diferenciales (2 capas)</string>
+    <string name="t_too_close_to_other_copper">Demasiado cerca de otro cobre</string>
+    <string name="t_difference">Diferencia</string>
+    <string name="t_difference_2">Diferencia: %1$s</string>
+    <string name="t_net_class">Clase de red</string>
+    <string name="t_from_the_net_class">De la clase de red</string>
+    <string name="t_pair_width_and_gap">Ancho y separación del par</string>
+    <string name="t_draw_both_tracks_of_a_pair">Dibujar las dos pistas de un par</string>
+    <string name="t_one_track">Una pista</string>
+    <string name="t_equal_lengths">Igualar</string>
+    <string name="t_both_tracks">Ambas pistas</string>
 </resources>

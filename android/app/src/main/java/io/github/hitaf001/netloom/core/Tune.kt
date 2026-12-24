@@ -3,9 +3,21 @@
 
 package io.github.hitaf001.netloom.core
 
+/** What gets the meanders; [raw] is KP_TUNE_*. */
+enum class TuneMode(val raw: Int) {
+    SINGLE(0),
+
+    /** The shorter track of a differential pair, to the length of the other one. */
+    SKEW(1),
+
+    /** Both tracks of a pair. */
+    PAIR(2),
+}
+
 /**
- * Length tuning: meanders on the line of a track until its net has the wanted length. The core plans
- * them (`kp_tuner`, KiCad's tuning pattern); ui/TuneViews.kt shows the plan while its numbers change.
+ * Length tuning: meanders on the line of a track until its net has the wanted length, on the shorter track of a
+ * differential pair until both are equally long, or on both tracks together. The core plans them (`kp_tuner`,
+ * KiCad's tuning patterns); ui/TuneViews.kt shows the plan while its numbers change.
  */
 data class TuneOptions(
     val target: Double,
@@ -20,8 +32,8 @@ data class TuneOptions(
         doubleArrayOf(target, minAmplitude, maxAmplitude, spacing, cornerPercent.toDouble(), side.toDouble())
 }
 
-/** The planned line over the board, and the plain line it replaces. */
-data class TuneOverlay(val line: List<PointD>, val path: List<PointD>, val width: Double)
+/** The planned lines over the board (two of a pair), and the plain ones they replace. */
+data class TuneOverlay(val lines: List<List<PointD>>, val paths: List<List<PointD>>, val width: Double)
 
 data class TunePlan(
     /** There is something to write to the board. */
@@ -33,12 +45,23 @@ data class TunePlan(
     val lengthNew: Double,
     val message: String,
     val overlay: TuneOverlay?,
-)
+    val mode: TuneMode = TuneMode.SINGLE,
+    /** The other net of the differential pair (0 = the net is in none), and its length. */
+    val partner: Int = 0,
+    val partnerNow: Double = 0.0,
+    val partnerNew: Double = 0.0,
+) {
+    /** Of the net, for a pair of the longer one. */
+    val shownNow: Double get() = if (mode == TuneMode.PAIR) maxOf(lengthNow, partnerNow) else lengthNow
+    val shownNew: Double get() = if (mode == TuneMode.PAIR) maxOf(lengthNew, partnerNew) else lengthNew
+}
 
 data class TuneSession(
     val boardGeneration: Int,
     val item: PickedItem,
     val netName: String,
+    /** Name of the other net of the pair, "" = none. */
+    val partnerName: String,
     val options: TuneOptions,
     val plan: TunePlan,
     /** Written; the plan stays in view until the board has been built anew. */
@@ -72,10 +95,18 @@ class TuneHandle(private val board: LoadedBoard, handle: Long) : AutoCloseable {
             lengthNew = v[7],
             message = NativeCore.tunerMessage(t),
             overlay = if (ok) {
-                TuneOverlay(points(NativeCore.tunerPoints(t, true)), points(NativeCore.tunerPoints(t, false)), v[8])
+                TuneOverlay(
+                    lines = listOf(false, true).map { points(NativeCore.tunerPoints(t, plain = true, second = it)) },
+                    paths = listOf(false, true).map { points(NativeCore.tunerPoints(t, plain = false, second = it)) },
+                    width = v[8],
+                )
             } else {
                 null
             },
+            mode = TuneMode.entries.firstOrNull { it.raw == v[9].toInt() } ?: TuneMode.SINGLE,
+            partner = v[10].toInt(),
+            partnerNow = v[11],
+            partnerNew = v[12],
         )
     }
 
@@ -89,10 +120,14 @@ class TuneHandle(private val board: LoadedBoard, handle: Long) : AutoCloseable {
 }
 
 /** A tuner for the line of a track; throws the reason when it cannot be tuned. */
-fun LoadedBoard.makeTuner(item: PickedItem, project: ByteArray?, designRules: ByteArray?): TuneHandle? =
-    withHandleOrNull { h ->
-        TuneHandle(this, NativeCore.tunerCreate(h, item.type, item.index, project, designRules))
-    }
+fun LoadedBoard.makeTuner(
+    item: PickedItem,
+    mode: TuneMode,
+    project: ByteArray?,
+    designRules: ByteArray?,
+): TuneHandle? = withHandleOrNull { h ->
+    TuneHandle(this, NativeCore.tunerCreate(h, item.type, item.index, mode.raw, project, designRules))
+}
 
-/** Length of a net's tracks and arcs, mm. */
-fun LoadedBoard.trackLengthOfNet(net: Int): Double = withHandleOrNull { NativeCore.netTrackLength(it, net) } ?: 0.0
+/** Length of a net as KiCad's length rules count it (tracks, vias, pad to die), mm. */
+fun LoadedBoard.netLength(net: Int): Double = withHandleOrNull { NativeCore.netLength(it, net) } ?: 0.0

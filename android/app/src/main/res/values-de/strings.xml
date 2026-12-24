@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Auf der Platine zeigen</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Kein Netz auf dieser Platine hat Kupfer zwischen zwei Pads.</string>
     <string name="t_change_values">Werte ändern</string>
+    <string name="t_differential_pairs_2_layers">Differenzialpaare (2 Lagen)</string>
+    <string name="t_too_close_to_other_copper">Zu nah an anderem Kupfer</string>
+    <string name="t_difference">Differenz</string>
+    <string name="t_difference_2">Differenz: %1$s</string>
+    <string name="t_net_class">Netzklasse</string>
+    <string name="t_from_the_net_class">Aus der Netzklasse</string>
+    <string name="t_pair_width_and_gap">Breite und Abstand des Paars</string>
+    <string name="t_draw_both_tracks_of_a_pair">Beide Leiterbahnen eines Paars zeichnen</string>
+    <string name="t_one_track">Eine Bahn</string>
+    <string name="t_equal_lengths">Gleich lang</string>
+    <string name="t_both_tracks">Beide Bahnen</string>
 </resources>

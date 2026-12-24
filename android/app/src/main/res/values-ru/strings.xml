@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Показать на плате</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Ни у одной цепи этой платы нет меди между двумя площадками.</string>
     <string name="t_change_values">Изменить значения</string>
+    <string name="t_differential_pairs_2_layers">Дифференциальные пары (2 слоя)</string>
+    <string name="t_too_close_to_other_copper">Слишком близко к другой меди</string>
+    <string name="t_difference">Разность</string>
+    <string name="t_difference_2">Разность: %1$s</string>
+    <string name="t_net_class">Класс цепей</string>
+    <string name="t_from_the_net_class">Из класса цепей</string>
+    <string name="t_pair_width_and_gap">Ширина и зазор пары</string>
+    <string name="t_draw_both_tracks_of_a_pair">Рисовать обе дорожки пары</string>
+    <string name="t_one_track">Одна дорожка</string>
+    <string name="t_equal_lengths">Уравнять</string>
+    <string name="t_both_tracks">Обе дорожки</string>
 </resources>

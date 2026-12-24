@@ -685,12 +685,18 @@ class LoadedBoard private constructor(
 
     // ---- Pencil / finger routing (main thread) ----------------------------------------------
 
+    /** The project the core has for the sizes of a drawn pair. */
+    private var pairRules: ByteArray? = null
+    private var pairRulesSet = false
+
+    /** The clean track for a stroke, or both tracks of a pair with the clearance of its net class in [project]. */
     fun buildRoute(
         points: List<PointD>,
         settings: RouteSettings,
         tolerance: Double,
         snapRadius: Double,
         clearance: Double,
+        project: ByteArray? = null,
     ): RoutePreview? {
         if (points.size < 2) return null
         val xy = FloatArray(points.size * 2)
@@ -700,6 +706,25 @@ class LoadedBoard private constructor(
         }
 
         val ptr = withHandleOrNull { h ->
+            if (settings.pair) {
+                if (!pairRulesSet || pairRules !== project) {
+                    NativeCore.boardSetRules(h, project)
+                    pairRules = project
+                    pairRulesSet = true
+                }
+                return@withHandleOrNull NativeCore.routeBuildPair(
+                    board = h,
+                    xy = xy,
+                    slot = settings.slot,
+                    width = settings.pairSize.width,
+                    gap = settings.pairSize.gap,
+                    tolerance = tolerance,
+                    snapRadius = snapRadius,
+                    viaSize = settings.viaSize,
+                    viaDrill = settings.viaDrill,
+                    shove = settings.shove,
+                )
+            }
             NativeCore.routeBuild(
                 board = h,
                 xy = xy,
@@ -778,13 +803,15 @@ class LoadedBoard private constructor(
                 shorts = info.getOrElse(7) { 0.0 } != 0.0,
                 tooClose = info.getOrElse(8) { 0.0 } != 0.0,
                 length = info.getOrElse(12) { 0.0 },
+                partner = info.getOrElse(15) { 0.0 }.toInt(),
+                partnerLength = info.getOrElse(16) { 0.0 },
                 shovedLines = info.getOrElse(13) { 0.0 }.toInt(),
                 message = message,
                 tracks = tracks,
                 vias = vias,
                 conflicts = conflicts,
                 anchors = anchors,
-                width = settings.width,
+                width = if (settings.pair) info.getOrElse(17) { 0.0 } else settings.width,
                 shoved = shoved,
             )
         } catch (t: Throwable) {

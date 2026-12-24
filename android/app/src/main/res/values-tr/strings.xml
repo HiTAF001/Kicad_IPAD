@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Kartta göster</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Bu kartta iki pad arasında bakırı olan net yok.</string>
     <string name="t_change_values">Değerleri değiştir</string>
+    <string name="t_differential_pairs_2_layers">Diferansiyel çiftler (2 katman)</string>
+    <string name="t_too_close_to_other_copper">Başka bakıra çok yakın</string>
+    <string name="t_difference">Fark</string>
+    <string name="t_difference_2">Fark: %1$s</string>
+    <string name="t_net_class">Net sınıfı</string>
+    <string name="t_from_the_net_class">Net sınıfından</string>
+    <string name="t_pair_width_and_gap">Çift genişliği ve aralığı</string>
+    <string name="t_draw_both_tracks_of_a_pair">Çiftin iki pistini birlikte çiz</string>
+    <string name="t_one_track">Tek pist</string>
+    <string name="t_equal_lengths">Boyları eşitle</string>
+    <string name="t_both_tracks">İki pist</string>
 </resources>

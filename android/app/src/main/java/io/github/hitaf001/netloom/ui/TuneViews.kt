@@ -22,6 +22,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,17 +44,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hitaf001.netloom.core.NetEntry
+import io.github.hitaf001.netloom.core.TuneMode
 import io.github.hitaf001.netloom.core.TuneOptions
 import io.github.hitaf001.netloom.core.TuneSession
 import io.github.hitaf001.netloom.formatMillimetres
 import io.github.hitaf001.netloom.parseMillimetres
 import io.github.hitaf001.netloom.tr
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 private fun length(v: Double): String = String.format(Locale.ROOT, "%.3f mm", v)
+
+@Composable
+private fun difference(a: Double, b: Double): String = " · " + tr("Difference: %@", length(abs(a - b)))
 
 /** The numbers of the length tuner, above the board like the drawing bars. */
 @Composable
@@ -59,6 +67,7 @@ fun TuneBar(
     session: TuneSession,
     nets: List<NetEntry>,
     onChange: ((TuneOptions) -> TuneOptions) -> Unit,
+    onMode: (TuneMode) -> Unit,
     netLength: (Int) -> Double?,
     onApply: () -> Unit,
     onRemove: () -> Unit,
@@ -68,8 +77,10 @@ fun TuneBar(
     val options = session.options
     val plan = session.plan
     val focus = LocalFocusManager.current
-    var text by rememberSaveable(session.item.type, session.item.index, session.boardGeneration) {
-        mutableStateOf(formatMillimetres((options.target * 1000).roundToInt() / 1000.0))
+    // the wanted length, or how much longer than the other track of the pair
+    val wanted = if (plan.mode == TuneMode.SKEW) options.target - plan.partnerNow else options.target
+    var text by rememberSaveable(session.item.type, session.item.index, session.boardGeneration, plan.mode) {
+        mutableStateOf(formatMillimetres((wanted * 1000).roundToInt() / 1000.0))
     }
     var choosingNet by remember { mutableStateOf(false) }
 
@@ -95,14 +106,15 @@ fun TuneBar(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = session.netName,
+                        text = if (plan.mode == TuneMode.PAIR) "${session.netName} + ${session.partnerName}" else session.netName,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = tr("Length now: %@", length(plan.lengthNow)),
+                        text = tr("Length now: %@", length(plan.shownNow)) +
+                            if (plan.partner > 0) difference(plan.lengthNow, plan.partnerNow) else "",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -110,21 +122,57 @@ fun TuneBar(
                 BarIcon(tr("Close"), NetloomIcons.Close, onClose)
             }
 
+            if (plan.partner > 0) {
+                val modes = listOf(
+                    TuneMode.SINGLE to tr("One track"),
+                    TuneMode.SKEW to tr("Equal lengths"),
+                    TuneMode.PAIR to tr("Both tracks"),
+                )
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    modes.forEachIndexed { i, (mode, title) ->
+                        SegmentedButton(
+                            selected = mode == plan.mode,
+                            onClick = {
+                                focus.clearFocus()
+                                onMode(mode)
+                            },
+                            enabled = !plan.hasPattern, // a pattern stays what it is
+                            shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                            icon = {},
+                        ) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { value ->
                         text = value
-                        parseMillimetres(value)?.let { v -> onChange { it.copy(target = v) } }
+                        if (plan.mode == TuneMode.SKEW) {
+                            value.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+                                ?.let { v -> onChange { it.copy(target = plan.partnerNow + v) } }
+                        } else {
+                            parseMillimetres(value)?.let { v -> onChange { it.copy(target = v) } }
+                        }
                     },
-                    label = { Text(tr("Target")) },
+                    label = { Text(if (plan.mode == TuneMode.SKEW) tr("Difference") else tr("Target")) },
                     suffix = { Text("mm") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                     modifier = Modifier.weight(1f),
                 )
-                BarIcon(tr("Same length as…"), NetloomIcons.Equal, { choosingNet = true })
+                if (plan.mode != TuneMode.SKEW) {
+                    BarIcon(tr("Same length as…"), NetloomIcons.Equal, { choosingNet = true })
+                }
                 SideMenu(options.side) { side -> onChange { it.copy(side = side) } }
             }
 
@@ -141,7 +189,8 @@ fun TuneBar(
                 Text(
                     text = when {
                         plan.message.isNotEmpty() -> plan.message
-                        plan.ok -> tr("New length: %@", length(plan.lengthNew))
+                        plan.ok -> tr("New length: %@", length(plan.shownNew)) +
+                            if (plan.partner > 0) difference(plan.lengthNew, plan.partnerNew) else ""
                         else -> tr("Enter the wanted length of the net")
                     },
                     style = MaterialTheme.typography.bodySmall,

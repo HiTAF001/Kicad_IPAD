@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">基板に表示</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">この基板には、2 つのパッドの間に銅箔があるネットがありません。</string>
     <string name="t_change_values">値を変更</string>
+    <string name="t_differential_pairs_2_layers">差動ペア (2層)</string>
+    <string name="t_too_close_to_other_copper">他の銅箔に近すぎます</string>
+    <string name="t_difference">差</string>
+    <string name="t_difference_2">差: %1$s</string>
+    <string name="t_net_class">ネットクラス</string>
+    <string name="t_from_the_net_class">ネットクラスの値</string>
+    <string name="t_pair_width_and_gap">ペアの幅と間隔</string>
+    <string name="t_draw_both_tracks_of_a_pair">ペアの両方の配線を描く</string>
+    <string name="t_one_track">1本</string>
+    <string name="t_equal_lengths">等長にする</string>
+    <string name="t_both_tracks">両方</string>
 </resources>

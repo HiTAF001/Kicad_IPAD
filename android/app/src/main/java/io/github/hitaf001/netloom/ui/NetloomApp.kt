@@ -567,6 +567,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         onSelectLayer = viewModel::setRouteLayer,
                                         onSelectWidth = viewModel::setRouteWidth,
                                         onSelectVia = viewModel::setRouteVia,
+                                        onSelectPairSize = viewModel::setRoutePairSize,
+                                        onTogglePair = viewModel::toggleRoutePair,
                                         onToggleShove = viewModel::toggleRouteShove,
                                         onToggleFinger = viewModel::toggleFingerDrawing,
                                     )
@@ -576,7 +578,8 @@ fun NetloomApp(viewModel: BoardViewModel) {
                                         session = tune,
                                         nets = state.board?.nets.orEmpty(),
                                         onChange = viewModel::updateTune,
-                                        netLength = viewModel::trackLengthOfNet,
+                                        onMode = viewModel::startTune,
+                                        netLength = viewModel::netLength,
                                         onApply = viewModel::applyTune,
                                         onRemove = viewModel::removeTune,
                                         onClose = viewModel::endTune,

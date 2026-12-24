@@ -67,6 +67,7 @@ abstract class SyncSamplesTask : DefaultTask() {
                     "pic_programmer.kicad_sch",
                     "pic_sockets.kicad_sch",
                     "ecc83-pp.kicad_pcb",
+                    "usb-pair.kicad_*",
                     "netloom_test.kicad_mod",
                     "testlib/**",
                     "libs/**",

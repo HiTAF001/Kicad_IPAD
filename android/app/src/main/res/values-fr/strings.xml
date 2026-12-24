@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Afficher sur la carte</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Aucun net de cette carte n’a de cuivre entre deux pastilles.</string>
     <string name="t_change_values">Modifier les valeurs</string>
+    <string name="t_differential_pairs_2_layers">Paires différentielles (2 couches)</string>
+    <string name="t_too_close_to_other_copper">Trop près d’un autre cuivre</string>
+    <string name="t_difference">Différence</string>
+    <string name="t_difference_2">Différence : %1$s</string>
+    <string name="t_net_class">Classe d’équipotentielles</string>
+    <string name="t_from_the_net_class">De la classe d’équipotentielles</string>
+    <string name="t_pair_width_and_gap">Largeur et écartement de la paire</string>
+    <string name="t_draw_both_tracks_of_a_pair">Tracer les deux pistes d’une paire</string>
+    <string name="t_one_track">Une piste</string>
+    <string name="t_equal_lengths">Même longueur</string>
+    <string name="t_both_tracks">Les deux pistes</string>
 </resources>

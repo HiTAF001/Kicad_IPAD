@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">在电路板上显示</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">此电路板上没有在两个焊盘之间有铜的网络。</string>
     <string name="t_change_values">更改数值</string>
+    <string name="t_differential_pairs_2_layers">差分对 (2 层)</string>
+    <string name="t_too_close_to_other_copper">离其他铜箔太近</string>
+    <string name="t_difference">差值</string>
+    <string name="t_difference_2">差值：%1$s</string>
+    <string name="t_net_class">网络类</string>
+    <string name="t_from_the_net_class">使用网络类的值</string>
+    <string name="t_pair_width_and_gap">差分对的线宽和间距</string>
+    <string name="t_draw_both_tracks_of_a_pair">同时绘制差分对的两条走线</string>
+    <string name="t_one_track">单条走线</string>
+    <string name="t_equal_lengths">等长</string>
+    <string name="t_both_tracks">两条走线</string>
 </resources>

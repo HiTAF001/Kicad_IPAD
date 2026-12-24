@@ -75,6 +75,7 @@ import io.github.hitaf001.netloom.core.RecoveryInfo
 import io.github.hitaf001.netloom.core.RecoveryKeeper
 import io.github.hitaf001.netloom.core.RecoverySnapshot
 import io.github.hitaf001.netloom.core.RecoveryStore
+import io.github.hitaf001.netloom.core.PairSize
 import io.github.hitaf001.netloom.core.RoutePreview
 import io.github.hitaf001.netloom.core.RouteSettings
 import io.github.hitaf001.netloom.core.RouteToolConfig
@@ -110,12 +111,14 @@ import io.github.hitaf001.netloom.core.runZoneFill
 import io.github.hitaf001.netloom.core.setStackup
 import io.github.hitaf001.netloom.core.setZoneSettings
 import io.github.hitaf001.netloom.core.TuneHandle
+import io.github.hitaf001.netloom.core.TuneMode
 import io.github.hitaf001.netloom.core.TuneOptions
 import io.github.hitaf001.netloom.core.TuneOverlay
 import io.github.hitaf001.netloom.core.FlowModel
 import io.github.hitaf001.netloom.core.TuneSession
+import io.github.hitaf001.netloom.core.diffPairSizes
+import io.github.hitaf001.netloom.core.netLength
 import io.github.hitaf001.netloom.core.makeTuner
-import io.github.hitaf001.netloom.core.trackLengthOfNet
 import io.github.hitaf001.netloom.core.setProject
 import io.github.hitaf001.netloom.core.zoneSettings
 import kotlinx.coroutines.CancellationException
@@ -451,6 +454,8 @@ data class BoardUiState(
     // Track routing (Phase 3)
     val drawTool: Boolean = false,
     val routeSettings: RouteSettings = RouteSettings(),
+    /** Sizes for drawing a pair: those the project lists (Board setup), else common ones. */
+    val pairSizes: List<PairSize> = PairSize.COMMON,
     val fingerDrawing: Boolean = true,
     val routeHint: String? = null,
     val routeHintIsProblem: Boolean = false,
@@ -914,6 +919,11 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         SampleBoard(
             id = "ecc83-pp",
             resource = "ecc83-pp",
+        ),
+        SampleBoard(
+            id = "usb-pair",
+            resource = "usb-pair",
+            hasRules = true,
         ),
     )
 
@@ -1616,7 +1626,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                 selectItem(board, track, emptyList(), tapPoint = null)
                 startTune()
                 updateTune { it.copy(target = it.target + 12.5) }
-                val path = _uiState.value.tuneOverlay?.path.orEmpty()
+                val path = _uiState.value.tuneOverlay?.paths?.firstOrNull().orEmpty()
                 if (path.isNotEmpty()) {
                     focus(
                         bounds = BoardBounds(
@@ -1626,6 +1636,37 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                             maxY = path.maxOf { it.y } + 2.0,
                         ),
                         minSize = 10.0,
+                        reserveRight = false,
+                    )
+                }
+            }
+
+            // Both tracks of the USB pair from one stroke (sample usb-pair).
+            "pair" -> {
+                setDrawTool(true)
+                toggleRoutePair()
+                val stroke = listOf(PointD(107.0, 110.0), PointD(114.0, 110.0), PointD(118.0, 106.0), PointD(126.9, 106.0))
+                _uiState.update { it.copy(demoStroke = stroke) }
+                focus(bounds = BoardBounds(101.0, 100.0, 134.0, 116.0), minSize = 20.0, reserveRight = false)
+            }
+
+            // The shorter track to the length of the other one, or both to the length the rules ask for.
+            "tuneskew", "tunepair" -> {
+                val pair = demo == "tunepair"
+                setEditMode(true)
+                val track = PickedItem(type = ItemType.TRACK.raw, index = if (pair) 9 else 11)
+                selectItem(board, track, emptyList(), tapPoint = null)
+                startTune(if (pair) TuneMode.PAIR else TuneMode.SKEW)
+                val path = _uiState.value.tuneOverlay?.paths?.firstOrNull().orEmpty()
+                if (path.isNotEmpty()) {
+                    focus(
+                        bounds = BoardBounds(
+                            minX = path.minOf { it.x } - 3.0,
+                            minY = path.minOf { it.y } - 5.0,
+                            maxX = path.maxOf { it.x } + 3.0,
+                            maxY = path.maxOf { it.y } + 2.0,
+                        ),
+                        minSize = 8.0,
                         reserveRight = false,
                     )
                 }
@@ -2161,6 +2202,15 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             val result = loadOnBackground {
                 val boardFileName = "${sample.resource}.kicad_pcb"
                 val boardData = readSampleAsset(boardFileName)
+                if (sample.hasRules) {
+                    sampleProject = ProjectFiles(
+                        name = sample.resource,
+                        board = NamedFile(name = boardFileName, data = boardData),
+                        schematic = emptyList(),
+                        projectRules = "${sample.resource}.kicad_pro".let { NamedFile(it, readSampleAsset(it)) },
+                        designRules = "${sample.resource}.kicad_dru".let { NamedFile(it, readSampleAsset(it)) },
+                    )
+                }
                 if (sample.schematics.isEmpty()) {
                     val doc = BoardDocument.create(boardData)
                     val board = try {
@@ -4579,21 +4629,32 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.activeTune != null) endTune() else startTune()
     }
 
-    fun startTune() {
+    /** Also changes what gets longer; what is shown stays when that is not possible. */
+    fun startTune(mode: TuneMode = TuneMode.SINGLE) {
         val state = _uiState.value
         val board = state.board ?: return
         val item = state.selection?.item ?: return
         if (!state.canEdit || (item.itemType != ItemType.TRACK && item.itemType != ItemType.ARC)) return
 
-        endTune()
+        fun name(net: Int): String = board.nets.firstOrNull { it.id == net }?.name.orEmpty()
+
         try {
-            val handle = board.makeTuner(item, projectRules, designRulesText) ?: return
+            val handle = board.makeTuner(item, mode, projectRules, designRulesText) ?: return
+            tuner?.close()
             tuner = handle
-            val options = handle.defaults() ?: return
-            val plan = handle.plan(options) ?: return
-            val name = board.nets.firstOrNull { it.id == plan.net }?.name.orEmpty()
+            val options = handle.defaults() ?: return endTune()
+            val plan = handle.plan(options) ?: return endTune()
             _uiState.update {
-                it.copy(tune = TuneSession(it.boardGeneration, item, name, options, plan))
+                it.copy(
+                    tune = TuneSession(
+                        boardGeneration = it.boardGeneration,
+                        item = item,
+                        netName = name(plan.net),
+                        partnerName = name(plan.partner),
+                        options = options,
+                        plan = plan,
+                    ),
+                )
             }
         } catch (t: Throwable) {
             showToast(localizeError(t, app.tr("The edit could not be made.")), isError = true)
@@ -4624,7 +4685,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         val handle = tuner ?: return
         if (perform(Reselect.None) { board, doc -> board.applyTune(handle, doc) }) {
             _uiState.update { it.copy(tune = session.copy(committed = true)) }
-            val length = String.format(Locale.ROOT, "%.3f mm", session.plan.lengthNew)
+            val length = String.format(Locale.ROOT, "%.3f mm", session.plan.shownNew)
             showToast(app.tr("New length: %@", length), offersUndo = true)
         }
     }
@@ -4635,9 +4696,9 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { if (it.tune == null) it else it.copy(tune = null) }
     }
 
-    fun trackLengthOfNet(net: Int): Double? {
+    fun netLength(net: Int): Double? {
         val board = _uiState.value.board ?: return null
-        return if (net > 0) board.trackLengthOfNet(net).takeIf { it > 0.0 } else null
+        return if (net > 0) board.netLength(net).takeIf { it > 0.0 } else null
     }
 
     fun setVia(size: Double, drill: Double) {
@@ -7195,6 +7256,23 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(routeSettings = it.routeSettings.copy(shove = !it.routeSettings.shove)) }
     }
 
+    fun toggleRoutePair() {
+        val listed = runCatching { openProjectRules(projectRules)?.use { it.diffPairSizes() } }.getOrNull().orEmpty()
+            .filter { it.width > 0.0 && it.gap > 0.0 }
+            .map { PairSize(it.width, it.gap) }
+            .distinct()
+        _uiState.update {
+            it.copy(
+                routeSettings = it.routeSettings.copy(pair = !it.routeSettings.pair),
+                pairSizes = listed.ifEmpty { PairSize.COMMON },
+            )
+        }
+    }
+
+    fun setRoutePairSize(size: PairSize) {
+        _uiState.update { it.copy(routeSettings = it.routeSettings.copy(pairSize = size)) }
+    }
+
     fun toggleFingerDrawing() {
         val next = !_uiState.value.fingerDrawing
         prefs.edit().putBoolean(KEY_FINGER_DRAW, next).apply()
@@ -7213,6 +7291,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             tolerance = tolerance,
             snapRadius = snapRadius,
             clearance = 0.2,
+            project = projectRules,
         )
         updateRouteHint(board, preview)
         return preview
@@ -7229,17 +7308,25 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     problem = preview.blocked
                 }
                 preview.tooClose -> {
-                    text = app.tr("Closer than 0.2 mm to other copper")
+                    text = if (preview.partner > 0) {
+                        app.tr("Too close to other copper")
+                    } else {
+                        app.tr("Closer than 0.2 mm to other copper")
+                    }
                     problem = true
                 }
                 preview.ok -> {
-                    val netName = if (preview.net > 0) {
-                        board.nets.firstOrNull { it.id == preview.net }?.name
-                    } else {
-                        null
+                    fun named(net: Int, mm: Double): String {
+                        val netName = if (net > 0) board.nets.firstOrNull { it.id == net }?.name else null
+                        val length = String.format(Locale.US, "%.2f mm", mm)
+                        return if (netName != null) "$netName · $length" else length
                     }
-                    val length = String.format(Locale.US, "%.2f mm", preview.length)
-                    text = if (netName != null) "$netName · $length" else length
+                    text = named(preview.net, preview.length)
+                    if (preview.partner > 0) {
+                        val difference = String.format(Locale.US, "%.2f mm", abs(preview.length - preview.partnerLength))
+                        text = "$text · ${named(preview.partner, preview.partnerLength)} · " +
+                            app.tr("Difference: %@", difference)
+                    }
                     if (preview.shovedLines > 0) {
                         text = "$text · ${app.tr("Pushed aside: %lld", preview.shovedLines)}"
                     }

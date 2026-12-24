@@ -423,14 +423,34 @@ object NativeCore {
         shove: Boolean,
     ): Long
 
+    /** Both tracks of a differential pair; [width] and [gap] 0 = those of its net class ([boardSetRules]). */
+    @JvmStatic
+    external fun routeBuildPair(
+        board: Long,
+        xy: FloatArray,
+        slot: Int,
+        width: Double,
+        gap: Double,
+        tolerance: Double,
+        snapRadius: Double,
+        viaSize: Double,
+        viaDrill: Double,
+        shove: Boolean,
+    ): Long
+
+    /** The `.kicad_pro` that [routeBuildPair] takes widths, gaps and clearances from. */
+    @JvmStatic
+    external fun boardSetRules(board: Long, project: ByteArray?)
+
     @JvmStatic
     external fun routeFree(route: Long)
 
     /**
-     * Returns all 15 fields of `kp_route_info` in declaration order:
+     * Returns all 19 fields of `kp_route_info` in declaration order:
      * 0 ok, 1 blocked, 2 net, 3 start_kind, 4 end_kind, 5 start_via, 6 end_via,
      * 7 shorts, 8 too_close, 9 track_count, 10 via_count, 11 conflict_count,
-     * 12 length (mm), 13 shoved_lines, 14 shoved_tracks.
+     * 12 length (mm), 13 shoved_lines, 14 shoved_tracks, 15 partner, 16 partner_length (mm),
+     * 17 width, 18 gap.
      */
     @JvmStatic
     external fun routeInfo(route: Long): DoubleArray
@@ -590,8 +610,16 @@ object NativeCore {
 
     // ---- Length tuning (Tune.kt) ----
 
+    /** [mode]: raw value of `TuneMode`. */
     @JvmStatic
-    external fun tunerCreate(board: Long, type: Int, index: Int, project: ByteArray?, designRules: ByteArray?): Long
+    external fun tunerCreate(
+        board: Long,
+        type: Int,
+        index: Int,
+        mode: Int,
+        project: ByteArray?,
+        designRules: ByteArray?,
+    ): Long
 
     @JvmStatic
     external fun tunerFree(tuner: Long)
@@ -602,7 +630,8 @@ object NativeCore {
 
     /**
      * Options as in [tunerDefaults], null = the plain line without the pattern. Returns ok, reached, net, has
-     * pattern, bumps, length now, length without the pattern, new length, track width.
+     * pattern, bumps, length now, length without the pattern, new length, track width, mode, the other net of the
+     * pair (0 = none), its length now, its new length.
      */
     @JvmStatic
     external fun tunerPlan(tuner: Long, options: DoubleArray?): DoubleArray
@@ -610,15 +639,15 @@ object NativeCore {
     @JvmStatic
     external fun tunerMessage(tuner: Long): String
 
-    /** x, y per point of the planned line, or of the plain line it replaces. */
+    /** x, y per point of the planned line, or of the plain line it replaces; [second]: of a pair's other track. */
     @JvmStatic
-    external fun tunerPoints(tuner: Long, plain: Boolean): FloatArray
+    external fun tunerPoints(tuner: Long, plain: Boolean, second: Boolean): FloatArray
 
     @JvmStatic
     external fun editApplyTune(doc: Long, board: Long, tuner: Long)
 
     @JvmStatic
-    external fun netTrackLength(board: Long, net: Int): Double
+    external fun netLength(board: Long, net: Int): Double
 
     /** Parts, parts without a number, lines. */
     @JvmStatic

@@ -379,6 +379,8 @@ data class SampleBoard(
     val resource: String = id,
     val schematics: List<String> = emptyList(),
     val startWithSchematic: Boolean = false,
+    /** It has a .kicad_pro and a .kicad_dru. */
+    val hasRules: Boolean = false,
 )
 
 /** One in-memory file with its name (relative path inside a folder, or file name). */
@@ -399,6 +401,20 @@ data class ViaGeometry(
     val drill: Double,
 )
 
+/** Track width and gap of a differential pair (mm). */
+data class PairSize(val width: Double, val gap: Double) {
+    companion object {
+        /** Those of the pair's net class. */
+        val OF_NET_CLASS = PairSize(0.0, 0.0)
+
+        /** Offered when the project lists none. */
+        val COMMON = listOf(
+            PairSize(0.1, 0.1), PairSize(0.1, 0.15), PairSize(0.15, 0.15), PairSize(0.15, 0.2),
+            PairSize(0.2, 0.15), PairSize(0.2, 0.2), PairSize(0.25, 0.25), PairSize(0.3, 0.3),
+        )
+    }
+}
+
 /** Where and how tracks are drawn with the route tool, matching `RouteSettings` in `App/LoadedBoard.swift`. */
 data class RouteSettings(
     val slot: Int = -1,
@@ -406,6 +422,9 @@ data class RouteSettings(
     val viaSize: Double = 0.6,
     val viaDrill: Double = 0.3,
     val shove: Boolean = true,
+    /** Draw both tracks of a differential pair together, this wide and this far apart. */
+    val pair: Boolean = false,
+    val pairSize: PairSize = PairSize.OF_NET_CLASS,
 )
 
 /** Route tool configuration passed from Compose to the GL surface view. */
@@ -480,6 +499,9 @@ class RoutePreview(
     val endAnchored: Boolean,
     val net: Int,
     val length: Double,
+    /** The other net of a pair drawn together (0 = one track), and the length of its new tracks. */
+    val partner: Int,
+    val partnerLength: Double,
     val message: String,
     val tracks: List<RouteTrackSegment>,
     val vias: List<RouteVia>,

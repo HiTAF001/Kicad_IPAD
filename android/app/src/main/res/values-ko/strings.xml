@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">보드에 표시</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">이 보드에는 두 패드 사이에 구리가 있는 넷이 없습니다.</string>
     <string name="t_change_values">값 변경</string>
+    <string name="t_differential_pairs_2_layers">차동 페어 (2층)</string>
+    <string name="t_too_close_to_other_copper">다른 동박과 너무 가깝습니다</string>
+    <string name="t_difference">차이</string>
+    <string name="t_difference_2">차이: %1$s</string>
+    <string name="t_net_class">네트 클래스</string>
+    <string name="t_from_the_net_class">네트 클래스 값</string>
+    <string name="t_pair_width_and_gap">페어 폭과 간격</string>
+    <string name="t_draw_both_tracks_of_a_pair">페어의 두 배선을 함께 그리기</string>
+    <string name="t_one_track">한 배선</string>
+    <string name="t_equal_lengths">길이 맞춤</string>
+    <string name="t_both_tracks">두 배선</string>
 </resources>

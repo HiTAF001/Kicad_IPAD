@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Mostra sulla scheda</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Nessun net di questa scheda ha rame tra due piazzole.</string>
     <string name="t_change_values">Modifica valori</string>
+    <string name="t_differential_pairs_2_layers">Coppie differenziali (2 strati)</string>
+    <string name="t_too_close_to_other_copper">Troppo vicino ad altro rame</string>
+    <string name="t_difference">Differenza</string>
+    <string name="t_difference_2">Differenza: %1$s</string>
+    <string name="t_net_class">Classe di rete</string>
+    <string name="t_from_the_net_class">Dalla classe di rete</string>
+    <string name="t_pair_width_and_gap">Larghezza e distanza della coppia</string>
+    <string name="t_draw_both_tracks_of_a_pair">Disegna entrambe le piste di una coppia</string>
+    <string name="t_one_track">Una pista</string>
+    <string name="t_equal_lengths">Pareggia</string>
+    <string name="t_both_tracks">Entrambe</string>
 </resources>

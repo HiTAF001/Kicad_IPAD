@@ -906,4 +906,15 @@
     <string name="t_show_on_the_board">Show on the board</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">No net on this board has copper between two pads.</string>
     <string name="t_change_values">Change values</string>
+    <string name="t_differential_pairs_2_layers">Differential pairs (2 layers)</string>
+    <string name="t_too_close_to_other_copper">Too close to other copper</string>
+    <string name="t_difference">Difference</string>
+    <string name="t_difference_2">Difference: %1$s</string>
+    <string name="t_net_class">Net class</string>
+    <string name="t_from_the_net_class">From the net class</string>
+    <string name="t_pair_width_and_gap">Pair width and gap</string>
+    <string name="t_draw_both_tracks_of_a_pair">Draw both tracks of a pair</string>
+    <string name="t_one_track">One track</string>
+    <string name="t_equal_lengths">Equal lengths</string>
+    <string name="t_both_tracks">Both tracks</string>
 </resources>

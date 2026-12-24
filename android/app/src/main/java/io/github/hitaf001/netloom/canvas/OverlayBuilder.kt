@@ -93,10 +93,7 @@ object OverlayBuilder {
             shapeCount += route.shoved.size
             shapeCount += route.tracks.size
             shapeCount += route.vias.size * 2
-            if (route.anchors.size >= 2) {
-                if (route.startAnchored) shapeCount += 1
-                if (route.endAnchored) shapeCount += 1
-            }
+            shapeCount += route.anchors.indices.count { if (it % 2 == 0) route.startAnchored else route.endAnchored }
             shapeCount += route.conflicts.size
         }
         if (hasStroke) {
@@ -120,7 +117,7 @@ object OverlayBuilder {
         }
         shapeCount += rectEdges.size * 2
         if (tune != null) {
-            shapeCount += (tune.line.size - 1).coerceAtLeast(0) + (tune.path.size - 1).coerceAtLeast(0)
+            shapeCount += (tune.lines + tune.paths).sumOf { (it.size - 1).coerceAtLeast(0) }
         }
         if (shapeCount == 0) return null
 
@@ -158,14 +155,10 @@ object OverlayBuilder {
 
         // ---- Length tuning: the line that goes, darkened, and the planned one over it
         if (tune != null) {
-            for (i in 0 until tune.line.size - 1) {
-                val a = tune.line[i]
-                val b = tune.line[i + 1]
+            for ((a, b) in tune.lines.flatMap { it.zipWithNext() }) {
                 put(SHAPE_SEGMENT, false, 0.0, 0.0, 0.0, 0.72, a.x, a.y, b.x, b.y, tune.width * 1.25, 3.0)
             }
-            for (i in 0 until tune.path.size - 1) {
-                val a = tune.path[i]
-                val b = tune.path[i + 1]
+            for ((a, b) in tune.paths.flatMap { it.zipWithNext() }) {
                 put(SHAPE_SEGMENT, false, 0.36, 0.95, 0.55, 1.0, a.x, a.y, b.x, b.y, tune.width, 1.5)
             }
         }
@@ -261,18 +254,13 @@ object OverlayBuilder {
                 )
             }
 
-            // Anchor lock rings (green)
-            if (route.anchors.size >= 2) {
-                val ar = if (lightBackground) 0.0 else 0.3
-                val ag = if (lightBackground) 0.62 else 0.95
-                val ab = if (lightBackground) 0.22 else 0.45
-                if (route.startAnchored) {
-                    val a0 = route.anchors[0]
-                    put(SHAPE_RING, true, ar, ag, ab, 1.0, a0.x, a0.y, 0.0, 0.0, 7.0, 2.2)
-                }
-                if (route.endAnchored) {
-                    val a1 = route.anchors[1]
-                    put(SHAPE_RING, true, ar, ag, ab, 1.0, a1.x, a1.y, 0.0, 0.0, 7.0, 2.2)
+            // Anchor lock rings (green): start and end of each of the tracks
+            route.anchors.forEachIndexed { i, a ->
+                if (if (i % 2 == 0) route.startAnchored else route.endAnchored) {
+                    val ar = if (lightBackground) 0.0 else 0.3
+                    val ag = if (lightBackground) 0.62 else 0.95
+                    val ab = if (lightBackground) 0.22 else 0.45
+                    put(SHAPE_RING, true, ar, ag, ab, 1.0, a.x, a.y, 0.0, 0.0, 7.0, 2.2)
                 }
             }
 

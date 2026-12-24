@@ -911,5 +911,16 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Show on the board" -> R.string.t_show_on_the_board
     "No net on this board has copper between two pads." -> R.string.t_no_net_on_this_board_has_copper_between_two_pads
     "Change values" -> R.string.t_change_values
+    "Differential pairs (2 layers)" -> R.string.t_differential_pairs_2_layers
+    "Too close to other copper" -> R.string.t_too_close_to_other_copper
+    "Difference" -> R.string.t_difference
+    "Difference: %@" -> R.string.t_difference_2
+    "Net class" -> R.string.t_net_class
+    "From the net class" -> R.string.t_from_the_net_class
+    "Pair width and gap" -> R.string.t_pair_width_and_gap
+    "Draw both tracks of a pair" -> R.string.t_draw_both_tracks_of_a_pair
+    "One track" -> R.string.t_one_track
+    "Equal lengths" -> R.string.t_equal_lengths
+    "Both tracks" -> R.string.t_both_tracks
     else -> null
 }

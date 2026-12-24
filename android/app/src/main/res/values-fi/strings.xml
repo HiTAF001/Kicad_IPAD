@@ -905,4 +905,15 @@
     <string name="t_show_on_the_board">Näytä piirilevyllä</string>
     <string name="t_no_net_on_this_board_has_copper_between_two_pads">Yhdelläkään tämän piirilevyn netillä ei ole kuparia kahden padin välillä.</string>
     <string name="t_change_values">Muuta arvoja</string>
+    <string name="t_differential_pairs_2_layers">Differentiaaliparit (2 kerrosta)</string>
+    <string name="t_too_close_to_other_copper">Liian lähellä muuta kuparia</string>
+    <string name="t_difference">Ero</string>
+    <string name="t_difference_2">Ero: %1$s</string>
+    <string name="t_net_class">Verkkoluokka</string>
+    <string name="t_from_the_net_class">Verkkoluokasta</string>
+    <string name="t_pair_width_and_gap">Parin leveys ja väli</string>
+    <string name="t_draw_both_tracks_of_a_pair">Piirrä parin molemmat johtimet</string>
+    <string name="t_one_track">Yksi johdin</string>
+    <string name="t_equal_lengths">Yhtä pitkät</string>
+    <string name="t_both_tracks">Molemmat</string>
 </resources>
