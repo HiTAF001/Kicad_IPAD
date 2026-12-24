@@ -347,6 +347,20 @@ data class NetClassTarget(
     val isSet: Boolean get() = z0 > 0 || (zDiff > 0 && gap > 0)
 }
 
+/** Length limits for a net class, in millimetres. */
+data class NetClassLimits(
+    val shortest: Double = 0.0,
+    val longest: Double = 0.0,
+    val difference: Double = 0.0,
+    val inPairs: Boolean = true,
+    val vias: Int = -1,
+) {
+    val isSet: Boolean get() = shortest > 0.0 || longest > 0.0 || difference > 0.0 || vias >= 0
+}
+
+/** Measured length of one net. */
+data class NetClassLength(val net: Int, val length: Double)
+
 /**
  * Width rule for a net class on one copper layer.
  */
@@ -418,6 +432,43 @@ fun ZRulesHandle.target(cls: Int): NetClassTarget {
 fun ZRulesHandle.setTarget(cls: Int, target: NetClassTarget) {
     borrow { h ->
         NativeCore.zrulesSetTarget(h, cls, target.z0, target.zDiff, target.gap, target.tolerance)
+    }
+}
+
+/** Reads length limits for a net class. */
+fun ZRulesHandle.limits(cls: Int): NetClassLimits = borrow { h ->
+    val raw = NativeCore.zrulesLimits(h, cls)
+    NetClassLimits(
+        shortest = raw.getOrElse(0) { 0.0 },
+        longest = raw.getOrElse(1) { 0.0 },
+        difference = raw.getOrElse(2) { 0.0 },
+        inPairs = raw.getOrElse(3) { 1.0 } != 0.0,
+        vias = raw.getOrElse(4) { -1.0 }.toInt(),
+    )
+}
+
+/** Sets length limits for a net class. */
+fun ZRulesHandle.setLimits(cls: Int, limits: NetClassLimits) {
+    borrow { h ->
+        NativeCore.zrulesSetLimits(
+            rules = h,
+            cls = cls,
+            min = limits.shortest,
+            max = limits.longest,
+            skew = limits.difference,
+            inPairs = limits.inPairs,
+            vias = limits.vias,
+        )
+    }
+}
+
+/** Returns the class nets with tracks, shortest first. */
+fun ZRulesHandle.lengths(cls: Int, board: LoadedBoard): List<NetClassLength> {
+    return borrow { rules ->
+        board.withHandleOrNull { b ->
+            val raw = NativeCore.zrulesLengths(rules, b, cls)
+            List(raw.size / 2) { i -> NetClassLength(raw[i * 2].toInt(), raw[i * 2 + 1]) }
+        }.orEmpty()
     }
 }
 

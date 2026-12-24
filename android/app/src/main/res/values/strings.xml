@@ -917,4 +917,19 @@
     <string name="t_one_track">One track</string>
     <string name="t_equal_lengths">Equal lengths</string>
     <string name="t_both_tracks">Both tracks</string>
+    <string name="t_length_limits">Length limits</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Open a board to set length limits for its net classes.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Each class with limits becomes a rule in the project\'s custom rules (.kicad_dru). The design rule checks of KiCad and Netloom use it, and the length tool takes its target from it; other rules in the file stay as they are.</string>
+    <string name="t_no_tracks_yet">No tracks yet</string>
+    <string name="t_nets_to">%1$d nets, %2$s to %3$s</string>
+    <string name="t_limits">Limits</string>
+    <string name="t_shortest">Shortest</string>
+    <string name="t_longest">Longest</string>
+    <string name="t_largest_difference">Largest difference</string>
+    <string name="t_most_vias">Most vias</string>
+    <string name="t_vias_2">Vias: %1$d</string>
+    <string name="t_no_limits">No limits</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Only between the two tracks of a pair</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Leave a field empty for no limit. Without the switch, each net is compared with the longest one of the class.</string>
+    <string name="t_lengths_now">Lengths now</string>
 </resources>

@@ -559,6 +559,55 @@ JNI_FN( void, zrulesSetTarget )( JNIEnv*, jclass, jlong aRules, jint aCls, jdoub
 }
 
 
+/** Length limits: minimum, maximum, skew, pair-only skew, maximum vias. */
+JNI_FN( jdoubleArray, zrulesLimits )( JNIEnv* aEnv, jclass, jlong aRules, jint aCls )
+{
+    const kp_zrules* r = ptr<kp_zrules>( aRules );
+    kp_length_limits l = {};
+    l.skew_in_pairs = 1;
+    l.max_vias = -1;
+
+    if( r )
+        l = kp_zrules_limits( r, aCls );
+
+    const double out[5] = { l.min, l.max, l.skew, static_cast<double>( l.skew_in_pairs ),
+                            static_cast<double>( l.max_vias ) };
+    return toJDoubleArray( aEnv, out, 5 );
+}
+
+
+JNI_FN( void, zrulesSetLimits )( JNIEnv*, jclass, jlong aRules, jint aCls, jdouble aMin, jdouble aMax,
+                                 jdouble aSkew, jboolean aInPairs, jint aVias )
+{
+    if( auto* r = ptr<kp_zrules>( aRules ) )
+        kp_zrules_set_limits( r, aCls, { aMin, aMax, aSkew, aInPairs ? 1 : 0, aVias } );
+}
+
+
+/** Interleaved net indices and lengths, shortest first. */
+JNI_FN( jdoubleArray, zrulesLengths )( JNIEnv* aEnv, jclass, jlong aRules, jlong aBoard, jint aCls )
+{
+    kp_zrules*          r = ptr<kp_zrules>( aRules );
+    const kp_board*     b = boardPtr( aBoard );
+    std::vector<double> out;
+
+    if( r && b )
+    {
+        const kp_class_lengths lengths = kp_zrules_lengths( r, b, aCls );
+
+        for( int32_t i = 0; i < lengths.nets; ++i )
+        {
+            int32_t      net = 0;
+            const double length = kp_zrules_net_length( r, b, aCls, i, &net );
+            out.push_back( static_cast<double>( net ) );
+            out.push_back( length );
+        }
+    }
+
+    return toJDoubleArray( aEnv, out );
+}
+
+
 /** Copper layer names of the stackup, top to bottom. */
 JNI_FN( jobjectArray, zrulesLayerNames )( JNIEnv* aEnv, jclass, jlong aRules )
 {

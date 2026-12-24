@@ -916,4 +916,19 @@
     <string name="t_one_track">Одна дорожка</string>
     <string name="t_equal_lengths">Уравнять</string>
     <string name="t_both_tracks">Обе дорожки</string>
+    <string name="t_length_limits">Пределы длины</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Откройте плату, чтобы задать пределы длины для её классов цепей.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Каждый класс с пределами становится правилом в пользовательских правилах проекта (.kicad_dru). Его используют проверки правил KiCad и Netloom, а инструмент длины берёт из него цель; остальные правила файла не меняются.</string>
+    <string name="t_no_tracks_yet">Дорожек пока нет</string>
+    <string name="t_nets_to">Цепей: %1$d, от %2$s до %3$s</string>
+    <string name="t_limits">Пределы</string>
+    <string name="t_shortest">Наименьшая длина</string>
+    <string name="t_longest">Наибольшая длина</string>
+    <string name="t_largest_difference">Наибольшая разность</string>
+    <string name="t_most_vias">Наибольшее число переходных отверстий</string>
+    <string name="t_vias_2">Переходные отверстия: %1$d</string>
+    <string name="t_no_limits">Нет пределов</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Только между двумя дорожками пары</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Оставьте поле пустым, если предела нет. Без переключателя каждая цепь сравнивается с самой длинной в классе.</string>
+    <string name="t_lengths_now">Текущая длина цепей</string>
 </resources>

@@ -916,4 +916,19 @@
     <string name="t_one_track">Yksi johdin</string>
     <string name="t_equal_lengths">Yhtä pitkät</string>
     <string name="t_both_tracks">Molemmat</string>
+    <string name="t_length_limits">Pituusrajat</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Avaa piirilevy asettaaksesi pituusrajat sen verkkoluokille.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Jokaisesta luokasta, jolla on rajoja, tulee sääntö projektin omiin sääntöihin (.kicad_dru). KiCadin ja Netloomin suunnittelusääntöjen tarkistukset käyttävät sitä, ja pituustyökalu ottaa siitä tavoitteensa; tiedoston muut säännöt säilyvät ennallaan.</string>
+    <string name="t_no_tracks_yet">Ei vielä johtimia</string>
+    <string name="t_nets_to">%1$d verkkoa, %2$s – %3$s</string>
+    <string name="t_limits">Rajat</string>
+    <string name="t_shortest">Lyhin pituus</string>
+    <string name="t_longest">Pisin pituus</string>
+    <string name="t_largest_difference">Suurin ero</string>
+    <string name="t_most_vias">Vioja enintään</string>
+    <string name="t_vias_2">Viat: %1$d</string>
+    <string name="t_no_limits">Ei rajoja</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Vain parin kahden johtimen välillä</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Jätä kenttä tyhjäksi, jos rajaa ei ole. Ilman kytkintä jokaista verkkoa verrataan luokan pisimpään.</string>
+    <string name="t_lengths_now">Pituudet nyt</string>
 </resources>

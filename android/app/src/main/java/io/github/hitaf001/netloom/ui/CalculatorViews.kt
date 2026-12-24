@@ -62,7 +62,7 @@ fun CalculatorsPanel(start: String?, onClose: () -> Unit, modifier: Modifier = M
     Column(modifier = modifier.fillMaxWidth()) {
         if (index >= 0) {
             BackHandler { open = null }
-            CalculatorHeader(tools[index].name, onBack = { open = null }, onClose = onClose)
+            BackHeader(tools[index].name, back = tr("Calculators"), onBack = { open = null }, onClose = onClose)
         } else {
             PanelHeader(title = tr("Calculators"), onClose = onClose)
         }
@@ -106,7 +106,7 @@ fun CalculatorsPanel(start: String?, onClose: () -> Unit, modifier: Modifier = M
 }
 
 @Composable
-private fun CalculatorHeader(title: String, onBack: () -> Unit, onClose: () -> Unit) {
+internal fun BackHeader(title: String, back: String, onBack: () -> Unit, onClose: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -119,7 +119,7 @@ private fun CalculatorHeader(title: String, onBack: () -> Unit, onClose: () -> U
             modifier = Modifier.widthIn(max = 148.dp),
         ) {
             Icon(NetloomIcons.ChevronLeft, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(tr("Calculators"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(back, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(
             text = title,

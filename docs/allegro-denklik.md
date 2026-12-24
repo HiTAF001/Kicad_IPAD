@@ -28,12 +28,12 @@ eşleme, yüksek hız yönlendirme ve tasarım sırasında analiz.
 | Katman yapısı düzenleyici, malzeme kütüphanesi (Dk/Df, frekansa göre) | Var | Stackup okunuyor (yoksa KiCad'in varsayılanı), düzenleyici yok |
 | Empedans: hedef Z0 / Zdiff'ten katmana göre genişlik ve aralık | Var (alan çözücü) | Kapalı formül, 4 hat türü, iki yönlü (YH0) |
 | Empedans güdümlü net sınıfları ve kurallar | Var | `.kicad_pro` genişlik/aralık okunuyor, düzenleme yok |
-| Diferansiyel çift tanıma, aralık toleransı, bağlanmamış uzunluk, faz/kayma | Var | Yok |
-| Diferansiyel çift yönlendirme (aralığı koruyarak, ortak via) | Var | Yok (tek iz çizme var) |
-| Uzunluk ve gecikme (ps) kuralları, katmana göre yayılma hızı, via ve pad-to-die dahil | Var | Net iz uzunluğu gösteriliyor |
-| Eşleşmiş gruplar (toleranslı), Xnet (seri dirençten geçen net), pin çiftleri | Var | Yok |
+| Diferansiyel çift tanıma, aralık toleransı, bağlanmamış uzunluk, faz/kayma | Var | Var (denetim KiCad 10 ile aynı; kayma çiftin iki neti arasında, fazın yol boyunca denetimi yok) |
+| Diferansiyel çift yönlendirme (aralığı koruyarak, ortak via) | Var | Var: kalemle iki iz birlikte; pistin ortasından başlamaz |
+| Uzunluk ve gecikme (ps) kuralları, katmana göre yayılma hızı, via ve pad-to-die dahil | Var | Uzunluk, kayma ve via sayısı kuralları var, net sınıfına göre uygulamadan yazılır; ps birimi yok |
+| Eşleşmiş gruplar (toleranslı), Xnet (seri dirençten geçen net), pin çiftleri | Var | Net sınıfı grup olarak (kayma kuralı); Xnet ve pin çifti yok |
 | Canlı zamanlama göstergesi (hangi net kısa/uzun, renkli) | Var | Yok |
-| Otomatik-etkileşimli gecikme / faz ayarı (menderes) | Var | Yok |
+| Otomatik-etkileşimli gecikme / faz ayarı (menderes) | Var | Var: tek iz, çiftin kısa izi, çiftin tamamı (KiCad'in `tuning_pattern` biçimi) |
 | Topoloji: zincir, fly-by (DDR), T dalı | Var | Yok |
 | Via sayısı, saplama (stub) uzunluğu, backdrill, dış katmanda açık uzunluk sınırı | Var | Via türleri okunuyor; kural yok |
 | Paralellik / karışma (crosstalk) kuralları | Var | Yok |
@@ -196,14 +196,23 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      muaf). ctest `shove_cascade` (3 çizgi itilir, geri al bayt bayt), `shove_refused`.
      Henüz yok: via ve pist uçlarını itmek, net sınıfına göre açıklık (uygulama 0,2 mm verir),
      sürüklerken itme (KiCad'in "walkaround" / "highlight collisions" kipleri).
-   - Kalan: kayma (skew) uzunluk motoruyla birlikte YH2'de (pad içinde kalan parçanın kırpılması,
-     via'nın stackup yüksekliği KiCad'in uzunluk hesabında var); zaman alanı ayar profilleri;
-     kalemle çift çizme.
+   - Kalemle çift çizme (2026-12-24, `pair_route.*`): çizgi çiftin ortasıdır, iki iz sınıfın genişliği
+     ve aralığıyla birlikte gider, köşelerde aralık korunur, katman değişince iki via. Uçları pad, via ya
+     da pist uçlarıdır (pistin ortasına bağlanmaz). Oracle `pair_route_check.py`: 24 kart, 288 çift, KiCad
+     10 DRC'sinde yeni ihlal yok.
+   - Kalan: zaman alanı ayar profilleri; seyrek noktalı çizgide köşede küçük çıkıntı kalabilir.
 3. **YH2 — Uzunluk ve gecikme eşleme**
    - Katmana göre etkin Dk'dan yayılma hızı; uzunluk ve gecikme (ps); via ve pad-to-die dahil.
    - Eşleşmiş gruplar ve tolerans; Xnet (seri direnç/kapasitörden geçen net tek net sayılır).
    - Canlı zamanlama göstergesi; seçilen yolun uzunluğunu ayarlama (menderes) ve çift içi kayma
      ayarı; KiCad'in `tuning_pattern` biçimi.
+   - Yapıldı (2026-12-25): uzunluk KiCad 10 gibi sayılır (`length.*`: pad içindeki parça kırpılır, via
+     yüksekliği, `die_length`); `length`, `skew`, `via_count` kuralları DRC'de (`drc_length.*`, oracle
+     `length_check.py`: 25 kural dosyası, 252 ihlal KiCad ile aynı); ayar üç biçimde (`tune.*`: tek iz,
+     çiftin kısa izi, çiftin tamamı; oracle `pair_tune_check.py`); sınırlar net sınıfına göre uygulamadan
+     yazılır (`length_rules.*`, `length_check.py --written`) ve ayar aracı hedefini bu kuraldan alır.
+     KiCad'in vme-wren demosundaki 83 desenin 2'sine dokunulmaz: üyeleri tek bir çizgi oluşturmuyor.
+   - Kalan: ps birimi, katmana göre yayılma hızı, Xnet, canlı gösterge.
 4. **YH3 — Arayüz şablonları**
    - Hazır kural setleri: USB 2.0/3.x, PCIe, HDMI, Ethernet (100/1000BASE-T), DDR3/DDR4 (bayt
      şeritleri, fly-by), MIPI CSI/DSI, LVDS. Değerler yayımlanmış standartlardan ve üretici uygulama

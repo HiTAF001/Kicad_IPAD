@@ -505,6 +505,12 @@ def pairs():
         time.sleep(2)
         picture("tune-equal-applied")
 
+    start("length limits", *sample("usb-pair"), "--es", "panel", "lengthrules", until="Length limits")
+    picture("length-limits")
+
+    if tap("Lanes", "Lengths now"):
+        picture("length-limits-class")
+
 
 def logo():
     """A picture on the board: the other side of its colours, then placed and undone."""

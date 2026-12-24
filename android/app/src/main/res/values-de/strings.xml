@@ -916,4 +916,19 @@
     <string name="t_one_track">Eine Bahn</string>
     <string name="t_equal_lengths">Gleich lang</string>
     <string name="t_both_tracks">Beide Bahnen</string>
+    <string name="t_length_limits">Längengrenzen</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Öffne eine Platine, um Längengrenzen für ihre Netzklassen festzulegen.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Jede Klasse mit Grenzen wird zu einer Regel in den eigenen Regeln des Projekts (.kicad_dru). Die Designregelprüfungen von KiCad und Netloom verwenden sie, und das Längenwerkzeug übernimmt daraus sein Ziel; andere Regeln in der Datei bleiben unverändert.</string>
+    <string name="t_no_tracks_yet">Noch keine Leiterbahnen</string>
+    <string name="t_nets_to">%1$d Netze, %2$s bis %3$s</string>
+    <string name="t_limits">Grenzen</string>
+    <string name="t_shortest">Kürzeste Länge</string>
+    <string name="t_longest">Größte Länge</string>
+    <string name="t_largest_difference">Größte Differenz</string>
+    <string name="t_most_vias">Höchstzahl Vias</string>
+    <string name="t_vias_2">Vias: %1$d</string>
+    <string name="t_no_limits">Keine Grenzen</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Nur zwischen den beiden Bahnen eines Paars</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Leere Felder bedeuten keine Grenze. Ohne den Schalter wird jedes Netz mit dem längsten der Klasse verglichen.</string>
+    <string name="t_lengths_now">Längen jetzt</string>
 </resources>

@@ -916,4 +916,19 @@
     <string name="t_one_track">한 배선</string>
     <string name="t_equal_lengths">길이 맞춤</string>
     <string name="t_both_tracks">두 배선</string>
+    <string name="t_length_limits">길이 제한</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">네트 클래스의 길이 제한을 설정하려면 보드를 여세요.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">제한이 있는 각 클래스는 프로젝트의 사용자 규칙(.kicad_dru)에 규칙으로 저장됩니다. KiCad와 Netloom의 설계 규칙 검사가 이 규칙을 사용하고 길이 도구는 여기서 목표를 가져옵니다. 파일의 다른 규칙은 그대로 유지됩니다.</string>
+    <string name="t_no_tracks_yet">아직 배선 없음</string>
+    <string name="t_nets_to">네트 %1$d개, %2$s ~ %3$s</string>
+    <string name="t_limits">제한</string>
+    <string name="t_shortest">최단</string>
+    <string name="t_longest">최장</string>
+    <string name="t_largest_difference">최대 차이</string>
+    <string name="t_most_vias">최대 비아 수</string>
+    <string name="t_vias_2">비아: %1$d</string>
+    <string name="t_no_limits">제한 없음</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">페어의 두 배선 사이에서만</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">제한이 없으면 비워 두세요. 스위치를 끄면 각 네트를 클래스에서 가장 긴 네트와 비교합니다.</string>
+    <string name="t_lengths_now">현재 길이</string>
 </resources>

@@ -916,4 +916,19 @@
     <string name="t_one_track">Une piste</string>
     <string name="t_equal_lengths">Même longueur</string>
     <string name="t_both_tracks">Les deux pistes</string>
+    <string name="t_length_limits">Limites de longueur</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Ouvrez une carte pour fixer des limites de longueur à ses classes d’équipotentielles.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Chaque classe avec des limites devient une règle dans les règles personnalisées du projet (.kicad_dru). Les contrôles des règles de KiCad et de Netloom l’utilisent, et l’outil de longueur en tire sa cible ; les autres règles du fichier restent inchangées.</string>
+    <string name="t_no_tracks_yet">Pas encore de pistes</string>
+    <string name="t_nets_to">%1$d équipotentielles, de %2$s à %3$s</string>
+    <string name="t_limits">Limites</string>
+    <string name="t_shortest">Longueur minimale</string>
+    <string name="t_longest">Longueur maximale</string>
+    <string name="t_largest_difference">Différence maximale</string>
+    <string name="t_most_vias">Nombre maximal de vias</string>
+    <string name="t_vias_2">Vias : %1$d</string>
+    <string name="t_no_limits">Aucune limite</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Seulement entre les deux pistes d’une paire</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Laissez un champ vide pour ne pas fixer de limite. Sans l’interrupteur, chaque équipotentielle est comparée à la plus longue de la classe.</string>
+    <string name="t_lengths_now">Longueurs actuelles</string>
 </resources>

@@ -916,4 +916,19 @@
     <string name="t_one_track">单条走线</string>
     <string name="t_equal_lengths">等长</string>
     <string name="t_both_tracks">两条走线</string>
+    <string name="t_length_limits">长度限制</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">打开电路板以设置其网络类的长度限制。</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">每个有限制的网络类都会成为项目自定义规则 (.kicad_dru) 中的一条规则。KiCad 和 Netloom 的设计规则检查都会使用它，长度工具也从中获取目标；文件中的其他规则保持不变。</string>
+    <string name="t_no_tracks_yet">还没有走线</string>
+    <string name="t_nets_to">%1$d 个网络，%2$s 至 %3$s</string>
+    <string name="t_limits">限制</string>
+    <string name="t_shortest">最短</string>
+    <string name="t_longest">最长</string>
+    <string name="t_largest_difference">最大差值</string>
+    <string name="t_most_vias">最多过孔数</string>
+    <string name="t_vias_2">过孔：%1$d</string>
+    <string name="t_no_limits">无限制</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">仅限差分对的两条走线之间</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">留空表示无限制。关闭开关时，每个网络都与该类中最长的网络比较。</string>
+    <string name="t_lengths_now">当前长度</string>
 </resources>

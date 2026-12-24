@@ -916,4 +916,19 @@
     <string name="t_one_track">1本</string>
     <string name="t_equal_lengths">等長にする</string>
     <string name="t_both_tracks">両方</string>
+    <string name="t_length_limits">長さの制限</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">ネットクラスに長さの制限を設定するには基板を開いてください。</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">制限のある各クラスは、プロジェクトのカスタムルール (.kicad_dru) のルールになります。KiCad と Netloom のデザインルールチェックがこれを使い、長さツールはここから目標を取ります。ファイル内の他のルールは変わりません。</string>
+    <string name="t_no_tracks_yet">配線はまだありません</string>
+    <string name="t_nets_to">%1$d ネット、%2$s ~ %3$s</string>
+    <string name="t_limits">制限</string>
+    <string name="t_shortest">最短</string>
+    <string name="t_longest">最長</string>
+    <string name="t_largest_difference">最大の差</string>
+    <string name="t_most_vias">ビアの最大数</string>
+    <string name="t_vias_2">ビア: %1$d</string>
+    <string name="t_no_limits">制限なし</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">ペアの2本の間だけ</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">制限しない項目は空のままにします。スイッチがオフのときは、各ネットをクラス内で最も長いネットと比べます。</string>
+    <string name="t_lengths_now">現在の長さ</string>
 </resources>

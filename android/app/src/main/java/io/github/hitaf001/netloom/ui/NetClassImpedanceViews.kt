@@ -551,7 +551,7 @@ private fun targetSummary(t: NetClassTarget): String {
 }
 
 @Composable
-private fun ZClassHeading(text: String) {
+internal fun ZClassHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
@@ -562,7 +562,7 @@ private fun ZClassHeading(text: String) {
 }
 
 @Composable
-private fun ZClassNote(text: String) {
+internal fun ZClassNote(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
@@ -571,7 +571,7 @@ private fun ZClassNote(text: String) {
 }
 
 @Composable
-private fun ZClassNumberField(
+internal fun ZClassNumberField(
     label: String,
     value: String,
     onChange: (String) -> Unit,

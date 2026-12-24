@@ -916,4 +916,19 @@
     <string name="t_one_track">Tek pist</string>
     <string name="t_equal_lengths">Boyları eşitle</string>
     <string name="t_both_tracks">İki pist</string>
+    <string name="t_length_limits">Uzunluk sınırları</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Net sınıflarına uzunluk sınırı vermek için bir kart aç.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Sınırı olan her sınıf, projenin özel kurallarında (.kicad_dru) bir kural olur. KiCad\'in ve Netloom\'un tasarım denetimi bu kuralı kullanır, uzunluk aracı da hedefini ondan alır; dosyadaki diğer kurallar olduğu gibi kalır.</string>
+    <string name="t_no_tracks_yet">Henüz pist yok</string>
+    <string name="t_nets_to">%1$d net, %2$s ile %3$s arası</string>
+    <string name="t_limits">Sınırlar</string>
+    <string name="t_shortest">En kısa</string>
+    <string name="t_longest">En uzun</string>
+    <string name="t_largest_difference">En büyük fark</string>
+    <string name="t_most_vias">En çok via</string>
+    <string name="t_vias_2">Via: %1$d</string>
+    <string name="t_no_limits">Sınır yok</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Yalnız çiftin iki pisti arasında</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Sınır istemiyorsan alanı boş bırak. Anahtar kapalıyken her net, sınıfın en uzun netiyle karşılaştırılır.</string>
+    <string name="t_lengths_now">Şimdiki uzunluklar</string>
 </resources>

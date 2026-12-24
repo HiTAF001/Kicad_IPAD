@@ -113,7 +113,15 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   `--fixture samples/calc/tools.txt` ctest `calc_tools` dosyasını yazar (sondaki elle yazılmış satırları koru).
 - `tune_check.py` — uzunluk ayarı (`kpcli edit ... tune|untune`): KiCad 10 net uzunluğunu 1 µm'ye kadar aynı buluyor mu,
   DRC'de yeni ihlal var mı, `generated` deseni KiCad kaydında duruyor mu; `--patterns` KiCad'in kendi desenlerini yeniden
-  ayarlar (2026-12-23: 5 kart, hepsi tamam). KiCad'in python.exe'siyle.
+  ayarlar (2026-12-23: 5 kart, hepsi tamam; vme-wren'de 83 desenin 2'sine dokunulmaz, üyeleri tek çizgi değil).
+  KiCad'in python.exe'siyle.
+- `pair_tune_check.py` — çiftin uzunluğu (`tuneskew`, `tunepair`): rastgele çift kartları (`--boards N --seed S`) ya da
+  KiCad'in kendi çift desenleri (`--patterns KART...`); uzunluk, fark ve DRC KiCad 10'a sorulur. KiCad'in python.exe'siyle.
+- `pair_route_check.py` — çifti kalemle çizme (`kpcli edit ... pair`): rastgele kartlarda KiCad 10 DRC'si yeni ihlal
+  buluyor mu, iki net de bağlandı mı (2026-12-24: 24 kart, 288 çift, 0 sorun). KiCad'in python.exe'siyle.
+- `length_check.py` — `.kicad_dru` uzunluk / kayma / via sayısı kuralları: her ihlal KiCad 10 DRC'siyle aynı mı
+  (2026-12-24: 25 kural dosyası, 252 ihlal); `--nets KART...` net uzunlukları; `--written` uygulamanın net sınıfı
+  sınırlarından yazdığı kurallar (`length_rules.*`, 5 durum); `--fixture samples/calc/length` ctest dosyaları.
 - `bom_compare.py` — şemadan malzeme listesi (`kpcli bom`), KiCad 10 `sch export bom` ile satır satır; `--mutate`
   DNP / BOM dışı işaretlerini sembollere ve sayfalara da koyar (2026-12-23: 174/177 aynı, 3 bilinen fark).
 - `drc_compare.py`, `drc_pairs.py`, `kicad_drc*.py`, `kicad_unconnected.py` — DRC / ratsnest.
@@ -572,7 +580,7 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   birleştirme kuralı (son uyan kural adlandırır, eksik min/maks önceki kurallardan, en son kart
   ayarından). Uygulanamayan kurallar DRC notunda. Uygulama: `BoardStore.designRulesSourceName`,
   DRC panelinde `.kicad_dru` içe aktarma. Ayrıntı `docs/allegro-denklik.md`.
-- Kalan: clearance / length kısıtları ve B. koşulları (YH1–YH2).
+- Kalan: clearance kısıtı ve B. koşulları (uzunluk / kayma / via sayısı 2026-12-25'te yapıldı).
 
 ### YH1 — diferansiyel çiftler (çift DRC'si main'de f410eaf, 2026-12-13)
 
@@ -592,7 +600,7 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   `kp_route_shoved`, `kp_route_shoved_old`; kayıt tek geri al adımı (`AddItems(..., aRemoveTracks)`).
   kpcli `edit ... shove LAYER W CLEARANCE N x y ...`. Uygulama: çizim çubuğunda ↔ düğmesi
   (varsayılan açık), önizlemede itilen pistler turuncu, ipucunda sayısı. Oracle `shove_check.py`.
-- Kalan: kayma (skew) YH2'nin uzunluk motoruyla; kalemle çift çizme; itmede via'ları ve pist
+- Kalan: itmede via'ları ve pist
   uçlarını taşımak, net sınıfına göre açıklık (uygulama şimdilik 0,2 mm verir).
 
 ### Bakır dolgu ve bölgeler (`phase-library`, 2026-12-21)
@@ -746,9 +754,12 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   sayılıyor, sayfa dosyası uygulamada düzenlenemiyor.
 - Etiketlerdeki `${...}` değişkenleri net adlarında çözülmüyor.
 - Tek `.kicad_sch` seçilirse yalnız o sayfa görünür (alt sayfalar için klasör açılmalı).
-- `.kicad_dru`'dan iz genişliği / via çapı / delik kuralları ile çift aralığı / bağlanmamış uzunluk
-  uygulanıyor; clearance, uzunluk, kayma ve (çift kuralları dışında) B. koşulları uygulanmıyor
-  (DRC notunda listelenir).
+- `.kicad_dru`'dan iz genişliği / via çapı / delik, çift aralığı / bağlanmamış uzunluk, uzunluk / kayma /
+  via sayısı kuralları uygulanıyor (uzunlukta ps birimi yok); clearance ve (çift kuralları dışında) B.
+  koşulları uygulanmıyor (DRC notunda listelenir). KiCad'de son uyan kural kazanır: bir net sınıfında ya
+  bütün netler arası ya da çift içi fark sınırı olur, ikisi birden olmaz.
+- Kalemle çift çizme pad, via ya da pist uçlarına bağlanır, pistin ortasına bağlanmaz; tek pist hâlâ sabit
+  0,2 mm açıklıkla çizilir (çiftte net sınıfının açıklığı kullanılır).
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
   kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor.

@@ -922,5 +922,20 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "One track" -> R.string.t_one_track
     "Equal lengths" -> R.string.t_equal_lengths
     "Both tracks" -> R.string.t_both_tracks
+    "Length limits" -> R.string.t_length_limits
+    "Open a board to set length limits for its net classes." -> R.string.t_open_a_board_to_set_length_limits_for_its_net_cl
+    "Each class with limits becomes a rule in the project's custom rules (.kicad_dru). The design rule checks of KiCad and Netloom use it, and the length tool takes its target from it; other rules in the file stay as they are." -> R.string.t_each_class_with_limits_becomes_a_rule_in_the_pro
+    "No tracks yet" -> R.string.t_no_tracks_yet
+    "%lld nets, %@ to %@" -> R.string.t_nets_to
+    "Limits" -> R.string.t_limits
+    "Shortest" -> R.string.t_shortest
+    "Longest" -> R.string.t_longest
+    "Largest difference" -> R.string.t_largest_difference
+    "Most vias" -> R.string.t_most_vias
+    "Vias: %lld" -> R.string.t_vias_2
+    "No limits" -> R.string.t_no_limits
+    "Only between the two tracks of a pair" -> R.string.t_only_between_the_two_tracks_of_a_pair
+    "Leave a field empty for no limit. Without the switch, each net is compared with the longest one of the class." -> R.string.t_leave_a_field_empty_for_no_limit_without_the_swi
+    "Lengths now" -> R.string.t_lengths_now
     else -> null
 }

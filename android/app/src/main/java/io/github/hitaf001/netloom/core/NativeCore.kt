@@ -1437,6 +1437,25 @@ object NativeCore {
         tolerance: Double,
     )
 
+    /** Returns 5 doubles: [minimum, maximum, skew, pair-only skew, maximum vias]. */
+    @JvmStatic
+    external fun zrulesLimits(rules: Long, cls: Int): DoubleArray
+
+    @JvmStatic
+    external fun zrulesSetLimits(
+        rules: Long,
+        cls: Int,
+        min: Double,
+        max: Double,
+        skew: Double,
+        inPairs: Boolean,
+        vias: Int,
+    )
+
+    /** Returns interleaved net ids and lengths, shortest first. */
+    @JvmStatic
+    external fun zrulesLengths(rules: Long, board: Long, cls: Int): DoubleArray
+
     /** Returns copper layer names of the stackup, top to bottom. */
     @JvmStatic
     external fun zrulesLayerNames(rules: Long): Array<String>

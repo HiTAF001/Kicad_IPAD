@@ -916,4 +916,19 @@
     <string name="t_one_track">Una pista</string>
     <string name="t_equal_lengths">Pareggia</string>
     <string name="t_both_tracks">Entrambe</string>
+    <string name="t_length_limits">Limiti di lunghezza</string>
+    <string name="t_open_a_board_to_set_length_limits_for_its_net_cl">Apri una scheda per impostare i limiti di lunghezza delle sue classi di rete.</string>
+    <string name="t_each_class_with_limits_becomes_a_rule_in_the_pro">Ogni classe con limiti diventa una regola tra le regole personalizzate del progetto (.kicad_dru). La usano i controlli delle regole di KiCad e Netloom, e lo strumento lunghezza ne ricava il suo obiettivo; le altre regole del file restano invariate.</string>
+    <string name="t_no_tracks_yet">Ancora nessuna pista</string>
+    <string name="t_nets_to">%1$d reti, da %2$s a %3$s</string>
+    <string name="t_limits">Limiti</string>
+    <string name="t_shortest">Lunghezza minima</string>
+    <string name="t_longest">Lunghezza massima</string>
+    <string name="t_largest_difference">Differenza massima</string>
+    <string name="t_most_vias">Numero massimo di via</string>
+    <string name="t_vias_2">Via: %1$d</string>
+    <string name="t_no_limits">Nessun limite</string>
+    <string name="t_only_between_the_two_tracks_of_a_pair">Solo tra le due piste di una coppia</string>
+    <string name="t_leave_a_field_empty_for_no_limit_without_the_swi">Lascia vuoto un campo per non avere limiti. Senza l’interruttore, ogni rete è confrontata con la più lunga della classe.</string>
+    <string name="t_lengths_now">Lunghezze attuali</string>
 </resources>

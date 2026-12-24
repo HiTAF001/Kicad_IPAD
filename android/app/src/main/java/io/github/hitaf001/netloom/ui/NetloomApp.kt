@@ -1244,6 +1244,17 @@ private fun PanelContent(
                 modifier = modifier,
             )
         }
+        ActivePanel.LENGTH_LIMITS -> LengthRulesPanel(
+            board = state.board,
+            projectRulesName = state.projectRulesName,
+            designRulesFileName = state.designRulesFileName,
+            canSaveDesignRules = state.canSaveDesignRules,
+            openRules = viewModel::openNetClassImpedance,
+            onSaveDesignRules = viewModel::saveDesignRules,
+            onExportDesignRules = viewModel::exportDesignRulesToUri,
+            onClose = viewModel::closePanel,
+            modifier = modifier,
+        )
         ActivePanel.FAB -> FabPanel(
             state = state,
             onSelectPreset = viewModel::setFabPreset,
@@ -1471,18 +1482,26 @@ private fun NetloomTopBar(
                             },
                         )
                         if (state.board?.isSchematic == false) {
-                            if (state.board?.isSchematic == false) {
-                                DropdownMenuItem(
-                                    text = { Text(tr("Voltage drop")) },
-                                    leadingIcon = {
-                                        Icon(NetloomIcons.Bolt, contentDescription = null, modifier = Modifier.size(20.dp))
-                                    },
-                                    onClick = {
-                                        showOpenMenu = false
-                                        onVoltageDrop()
-                                    },
-                                )
-                            }
+                            DropdownMenuItem(
+                                text = { Text(tr("Length limits")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Meander, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOpenMenu = false
+                                    onOpenPanel(ActivePanel.LENGTH_LIMITS)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Voltage drop")) },
+                                leadingIcon = {
+                                    Icon(NetloomIcons.Bolt, contentDescription = null, modifier = Modifier.size(20.dp))
+                                },
+                                onClick = {
+                                    showOpenMenu = false
+                                    onVoltageDrop()
+                                },
+                            )
                         }
                         DropdownMenuItem(
                             text = { Text(tr("Antenna")) },
