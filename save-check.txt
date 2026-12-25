@@ -1,0 +1,218 @@
+Building host kpcli in /home/runner/work/Kicad_IPAD/Kicad_IPAD/build-host
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3.1")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (2.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/runner/work/Kicad_IPAD/Kicad_IPAD/build-host
+[  1%] Rust: STEP converter
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded csx v0.0.3
+  Downloaded ems v0.0.18
+   Compiling csx v0.0.3
+   Compiling ems v0.0.18
+   Compiling netloom-em v0.1.0 (/home/runner/work/Kicad_IPAD/Kicad_IPAD/core/em)
+   Compiling netloom-step v0.1.0 (/home/runner/work/Kicad_IPAD/Kicad_IPAD/core/step)
+    Finished `release` profile [optimized] target(s) in 1m 20s
+[  1%] Built target netloom_step_build
+[  2%] Building CXX object CMakeFiles/kpcore.dir/core/src/sexpr.cpp.o
+[  3%] Building CXX object CMakeFiles/kpcore.dir/core/src/board_parser.cpp.o
+[  4%] Building CXX object CMakeFiles/kpcore.dir/core/src/stroke_font.cpp.o
+[  5%] Building CXX object CMakeFiles/kpcore.dir/core/src/stroke_glyphs.cpp.o
+[  6%] Building CXX object CMakeFiles/kpcore.dir/core/src/mesh.cpp.o
+[  7%] Building CXX object CMakeFiles/kpcore.dir/core/src/mesh_parts.cpp.o
+[  9%] Building CXX object CMakeFiles/kpcore.dir/core/src/pick.cpp.o
+[ 10%] Building CXX object CMakeFiles/kpcore.dir/core/src/picture.cpp.o
+[ 12%] Building CXX object CMakeFiles/kpcore.dir/core/src/jpeg_image.cpp.o
+[ 12%] Building CXX object CMakeFiles/kpcore.dir/core/src/png_image.cpp.o
+[ 13%] Building CXX object CMakeFiles/kpcore.dir/core/src/copper_flow.cpp.o
+[ 14%] Building CXX object CMakeFiles/kpcore.dir/core/src/image_tiles.cpp.o
+[ 15%] Building CXX object CMakeFiles/kpcore.dir/core/src/connectivity.cpp.o
+[ 17%] Building CXX object CMakeFiles/kpcore.dir/core/src/edit.cpp.o
+[ 18%] Building CXX object CMakeFiles/kpcore.dir/core/src/geom.cpp.o
+[ 19%] Building CXX object CMakeFiles/kpcore.dir/core/src/document.cpp.o
+[ 20%] Building CXX object CMakeFiles/kpcore.dir/core/src/json.cpp.o
+[ 21%] Building CXX object CMakeFiles/kpcore.dir/core/src/drc.cpp.o
+[ 22%] Building CXX object CMakeFiles/kpcore.dir/core/src/pair_route.cpp.o
+[ 23%] Building CXX object CMakeFiles/kpcore.dir/core/src/fab.cpp.o
+[ 25%] Building CXX object CMakeFiles/kpcore.dir/core/src/net_length.cpp.o
+[ 27%] Building CXX object CMakeFiles/kpcore.dir/core/src/gerber.cpp.o
+[ 28%] Building CXX object CMakeFiles/kpcore.dir/core/src/clearance.cpp.o
+[ 29%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_parser.cpp.o
+[ 30%] Building CXX object CMakeFiles/kpcore.dir/core/src/shove.cpp.o
+[ 31%] Building CXX object CMakeFiles/kpcore.dir/core/src/pdf.cpp.o
+[ 32%] Building CXX object CMakeFiles/kpcore.dir/core/src/route.cpp.o
+[ 26%] Building CXX object CMakeFiles/kpcore.dir/core/src/tune.cpp.o
+[ 34%] Building CXX object CMakeFiles/kpcore.dir/core/src/page_settings.cpp.o
+[ 35%] Building CXX object CMakeFiles/kpcore.dir/core/src/drawing_sheet.cpp.o
+[ 36%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_connectivity.cpp.o
+[ 37%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_bom.cpp.o
+[ 38%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_erc.cpp.o
+[ 39%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_pick.cpp.o
+[ 40%] Building CXX object CMakeFiles/kpcore.dir/core/src/kpcore.cpp.o
+[ 42%] Building CXX object CMakeFiles/kpcore.dir/core/src/i18n.cpp.o
+[ 43%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_document.cpp.o
+[ 44%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_mesh.cpp.o
+[ 46%] Building CXX object CMakeFiles/kpcore.dir/core/src/sym_library.cpp.o
+[ 47%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_edit.cpp.o
+[ 48%] Building CXX object CMakeFiles/kpcore.dir/core/src/place.cpp.o
+[ 47%] Building CXX object CMakeFiles/kpcore.dir/core/src/sch_to_pcb.cpp.o
+[ 50%] Building CXX object CMakeFiles/kpcore.dir/core/src/libpack.cpp.o
+[ 51%] Building CXX object CMakeFiles/kpcore.dir/core/src/model3d.cpp.o
+[ 53%] Building CXX object CMakeFiles/kpcore.dir/core/src/new_project.cpp.o
+[ 54%] Building CXX object CMakeFiles/kpcore.dir/core/src/outline.cpp.o
+[ 55%] Building CXX object CMakeFiles/kpcore.dir/core/src/archive.cpp.o
+[ 56%] Building CXX object CMakeFiles/kpcore.dir/core/src/triangle_sink.cpp.o
+[ 57%] Building CXX object CMakeFiles/kpcore.dir/core/src/part_models.cpp.o
+[ 52%] Building CXX object CMakeFiles/kpcore.dir/core/src/part_body.cpp.o
+[ 59%] Building CXX object CMakeFiles/kpcore.dir/core/src/vrml.cpp.o
+[ 60%] Building CXX object CMakeFiles/kpcore.dir/core/src/mesh_files.cpp.o
+[ 61%] Building CXX object CMakeFiles/kpcore.dir/core/src/scene3d.cpp.o
+[ 62%] Building CXX object CMakeFiles/kpcore.dir/core/src/camera3d.cpp.o
+[ 63%] Building CXX object CMakeFiles/kpcore.dir/core/src/step_out.cpp.o
+[ 64%] Building CXX object CMakeFiles/kpcore.dir/core/src/part_edit.cpp.o
+[ 65%] Building CXX object CMakeFiles/kpcore.dir/core/src/eagle_board.cpp.o
+[ 68%] Building CXX object CMakeFiles/kpcore.dir/core/src/xml.cpp.o
+[ 70%] Building CXX object CMakeFiles/kpcore.dir/core/src/part_footprint.cpp.o
+[ 71%] Building CXX object CMakeFiles/kpcore.dir/core/src/part_symbol.cpp.o
+[ 72%] Building CXX object CMakeFiles/kpcore.dir/core/src/antenna.cpp.o
+[ 73%] Building CXX object CMakeFiles/kpcore.dir/core/src/eagle_util.cpp.o
+[ 75%] Building CXX object CMakeFiles/kpcore.dir/core/src/eagle_sch.cpp.o
+[ 75%] Building CXX object CMakeFiles/kpcore.dir/core/src/symgen.cpp.o
+[ 76%] Building CXX object CMakeFiles/kpcore.dir/core/src/calc_tools.cpp.o
+[ 69%] Building CXX object CMakeFiles/kpcore.dir/core/src/fpgen.cpp.o
+[ 77%] Building CXX object CMakeFiles/kpcore.dir/core/src/impedance.cpp.o
+[ 78%] Building CXX object CMakeFiles/kpcore.dir/core/src/length_rules.cpp.o
+[ 79%] Building CXX object CMakeFiles/kpcore.dir/core/src/field_solver.cpp.o
+[ 80%] Building CXX object CMakeFiles/kpcore.dir/core/src/impedance_rules.cpp.o
+[ 81%] Building CXX object CMakeFiles/kpcore.dir/core/src/materials.cpp.o
+[ 82%] Building CXX object CMakeFiles/kpcore.dir/core/src/custom_rules.cpp.o
+[ 84%] Building CXX object CMakeFiles/kpcore.dir/core/src/rule_block.cpp.o
+[ 85%] Building CXX object CMakeFiles/kpcore.dir/core/src/drc_diff_pair.cpp.o
+[ 86%] Building CXX object CMakeFiles/kpcore.dir/core/src/drc_length.cpp.o
+[ 87%] Building CXX object CMakeFiles/kpcore.dir/core/src/project_rules.cpp.o
+[ 88%] Building CXX object CMakeFiles/kpcore.dir/core/src/stackup.cpp.o
+[ 89%] Building CXX object CMakeFiles/kpcore.dir/core/src/copper_poly.cpp.o
+[ 92%] Building CXX object CMakeFiles/kpcore.dir/core/src/zone_fill_hatch.cpp.o
+[ 93%] Building CXX object CMakeFiles/kpcore.dir/core/src/zone_fill.cpp.o
+[ 94%] Building CXX object CMakeFiles/kpcore.dir/core/third_party/clipper2/src/clipper.engine.cpp.o
+[ 90%] Building CXX object CMakeFiles/kpcore.dir/core/third_party/clipper2/src/clipper.offset.cpp.o
+/home/runner/work/Kicad_IPAD/Kicad_IPAD/core/src/part_body.cpp: In lambda function:
+/home/runner/work/Kicad_IPAD/Kicad_IPAD/core/src/part_body.cpp:598:33: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
+  598 |                 on = touched[k] = 1;
+[ 95%] Linking CXX static library libkpcore.a
+[ 95%] Built target kpcore
+[ 97%] Building CXX object CMakeFiles/kpcli.dir/tools/model_pack.cpp.o
+[ 97%] Building CXX object CMakeFiles/kpcli.dir/tools/kpcli.cpp.o
+[ 98%] Building CXX object CMakeFiles/kpcli.dir/tools/render3d.cpp.o
+[100%] Linking CXX executable kpcli
+[100%] Built target kpcli
+=== Case 1: board move, rotate, field ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 2654
+WaitTime: 2656
+Complete
+move C1 2.54 -1.27: ok 
+rotate C2 90: ok 
+field C1 Value=470uF: ok 
+saved /tmp/tmp.2rg0u1xkkl/exp_case1.kicad_pcb (643416 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+PASS: case 1 (board move, rotate, field) matches kpcli byte for byte
+=== Case 1b: board move, rotate, field, add track ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1781
+WaitTime: 1831
+Complete
+move C1 2.54 -1.27: ok 
+rotate C2 90: ok 
+field C1 Value=470uF: ok 
+route F.Cu w=0.25: ok=1 blocked=0 net=- start=none end=none tracks=1 vias=0 len=10.000 shorts=0 close=0 pushed=0/0 msg=''
+  seg (10.000000, 10.000000) -> (20.000000, 10.000000)
+  commit: ok 
+saved /tmp/tmp.2rg0u1xkkl/exp_case1b.kicad_pcb (643550 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+OK  v20260206 fp=63    pads=247    trk=371    via=6     zone=1   tri=258911   picks=28  unc=1    warn=0  5+25+2 ms  /tmp/tmp.2rg0u1xkkl/case1b/pic_programmer.kicad_pcb
+1/1 loaded
+PASS: case 1b (board add track) matches kpcli on every byte except the added track UUID
+=== Case 2: board delete footprint ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1852
+WaitTime: 1854
+Complete
+delete P101: ok 
+saved /tmp/tmp.2rg0u1xkkl/exp_case2.kicad_pcb (641389 bytes, modified=1). footprints 63 -> 62, pads 247 -> 246, unconnected 0 -> 0
+PASS: case 2 (board delete) shorter (641389 < 643403) and matches kpcli byte for byte
+=== Case 3: schematic drag symbol with wires and change field ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1827
+WaitTime: 1928
+Complete
+drag R18 2.54 0 [Drag R18]: ok 
+field R3 Value=22K [Change Value of R3]: ok 
+wrote /tmp/tmp.2rg0u1xkkl/exp_case3/pic_programmer.kicad_sch (229175 bytes, modified)
+PASS: case 3 (schematic edit) matches kpcli schedit byte for byte; unedited sheet unchanged
+=== Case 4: edit, undo all, edit again, undo again, save ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1702
+WaitTime: 1709
+Complete
+PASS: case 4 (undo roundtrip) matches original byte for byte
+=== Case 6: provider fails after 1000 bytes ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1911
+WaitTime: 1918
+Complete
+PASS: case 6 (write failure after 1000 bytes) restored original bytes and kept document modified
+=== Case 6b: failed save, then a second save ===
+Starting: Intent { cmp=io.github.hitaf001.netloom/.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: io.github.hitaf001.netloom/.MainActivity
+TotalTime: 1730
+WaitTime: 1747
+Complete
+move C1 2.54 -1.27: ok 
+saved /tmp/tmp.2rg0u1xkkl/exp_case6b.kicad_pcb (643403 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+PASS: case 6b (second save after a failure) matches kpcli byte for byte
+PASS: case 5 (folder integrity) verified across all cases
+=== Case 7: negative check (different distance must differ) ===
+move C1 2.54 -1.27: ok 
+saved /tmp/tmp.2rg0u1xkkl/move_2.54.kicad_pcb (643403 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+move C1 2.54 -1.27: ok 
+rotate C2 90: ok 
+field C1 Value=470uF: ok 
+saved /tmp/tmp.2rg0u1xkkl/edit_2.54.kicad_pcb (643416 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+move C1 5.08 -1.27: ok 
+saved /tmp/tmp.2rg0u1xkkl/move_5.08.kicad_pcb (643403 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+move C1 5.08 -1.27: ok 
+rotate C2 90: ok 
+field C1 Value=470uF: ok 
+saved /tmp/tmp.2rg0u1xkkl/edit_5.08.kicad_pcb (643416 bytes, modified=1). footprints 63 -> 63, pads 247 -> 247, unconnected 0 -> 1
+PASS: case 7a (negative check) the comparison sees a different move distance
+PASS: case 7b (negative check) the file saved in case1 differs from another move distance
+PASS: case 7b (negative check) the file saved in case6b differs from another move distance
+Save check PASSED
