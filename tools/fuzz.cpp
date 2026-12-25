@@ -1036,14 +1036,16 @@ static int32_t EditBoard( kp_doc* aDoc, kp_board* aBoard, char* aError, size_t a
         const int32_t push = (int32_t) Pick( 2 );
         kp_route*     route = nullptr;
 
+        const bool    own = Chance( 2 ); // sizes and clearances of the rules
+        kp_board_set_rules( aBoard, nullptr, 0, nullptr, 0 );
+
         if( Chance( 2 ) )
         {
-            route = kp_route_build( aBoard, path, 3, slot, 0.25, 0.2, 1, 0.8, 0.4, 0.2, push );
+            route = kp_route_build( aBoard, path, 3, slot, own ? 0 : 0.25, 0.2, 1, own ? 0 : 0.8, 0.4, own ? -1 : 0.2,
+                                    push );
         }
-        else // both tracks of a pair, with its net class sizes half of the time
+        else // both tracks of a pair
         {
-            const bool own = Chance( 2 );
-            kp_board_set_rules( aBoard, nullptr, 0, nullptr, 0 );
             route = kp_route_build_pair( aBoard, path, 3, slot, own ? 0 : 0.2, own ? 0 : Size(), 0.2, 4, 0.8, 0.4,
                                          own ? -1 : 0.2, push );
         }
@@ -1538,6 +1540,31 @@ static bool RunRules( const std::string& aBoardText, const std::string& aText, b
         EachIndex( kp_drc_count( drc ), [&]( int32_t i ) { Length( kp_drc_message( drc, i ) ); } );
         Length( kp_drc_note( drc ) );
         kp_drc_free( drc );
+    }
+
+    // new tracks with the sizes and clearances the rules give, from the ends of tracks and pairs of pairs.kicad_pcb
+    kp_board_set_rules( board, project.data(), project.size(), rules.data(), rules.size() );
+
+    for( int n = 0; n < 4; ++n )
+    {
+        static const float strokes[][6] = { { 10, 10, 6, 14, 10, 20 }, { 10, 10.175f, 4, 14, 10, 20.175f },
+                                            { 60, 10, 55, 14, 30, 30 }, { 60, 9.825f, 55, 14, 50, 11 } };
+        const float*       xy = strokes[Pick( 4 )];
+        const int32_t      push = (int32_t) Pick( 2 );
+        kp_route*          route = n % 2 ? kp_route_build_pair( board, xy, 3, 0, 0, 0, 0.3, 1, 0, 0, -1, push )
+                                         : kp_route_build( board, xy, 3, 0, 0, 0.3, 1, 0, 0, -1, push );
+        kp_route_info      info;
+
+        if( !route )
+            continue;
+
+        kp_route_get_info( route, &info );
+        Length( kp_route_message( route ) );
+
+        if( info.ok && !( info.width > 0 && info.width < 1000 ) )
+            Report( "WIDTH", "a track of a width no board has" );
+
+        kp_route_free( route );
     }
 
     if( kp_zrules* z = kp_zrules_open( board, project.data(), project.size(), rules.data(), rules.size() ) )
