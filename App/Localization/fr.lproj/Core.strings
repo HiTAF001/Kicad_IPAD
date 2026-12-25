@@ -979,13 +979,13 @@
 "Pin {0}: unknown side \"{1}\"" = "Broche {0} : côté \"{1}\" inconnu";
 "Only straight tracks can be tuned" = "Seules les pistes droites peuvent être ajustées";
 "This track has no net" = "Cette piste n’a pas de net";
+"There is no room for meanders on this line" = "Pas de place pour des méandres sur cette ligne";
 "The other track of the pair does not run beside this one" = "L’autre piste de la paire ne longe pas celle-ci";
 "This net is not one of a differential pair" = "Ce net ne fait pas partie d’une paire différentielle";
 "This is the longer track of the pair. Choose the other one." = "C’est la piste la plus longue de la paire. Choisissez l’autre.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Les pistes de ce motif de longueur ont été modifiées à la main ; modifie-le dans KiCad";
 "The net is already {0} mm long without a pattern" = "Le net fait déjà {0} mm sans motif";
 "Both tracks of the pair are equally long already" = "Les deux pistes de la paire ont déjà la même longueur";
-"There is no room for meanders on this line" = "Pas de place pour des méandres sur cette ligne";
 "One meander makes the pair at least {0} mm longer" = "Un méandre allonge la paire d’au moins {0} mm";
 "There is room for {0} mm only" = "Il n’y a de place que pour {0} mm";
 "This line has no length pattern" = "Cette ligne n’a pas de motif de longueur";

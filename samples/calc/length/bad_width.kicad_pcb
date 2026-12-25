@@ -1,0 +1,31 @@
+(kicad_pcb
+	(version 20241229)
+	(generator "netloom")
+	(general
+		(thickness 1.6)
+	)
+	(paper "A4")
+	(layers
+		(0 "F.Cu" signal)
+		(2 "B.Cu" signal)
+		(25 "Edge.Cuts" user)
+	)
+	(net 0 "")
+	(net 1 "A")
+	(segment
+		(start 10 10)
+		(end 40 10)
+		(width -1e308)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "1d471aa7-01b4-4179-b779-49dffd6a477a")
+	)
+	(segment
+		(start 40 10)
+		(end 60 10)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 1)
+		(uuid "31ea17cd-d21e-4fa2-bb7c-50cc77fb940b")
+	)
+)

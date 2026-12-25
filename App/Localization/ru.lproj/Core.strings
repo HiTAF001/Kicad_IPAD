@@ -979,13 +979,13 @@
 "Pin {0}: unknown side \"{1}\"" = "Вывод {0}: неизвестная сторона \"{1}\"";
 "Only straight tracks can be tuned" = "Настраивать можно только прямые дорожки";
 "This track has no net" = "У этой дорожки нет цепи";
+"There is no room for meanders on this line" = "На этой линии нет места для изгибов";
 "The other track of the pair does not run beside this one" = "Вторая дорожка пары не идёт рядом с этой";
 "This net is not one of a differential pair" = "Эта цепь не входит в дифференциальную пару";
 "This is the longer track of the pair. Choose the other one." = "Это более длинная дорожка пары. Выберите другую.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Дорожки этого узора длины изменены вручную; измените его в KiCad";
 "The net is already {0} mm long without a pattern" = "Цепь уже имеет длину {0} мм без узора";
 "Both tracks of the pair are equally long already" = "Обе дорожки пары уже одинаковой длины";
-"There is no room for meanders on this line" = "На этой линии нет места для изгибов";
 "One meander makes the pair at least {0} mm longer" = "Один меандр удлиняет пару не менее чем на {0} мм";
 "There is room for {0} mm only" = "Места хватает только на {0} мм";
 "This line has no length pattern" = "У этой линии нет узора длины";

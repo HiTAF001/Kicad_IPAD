@@ -979,13 +979,13 @@
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: unknown side \"{1}\"";
 "Only straight tracks can be tuned" = "Only straight tracks can be tuned";
 "This track has no net" = "This track has no net";
+"There is no room for meanders on this line" = "There is no room for meanders on this line";
 "The other track of the pair does not run beside this one" = "The other track of the pair does not run beside this one";
 "This net is not one of a differential pair" = "This net is not one of a differential pair";
 "This is the longer track of the pair. Choose the other one." = "This is the longer track of the pair. Choose the other one.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "The tracks of this length pattern were changed by hand; change it in KiCad";
 "The net is already {0} mm long without a pattern" = "The net is already {0} mm long without a pattern";
 "Both tracks of the pair are equally long already" = "Both tracks of the pair are equally long already";
-"There is no room for meanders on this line" = "There is no room for meanders on this line";
 "One meander makes the pair at least {0} mm longer" = "One meander makes the pair at least {0} mm longer";
 "There is room for {0} mm only" = "There is room for {0} mm only";
 "This line has no length pattern" = "This line has no length pattern";

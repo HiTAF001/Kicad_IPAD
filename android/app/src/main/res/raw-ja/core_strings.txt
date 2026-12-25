@@ -978,13 +978,13 @@ Pin {0}: unknown type "{1}", set to unspecified	ピン {0}: 不明なタイプ "
 Pin {0}: unknown side "{1}"	ピン {0}: 不明な辺 "{1}"
 Only straight tracks can be tuned	調整できるのは直線の配線だけです
 This track has no net	この配線にはネットがありません
+There is no room for meanders on this line	この線には蛇行の余地がありません
 The other track of the pair does not run beside this one	ペアのもう一方の配線がこの配線と並んでいません
 This net is not one of a differential pair	このネットは差動ペアではありません
 This is the longer track of the pair. Choose the other one.	これはペアの長い方の配線です。もう一方を選んでください。
 The tracks of this length pattern were changed by hand; change it in KiCad	この長さパターンの配線は手で変更されています。KiCad で変更してください
 The net is already {0} mm long without a pattern	ネットはパターンなしですでに {0} mm です
 Both tracks of the pair are equally long already	ペアの両方の配線はすでに同じ長さです
-There is no room for meanders on this line	この線には蛇行の余地がありません
 One meander makes the pair at least {0} mm longer	蛇行 1 つでペアは最低 {0} mm 長くなります
 There is room for {0} mm only	余地は {0} mm までです
 This line has no length pattern	この線には長さパターンがありません

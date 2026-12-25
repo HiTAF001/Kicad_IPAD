@@ -715,6 +715,10 @@ add_test( NAME tune_no_room
 set_tests_properties( tune_no_room PROPERTIES
                       PASS_REGULAR_EXPRESSION "tune 13: FAILED There is no room.*-> 313.3688 .*reached=0.*There is room for 313.368 mm only.*tune 100: ok" )
 
+add_test( NAME tune_bad_width # a damaged file: refused at once
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/length/bad_width.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/tune_bad_width.kicad_pcb tune 0 +5 )
+set_tests_properties( tune_bad_width PROPERTIES TIMEOUT 20 PASS_REGULAR_EXPRESSION "tune 0: FAILED There is no room" )
 # YH2, differential pairs (checked against KiCad 10 by tools/oracle/pair_tune_check.py): the shorter track to the length
 # of the other one, both together, less than one meander adds; a pattern whose last track KiCad made one with the plain
 # track after it; one whose items are no chain any more is left alone.

@@ -979,13 +979,13 @@
 "Pin {0}: unknown side \"{1}\"" = "Pin {0}: lato \"{1}\" sconosciuto";
 "Only straight tracks can be tuned" = "Si possono regolare solo piste diritte";
 "This track has no net" = "Questa pista non ha una net";
+"There is no room for meanders on this line" = "Non c’è spazio per meandri su questa linea";
 "The other track of the pair does not run beside this one" = "L’altra pista della coppia non corre accanto a questa";
 "This net is not one of a differential pair" = "Questo net non fa parte di una coppia differenziale";
 "This is the longer track of the pair. Choose the other one." = "Questa è la pista più lunga della coppia. Scegli l’altra.";
 "The tracks of this length pattern were changed by hand; change it in KiCad" = "Le piste di questo pattern di lunghezza sono state modificate a mano; modificalo in KiCad";
 "The net is already {0} mm long without a pattern" = "La net è già lunga {0} mm senza pattern";
 "Both tracks of the pair are equally long already" = "Le due piste della coppia sono già lunghe uguali";
-"There is no room for meanders on this line" = "Non c’è spazio per meandri su questa linea";
 "One meander makes the pair at least {0} mm longer" = "Un meandro allunga la coppia di almeno {0} mm";
 "There is room for {0} mm only" = "C’è spazio solo per {0} mm";
 "This line has no length pattern" = "Questa linea non ha un pattern di lunghezza";

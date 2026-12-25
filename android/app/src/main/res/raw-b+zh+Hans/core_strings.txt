@@ -978,13 +978,13 @@ Pin {0}: unknown type "{1}", set to unspecified	引脚 {0}：未知类型 "{1}"�
 Pin {0}: unknown side "{1}"	引脚 {0}：未知的边 "{1}"
 Only straight tracks can be tuned	只能调整直线走线
 This track has no net	此走线没有网络
+There is no room for meanders on this line	这条线上没有蛇形走线的空间
 The other track of the pair does not run beside this one	差分对的另一条走线没有与这条并行
 This net is not one of a differential pair	该网络不属于差分对
 This is the longer track of the pair. Choose the other one.	这是差分对中较长的走线。请选择另一条。
 The tracks of this length pattern were changed by hand; change it in KiCad	此长度图案的走线已被手动更改；请在 KiCad 中更改
 The net is already {0} mm long without a pattern	网络不带图案时已有 {0} mm 长
 Both tracks of the pair are equally long already	差分对的两条走线长度已经相同
-There is no room for meanders on this line	这条线上没有蛇形走线的空间
 One meander makes the pair at least {0} mm longer	一个蛇形弯至少使差分对加长 {0} mm
 There is room for {0} mm only	空间只够 {0} mm
 This line has no length pattern	这条线没有长度图案
