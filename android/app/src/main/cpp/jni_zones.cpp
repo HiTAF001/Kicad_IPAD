@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for copper zone filling (kp_zone_fill_*) and zone settings / creation / editing
  * (kp_board_zone_settings, kp_edit_zone_fills, kp_edit_add_zone, kp_edit_set_zone,

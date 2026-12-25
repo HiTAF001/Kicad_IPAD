@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Length tuning: meanders on the line of the selected track until its net has the wanted length, on the
 // shorter track of a differential pair until both are equally long, or on both tracks together. The core

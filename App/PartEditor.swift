@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Footprint and symbol editor (kp_part_* in kpcore.h): the part being edited, its selection and tools.
 // PartEditorViews.swift draws it. Matches core/PartEditor.kt on Android.

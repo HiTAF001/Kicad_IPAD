@@ -1,9 +1,7 @@
 // Netloom - PCB design for iPad
 // Copyright (C) 2026 Fatih Yenigün
 //
-// This program is free software: you can redistribute it and/or modify it under the terms of
-// the GNU General Public License as published by the Free Software Foundation, either
-// version 3 of the License, or (at your option) any later version.
+// Licensed under the MIT licence, see LICENSE.
 //
 // Damaged files through everything the apps do with a file: open, draw, pick, check, edit, undo,
 // save, export. A crash of the core ends the app and takes unsaved work with it.

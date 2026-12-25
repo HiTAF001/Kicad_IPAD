@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -1380,7 +1380,7 @@ struct HelpView: View {
                         }
                     }
                     .padding(.vertical, 4)
-                    Text("Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0.")
+                    Text("Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under the MIT licence.")
 
                     if ModelPack.shared != nil {
                         Text("The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app.")

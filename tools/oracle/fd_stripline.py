@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Independent field-solver check for the stripline impedance models (YH0).
 
 Solves Laplace's equation for one or two rectangular strips centred between two ground

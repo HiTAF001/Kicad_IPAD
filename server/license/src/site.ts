@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // The website, in Turkish and English: home, pricing, the account page (sign in, plan, devices,
 // buying Pro, deleting the account), terms of sale, refunds, privacy (PRIVACY.md) and contact.
@@ -837,7 +837,7 @@ Silince hesapla gelen lisanslar, bu siteden alınan Pro da dahil, silinir; sipar
 satın aldığın Pro'yu yeni hesabına yeniden tanımlarız. Bu koşulları ağır biçimde çiğneyen hesapları (ör.
 lisans paylaşımı, ödeme dolandırıcılığı) kapatabiliriz.</p>
 <h2>9. Açık kaynak</h2>
-<p>Netloom'un açık kaynak kısmı GPL-3.0-or-later lisansıyla GitHub'da yayımlanır. Bu koşullar, GPL'in o kod
+<p>Netloom'un kaynak kodu MIT lisansıyla GitHub'da yayımlanır. Bu koşullar, MIT lisansının o kod
 için sana verdiği hakları kısıtlamaz.</p>
 <h2>10. Sorumluluk</h2>
 <p>Netloom özenle geliştirilir ve test edilir, ama hatasız olduğunu garanti edemeyiz. Ürettiğin dosyaları (ör.
@@ -884,8 +884,8 @@ it deletes the licences that came through it, including Pro bought here; write t
 we will put the Pro you bought on your new account. We may close accounts that seriously break these terms (for
 example by sharing a licence or by payment fraud).</p>
 <h2>9. Open source</h2>
-<p>The open-source part of Netloom is published on GitHub under GPL-3.0-or-later. These terms do not limit the
-rights the GPL gives you for that code.</p>
+<p>The source code of Netloom is published on GitHub under the MIT licence. These terms do not limit the
+rights that licence gives you for that code.</p>
 <h2>10. Liability</h2>
 <p>Netloom is built and tested with care, but we cannot promise it is free of errors. Checking the files you make
 (for example Gerber files) before sending them to manufacturing is your responsibility. As far as the law allows,

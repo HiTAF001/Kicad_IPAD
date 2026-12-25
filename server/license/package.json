@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Netloom licence server: email sign-in codes, signed offline licence tokens, student licences (Cloudflare Workers + D1)",
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

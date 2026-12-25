@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * Shared JNI helpers: handle casts, board shared_ptr ownership, robust UTF-8/UTF-16 conversion,
  * array packing, edit error handling and RAII wrappers for byte buffers and file sets.

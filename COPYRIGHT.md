@@ -1,35 +1,19 @@
 # Copyright and licensing
 
-Netloom © 2026 Fatih Yenigün. All rights reserved by the copyright holder, except as granted
-below.
+Netloom © 2026 Fatih Yenigün, under the **MIT licence** (see `LICENSE`).
 
-## Public source (this repository)
+Anyone may use, change, share and sell Netloom and works based on it, also in closed products and in app
+stores, without asking and without paying. The only condition is that the copyright line and the text of
+the licence stay with the copies. The Netloom mark and the app icon are under the same licence.
 
-The source code in this repository is published under the **GNU General Public License,
-version 3 or later** (see `LICENSE`). You may use, study, change and share it under those
-terms.
+Until 25 December 2026 the source was published under GPL-3.0-or-later. Fatih Yenigün, the sole copyright
+holder, has put all of it under the MIT licence, the earlier versions in this repository included.
 
-## Other licences (dual licensing)
+## Parts by others
 
-Fatih Yenigün is the sole copyright holder of the Netloom source code (third-party parts are
-listed in `THIRD_PARTY_NOTICES.md` and carry their own permissive licences). As the copyright
-holder, Fatih Yenigün may also distribute Netloom, and additional modules, under other terms -
-for example through the App Store, whose terms are not compatible with the GPL.
-
-Distributing this code, or works based on it, through a store or channel that adds
-restrictions incompatible with the GPL is **not** permitted by the GPL licence above.
-
-## Contributions
-
-To keep dual licensing possible, contributions can only be accepted under a contributor
-licence agreement (see `CONTRIBUTING.md`).
-
-## Trademarks and logos
-
-"Netloom" is the name of this app by Fatih Yenigün. The Netloom mark (`branding/`,
-`App/Assets.xcassets/NetloomMark.imageset`) and the Netloom app icon
-(`App/Assets.xcassets/AppIcon.appiconset`) are not covered by the GPL; all rights reserved.
-The GPL does not grant permission to use this name or these images for other products.
+Parts made by others keep their own licences, listed in `THIRD_PARTY_NOTICES.md`. Whoever passes Netloom on
+has to keep those notices too. KiCad's libraries, 3D models and demo boards are under Creative Commons
+Attribution-ShareAlike 4.0: they may be sold as well, but they stay under that licence.
 
 "KiCad" is a registered trademark of LF Projects, LLC. Netloom reads and writes KiCad files for
 compatibility and is not affiliated with or endorsed by the KiCad project. Other product names

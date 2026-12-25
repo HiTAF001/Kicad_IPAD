@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The editable files behind a schematic (kp_sch_doc in the core): the root sheet and its
 // sub-sheet files, with undo/redo. Unedited items are written back byte for byte.

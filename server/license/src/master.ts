@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // Master keys: NLM-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX, 25 Crockford base32 characters (125 bits).
 // A key unlocks the "master" plan (every feature, no expiry) for the first address that redeems

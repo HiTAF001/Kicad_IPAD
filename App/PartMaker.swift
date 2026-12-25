@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Phase 9: new library parts (docs/faz9-datasheet-kutuphane.md). A package described by its
 // datasheet dimensions becomes a KiCad footprint and a pin table becomes a symbol (core/src/fpgen,

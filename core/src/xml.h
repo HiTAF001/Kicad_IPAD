@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * A small XML reader for the files other CAD tools write (Eagle 6+): elements, attributes and
  * character data in a tree. No DTD validation, no namespaces; entities are the five

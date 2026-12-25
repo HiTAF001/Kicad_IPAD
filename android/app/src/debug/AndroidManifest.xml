@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Netloom - PCB design for Android
-     Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later. -->
+     Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>

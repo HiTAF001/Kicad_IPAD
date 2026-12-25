@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Phase 9: schematic symbols from a pin list (number, name, electrical type, side), laid out
  * the way the KiCad library conventions ask: pins on a 100 mil grid with 100 mil long pins,

@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Autodesk Eagle files (6.0 and later, XML). They are converted to KiCad 10 text with the same
  * rules as KiCad's own Eagle importer (layer mapping, pad restring, text alignment, ...) and

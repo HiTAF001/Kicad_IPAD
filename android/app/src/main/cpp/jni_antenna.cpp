@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for antennas made of the board's own copper (kp_antenna_*). JSON crosses as UTF-8 bytes.
  */

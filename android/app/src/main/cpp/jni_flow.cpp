@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for the voltage drop in the copper of a net (kp_flow_*) and its map over the board.
  */

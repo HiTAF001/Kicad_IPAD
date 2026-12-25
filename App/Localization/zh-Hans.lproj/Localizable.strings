@@ -234,7 +234,7 @@
 "Touch and hold a button to see its name" = "长按按钮可查看其名称";
 "Copper zone fills are not recalculated automatically. After edits, use Fill zones in the edit bar." = "不会自动重新计算覆铜区域填充。编辑后请使用编辑栏中的“填充区域”。";
 "In the Layers panel you can turn layers and object types (tracks, vias, pads, zones, texts, holes) on and off. \"View from bottom\" shows the board from the back." = "在“图层”面板中可以开关各层和对象类型（走线、过孔、焊盘、覆铜、文字、孔）。“从底面查看”会从背面显示电路板。";
-"Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under GPL-3.0." = "Netloom 可打开和编辑 KiCad .kicad_pcb 文件，并显示 .kicad_sch 原理图。这是一款独立应用，与 KiCad 项目无关。公开源代码采用 GPL-3.0 许可。";
+"Netloom opens and edits KiCad .kicad_pcb files and shows .kicad_sch schematics. It is an independent app, not affiliated with the KiCad project. The public source code is licensed under the MIT licence." = "Netloom 可打开和编辑 KiCad .kicad_pcb 文件，并显示 .kicad_sch 原理图。这是一款独立应用，与 KiCad 项目无关。公开源代码采用 MIT 许可。";
 "The footprints and 3D models are from the KiCad libraries, licensed under CC-BY-SA 4.0. The 3D models were converted to triangles for this app." = "封装和 3D 模型来自 KiCad 库，采用 CC-BY-SA 4.0 许可。3D 模型已为本应用转换为三角形。";
 "Core version %@" = "内核版本 %@";
 "Open" = "打开";

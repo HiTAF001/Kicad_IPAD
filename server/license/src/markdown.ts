@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // The little Markdown that PRIVACY.md uses, as HTML for the website: "#" and "##" headings,
 // paragraphs, "- " lists (continuation lines indented), **bold**, *italic*, bare https links and

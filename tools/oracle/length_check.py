@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Length, skew and via count rules of a .kicad_dru (core/src/drc_length.h, net_length.h) against KiCad 10's DRC.
 
   length_check.py --kpcli build/kpcli --kicad-cli "C:/.../kicad-cli.exe" --work DIR [--fixture samples/calc/length]

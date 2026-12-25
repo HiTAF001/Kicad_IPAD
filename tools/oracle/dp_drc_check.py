@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """YH1: differential pair DRC (diff_pair_gap, diff_pair_uncoupled) checked against KiCad 10.
 
 A synthetic board (built here with pcbnew) has pairs in many shapes: straight, partly

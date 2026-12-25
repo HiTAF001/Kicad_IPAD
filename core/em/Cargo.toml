@@ -2,7 +2,7 @@
 name = "netloom-em"
 version = "0.1.0"
 edition = "2024"
-license = "GPL-3.0-or-later"
+license = "MIT"
 description = "Planar antennas on a board: model, grid and results around the ems field solver"
 publish = false
 

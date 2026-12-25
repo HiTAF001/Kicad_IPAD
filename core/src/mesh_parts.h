@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * The order of the triangles inside a draw group: neighbours on the board become neighbours in the
  * index buffer, cut into parts with a box each, so that a renderer can leave out what is off the

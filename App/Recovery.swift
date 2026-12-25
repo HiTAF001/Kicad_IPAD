@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Unsaved work survives the end of the app: a copy of every file of the open design is kept in the
 // app's own folder a moment after each edit and when the app goes to the background, and goes away

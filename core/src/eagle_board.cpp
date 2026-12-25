@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Eagle board (.brd) to KiCad 10 board text. The rules follow what KiCad's importer does, so
  * a board looks the same here as after File > Import in KiCad: Eagle layers map to KiCad

@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Eagle schematic (.sch) to KiCad 10 schematic files, with the connection rules of KiCad's own
  * importer: every Eagle sheet becomes a sub-sheet, a named net keeps its name across segments

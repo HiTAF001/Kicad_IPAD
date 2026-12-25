@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The editable file behind a board (kp_doc in the core). It keeps the original text and writes
 // unedited items back byte for byte, with undo/redo.

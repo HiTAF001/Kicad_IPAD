@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The bill of materials of the open schematic: what to buy, over all its sheets. The core counts
 // (kp_sch_bom, KiCad's rules); this shows the list, finds its parts and saves it as CSV.

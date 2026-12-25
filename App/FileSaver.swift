@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The one way files leave the app: straight into Netloom's own folder, which the Files app shows, or to
 // a place chosen in the system's window. That window is another program of the system; it can take long

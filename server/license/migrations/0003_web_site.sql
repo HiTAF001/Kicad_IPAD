@@ -1,4 +1,4 @@
--- Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+-- Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 -- The website: an account page that lists signed-in devices and signs them out, and web purchases.
 
 -- A public id for each session, so the account page can sign out one device; the token itself is

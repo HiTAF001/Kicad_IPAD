@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Converts a Board into indexed triangle meshes grouped by (layer slot, item kind), ready to be
  * uploaded to the GPU. Within one slot, every pixel must be painted at most once (the renderer

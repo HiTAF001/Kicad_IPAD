@@ -2,7 +2,7 @@
 name = "netloom-step"
 version = "0.1.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "MIT"
 description = "Reads STEP models of parts and turns them into coloured triangles"
 publish = false
 

@@ -1,4 +1,4 @@
--- Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+-- Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 -- Addresses are stored only after they proved themselves with a code; pending codes and rate
 -- limits are keyed by salted hashes (OTP_PEPPER), so unverified addresses and IPs are not kept.
 

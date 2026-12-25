@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for the footprint and symbol editor (kp_part_*) and the symbols of a library file
  * (kp_symlib_*). Items cross as five numbers each (type, index, footprint, net, layer), JSON lists

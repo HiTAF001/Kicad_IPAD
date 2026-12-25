@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 """Length tuning against KiCad 10 (run with KiCad's python.exe).
 
   tune_check.py --kpcli build/kpcli.exe [--count 25] [--seed 1] [--side 0] board.kicad_pcb ...

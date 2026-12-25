@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Written from ITU T.81 and the JFIF text. Rounding of the inverse transform, the colours and the smoothing of
 // coarser colour samples follow what libjpeg does, so that a picture looks as it does in KiCad.

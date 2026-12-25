@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // Selling Pro on the website through a payment provider that is the merchant of record (it sells,
 // invoices and pays the tax). The server talks to the provider only through CheckoutProvider, so

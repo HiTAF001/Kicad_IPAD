@@ -21,9 +21,10 @@ aşamalar YH0–YH5). Bakır dolgu, 3B, itmeli yönlendirici "temel" işler (Faz
 
 Netloom (geliştirici Fatih Yenigün): iPad için KiCad PCB/şema görüntüleyici ve düzenleyici.
 SwiftUI + Metal arayüz, kendi yazdığımız taşınabilir **C++17 çekirdek** (KiCad kodu kopyalanmaz —
-GPL/çift lisans nedeniyle; davranışı anlamak için KiCad kaynağını okumak serbest).
+KiCad GPL, Netloom MIT lisanslı; davranışı anlamak için KiCad kaynağını okumak serbest).
 
-- Repo: `github.com/HiTAF001/Kicad_IPAD`, dal `main`. Lisans GPL-3.0-or-later + çift lisans (telif: Fatih Yenigün).
+- Repo: `github.com/HiTAF001/netloom` (eski adı `Kicad_IPAD`), dal `main`. Lisans MIT (2026-12-25'e kadar GPL-3.0-or-later + çift lisans; telif: Fatih Yenigün).
+- Fatih geliştirmeyi 2026-12-25'te 0.11.0 ile bıraktı, repo arşivde. Yapılmayanlar `README.md`'de "Planned, not done".
 - Ayrıntılı mimari ve doğrulama sonuçları: `docs/DEVELOPMENT.md` (İngilizce; "Architecture", "Testing the core on a desktop"). `README.md` İngilizce ürün sayfasıdır (2026-12-14).
 - Uygulama ikonu: Netloom işareti (`branding/netloom-mark.png`, lacivert zemin) — bundan sonra
   hep bu. Eski marka adı 2026-12-14'ten beri projede hiçbir yerde geçmez (Fatih'in isteği);

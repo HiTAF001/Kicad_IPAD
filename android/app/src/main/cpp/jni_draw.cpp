@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for board texts and graphic shapes (kp_board_drawing_count, kp_doc_text_props,
  * kp_edit_add_text, kp_edit_set_text, kp_doc_shape_props, kp_edit_add_shape, kp_edit_set_shape).

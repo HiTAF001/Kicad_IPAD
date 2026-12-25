@@ -2,9 +2,7 @@
  * Netloom - PCB design for tablets
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Antennas made of the board's own copper: sizes from the textbook formulas, a field calculation of
  * the whole board around them (core/em), tuning to the wanted frequency, and the footprint.

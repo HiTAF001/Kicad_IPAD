@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // Sending the sign-in, student and master-key codes: a mailbox over SMTP (free, e.g. a Gmail
 // account with an app password), Resend (HTTP API) or Cloudflare Email Service (binding). Resend

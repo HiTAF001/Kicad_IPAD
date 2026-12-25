@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // Master keys, sign-in with Google, GitHub and Apple, and sending mail over SMTP. The providers are
 // played by a fake fetch that signs ID tokens with a test RSA key; SMTP talks to a scripted server.

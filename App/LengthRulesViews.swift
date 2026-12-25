@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Length limits per net class (shortest, longest, greatest difference, vias), kept as rules in the project's
 // .kicad_dru (core/src/length_rules.h). The design rule checks of KiCad and Netloom use them, and the length

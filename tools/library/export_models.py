@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
-# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 """Turns KiCad's STEP models into triangles, step 1 of 2 (see README.md).
 
 kicad-cli does the conversion: each batch of models is placed on an empty board, which is

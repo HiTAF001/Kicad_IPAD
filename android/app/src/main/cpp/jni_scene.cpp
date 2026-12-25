@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for the board in 3D: the scene, its camera and its renderer. A camera is a
  * DoubleArray of 6: target x, y, z (mm), yaw, pitch (degrees), distance (mm).

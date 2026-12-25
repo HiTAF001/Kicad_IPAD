@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // What the tests share: a signing key, an in-memory D1 (node:sqlite), a fake clock, a fake mailer
 // and a call() that goes through the Worker's handler.

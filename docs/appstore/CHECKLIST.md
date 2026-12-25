@@ -117,7 +117,7 @@ uygulama içi satın almayı reddeder. Açmadan önce:
 
 - Ad, alt başlık ve anahtar kelimelere "KiCad" yazma (marka; inceleme reddi sebebi olabilir).
   Açıklamada dosya biçimi olarak geçmesi ve sondaki marka notu yeterli.
-- Lisans: kaynak GPL, ama bütün telif Fatih Yenigün'de olduğu için App Store dağıtımı serbest
-  (`COPYRIGHT.md`). Dışarıdan katkı alınırsa CLA şart (`CONTRIBUTING.md`).
+- Lisans: MIT, App Store dağıtımı serbest (`COPYRIGHT.md`); KiCad kütüphaneleri CC BY-SA 4.0,
+  bildirimleri uygulamada kalır (`THIRD_PARTY_NOTICES.md`).
 - Her yüklemede build numarası iş akışının çalışma numarasıdır (otomatik artar); sürüm
   numarası `project.yml`'deki `MARKETING_VERSION`.

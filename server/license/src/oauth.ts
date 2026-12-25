@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // Sign-in providers. Google and GitHub use the web flow with the code exchanged here, so their
 // client secrets stay Worker secrets; Apple signs in natively in the app and sends its identity

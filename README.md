@@ -75,7 +75,7 @@ portable C++17 core. Features are validated against KiCad's own output (see
 
 ## Installing on iPad or iPhone
 
-Until Netloom is on the App Store, install the IPA yourself. Stable builds are available under **Releases** (e.g., `Netloom-0.10.0.ipa`). Unsigned development builds are generated on every `main` push:
+Until Netloom is on the App Store, install the IPA yourself. Stable builds are available under **Releases** (e.g., `Netloom-0.11.0.ipa`). Unsigned development builds are generated on every `main` push:
 - Under **Releases → "latest"** as `Netloom.ipa`, or
 - Under **Actions → latest workflow run → Artifacts → `Netloom-ipa`**.
 
@@ -138,10 +138,9 @@ KiCad, and translations: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Planned, not done
 
-Development stopped on 25 December 2026. These things were wanted and are not in the app:
+Development stopped on 25 December 2026 with version 0.11.0. These things were wanted and are not in the app:
 
 **Releases**
-- 0.11.0 is finished on `main`, but it was not published as a release; the last release is 0.10.0.
 - The App Store, a release of the Android app (its source is in `android/`), and HarmonyOS.
 
 **High-speed boards**
@@ -177,12 +176,10 @@ Development stopped on 25 December 2026. These things were wanted and are not in
 
 <img src="branding/netloom-mark.png" width="72" align="right" alt="Netloom">
 
-Netloom © 2026 Fatih Yenigün. The source code in this repository is published under
-**GPL-3.0-or-later** (see `LICENSE`). As the sole copyright holder, the author can also distribute
-the app under other terms (for example on the App Store); see `COPYRIGHT.md`. Contributions can
-only be accepted under a contributor licence agreement, see `CONTRIBUTING.md`.
+Netloom © 2026 Fatih Yenigün, under the **MIT licence** (see `LICENSE`): anyone may use it, change it, build
+on it and sell it, without asking. Keep the copyright line and the licence text with your copies.
 
-Third-party parts (`THIRD_PARTY_NOTICES.md`):
+Parts by others keep their own licences (`THIRD_PARTY_NOTICES.md`):
 
 - Hershey font data (free use with attribution, `core/third_party/hershey/NOTICE`)
 - `core/third_party/earcut.hpp`: Mapbox earcut (ISC)

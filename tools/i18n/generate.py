@@ -154,7 +154,7 @@ def string_element(name, value):
 def strings_xml(lang, keys, names, trans):
     lines = ['<?xml version="1.0" encoding="utf-8"?>\n',
              '<!-- Netloom - PCB design for Android. Copyright (C) 2026 Fatih Yenigün. ' +
-             'Licensed under the GNU GPL v3 or later. -->\n',
+             'Licensed under the MIT licence. -->\n',
              '<!-- %s -->\n' % GENERATED,
              '<resources>\n']
     if lang == 'en':
@@ -184,7 +184,7 @@ def kotlin_escape(s):
 
 def ui_strings_kt(keys, names):
     lines = ['// Netloom - PCB design for Android\n',
-             '// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.\n',
+             '// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.\n',
              '// %s\n' % GENERATED,
              '\n',
              'package io.github.hitaf001.netloom\n',

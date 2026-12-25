@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // The website: its pages, the account page's endpoints (devices, sign-out) and web sales through
 // the dev checkout (orders paid, repeated, refunded, out of order).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Differential pair routing (core/src/pair_route.h) against KiCad's DRC.
 
 Random boards with 12 pairs each: two pads per end, 0.5 to 2.54 mm apart, in all eight directions; some begin on

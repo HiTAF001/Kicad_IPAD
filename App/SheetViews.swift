@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Sub-sheets and buses on a schematic: the new sheet's name and file, new names for sheets and labels,
 // taking nets out of a bus, and the buttons for all of it on the selection card.

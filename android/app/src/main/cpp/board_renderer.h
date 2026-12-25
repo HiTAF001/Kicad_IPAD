@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * OpenGL ES 3 renderer for boards and schematics, the counterpart of App/BoardRenderer.swift:
  * draw groups back to front, a stencil test so that each pixel of a layer is painted once,

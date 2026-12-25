@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * Draws a kp_scene3d with OpenGL ES 3, following the recipe in kpcore.h: the board face painted
  * in order with the stencil buffer, then the board's walls and the parts with a depth buffer.

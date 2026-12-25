@@ -2,9 +2,7 @@
  * Netloom - PCB design for tablets
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Reader for VRML 2.0 (VRML97, .wrl) part models, the format of older libraries and of converters
  * such as easyeda2kicad. Written from the public standard ISO/IEC 14772-1.

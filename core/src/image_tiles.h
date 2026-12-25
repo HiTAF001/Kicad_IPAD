@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // A picture as coloured rectangles, so that it is drawn, picked, dimmed and printed like everything else on
 // a sheet and no renderer has to know about pictures.

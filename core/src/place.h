@@ -2,9 +2,7 @@
  * Netloom - PCB design for iPad
  * Copyright (C) 2026 Fatih Yenigün
  *
- * This program is free software: you can redistribute it and/or modify it under the terms of
- * the GNU General Public License as published by the Free Software Foundation, either
- * version 3 of the License, or (at your option) any later version.
+ * Licensed under the MIT licence, see LICENSE.
  *
  * Phase 8: boards from scratch. A new empty board in KiCad 10's format, board outlines on
  * Edge.Cuts, footprint library tables (fp-lib-table) and footprints placed from library files

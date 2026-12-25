@@ -1,6 +1,6 @@
 /*
  * Netloom - PCB design for Android
- * Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+ * Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
  *
  * JNI bindings for the library packs that ship as assets (kp_libpack). The asset is stored
  * uncompressed in the APK, so AAsset_getBuffer maps it and only the pages in use take memory.

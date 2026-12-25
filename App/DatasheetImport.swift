@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Phase 9 (Netloom Pro): a datasheet PDF fills the new-part form. PDFKit gives the page texts;
 // the pages that look like a pin table or a package drawing are offered first. On devices with

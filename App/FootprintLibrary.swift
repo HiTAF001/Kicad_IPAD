@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Footprint libraries for placing parts and for "Update PCB from Schematic": KiCad's own library,
 // packed into the app (tools/library), a folder the user picked (a KiCad footprints folder with

@@ -1,5 +1,5 @@
 // Netloom - PCB design for Android
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Sub-sheets and buses on a schematic, counterpart of App/SheetViews.swift: the new sheet's name and
 // file, new names for sheets and labels, taking nets out of a bus, and the buttons on the selection card.

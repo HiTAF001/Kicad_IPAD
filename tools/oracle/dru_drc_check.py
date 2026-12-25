@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """YH0: custom rules (.kicad_dru) in Netloom's DRC, checked against KiCad 10's own DRC.
 
 Each case is a board, the board minimums of its project and a rule file. kicad-cli and

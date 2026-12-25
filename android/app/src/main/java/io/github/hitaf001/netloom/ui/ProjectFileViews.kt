@@ -1,5 +1,5 @@
 // Netloom - PCB design for Android
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The open project as one file, or as a folder for KiCad on a computer. Matches `ProjectFileSheet`
 // in `App/ProjectFile.swift`.

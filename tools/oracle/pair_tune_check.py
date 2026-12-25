@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """Length tuning of differential pairs (core/src/tune.h, YH2) against KiCad 10. Run with KiCad's python.exe.
 
   pair_tune_check.py --kpcli build/kpcli.exe --work DIR [--boards 6] [--seed 1]

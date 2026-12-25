@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Netloom - PCB design for Android
-# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 
 set -euo pipefail
 

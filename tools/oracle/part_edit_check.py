@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - footprint editor against KiCad: the same edit, once with kpcli part and once with pcbnew
 #
-# This program is free software: you can redistribute it and/or modify it under the terms of the
-# GNU General Public License as published by the Free Software Foundation, either version 3 of the
-# License, or (at your option) any later version.
+# Licensed under the MIT licence, see LICENSE.
 #
 #   "C:/Program Files/KiCad/10.0/bin/python.exe" tools/oracle/part_edit_check.py KPCLI WORK [--every N] [--lib GLOB]
 #

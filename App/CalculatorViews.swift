@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Small calculators (KiCad's PCB calculator and a few more). The tools, their fields and results come
 // from the core (core/src/calc_tools.cpp); here is only the form around them.

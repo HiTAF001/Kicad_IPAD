@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Voltage drop: direct current in the copper of one net. The pads where it comes from and where it goes to
 // are chosen in a sheet, the core works out the rest (core/src/copper_flow.cpp), and the board shows the

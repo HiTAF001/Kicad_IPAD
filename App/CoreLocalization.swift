@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // The C++ core writes its messages and item descriptions in English. At start-up the app
 // passes the table for the current language (Core.strings of the localization iOS picked:

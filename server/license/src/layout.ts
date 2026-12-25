@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // The frame every web page shares: header with the menu and the language switch, footer with the
 // legal links, light and dark colours, and the security headers. Scripts and styles run only with

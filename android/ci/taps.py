@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for Android
-# Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+# Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 """Taps through the app in the emulator like a finger does (UITests/ does the same on iOS).
 
 A screenshot shows a button, only a tap shows that it does something. After the steps that open tools, the

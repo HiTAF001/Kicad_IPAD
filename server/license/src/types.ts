@@ -1,4 +1,4 @@
-// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. GPL-3.0-or-later.
+// Netloom licence server - Copyright (C) 2026 Fatih Yenigün. MIT licence.
 //
 // The parts of the Workers runtime this server uses (a subset of D1 and the send_email binding),
 // so the code type-checks without @cloudflare/workers-types and runs on Node for the tests.

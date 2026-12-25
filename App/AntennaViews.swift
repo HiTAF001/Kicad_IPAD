@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Antennas made of the board's own copper (kp_antenna_* in kpcore.h): sizes, a field calculation of the
 // whole board, tuning, and the footprint. Matches core/Antenna.kt and ui/AntennaViews.kt on Android.

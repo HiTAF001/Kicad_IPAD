@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Netloom - PCB design for iPad
 # Copyright (C) 2026 Fatih Yenigün
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 """YH0: net class impedance rules written by Netloom, checked by KiCad's own DRC.
 
 For each target, `kpcli zrules` writes the .kicad_dru (after a user rule that the Netloom block

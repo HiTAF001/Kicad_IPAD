@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // Swift wrapper around the C core: loads a board, copies its mesh into Metal buffers and keeps
 // the metadata the UI needs. Picking, descriptions and highlight ranges are forwarded to the

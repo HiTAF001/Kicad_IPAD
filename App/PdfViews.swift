@@ -1,5 +1,5 @@
 // Netloom - PCB design for iPad
-// Copyright (C) 2026 Fatih Yenigün. Licensed under the GNU GPL v3 or later.
+// Copyright (C) 2026 Fatih Yenigün. Licensed under the MIT licence.
 //
 // PDF output: schematic sheets, board layers, an assembly drawing, or films for making a board at
 // home. The core writes the file (kp_sch_pdf, kp_board_pdf); this is its sheet with a preview.
