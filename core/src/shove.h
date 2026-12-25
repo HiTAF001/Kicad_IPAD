@@ -8,7 +8,7 @@
  *
  * Push and shove (the basics) for the pencil router.
  *
- * Tracks of other nets that new copper would touch, or come closer to than the clearance, are
+ * Tracks of other nets that new copper would touch, or come closer to than their clearance, are
  * pushed aside instead of blocking the route. What moves is a "line": a run of connected
  * segments of one net, width and layer whose inner joints join exactly two segments with no pad
  * or via there. Its two ends stay where they are. The line walks around an octagonal hull of
@@ -24,6 +24,7 @@
 #define NETLOOM_SHOVE_H
 
 #include "board.h"
+#include "clearance.h"
 #include "edit.h"
 #include "geom.h"
 
@@ -52,7 +53,8 @@ struct ShoveResult
 /// and aVias (through vias). aSkip: items the new copper attaches to; they are never pushed.
 ShoveResult ShoveTracks( const Board& aBoard, const CopperIndex& aIndex, int aLayer, int aNet,
                          const std::vector<NewTrack>& aTracks, const std::vector<NewVia>& aVias,
-                         double aClearance, const std::vector<std::pair<ItemType, int>>& aSkip );
+                         const ClearanceRules& aClearance,
+                         const std::vector<std::pair<ItemType, int>>& aSkip );
 
 /// Octagonal hull of the segment aA-aB grown by aGrow: every point closer than aGrow to the
 /// segment is inside. Counter-clockwise in a y-up frame, no repeated or collinear corners.

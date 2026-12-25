@@ -179,7 +179,6 @@
 "Undone: %@" = "取り消しました: %@";
 "Redone: %@" = "やり直しました: %@";
 "Too close to other copper" = "他の銅箔に近すぎます";
-"Closer than 0.2 mm to other copper" = "他の銅箔まで 0.2 mm 未満";
 "Difference: %@" = "差: %@";
 "Pushed aside: %lld" = "押しのけた配線: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil で描画、指で基板を移動";

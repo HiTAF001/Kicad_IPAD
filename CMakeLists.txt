@@ -27,6 +27,7 @@ add_library( kpcore STATIC
     core/src/geom.cpp
     core/src/json.cpp
     core/src/drc.cpp
+    core/src/clearance.cpp
     core/src/fab.cpp
     core/src/pdf.cpp
     core/src/route.cpp
@@ -699,6 +700,17 @@ add_test( NAME shove_cascade
                   -DKPCLI=$<TARGET_FILE:kpcli> -DIN=${CMAKE_SOURCE_DIR}/samples/calc/shove/cascade.kicad_pcb
                   -DOUT=${CMAKE_BINARY_DIR}/shove_cascade.kicad_pcb
                   -P ${CMAKE_SOURCE_DIR}/tools/shove_roundtrip.cmake )
+# width, via and clearances of the net classes: B keeps 0.5 mm, whatever A's class says
+add_test( NAME route_classes
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/classes.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/route_classes.kicad_pcb route F.Cu 0 2 2 10 48 10 )
+set_tests_properties( route_classes PROPERTIES PASS_REGULAR_EXPRESSION
+                      "w=0.4: ok=1 .* end=track-end\\+via .* vias=1 .* close=1 pushed=0/0 .*commit: ok" )
+add_test( NAME shove_classes
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/classes.kicad_pcb
+                  ${CMAKE_BINARY_DIR}/shove_classes.kicad_pcb shove F.Cu 0 -1 2 2 10 48 10 )
+set_tests_properties( shove_classes PROPERTIES PASS_REGULAR_EXPRESSION
+                      "w=0.4: ok=1 .* close=0 pushed=1/3 .*, 10.80[0-9]*\\) -> .*commit: ok" )
 add_test( NAME shove_refused
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/shove/pad_in_way.kicad_pcb
                   ${CMAKE_BINARY_DIR}/shove_refused.kicad_pcb shove F.Cu 0.25 0.2 2 2 10 48 10 )

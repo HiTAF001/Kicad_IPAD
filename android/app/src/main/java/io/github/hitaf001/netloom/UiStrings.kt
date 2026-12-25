@@ -189,7 +189,6 @@ internal fun uiStringRes(key: String): Int? = when (key) {
     "Arc track" -> R.string.t_arc_track
     "Copper zone" -> R.string.t_copper_zone
     "Net" -> R.string.t_net_2
-    "Closer than 0.2 mm to other copper" -> R.string.t_closer_than_0_2_mm_to_other_copper
     "Saved %@" -> R.string.t_saved_2
     "Design check" -> R.string.t_design_check
     "Fabrication files" -> R.string.t_fabrication_files

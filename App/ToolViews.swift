@@ -12,19 +12,14 @@ private func swiftColor(_ c: SIMD4<Float>) -> Color {
 
 // MARK: - Drawing bar
 
-private struct ViaOption: Hashable {
-    let size: Double
-    let drill: Double
-}
-
 /// Second bar under the edit bar while tracks are drawn: layer, width, via, finger drawing.
 struct RouteToolBar: View {
     @EnvironmentObject private var store: BoardStore
 
     private let widths: [Double] = [0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.8, 1.0, 1.5, 2.0]
-    private let vias: [ViaOption] = [ViaOption(size: 0.45, drill: 0.2), ViaOption(size: 0.6, drill: 0.3),
-                                     ViaOption(size: 0.8, drill: 0.4), ViaOption(size: 1.0, drill: 0.5),
-                                     ViaOption(size: 1.2, drill: 0.6)]
+    private let vias: [RouteVia] = [RouteVia(size: 0.45, drill: 0.2), RouteVia(size: 0.6, drill: 0.3),
+                                    RouteVia(size: 0.8, drill: 0.4), RouteVia(size: 1.0, drill: 0.5),
+                                    RouteVia(size: 1.2, drill: 0.6)]
 
     private var currentSlot: LayerSlot? {
         store.copperSlots.first { $0.id == store.routeSettings.slot }
@@ -90,6 +85,8 @@ struct RouteToolBar: View {
         .accessibilityLabel("Pair width and gap")
     }
 
+    private var via: RouteVia { store.routeSettings.via }
+
     @ViewBuilder
     private var tools: some View {
         Menu {
@@ -119,12 +116,16 @@ struct RouteToolBar: View {
         } else {
             Menu {
                 Picker("Track width", selection: $store.routeSettings.width) {
+                    Text("From the net class").tag(0.0)
+
                     ForEach(widths, id: \.self) { w in
                         Text(String(format: "%g mm", w)).tag(w)
                     }
                 }
             } label: {
-                Label(String(format: "%g mm", store.routeSettings.width), systemImage: "line.diagonal")
+                Label(store.routeSettings.width > 0 ? String(format: "%g mm", store.routeSettings.width)
+                        : String(localized: "Net class"),
+                      systemImage: "line.diagonal")
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Color.primary)
                     .frame(minHeight: 44)
@@ -136,14 +137,15 @@ struct RouteToolBar: View {
         }
 
         Menu {
-            ForEach(vias, id: \.self) { v in
-                Button(String(format: "%g / %g mm", v.size, v.drill)) {
-                    store.routeSettings.viaSize = v.size
-                    store.routeSettings.viaDrill = v.drill
+            Picker("Via diameter and hole", selection: $store.routeSettings.via) {
+                Text("From the net class").tag(RouteVia.ofNetClass)
+
+                ForEach(vias, id: \.self) { v in
+                    Text(String(format: "%g / %g mm", v.size, v.drill)).tag(v)
                 }
             }
         } label: {
-            Label(String(format: "%g/%g", store.routeSettings.viaSize, store.routeSettings.viaDrill),
+            Label(via == .ofNetClass ? String(localized: "Net class") : String(format: "%g/%g", via.size, via.drill),
                   systemImage: "circle.circle")
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Color.primary)

@@ -179,7 +179,6 @@
 "Undone: %@" = "Undone: %@";
 "Redone: %@" = "Redone: %@";
 "Too close to other copper" = "Too close to other copper";
-"Closer than 0.2 mm to other copper" = "Closer than 0.2 mm to other copper";
 "Difference: %@" = "Difference: %@";
 "Pushed aside: %lld" = "Pushed aside: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil draws; fingers move the board";

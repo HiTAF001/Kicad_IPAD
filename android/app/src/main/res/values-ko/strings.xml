@@ -183,7 +183,6 @@
     <string name="t_arc_track">호 트랙</string>
     <string name="t_copper_zone">구리 영역</string>
     <string name="t_net_2">넷</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">다른 구리와 0.2 mm 미만</string>
     <string name="t_saved_2">%1$s 저장됨</string>
     <string name="t_design_check">설계 검사</string>
     <string name="t_fabrication_files">제조 파일</string>

@@ -19,6 +19,7 @@
 #define NETLOOM_ROUTE_H
 
 #include "board.h"
+#include "clearance.h"
 #include "edit.h"
 #include "geom.h"
 #include "shove.h"
@@ -34,12 +35,12 @@ struct RouteRequest
 {
     Path   stroke;              ///< raw pencil points, board mm
     int    layer = -1;          ///< copper layer to draw on
-    double width = 0.25;        ///< track width
+    double width = 0.25;        ///< track width; 0: that of the net class
     double tolerance = 0.3;     ///< how far the clean track may stray from the stroke (mm)
     double snapRadius = 0.5;    ///< reach of the stroke ends when looking for copper (mm)
-    double viaSize = 0.6;
+    double viaSize = 0.6;       ///< 0: size and drill of the net class
     double viaDrill = 0.3;
-    double clearance = 0.2;     ///< for conflict marking and pushing
+    double clearance = 0.2;     ///< for conflict marking and pushing; below 0: what the rules ask for
     bool   shove = false;       ///< push other nets' tracks in the way aside
 };
 
@@ -77,7 +78,7 @@ struct RouteResult
     std::string message;
     int         net = 0;
     int         partner = 0;     ///< the other net of a pair drawn together (pair_route.h), 0 = one track
-    double      width = 0.0;     ///< of its tracks, and between them (a pair only)
+    double      width = 0.0;     ///< of its tracks, and between them (a pair)
     double      gap = 0.0;
     Anchor      start, end;
     std::vector<NewTrack>      tracks;
@@ -88,7 +89,15 @@ struct RouteResult
     bool tooClose = false;
 };
 
-RouteResult RoutePencil( const Board& aBoard, const CopperIndex& aIndex, const RouteRequest& aRequest );
+/// The design rules of a board, for what a request leaves open.
+struct RouteRules
+{
+    const DesignRules&    design;
+    const ClearanceRules& clearance;
+};
+
+RouteResult RoutePencil( const Board& aBoard, const CopperIndex& aIndex, const RouteRequest& aRequest,
+                         const RouteRules& aRules );
 
 // ---- what the pencil and the pair router (pair_route.h) share
 
@@ -109,12 +118,15 @@ Path FitStroke( const Path& aStroke, double aTolerance, const FitEnd& aStart, co
 Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPos, int aLayer, double aReach,
                    bool& aOtherSidePad );
 
+/// The via of a request: of the net's class if it leaves the size open.
+void ResolveVia( RouteRequest& aRequest, const DesignRules& aRules, int aNet );
+
 /// Where a track ends on a pad: the middle of its copper.
 Pt PadCentre( const Board& aBoard, const Pad& aPad, int aLayer );
 
 /// Fill conflicts, shorts, tooClose, blocked and the message from the result's tracks and vias.
 /// aMoved: per board track, pushed aside. aPairGap: what the nets of a pair keep between them.
-void MarkConflicts( const Board& aBoard, const CopperIndex& aIndex, double aClearance, double aPairGap,
+void MarkConflicts( const Board& aBoard, const CopperIndex& aIndex, const ClearanceRules& aClearance, double aPairGap,
                     const std::vector<char>& aMoved, const std::string& aShoveMessage, RouteResult& aResult );
 
 /// Ramer-Douglas-Peucker simplification (indices of kept points, first and last included).

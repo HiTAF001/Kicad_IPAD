@@ -25,6 +25,8 @@ core/            Portable C++17 core (compiles on iOS, Linux, Windows, macOS)
   src/zone_fill*     Copper zone fill (KiCad 10 behaviour, own code) on Clipper2
                      (third_party/clipper2, Boost licence); src/copper_poly.* wraps it in nm
   src/drc.*          Design rule check (KiCad rule semantics), .kicad_pro rules
+  src/clearance.*    Clearance between two copper items (net classes, pads, pair gap): DRC,
+                     pencil, pair and shove router share it
   src/fab.*          Gerber X2, Excellon, BOM, pick-and-place, ZIP
   src/gerber.*       Gerber / Excellon / ZIP reader → board for viewing only
   src/xml.*          Tiny XML reader (for Eagle)

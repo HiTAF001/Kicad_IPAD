@@ -432,7 +432,7 @@ final class BoardStore: ObservableObject {
             demoStroke = nil
         }
     }
-    @Published var routeSettings = RouteSettings(slot: -1, width: 0.25, viaSize: 0.6, viaDrill: 0.3)
+    @Published var routeSettings = RouteSettings()
     @Published var fingerDrawing: Bool = (UserDefaults.standard.object(forKey: "NetloomFingerDraw") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(fingerDrawing, forKey: "NetloomFingerDraw") }
     }
@@ -1046,7 +1046,7 @@ final class BoardStore: ObservableObject {
                     let points = stroke(dx, dy)
 
                     if let preview = board.buildRoute(points: points, settings: routeSettings, tolerance: 0.3,
-                                                      snapRadius: 1.0, clearance: 0.2),
+                                                      snapRadius: 1.0, project: projectRules),
                        preview.canCommit {
                         chosen = points
                         break
@@ -3014,7 +3014,7 @@ final class BoardStore: ObservableObject {
         guard drawTool, let board, !isRebuilding, routeSettings.slot >= 0 else { return nil }
 
         let preview = board.buildRoute(points: points, settings: routeSettings, tolerance: tolerance,
-                                       snapRadius: snapRadius, clearance: 0.2, project: projectRules)
+                                       snapRadius: snapRadius, project: projectRules)
         updateRouteHint(preview)
         return preview
     }
@@ -3028,8 +3028,7 @@ final class BoardStore: ObservableObject {
                 text = p.message
                 problem = p.blocked
             } else if p.tooClose {
-                text = p.partner > 0 ? String(localized: "Too close to other copper")
-                    : String(localized: "Closer than 0.2 mm to other copper")
+                text = String(localized: "Too close to other copper")
                 problem = true
             } else if p.ok {
                 func named(_ id: Int, _ mm: Double) -> String {

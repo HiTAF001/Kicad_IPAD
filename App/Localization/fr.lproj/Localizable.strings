@@ -179,7 +179,6 @@
 "Undone: %@" = "Annulé : %@";
 "Redone: %@" = "Rétabli : %@";
 "Too close to other copper" = "Trop près d’un autre cuivre";
-"Closer than 0.2 mm to other copper" = "À moins de 0,2 mm d’un autre cuivre";
 "Difference: %@" = "Différence : %@";
 "Pushed aside: %lld" = "Écartées : %lld";
 "Apple Pencil draws; fingers move the board" = "L’Apple Pencil dessine ; les doigts déplacent la carte";

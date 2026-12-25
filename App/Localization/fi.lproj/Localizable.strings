@@ -179,7 +179,6 @@
 "Undone: %@" = "Kumottu: %@";
 "Redone: %@" = "Tehty uudelleen: %@";
 "Too close to other copper" = "Liian lähellä muuta kuparia";
-"Closer than 0.2 mm to other copper" = "Alle 0,2 mm päässä muusta kuparista";
 "Difference: %@" = "Ero: %@";
 "Pushed aside: %lld" = "Sivuun työnnetyt: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil piirtää, sormet siirtävät piirilevyä";

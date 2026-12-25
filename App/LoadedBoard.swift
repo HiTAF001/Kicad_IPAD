@@ -283,8 +283,8 @@ final class LoadedBoard: @unchecked Sendable {
     /// Airwires (ratsnest) as start/end points in millimetres.
     let airwires: [SIMD4<Float>]
     /// The project the core takes the sizes of a drawn pair from (buildRoute)
-    private var pairRules: Data?
-    private var pairRulesSet = false
+    private var routeRules: Data?
+    private var routeRulesSet = false
     /// Boards rebuilt from the same document share this (0 = not editable).
     let lineage: Int
     /// Built from Gerber / drill files: for viewing only.
@@ -1858,15 +1858,23 @@ final class RouteHandle {
 
 /// Where and how tracks are drawn with the pencil.
 struct RouteSettings: Equatable {
-    var slot: Int
-    var width: Double
-    var viaSize: Double
-    var viaDrill: Double
+    var slot = -1
+    /// Millimetres; 0 = that of the track's net class
+    var width = 0.0
+    var via = RouteVia.ofNetClass
     /// Push other nets' tracks in the way aside (instead of only marking them).
     var shove: Bool = true
     /// Draw both tracks of a differential pair together, this wide and this far apart.
     var pair: Bool = false
     var pairSize = PairSize.ofNetClass
+}
+
+/// Diameter and hole of a via, mm.
+struct RouteVia: Hashable {
+    var size: Double
+    var drill: Double
+
+    static let ofNetClass = RouteVia(size: 0, drill: 0)
 }
 
 /// Track width and gap of a differential pair, mm.
@@ -2027,15 +2035,15 @@ extension LoadedBoard {
         return Array(UnsafeBufferPointer(start: pointer, count: count))
     }
 
-    /// Builds the clean track for a stroke (board millimetres), or both tracks of a pair with the clearance
-    /// of its net class in the project. Main thread only.
+    /// Builds the clean track for a stroke (board millimetres), or both tracks of a pair. Clearances, and the
+    /// sizes the settings leave open, are those of the net classes in the project. Main thread only.
     func buildRoute(points: [SIMD2<Double>], settings: RouteSettings, tolerance: Double, snapRadius: Double,
-                    clearance: Double, project: Data? = nil) -> RoutePreview? {
+                    project: Data?) -> RoutePreview? {
         guard points.count >= 2 else { return nil }
 
-        if settings.pair, !pairRulesSet || pairRules != project {
-            pairRulesSet = true
-            pairRules = project
+        if !routeRulesSet || routeRules != project {
+            routeRulesSet = true
+            routeRules = project
             (project ?? Data()).withUnsafeBytes { bytes in
                 kp_board_set_rules(handle, bytes.count > 0 ? bytes.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
                                    bytes.count)
@@ -2054,11 +2062,11 @@ extension LoadedBoard {
             if settings.pair {
                 return kp_route_build_pair(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot),
                                            settings.pairSize.width, settings.pairSize.gap, tolerance, snapRadius,
-                                           settings.viaSize, settings.viaDrill, -1, settings.shove ? 1 : 0)
+                                           settings.via.size, settings.via.drill, -1, settings.shove ? 1 : 0)
             }
 
             return kp_route_build(handle, buf.baseAddress, Int32(points.count), Int32(settings.slot), settings.width,
-                                  tolerance, snapRadius, settings.viaSize, settings.viaDrill, clearance,
+                                  tolerance, snapRadius, settings.via.size, settings.via.drill, -1,
                                   settings.shove ? 1 : 0)
         }
 
@@ -2125,7 +2133,7 @@ extension LoadedBoard {
                             vias: vias,
                             conflicts: conflicts,
                             anchors: anchors,
-                            width: settings.pair ? info.width : settings.width,
+                            width: info.width,
                             shoved: shoved,
                             shovedWidths: shovedWidths,
                             shovedLines: Int(info.shoved_lines))

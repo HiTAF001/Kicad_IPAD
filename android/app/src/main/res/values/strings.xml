@@ -184,7 +184,6 @@
     <string name="t_arc_track">Arc track</string>
     <string name="t_copper_zone">Copper zone</string>
     <string name="t_net_2">Net</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">Closer than 0.2 mm to other copper</string>
     <string name="t_saved_2">Saved %1$s</string>
     <string name="t_design_check">Design check</string>
     <string name="t_fabrication_files">Fabrication files</string>

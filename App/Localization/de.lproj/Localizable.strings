@@ -179,7 +179,6 @@
 "Undone: %@" = "Rückgängig: %@";
 "Redone: %@" = "Wiederholt: %@";
 "Too close to other copper" = "Zu nah an anderem Kupfer";
-"Closer than 0.2 mm to other copper" = "Näher als 0,2 mm an anderem Kupfer";
 "Difference: %@" = "Differenz: %@";
 "Pushed aside: %lld" = "Beiseitegeschoben: %lld";
 "Apple Pencil draws; fingers move the board" = "Der Apple Pencil zeichnet, die Finger bewegen die Platine";

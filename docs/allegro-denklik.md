@@ -194,7 +194,10 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      51 kaydedildi (7'sinde başka çizgiler itildi), 7 reddedildi, hiçbirinde yeni ihlal ya da kopukluk
      yok (yönlendiricinin kendi "çok yakın" uyarısı verdiği 15 rota kendi netindeki yakınlık için
      muaf). ctest `shove_cascade` (3 çizgi itilir, geri al bayt bayt), `shove_refused`.
-     Henüz yok: via ve pist uçlarını itmek, net sınıfına göre açıklık (uygulama 0,2 mm verir),
+     Açıklık, pist genişliği ve via net sınıfından (2026-12-25, `clearance.*`, DRC ile ortak): karşı
+     netin sınıfı ve pad'in kendi açıklığı da sayılır. `--classes`: farklı sınıflı 120 rastgele kart,
+     KiCad 10 ile 0 fark. ctest `route_classes`, `shove_classes`.
+     Henüz yok: via ve pist uçlarını itmek, `.kicad_dru`'daki `opt` genişliği,
      sürüklerken itme (KiCad'in "walkaround" / "highlight collisions" kipleri).
    - Kalemle çift çizme (2026-12-24, `pair_route.*`): çizgi çiftin ortasıdır, iki iz sınıfın genişliği
      ve aralığıyla birlikte gider, köşelerde aralık korunur, katman değişince iki via. Uçları pad, via ya

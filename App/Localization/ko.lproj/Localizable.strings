@@ -179,7 +179,6 @@
 "Undone: %@" = "실행 취소됨: %@";
 "Redone: %@" = "다시 실행됨: %@";
 "Too close to other copper" = "다른 동박과 너무 가깝습니다";
-"Closer than 0.2 mm to other copper" = "다른 구리와 0.2 mm 미만";
 "Difference: %@" = "차이: %@";
 "Pushed aside: %lld" = "밀어낸 개수: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil로 그리고 손가락으로 보드를 이동합니다";

@@ -183,7 +183,6 @@
     <string name="t_arc_track">Kaarijohdin</string>
     <string name="t_copper_zone">Kuparialue</string>
     <string name="t_net_2">Netti</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">Alle 0,2 mm päässä muusta kuparista</string>
     <string name="t_saved_2">%1$s tallennettu</string>
     <string name="t_design_check">Suunnittelutarkistus</string>
     <string name="t_fabrication_files">Valmistustiedostot</string>

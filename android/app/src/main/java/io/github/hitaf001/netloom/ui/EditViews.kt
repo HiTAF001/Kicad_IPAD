@@ -1468,8 +1468,8 @@ fun RouteToolBar(
                         )
                         Text(
                             text = when {
-                                !pair -> "${formatMillimetres(state.routeSettings.width)} mm"
-                                pairSize == PairSize.OF_NET_CLASS -> tr("Net class")
+                                !pair && state.routeSettings.width > 0.0 -> "${formatMillimetres(state.routeSettings.width)} mm"
+                                !pair || pairSize == PairSize.OF_NET_CLASS -> tr("Net class")
                                 else -> "${formatMillimetres(pairSize.width)}/${formatMillimetres(pairSize.gap)}"
                             },
                             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
@@ -1496,9 +1496,9 @@ fun RouteToolBar(
                                 )
                             }
                         } else {
-                            for (w in ROUTE_WIDTHS) {
+                            for (w in listOf(0.0) + ROUTE_WIDTHS) {
                                 SizeMenuItem(
-                                    text = "${formatMillimetres(w)} mm",
+                                    text = if (w > 0.0) "${formatMillimetres(w)} mm" else tr("From the net class"),
                                     selected = w == state.routeSettings.width,
                                     onClick = {
                                         showWidthMenu = false
@@ -1527,7 +1527,9 @@ fun RouteToolBar(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = "${formatMillimetres(state.routeSettings.viaSize)}/${formatMillimetres(state.routeSettings.viaDrill)}",
+                            text = with(state.routeSettings) {
+                                if (viaSize > 0.0) "${formatMillimetres(viaSize)}/${formatMillimetres(viaDrill)}" else tr("Net class")
+                            },
                             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                         )
                     }
@@ -1536,22 +1538,14 @@ fun RouteToolBar(
                         expanded = showViaMenu,
                         onDismissRequest = { showViaMenu = false },
                     ) {
-                        for ((size, drill) in ROUTE_VIAS) {
-                            val selected = size == state.routeSettings.viaSize && drill == state.routeSettings.viaDrill
-                            DropdownMenuItem(
-                                text = { Text("${formatMillimetres(size)} / ${formatMillimetres(drill)} mm") },
-                                trailingIcon = if (selected) {
-                                    {
-                                        Icon(
-                                            imageVector = NetloomIcons.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    }
+                        for ((size, drill) in listOf(0.0 to 0.0) + ROUTE_VIAS) {
+                            SizeMenuItem(
+                                text = if (size > 0.0) {
+                                    "${formatMillimetres(size)} / ${formatMillimetres(drill)} mm"
                                 } else {
-                                    null
+                                    tr("From the net class")
                                 },
+                                selected = size == state.routeSettings.viaSize && drill == state.routeSettings.viaDrill,
                                 onClick = {
                                     showViaMenu = false
                                     onSelectVia(size, drill)

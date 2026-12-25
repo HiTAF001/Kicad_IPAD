@@ -398,7 +398,7 @@ bool OffsetLine( const Path& aLine, double aDistance, Path& aOut )
 
 
 RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteRequest& aRequest, double aGap,
-                       const DesignRules* aRules )
+                       const RouteRules& aRules )
 {
     RouteRequest req = aRequest;
     RouteResult R;
@@ -455,18 +455,23 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
     }
 
     const int          net = start.a.net, other = start.b.net;
-    const NetClassRule standard, &sizes = aRules ? aRules->ClassOf( net ) : standard;
+    const NetClassRule& sizes = aRules.design.ClassOf( net );
 
     if( req.width <= 0 )
-        req.width = sizes.diffPairWidth > 0 ? sizes.diffPairWidth : sizes.trackWidth;
+        req.width = std::max( sizes.diffPairWidth > 0 ? sizes.diffPairWidth : sizes.trackWidth, aRules.design.minTrackWidth );
 
     if( aGap <= 0 )
-        aGap = sizes.diffPairGap > 0 ? sizes.diffPairGap : sizes.clearance;
+        aGap = std::max( sizes.diffPairGap > 0 ? sizes.diffPairGap : sizes.clearance, aRules.design.minClearance );
 
-    if( req.clearance < 0 )
-        req.clearance = std::max( sizes.clearance, aRules ? aRules->minClearance : 0.0 );
+    ResolveVia( req, aRules.design, net );
 
-    const double pitch = req.width + aGap, clearance = req.clearance;
+    const ClearanceRules  fixed( req.clearance );
+    const ClearanceRules& rules = req.clearance < 0 ? aRules.clearance : fixed;
+    const double          farthest = rules.Largest();
+
+    // of the pair itself
+    const double pitch = req.width + aGap;
+    const double clearance = req.clearance < 0 ? std::max( sizes.clearance, aRules.design.minClearance ) : req.clearance;
     R.net = net;
     R.partner = other;
     R.width = req.width;
@@ -635,10 +640,10 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
         {
             CuShape s = trackShape( p[i], p[i + 1], body, req.layer, net );
             BBox    box = s.box;
-            box.minX -= clearance;
-            box.minY -= clearance;
-            box.maxX += clearance;
-            box.maxY += clearance;
+            box.minX -= farthest;
+            box.minY -= farthest;
+            box.maxX += farthest;
+            box.maxY += farthest;
             idx.Query( req.layer, box, found );
 
             for( int id : found )
@@ -652,7 +657,7 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
 
                 if( d <= 0 )
                     ++aShorts;
-                else if( d < clearance )
+                else if( d < rules.Between( s, o ) )
                     ++aClose;
             }
         }
@@ -828,7 +833,7 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
                 skip.push_back( { k->type, k->index } );
         }
 
-        ShoveResult S = ShoveTracks( b, idx, req.layer, net, wide, R.vias, req.clearance, skip );
+        ShoveResult S = ShoveTracks( b, idx, req.layer, net, wide, R.vias, rules, skip );
 
         if( S.ok )
         {
@@ -846,7 +851,7 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
         }
     }
 
-    MarkConflicts( b, idx, req.clearance, aGap, moved, shoveMessage, R );
+    MarkConflicts( b, idx, rules, aGap, moved, shoveMessage, R );
 
     // the two tracks themselves, where they leave copper that is close together or askew
     for( const NewTrack& t : R.tracks )

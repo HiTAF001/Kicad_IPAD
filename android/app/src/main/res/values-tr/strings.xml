@@ -183,7 +183,6 @@
     <string name="t_arc_track">Yay pist</string>
     <string name="t_copper_zone">Bakır bölge</string>
     <string name="t_net_2">Net</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">Başka bakıra 0,2 mm\'den yakın</string>
     <string name="t_saved_2">%1$s kaydedildi</string>
     <string name="t_design_check">Tasarım kontrolü</string>
     <string name="t_fabrication_files">Üretim dosyaları</string>

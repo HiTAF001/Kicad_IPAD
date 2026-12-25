@@ -183,7 +183,6 @@
     <string name="t_arc_track">Дуговая дорожка</string>
     <string name="t_copper_zone">Медная зона</string>
     <string name="t_net_2">Цепь</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">Ближе 0,2 мм к другой меди</string>
     <string name="t_saved_2">%1$s сохранён</string>
     <string name="t_design_check">Проверка правил</string>
     <string name="t_fabrication_files">Файлы для производства</string>

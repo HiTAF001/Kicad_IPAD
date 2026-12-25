@@ -77,7 +77,8 @@ struct kp_board
     kp_item     rangeKey { -1, -1, -1, -1, -1 };
     int32_t     rangeWholeNet = -1;
     std::vector<float> airwires;   // x1,y1,x2,y2 per airwire
-    std::unique_ptr<kp::DesignRules> pairRules; // kp_board_set_rules
+    std::unique_ptr<kp::DesignRules>    rules; // kp_board_set_rules, else without a project (on first use)
+    std::unique_ptr<kp::ClearanceRules> clearance;
     std::vector<std::string> netDisplay; // net names without KiCad escapes (filled on demand)
     std::shared_ptr<const kp::Schematic> sch; // schematic boards: the whole hierarchy
     int                                  sheet = 0;
@@ -107,6 +108,22 @@ struct kp_board
         }
 
         return *copper;
+    }
+
+    void SetRules( const char* aProject, size_t aLength )
+    {
+        std::string note;
+        clearance.reset();
+        rules = std::make_unique<kp::DesignRules>( kp::ResolveRules( board, aProject, aLength, note ) );
+        clearance = std::make_unique<kp::ClearanceRules>( board, *rules );
+    }
+
+    kp::RouteRules Rules()
+    {
+        if( !clearance )
+            SetRules( nullptr, 0 );
+
+        return { *rules, *clearance };
     }
 };
 
@@ -2353,8 +2370,8 @@ static kp_route* buildRoute( kp_board* board, bool pair, const float* xy, int32_
         req.viaDrill = via_drill;
         req.clearance = clearance;
         req.shove = shove != 0;
-        r->result = pair ? kp::RoutePair( board->board, board->Copper(), req, gap, board->pairRules.get() )
-                         : kp::RoutePencil( board->board, board->Copper(), req );
+        r->result = pair ? kp::RoutePair( board->board, board->Copper(), req, gap, board->Rules() )
+                         : kp::RoutePencil( board->board, board->Copper(), req, board->Rules() );
         r->board = board;
         r->boardState = board->docState;
 
@@ -2423,12 +2440,11 @@ extern "C" void kp_board_set_rules( kp_board* board, const char* project_json, s
 
     try
     {
-        std::string note;
-        board->pairRules.reset( new kp::DesignRules( kp::ResolveRules( board->board, project_json, project_length, note ) ) );
+        board->SetRules( project_json, project_length );
     }
     catch( ... )
     {
-        board->pairRules.reset();
+        board->clearance.reset();
     }
 }
 

@@ -183,7 +183,6 @@
     <string name="t_arc_track">圆弧走线</string>
     <string name="t_copper_zone">覆铜区域</string>
     <string name="t_net_2">网络</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">与其他铜的距离小于 0.2 mm</string>
     <string name="t_saved_2">已保存 %1$s</string>
     <string name="t_design_check">设计检查</string>
     <string name="t_fabrication_files">生产文件</string>

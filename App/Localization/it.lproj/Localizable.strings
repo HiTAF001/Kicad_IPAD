@@ -179,7 +179,6 @@
 "Undone: %@" = "Annullato: %@";
 "Redone: %@" = "Ripristinato: %@";
 "Too close to other copper" = "Troppo vicino ad altro rame";
-"Closer than 0.2 mm to other copper" = "A meno di 0,2 mm da altro rame";
 "Difference: %@" = "Differenza: %@";
 "Pushed aside: %lld" = "Scostate: %lld";
 "Apple Pencil draws; fingers move the board" = "L’Apple Pencil disegna; le dita spostano la scheda";

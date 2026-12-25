@@ -183,7 +183,6 @@
     <string name="t_arc_track">円弧配線</string>
     <string name="t_copper_zone">銅ゾーン</string>
     <string name="t_net_2">ネット</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">他の銅箔まで 0.2 mm 未満</string>
     <string name="t_saved_2">%1$s を保存しました</string>
     <string name="t_design_check">デザインチェック</string>
     <string name="t_fabrication_files">製造ファイル</string>

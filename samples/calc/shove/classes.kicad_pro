@@ -1,0 +1,55 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.0,
+        "min_track_width": 0.0
+      }
+    }
+  },
+  "meta": {
+    "filename": "classes.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.2,
+        "priority": 2147483647,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "name": "Wide",
+        "clearance": 0.15,
+        "track_width": 0.4,
+        "via_diameter": 0.9,
+        "via_drill": 0.5,
+        "priority": 1
+      },
+      {
+        "name": "Far",
+        "clearance": 0.5,
+        "track_width": 0.2,
+        "priority": 2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "Wide",
+        "pattern": "A"
+      },
+      {
+        "netclass": "Far",
+        "pattern": "B"
+      }
+    ]
+  }
+}

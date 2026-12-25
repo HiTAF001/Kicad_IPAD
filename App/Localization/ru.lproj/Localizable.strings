@@ -179,7 +179,6 @@
 "Undone: %@" = "Отменено: %@";
 "Redone: %@" = "Повторено: %@";
 "Too close to other copper" = "Слишком близко к другой меди";
-"Closer than 0.2 mm to other copper" = "Ближе 0,2 мм к другой меди";
 "Difference: %@" = "Разность: %@";
 "Pushed aside: %lld" = "Отодвинуто: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil рисует, пальцы двигают плату";

@@ -857,7 +857,7 @@ Path FitStroke( const Path& raw, double tol, const FitEnd& aStart, const FitEnd&
 }
 
 
-void MarkConflicts( const Board& b, const CopperIndex& idx, double aClearance, double aPairGap,
+void MarkConflicts( const Board& b, const CopperIndex& idx, const ClearanceRules& aClearance, double aPairGap,
                     const std::vector<char>& aMoved, const std::string& aShoveMessage, RouteResult& R )
 {
     auto isAnchor = [&]( const CuShape& s )
@@ -909,15 +909,15 @@ void MarkConflicts( const Board& b, const CopperIndex& idx, double aClearance, d
     }
 
     std::vector<int> ids;
-    double           cl = std::max( 0.0, aClearance );
+    const double     reach = aClearance.Largest();
 
     for( const CuShape& m : mine )
     {
         BBox box = m.box;
-        box.minX -= cl;
-        box.minY -= cl;
-        box.maxX += cl;
-        box.maxY += cl;
+        box.minX -= reach;
+        box.minY -= reach;
+        box.maxX += reach;
+        box.maxY += reach;
         idx.Query( m.layer, box, ids );
 
         for( int id : ids )
@@ -928,7 +928,8 @@ void MarkConflicts( const Board& b, const CopperIndex& idx, double aClearance, d
                 || ( s.type == ItemType::TRACK && aMoved[(size_t) s.index] ) )
                 continue;
 
-            double d = ShapeDistance( m, s );
+            const double cl = aClearance.Between( m, s );
+            double       d = ShapeDistance( m, s );
 
             // the two nets of a pair may be as close as the pair's gap
             bool pair = R.partner > 0 && ( s.net == R.net || s.net == R.partner );
@@ -1004,9 +1005,21 @@ Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPo
 }
 
 
-RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequest& req )
+void ResolveVia( RouteRequest& aRequest, const DesignRules& aRules, int aNet )
 {
-    RouteResult R;
+    if( aRequest.viaSize > 0 )
+        return;
+
+    const NetClassRule& nc = aRules.ClassOf( aNet );
+    aRequest.viaSize = std::max( nc.viaDiameter, aRules.minViaDiameter );
+    aRequest.viaDrill = std::max( nc.viaDrill, aRules.minThroughHole );
+}
+
+
+RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequest& aRequest, const RouteRules& aRules )
+{
+    RouteResult  R;
+    RouteRequest req = aRequest;
 
     if( req.layer < 0 || req.layer >= (int) b.layers.size() || b.layers[(size_t) req.layer].kind != LayerKind::COPPER )
     {
@@ -1064,9 +1077,18 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
 
     R.net = R.start.net > 0 ? R.start.net : R.end.net;
 
+    if( req.width <= 0 )
+        req.width = std::max( aRules.design.ClassOf( R.net ).trackWidth, aRules.design.minTrackWidth );
+
+    ResolveVia( req, aRules.design, R.net );
+    R.width = req.width;
+
+    const ClearanceRules  fixed( req.clearance );
+    const ClearanceRules& clearance = req.clearance < 0 ? aRules.clearance : fixed;
+    const double          farthest = clearance.Largest();
+
     // other nets' copper touched (or closer than the clearance) by a candidate path
-    double clearance = std::max( 0.0, req.clearance );
-    auto   countConflicts = [&]( const Path& p, int& aShorts, int& aClose )
+    auto countConflicts = [&]( const Path& p, int& aShorts, int& aClose )
     {
         std::vector<int> found;
 
@@ -1078,11 +1100,15 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
             seg.b = p[i + 1];
             seg.r = req.width / 2;
             seg.Finish();
+            CuShape track;
+            track.type = ItemType::TRACK;
+            track.layer = req.layer;
+            track.net = R.net;
             BBox box = seg.box;
-            box.minX -= clearance;
-            box.minY -= clearance;
-            box.maxX += clearance;
-            box.maxY += clearance;
+            box.minX -= farthest;
+            box.minY -= farthest;
+            box.maxX += farthest;
+            box.maxY += farthest;
             idx.Query( req.layer, box, found );
 
             for( int id : found )
@@ -1100,7 +1126,7 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
 
                 if( d <= 0 )
                     ++aShorts;
-                else if( d < clearance )
+                else if( d < clearance.Between( track, o ) )
                     ++aClose;
             }
         }
@@ -1167,7 +1193,7 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
         if( R.end.type != ItemType::NONE )
             skip.push_back( { R.end.type, R.end.index } );
 
-        ShoveResult S = ShoveTracks( b, idx, req.layer, R.net, R.tracks, R.vias, req.clearance, skip );
+        ShoveResult S = ShoveTracks( b, idx, req.layer, R.net, R.tracks, R.vias, clearance, skip );
 
         if( S.ok )
         {
@@ -1185,7 +1211,7 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
         }
     }
 
-    MarkConflicts( b, idx, req.clearance, 0.0, moved, shoveMessage, R );
+    MarkConflicts( b, idx, clearance, 0.0, moved, shoveMessage, R );
 
     R.ok = true;
     return R;

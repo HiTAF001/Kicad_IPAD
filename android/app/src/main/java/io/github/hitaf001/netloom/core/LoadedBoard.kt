@@ -686,17 +686,19 @@ class LoadedBoard private constructor(
     // ---- Pencil / finger routing (main thread) ----------------------------------------------
 
     /** The project the core has for the sizes of a drawn pair. */
-    private var pairRules: ByteArray? = null
-    private var pairRulesSet = false
+    private var routeRules: ByteArray? = null
+    private var routeRulesSet = false
 
-    /** The clean track for a stroke, or both tracks of a pair with the clearance of its net class in [project]. */
+    /**
+     * The clean track for a stroke, or both tracks of a pair. Clearances, and the sizes [settings] leaves open,
+     * are those of the net classes in [project].
+     */
     fun buildRoute(
         points: List<PointD>,
         settings: RouteSettings,
         tolerance: Double,
         snapRadius: Double,
-        clearance: Double,
-        project: ByteArray? = null,
+        project: ByteArray?,
     ): RoutePreview? {
         if (points.size < 2) return null
         val xy = FloatArray(points.size * 2)
@@ -706,12 +708,12 @@ class LoadedBoard private constructor(
         }
 
         val ptr = withHandleOrNull { h ->
+            if (!routeRulesSet || routeRules !== project) {
+                NativeCore.boardSetRules(h, project)
+                routeRules = project
+                routeRulesSet = true
+            }
             if (settings.pair) {
-                if (!pairRulesSet || pairRules !== project) {
-                    NativeCore.boardSetRules(h, project)
-                    pairRules = project
-                    pairRulesSet = true
-                }
                 return@withHandleOrNull NativeCore.routeBuildPair(
                     board = h,
                     xy = xy,
@@ -734,7 +736,7 @@ class LoadedBoard private constructor(
                 snapRadius = snapRadius,
                 viaSize = settings.viaSize,
                 viaDrill = settings.viaDrill,
-                clearance = clearance,
+                clearance = -1.0,
                 shove = settings.shove,
             )
         } ?: 0L
@@ -811,7 +813,7 @@ class LoadedBoard private constructor(
                 vias = vias,
                 conflicts = conflicts,
                 anchors = anchors,
-                width = if (settings.pair) info.getOrElse(17) { 0.0 } else settings.width,
+                width = info.getOrElse(17) { 0.0 },
                 shoved = shoved,
             )
         } catch (t: Throwable) {

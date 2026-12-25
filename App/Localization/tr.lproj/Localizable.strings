@@ -179,7 +179,6 @@
 "Undone: %@" = "Geri alındı: %@";
 "Redone: %@" = "Yinelendi: %@";
 "Too close to other copper" = "Başka bakıra çok yakın";
-"Closer than 0.2 mm to other copper" = "Başka bakıra 0,2 mm'den yakın";
 "Difference: %@" = "Fark: %@";
 "Pushed aside: %lld" = "Kenara itilen: %lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil çizer; parmaklar kartı kaydırır";

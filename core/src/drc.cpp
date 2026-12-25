@@ -7,6 +7,7 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "drc.h"
+#include "clearance.h"
 #include "custom_rules.h"
 #include "drc_diff_pair.h"
 #include "drc_length.h"
@@ -682,7 +683,8 @@ public:
             m_b( b ),
             m_r( r ),
             m_conn( c ),
-            m_out( out )
+            m_out( out ),
+            m_clear( b, r )
     {
     }
 
@@ -701,7 +703,6 @@ public:
         };
 
         m_idx.Build( m_b, true, true, DRC_ARC_ERR, true );
-        DiffPairNets( m_b, m_dpPartner );
         lap( "index" );
         collectHoles();
         clearances();
@@ -731,9 +732,8 @@ public:
     void Prepare( const BBox& aArea, const std::vector<std::pair<ItemType, int>>& aSkip )
     {
         m_idx.Build( m_b, false, true, DRC_ARC_ERR, true );
-        DiffPairNets( m_b, m_dpPartner );
         collectHoles();
-        m_reach = std::max( maxClearance(), m_r.minHoleClearance );
+        m_reach = std::max( m_clear.Largest(), m_r.minHoleClearance );
 
         for( const auto& [type, index] : aSkip )
             m_skip.insert( itemKey( type, index ) );
@@ -784,7 +784,7 @@ public:
             if( m_skip.count( itemKey( B.type, B.index ) ) )
                 continue;
 
-            double required = requiredClearance( A, B );
+            double required = m_clear.Between( A, B );
             double d = ShapeDistanceTo( A, B, required );
 
             if( d <= 0 || d < required - 1e-6 )
@@ -827,7 +827,7 @@ public:
             CuShape s;
             s.type = h.type;
             s.index = h.index;
-            double own = overrideOf( s );
+            double own = m_clear.OverrideOf( s );
 
             if( closer( p, std::max( own, m_r.minHoleClearance ) ) )
                 return false;
@@ -890,83 +890,6 @@ private:
     }
 
     int netOf( const CuShape& s ) const { return s.type == ItemType::SHAPE ? 0 : s.net; }
-
-    /// Local clearance override (pads: own value, else the footprint's), 0 = none.
-    double overrideOf( const CuShape& s ) const
-    {
-        if( s.type != ItemType::PAD )
-            return 0.0;
-
-        const Pad& p = m_b.pads[(size_t) s.index];
-
-        if( p.localClearance > 0 )
-            return p.localClearance;
-
-        if( p.footprint >= 0 && m_b.footprints[(size_t) p.footprint].localClearance > 0 )
-            return m_b.footprints[(size_t) p.footprint].localClearance;
-
-        return 0.0;
-    }
-
-    double localOf( const CuShape& s ) const
-    {
-        if( s.type == ItemType::ZONE )
-            return std::max( 0.0, m_b.zones[(size_t) s.index].localClearance );
-
-        return 0.0;
-    }
-
-    double requiredClearance( const CuShape& a, const CuShape& b ) const
-    {
-        double oa = overrideOf( a ), ob = overrideOf( b );
-
-        if( oa > 0 || ob > 0 )
-            return std::max( { oa, ob, m_r.minClearance } );
-
-        const int na = netOf( a ), nb = netOf( b );
-        double    c = std::max( m_r.ClassOf( na ).clearance, m_r.ClassOf( nb ).clearance );
-
-        // KiCad's implicit net class rule for the two nets of a pair: a class's pair gap smaller
-        // than its clearance is the clearance between them (Default's rule first, then by name)
-        if( na > 0 && nb > 0 && na < (int) m_dpPartner.size() && m_dpPartner[(size_t) na] == nb )
-        {
-            const NetClassRule* pick = nullptr;
-
-            for( const NetClassRule* nc : { &m_r.ClassOf( na ), &m_r.ClassOf( nb ) } )
-            {
-                if( !nc->hasDiffPairGap || nc->diffPairGap >= nc->clearance )
-                    continue;
-
-                if( !pick || ( pick->name != nc->name && ( pick->name == "Default" || ( nc->name != "Default" && nc->name > pick->name ) ) ) )
-                    pick = nc;
-            }
-
-            if( pick )
-                c = pick->diffPairGap;
-        }
-
-        c = std::max( { c, localOf( a ), localOf( b ) } );
-        return std::max( c, m_r.minClearance );
-    }
-
-    double maxClearance() const
-    {
-        double c = m_r.minClearance;
-
-        for( const NetClassRule& nc : m_r.classes )
-            c = std::max( c, nc.clearance );
-
-        for( const Pad& p : m_b.pads )
-            c = std::max( c, p.localClearance );
-
-        for( const Footprint& f : m_b.footprints )
-            c = std::max( c, f.localClearance );
-
-        for( const Zone& z : m_b.zones )
-            c = std::max( c, z.localClearance );
-
-        return c;
-    }
 
     bool netTied( const Footprint& fp, const std::string& n1, const std::string& n2 ) const
     {
@@ -1095,7 +1018,7 @@ private:
             return;
 
         const std::vector<CuShape>& shapes = m_idx.Shapes();
-        double                      reach = maxClearance();
+        double                      reach = m_clear.Largest();
         std::unordered_set<uint64_t> done;
         std::vector<int>             near;
 
@@ -1243,7 +1166,7 @@ private:
         if( done && done->count( key ) )
             return false;
 
-        double required = shortOnly ? EPS * 2 : requiredClearance( *A, *B );
+        double required = shortOnly ? EPS * 2 : m_clear.Between( *A, *B );
 
         if( required <= 0 )
             return false;
@@ -1494,8 +1417,8 @@ private:
                     if( done.count( key ) )
                         continue;
 
-                    double ov = std::max( s.type == ItemType::PAD ? overrideOf( s ) : 0.0,
-                                          h.type == ItemType::PAD ? overrideOf( hs ) : 0.0 );
+                    double ov = std::max( s.type == ItemType::PAD ? m_clear.OverrideOf( s ) : 0.0,
+                                          h.type == ItemType::PAD ? m_clear.OverrideOf( hs ) : 0.0 );
                     double req = ov > 0 ? std::max( ov, m_r.minHoleClearance ) : m_r.minHoleClearance;
 
                     if( req <= 0 )
@@ -2531,7 +2454,7 @@ private:
     std::vector<Pt>       m_airwireEnds;
     std::vector<std::vector<int>> m_shapesByFp;
     mutable std::unordered_set<std::string> m_boardNets;   ///< for custom rules' inDiffPair
-    std::vector<int>      m_dpPartner;   ///< per net: the other net of its pair (0 = none)
+    ClearanceRules        m_clear;
 
     // for TrackCheck
     double                                         m_reach = 0;

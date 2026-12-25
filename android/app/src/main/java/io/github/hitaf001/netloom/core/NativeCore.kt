@@ -409,6 +409,7 @@ object NativeCore {
     // ---- Pencil routing (jni_edit.cpp) ------------------------------------------------------
 
     /** Builds a route preview from interleaved `x, y` stroke points in mm. Returns 0 on failure. */
+    /** [width] and [viaSize] 0 = those of the net class, [clearance] below 0 = what the rules ask for ([boardSetRules]). */
     @JvmStatic
     external fun routeBuild(
         board: Long,
@@ -438,7 +439,7 @@ object NativeCore {
         shove: Boolean,
     ): Long
 
-    /** The `.kicad_pro` that [routeBuildPair] takes widths, gaps and clearances from. */
+    /** The `.kicad_pro` that [routeBuild] and [routeBuildPair] take sizes and clearances from. */
     @JvmStatic
     external fun boardSetRules(board: Long, project: ByteArray?)
 

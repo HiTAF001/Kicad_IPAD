@@ -470,11 +470,13 @@ typedef struct
     int32_t shoved_tracks;  /**< board tracks they replace */
     int32_t partner;        /**< a pair: the other net, else 0 */
     double  partner_length; /**< and the length of its new tracks, mm */
-    double  width;          /**< a pair: of its tracks, and between them, mm */
+    double  width;          /**< of its tracks, and between them (a pair), mm */
     double  gap;
 } kp_route_info;
 
-/** xy = x0,y0,x1,y1,... in mm. Distances in mm. shove: push other nets' tracks in the way aside. */
+/** xy = x0,y0,x1,y1,... in mm. Distances in mm. shove: push other nets' tracks in the way aside.
+ *  A width or via_size of 0 is that of the track's net class, with a clearance below 0 every net, pad
+ *  and footprint keeps its own (kp_board_set_rules). */
 kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
                           double tolerance, double snap_radius, double via_size, double via_drill,
                           double clearance, int32_t shove );
@@ -484,7 +486,7 @@ kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count,
 kp_route* kp_route_build_pair( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
                                double gap, double tolerance, double snap_radius, double via_size, double via_drill,
                                double clearance, int32_t shove );
-/** The project's design rules (.kicad_pro text, NULL = none) for kp_route_build_pair; the board keeps them. */
+/** The project's design rules (.kicad_pro text, NULL = none) for the two above; the board keeps them. */
 void         kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length );
 void         kp_route_free( kp_route* route );
 void         kp_route_get_info( const kp_route* route, kp_route_info* out );

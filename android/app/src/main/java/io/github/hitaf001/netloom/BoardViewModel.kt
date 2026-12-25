@@ -1706,7 +1706,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         settings = settings,
                         tolerance = 0.3,
                         snapRadius = 1.0,
-                        clearance = 0.2,
+                        project = projectRules,
                     )?.use { it.canCommit } == true
                     if (ok) {
                         chosen = points
@@ -7301,7 +7301,6 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             settings = state.routeSettings,
             tolerance = tolerance,
             snapRadius = snapRadius,
-            clearance = 0.2,
             project = projectRules,
         )
         updateRouteHint(board, preview)
@@ -7319,11 +7318,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                     problem = preview.blocked
                 }
                 preview.tooClose -> {
-                    text = if (preview.partner > 0) {
-                        app.tr("Too close to other copper")
-                    } else {
-                        app.tr("Closer than 0.2 mm to other copper")
-                    }
+                    text = app.tr("Too close to other copper")
                     problem = true
                 }
                 preview.ok -> {

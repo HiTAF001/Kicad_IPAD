@@ -132,7 +132,10 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   bağlanan dal); `kpcli edit ... shove` sonrası KiCad 10 DRC'si (bölgeler yeniden doldurulur):
   yeni açıklık / kısa devre / kesişme yok, bir bağlanmamış eksik. `--demos`: KiCad demo kartlarında
   pad'den pad'e bir çizgi silinir ve yana kaydırılmış bir çizgiyle yeniden çizilir; yönlendiricinin
-  kendi "çok yakın" uyarısı dışında yeni ihlal ya da kopukluk olmamalı. `--fixture samples/calc/shove`
+  kendi "çok yakın" uyarısı dışında yeni ihlal ya da kopukluk olmamalı. `--classes 60 --seed 7`: netleri
+  farklı net sınıflarında (açıklık, genişlik, via) ve pad'leri kendi açıklığında olan rastgele kartlarda
+  her şey sınıftan (genişlik 0, açıklık -1), yarısı itmeden: temiz denen rotada KiCad ihlal bulmamalı,
+  "çok yakın" denende bulmalı (2026-12-25: 120 kart, 0 fark). `--fixture samples/calc/shove`
   ctest fikstürlerini yazar. KiCad'in python.exe'siyle.
 - `sch_add_symbol.py` — şemaya sembol: KiCad 10 kütüphanesinden rastgele (ya da `--all` hepsi) sembolleri
   boş sayfalara `kpcli schedit ... symbol` ile koyar; KiCad 10 ERC'sinde `lib_symbol_mismatch` yok mu (önce
@@ -600,8 +603,11 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   `kp_route_shoved`, `kp_route_shoved_old`; kayıt tek geri al adımı (`AddItems(..., aRemoveTracks)`).
   kpcli `edit ... shove LAYER W CLEARANCE N x y ...`. Uygulama: çizim çubuğunda ↔ düğmesi
   (varsayılan açık), önizlemede itilen pistler turuncu, ipucunda sayısı. Oracle `shove_check.py`.
-- Kalan: itmede via'ları ve pist
-  uçlarını taşımak, net sınıfına göre açıklık (uygulama şimdilik 0,2 mm verir).
+- Açıklık (2026-12-25): `clearance.*` (`ClearanceRules`) = DRC'nin açıklık hesabı (iki sınıfın büyüğü,
+  pad / footprint'in kendisininki, çift aralığı, kartın en azı); DRC, kalem, çift ve itme aynı kodu
+  kullanır. `kp_route_build`: genişlik / via 0 = net sınıfından, açıklık < 0 = kurallardan
+  (`kp_board_set_rules`); uygulamalarda varsayılan "Net sınıfından".
+- Kalan: itmede via'ları ve pist uçlarını taşımak.
 
 ### Bakır dolgu ve bölgeler (`phase-library`, 2026-12-21)
 
@@ -758,8 +764,9 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   via sayısı kuralları uygulanıyor (uzunlukta ps birimi yok); clearance ve (çift kuralları dışında) B.
   koşulları uygulanmıyor (DRC notunda listelenir). KiCad'de son uyan kural kazanır: bir net sınıfında ya
   bütün netler arası ya da çift içi fark sınırı olur, ikisi birden olmaz.
-- Kalemle çift çizme pad, via ya da pist uçlarına bağlanır, pistin ortasına bağlanmaz; tek pist hâlâ sabit
-  0,2 mm açıklıkla çizilir (çiftte net sınıfının açıklığı kullanılır).
+- Kalemle çift çizme pad, via ya da pist uçlarına bağlanır, pistin ortasına bağlanmaz. Kalem
+  genişliği net sınıfından alır; `.kicad_dru`'daki `track_width` kuralının `opt` değerini (hedef empedans)
+  KiCad gibi kullanmaz.
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
   kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor.

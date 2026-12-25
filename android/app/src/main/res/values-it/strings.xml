@@ -183,7 +183,6 @@
     <string name="t_arc_track">Pista ad arco</string>
     <string name="t_copper_zone">Zona di rame</string>
     <string name="t_net_2">Net</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">A meno di 0,2 mm da altro rame</string>
     <string name="t_saved_2">%1$s salvato</string>
     <string name="t_design_check">Verifica del progetto</string>
     <string name="t_fabrication_files">File di produzione</string>

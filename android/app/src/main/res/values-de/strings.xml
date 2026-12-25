@@ -183,7 +183,6 @@
     <string name="t_arc_track">Bogenleiterbahn</string>
     <string name="t_copper_zone">Kupferfläche</string>
     <string name="t_net_2">Netz</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">Näher als 0,2 mm an anderem Kupfer</string>
     <string name="t_saved_2">%1$s gesichert</string>
     <string name="t_design_check">Designprüfung</string>
     <string name="t_fabrication_files">Fertigungsdaten</string>

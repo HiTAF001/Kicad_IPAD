@@ -139,18 +139,20 @@ bool segCross( const Pt& p0, const Pt& p1, const Pt& q0, const Pt& q1, double& t
     return t >= -1e-12 && t <= 1 + 1e-12 && s >= -1e-12 && s <= 1 + 1e-12;
 }
 
-/// A piece of pushing copper: a segment (a == b for a via) and its half width.
+/// A piece of pushing copper: a segment (a == b for a via), its half width and its net.
 struct Piece
 {
     Pt     a, b;
     double r = 0;
+    int    net = 0;
 };
 
-CuShape segmentShape( const Pt& a, const Pt& b, double r, int layer )
+CuShape segmentShape( const Pt& a, const Pt& b, double r, int layer, int net = 0 )
 {
     CuShape s;
     s.type = ItemType::TRACK;
     s.layer = layer;
+    s.net = net;
     Prim p;
     p.kind = Prim::SEGMENT;
     p.a = a;
@@ -185,12 +187,13 @@ struct Line
 class Shover
 {
 public:
-    Shover( const Board& aBoard, const CopperIndex& aIndex, int aLayer, double aClearance,
+    Shover( const Board& aBoard, const CopperIndex& aIndex, int aLayer, const ClearanceRules& aClearance,
             const std::vector<std::pair<ItemType, int>>& aSkip ) :
             m_b( aBoard ),
             m_idx( aIndex ),
             m_layer( aLayer ),
-            m_clr( std::max( 0.0, aClearance ) ),
+            m_clear( aClearance ),
+            m_reach( aClearance.Largest() ),
             m_skip( aSkip )
     {
         for( size_t i = 0; i < m_b.tracks.size(); ++i )
@@ -238,7 +241,11 @@ private:
     int  lineOf( int aTrack );
     void survey( Line& L );
 
-    double needed( const Line& L, const Piece& q ) const { return q.r + m_clr + L.width / 2; }
+    double needed( const Line& L, const Piece& q ) const
+    {
+        return q.r + m_clear.BetweenNets( q.net, L.net ) + L.width / 2;
+    }
+
     bool   hits( const Line& L, const Path& P, const Piece& q, double aExtra = 0 ) const;
     bool   hitsAny( const Line& L, const Path& P, const std::vector<Piece>& aPieces ) const;
     bool   segmentClear( const Line& L, const Pt& a, const Pt& b, const std::vector<Piece>& aPushers ) const;
@@ -249,7 +256,7 @@ private:
     bool worse( const Line& L, int aId, const CuShape& aS, const CuShape& aO ) const
     {
         auto   it = L.oldHits.find( aId );
-        double need = it == L.oldHits.end() ? m_clr : it->second;
+        double need = it == L.oldHits.end() ? m_clear.Between( aS, aO ) : it->second;
         return ShapeDistanceTo( aS, aO, need ) < need - TOUCH;
     }
     int    trackHits( const Line& L, const Path& P ) const;
@@ -262,7 +269,7 @@ private:
         std::vector<Piece> v;
 
         for( size_t i = 0; i + 1 < L.path.size(); ++i )
-            v.push_back( { L.path[i], L.path[i + 1], L.width / 2 } );
+            v.push_back( { L.path[i], L.path[i + 1], L.width / 2, L.net } );
 
         return v;
     }
@@ -270,7 +277,8 @@ private:
     const Board&                               m_b;
     const CopperIndex&                         m_idx;
     int                                        m_layer;
-    double                                     m_clr;
+    const ClearanceRules&                      m_clear;
+    double                                     m_reach; ///< no clearance is larger
     std::vector<std::pair<ItemType, int>>      m_skip;
     std::map<Key, std::vector<int>>            m_ends;
     std::set<Key>                              m_arcEnds;
@@ -338,8 +346,8 @@ void Shover::survey( Line& L )
 
     for( size_t i = 0; i + 1 < L.orig.size(); ++i )
     {
-        CuShape seg = segmentShape( L.orig[i], L.orig[i + 1], L.width / 2, m_layer );
-        m_idx.Query( m_layer, grown( seg.box, m_clr + TOUCH ), ids );
+        CuShape seg = segmentShape( L.orig[i], L.orig[i + 1], L.width / 2, m_layer, L.net );
+        m_idx.Query( m_layer, grown( seg.box, m_reach + TOUCH ), ids );
 
         for( int id : ids )
         {
@@ -356,7 +364,7 @@ void Shover::survey( Line& L )
                 if( d <= TOUCH )
                     L.touching.insert( id );
             }
-            else if( d < m_clr - TOUCH )
+            else if( d < m_clear.Between( seg, s ) - TOUCH )
             {
                 auto it = L.oldHits.find( id );
                 L.oldHits[id] = it == L.oldHits.end() ? d : std::min( it->second, d );
@@ -493,9 +501,9 @@ bool Shover::segmentClear( const Line& L, const Pt& a, const Pt& b, const std::v
         }
     }
 
-    CuShape          s = segmentShape( a, b, L.width / 2, m_layer );
+    CuShape          s = segmentShape( a, b, L.width / 2, m_layer, L.net );
     std::vector<int> ids;
-    m_idx.Query( m_layer, grown( s.box, m_clr ), ids );
+    m_idx.Query( m_layer, grown( s.box, m_reach ), ids );
 
     for( int id : ids )
     {
@@ -521,9 +529,11 @@ bool Shover::segmentClear( const Line& L, const Pt& a, const Pt& b, const std::v
         if( !M.moved || &M == &L || ( L.net > 0 && M.net == L.net ) )
             continue;
 
+        const double need = L.width / 2 + M.width / 2 + m_clear.BetweenNets( L.net, M.net ) - TOUCH;
+
         for( size_t i = 0; i + 1 < M.path.size(); ++i )
         {
-            if( SegSegDistance( a, b, M.path[i], M.path[i + 1] ) < L.width / 2 + M.width / 2 + m_clr - TOUCH )
+            if( SegSegDistance( a, b, M.path[i], M.path[i + 1] ) < need )
                 return false;
         }
     }
@@ -542,7 +552,7 @@ bool Shover::fits( const Line& L, const Path& P ) const
     std::vector<CuShape> segs;
 
     for( size_t i = 0; i + 1 < P.size(); ++i )
-        segs.push_back( segmentShape( P[i], P[i + 1], L.width / 2, m_layer ) );
+        segs.push_back( segmentShape( P[i], P[i + 1], L.width / 2, m_layer, L.net ) );
 
     for( size_t i = 0; i < segs.size(); ++i )
     {
@@ -557,7 +567,7 @@ bool Shover::fits( const Line& L, const Path& P ) const
 
     for( const CuShape& s : segs )
     {
-        m_idx.Query( m_layer, grown( s.box, m_clr ), ids );
+        m_idx.Query( m_layer, grown( s.box, m_reach ), ids );
 
         for( int id : ids )
         {
@@ -601,8 +611,8 @@ int Shover::trackHits( const Line& L, const Path& P ) const
 
     for( size_t i = 0; i + 1 < P.size(); ++i )
     {
-        CuShape s = segmentShape( P[i], P[i + 1], L.width / 2, m_layer );
-        m_idx.Query( m_layer, grown( s.box, m_clr ), ids );
+        CuShape s = segmentShape( P[i], P[i + 1], L.width / 2, m_layer, L.net );
+        m_idx.Query( m_layer, grown( s.box, m_reach ), ids );
 
         for( int id : ids )
         {
@@ -617,7 +627,9 @@ int Shover::trackHits( const Line& L, const Path& P ) const
             if( it != m_lineOf.end() && it->second >= 0 && m_lines[(size_t) it->second].moved )
                 continue; // no longer there
 
-            if( ShapeDistanceTo( s, o, m_clr ) < m_clr - TOUCH )
+            const double need = m_clear.Between( s, o );
+
+            if( ShapeDistanceTo( s, o, need ) < need - TOUCH )
                 found.insert( id );
         }
     }
@@ -655,7 +667,7 @@ Path Shover::smooth( const Line& L, const Path& P, const std::vector<Piece>& aPu
     {
         for( const Piece& q : aPushers )
         {
-            if( SegSegDistance( p, p, q.a, q.b ) <= needed( L, q ) + MARGIN + L.width + m_clr + TOUCH )
+            if( SegSegDistance( p, p, q.a, q.b ) <= needed( L, q ) + MARGIN + L.width + m_clear.BetweenNets( q.net, L.net ) + TOUCH )
                 return true;
         }
 
@@ -880,11 +892,11 @@ ShoveResult Shover::Run( int aNet, const std::vector<NewTrack>& aTracks, const s
     for( const NewTrack& t : aTracks )
     {
         if( t.layer == m_layer )
-            route.push_back( { t.start, t.end, t.width / 2 } );
+            route.push_back( { t.start, t.end, t.width / 2, aNet } );
     }
 
     for( const NewVia& v : aVias )
-        route.push_back( { v.pos, v.pos, v.size / 2 } );
+        route.push_back( { v.pos, v.pos, v.size / 2, aNet } );
 
     m_route = route;
     m_routeNet = aNet;
@@ -930,7 +942,7 @@ ShoveResult Shover::Run( int aNet, const std::vector<NewTrack>& aTracks, const s
             box.maxX = std::max( q.a.x, q.b.x );
             box.minY = std::min( q.a.y, q.b.y );
             box.maxY = std::max( q.a.y, q.b.y );
-            m_idx.Query( m_layer, grown( box, q.r + m_clr + m_maxHalf ), ids );
+            m_idx.Query( m_layer, grown( box, q.r + m_reach + m_maxHalf ), ids );
 
             for( int id : ids )
             {
@@ -942,6 +954,7 @@ ShoveResult Shover::Run( int aNet, const std::vector<NewTrack>& aTracks, const s
                 const Track& t = m_b.tracks[(size_t) s.index];
                 Line         probe;
                 probe.width = t.width;
+                probe.net = t.net;
 
                 if( !hits( probe, Path{ t.start, t.end }, q ) )
                     continue;
@@ -1147,7 +1160,8 @@ bool WalkAround( Path& aLine, const Path& aHull, bool aForward )
 
 ShoveResult ShoveTracks( const Board& aBoard, const CopperIndex& aIndex, int aLayer, int aNet,
                          const std::vector<NewTrack>& aTracks, const std::vector<NewVia>& aVias,
-                         double aClearance, const std::vector<std::pair<ItemType, int>>& aSkip )
+                         const ClearanceRules& aClearance,
+                         const std::vector<std::pair<ItemType, int>>& aSkip )
 {
     Shover s( aBoard, aIndex, aLayer, aClearance, aSkip );
     return s.Run( aNet, aTracks, aVias );

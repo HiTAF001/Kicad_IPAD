@@ -179,7 +179,6 @@
 "Undone: %@" = "已撤销：%@";
 "Redone: %@" = "已重做：%@";
 "Too close to other copper" = "离其他铜箔太近";
-"Closer than 0.2 mm to other copper" = "与其他铜的距离小于 0.2 mm";
 "Difference: %@" = "差值：%@";
 "Pushed aside: %lld" = "已推开：%lld";
 "Apple Pencil draws; fingers move the board" = "Apple Pencil 用于绘制，手指用于移动电路板";

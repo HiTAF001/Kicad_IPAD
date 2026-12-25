@@ -183,7 +183,6 @@
     <string name="t_arc_track">Piste en arc</string>
     <string name="t_copper_zone">Zone de cuivre</string>
     <string name="t_net_2">Net</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">À moins de 0,2 mm d’un autre cuivre</string>
     <string name="t_saved_2">%1$s enregistré</string>
     <string name="t_design_check">Vérification des règles</string>
     <string name="t_fabrication_files">Fichiers de fabrication</string>

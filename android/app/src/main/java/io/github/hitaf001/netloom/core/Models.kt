@@ -420,9 +420,10 @@ data class PairSize(val width: Double, val gap: Double) {
 /** Where and how tracks are drawn with the route tool, matching `RouteSettings` in `App/LoadedBoard.swift`. */
 data class RouteSettings(
     val slot: Int = -1,
-    val width: Double = 0.25,
-    val viaSize: Double = 0.6,
-    val viaDrill: Double = 0.3,
+    /** Millimetres; 0 = that of the track's net class, the via's too. */
+    val width: Double = 0.0,
+    val viaSize: Double = 0.0,
+    val viaDrill: Double = 0.0,
     val shove: Boolean = true,
     /** Draw both tracks of a differential pair together, this wide and this far apart. */
     val pair: Boolean = false,

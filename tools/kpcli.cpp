@@ -1822,8 +1822,8 @@ static int cmdEdit( int argc, char** argv )
         {
             // route LAYER WIDTH N x0 y0 ... (pencil stroke, N points), committed unless blocked
             // shove LAYER WIDTH CLEARANCE N x0 y0 ... (the same, pushing other nets' tracks aside)
-            // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too; width and gap 0 and
-            // clearance -1 = those of its net class in the .kicad_pro next to the board)
+            // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too)
+            // width (and via; route: and clearance) and gap 0, clearance -1: those of the net classes in the .kicad_pro next to the board
             bool        pair = op == "pair";
             bool        push = op == "shove" || pair;
             const char* layerName = argv[i];
@@ -1838,7 +1838,7 @@ static int cmdEdit( int argc, char** argv )
             double             width = atof( argv[i + 1] );
             double             gap = pair && i + 4 < argc ? atof( argv[i + 2] ) : 0.0;
             i += pair ? 1 : 0;
-            double             clearance = push && i + 3 < argc ? atof( argv[i + 2] ) : 0.2;
+            double             clearance = push && i + 3 < argc ? atof( argv[i + 2] ) : width > 0 ? 0.2 : -1;
             int                n = push ? ( i + 3 < argc ? atoi( argv[i + 3] ) : 0 ) : atoi( argv[i + 2] );
             std::vector<float> xy;
             i += push ? 4 : 3;
@@ -1848,26 +1848,24 @@ static int cmdEdit( int argc, char** argv )
 
             const int32_t points = (int32_t) xy.size() / 2;
 
-            if( pair )
-            {
-                std::string pro, path = inPath;
+            std::string pro, path = inPath;
 
-                if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
-                    readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
+            if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
+                readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
 
-                kp_board_set_rules( b, pro.empty() ? nullptr : pro.data(), pro.size() );
-            }
+            kp_board_set_rules( b, pro.empty() ? nullptr : pro.data(), pro.size() );
 
-            kp_route* r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, 0.6, 0.3,
-                                                          clearance, 1 )
-                                   : kp_route_build( b, xy.data(), points, slot, width, 0.3, 0.5, 0.6, 0.3, clearance,
-                                                     push ? 1 : 0 );
+            const double via = width > 0 ? 0.6 : 0.0;
+            kp_route*    r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, via, 0.3,
+                                                         clearance, 1 )
+                                  : kp_route_build( b, xy.data(), points, slot, width, 0.3, 0.5, via, 0.3, clearance,
+                                                    push ? 1 : 0 );
             kp_route_info info;
             kp_route_get_info( r, &info );
             static const char* kinds[] = { "none", "pad", "via", "track-end", "track-mid" };
             printf( "route %s w=%g: ok=%d blocked=%d net=%s start=%s%s end=%s%s tracks=%d vias=%d len=%.3f "
                     "shorts=%d close=%d pushed=%d/%d msg='%s'\n",
-                    layerName, width, info.ok, info.blocked,
+                    layerName, info.width > 0 ? info.width : width, info.ok, info.blocked,
                     info.net > 0 ? kp_board_net_name( b, info.net ) : "-", kinds[info.start_kind],
                     info.start_via ? "+via" : "", kinds[info.end_kind], info.end_via ? "+via" : "",
                     info.track_count, info.via_count, info.length, info.shorts, info.too_close, info.shoved_lines,

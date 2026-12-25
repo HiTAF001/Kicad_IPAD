@@ -17,10 +17,15 @@ stroke shifted sideways, so that it comes close to neighbouring tracks. Every co
 leave KiCad's DRC with no new clearance, short or crossing violations and as many unconnected items
 as the original board. The clearance given to the router is the largest net class clearance.
 
+--classes N: N random boards whose nets have net classes of different clearances, track widths and
+vias (and pads with a clearance of their own), drawn with width 0 and clearance -1: everything from
+the net classes; every other one without pushing. A route the router finds no fault with must have none in KiCad's DRC, one it marks
+as too close must have some, and the new tracks and vias are as wide as the class says.
+
 Run with KiCad's python.exe (pcbnew):
 
     "C:/Program Files/KiCad/10.0/bin/python.exe" tools/oracle/shove_check.py --kpcli build/kpcli \\
-        [--demos] [--per 8] [--seed 1] [--only NAME] [--keep DIR] [--fixture samples/calc/shove]
+        [--demos] [--per 8] [--classes 60] [--seed 1] [--only NAME] [--keep DIR] [--fixture samples/calc/shove]
 """
 
 import argparse
@@ -91,7 +96,7 @@ class Builder:
         v.SetNet( self.net( net ) )
         self.b.Add( v )
 
-    def pad( self, net, x, y, ref, sx=1.0, sy=1.0 ):
+    def pad( self, net, x, y, ref, sx=1.0, sy=1.0, clearance=0 ):
         fp = pcbnew.FOOTPRINT( self.b )
         fp.SetReference( ref )
         fp.SetPosition( self.P( x, y ) )
@@ -108,16 +113,24 @@ class Builder:
         p.SetNumber( "1" )
         p.SetPosition( self.P( x, y ) )
         p.SetNet( self.net( net ) )
+
+        if clearance:
+            p.SetLocalClearance( pcbnew.FromMM( clearance ) )
+
         fp.Add( p )
         self.b.Add( fp )
 
-    def save( self, path ):
+    def save( self, path, classes=None, patterns=None ):
         pcbnew.SaveBoard( path, self.b )
         pro = { "board": { "design_settings": { "rules": { "min_clearance": 0.0, "min_track_width": 0.0 } } },
                 "meta": { "filename": os.path.basename( path )[:-10] + ".kicad_pro", "version": 3 },
                 "net_settings": { "classes": [ { "name": "Default", "clearance": CLR, "track_width": W,
                                                  "via_diameter": 0.6, "via_drill": 0.3, "priority": 2147483647 } ],
                                   "meta": { "version": 4 } } }
+
+        if classes:
+            pro["net_settings"]["classes"] = classes
+            pro["net_settings"]["netclass_patterns"] = patterns
 
         with open( path[:-10] + ".kicad_pro", "w" ) as f:
             json.dump( pro, f, indent=2 )
@@ -232,22 +245,29 @@ def kicad_drc( pcb ):
     return collections.Counter( v["type"] for v in bad ), bad, len( d.get( "unconnected_items", [] ) )
 
 
-def shove( kpcli, src, dst, layer, stroke, width, clearance ):
+def shove( kpcli, src, dst, layer, stroke, width, clearance, push=True ):
     pts = [ f"{c:.6f}" for p in stroke for c in p ]
-    r = subprocess.run( [ kpcli, "edit", src, dst, "shove", layer, str( width ), str( clearance ), str( len( stroke ) ),
-                          *pts ], capture_output=True, text=True )
+    op = [ "shove", layer, str( width ), str( clearance ) ] if push else [ "route", layer, str( width ) ]
+    r = subprocess.run( [ kpcli, "edit", src, dst, *op, str( len( stroke ) ), *pts ], capture_output=True, text=True )
     m = re.search( r"pushed=(\d+)/(\d+)", r.stdout )
     committed = "commit: ok" in r.stdout
     return committed, int( m.group( 1 ) ) if m else -1, r.stdout
 
 
-def octilinear_pushed( out ):
+def segments_of( text ):
+    ends = re.findall( r"\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)", text )
+    return { tuple( round( float( v ), 3 ) for v in e ) for e in ends }
+
+
+def octilinear_pushed( out, known=frozenset() ):
+    """Pushed pieces at other angles, without those the board already had (known, see segments_of)."""
     bad = 0
 
     for m in re.finditer( r"pushed \(([-\d.]+), ([-\d.]+)\) -> \(([-\d.]+), ([-\d.]+)\)", out ):
         x0, y0, x1, y1 = map( float, m.groups() )
         dx, dy = abs( x1 - x0 ), abs( y1 - y0 )
-        bad += not ( dx < 1e-4 or dy < 1e-4 or abs( dx - dy ) < 1e-4 )   # kpcli prints floats
+        old = any( tuple( round( v, 3 ) for v in e ) in known for e in ( ( x0, y0, x1, y1 ), ( x1, y1, x0, y0 ) ) )
+        bad += not ( old or dx < 1e-4 or dy < 1e-4 or abs( dx - dy ) < 1e-4 )   # kpcli prints floats
 
     return bad
 
@@ -305,6 +325,122 @@ def synthetic( kpcli, work, only ):
             print( "    " + out.replace( "\n", "\n    " ).rstrip() )
 
     return ok, total
+
+
+# ---- net classes ------------------------------------------------------------------------------
+
+def class_board( rng, path ):
+    """A random board; the class of the net to draw, the stroke, and does it end on another layer."""
+    sizes = [ ( rng.choice( ( 0.1, 0.15, 0.2, 0.3, 0.45 ) ), rng.choice( ( 0.15, 0.2, 0.3, 0.5 ) ),
+                rng.choice( ( ( 0.5, 0.3 ), ( 0.6, 0.3 ), ( 0.9, 0.5 ) ) ) ) for _ in range( 4 ) ]
+    classes = [ { "name": "Default" if i == 0 else f"C{i}", "clearance": c, "track_width": w, "via_diameter": v[0],
+                  "via_drill": v[1], "priority": 2147483647 if i == 0 else i } for i, ( c, w, v ) in enumerate( sizes ) ]
+    patterns, of = [], {}
+
+    def classed( net ):
+        of[net] = rng.randrange( 4 )
+
+        if of[net]:
+            patterns.append( { "netclass": f"C{of[net]}", "pattern": net } )
+
+        return classes[of[net]]
+
+    g = Builder()
+    mine = classed( "A" )
+    g.pad( "A", 2, 10, "U1" )
+    other_layer = rng.random() < 0.3
+
+    if other_layer:
+        g.run( "A", [ ( 48, 10 ), ( 48, 20 ) ], mine["track_width"], pcbnew.B_Cu )
+    else:
+        g.pad( "A", 48, 10, "U2" )
+
+    # runs of other nets beside the route, on both sides
+    for side in ( -1, 1 ):
+        y = 10.0 + side * rng.uniform( 0.3, 1.2 )
+
+        for k in range( rng.randrange( 1, 4 ) ):
+            net = f"B{side + 1}{k}"
+            c = classed( net )
+            x0, x1 = rng.uniform( 6, 14 ), rng.uniform( 34, 44 )
+            g.run( net, [ ( x0, y + side * 4 ), ( x0, y ), ( x1, y ), ( x1, y + side * 4 ) ], c["track_width"] )
+            y += side * ( c["track_width"] + rng.uniform( 0.3, 1.0 ) )
+
+    # and pads of other nets
+    for k in range( rng.randrange( 0, 3 ) ):
+        classed( f"P{k}" )
+        g.pad( f"P{k}", rng.uniform( 16, 32 ), 10 + rng.choice( ( -1, 1 ) ) * rng.uniform( 0.7, 1.6 ), f"R{k}",
+               0.8, 0.8, rng.choice( ( 0, 0, 0.05, 0.5 ) ) )
+
+    g.save( path, classes, patterns )
+    bend = rng.uniform( -0.6, 0.6 )
+    return mine, [ ( 2, 10 ), ( 15, 10 ), ( 20, 10 + bend ), ( 30, 10 + bend ), ( 35, 10 ), ( 48, 10 ) ], other_layer
+
+
+def class_case( kpcli, work, name, push, mine, stroke, other_layer ):
+    src, dst = os.path.join( work, name + ".kicad_pcb" ), os.path.join( work, name + "_out.kicad_pcb" )
+    shutil.copy( src[:-10] + ".kicad_pro", dst[:-10] + ".kicad_pro" )
+    committed, pushed, out = shove( kpcli, src, dst, "F.Cu", stroke, 0, -1, push )
+
+    if not committed:
+        return "refused", []
+
+    close = "close=1" in out
+    old, new = ( set( re.findall( r'\(uuid "([^"]+)"\)', open( p, encoding="utf-8" ).read() ) ) for p in ( src, dst ) )
+    before, bad0, u0 = kicad_drc( src )
+    after, bad, u1 = kicad_drc( dst )
+    known = { frozenset( i["uuid"] for i in v["items"] ) for v in bad0 }
+    fresh = [ v for v in bad if frozenset( i["uuid"] for i in v["items"] ) not in known
+              and any( i["uuid"] not in old for i in v["items"] ) ]
+    problems = []
+
+    if fresh and not close:
+        problems.append( f"KiCad finds {len( fresh )} the router did not: {describe( fresh )}" )
+
+    if close and not fresh:
+        problems.append( "the router says too close, KiCad does not" )
+
+    if u1 != u0 - 1:
+        problems.append( f"unconnected {u0} -> {u1}, expected {u0 - 1}" )
+
+    text = open( dst, encoding="utf-8" ).read()
+    fresh_items = [ m for m in re.findall( r"\n\t\((segment|via)\n(.*?)\n\t\)", text, re.S )
+                    if re.search( r'uuid "([^"]+)"', m[1] ).group( 1 ) not in old and '(net "A")' in m[1] ]
+
+    for kind, body in fresh_items:
+        size = float( re.search( r"\((?:width|size) ([\d.]+)\)", body ).group( 1 ) )
+        want = mine["track_width"] if kind == "segment" else mine["via_diameter"]
+
+        if abs( size - want ) > 1e-6:
+            problems.append( f"new {kind} is {size}, the class says {want}" )
+
+    if other_layer and not any( k == "via" for k, _ in fresh_items ):
+        problems.append( "no via to the other layer" )
+
+    return ( "too close" if close else f"clean{' pushed' if pushed > 0 else ''}" ), problems
+
+
+def with_classes( kpcli, work, count, seed ):
+    from concurrent.futures import ThreadPoolExecutor
+
+    rng = random.Random( seed )
+    cases = []
+
+    for k in range( count ):
+        name = f"class_{seed}_{k}"
+        cases.append( ( name, k % 2 == 0, *class_board( rng, os.path.join( work, name + ".kicad_pcb" ) ) ) )
+
+    stats = collections.Counter()
+
+    with ThreadPoolExecutor( 4 ) as pool:
+        for case, ( kind, problems ) in zip( cases, pool.map( lambda c: class_case( kpcli, work, *c ), cases ) ):
+            stats[kind] += 1
+
+            if problems:
+                stats["bad"] += 1
+                print( f"  {case[0]}: {'; '.join( problems )}" )
+
+    return stats
 
 
 # ---- demo boards -----------------------------------------------------------------------------
@@ -515,7 +651,7 @@ def demos( kpcli, work, per, seed, only ):
             if u1 > u0:
                 problems.append( f"unconnected {u0} -> {u1}" )
 
-            if octilinear_pushed( log ):
+            if octilinear_pushed( log, segments_of( text ) ):
                 problems.append( "pushed segments not at 0/45/90 degrees" )
 
             stats["warned"] += warned
@@ -532,10 +668,11 @@ def main():
     ap.add_argument( "--kpcli", required=True )
     ap.add_argument( "--demos", action="store_true" )
     ap.add_argument( "--per", type=int, default=8 )
+    ap.add_argument( "--classes", type=int, default=0 )
     ap.add_argument( "--seed", type=int, default=1 )
     ap.add_argument( "--only" )
     ap.add_argument( "--keep" )
-    ap.add_argument( "--fixture", help="write the ctest boards (cascade, pad_in_way) into this folder" )
+    ap.add_argument( "--fixture", help="write the ctest boards (cascade, pad_in_way, classes) into this folder" )
     a = ap.parse_args()
 
     if a.fixture:
@@ -549,6 +686,18 @@ def main():
             build( g )
             g.save( os.path.join( a.fixture, name + ".kicad_pcb" ) )
 
+        # A goes to the other layer, 0.3 mm beside a net that keeps 0.5 mm
+        g = Builder()
+        g.pad( "A", 2, 10, "U1" )
+        g.run( "A", [ ( 48, 10 ), ( 48, 20 ) ], 0.4, pcbnew.B_Cu )
+        g.run( "B", [ ( 10, 14 ), ( 10, 10.6 ), ( 40, 10.6 ), ( 40, 14 ) ], 0.2 )
+        size = { "via_diameter": 0.6, "via_drill": 0.3 }
+        g.save( os.path.join( a.fixture, "classes.kicad_pcb" ),
+                [ { "name": "Default", "clearance": 0.2, "track_width": 0.2, "priority": 2147483647, **size },
+                  { "name": "Wide", "clearance": 0.15, "track_width": 0.4, "via_diameter": 0.9, "via_drill": 0.5,
+                    "priority": 1 },
+                  { "name": "Far", "clearance": 0.5, "track_width": 0.2, "priority": 2, **size } ],
+                [ { "netclass": "Wide", "pattern": "A" }, { "netclass": "Far", "pattern": "B" } ] )
         print( "fixture written to", a.fixture )
         return
     kpcli = os.path.abspath( a.kpcli )
@@ -556,7 +705,11 @@ def main():
     os.makedirs( work, exist_ok=True )
     failed = False
 
-    if not a.demos:
+    if a.classes:
+        s = with_classes( kpcli, work, a.classes, a.seed )
+        print( f"net classes: {a.classes} boards, " + ", ".join( f"{k} {v}" for k, v in sorted( s.items() ) ) )
+        failed = s["bad"] > 0
+    elif not a.demos:
         print( "synthetic cases:" )
         ok, total = synthetic( kpcli, work, a.only )
         print( f"synthetic: {ok}/{total} as expected" )

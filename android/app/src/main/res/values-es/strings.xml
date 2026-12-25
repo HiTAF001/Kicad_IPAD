@@ -183,7 +183,6 @@
     <string name="t_arc_track">Pista en arco</string>
     <string name="t_copper_zone">Zona de cobre</string>
     <string name="t_net_2">Red</string>
-    <string name="t_closer_than_0_2_mm_to_other_copper">A menos de 0,2 mm de otro cobre</string>
     <string name="t_saved_2">%1$s guardado</string>
     <string name="t_design_check">Comprobación de diseño</string>
     <string name="t_fabrication_files">Archivos de fabricación</string>
