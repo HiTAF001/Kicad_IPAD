@@ -15,17 +15,17 @@ portable C++17 core. Features are validated against KiCad's own output (see
 
 | Top view | Bottom view | Layer panel |
 |---|---|---|
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/2-pic-front.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/3-pic-back.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/4-ecc83-layers.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/2-pic-front.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/3-pic-back.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/4-ecc83-layers.png) |
 | **Footprint selection** | **Net highlight** | **Pad and net labels** |
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/6-select-footprint.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/7-net-highlight.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/9-labels.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/6-select-footprint.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/7-net-highlight.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/9-labels.png) |
 | **Editing (rotated footprint and ratsnest)** | **Reference and value** | **Measuring** |
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/11-edit-rotate.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/12-edit-fields.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/8-measure.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/11-edit-rotate.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/12-edit-fields.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/8-measure.png) |
 | **Drawing tracks with Apple Pencil** | **Design rule check** | **Gerber viewer** |
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/16-route.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/19-turkish-drc.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/20-gerber.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/16-route.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/19-turkish-drc.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/20-gerber.png) |
 | **Schematic viewer** | **Net highlight in the schematic** | **Sub-sheet** |
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/22-schematic.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/23-schematic-net.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/25-schematic-subsheet.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/22-schematic.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/23-schematic-net.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/25-schematic-subsheet.png) |
 | **Schematic editing** | **Update the board from the schematic** | **Footprint library** |
-| ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/32-schematic-edit.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/30-pcb-update.png) | ![](https://raw.githubusercontent.com/HiTAF001/Kicad_IPAD/ci-screenshots/31-turkish-library.png) |
+| ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/32-schematic-edit.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/30-pcb-update.png) | ![](https://raw.githubusercontent.com/HiTAF001/netloom/ci-screenshots/31-turkish-library.png) |
 
 *The screenshots are taken in the iPad simulator by CI on every build (`ci-screenshots` branch).*
 
@@ -75,7 +75,7 @@ portable C++17 core. Features are validated against KiCad's own output (see
 
 ## Installing on iPad or iPhone
 
-Until Netloom is on the App Store, install the IPA yourself. Stable builds are available under **Releases** (e.g., `Netloom-0.11.0.ipa`). Unsigned development builds are generated on every `main` push:
+Until Netloom is on the App Store, install the IPA yourself. Stable builds are available under **Releases** (e.g., `Netloom-0.10.0.ipa`). Unsigned development builds are generated on every `main` push:
 - Under **Releases → "latest"** as `Netloom.ipa`, or
 - Under **Actions → latest workflow run → Artifacts → `Netloom-ipa`**.
 
@@ -133,8 +133,45 @@ KiCad, and translations: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   viewing, cloud folders, stackup and impedance, differential pair checks, pushing other tracks aside,
   first antennas, length tuning, bill of materials, sub-sheets and buses, page settings, calculators, pictures,
   voltage drop.
-- Next: drawing differential pairs with Apple Pencil,
-  delay matching and interface rule templates (USB, PCIe, DDR, ...).
+- Added last: differential pairs, both tracks drawn together, their lengths made equal or tuned, and limits
+  for length and difference per net class.
+
+## Planned, not done
+
+Development stopped on 25 December 2026. These things were wanted and are not in the app:
+
+**Releases**
+- 0.11.0 is finished on `main`, but it was not published as a release; the last release is 0.10.0.
+- The App Store, a release of the Android app (its source is in `android/`), and HarmonyOS.
+
+**High-speed boards**
+- Delays in picoseconds with the speed of each layer, nets that go on behind a series part (Xnets), and a
+  length display that follows the pencil.
+- Ready rule sets for USB, PCIe, HDMI, Ethernet, DDR, MIPI and LVDS.
+- Impedance along a track, return path, crosstalk and via stub checks while designing.
+- Loss, reflections (IBIS), S-parameters and eye diagrams.
+
+**Routing and rules**
+- Pushing vias and track ends aside, and pushing while dragging.
+- Starting a differential pair in the middle of a track.
+- Clearance rules of `.kicad_dru` files.
+
+**Simulation and antennas**
+- Circuit simulation with ngspice.
+- Voltage drop with the way back through ground and with parts in between.
+- Antenna calculation on the graphics processor, more kinds of antennas, antennas together with the copper
+  and the case of the real board, and filters.
+
+**A door for AI assistants**
+- An MCP server that lets an assistant read and draw boards. It is unfinished, on the branch `phase-mcp`.
+
+**Files and editing**
+- Pictures on boards, KiCad 5 schematics (`.sch`), and placing footprints on KiCad 11 boards.
+- An editor for drawing sheets (`.kicad_wks`), and drawing sheets embedded in a project.
+- Sheet boxes resized by dragging, bus aliases, and net class colours in schematics.
+- Eagle: filled copper areas and libraries (`.lbr`).
+- True round surfaces in STEP output, and smooth 3D on very large boards.
+- Version history with Git and a visual comparison of two versions.
 
 ## Licence
 
