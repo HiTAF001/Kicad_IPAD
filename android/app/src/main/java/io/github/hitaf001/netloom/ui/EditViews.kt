@@ -1595,7 +1595,7 @@ fun RouteToolBar(
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .widthIn(max = 320.dp)

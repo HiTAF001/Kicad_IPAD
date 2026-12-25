@@ -35,14 +35,14 @@ struct RouteToolBar: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
                 tools
-                hint
+                hint(maxWidth: 320)
             }
 
             VStack(alignment: .leading, spacing: 0) {
                 ToolRow(spacing: 10) { tools }
 
                 if store.routeHint != nil {
-                    hint
+                    hint(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 }
             }
@@ -53,14 +53,15 @@ struct RouteToolBar: View {
         .padding(.horizontal, 8)
     }
 
+    /// The lengths of a pair take two lines: the difference stands at their end.
     @ViewBuilder
-    private var hint: some View {
+    private func hint(maxWidth: CGFloat) -> some View {
         if let hint = store.routeHint {
             Text(hint)
                 .font(.footnote)
                 .foregroundStyle(store.routeHintIsProblem ? Color.red : Color.secondary)
-                .lineLimit(1)
-                .frame(maxWidth: 320, alignment: .leading)
+                .lineLimit(2)
+                .frame(maxWidth: maxWidth, alignment: .leading)
         }
     }
 
