@@ -1,0 +1,196 @@
+TAP start: New project: works
+TAP start: cancel the new project: works
+TAP start: New part: works
+TAP start: cancel the new part: works
+TAP start: Projects and locations: works
+TAP start: close the locations: works
+TAP start: Help: works
+TAP start: close the help: works
+TAP start: Calculators: works
+TAP start: a calculator: works
+TAP start: back to the calculators: works
+TAP start: close the calculators: works
+TAP start: sample: works
+TAP start: Start screen: works
+TAP one window: windows: 1
+TAP board: search: works
+TAP board: close the search: works
+TAP board: Layers: works
+TAP board: close the layers: works
+TAP board: More for Info: works
+TAP board: Info: works
+TAP board: Info closes
+TAP board: More for Design check: works
+TAP board: Design check: works
+TAP board: Design check closes
+TAP board: More for Fabrication files: works
+TAP board: Fabrication files: works
+TAP board: Fabrication files closes
+TAP board: More for PDF output: works
+TAP board: PDF output: works
+TAP board: PDF output closes
+TAP board: More for 3D model (STEP): works
+TAP board: 3D model (STEP): works
+TAP board: 3D model (STEP) closes
+TAP board: More for Impedance: works
+TAP board: Impedance: works
+TAP board: Impedance closes
+TAP board: More for Board setup: works
+TAP board: Board setup: works
+TAP board: Board setup closes
+TAP board: More for Project in one file: works
+TAP board: Project in one file: works
+TAP board: Project in one file closes
+TAP board: More for Measure: works
+TAP board: Measure: works
+TAP board: Close measurement: works
+TAP board: More for Full screen: works
+TAP board: Full screen: works
+TAP board: Exit full screen: works
+TAP 3d: More for 3D view: works
+TAP 3d: 3D view: works
+TAP 3d: View from bottom: works
+TAP 3d: View from top: works
+TAP 3d: View at an angle: works
+TAP 3d: Fit: works
+TAP 3d: search over 3d: works
+TAP 3d: close the search over 3d: works
+TAP 3d: layers over 3d: works
+TAP 3d: close the layers over 3d: works
+TAP 3d: Close the 3D view: works
+TAP board tools: a long press only tells its name
+TAP board tools: undo: works
+TAP board tools: redo: works
+TAP board tools: Reference and value: works
+TAP board tools: cancel the fields: works
+TAP board tools: Flip to the other side: works
+TAP board tools: delete: works
+::warning title=Tap::board tools: Draw tracks: the first tap was lost
+TAP board tools: Stop drawing tracks: works
+TAP board tools: Draw zone: works
+TAP board tools: Stop drawing zone: works
+TAP board tools: Select several items: works
+TAP board tools: Stop selecting several items: works
+TAP board tools: Text: works
+TAP board tools: cancel the text: works
+TAP board tools: Shape: works
+TAP board tools: Rectangle: works
+TAP board tools: cancel the shape: works
+TAP board tools: Board outline: works
+TAP board tools: cancel the outline: works
+TAP board tools: Add footprint: works
+TAP board tools: place a footprint: works
+TAP board tools: Finish editing: works
+TAP tune length: Side: works
+TAP tune length: meanders on one side: works
+TAP tune length: Same length as…: works
+TAP tune length: close the nets: works
+TAP tune length: apply the meanders: works
+TAP tune length: undo the meanders: works
+TAP picture: Place on the board: works
+TAP voltage drop: Calculate: works
+TAP voltage drop: Current density: works
+TAP voltage drop: Change values: works
+TAP voltage drop: close the values: works
+TAP voltage drop: take the map off: works
+TAP schematic tools: undo: works
+TAP schematic tools: redo: works
+TAP schematic tools: Add: works
+TAP schematic tools: Add symbol: works
+TAP schematic tools: place a symbol: works
+TAP schematic tools: Add: works
+TAP schematic tools: Add label: works
+TAP schematic tools: stop the label: works
+TAP schematic tools: Annotate: works
+TAP schematic tools: cancel the numbers: works
+TAP schematic tools: Finish editing: works
+TAP schematic tools: More for Electrical Rules Check: works
+TAP schematic tools: Electrical Rules Check: works
+TAP schematic tools: back to More: works
+TAP schematic tools: More for Bill of materials: works
+TAP schematic tools: Bill of materials: works
+TAP schematic tools: back to More: works
+TAP schematic tools: More for Board: works
+TAP schematic tools: to the board: works
+TAP sheet: Add: works
+TAP sheet: Add sheet: works
+TAP sheet: add the sheet: works
+TAP sheet: Rename: works
+TAP sheet: save the new name: works
+TAP sheet: Open sheet: works
+TAP sheet: Parent sheet: works
+TAP bus: Take nets out: works
+TAP bus: choose a net: works
+TAP bus: take it out: works
+TAP bus: Add: works
+TAP bus: Draw bus: works
+TAP bus: stop the bus: works
+TAP page: turn the page: works
+TAP page: apply the page: works
+the screen cannot be read: Killed
+TAP folder: Documents: by its place (0 names)
+TAP folder: sheettest: read (10 names)
+TAP folder: Use this folder: read (18 names)
+TAP folder: Allow: read (4 names)
+TAP folder: Edit: works
+TAP folder: Add: works
+TAP folder: Add sheet: works
+TAP folder: add the sheet: works
+TAP folder: the save menu: works
+TAP folder: saved in place
+TAP folder: files: Power.kicad_sch pic_programmer.kicad_sch pic_sockets.kicad_sch
+TAP folder: the root names the new file
+TAP folder: the new file is a schematic
+TAP folder: the other sheet is as it was
+TAP folder: More for Update PCB from schematic: works
+TAP folder: Update PCB from schematic: works
+TAP folder: Continue: works
+TAP folder: put the parts on the board: works
+TAP folder: the save menu: works
+TAP folder: the board is saved in place
+TAP folder: files: Power.kicad_sch pic_programmer.kicad_pcb pic_programmer.kicad_sch pic_sockets.kicad_sch; 58 parts on the board
+TAP empty footprint: New part: works
+TAP empty footprint: Empty footprint: works
+TAP empty footprint: Pad: works
+TAP empty footprint: Pad: drawn
+TAP empty footprint: leave: works
+TAP empty footprint: Continue without saving: works
+TAP empty symbol: New part: works
+TAP empty symbol: Empty symbol: works
+TAP empty symbol: Pin: works
+TAP empty symbol: Pin: drawn
+TAP empty symbol: leave: works
+TAP empty symbol: Continue without saving: works
+TAP new project: New project: works
+TAP new project: Create: works
+TAP new project: Add symbol: works
+TAP new project: Search symbols: the buttons stay on the screen (176)
+TAP new project: place D1: works
+TAP new project: Choose footprint: works
+TAP new project: Choose from library: works
+TAP new project: Search footprints: the buttons stay on the screen (176)
+TAP new project: take the footprint: works
+TAP new project: apply the footprint: works
+TAP new project: Add: works
+TAP new project: a second symbol: works
+TAP new project: place D2: works
+TAP new project: Choose footprint: works
+TAP new project: Choose from library: works
+TAP new project: take the footprint: works
+TAP new project: apply the footprint: works
+TAP new project: close the card: works
+TAP new project: Draw wire: works
+TAP new project: a wire from pin to pin: works
+TAP new project: stop the wire: works
+TAP new project: More for Update PCB from schematic: works
+TAP new project: Update PCB from schematic: works
+TAP new project: Continue: works
+TAP new project: the two parts are joined: True
+TAP new project: put the parts on the board: works
+TAP new project: More for Fabrication files: works
+TAP new project: Fabrication files: works
+TAP recovery: Restore: works
+TAP recovery: 1 offered
+TAP recovery: delete the unsaved work: works
+TAP recovery: deleted
+TAP 0 failures
