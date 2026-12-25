@@ -1707,6 +1707,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
                         tolerance = 0.3,
                         snapRadius = 1.0,
                         project = projectRules,
+                        designRules = designRulesText,
                     )?.use { it.canCommit } == true
                     if (ok) {
                         chosen = points
@@ -7302,6 +7303,7 @@ class BoardViewModel(application: Application) : AndroidViewModel(application) {
             tolerance = tolerance,
             snapRadius = snapRadius,
             project = projectRules,
+            designRules = designRulesText,
         )
         updateRouteHint(board, preview)
         return preview

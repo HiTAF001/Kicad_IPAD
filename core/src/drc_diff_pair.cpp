@@ -1070,7 +1070,25 @@ private:
 
     bool leavesPad( const Pad& aPad, const Item& it ) const
     {
-        return PadContains( aPad, itemStart( it ), 0.0 ) != PadContains( aPad, itemEnd( it ), 0.0 );
+        // a point right on the outline: KiCad has it outside at a right or top edge, inside at a left or bottom
+        // one, and outside at a round end (a polygon within the curve)
+        auto inside = [&]( const Pt& aPt )
+        {
+            const PadGeom& g = aPad.geom;
+            const double   sx = std::fabs( g.size.x ), sy = std::fabs( g.size.y ), middle = std::fabs( sx - sy ) / 2;
+
+            if( g.shape == PadShape::CIRCLE || g.shape == PadShape::OVAL )
+            {
+                const Pt q = RotatePt( aPt - aPad.pos, -aPad.angle ) - g.offset;
+
+                if( g.shape == PadShape::CIRCLE || std::fabs( sx > sy ? q.x : q.y ) >= middle )
+                    return PadContains( aPad, aPt, -2e-6 );
+            }
+
+            return PadContains( aPad, Pt( aPt.x + 2e-7, aPt.y - 2e-7 ), 0.0 );
+        };
+
+        return inside( itemStart( it ) ) != inside( itemEnd( it ) );
     }
 
     /// Is there copper on the line between the two coupled parts (other than the exceptions)?

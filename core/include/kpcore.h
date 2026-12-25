@@ -486,8 +486,10 @@ kp_route* kp_route_build( kp_board* board, const float* xy, int32_t point_count,
 kp_route* kp_route_build_pair( kp_board* board, const float* xy, int32_t point_count, int32_t slot, double width,
                                double gap, double tolerance, double snap_radius, double via_size, double via_drill,
                                double clearance, int32_t shove );
-/** The project's design rules (.kicad_pro text, NULL = none) for the two above; the board keeps them. */
-void         kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length );
+/** The project's design rules for the two above (.kicad_pro and .kicad_dru texts, NULL = none); the board
+ *  keeps them. A size the custom rules ask for (opt) comes before that of the net class. */
+void         kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length, const char* dru,
+                                 size_t dru_length );
 void         kp_route_free( kp_route* route );
 void         kp_route_get_info( const kp_route* route, kp_route_info* out );
 const char*  kp_route_message( const kp_route* route ); /**< empty if none */

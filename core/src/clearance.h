@@ -40,6 +40,12 @@ public:
     /// Between tracks and vias, which ask for nothing themselves.
     double BetweenNets( int aA, int aB ) const;
 
+    /// The other net of a differential pair (0 = the net is of none).
+    int PartnerOf( int aNet ) const
+    {
+        return aNet > 0 && aNet < (int) m_partner.size() ? m_partner[(size_t) aNet] : 0;
+    }
+
     /// No two items keep more than this.
     double Largest() const { return m_largest; }
 

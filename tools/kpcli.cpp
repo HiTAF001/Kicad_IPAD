@@ -1823,7 +1823,7 @@ static int cmdEdit( int argc, char** argv )
             // route LAYER WIDTH N x0 y0 ... (pencil stroke, N points), committed unless blocked
             // shove LAYER WIDTH CLEARANCE N x0 y0 ... (the same, pushing other nets' tracks aside)
             // pair LAYER WIDTH GAP CLEARANCE N x0 y0 ... (both tracks of a pair, pushing too)
-            // width (and via; route: and clearance) and gap 0, clearance -1: those of the net classes in the .kicad_pro next to the board
+            // width (and via; route: and clearance) and gap 0, clearance -1: those of the .kicad_dru and .kicad_pro next to the board
             bool        pair = op == "pair";
             bool        push = op == "shove" || pair;
             const char* layerName = argv[i];
@@ -1848,12 +1848,15 @@ static int cmdEdit( int argc, char** argv )
 
             const int32_t points = (int32_t) xy.size() / 2;
 
-            std::string pro, path = inPath;
+            std::string pro, dru, path = inPath;
 
             if( path.size() > 10 && path.compare( path.size() - 10, 10, ".kicad_pcb" ) == 0 )
+            {
                 readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_pro" ).c_str(), pro );
+                readFile( ( path.substr( 0, path.size() - 10 ) + ".kicad_dru" ).c_str(), dru );
+            }
 
-            kp_board_set_rules( b, pro.empty() ? nullptr : pro.data(), pro.size() );
+            kp_board_set_rules( b, pro.empty() ? nullptr : pro.data(), pro.size(), dru.data(), dru.size() );
 
             const double via = width > 0 ? 0.6 : 0.0;
             kp_route*    r = pair ? kp_route_build_pair( b, xy.data(), points, slot, width, gap, 0.3, 0.5, via, 0.3,

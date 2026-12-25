@@ -1046,7 +1046,8 @@ final class BoardStore: ObservableObject {
                     let points = stroke(dx, dy)
 
                     if let preview = board.buildRoute(points: points, settings: routeSettings, tolerance: 0.3,
-                                                      snapRadius: 1.0, project: projectRules),
+                                                      snapRadius: 1.0, project: projectRules,
+                                                      designRules: designRulesText),
                        preview.canCommit {
                         chosen = points
                         break
@@ -3014,7 +3015,8 @@ final class BoardStore: ObservableObject {
         guard drawTool, let board, !isRebuilding, routeSettings.slot >= 0 else { return nil }
 
         let preview = board.buildRoute(points: points, settings: routeSettings, tolerance: tolerance,
-                                       snapRadius: snapRadius, project: projectRules)
+                                       snapRadius: snapRadius, project: projectRules,
+                                       designRules: designRulesText)
         updateRouteHint(preview)
         return preview
     }

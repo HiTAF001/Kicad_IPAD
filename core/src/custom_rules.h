@@ -69,7 +69,7 @@ struct RuleLimits
 {
     double min = -1.0;   ///< mm, < 0 = none
     double max = -1.0;
-    double opt = -1.0;   ///< of the last rule that matches
+    double opt = -1.0;
 };
 
 class CustomRules
@@ -86,7 +86,8 @@ public:
 
     bool Empty() const;
 
-    /// The limits of aType for the item, merged from the matching rules (see above). Returns
+    /// The limits of aType for the item, merged from the matching rules (see above; opt too: the
+    /// last one that gives it). Returns
     /// the index of the last matching rule, -1 if none matches (aLimits then has neither).
     /// With aOther (two items, as KiCad's pair checks), a condition holds if it holds for
     /// either item.

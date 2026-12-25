@@ -439,9 +439,9 @@ object NativeCore {
         shove: Boolean,
     ): Long
 
-    /** The `.kicad_pro` that [routeBuild] and [routeBuildPair] take sizes and clearances from. */
+    /** The `.kicad_pro` and `.kicad_dru` that [routeBuild] and [routeBuildPair] take sizes and clearances from. */
     @JvmStatic
-    external fun boardSetRules(board: Long, project: ByteArray?)
+    external fun boardSetRules(board: Long, project: ByteArray?, custom: ByteArray?)
 
     @JvmStatic
     external fun routeFree(route: Long)

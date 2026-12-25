@@ -135,7 +135,7 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
   kendi "çok yakın" uyarısı dışında yeni ihlal ya da kopukluk olmamalı. `--classes 60 --seed 7`: netleri
   farklı net sınıflarında (açıklık, genişlik, via) ve pad'leri kendi açıklığında olan rastgele kartlarda
   her şey sınıftan (genişlik 0, açıklık -1), yarısı itmeden: temiz denen rotada KiCad ihlal bulmamalı,
-  "çok yakın" denende bulmalı (2026-12-25: 120 kart, 0 fark). `--fixture samples/calc/shove`
+  "çok yakın" denende bulmalı; kartların yarısında `.kicad_dru` boyut kuralları da var. `--fixture samples/calc/shove`
   ctest fikstürlerini yazar. KiCad'in python.exe'siyle.
 - `sch_add_symbol.py` — şemaya sembol: KiCad 10 kütüphanesinden rastgele (ya da `--all` hepsi) sembolleri
   boş sayfalara `kpcli schedit ... symbol` ile koyar; KiCad 10 ERC'sinde `lib_symbol_mismatch` yok mu (önce
@@ -183,7 +183,8 @@ Yollar `NETLOOM_WORK` ortam değişkeniyle verilir (KiCad deposu klonu, kicad-cl
 - `dp_drc_check.py` — YH1: diferansiyel çift DRC'si (aralık, bağlanmamış uzunluk, çiftin iki neti
   arası açıklık) KiCad 10 DRC'siyle ihlal ihlal: sentetik kartta 16 çift / 15 kural durumu (2026-12-11:
   15/15), `--demos` KiCad'in 10 çiftli demo kartı (kendi kurallarıyla), `--demos --tight` aynı kartlar
-  sıkı çift kuralıyla (3189 ihlal, hepsi aynı), `--reuse` KiCad'in önceki raporunu kullanır (Jetson
+  sıkı çift kuralıyla (3189 ihlal, hepsi aynı), `--only edges` tam pad kenarında biten pistler (160
+  durum, hepsi aynı), `--reuse` KiCad'in önceki raporunu kullanır (Jetson
   kartında KiCad DRC'si ~10 dk), `--fixture samples/calc/dp` ctest fikstürünü yazar. KiCad'in
   python.exe'siyle; betik wx günlüğünü stderr'e yönlendirir (yoksa pcbnew eksik yazı tipi uyarısını
   görünmez bir pencerede bekler ve `LoadBoard` takılır).
@@ -605,8 +606,10 @@ Fatih'in yönü: Allegro denkliği = yüksek hızlı kart tasarımı; plan ve du
   (varsayılan açık), önizlemede itilen pistler turuncu, ipucunda sayısı. Oracle `shove_check.py`.
 - Açıklık (2026-12-25): `clearance.*` (`ClearanceRules`) = DRC'nin açıklık hesabı (iki sınıfın büyüğü,
   pad / footprint'in kendisininki, çift aralığı, kartın en azı); DRC, kalem, çift ve itme aynı kodu
-  kullanır. `kp_route_build`: genişlik / via 0 = net sınıfından, açıklık < 0 = kurallardan
-  (`kp_board_set_rules`); uygulamalarda varsayılan "Net sınıfından".
+  kullanır. `kp_route_build`: genişlik / via 0, açıklık < 0 = kurallardan (`kp_board_set_rules`:
+  `.kicad_pro` + `.kicad_dru`); uygulamalarda varsayılan "Net sınıfından". Boyut (`ResolveSizes`, KiCad'in
+  sırası): son uyan kuralın `opt` değeri (hedef empedans), yoksa sınıf (netin çifti varsa çift
+  genişliği, tek pistte de), en az kartın en küçüğü. KiCad 10'un "tuning profile" genişlikleri yok.
 - Kalan: itmede via'ları ve pist uçlarını taşımak.
 
 ### Bakır dolgu ve bölgeler (`phase-library`, 2026-12-21)
@@ -764,9 +767,7 @@ geri ile çıkılır; girerken bölge/pist çizimi ve ölçüm iptal olur. iPad'
   via sayısı kuralları uygulanıyor (uzunlukta ps birimi yok); clearance ve (çift kuralları dışında) B.
   koşulları uygulanmıyor (DRC notunda listelenir). KiCad'de son uyan kural kazanır: bir net sınıfında ya
   bütün netler arası ya da çift içi fark sınırı olur, ikisi birden olmaz.
-- Kalemle çift çizme pad, via ya da pist uçlarına bağlanır, pistin ortasına bağlanmaz. Kalem
-  genişliği net sınıfından alır; `.kicad_dru`'daki `track_width` kuralının `opt` değerini (hedef empedans)
-  KiCad gibi kullanmaz.
+- Kalemle çift çizme pad, via ya da pist uçlarına bağlanır, pistin ortasına bağlanmaz.
   Gerber'de eski (deprecated) görüntü komutları yok.
 - Şemaya yeni sembol KiCad 8–10 dosyalarında (KiCad 7 sayfası önce KiCad 8+ ile bir kez kaydedilmeli);
   kullanıcının kendi `.kicad_sym` klasörü uygulamalarda henüz seçilemiyor.

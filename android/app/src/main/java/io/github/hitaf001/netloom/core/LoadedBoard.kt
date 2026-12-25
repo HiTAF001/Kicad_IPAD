@@ -687,11 +687,12 @@ class LoadedBoard private constructor(
 
     /** The project the core has for the sizes of a drawn pair. */
     private var routeRules: ByteArray? = null
+    private var routeCustom: ByteArray? = null
     private var routeRulesSet = false
 
     /**
      * The clean track for a stroke, or both tracks of a pair. Clearances, and the sizes [settings] leaves open,
-     * are those of the net classes in [project].
+     * are those of the custom rules in [designRules] and the net classes in [project].
      */
     fun buildRoute(
         points: List<PointD>,
@@ -699,6 +700,7 @@ class LoadedBoard private constructor(
         tolerance: Double,
         snapRadius: Double,
         project: ByteArray?,
+        designRules: ByteArray?,
     ): RoutePreview? {
         if (points.size < 2) return null
         val xy = FloatArray(points.size * 2)
@@ -708,9 +710,10 @@ class LoadedBoard private constructor(
         }
 
         val ptr = withHandleOrNull { h ->
-            if (!routeRulesSet || routeRules !== project) {
-                NativeCore.boardSetRules(h, project)
+            if (!routeRulesSet || routeRules !== project || routeCustom !== designRules) {
+                NativeCore.boardSetRules(h, project, designRules)
                 routeRules = project
+                routeCustom = designRules
                 routeRulesSet = true
             }
             if (settings.pair) {

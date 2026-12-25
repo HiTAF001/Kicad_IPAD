@@ -1043,7 +1043,7 @@ static int32_t EditBoard( kp_doc* aDoc, kp_board* aBoard, char* aError, size_t a
         else // both tracks of a pair, with its net class sizes half of the time
         {
             const bool own = Chance( 2 );
-            kp_board_set_rules( aBoard, nullptr, 0 );
+            kp_board_set_rules( aBoard, nullptr, 0, nullptr, 0 );
             route = kp_route_build_pair( aBoard, path, 3, slot, own ? 0 : 0.2, own ? 0 : Size(), 0.2, 4, 0.8, 0.4,
                                          own ? -1 : 0.2, push );
         }

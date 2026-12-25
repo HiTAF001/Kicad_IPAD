@@ -377,12 +377,13 @@ JNI_FN( jlong, routeBuildPair )( JNIEnv* aEnv, jclass, jlong aBoard, jfloatArray
 }
 
 
-JNI_FN( void, boardSetRules )( JNIEnv* aEnv, jclass, jlong aBoard, jbyteArray aProject )
+JNI_FN( void, boardSetRules )( JNIEnv* aEnv, jclass, jlong aBoard, jbyteArray aProject, jbyteArray aCustom )
 {
-    ByteView project( aEnv, aProject );
+    ByteView project( aEnv, aProject ), custom( aEnv, aCustom );
 
     if( kp_board* b = boardPtr( aBoard ) )
-        kp_board_set_rules( b, project.size() > 0 ? project.data() : nullptr, project.size() );
+        kp_board_set_rules( b, project.size() > 0 ? project.data() : nullptr, project.size(),
+                            custom.size() > 0 ? custom.data() : nullptr, custom.size() );
 }
 
 

@@ -404,6 +404,16 @@ final class ScreenTests: NetloomTests {
                              ("Select several items", "Stop selecting several items")] {
             if tap(button(tool), tool, brings: button(stop)) {
                 inside(tool, out)
+
+                if tool == "Draw tracks" {
+                    for size in ["Track width", "Via diameter and hole"] {
+                        if tap(button(size), size, brings: button("From the net class")) {
+                            button("From the net class").tap()
+                            sleep(1)
+                        }
+                    }
+                }
+
                 tap(button(stop), stop, brings: button(tool))
             }
         }

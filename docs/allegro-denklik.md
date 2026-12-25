@@ -195,10 +195,11 @@ Her aşama bir sürüm; oracle'lı test, 11 dil, CI ekran görüntüsü.
      yok (yönlendiricinin kendi "çok yakın" uyarısı verdiği 15 rota kendi netindeki yakınlık için
      muaf). ctest `shove_cascade` (3 çizgi itilir, geri al bayt bayt), `shove_refused`.
      Açıklık, pist genişliği ve via net sınıfından (2026-12-25, `clearance.*`, DRC ile ortak): karşı
-     netin sınıfı ve pad'in kendi açıklığı da sayılır. `--classes`: farklı sınıflı 120 rastgele kart,
-     KiCad 10 ile 0 fark. ctest `route_classes`, `shove_classes`.
-     Henüz yok: via ve pist uçlarını itmek, `.kicad_dru`'daki `opt` genişliği,
-     sürüklerken itme (KiCad'in "walkaround" / "highlight collisions" kipleri).
+     netin sınıfı ve pad'in kendi açıklığı da sayılır. `.kicad_dru`'daki `track_width`, `via_diameter`,
+     `hole_size` ve `diff_pair_gap` kurallarının `opt` değeri (hedef empedans) sınıftan önce gelir.
+     `--classes`: farklı sınıflı, yarısı kurallı rastgele kartlarda KiCad 10 denetimiyle karşılaştırır.
+     ctest `route_classes`, `shove_classes`, `pair_ruled`, `pair_one_track`.
+     Henüz yok: via ve pist uçlarını itmek, sürüklerken itme (KiCad'in "walkaround" / "highlight collisions" kipleri).
    - Kalemle çift çizme (2026-12-24, `pair_route.*`): çizgi çiftin ortasıdır, iki iz sınıfın genişliği
      ve aralığıyla birlikte gider, köşelerde aralık korunur, katman değişince iki via. Uçları pad, via ya
      da pist uçlarıdır (pistin ortasına bağlanmaz). Oracle `pair_route_check.py`: 24 kart, 288 çift, KiCad

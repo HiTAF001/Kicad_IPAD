@@ -678,6 +678,15 @@ add_test( NAME pair_class # width, gap and clearance of the pair's net class
                   pair F.Cu 0 0 -1 4 5 10 25 10 40 20 40 30 )
 set_tests_properties( pair_class PROPERTIES PASS_REGULAR_EXPRESSION
                       "start=pad end=pad .*shorts=0 close=0 .*pair USB_N . USB_P w=0.15 gap=0.18: .*commit: ok.*unconnected 2 -> 0" )
+add_test( NAME pair_ruled # ... and what the .kicad_dru wants comes before the class
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/ruled.kicad_pcb ${CMAKE_BINARY_DIR}/pair_ruled.kicad_pcb
+                  pair F.Cu 0 0 -1 4 5 10 25 10 40 20 40 30 )
+set_tests_properties( pair_ruled PROPERTIES PASS_REGULAR_EXPRESSION
+                      "shorts=0 close=0 .*pair USB_N . USB_P w=0.22 gap=0.3: .*commit: ok.*unconnected 2 -> 0" )
+add_test( NAME pair_one_track # one track of a pair is as wide as the two together would be
+          COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/corner.kicad_pcb ${CMAKE_BINARY_DIR}/pair_one.kicad_pcb
+                  route F.Cu 0 2 5 10.5 15 10.5 )
+set_tests_properties( pair_one_track PROPERTIES PASS_REGULAR_EXPRESSION "w=0.15: ok=1 .*start=pad .*commit: ok" )
 add_test( NAME pair_crossed
           COMMAND kpcli edit ${CMAKE_SOURCE_DIR}/samples/calc/pair/crossed.kicad_pcb ${CMAKE_BINARY_DIR}/pair_crossed.kicad_pcb
                   pair F.Cu 0.2 0.15 0.2 4 5 10 25 10 40 20 40 30 )

@@ -18,9 +18,10 @@ leave KiCad's DRC with no new clearance, short or crossing violations and as man
 as the original board. The clearance given to the router is the largest net class clearance.
 
 --classes N: N random boards whose nets have net classes of different clearances, track widths and
-vias (and pads with a clearance of their own), drawn with width 0 and clearance -1: everything from
-the net classes; every other one without pushing. A route the router finds no fault with must have none in KiCad's DRC, one it marks
-as too close must have some, and the new tracks and vias are as wide as the class says.
+vias (and pads with a clearance of their own), half of them with custom rules for the sizes, drawn
+with width 0 and clearance -1: everything from the rules; every other one without pushing. A route
+the router finds no fault with must have none in KiCad's DRC, one it marks as too close must have
+some, and the new tracks and vias are as wide as the rules say.
 
 Run with KiCad's python.exe (pcbnew):
 
@@ -54,6 +55,7 @@ DEMOS = [ "pic_programmer/pic_programmer.kicad_pcb", "video/video.kicad_pcb",
           "kit-dev-coldfire-xilinx_5213/kit-dev-coldfire-xilinx_5213.kicad_pcb", "StickHub/StickHub.kicad_pcb",
           "interf_u/interf_u.kicad_pcb" ]
 BAD = ( "clearance", "shorting_items", "tracks_crossing" )
+SIZES = ( "track_width", "via_diameter", "drill_out_of_range" )
 W, CLR = 0.25, 0.2
 
 
@@ -232,16 +234,17 @@ CASES = {
 
 # ---- KiCad and kpcli -------------------------------------------------------------------------
 
-def kicad_drc( pcb ):
+def kicad_drc( pcb, types=BAD ):
     rep = pcb + ".drc.json"
     # zones refilled: a fill computed around the old tracks is not the route's problem
-    subprocess.run( [ KICAD_CLI, "pcb", "drc", "--format", "json", "--severity-all", "--units", "mm", "--refill-zones",
+    subprocess.run( [ KICAD_CLI, "pcb", "drc", "--format", "json", "--severity-all", "--all-track-errors", "--units",
+                      "mm", "--refill-zones",
                       "--output", rep, pcb ], capture_output=True, cwd=os.path.dirname( pcb ) )
 
     with open( rep, encoding="utf-8" ) as f:
         d = json.load( f )
 
-    bad = [ v for v in d["violations"] if not v.get( "excluded" ) and v["type"] in BAD ]
+    bad = [ v for v in d["violations"] if not v.get( "excluded" ) and v["type"] in types ]
     return collections.Counter( v["type"] for v in bad ), bad, len( d.get( "unconnected_items", [] ) )
 
 
@@ -373,6 +376,27 @@ def class_board( rng, path ):
                0.8, 0.8, rng.choice( ( 0, 0, 0.05, 0.5 ) ) )
 
     g.save( path, classes, patterns )
+    dru = path[:-10] + ".kicad_dru"
+
+    if os.path.exists( dru ):
+        os.remove( dru )
+
+    # custom rules: limits the class sizes may break, and the size to draw with (of the last rule that says one)
+    if rng.random() < 0.5:
+        width, via = rng.choice( ( 0.18, 0.25, 0.35 ) ), rng.choice( ( 0.7, 0.8 ) )
+        text = "(version 1)\n"
+        text += f"(rule first (condition \"A.NetName == 'A'\") (constraint track_width (opt 0.6mm)))\n"
+        text += ( f"(rule width (layer F.Cu) (condition \"A.NetName == 'A'\") (constraint track_width "
+                  f"(min {width - 0.02:.2f}mm) (opt {width}mm) (max {width + 0.02:.2f}mm)))\n" )
+        text += f"(rule other (condition \"A.NetName == 'B*'\") (constraint track_width (opt 0.9mm)))\n"
+        text += ( f"(rule via (condition \"A.Type == 'Via' && A.NetName == 'A'\") (constraint via_diameter "
+                  f"(min {via - 0.02:.2f}mm) (opt {via}mm)) (constraint hole_size (opt 0.35mm) (max 0.4mm)))\n" )
+        text += f"(rule last (condition \"A.NetName == 'A'\") (constraint track_width (max {width + 0.01:.2f}mm)))\n"
+        mine = { **mine, "track_width": width, "via_diameter": via, "via_drill": 0.35 }
+
+        with open( dru, "w", encoding="utf-8" ) as f:
+            f.write( text )
+
     bend = rng.uniform( -0.6, 0.6 )
     return mine, [ ( 2, 10 ), ( 15, 10 ), ( 20, 10 + bend ), ( 30, 10 + bend ), ( 35, 10 ), ( 48, 10 ) ], other_layer
 
@@ -380,6 +404,13 @@ def class_board( rng, path ):
 def class_case( kpcli, work, name, push, mine, stroke, other_layer ):
     src, dst = os.path.join( work, name + ".kicad_pcb" ), os.path.join( work, name + "_out.kicad_pcb" )
     shutil.copy( src[:-10] + ".kicad_pro", dst[:-10] + ".kicad_pro" )
+
+    if os.path.exists( dst[:-10] + ".kicad_dru" ):
+        os.remove( dst[:-10] + ".kicad_dru" )
+
+    if os.path.exists( src[:-10] + ".kicad_dru" ):
+        shutil.copy( src[:-10] + ".kicad_dru", dst[:-10] + ".kicad_dru" )
+
     committed, pushed, out = shove( kpcli, src, dst, "F.Cu", stroke, 0, -1, push )
 
     if not committed:
@@ -387,12 +418,14 @@ def class_case( kpcli, work, name, push, mine, stroke, other_layer ):
 
     close = "close=1" in out
     old, new = ( set( re.findall( r'\(uuid "([^"]+)"\)', open( p, encoding="utf-8" ).read() ) ) for p in ( src, dst ) )
-    before, bad0, u0 = kicad_drc( src )
-    after, bad, u1 = kicad_drc( dst )
+    before, bad0, u0 = kicad_drc( src, BAD + SIZES )
+    after, bad, u1 = kicad_drc( dst, BAD + SIZES )
     known = { frozenset( i["uuid"] for i in v["items"] ) for v in bad0 }
     fresh = [ v for v in bad if frozenset( i["uuid"] for i in v["items"] ) not in known
               and any( i["uuid"] not in old for i in v["items"] ) ]
-    problems = []
+    sizes = [ v for v in fresh if v["type"] in SIZES ]
+    fresh = [ v for v in fresh if v["type"] not in SIZES ]
+    problems = [ f"KiCad does not take the sizes: {describe( sizes )}" ] if sizes else []
 
     if fresh and not close:
         problems.append( f"KiCad finds {len( fresh )} the router did not: {describe( fresh )}" )
@@ -412,7 +445,10 @@ def class_case( kpcli, work, name, push, mine, stroke, other_layer ):
         want = mine["track_width"] if kind == "segment" else mine["via_diameter"]
 
         if abs( size - want ) > 1e-6:
-            problems.append( f"new {kind} is {size}, the class says {want}" )
+            problems.append( f"new {kind} is {size}, the rules say {want}" )
+
+        if kind == "via" and f'(drill {mine["via_drill"]:g})' not in body:
+            problems.append( f"the new via's hole is not {mine['via_drill']}" )
 
     if other_layer and not any( k == "via" for k, _ in fresh_items ):
         problems.append( "no via to the other layer" )

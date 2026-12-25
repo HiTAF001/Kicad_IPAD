@@ -767,7 +767,7 @@ int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLi
     int winner = -1;
     aLimits = RuleLimits();
 
-    for( int i = (int) m->rules.size() - 1; i >= 0 && ( aLimits.min < 0 || aLimits.max < 0 ); --i )
+    for( int i = (int) m->rules.size() - 1; i >= 0 && ( aLimits.min < 0 || aLimits.max < 0 || aLimits.opt < 0 ); --i )
     {
         const Impl::Rule& r = m->rules[(size_t) i];
         auto              k = std::find_if( r.constraints.begin(), r.constraints.end(),
@@ -819,16 +819,16 @@ int CustomRules::Find( RuleConstraint aType, const RuleSubject& aSubject, RuleLi
             continue;
 
         if( winner < 0 )
-        {
             winner = i;
-            aLimits.opt = k->limits.opt;
-        }
 
         if( aLimits.min < 0 )
             aLimits.min = k->limits.min;
 
         if( aLimits.max < 0 )
             aLimits.max = k->limits.max;
+
+        if( aLimits.opt < 0 )
+            aLimits.opt = k->limits.opt;
     }
 
     return winner;

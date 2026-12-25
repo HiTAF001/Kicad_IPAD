@@ -496,6 +496,11 @@ def pairs():
 
     tap("Draw both tracks of a pair", "Track width", "one track again")
 
+    for size, choice in [("Track width", "0.3 mm"), ("Via diameter and hole", "0.8 / 0.4 mm")]:
+        if tap(size, "From the net class"):
+            picture(size.split()[0].lower() + "-sizes")
+            tap(choice, size, "choose " + choice)
+
     start("tune pair", *sample("usb-pair", "--es", "demo", "tunepair"), until="New length: 52.500 mm*")
     picture("tune-pair")
 

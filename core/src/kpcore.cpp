@@ -110,18 +110,19 @@ struct kp_board
         return *copper;
     }
 
-    void SetRules( const char* aProject, size_t aLength )
+    void SetRules( kp::DesignRules aRules )
     {
-        std::string note;
         clearance.reset();
-        rules = std::make_unique<kp::DesignRules>( kp::ResolveRules( board, aProject, aLength, note ) );
+        rules = std::make_unique<kp::DesignRules>( std::move( aRules ) );
         clearance = std::make_unique<kp::ClearanceRules>( board, *rules );
     }
 
     kp::RouteRules Rules()
     {
+        std::string note;
+
         if( !clearance )
-            SetRules( nullptr, 0 );
+            SetRules( kp::ResolveRules( board, nullptr, 0, note ) );
 
         return { *rules, *clearance };
     }
@@ -2433,22 +2434,6 @@ extern "C" kp_route* kp_route_build_pair( kp_board* board, const float* xy, int3
 }
 
 
-extern "C" void kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length )
-{
-    if( !board )
-        return;
-
-    try
-    {
-        board->SetRules( project_json, project_length );
-    }
-    catch( ... )
-    {
-        board->clearance.reset();
-    }
-}
-
-
 extern "C" void kp_route_free( kp_route* route )
 {
     delete route;
@@ -2670,6 +2655,24 @@ static kp::DesignRules designRules( const kp_board* board, const char* project_j
     rules.custom = std::move( custom );
     return rules;
 }
+
+extern "C" void kp_board_set_rules( kp_board* board, const char* project_json, size_t project_length, const char* dru,
+                                    size_t dru_length )
+{
+    if( !board )
+        return;
+
+    try
+    {
+        std::string note;
+        board->SetRules( designRules( board, project_json, project_length, dru, dru_length, note ) );
+    }
+    catch( ... )
+    {
+        board->clearance.reset();
+    }
+}
+
 
 extern "C" kp_drc* kp_board_drc( const kp_board* board, const char* project_json, size_t project_length )
 {

@@ -7,11 +7,13 @@
  * version 3 of the License, or (at your option) any later version.
  */
 #include "route.h"
+#include "custom_rules.h"
 #include "i18n.h"
 #include "pick.h"
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_set>
 
 namespace kp
 {
@@ -1005,14 +1007,63 @@ Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPo
 }
 
 
-void ResolveVia( RouteRequest& aRequest, const DesignRules& aRules, int aNet )
+void ResolveSizes( const Board& aBoard, const RouteRules& aRules, int aNet, RouteRequest& aRequest, double* aGap )
 {
-    if( aRequest.viaSize > 0 )
-        return;
+    const DesignRules&  rules = aRules.design;
+    const NetClassRule& nc = rules.ClassOf( aNet );
+    const int           partner = aRules.clearance.PartnerOf( aNet );
+    const std::string&  layer = aBoard.layers[(size_t) aRequest.layer].canonical;
 
-    const NetClassRule& nc = aRules.ClassOf( aNet );
-    aRequest.viaSize = std::max( nc.viaDiameter, aRules.minViaDiameter );
-    aRequest.viaDrill = std::max( nc.viaDrill, aRules.minThroughHole );
+    auto nameOf = [&]( int aOf )
+    { return aOf > 0 && aOf < (int) aBoard.nets.size() ? aBoard.nets[(size_t) aOf] : std::string(); };
+
+    const std::unordered_set<std::string> nets { nameOf( aNet ), nameOf( partner ) };
+
+    auto subject = [&]( const char* aType, int aOf )
+    {
+        RuleSubject s;
+        s.type = aType;
+        s.netName = nameOf( aOf );
+        s.netClass = rules.ClassOf( aOf ).name;
+        s.classes = rules.ClassNames( aOf );
+        s.boardNets = &nets;
+        return s;
+    };
+
+    // what the custom rules want, else what the class says
+    auto wanted = [&]( RuleConstraint aType, const RuleSubject& aItem, const RuleSubject* aOther, double aClass,
+                       double aMinimum )
+    {
+        RuleLimits limits;
+
+        if( rules.custom )
+            rules.custom->Find( aType, aItem, limits, aOther );
+
+        return std::max( limits.opt > 0 ? limits.opt : aClass, aMinimum );
+    };
+
+    RuleSubject track = subject( "Track", aNet ), other = subject( "Track", partner > 0 ? partner : aNet );
+    track.layer = other.layer = layer;
+    track.outerLayer = other.outerLayer = layer == "F.Cu" || layer == "B.Cu";
+    const RuleSubject* second = aGap ? &other : nullptr;
+
+    if( aRequest.width <= 0 )
+        aRequest.width = wanted( RuleConstraint::TRACK_WIDTH, track, second,
+                                 partner > 0 && nc.diffPairWidth > 0 ? nc.diffPairWidth : nc.trackWidth,
+                                 rules.minTrackWidth );
+
+    if( aGap && *aGap <= 0 )
+        *aGap = wanted( RuleConstraint::DIFF_PAIR_GAP, track, second,
+                        nc.diffPairGap > 0 ? nc.diffPairGap : nc.clearance, rules.minClearance );
+
+    if( aRequest.viaSize <= 0 )
+    {
+        RuleSubject via = subject( "Via", aNet );
+        via.layers = { layer };
+        via.plated = true;
+        aRequest.viaSize = wanted( RuleConstraint::VIA_DIAMETER, via, nullptr, nc.viaDiameter, rules.minViaDiameter );
+        aRequest.viaDrill = wanted( RuleConstraint::HOLE_SIZE, via, nullptr, nc.viaDrill, rules.minThroughHole );
+    }
 }
 
 
@@ -1077,10 +1128,7 @@ RouteResult RoutePencil( const Board& b, const CopperIndex& idx, const RouteRequ
 
     R.net = R.start.net > 0 ? R.start.net : R.end.net;
 
-    if( req.width <= 0 )
-        req.width = std::max( aRules.design.ClassOf( R.net ).trackWidth, aRules.design.minTrackWidth );
-
-    ResolveVia( req, aRules.design, R.net );
+    ResolveSizes( b, aRules, R.net, req );
     R.width = req.width;
 
     const ClearanceRules  fixed( req.clearance );

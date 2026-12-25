@@ -284,6 +284,7 @@ final class LoadedBoard: @unchecked Sendable {
     let airwires: [SIMD4<Float>]
     /// The project the core takes the sizes of a drawn pair from (buildRoute)
     private var routeRules: Data?
+    private var routeCustom: Data?
     private var routeRulesSet = false
     /// Boards rebuilt from the same document share this (0 = not editable).
     let lineage: Int
@@ -2036,17 +2037,20 @@ extension LoadedBoard {
     }
 
     /// Builds the clean track for a stroke (board millimetres), or both tracks of a pair. Clearances, and the
-    /// sizes the settings leave open, are those of the net classes in the project. Main thread only.
+    /// sizes the settings leave open, are those of the project's net classes and custom rules. Main thread only.
     func buildRoute(points: [SIMD2<Double>], settings: RouteSettings, tolerance: Double, snapRadius: Double,
-                    project: Data?) -> RoutePreview? {
+                    project: Data?, designRules: Data?) -> RoutePreview? {
         guard points.count >= 2 else { return nil }
 
-        if !routeRulesSet || routeRules != project {
+        if !routeRulesSet || routeRules != project || routeCustom != designRules {
             routeRulesSet = true
             routeRules = project
-            (project ?? Data()).withUnsafeBytes { bytes in
-                kp_board_set_rules(handle, bytes.count > 0 ? bytes.baseAddress?.assumingMemoryBound(to: CChar.self) : nil,
-                                   bytes.count)
+            routeCustom = designRules
+            (project ?? Data()).withUnsafeBytes { pro in
+                (designRules ?? Data()).withUnsafeBytes { dru in
+                    kp_board_set_rules(handle, pro.baseAddress?.assumingMemoryBound(to: CChar.self), pro.count,
+                                       dru.baseAddress?.assumingMemoryBound(to: CChar.self), dru.count)
+                }
             }
         }
 

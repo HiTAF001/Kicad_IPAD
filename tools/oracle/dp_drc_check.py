@@ -26,7 +26,8 @@ Run with KiCad's python.exe (pcbnew):
 --fixture writes the synthetic board with the "fixture" case's project and rules into DIR
 (samples/calc/dp: ctest dp_drc). --demos also runs KiCad's demo boards that have pairs (their
 own projects and rules; gap and uncoupled violations only, as Netloom does not apply their
-clearance rules); with --tight their rules are replaced by one tight pair rule, so that the
+clearance rules; "edges" = tracks that end right on the edges of their pads, --only edges runs just
+that); with --tight their rules are replaced by one tight pair rule, so that the
 coupling of every pair on real boards is compared. Gap violations are compared as sets: KiCad
 repeats some, and two couplings can share a position and value.
 """
@@ -439,6 +440,51 @@ def write_case( d, name, setup, rules, src ):
     return pcb
 
 
+def pad_edges( kpcli, work ):
+    """Pairs whose tracks end inside, right on (and 1 nm beside) and outside of the edges of their pads."""
+    items, nets, n = [], [ '(net 0 "")' ], 0
+
+    for shape in ( "rect", "roundrect (roundrect_rratio 0.25)", "oval", "circle" ):
+        for angle in ( 0, 90 ):
+            for dx, dy in ( ( 1, 0 ), ( -1, 0 ), ( 0, 1 ), ( 0, -1 ) ):
+                for beyond in ( -0.1, -1e-6, 0, 1e-6, 0.1 ):
+                    x0, y0 = 10 + 6 * ( n % 20 ), 10 + 6 * ( n // 20 )
+                    w, h = ( 0.6, 0.6 ) if shape == "circle" else ( 1.5, 0.6 )
+                    half = ( h if ( dy != 0 ) == ( angle == 0 ) else w ) / 2 + beyond
+
+                    for k, pole in enumerate( "PN" ):
+                        x, y = x0 + 2 * k * abs( dy ), y0 + 2 * k * abs( dx )
+                        nets.append( f'(net {2 * n + k + 1} "E{n}_{pole}")' )
+                        net = f'(net {2 * n + k + 1} "E{n}_{pole}")'
+                        kind, _, rest = shape.partition( " " )
+                        items.append( f'(footprint "t:P" (layer "F.Cu") (at {x} {y} {angle}) (attr smd) (pad "1" smd {kind} '
+                                      f'(at 0 0 {angle}) (size {w} {h}) (layers "F.Cu") {rest} {net}))' )
+                        items.append( f'(segment (start {x} {y}) (end {x + dx * half:.6f} {y + dy * half:.6f}) (width 0.2) '
+                                      f'(layer "F.Cu") (net {2 * n + k + 1}))' )
+
+                    n += 1
+
+    pcb = os.path.join( work, "edges.kicad_pcb" )
+
+    with open( pcb, "w", encoding="utf-8", newline="\n" ) as f:
+        f.write( '(kicad_pcb (version 20241229) (generator "netloom_oracle") (general (thickness 1.6)) (paper "A4")\n'
+                 '(layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))\n'
+                 + "\n".join( nets + items ) + "\n)\n" )
+
+    json.dump( project( "edges", ( None, 0.2, 0.0 ) ), open( pcb[:-10] + ".kicad_pro", "w" ) )
+    open( pcb[:-10] + ".kicad_dru", "w" ).write( "(version 1)\n(rule a (condition \"A.inDiffPair('*')\") "
+                                                 "(constraint diff_pair_gap (max 0.1mm)))\n" )
+    subprocess.run( [ KICAD_CLI, "pcb", "drc", "--format", "json", "--severity-all", "-o", pcb + ".json", pcb ],
+                    capture_output=True )
+    report = json.load( open( pcb + ".json", encoding="utf-8" ) )
+    found = lambda text: set( re.findall( r"\b(E\d+)_[PN]", text ) )
+    theirs = found( json.dumps( [ v for v in report["violations"] if v["type"] == "diff_pair_gap_out_of_range" ] ) )
+    out = subprocess.run( [ kpcli, "drc", pcb ], capture_output=True, text=True, encoding="utf-8" ).stdout
+    mine = found( "\n".join( l for l in out.splitlines() if l.startswith( "diff_pair_gap_out_of_range" ) ) )
+    print( f"pad edges: {n} pairs, KiCad {len( theirs )}, Netloom {len( mine )}, differ: {sorted( theirs ^ mine )}" )
+    return theirs == mine
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument( "--kpcli", required=True )
@@ -461,6 +507,9 @@ def main():
         print( "fixture written to", args.fixture )
 
     failed = 0
+
+    if not args.only or args.only == "edges":
+        failed += not pad_edges( kpcli, work )
 
     for name, setup, rules in CASES:
         if args.only and args.only not in name:

@@ -457,13 +457,7 @@ RouteResult RoutePair( const Board& b, const CopperIndex& idx, const RouteReques
     const int          net = start.a.net, other = start.b.net;
     const NetClassRule& sizes = aRules.design.ClassOf( net );
 
-    if( req.width <= 0 )
-        req.width = std::max( sizes.diffPairWidth > 0 ? sizes.diffPairWidth : sizes.trackWidth, aRules.design.minTrackWidth );
-
-    if( aGap <= 0 )
-        aGap = std::max( sizes.diffPairGap > 0 ? sizes.diffPairGap : sizes.clearance, aRules.design.minClearance );
-
-    ResolveVia( req, aRules.design, net );
+    ResolveSizes( b, aRules, net, req, &aGap );
 
     const ClearanceRules  fixed( req.clearance );
     const ClearanceRules& rules = req.clearance < 0 ? aRules.clearance : fixed;

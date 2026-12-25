@@ -1,0 +1,6 @@
+(version 1)
+(rule "90 ohm"
+	(layer F.Cu)
+	(condition "A.inDiffPair('*')")
+	(constraint track_width (min 0.2mm) (opt 0.22mm) (max 0.24mm))
+	(constraint diff_pair_gap (min 0.28mm) (opt 0.3mm) (max 0.32mm)))

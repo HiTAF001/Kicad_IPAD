@@ -35,10 +35,10 @@ struct RouteRequest
 {
     Path   stroke;              ///< raw pencil points, board mm
     int    layer = -1;          ///< copper layer to draw on
-    double width = 0.25;        ///< track width; 0: that of the net class
+    double width = 0.25;        ///< track width; 0: that of the rules (ResolveSizes)
     double tolerance = 0.3;     ///< how far the clean track may stray from the stroke (mm)
     double snapRadius = 0.5;    ///< reach of the stroke ends when looking for copper (mm)
-    double viaSize = 0.6;       ///< 0: size and drill of the net class
+    double viaSize = 0.6;       ///< 0: size and drill of the rules
     double viaDrill = 0.3;
     double clearance = 0.2;     ///< for conflict marking and pushing; below 0: what the rules ask for
     bool   shove = false;       ///< push other nets' tracks in the way aside
@@ -118,8 +118,11 @@ Path FitStroke( const Path& aStroke, double aTolerance, const FitEnd& aStart, co
 Anchor FindAnchor( const Board& aBoard, const CopperIndex& aIndex, const Pt& aPos, int aLayer, double aReach,
                    bool& aOtherSidePad );
 
-/// The via of a request: of the net's class if it leaves the size open.
-void ResolveVia( RouteRequest& aRequest, const DesignRules& aRules, int aNet );
+/// Fills in the sizes a request leaves open (0) as KiCad does: what the last .kicad_dru rule for the net and
+/// layer asks for (its opt), else the net class, and at least the board's minimum. aGap: that of a pair
+/// drawn together, nullptr = one track (as wide as a pair's if its net is of one).
+void ResolveSizes( const Board& aBoard, const RouteRules& aRules, int aNet, RouteRequest& aRequest,
+                   double* aGap = nullptr );
 
 /// Where a track ends on a pad: the middle of its copper.
 Pt PadCentre( const Board& aBoard, const Pad& aPad, int aLayer );
